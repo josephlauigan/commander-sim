@@ -1,6 +1,5 @@
 1 Academy Manufactor (blc) 264
 1 Arcane Signet (soc) 127
-1 Assassin's Trophy (soc) 294
 1 Beast Within (dmc) 129
 1 Big Score (snc) 102
 1 Birds of Paradise (dmr) 439
@@ -25,6 +24,7 @@
 1 Exotic Orchard (fic) 390
 1 Farseek (m13) 170
 1 Fellwar Stone (4ed) 319
+1 Lash of the Balrog (ltr) 408
 6 Forest (mdd) 301
 1 Gamble (dmr) 433
 1 Game Trail (fic) 398
@@ -34,7 +34,6 @@
 1 Hellkite Tyrant (fic) 295
 1 Heroic Intervention (trc) 465
 1 Hexing Squelcher (ecl) 317
-1 Infernal Grasp (soc) 216
 1 Karplusan Forest (dmu) 250
 1 Kiki-Jiki, Mirror Breaker (sld) 1659
 1 Korvold, Fae-Cursed King (sld) 2761

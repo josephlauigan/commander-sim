@@ -28,7 +28,7 @@ A blue-black control deck with only three creature cards in the 99. Removal and 
 **Vren, the Relentless** ({2}{U}{B}, 3/4, legendary Rat Rogue). *Ward {2}. If a creature an opponent controls would die, exile it instead. At the beginning of each end step, create X 1/1 black Rat creature tokens with "This token gets +1/+1 for each other Rat you control," where X is the number of creatures that were exiled under your opponents' control this turn.*
 
 - **Every end step counts**, opponents' turns included, and so do tokens. A sweeper that kills eight tokens makes eight Rats.
-- **Exile and death both count.** Reality Shift and Curse of the Swine exile; Pongify and Infernal Grasp destroy, and Vren turns the death into exile.
+- **Exile and death both count.** Reality Shift and Curse of the Swine exile; Pongify and Bitter Triumph destroy, and Vren turns the death into exile.
 - **He must be on the battlefield when the creature would die** and at the end step. Combat deaths count too, in fights you are not part of.
 - **Vren is a Rat.** He counts for the tokens' bonus: with Vren and three Rats, each token is 4/4.
 - **Exiling opponents' creatures stops their death triggers and graveyard plans.**
@@ -70,11 +70,13 @@ You cannot choose which giant a switch finds unless the order is set: Scroll Rac
 - **Switches (4):** Polymorph, Mass Polymorph, Synthetic Destiny, Proteus Staff.
 - **Giants (3):** Hullbreaker Horror, Tidespout Tyrant, Toxrill, the Corrosive.
 - **Tutors (5):** Demonic Tutor, Diabolic Tutor, Lim-Dûl's Vault (any card), Solve the Equation (an instant or sorcery), Personal Tutor (a sorcery, on top).
-- **Removal (10):** Pongify, Rapid Hybridization, Reality Shift, Resculpt, Ravenform, Curse of the Swine, Baleful Mastery, Infernal Grasp, Feed the Swarm, Curtains' Call.
+- **Removal (10):** Pongify, Rapid Hybridization, Reality Shift, Resculpt, Ravenform, Curse of the Swine, Bitter Triumph, Innocent Blood, Feed the Swarm, Curtains' Call.
+  - **Innocent Blood** ({B} sorcery): each player sacrifices a creature. With Vren out that is up to three Rats for one mana. You sacrifice one too, so have a token ready.
+  - **Bitter Triumph** ({1}{B} instant): any creature or planeswalker, for 3 life or a discarded card. A spare land is the best discard; a giant in the graveyard is lost to the switches.
 - **Sweepers (6):** Crippling Fear and Kindred Dominance (name Rat: Vren and his tokens stay), The Meathook Massacre, Night of Souls' Betrayal, Gruesome Realization, Cyclonic Rift with overload.
 - **Token makers (4):** Bitterblossom, Retrofitter Foundry, Hard Evidence, Shark Typhoon. Mirrex and Lazotep Plating help.
 - **Counterspells (9) and Snap:** Counterspell, Swan Song, An Offer You Can't Refuse, Arcane Denial, Fierce Guardianship, Three Steps Ahead, Archmage's Charm, Mystic Confluence, Rewind. Snap saves a creature or resets a blocker for no net mana.
-- **Cards (9):** Brainstorm, Ponder, Preordain, Frantic Search, Fact or Fiction, Jace, the Mind Sculptor, Scroll Rack, Necrodominance, Reconnaissance Mission. Deadly Dispute turns a token or a spent rock into two cards.
+- **Cards (9):** Brainstorm, Ponder, Preordain, Impulse, Fact or Fiction, Jace, the Mind Sculptor, Scroll Rack, Necrodominance, Reconnaissance Mission. Deadly Dispute turns a token or a spent rock into two cards. Impulse puts the giants it sees on the bottom, where a switch still finds them.
 - **Rocks (7):** Sol Ring, Arcane Signet, Dimir Signet, Talisman of Dominance, Fellwar Stone, Mind Stone, Coalition Relic.
 - **Support:** Swiftfoot Boots, Lazotep Plating, Quicksilver Amulet, Duress.
 
@@ -138,7 +140,7 @@ You cannot choose which giant a switch finds unless the order is set: Scroll Rac
 - Exotic Orchard depends on opponents' lands; Clearwater Pathway is one colour, chosen when played; Mirrex makes a colour only on the turn it enters and is not counted.
 - **Hard costs:** {U}{U} from Counterspell on, {U}{U}{U} for Archmage's Charm, {B}{B}{B} for Necrodominance, and {B}{B} for most sweepers. Prefer an Island and a Swamp early.
 - **Forbidden Orchard** gives an opponent a Spirit each time it makes mana. With Vren out that is one more creature to exile.
-- **Average mana value** of the nonland cards: 2.89.
+- **Average mana value** of the nonland cards: 2.83.
 
 ---
 
@@ -164,9 +166,9 @@ Bracket 3 (Upgraded) under Wizards' 2026-12-14 Brackets update. Tell the table b
 
 **Enchantments (6).** Bitterblossom, Necrodominance, Night of Souls' Betrayal, Reconnaissance Mission, Shark Typhoon, The Meathook Massacre
 
-**Instants (25).** An Offer You Can't Refuse, Arcane Denial, Archmage's Charm, Baleful Mastery, Brainstorm, Counterspell, Curtains' Call, Cyclonic Rift, Deadly Dispute, Fact or Fiction, Fierce Guardianship, Frantic Search, Infernal Grasp, Lazotep Plating, Lim-Dûl's Vault, Mystic Confluence, Pongify, Rapid Hybridization, Reality Shift, Resculpt, Rewind, Snap, Swan Song, Synthetic Destiny, Three Steps Ahead
+**Instants (24).** An Offer You Can't Refuse, Arcane Denial, Archmage's Charm, Bitter Triumph, Brainstorm, Counterspell, Curtains' Call, Cyclonic Rift, Deadly Dispute, Fact or Fiction, Fierce Guardianship, Impulse, Lazotep Plating, Lim-Dûl's Vault, Mystic Confluence, Pongify, Rapid Hybridization, Reality Shift, Resculpt, Rewind, Snap, Swan Song, Synthetic Destiny, Three Steps Ahead
 
-**Sorceries (16).** Crippling Fear, Curse of the Swine, Demonic Tutor, Diabolic Tutor, Duress, Feed the Swarm, Gruesome Realization, Hard Evidence, Kindred Dominance, Mass Polymorph, Personal Tutor, Polymorph, Ponder, Preordain, Ravenform, Solve the Equation
+**Sorceries (17).** Crippling Fear, Curse of the Swine, Demonic Tutor, Diabolic Tutor, Duress, Feed the Swarm, Gruesome Realization, Hard Evidence, Innocent Blood, Kindred Dominance, Mass Polymorph, Personal Tutor, Polymorph, Ponder, Preordain, Ravenform, Solve the Equation
 
 **Lands (36).** Choked Estuary, Clearwater Pathway // Murkwater Pathway, Command Tower, Darkslick Shores, Drowned Catacomb, Exotic Orchard, Forbidden Orchard, 11 Island, Mirrex, Otawara, Soaring City, Shipwreck Marsh, Sunken Hollow, 12 Swamp, Underground River, Watery Grave
 
@@ -179,7 +181,7 @@ Bracket 3 (Upgraded) under Wizards' 2026-12-14 Brackets update. Tell the table b
 1 Arcane Denial
 1 Arcane Signet
 1 Archmage's Charm
-1 Baleful Mastery
+1 Bitter Triumph
 1 Bitterblossom
 1 Brainstorm
 1 Choked Estuary
@@ -204,11 +206,11 @@ Bracket 3 (Upgraded) under Wizards' 2026-12-14 Brackets update. Tell the table b
 1 Fellwar Stone
 1 Fierce Guardianship
 1 Forbidden Orchard
-1 Frantic Search
 1 Gruesome Realization
 1 Hard Evidence
 1 Hullbreaker Horror
-1 Infernal Grasp
+1 Impulse
+1 Innocent Blood
 1 Jace, the Mind Sculptor
 1 Kindred Dominance
 1 Lazotep Plating

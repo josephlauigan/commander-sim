@@ -140,12 +140,13 @@ enchantments = ["Attunement", "Cemetery Tampering", "Court of Grace", "Dance of 
     "Elspeth Conquers Death", "Enduring Innocence", "Gleaming Splendor", "Illusions of Grandeur", "Leyline of Hope", "Mystic Remora",
     "Opalescence", "Parallax Wave", "Rhystic Study", "Treachery", "Control Magic",
     "Spirited Companion", "Starfield of Nyx", "Test of Endurance",
-    "The Cruelty of Gix", "The Eldest Reborn", "The Restoration of Eiganjo // Architect of Restoration", "Shark Typhoon",
+    "The Cruelty of Gix", "The Restoration of Eiganjo // Architect of Restoration",
     "Telepathy", "Trouble in Pairs", "Tymaret Calls the Dead", "Underworld Coinsmith"]
 # 2026-12-27 (list change, not simulated): Solitude left the list, `pieces` and the midrange prio row; Hullbreaker Horror is in no set.
 # 2026-12-30 (list change, not simulated): Hullbreaker Horror and Elspeth Tirel left the list (they were in no set); Thassa, Deep-Dwelling and Overlord of the Mistmoors are in no set.
+# 2026-12-30 (later; list change, not simulated): The Eldest Reborn and Shark Typhoon left the list and every set here; Geist of Saint Thalia, Orim's Chant and Tolaria West are in no set.
 pieces = ["Restoration Angel", "Skyclave Apparition",
-    "The Eldest Reborn", "Elspeth Conquers Death", "The Cruelty of Gix",
+    "Elspeth Conquers Death", "The Cruelty of Gix",
     "Tymaret Calls the Dead", "The Restoration of Eiganjo // Architect of Restoration", "Court of Grace",
     "Enduring Innocence", "Spirited Companion"]
 # the two cards the Replenish line returns (read only by `gy:finish` in that row; the keep rule does not use it)

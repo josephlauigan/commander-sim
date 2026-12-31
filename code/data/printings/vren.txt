@@ -2,7 +2,7 @@
 1 Arcane Denial (msc) 147
 1 Arcane Signet (fic) 333
 1 Archmage's Charm (h1r) 7
-1 Baleful Mastery (otc) 126
+1 Bitter Triumph (soa) 26
 1 Bitterblossom (2x2) 69
 1 Brainstorm (5ed) 76
 1 Choked Estuary (who) 261
@@ -27,11 +27,12 @@
 1 Fellwar Stone (frc) 57
 1 Fierce Guardianship (cmm) 94
 1 Forbidden Orchard (2x2) 323
-1 Frantic Search (trc) 438
 1 Gruesome Realization (bro) 103
 1 Hard Evidence (mh2) 46
 1 Hullbreaker Horror (slz) 19
-1 Infernal Grasp (soc) 216
+1 Impulse (vis) 34
+1 Innocent Blood (ody) 145
+1 Shark Typhoon (iko) 67
 11 Island (mdd) 294
 1 Jace, the Mind Sculptor (2xm) 56
 1 Kindred Dominance (msc) 156
@@ -59,7 +60,6 @@
 1 Retrofitter Foundry (drc) 136
 1 Rewind (9ed) 94★
 1 Scroll Rack (cmr) 337
-1 Shark Typhoon (frc) 44
 1 Shipwreck Marsh (fra) 189
 1 Snap (ulg) 43
 1 Sol Ring (trc) 499

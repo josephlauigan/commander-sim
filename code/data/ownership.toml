@@ -138,6 +138,7 @@ version = 1
 updated = "2026-12-28"
 
 [deck.molecule_man]
+# 2026-12-30 (JD, from JD's leftover cards; list change only, not simulated): Blasting Station (`proxy`) out for Belbe's Portal (`have`: JD's copy). Proxies 20 => 19.
 # 2026-12-30 (JD; list change only, not simulated): Ulamog's Dreadsire and Helm of the Host (both `proxy`; no spare record) out for Blightsteel Colossus and Rings of Brighthearth (`have`: JD's copies, from the Arzakon deck, printings carried over). Basalt Monolith `proxy` => `have` (JD's copy, from the Arzakon deck, 3ed 235). Proxies 23 => 20.
 # 2026-12-30 (JD; no list change): the Urza's Incubator here is now JD's foil dmr 453, from the Loot deck; the uds 142 copy was on the trade list for Vren.
 # 2026-12-21 (JD, the Library of Leng package, four for four; list change only, not simulated): Crystal Ball, Solemn Simulacrum, Lightning Greaves and Expedition Map (all `proxy`) leave with no spare record (their printing lines go too); Library of Leng, Collector's Vault, Bag of Holding and Currency Converter are `have` (JD: he owns all four; no printing lines yet). Proxy 45 => 41, have 50 => 54.
@@ -164,6 +165,7 @@ have = [
   "Artisan of Kozilek",
   "Bag of Holding",
   "Basalt Monolith",
+  "Belbe's Portal",
   "Blightsteel Colossus",
   "Bonders' Enclave",
   "Collector's Vault",
@@ -179,6 +181,7 @@ have = [
   "Endbringer",
   "Everflowing Chalice",
   "Eye of Ugin",
+  { card = "Fellwar Stone", copies = 3 },
   "Field of the Dead",
   "Grim Monolith",
   "Hall of Echoes",
@@ -193,6 +196,7 @@ have = [
   "Liquimetal Torque",
   "Metalworker",
   "Meteor Golem",
+  { card = "Mind Stone", copies = 2 },
   "Mithril Coat",
   "Molecule Man",
   "Mutavault",
@@ -205,6 +209,7 @@ have = [
   "Sanctum of Ugin",
   "Scroll Rack",
   "Sensei's Divining Top",
+  { card = "Sol Ring", copies = 5 },
   "Spawnbed Protector",
   "Spawnsire of Ulamog",
   "Swiftfoot Boots",
@@ -231,14 +236,10 @@ have = [
   "Whispersilk Cloak",
   "Worn Powerstone",
   "Zhulodok, Void Gorger",
-  { card = "Fellwar Stone", copies = 3 },
-  { card = "Mind Stone", copies = 2 },
-  { card = "Sol Ring", copies = 5 },
 ]
 proxy = [
   "Ancient Tomb",
   "Ashnod's Altar",
-  "Blasting Station",
   "Cavern of Souls",
   "Command Beacon",
   "Conduit of Ruin",
@@ -260,6 +261,7 @@ proxy = [
 missing = []
 
 [deck.noctis]
+# 2026-12-30 (JD, from JD's leftover cards; list change only, not simulated): Forbidden Alchemy (`have`; no deck now) out for Karn, Living Legacy (`have`: JD's copy). Proxies 0.
 # 2026-12-30 (JD; list change only, not simulated): Archmage of Runes, Bösium Strip and Rewrite Regrets (`have`; no deck now) out for Conjurer's Closet and Mycosynth Lattice (`have`: JD's copies, from the Loot deck) and Dread Return (`have`: bought, no printing line yet). Proxies 0.
 # 2026-12-23 (JD: "i own archmage"; list change only, not simulated by the engine): Sauron, the Necromancer (`have`) out, no spare record, for Archmage of Runes (`have`: JD's copy, printing fdn 450).
 # 2026-12-21 (JD, his tagged list): Choked Estuary and Fetid Pools (`proxy`) out for Watery Grave and Morphic Pool (`proxy`, back); Arcane Sanctum is his copy (`have`, brc 173).
@@ -314,7 +316,6 @@ have = [
   { card = "Fact or Fiction", copies = 2 },
   "Fatal Push",
   { card = "Feed the Swarm", copies = 3 },
-  "Forbidden Alchemy",
   "Foundry Inspector",
   "Gandalf the White",
   "Gix, Yawgmoth Praetor",
@@ -323,6 +324,7 @@ have = [
   "Imotekh the Stormlord",
   "Isolated Chapel",
   "Jidoor, Aristocratic Capital // Overture",
+  "Karn, Living Legacy",
   "Kitsa, Otterball Elite",
   "Liliana, the Last Hope",
   "Lotho, Corrupt Shirriff",
@@ -380,6 +382,7 @@ missing = []
 # 2026-12-12 (JD): Ripples of Undeath, Unmarked Grave and Polluted Cistern // Dim Oubliette (all `proxy`) out for Attunement, Frantic Search and Opalescence. JD has not said whether he owns the three, so they are `proxy` here, PROVISIONAL: move to `have` if he does. Later the same day (JD): Talisman of Dominance (`proxy`) out for Pearl Medallion (`proxy`, PROVISIONAL: JD has not said whether he owns it; move it to `have` if he does). Later the same day (JD): Overlord of the Mistmoors (`proxy`) out for Parallax Wave (`proxy`, PROVISIONAL: JD has not said whether he owns it; move it to `have` if he does).
 
 [deck.tymna_esior]
+# 2026-12-30 (JD, from JD's leftover cards; list change only, not simulated): Morphic Pool (`proxy`), The Eldest Reborn (`have`; no deck now) and Shark Typhoon (`have`; JD's copy goes to Vren) out for Tolaria West, Geist of Saint Thalia (JD has a second copy, in no deck) and Orim's Chant (`have`: JD's copies). Proxies 17 => 16.
 # 2026-12-30 (JD; list change only, not simulated): Hullbreaker Horror (`have`; JD's copy moves to the Vren deck) and Elspeth Tirel (`have`; no deck now, JD keeps the card) out for Thassa, Deep-Dwelling (`have`: JD's copy, from the Loot deck) and Overlord of the Mistmoors (`missing`: to buy). Proxies 17.
 # 2026-12-24 (JD: JD has the card; list change only, not simulated): Idyllic Tutor (`proxy`) out for The Wind Crystal (`have`: JD's copy, no printing line yet). Proxy 21 => 20.
 # 2026-12-21 (JD, list change only, not simulated): Mana Vault (`proxy`) out for Abeyance (`have`: JD owns it; no printing line yet). Mana Vault leaves no spare record and its printing line goes. Proxy 22 => 21, have 72 => 73.
@@ -431,6 +434,7 @@ have = [
   "Fierce Guardianship",
   "Force of Will",
   "Frantic Search",
+  "Geist of Saint Thalia",
   "Gifts Ungiven",
   { card = "Glacial Fortress", copies = 2 },
   "Gleaming Splendor",
@@ -445,6 +449,7 @@ have = [
   "Mystical Tutor",
   "Opalescence",
   "Oppression",
+  "Orim's Chant",
   "Otawara, Soaring City",
   "Parallax Wave",
   "Pearl Medallion",
@@ -455,7 +460,6 @@ have = [
   "Rhystic Study",
   "Sakashima the Impostor",
   "Samut, Tyrant of Naktamun",
-  "Shark Typhoon",
   "Silence",
   "Skyclave Apparition",
   { card = "Sol Ring", copies = 5 },
@@ -470,10 +474,10 @@ have = [
   "Test of Endurance",
   "Thassa, Deep-Dwelling",
   "The Cruelty of Gix",
-  "The Eldest Reborn",
   "The Queen of Dale",
   "The Restoration of Eiganjo // Architect of Restoration",
   "The Wind Crystal",
+  "Tolaria West",
   "Treachery",
   "Trouble in Pairs",
   "Tymaret Calls the Dead",
@@ -491,7 +495,6 @@ proxy = [
   "Ishgard, the Holy See // Faith & Grief",
   "Mana Confluence",
   "Marsh Flats",
-  "Morphic Pool",
   "Polluted Delta",
   "Raffine's Tower",
   "Sea of Clouds",
@@ -557,7 +560,7 @@ have = [
   "Ashnod's Altar",
   "Barren Moor",
   "Bastion of Remembrance",
-  "Bitter Triumph",
+  { card = "Bitter Triumph", copies = 2 },
   "Bitterbloom Bearer",
   "Bitterblossom",
   "Blood Artist",
@@ -747,12 +750,14 @@ proxy = [
 missing = []
 
 [deck.vren]
+# 2026-12-30 (JD, from JD's leftover cards; list change only, not simulated): Infernal Grasp, Frantic Search and Baleful Mastery (all `proxy`) out for Bitter Triumph (the copy that left Noctis on 2026-12-29; Lurrus keeps the other), Impulse and Innocent Blood (`have`: JD's copies). Shark Typhoon `proxy` => `have`: JD's copy from the Tymna deck. Proxies 35 => 31.
 # 2026-12-30 (JD, from JD's tagged Archidekt list; no list change): statuses and printings re-recorded (Have and Getting are `have`, no tag is `proxy`), so nothing is `missing`: every card JD does not own is a proxy. Confirmed.
 # 2026-12-30 (JD; list only, not simulated): new deck, built from the broken-up Arzakon and Loot decks. `have`: JD's cards from those decks, Hullbreaker Horror (Tymna/Esior) and the bought Vren (foil) and Polymorph (no printing line yet); `missing`: to buy. Proxies 21. Not confirmed from a tagged list yet.
 confirmed = "2026-12-30"
 have = [
   { card = "Arcane Denial", copies = 2 },
   { card = "Arcane Signet", copies = 4 },
+  { card = "Bitter Triumph", copies = 2 },
   "Brainstorm",
   "Choked Estuary",
   "Coalition Relic",
@@ -770,6 +775,8 @@ have = [
   "Gruesome Realization",
   "Hard Evidence",
   "Hullbreaker Horror",
+  "Impulse",
+  "Innocent Blood",
   "Lim-Dûl's Vault",
   "Mass Polymorph",
   { card = "Mind Stone", copies = 2 },
@@ -789,6 +796,7 @@ have = [
   "Reconnaissance Mission",
   "Resculpt",
   "Rewind",
+  "Shark Typhoon",
   "Snap",
   "Synthetic Destiny",
   { card = "Underground River", copies = 3 },
@@ -797,7 +805,6 @@ have = [
 proxy = [
   "An Offer You Can't Refuse",
   "Archmage's Charm",
-  "Baleful Mastery",
   "Bitterblossom",
   "Clearwater Pathway",
   "Counterspell",
@@ -808,8 +815,6 @@ proxy = [
   "Drowned Catacomb",
   "Fierce Guardianship",
   "Forbidden Orchard",
-  "Frantic Search",
-  "Infernal Grasp",
   "Jace, the Mind Sculptor",
   "Kindred Dominance",
   "Lazotep Plating",
@@ -817,7 +822,6 @@ proxy = [
   "Personal Tutor",
   "Retrofitter Foundry",
   "Scroll Rack",
-  "Shark Typhoon",
   "Shipwreck Marsh",
   "Sol Ring",
   "Solve the Equation",
@@ -833,6 +837,7 @@ proxy = [
 ]
 
 [deck.korvold]
+# 2026-12-30 (JD, from JD's leftover cards; list change only, not simulated): Infernal Grasp and Assassin's Trophy (both `proxy`) out for Lash of the Balrog and Grub's Command (`have`: JD's copies; no printing given yet for Grub's Command, so its printing line waits for JD). Proxies 29 => 27.
 # 2026-12-30 (JD, from JD's tagged Archidekt list; no list change): statuses and printings re-recorded (Have and Getting are `have`, no tag is `proxy`), so nothing is `missing`: every card JD does not own is a proxy. Confirmed.
 # 2026-12-30 (JD, later; list change only, not simulated): Atsushi, the Blazing Sky (`missing`: JD traded the foil) out for Big Score (`have`: JD's copy, from the Loot deck, snc 102).
 # 2026-12-30 (JD; list only, not simulated): new deck, built from the broken-up Arzakon and Loot decks. `have`: JD's cards from those decks; `missing`: to buy (JD thinks a Woe Strider is in the bulk). Proxies 22. Not confirmed from a tagged list yet.
@@ -862,11 +867,13 @@ have = [
   "Game Trail",
   "Goblin Bombardment",
   "Grenzo, Havoc Raiser",
+  "Grub's Command",
   "Hellkite Tyrant",
   "Hexing Squelcher",
   "Karplusan Forest",
   "Kiki-Jiki, Mirror Breaker",
   "Kura, the Boundless Sky",
+  "Lash of the Balrog",
   "Lightning Greaves",
   "Llanowar Wastes",
   "Lotus Petal",
@@ -892,7 +899,6 @@ have = [
 ]
 proxy = [
   "Academy Manufactor",
-  "Assassin's Trophy",
   "Black Market Connections",
   "Blood Crypt",
   "Cultivate",
@@ -900,7 +906,6 @@ proxy = [
   "Demonic Tutor",
   "Goldspan Dragon",
   "Heroic Intervention",
-  "Infernal Grasp",
   "Korvold, Fae-Cursed King",
   "Luxury Suite",
   "Mayhem Devil",

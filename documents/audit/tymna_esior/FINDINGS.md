@@ -11,6 +11,19 @@ put it in), and Thassa's Oracle with Demonic Consultation or Tainted Pact (Under
 line). **First sims 2026-11-26 (Cali, final list: t5 23.6%, t6 34.8%): see the entry of that date.** The findings of the artifacts-and-Dragons list are in `FINDINGS-artifacts-and-dragons-list.md`,
 those of the cEDH list in `FINDINGS-old-list.md`.
 
+## 2026-12-30 (later): Tolaria West, Geist of Saint Thalia, Orim's Chant (JD's choice, from JD's leftover cards; list change only, not simulated)
+- **Swaps:** Morphic Pool => Tolaria West; The Eldest Reborn => Geist of Saint Thalia; Shark Typhoon => Orim's Chant. A package change, not slot for slot.
+- **Why:** JD wants several cost reducers for density, so Pearl Medallion stays beside Geist, and JD chose The Eldest Reborn as the cut.
+- **Jobs gained:** a third cost reducer beside Pearl Medallion and The Wind Crystal (2 => 3, 23% => 33% to see one in 12 cards), and the only one that also covers blue and black noncreature spells; another way to stop a counterspell (protection 8 => 9, 66% => 71%); a land that finds any land late.
+- **Jobs lost:** a Saga that makes each opponent sacrifice and discard, then reanimates (reanimation 5 => 4, 49% => 41%); a flying body that cycles into the graveyard; a land that also makes {B} and enters untapped.
+- **Risks:** graveyard fuel 10 => 9 (75% => 71%), below the recorded minimum of 10, which goes to 9 with JD's cut; Shark Typhoon was a further, uncounted filler. Geist dies to creature removal. One more land enters tapped.
+- **Counts:** enchantment cards 31 => 29 (minimum 24), creatures 16 => 17, black land sources 15 => 14 with fetchlands, average nonland mana value 2.97 => 2.86, Game Changers 11. Every other recorded minimum holds with no number changed.
+- **Ownership:** Morphic Pool was a proxy; The Eldest Reborn is JD's own and leaves every deck; JD's Shark Typhoon goes to Vren in place of a proxy. All three in are JD's own. 77 have, 16 proxy. **Spellbook:** refetched, 2 included and 46 near-misses, unchanged.
+- **Plan file:** The Eldest Reborn and Shark Typhoon leave their sets; no card takes their place there.
+- **Guide:** four lines about Hullbreaker Horror, left behind under Thassa when the Horror went to Vren, are gone.
+- **Engine facts (after the verdict):** none of the three is below Full-auto; Geist is not hand-verified. Tolaria West's transmute resolves without using the stack, so nobody can respond to it; open for JD, not accepted.
+- **KB:** `cardgen find --name NAME --full` for the cards in and out; `cardgen census --deck tymna_esior` on the new list (data 2026-12-27, roles rules-only; `?` role tags unreviewed).
+
 ## 2026-12-30: Thassa, Deep-Dwelling and Overlord of the Mistmoors (JD's choice; list change only, not simulated)
 - **Swaps:** Hullbreaker Horror => Thassa, Deep-Dwelling; Elspeth Tirel => Overlord of the Mistmoors.
 - **Why:** the Horror is one of Vren's three giants; Elspeth goes to spares.

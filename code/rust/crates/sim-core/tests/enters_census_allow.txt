@@ -8,7 +8,6 @@ Authority of the Consuls | [fixture] No qualifying subsequent entrant after this
 Badgermole Cub | [deferred] Earthbend entry is explicitly unmodelled (Partial in card_overrides.toml); only its body and extra mana are implemented.
 Big Score | [fixture] Extra opposing Elesh body changes AI choices or their bookkeeping; live versus inert same-body control is identical, so no suppression of this card was observed.
 Bishop of Wings | [fixture] No qualifying subsequent entrant after this source; guard not exercised: Whenever an Angel you control enters, you gain 4 life.
-Blasting Station | [fixture] Blasting Station is a noncreature artifact and no creature enters after it is installed in this fixture, so its creature-entry untap observer is not exercised; a fixture limit, not a missing trigger.
 Bloodghast | [fixture] No land enters after this permanent is installed; its landfall guard is not exercised.
 Brokers Hideout | [deferred] Its entry sacrifice/search is unmodelled on play_land_card: only lr/lrt tags exist; no LandEtb payload runs without Elesh.
 Captain America, Team Leader | [fixture] No qualifying subsequent entrant after this source; guard not exercised: Whenever another Hero you control enters, it gains vigilance and haste until end of turn. Put a +1/+1 counter on that Hero and a +1/+1 counter on Captain America.
@@ -48,6 +47,7 @@ Genesis Chamber | [fixture] No qualifying subsequent entrant after this source; 
 Ghostly Flicker | [fixture] This nonpermanent control blinks Thraben Inspector, whose Clue ETB is correctly suppressed; SETUP describes the spell text, not downstream entrants.
 Goldnight Commander | [fixture] No qualifying subsequent entrant after this source; guard not exercised: Whenever another creature you control enters, creatures you control get +1/+1 until end of turn.
 Grinding Station | [fixture] Self entry triggers its may-untap, but it is already untapped; no state or RNG change from untapping twice either.
+Grub's Command | [fixture] Extra opposing Elesh body changes AI choices (which creature its destroy mode takes); live versus inert same-body control is identical, so no suppression of this card was observed.
 Guardian Project | [fixture] No qualifying subsequent entrant after this source; guard not exercised: Whenever a nontoken creature you control enters, if it doesn't have the same name as another creature you control or a creature card in your graveyard, draw a card.
 Hero's Blade | [fixture] No qualifying subsequent entrant after this source; guard not exercised: Whenever a legendary creature you control enters, you may attach this Equipment to it.
 Heroic Return | [fixture] This nonpermanent control returns Grave Titan, whose Zombie ETB is correctly suppressed; SETUP describes the spell text, not downstream entrants.

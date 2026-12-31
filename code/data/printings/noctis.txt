@@ -23,7 +23,6 @@
 1 Fact or Fiction (dmr) 283
 1 Fatal Push (fca) 9
 1 Feed the Swarm (soa) 29
-1 Forbidden Alchemy (isd) 55
 1 Foundry Inspector (brr) 79
 1 Gandalf the White (ltr) 442
 1 Gix, Yawgmoth Praetor (mb2) 245
@@ -33,6 +32,7 @@
 3 Island (3ed) 297
 1 Isolated Chapel (soc) 382
 1 Jidoor, Aristocratic Capital // Overture (fin) 311
+1 Karn, Living Legacy (dmu) 372
 1 Kitsa, Otterball Elite (blb) 304
 1 Liliana, the Last Hope (2x2) 333
 1 Lotho, Corrupt Shirriff (hoc) 34

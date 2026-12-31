@@ -717,25 +717,26 @@
       "without": "An enchantment that shuts the graveyard stays."
     },
     {
-      "name": "Forbidden Alchemy",
+      "name": "Karn, Living Legacy",
       "qty": 1,
-      "cost": "{2}{U}",
-      "mv": 3,
-      "type": "Instant",
-      "text": "Look at the top four cards of your library. Put one of them into your hand and the rest into your graveyard.\nFlashback {6}{B} (You may cast this card from your graveyard for its flashback cost. Then exile it.)",
-      "job": "fill",
+      "cost": "{4}",
+      "mv": 4,
+      "type": "Legendary Planeswalker — Karn",
+      "text": "+1: Create a tapped Powerstone token. (It's an artifact with \"{T}: Add {C}. This mana can't be spent to cast a nonartifact spell.\")\n−1: Pay any amount of mana. Look at that many cards from the top of your library, then put one of those cards into your hand and the rest on the bottom of your library in a random order.\n−7: You get an emblem with \"Tap an untapped artifact you control: This emblem deals 1 damage to any target.\"",
+      "job": "rock",
       "also": [
-        "draw"
+        "draw",
+        "outlet"
       ],
       "quiz": true,
-      "role": "Takes one card and puts three in the graveyard, then does it again later.",
+      "role": "Makes a Powerstone each turn: an artifact entering, and mana for artifact spells and abilities.",
       "partners": [
-        "Noctis, Prince of Lucis",
-        "Emet-Selch of the Third Seat",
-        "Emry, Lurker of the Loch"
+        "Pactdoll Terror",
+        "Urza, Lord High Artificer",
+        "Unwinding Clock"
       ],
-      "bad": "The flashback costs seven mana.",
-      "without": "Fewer artifacts reach the graveyard."
+      "bad": "Powerstone mana cannot cast Noctis or any other nonartifact spell.",
+      "without": "You lose a new artifact every turn."
     },
     {
       "name": "Gandalf the White",

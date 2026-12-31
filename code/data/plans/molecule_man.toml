@@ -22,15 +22,6 @@
 deck = "molecule_man"
 default = "plan"
 
-# A line that ends the game: Basalt Monolith ({T}: {C}{C}{C}, {3}: untap) with Forsaken Monument (each tap for {C}
-# adds another {C}) is infinite colourless mana; Kozilek's Command (X, instant) makes X Spawn with it, and every creature
-# that enters untaps Blasting Station, so each Spawn is sacrificed for 1 damage to each target it picks (any target, one
-# opponent at a time): the three opponents die in one turn. Not a Spellbook variant (no `spellbook` id). Readiness only.
-[[line]]
-name = "Basalt Monolith + Forsaken Monument + Kozilek's Command + Blasting Station (infinite mana, X Spawn, Station damage)"
-kind = "combo"
-pieces = [["Basalt Monolith"], ["Forsaken Monument"], ["Kozilek's Command"], ["Blasting Station"]]
-
 # Spellbook variant 4131-4547 (an included combo): infinite colourless mana. It wins nothing alone; it casts the hand and
 # pays Eye of Ugin's {7} tutor again and again, so it is the "plan is online" moment, not a kill. Readiness only.
 [[line]]

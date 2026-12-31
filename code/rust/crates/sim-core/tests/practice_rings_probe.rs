@@ -451,6 +451,10 @@ const EXCEPTIONS: &[(&str, &str)] = &[
         "vren: Retrofitter Foundry #0",
         "found 2026-12-30 (JD put it in the Vren list): a real gap, its token abilities go on the stack without asking for Rings' copy; no deck of JD's has both cards; open for JD (not accepted)",
     ),
+    (
+        "tymna_esior: Tolaria West [hand] #0",
+        "found 2026-12-30 (JD put it in the Tymna/Esior list): a real gap, its transmute resolves without using the stack (impls/lands.rs tolaria_go), so nobody can respond and Rings' copy is not offered; no deck of JD's has both cards; open for JD (not accepted)",
+    ),
     ("captain_sisay: Elven Chorus #0", "casts a creature spell from the top of the library: no ability is activated"),
     ("lurrus: Bolas's Citadel #0", "plays the top card of the library: a spell, not an ability"),
     ("lurrus: Phyrexian Tower #0", "a mana ability (CR 605.1a): Rings cannot copy it"),
