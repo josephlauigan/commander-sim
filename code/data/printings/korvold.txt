@@ -3,7 +3,7 @@
 1 Beast Within (dmc) 129
 1 Big Score (snc) 102
 1 Birds of Paradise (dmr) 439
-1 Black Market Connections (msc) 155
+1 Black Market Connections (plst) LCC-181
 1 Blasphemous Act (soc) 238
 1 Blood Crypt (trk) 278
 1 Bloom Tender (ecl) 166
@@ -14,7 +14,7 @@
 1 Cinder Glade (fic) 380
 1 Command Tower (mkc) 256
 1 Conqueror's Flail (fic) 340
-1 Cultivate (trc) 460
+1 Cultivate (m21) 317
 1 Deadly Dispute (msc) 794
 1 Demonic Tutor (cmm) 150
 1 Dockside Extortionist (2x2) 360
@@ -52,7 +52,7 @@
 1 Old Gnawbone (afr) 296
 1 Overgrown Tomb (trk) 289
 1 Pitiless Plunderer (fic) 281
-1 Professional Face-Breaker (trc) 453
+1 Professional Face-Breaker (snc) 426
 1 Ragavan, Nimble Pilferer (mh2) 315
 1 Revel in Riches (plst) XLN-117
 1 Rootbound Crag (fic) 416

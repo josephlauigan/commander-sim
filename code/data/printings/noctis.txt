@@ -16,6 +16,7 @@
 1 Cut Down (dmu) 432
 1 Damnation (2x2) 353
 1 Deadly Dispute (sld) 2091
+1 Dread Return (sld) 2564
 1 Emet-Selch of the Third Seat (fic) 473
 1 Emry, Lurker of the Loch (peld) 43p
 1 Entomb (mp2) 23

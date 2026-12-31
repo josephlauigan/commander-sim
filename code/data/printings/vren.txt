@@ -1,8 +1,8 @@
 1 An Offer You Can't Refuse (fic) 267
 1 Arcane Denial (msc) 147
 1 Arcane Signet (fic) 333
-1 Archmage's Charm (h1r) 7
-1 Bitter Triumph (soa) 26
+1 Archmage's Charm (otp) 8
+1 Bitter Triumph (sch) 42
 1 Bitterblossom (2x2) 69
 1 Brainstorm (5ed) 76
 1 Choked Estuary (who) 261
@@ -35,7 +35,7 @@
 1 Shark Typhoon (iko) 67
 11 Island (mdd) 294
 1 Jace, the Mind Sculptor (2xm) 56
-1 Kindred Dominance (msc) 156
+1 Kindred Dominance (cmm) 169
 1 Lazotep Plating (scd) 57
 1 Lim-Dûl's Vault (all) 107
 1 Mass Polymorph (m11) 64
@@ -52,13 +52,13 @@
 1 Preordain (sch) 39
 1 Proteus Staff (mrd) 230
 1 Quicksilver Amulet (ulg) 130
-1 Rapid Hybridization (soc) 198
+1 Rapid Hybridization (lcc) 166
 1 Ravenform (lcc) 167
 1 Reality Shift (tdc) 163
 1 Reconnaissance Mission (iko) 65
 1 Resculpt (cmm) 115
 1 Retrofitter Foundry (drc) 136
-1 Rewind (9ed) 94★
+1 Rewind (9ed) 94
 1 Scroll Rack (cmr) 337
 1 Shipwreck Marsh (fra) 189
 1 Snap (ulg) 43
@@ -69,11 +69,11 @@
 1 Swan Song (eoc) 46
 1 Swiftfoot Boots (trc) 501
 1 Synthetic Destiny (c15) 15
-1 Talisman of Dominance (trc) 505
+1 Talisman of Dominance (mrd) 253
 1 The Meathook Massacre (inr) 122
 1 Three Steps Ahead (otj) 75
-1 Tidespout Tyrant (rvr) 320
-1 Toxrill, the Corrosive (vow) 132
+1 Tidespout Tyrant (rvr) 63
+1 Toxrill, the Corrosive (plst) VOW-132
 1 Underground River (wc98) bs362
 1 Vren, the Relentless (blb) 354
 1 Watery Grave (trk) 306
