@@ -837,7 +837,7 @@ proxy = [
 ]
 
 [deck.korvold]
-# 2026-12-30 (JD, from JD's leftover cards; list change only, not simulated): Infernal Grasp and Assassin's Trophy (both `proxy`) out for Lash of the Balrog and Grub's Command (`have`: JD's copies; no printing given yet for Grub's Command, so its printing line waits for JD). Proxies 29 => 27.
+# 2026-12-30 (JD, from JD's leftover cards; list change only, not simulated): Infernal Grasp and Assassin's Trophy (both `proxy`) out for Lash of the Balrog and Grub's Command (`have`: JD's copies). Proxies 29 => 27.
 # 2026-12-30 (JD, from JD's tagged Archidekt list; no list change): statuses and printings re-recorded (Have and Getting are `have`, no tag is `proxy`), so nothing is `missing`: every card JD does not own is a proxy. Confirmed.
 # 2026-12-30 (JD, later; list change only, not simulated): Atsushi, the Blazing Sky (`missing`: JD traded the foil) out for Big Score (`have`: JD's copy, from the Loot deck, snc 102).
 # 2026-12-30 (JD; list only, not simulated): new deck, built from the broken-up Arzakon and Loot decks. `have`: JD's cards from those decks; `missing`: to buy (JD thinks a Woe Strider is in the bulk). Proxies 22. Not confirmed from a tagged list yet.
