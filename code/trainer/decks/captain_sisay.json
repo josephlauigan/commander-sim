@@ -1680,7 +1680,7 @@
       "cost": "{2}",
       "mv": 2,
       "type": "Artifact — Equipment",
-      "text": "Whenever equipped creature deals combat damage to a player, you may draw two cards. If you do, discard a card.\nEquip {1}",
+      "text": "Whenever equipped creature deals combat damage to a player, you may draw two cards. If you do, discard a card.\nEquip {1} ({1}: Attach to target creature you control. Equip only as a sorcery.)",
       "job": "flow",
       "also": [],
       "quiz": true,
@@ -2617,7 +2617,7 @@
         "situation": "Sisay can search. Their engine depends only on triggered abilities of permanents from permanents entering."
       },
       {
-        "id": "m19",
+        "id": "m31",
         "board": [
           "Elspeth, Sun's Champion",
           "Forest",
@@ -2749,7 +2749,7 @@
         "situation": "It is your main phase. Sisay has been out since last turn. An opponent's Ghostly Prison is out."
       },
       {
-        "id": "m23",
+        "id": "m32",
         "board": [
           "Conclave Mentor",
           "Mask of Memory"
@@ -2774,7 +2774,7 @@
         "situation": "The Mask was equipped before this attack."
       },
       {
-        "id": "m24",
+        "id": "m33",
         "board": [
           "Captain Sisay",
           "Mask of Memory"
@@ -2799,7 +2799,7 @@
         "situation": "The Mask is already equipped."
       },
       {
-        "id": "m25",
+        "id": "m34",
         "board": [
           "Shalai, Voice of Plenty",
           "Mask of Memory",

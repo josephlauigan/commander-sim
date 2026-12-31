@@ -906,7 +906,7 @@
         "Doomsday",
         "Emergence Zone"
       ],
-      "bad": "It exiles what would go to your graveyard, so Yawgmoth's Will and Academy Rector stop working. Never pay more life than your library has cards.",
+      "bad": "It exiles what would go to your graveyard, so Academy Rector does nothing and Yawgmoth's Will can use only cards that were already there. Never pay more life than your library has cards.",
       "without": "One fewer engine if Necropotence is removed."
     },
     {
