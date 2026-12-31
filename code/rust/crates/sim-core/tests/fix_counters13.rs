@@ -1506,3 +1506,34 @@ fn a_person_names_what_forum_familiar_returns() {
     stack::settle_stack(&mut g).unwrap();
     assert!(g.perm(angel).on_bf && !g.perm(ring).on_bf, "{}", log(&g));
 }
+
+#[test]
+fn a_person_copies_a_token_or_a_land() {
+    for (name, wants) in [("Flash Photography", "Plains"), ("Heat Shimmer", "Serpent")] {
+        let mut g = game();
+        perm(&mut g, P0, "Grave Titan");
+        lands(&mut g, P0, "Plains", 1, false);
+        sim_core::engine::zones::make_tokens(
+            &mut g,
+            P0,
+            zones::Tokens { types: vec!["serpent"], ..zones::Tokens::new(1, 3) },
+        )
+        .unwrap();
+        let c = take(&mut g, P1, name);
+        g.player_mut(P1).hand.push(c);
+        mana(&mut g, P1);
+        let mut done = false;
+        watch(&mut g, P1, move |_, r| {
+            if priority(r) {
+                let go = !std::mem::replace(&mut done, true);
+                Answer::Action(if go { json!({"do":"cast","card":0}) } else { json!({"do":"pass"}) })
+            } else {
+                choice(r, wants).unwrap_or(Answer::Pick(0))
+            }
+        });
+        sim_core::human::human::human_main(&mut g, P1, false).unwrap();
+        let mine = g.player(P1).perms.iter().chain(g.player(P1).lands.iter()).copied();
+        let made: Vec<_> = mine.filter(|&m| g.perm(m).token).map(|m| g.perm(m).name.to_string()).collect();
+        assert!(!made.is_empty() && !made.iter().any(|n| n.contains("Titan")), "{name}: {made:?}\n{}", log(&g));
+    }
+}

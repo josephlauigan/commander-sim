@@ -277,19 +277,18 @@ fn token_prio(g: &Game, p: PlayerId, c: CardId) -> i32 {
     }
 }
 
-/// what a person's token-copy spell c may name, by its words (a token with no card behind it can't be copied here)
+/// what a person's token-copy spell c may name, by its words
 pub(crate) fn person_copy_targets(g: &Game, p: PlayerId, c: CardId) -> Vec<PermId> {
     let kind = kind_of(&g.db.get(c).name);
     crate::human::cards::any_target(g, p, g.db.get(c).colors, &|m| {
         let mine = g.perm(m).owner == p;
         let art = || crate::engine::values::ptypes(g, m).has(Types::ARTIFACT);
-        g.perm(m).cd.is_some()
-            && match kind {
-                Kind::Creature => g.is_creature(m),
-                Kind::OwnCreature => mine && g.is_creature(m),
-                Kind::OwnArtOrCreature => mine && (g.is_creature(m) || art()),
-                _ => true,
-            }
+        match kind {
+            Kind::Creature => g.is_creature(m),
+            Kind::OwnCreature => mine && g.is_creature(m),
+            Kind::OwnArtOrCreature => mine && (g.is_creature(m) || art()),
+            _ => true,
+        }
     })
 }
 
@@ -321,17 +320,27 @@ fn token_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
     };
     crate::glog!(g, "    {n}: a token copy of {}", g.perm(t).name);
     // Molten Duplication's token is an artifact in addition to its other types
-    let exc = (n == "Molten Duplication").then(|| CopyExc { add_types: Types::ARTIFACT, ..CopyExc::default() });
-    if let Some(m) = crate::engine::zones::enter_copy_of(g, p, t, exc)?
-        && g.perm(m).on_bf
-        && !lasting
-    {
-        let x = g.perm_mut(m);
-        x.sick = false; // haste
-        if n == "Heat Shimmer" {
-            x.temp = true; // exiled at the end step
-        } else {
-            x.data.set(DataKey::EotSac, Val::Bool(true)); // sacrificed at the end step
+    let artifact = n == "Molten Duplication";
+    let made: Vec<PermId> = if g.perm(t).cd.is_some() {
+        let exc = artifact.then(|| CopyExc { add_types: Types::ARTIFACT, ..CopyExc::default() });
+        crate::engine::zones::enter_copy_of(g, p, t, exc)?.into_iter().collect()
+    } else {
+        // a token with no card behind it (only a person names one)
+        let made = crate::engine::zones::token_copy_of(g, p, t, &[])?;
+        for &m in made.iter().filter(|_| artifact) {
+            g.perm_mut(m).data.set(DataKey::Artifact, Val::Bool(true));
+        }
+        made
+    };
+    for m in made {
+        if g.perm(m).on_bf && !lasting {
+            let x = g.perm_mut(m);
+            x.sick = false; // haste
+            if n == "Heat Shimmer" {
+                x.temp = true; // exiled at the end step
+            } else {
+                x.data.set(DataKey::EotSac, Val::Bool(true)); // sacrificed at the end step
+            }
         }
     }
     Ok("gy")

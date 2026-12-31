@@ -1507,15 +1507,27 @@ fn dovin_tax(g: &Game, src: Src, caster: PlayerId, c: CardId) -> i32 {
 }
 
 // ================================================================== more single-card clauses
-/// rules._freeze: Frost Titan taps a creature or artifact; it doesn't untap during its controller's next untap step
+/// rules._freeze: Frost Titan taps a permanent; it doesn't untap during its controller's next untap step. The AI takes a
+/// creature or artifact of an opponent's as the ability resolves; a person names any permanent as it goes on the stack
 fn freeze(g: &mut Game, src: PermId) -> Res {
     let o = g.perm(src).owner;
-    let chosen = if crate::human::is_human(g, o) {
-        super::common::frost_person(g, src, o)?
+    let cols = crate::engine::values::colors_of(g, src);
+    let named = if crate::human::is_human(g, o) {
+        let cands = crate::human::cards::any_target(g, o, cols, &|_| true);
+        let prompt = "Frost Titan: tap which permanent? (it doesn't untap next time)";
+        let Some(t) = crate::human::cards::pick_perm(g, o, "target", prompt, &cands, None)? else { return Ok(()) };
+        Some(t)
     } else {
-        best_opp_nonland(g, o, |g, m| g.is_creature(m) || card_is(g, m, Types::ARTIFACT))
+        None
     };
-    let Some(t) = chosen else { return Ok(()) };
+    if !trigger_window(g, o, Some(src), "tap a permanent", None)? {
+        return Ok(());
+    }
+    let target = match named {
+        Some(t) => Some(t).filter(|&t| g.perm(t).on_bf && crate::engine::values::may_target(g, o, cols, t)),
+        None => best_opp_nonland(g, o, |g, m| g.is_creature(m) || card_is(g, m, Types::ARTIFACT)),
+    };
+    let Some(t) = target else { return Ok(()) };
     g.perm_mut(t).tapped = true;
     g.perm_mut(t).data.set(DataKey::Frozen, Val::Int(1));
     crate::glog!(g, "    Frost Titan taps {} (it doesn't untap next turn)", g.perm(t).name);
@@ -1523,16 +1535,14 @@ fn freeze(g: &mut Game, src: PermId) -> Res {
 }
 
 fn frost(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
-    let o = g.perm(src).owner;
-    if m == src && trigger_window(g, o, Some(src), "tap a permanent", None)? {
+    if m == src {
         freeze(g, src)?;
     }
     Ok(())
 }
 
 fn frost_atk(g: &mut Game, src: Src, _p: PlayerId, atk: &[PermId], _d: PlayerId) -> Res<Vec<PermId>> {
-    let o = g.perm(src).owner;
-    if atk.contains(&src) && trigger_window(g, o, Some(src), "tap a permanent", None)? {
+    if atk.contains(&src) {
         freeze(g, src)?;
     }
     Ok(vec![])

@@ -149,9 +149,6 @@ fn koma_tap(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     if !koma_cost(g, p, m)? {
         return Ok(None);
     }
-    if !g.perm(t).on_bf {
-        return Ok(None); // (the target was the Serpent sacrificed)
-    }
     let what = format!("Koma taps {}", g.perm(t).name);
     let rule = one_perm(|_, _| true);
     stack::ability_run_at(g, p, Some(m), None, &what, None, &[Target::Perm(t)], rule, |g, now, _| {
