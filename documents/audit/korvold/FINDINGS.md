@@ -32,4 +32,4 @@ Not measured (no sim has run on this list). Nothing here is a finding yet.
 - **KB:** `cardgen find --name NAME --full` for the cards in, out and considered; `cardgen census --deck korvold` (data 2026-12-27, roles rules-only; `?` role tags unreviewed).
 
 ## Counts
-Eleven Treasure makers, three multipliers, the two-card combo, two upkeep wins, two sacrifice payoffs, five tutors, five Game Changers. They are recorded as a draft in `code/data/knowledge/deck_invariants.toml`; JD has not confirmed them.
+Eleven Treasure makers, three multipliers, the two-card combo, two upkeep wins, two sacrifice payoffs, five tutors, six removal cards (minimum 5, sweepers not counted), five Game Changers. They are recorded in `code/data/knowledge/deck_invariants.toml`; JD confirmed the minimums on 2026-12-30.
