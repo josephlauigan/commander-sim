@@ -1401,12 +1401,11 @@ fn kinnan_adds_colourless_to_a_talisman_tapped_for_colourless() {
 
 // ---------------------------------------------------------------- item 2: boards of the real decks
 /// Every deck in decks.json: random boards of its own mana sources, each cost its own cards print and a ten-pip one. No
-/// search is cut off and no answer is slow
+/// answer searches anywhere near the limit (counted work, not time: that depends on the machine and its load)
 #[test]
 fn boards_of_the_real_decks_stay_far_below_the_node_limit() {
     let mut rng = sim_core::rng::Rng::from_u64(0x4ada);
-    let before = sim_core::engine::mana_search::LIMIT_HITS.load(Ordering::Relaxed);
-    let (mut plans, mut slow) = (0u64, (0u128, String::new()));
+    let (mut plans, mut most) = (0u64, (0u64, String::new()));
     let start = Instant::now();
     for d in decks() {
         let mut g = board();
@@ -1451,26 +1450,21 @@ fn boards_of_the_real_decks_stay_far_below_the_node_limit() {
                 }
                 let u = mana_units(&b, P0, false);
                 for (generic, pips) in &costs {
-                    let t = Instant::now();
+                    let before = sim_core::engine::mana_search::nodes_visited();
                     plan_pay(&b, &u, *generic, pips);
-                    let t = t.elapsed().as_micros();
+                    let nodes = sim_core::engine::mana_search::nodes_visited() - before;
                     plans += 1;
-                    if t > slow.0 {
-                        slow = (t, format!("{} size {size}+{creatures}: {generic}+{pips}", d.key));
+                    if nodes > most.0 {
+                        most = (nodes, format!("{} size {size}+{creatures}: {generic}+{pips}", d.key));
                     }
                 }
             }
         }
     }
-    let hits = sim_core::engine::mana_search::LIMIT_HITS.load(Ordering::Relaxed) - before;
-    eprintln!(
-        "real decks: {plans} plans in {:?}, slowest {} us ({}); LIMIT_HITS delta={hits}",
-        start.elapsed(),
-        slow.0,
-        slow.1
-    );
-    // (the counter is shared with the tests that run at the same time; a search that is cut off takes over 20 ms)
-    assert!(plans > 10_000 && slow.0 < 10_000, "slowest {slow:?}");
+    eprintln!("real decks: {plans} plans in {:?}, the most search nodes {} ({})", start.elapsed(), most.0, most.1);
+    // (a search that is cut off has visited NODE_LIMIT of them)
+    let limit = u64::from(sim_core::engine::mana_search::NODE_LIMIT);
+    assert!(plans > 10_000 && most.0 < limit / 10, "most search nodes {most:?}");
 }
 
 // ---------------------------------------------------------------- item 6: plans played on a copy

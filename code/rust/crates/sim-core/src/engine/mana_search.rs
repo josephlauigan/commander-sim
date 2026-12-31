@@ -26,6 +26,11 @@ thread_local! {
     pub(crate) static NODES: std::cell::Cell<u64> = const { std::cell::Cell::new(0) };
 }
 
+/// `NODES` of this thread: what searching has cost, whatever the machine (for tests; no game reads it)
+pub fn nodes_visited() -> u64 {
+    NODES.with(std::cell::Cell::get)
+}
+
 /// the most mana a tap of unit w can make, by either ability
 fn most_of(w: &Unit) -> u32 {
     w.amt.max(w.lent_n)

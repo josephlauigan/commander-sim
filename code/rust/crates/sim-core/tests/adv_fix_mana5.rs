@@ -350,10 +350,28 @@ fn measure(pools: &[V]) -> (u64, u64, u64, u64) {
     let coloured = (0..5).map(|k| pools.iter().map(|m| u64::from(m[k])).max().unwrap_or(0)).sum();
     (costs, value, coloured, kinds)
 }
-/// Is `a` better than `b`: the untapped cards of `a` are worth more; or as much, `a` tapped nothing `b` kept, and with the
-/// floating mana `a` is worth more
-fn beats(a: &Left, b: &Left) -> bool {
-    let (x, y) = (measure(&a.untapped), measure(&b.untapped));
+/// the most coloured mana the untapped cards make together
+fn coloured(x: &Left) -> u32 {
+    x.untapped.iter().map(|m| m[..5].iter().map(|&n| u32::from(n)).sum()).max().unwrap_or(0)
+}
+/// the other uses the cards `x` left untapped still have: of these boards' cards only the Gardens has an ability of its
+/// own that asks {T} and adds no mana, and only Selvala can attack
+fn uses(cards: &[(&str, bool)], x: &Left) -> usize {
+    let keeps = |i: &usize| x.gone & 1 << i == 0;
+    let other = |n: &str| matches!(n, "The Mycosynth Gardens" | "Selvala, Heart of the Wilds");
+    (0..cards.len()).filter(keeps).filter(|&i| other(cards[i].0)).count()
+}
+/// Is `a` better than `b`: where both leave five or more coloured mana the other uses kept decide first (decision B).
+/// Then: in the payer's own main phase (where every board here stands) the mana that floats counts
+/// with what stays untapped, but only for a payment from which no tap can be omitted (decision A2; `joint`: it is one,
+/// and uses no last resort up). Then the untapped cards of `a` are worth more; or as much, `a` tapped nothing `b` kept,
+/// and with the floating mana `a` is worth more
+fn beats(cards: &[(&str, bool)], a: &Left, joint_a: bool, b: &Left, joint_b: bool) -> bool {
+    let many = coloured(a) >= 5 && coloured(b) >= 5;
+    let key = |x: &Left, joint: bool| {
+        (if many { uses(cards, x) } else { 0 }, joint.then(|| measure(&x.now)), measure(&x.untapped))
+    };
+    let (x, y) = (key(a, joint_a), key(b, joint_b));
     x > y || x == y && a.gone & !b.gone == 0 && measure(&a.now) > measure(&b.now)
 }
 type Untapped = HashMap<(u16, i32, V), Vec<V>>;
@@ -389,6 +407,15 @@ fn wasteful(
     let c = v(pips);
     let n = gen_ + pips.len() as u32;
     let mut seen: HashSet<(u16, i32, V)> = HashSet::new();
+    let pays = |&&(_, free, tied, _): &&S| {
+        let sum: V = std::array::from_fn(|k| free[k] + tied[k]);
+        sum.iter().map(|&x| u32::from(x)).sum::<u32>() >= n && covers(&sum, &c)
+    };
+    // the sets of cards that pay it at this rank or a better one: a tap can be omitted from any set that holds another
+    let paying: HashSet<u16> =
+        states.iter().filter(pays).filter(|s| rank_of(cards, life, s.0, s.3) <= rank).map(|s| s.0).collect();
+    let spent_last = if rank.0 { rank.2 } else { rank.1 };
+    let joint = |mask: u16| spent_last == 0 && !paying.iter().any(|&m| m != mask && m & !mask == 0);
     for &(mask, free, tied, now) in states {
         let sum: V = std::array::from_fn(|k| free[k] + tied[k]);
         let total: u32 = sum.iter().map(|&x| u32::from(x)).sum();
@@ -403,7 +430,7 @@ fn wasteful(
                     untapped: still(cards, r, spell, memo, mask, now, [0; 6]),
                     now: maximal(still(cards, r, spell, memo, mask, now, float)),
                 };
-                if beats(&other, left) {
+                if beats(cards, &other, joint(mask), left, joint(left.gone)) {
                     return Some(format!("a payment tapping {mask:b} and floating {float:?}"));
                 }
             }

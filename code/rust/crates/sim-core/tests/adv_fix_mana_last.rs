@@ -69,7 +69,6 @@ fn a_person_at_one_life_uses_the_painless_lent_colourless_mana() {
 // ------------------------------------------------------------------ NEW: the last round added these
 
 #[test]
-#[ignore = "engine audit: `pay_cost_ask` takes `paying_ability`, so a person's \"may pay\" for an ability can't use mana restricted to abilities (NEW, f43ff15a8)"]
 fn a_person_regenerates_with_mana_for_creature_abilities() {
     let mut bad = vec![];
     for name in ["Spectral Lynx", "Korlash, Heir to Blackblade"] {
@@ -87,7 +86,6 @@ fn a_person_regenerates_with_mana_for_creature_abilities() {
 }
 
 #[test]
-#[ignore = "engine audit: the first `pay` of a play ends `paying_ability`, so its second activation can't use mana restricted to abilities (NEW, f43ff15a8)"]
 fn a_second_activation_in_one_play_may_use_mana_for_creature_abilities() {
     // two activations of {2}{B}: six mana, two of them Shang-Chi's
     let mut g = board("B");
@@ -110,7 +108,6 @@ fn a_second_activation_in_one_play_may_use_mana_for_creature_abilities() {
 }
 
 #[test]
-#[ignore = "engine audit: `exert_for_haste` no longer exerts Arena for a creature whose combo needs haste (NEW, 67ffba0f4)"]
 fn a_krenko_that_completes_its_combo_still_gets_arenas_haste() {
     let mut g = board("R");
     perm(&mut g, P0, "Thornbite Staff");
@@ -128,7 +125,6 @@ fn a_krenko_that_completes_its_combo_still_gets_arenas_haste() {
 // ------------------------------------------------------------------ BRANCH: added earlier on this branch
 
 #[test]
-#[ignore = "engine audit: a person's filter activation (`pay_one_of_choice`) spends Arena's {R} and keeps its haste (BRANCH, the rest of defect 5)"]
 fn a_persons_filter_activation_uses_up_arenas_mana() {
     let mut g = board("RWU");
     perm(&mut g, P0, "Azorius Signet");
@@ -148,7 +144,6 @@ fn a_persons_filter_activation_uses_up_arenas_mana() {
 }
 
 #[test]
-#[ignore = "engine audit: a person's automatic filter activation (`spend_on_activation`) spends Arena's {R} before a plain one (BRANCH)"]
 fn a_persons_automatic_activation_spends_plain_red_before_arenas() {
     let mut g = board("RWU");
     perm(&mut g, P0, "Azorius Signet");
