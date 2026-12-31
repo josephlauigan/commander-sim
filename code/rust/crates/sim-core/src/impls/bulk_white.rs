@@ -19,7 +19,7 @@ use super::common::{AURA, AuraSpec, aura};
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::{cast_card, castable};
 use crate::engine::life::gain;
-use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell, total_mana_spell};
+use crate::engine::mana::{can_pay, can_pay_price, can_pay_spell, cost_of, pay, pay_spell, total_mana_spell};
 use crate::engine::removal::{apply_removal, legal_targets};
 use crate::engine::repl;
 use crate::engine::stack::{ability_window, counter_window, may_window, trigger_ability_window, trigger_window};
@@ -392,7 +392,7 @@ fn down_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res
     }
     let name = name_of(g, c).to_string();
     let (cg, cp) = cost_of(g, p, c);
-    let normal = can_pay_spell(g, p, c, cg, &cp, false);
+    let normal = can_pay_price(g, p, c, cg, &cp, false);
     let (gn, pips) = up_cost(&name).unwrap();
     let u = if name == EXALTED {
         if normal {
@@ -649,7 +649,7 @@ fn rean_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res
         return Ok(vec![]);
     }
     let (cg, cp) = cost_of(g, p, c);
-    if !can_pay_spell(g, p, c, cg, &cp, false) {
+    if !can_pay_price(g, p, c, cg, &cp, false) {
         return Ok(vec![]);
     }
     let Some((v, t)) = best_gy(g, p, name_of(g, c) == RECOMMISSION) else { return Ok(vec![]) };
@@ -733,17 +733,18 @@ pub(crate) fn cast_aura_on(
     pips: &str,
     color: Option<char>,
 ) -> Res<bool> {
-    if !castable(g, p, c, "hand") || !can_pay_spell(g, p, c, gn, pips, false) || !pay_spell(g, p, c, gn, pips, false)? {
+    if !castable(g, p, c, "hand") || !can_pay_spell(g, p, c, gn, pips, false) {
         return Ok(false);
     }
     if let Some(ch) = color {
         g.perm_mut(m).data.set(DataKey::ChosenColor, Val::Str(intern(&ch.to_string())));
     }
     g.attach_to = Some(m);
-    let r = cast_card(g, p, c, "hand", Ctx { target: Some(m), ..Ctx::default() });
+    let ctx = Ctx { target: Some(m), ..Ctx::default() };
+    let r = crate::engine::cast::cast_held(g, p, c, "hand", "hand", ctx, |h| pay_spell(h, p, c, gn, pips, false));
     g.attach_to = None;
     g.perm_mut(m).data.remove(DataKey::ChosenColor);
-    Ok(r? && live(g, m))
+    Ok(r?.resolved() && live(g, m))
 }
 
 // ------------------------------------------------------------------ protection from removal and wipes
@@ -839,16 +840,23 @@ pub fn cast_holy(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
     if foretold_turn(g, p, c).is_some() && !from_exile {
         return Ok(false); // foretold this turn: not yet
     }
-    if !castable(g, p, c, "hand") || !can_pay_spell(g, p, c, 2, "W", false) || !pay_spell(g, p, c, 2, "W", false)? {
+    let from = if from_exile { "exile" } else { "hand" };
+    if !castable(g, p, c, from) || !can_pay_spell(g, p, c, 2, "W", false) {
         return Ok(false);
     }
-    g.player_mut(p).impulse_long.retain(|x| x.0 != c);
-    if from_exile {
-        flag_now(g, p, "white_foretold_cast");
-    }
-    let r = cast_card(g, p, c, "hand", Ctx::default());
+    let pay = |h: &mut Game| {
+        if !pay_spell(h, p, c, 2, "W", false)? {
+            return Ok(false);
+        }
+        h.player_mut(p).impulse_long.retain(|x| x.0 != c);
+        if from_exile {
+            flag_now(h, p, "white_foretold_cast");
+        }
+        Ok(true)
+    };
+    let r = crate::engine::cast::cast_held(g, p, c, "hand", from, Ctx::default(), pay);
     g.player_mut(p).flag_turn.shift_remove(&intern("white_foretold_cast"));
-    r
+    Ok(r?.resolved())
 }
 
 /// Permanents you control gain indestructible until end of turn. If this spell was cast from exile, prevent all damage
@@ -996,7 +1004,7 @@ fn officer_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> R
         || !live(g, src)
         || x.neutered
         || !can_pay(g, p, 3, "W", false)
-        || g.player(p).library.len() < 4
+        || !crate::ai::guards::may_draw_keeping(g, p, 1, 4)
     {
         return Ok(vec![]);
     }
@@ -1126,7 +1134,7 @@ fn repel_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
 
 fn repel_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     let (cg, cp) = cost_of(g, p, c);
-    if !can_pay_spell(g, p, c, cg, &cp, false) || !castable(g, p, c, "hand") {
+    if !can_pay_price(g, p, c, cg, &cp, false) || !castable(g, p, c, "hand") {
         return Ok(vec![]);
     }
     let paid = crate::engine::ward::once_paid(g, p, |g| crate::engine::ward::pay_printed(g, p, c));
@@ -1565,7 +1573,9 @@ fn balan_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !live(g, src) || !can_pay(g, p, 1, "W", false) || balan_pull(g, p, src).is_empty() {
         return Ok(false);
     }
-    pay(g, p, 1, "W", false)?;
+    if !pay(g, p, 1, "W", false)? {
+        return Ok(false);
+    }
     if ability_window(g, p, Some(src), "attach all Equipment", Some(5.0), Some(src))? && live(g, src) {
         for e in balan_pull(g, p, src) {
             super::cloud::attach(g, e, src);

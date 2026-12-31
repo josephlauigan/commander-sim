@@ -366,7 +366,7 @@ pub fn combat_trick(g: &mut Game, p: PlayerId, atk: &[PermId], assign: &[(PermId
         }
         let (pa, ta, pb, tb) =
             (epow(g, a), crate::engine::values::etgh(g, a), epow(g, b), crate::engine::values::etgh(g, b));
-        let dt = g.perm(b).dt;
+        let dt = crate::engine::combat::deathtouch_bites(g, b);
         let a_dies = pb >= ta || dt;
         let b_dies = pa >= tb;
         let worth_a = g.perm(a).is_cmd || pval(g, a) >= 3.0;

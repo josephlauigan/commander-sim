@@ -19,7 +19,7 @@
 
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::life::{gain, lose_life};
-use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell, restr_ok};
+use crate::engine::mana::{can_pay, can_pay_price, pay, pay_price, restr_ok};
 use crate::engine::pool::Restr;
 use crate::engine::repl;
 use crate::engine::stack::{ability_window, ability_window_card, trigger_window};
@@ -44,7 +44,7 @@ const ANTMAN: &str = "Ant-Man, Elusive Avenger";
 const QUINJET: &str = "Avengers Quinjet";
 
 /// The deck's bookkeeping (a field of `Game`).
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, PartialEq)]
 pub struct T0c {
     /// Captain America, Living Legend has entered this game (so tapping looks for it)
     pub legend: bool,
@@ -862,7 +862,10 @@ fn tower_cols(g: &Game, p: PlayerId, _l: PermId) -> Colors {
 
 /// {4},{T}: look at the top three cards; a Hero card may go to your hand, the rest to the bottom
 fn tower_options(g: &mut Game, l: PermId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    if g.perm(l).tapped || g.player(p).library.len() < 3 || !super::lands::can_pay_without(g, p, l, 4, "") {
+    if g.perm(l).tapped
+        || !crate::ai::guards::may_draw_keeping(g, p, 1, 3)
+        || !super::lands::can_pay_without(g, p, l, 4, "")
+    {
         return Ok(vec![]);
     }
     Ok(vec![opt(if post.is_none() { 1.1 } else { 0.5 }, "Avengers Tower digs for a Hero".into(), tower_go, l.0 as i64)])
@@ -971,7 +974,7 @@ fn sac_defend(
         return Ok(());
     }
     let (gn, pips) = cost_of(g, d, c);
-    if !can_pay_spell(g, d, c, gn, &pips, false) {
+    if !can_pay_price(g, d, c, gn, &pips, false) {
         return Ok(());
     }
     let Some(t) = sac_pick(g, d) else { return Ok(()) };
@@ -990,7 +993,9 @@ fn sac_defend(
     if !(open >= life.min(8).max(life / 3) || at_risk >= 5.0) {
         return Ok(());
     }
-    pay_spell(g, d, c, gn, &pips, false)?;
+    if !pay_price(g, d, c, gn, &pips, false)? {
+        return Ok(());
+    }
     if let Some(i) = g.player(d).hand.iter().position(|&x| x == c) {
         g.player_mut(d).hand.remove(i);
     }

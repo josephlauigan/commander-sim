@@ -143,13 +143,14 @@ pub fn tap_creatures(g: &mut Game, p: PlayerId, what: &str) -> Res {
 /// else it asks. `c` is already out of its zone. False: they cancelled (nothing was cast).
 pub fn cast_free(g: &mut Game, p: PlayerId, c: CardId, owner: Option<PlayerId>) -> Res<bool> {
     let Some((mut ctx, costs)) = super::triggers_t1::free_cast(g, p, c)? else { return Ok(false) };
-    super::specs::pay_costs(g, p, c, &costs)?;
     ctx.owner = owner;
     g.last_x = 0;
-    crate::glog!(g, "    {} casts {} without paying its mana cost", g.player(p).name, g.db.get(c).name);
-    crate::engine::cast::clear_mana_record(g);
-    crate::engine::cast::cast_card(g, p, c, "lib", ctx)?;
-    Ok(true)
+    let cast = crate::engine::cast::cast_held(g, p, c, "lib", "exile", ctx, |h| {
+        super::specs::pay_costs(h, p, c, &costs)?;
+        crate::glog!(h, "    {} casts {} without paying its mana cost", h.player(p).name, h.db.get(c).name);
+        Ok(true)
+    })?;
+    Ok(cast.was_cast())
 }
 
 /// the same, asking first

@@ -52,11 +52,19 @@ pub(crate) fn stat(f: impl FnOnce(&mut Stats)) {
     STATS.with(|s| f(&mut s.borrow_mut()));
 }
 
+/// p cast an extra turn that ends in a loss after playing it out (Warrior's Oath) and these are the turns it played out:
+/// p's choices are its first ones there (no look-ahead, no sampling), so that the game goes as the play-out did
+pub fn on_played_out_turns(g: &Game, p: PlayerId) -> bool {
+    g.player(p).played_out && (g.doomed_turn == Some(p) || g.extra_turns.contains(&(p, true)))
+}
+
 /// search.enabled: does p decide by look-ahead here?
 pub fn enabled(g: &mut Game, p: PlayerId) -> bool {
-    let _ = p;
     if g.in_search || g.settings.ai != AiMode::Lookahead {
         return false;
+    }
+    if on_played_out_turns(g, p) {
+        return false; // the play-out that chose them has no look-ahead
     }
     let s = &g.settings.search;
     if g.players.iter().map(|q| q.perms.len()).sum::<usize>() > s.board_limit {
@@ -114,25 +122,59 @@ pub fn clone(g: &mut Game) -> Game {
     g.log = log;
     g.audit = audit; // --- ai-audit
     g.probe_audit = probe_audit;
-    // A playout owns a new call stack: no Visitor driver is running in the copy.
-    for p in &mut g2.players {
-        p.visitor_busy = false;
-        p.visitor_pending = 0;
-    }
-    g2.cur_cast = None;
-    g2.resolving = 0;
-    g2.trig_probe = false;
-    g2.trig_current = None; // pending triggers come along (play_on settles them)
+    new_call_stack(&mut g2);
     // (a failure here is the work limit, which the playout meets again at its next step)
     let _ = crate::engine::damage::settle(&mut g2);
     g2
+}
+
+/// `clone` of a game that may only be read
+pub fn copy_of(g: &Game) -> Game {
+    let mut g2 = g.clone();
+    (g2.log, g2.audit, g2.probe_audit) = (None, None, None);
+    new_call_stack(&mut g2);
+    g2
+}
+
+/// A copy owns a new call stack: nothing that is running in the game copied from will ever finish in it, so what that
+/// code set for its own duration goes back to rest. What waits on the board, the stack and the trigger queue stays, and
+/// so do the permissions and intents of the spell or line in progress (`gy_now`, `exile_intent`, `combo_spell`,
+/// `gifts_intent`, `plan_for`, a planner's `plan_tutor` and `plan_x`)
+fn new_call_stack(g: &mut Game) {
+    for p in &mut g.players {
+        // no Visitor driver is running in the copy, and no tutor is choosing
+        (p.visitor_busy, p.visitor_pending, p.to_top) = (false, 0, false);
+    }
+    // nothing is resolving, and no chain is nested (pending triggers come along: `play_on` settles them)
+    (g.resolving, g.dsl_depth, g.chatter_depth, g.blink_depth, g.sphinx_depth) = (0, 0, 0, 0, 0);
+    // no cast, payment or entering permanent is under way
+    (g.cur_cast, g.cast_target, g.attach_to, g.pay_for, g.sac_reserved) = (None, None, None, None, None);
+    g.cleared = None;
+    g.cast_depth = 0;
+    (g.skip_etb, g.last_cast_etb, g.aura_put, g.no_fang, g.spent_keep, g.in_rtf) =
+        (false, false, false, false, false, false);
+    g.entering_spent = 0;
+    g.tap_cols = Default::default();
+    g.keep_untapped.clear();
+    g.thief_chain.clear();
+    // no removal, wipe or departure is under way
+    (g.cur_batch, g.dying, g.exiling, g.leaving, g.rem_src, g.destroyer) = (None, None, None, None, None, None);
+    g.noregen = false;
+    // nothing is dealing damage
+    (g.damage_src, g.damage_dealt) = (None, 0);
+    // no trigger is being probed, chosen for or resolved
+    (g.trig_probe, g.trig_choosing, g.probe_chooses) = (false, false, false);
+    (g.trig_current, g.trig_ctl, g.trig_choice, g.damage_batch, g.t6_going) = (None, None, None, None, None);
+    (g.trig_abs, g.discard_ev, g.draw_ord, g.responding) = (0, 0, 0, 0);
+    g.probe_wins.clear();
+    g.trig_pending.clear();
 }
 
 /// search.determinize: hide what `me` can't know: re-deal opponents' hands from hand and library, shuffle my library
 pub fn determinize(g2: &mut Game, me: PlayerId, rng: &mut Rng) {
     // --- ai-fix: I: the cards `me` put on top of its own library itself stay there (Vampiric Tutor's card was shuffled
     // away, so no playout saw the line it completes next turn)
-    let known = crate::engine::tutors::known_top(g2, me).len();
+    let known = crate::engine::tutors::seen_top(g2, me);
     for i in 0..g2.players.len() {
         let q = &mut g2.players[i];
         if q.id == me {
@@ -950,7 +992,7 @@ pub(crate) fn playout_main_kept(
 /// p kept the mana up for the held card h: it is still in hand and p can pay for it now
 pub fn kept_up(g: &Game, p: PlayerId, h: CardId) -> bool {
     let (cg, cp) = crate::engine::mana::cost_of(g, p, h);
-    g.player(p).hand.contains(&h) && crate::engine::mana::can_pay_spell(g, p, h, cg, &cp, false)
+    g.player(p).hand.contains(&h) && crate::engine::mana::can_pay_price(g, p, h, cg, &cp, false)
 }
 
 /// search.play_on_after_phase: the chosen play is made and the phase finished: go on from the next step. `kept` is

@@ -25,11 +25,11 @@ fn say(s: impl Into<String>) -> Res<Why> {
 }
 
 fn cost(g: &Game, p: PlayerId, gn: u32, pips: &str, what: &str) -> Why {
-    mana::cost_problem(g, p, gn, pips).map(|why| format!("Can't activate {what}. {why}"))
+    mana::ability_cost_problem(g, p, gn, pips).map(|why| format!("Can't activate {what}. {why}"))
 }
 
-fn pay(g: &mut Game, p: PlayerId, gn: u32, pips: &str, what: &str) -> Why {
-    mana::pay_from_pool(g, p, gn, pips).map(|why| format!("Can't activate {what}. {why}"))
+fn pay(g: &mut Game, p: PlayerId, gn: u32, pips: &str, what: &str) -> Res<Why> {
+    Ok(mana::pay_ability_from_pool(g, p, gn, pips)?.map(|why| format!("Can't activate {what}. {why}")))
 }
 
 /// why m can't pay a {T} cost now (tapped, or summoning sick without haste)
@@ -333,7 +333,7 @@ fn pathmage(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     let Some(t) = pick_target(g, p, "Amphin Pathmage: which creature can't be blocked this turn?", &cands)? else {
         return Ok(None);
     };
-    if let Some(w) = pay(g, p, 2, "U", W) {
+    if let Some(w) = pay(g, p, 2, "U", W)? {
         return say(w);
     }
     aimed(g, p, m, false, "can't be blocked", t, cands, |g, t| {
@@ -356,7 +356,7 @@ fn witch(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     let cands = creatures(g, p, false);
     let Some(t) = pick_target(g, p, "Chittering Witch: -2/-2 on which creature?", &cands)? else { return Ok(None) };
     let Some(f) = pick_cost(g, p, "Chittering Witch: sacrifice which creature?", &fodder)? else { return Ok(None) };
-    if let Some(w) = pay(g, p, 1, "B", W) {
+    if let Some(w) = pay(g, p, 1, "B", W)? {
         return say(w);
     }
     sacrifice(g, p, f)?;
@@ -392,7 +392,7 @@ fn canker(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     } else {
         None
     };
-    if let Some(w) = pay(g, p, 1, "", W) {
+    if let Some(w) = pay(g, p, 1, "", W)? {
         return say(w);
     }
     let cd = g.perm(m).cd;
@@ -452,7 +452,7 @@ fn cratermaker(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
         return say("There is no such target.");
     }
     let Some(t) = pick_target(g, p, "Goblin Cratermaker: which target?", &cands)? else { return Ok(None) };
-    if let Some(w) = pay(g, p, 1, "", W) {
+    if let Some(w) = pay(g, p, 1, "", W)? {
         return say(w);
     }
     sacrifice(g, p, m)?;
@@ -502,7 +502,7 @@ fn hireling(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     let x = xs[k];
     let cands = creatures(g, p, false);
     let Some(t) = pick_target(g, p, "Grim Hireling: -X/-X on which creature?", &cands)? else { return Ok(None) };
-    if let Some(w) = pay(g, p, 0, "B", W) {
+    if let Some(w) = pay(g, p, 0, "B", W)? {
         return say(w);
     }
     for _ in 0..x {
@@ -661,7 +661,7 @@ fn mons(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
         return say("You control no Goblin to sacrifice.");
     }
     let Some(f) = pick_cost(g, p, "Pashalik Mons: sacrifice which Goblin?", &gobs)? else { return Ok(None) };
-    if let Some(w) = pay(g, p, 3, "R", W) {
+    if let Some(w) = pay(g, p, 3, "R", W)? {
         return say(w);
     }
     sacrifice(g, p, f)?;
@@ -687,7 +687,7 @@ fn pia_pump(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
         return say("There is no artifact creature to target.");
     }
     let Some(t) = pick_target(g, p, "Pia Nalaar: +1/+0 on which artifact creature?", &cands)? else { return Ok(None) };
-    if let Some(w) = pay(g, p, 1, "R", W) {
+    if let Some(w) = pay(g, p, 1, "R", W)? {
         return say(w);
     }
     aimed(g, p, m, false, "+1/+0", t, cands, |g, t| {
@@ -723,7 +723,7 @@ fn pia_block(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     else {
         return Ok(None);
     };
-    if let Some(w) = pay(g, p, 1, "", W) {
+    if let Some(w) = pay(g, p, 1, "", W)? {
         return say(w);
     }
     if k < arts.len() {
@@ -780,7 +780,7 @@ fn sai(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
             treasures += 1;
         }
     }
-    if let Some(w) = pay(g, p, 1, "U", W) {
+    if let Some(w) = pay(g, p, 1, "U", W)? {
         return say(w);
     }
     for a in chosen_perms {
@@ -812,7 +812,7 @@ fn sabertooth(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     else {
         return Ok(None);
     };
-    if let Some(w) = pay(g, p, 1, "G", W) {
+    if let Some(w) = pay(g, p, 1, "G", W)? {
         return say(w);
     }
     let t = if k == 0 { None } else { Some(cands[k - 1]) };
@@ -847,12 +847,12 @@ fn vilis(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     if let Some(w) = cost(g, p, 0, "B", W) {
         return say(w);
     }
-    if g.player(p).life <= 2 {
+    if !crate::engine::mana::can_pay_life(g, p, 2) {
         return say("You don't have the life to pay.");
     }
     let cands = creatures(g, p, false);
     let Some(t) = pick_target(g, p, "Vilis: -1/-1 on which creature?", &cands)? else { return Ok(None) };
-    if let Some(w) = pay(g, p, 0, "B", W) {
+    if let Some(w) = pay(g, p, 0, "B", W)? {
         return say(w);
     }
     crate::engine::life::lose_life(g, p, 2, Some(p), "other", None)?;
@@ -867,7 +867,7 @@ fn wayfarer(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     if !g.opps(p).any(|q| g.player(q).lands.len() > g.player(p).lands.len()) {
         return say("No opponent controls more lands than you.");
     }
-    if let Some(w) = pay(g, p, 0, "W", W) {
+    if let Some(w) = pay(g, p, 0, "W", W)? {
         return say(w);
     }
     tap(g, m);
@@ -894,7 +894,7 @@ fn spinner(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     let Some(t) = pick_target(g, p, "Destiny Spinner: which land becomes a creature?", &cands)? else {
         return Ok(None);
     };
-    if let Some(w) = pay(g, p, 3, "G", W) {
+    if let Some(w) = pay(g, p, 3, "G", W)? {
         return say(w);
     }
     aimed(g, p, m, false, "becomes an Elemental", t, cands, |g, t| {
@@ -914,7 +914,7 @@ fn displacer(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
         return say("There is no other creature to target.");
     }
     let Some(t) = pick_target(g, p, "Eldrazi Displacer: exile which creature?", &cands)? else { return Ok(None) };
-    if let Some(w) = pay(g, p, 3, "", W) {
+    if let Some(w) = pay(g, p, 3, "", W)? {
         return say(w);
     }
     aimed(g, p, m, false, "blink", t, cands, |g, t| {
@@ -942,7 +942,7 @@ fn speaker(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
         return say("There is no other permanent to target.");
     }
     let Some(t) = pick_target(g, p, "Formidable Speaker: untap which permanent?", &cands)? else { return Ok(None) };
-    if let Some(w) = pay(g, p, 1, "", W) {
+    if let Some(w) = pay(g, p, 1, "", W)? {
         return say(w);
     }
     tap(g, m);
@@ -965,7 +965,7 @@ fn patriot(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
         return say("You control no other creature to target.");
     }
     let Some(t) = pick_target(g, p, "Patriot: +2/+0 and hexproof on which creature?", &cands)? else { return Ok(None) };
-    if let Some(w) = pay(g, p, 2, "", W) {
+    if let Some(w) = pay(g, p, 2, "", W)? {
         return say(w);
     }
     tap(g, m);
@@ -1008,7 +1008,7 @@ fn deathrite(g: &mut Game, p: PlayerId, m: PermId, pip: &str, spells: bool) -> R
         return Ok(None);
     };
     let (q, c) = cands[k];
-    if let Some(w) = pay(g, p, 0, pip, W) {
+    if let Some(w) = pay(g, p, 0, pip, W)? {
         return say(w);
     }
     tap(g, m);
@@ -1254,7 +1254,7 @@ fn engineer(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     let Some(art) = pick_artifacts(g, p, 1, "Goblin Engineer: sacrifice which artifact?", None)? else {
         return say("You control no artifact to sacrifice.");
     };
-    if let Some(w) = pay(g, p, 0, "R", W) {
+    if let Some(w) = pay(g, p, 0, "R", W)? {
         return say(w);
     }
     tap(g, m);
@@ -1357,7 +1357,7 @@ fn dig(g: &mut Game, p: PlayerId, n: usize, pred: &dyn Fn(&Game, CardId) -> bool
 }
 
 fn kinnan(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
-    if let Some(w) = pay(g, p, 5, "GU", "Kinnan, Bonder Prodigy") {
+    if let Some(w) = pay(g, p, 5, "GU", "Kinnan, Bonder Prodigy")? {
         return say(w);
     }
     plain(g, p, m, false, "look at the top five cards", move |g| {
@@ -1376,7 +1376,7 @@ fn loot(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     if let Some(w) = tap_problem(g, p, m) {
         return say(w);
     }
-    if let Some(w) = pay(g, p, 4, "GG", "Loot, Exuberant Explorer") {
+    if let Some(w) = pay(g, p, 4, "GG", "Loot, Exuberant Explorer")? {
         return say(w);
     }
     tap(g, m);
@@ -1394,7 +1394,7 @@ fn loot(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
 }
 
 fn officer(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
-    if let Some(w) = pay(g, p, 3, "W", "Recruitment Officer") {
+    if let Some(w) = pay(g, p, 3, "W", "Recruitment Officer")? {
         return say(w);
     }
     plain(g, p, m, false, "look at the top four cards", move |g| {
@@ -1449,7 +1449,7 @@ fn magus(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     };
     let x = xs[k] as usize;
     let Some(ts) = pick_costs(g, p, "Magus of the Candelabra: untap which land?", &lands, x)? else { return Ok(None) };
-    if let Some(w) = pay(g, p, x as u32, "", "Magus of the Candelabra") {
+    if let Some(w) = pay(g, p, x as u32, "", "Magus of the Candelabra")? {
         return say(w);
     }
     tap(g, m);
@@ -1490,7 +1490,7 @@ fn mina(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
         return say("You control no land to return.");
     }
     let Some(_) = bounce_land_cost(g, p, "Mina and Denn: return which land to your hand?")? else { return Ok(None) };
-    if let Some(w) = pay(g, p, 0, "RG", W) {
+    if let Some(w) = pay(g, p, 0, "RG", W)? {
         return say(w);
     }
     aimed(g, p, m, false, "trample", t, cands, |g, t| {
@@ -1540,7 +1540,7 @@ fn nyx_weaver(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
         return Ok(None);
     };
     let c = cards[k];
-    if let Some(w) = pay(g, p, 1, "BG", W) {
+    if let Some(w) = pay(g, p, 1, "BG", W)? {
         return say(w);
     }
     zones::exile_perm(g, m)?; // exiled as the cost: into exile, and the exile event fires
@@ -1567,7 +1567,7 @@ fn oboro(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     let Some(_) = bounce_land_cost(g, p, "Oboro Breezecaller: return which land to your hand?")? else {
         return Ok(None);
     };
-    if let Some(w) = pay(g, p, 2, "", W) {
+    if let Some(w) = pay(g, p, 2, "", W)? {
         return say(w);
     }
     aimed(g, p, m, false, "untap", t, cands, |g, t| {
@@ -1591,7 +1591,7 @@ fn preston(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     }
     let Some(t) = pick_target(g, p, "Preston: exile which nonland permanent?", &cands)? else { return Ok(None) };
     let Some(five) = pick_costs(g, p, "Preston: sacrifice which Illusion?", &ill, 5)? else { return Ok(None) };
-    if let Some(w) = pay(g, p, 1, "W", W) {
+    if let Some(w) = pay(g, p, 1, "W", W)? {
         return say(w);
     }
     for x in five {
@@ -1688,7 +1688,7 @@ fn technomancer(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     let Some(sac) = pick_artifacts(g, p, x, "Ruthless Technomancer: sacrifice which artifact?", None)? else {
         return Ok(None);
     };
-    if let Some(w) = pay(g, p, 2, "B", W) {
+    if let Some(w) = pay(g, p, 2, "B", W)? {
         return say(w);
     }
     sac_artifacts(g, p, sac)?;
@@ -1702,7 +1702,7 @@ fn technomancer(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
 }
 
 fn sisay(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
-    if let Some(w) = pay(g, p, 0, "WUBRG", "Sisay") {
+    if let Some(w) = pay(g, p, 0, "WUBRG", "Sisay")? {
         return say(w);
     }
     plain(g, p, m, false, "search for a legendary permanent card", move |g| {
@@ -1741,7 +1741,26 @@ fn skrelv(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
         return Ok(None);
     };
     let ch = ['W', 'U', 'B', 'R', 'G'][k];
-    if !crate::impls::tymna_cards::skrelv_activate(g, m, p, t, ch, 2)? {
+    // {W/P}: the person's choice; life is never paid unasked
+    let mut ls = vec![];
+    if mana::cost_problem(g, p, 0, "W").is_none() {
+        ls.push("pay {W}".to_string());
+    }
+    if crate::engine::mana::can_pay_life(g, p, 2) {
+        ls.push("pay 2 life".to_string());
+    }
+    if ls.is_empty() {
+        return say("Can't activate Skrelv: pay {W} or 2 life.");
+    }
+    // (mana alone is no question)
+    let by_mana = if ls == ["pay {W}"] {
+        true
+    } else {
+        let prompt = "Skrelv: pay {W/P} with mana or life?";
+        let Some(k) = choices::choose(g, p, "choose", prompt, &ls, Some("cancel"), None)? else { return Ok(None) };
+        ls[k] == "pay {W}"
+    };
+    if !crate::impls::tymna_cards::skrelv_activate(g, m, p, t, ch, Some(by_mana))? {
         return say("Can't activate Skrelv: pay {W} or 2 life.");
     }
     crate::engine::life::check_state(g)?;
@@ -1772,7 +1791,7 @@ fn scoundrel(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     else {
         return Ok(None);
     };
-    if let Some(w) = pay(g, p, 1, "", W) {
+    if let Some(w) = pay(g, p, 1, "", W)? {
         return say(w);
     }
     tap(g, m);
@@ -1814,7 +1833,7 @@ fn urza(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     if let Some(w) = tap_problem(g, p, m) {
         return say(w);
     }
-    if let Some(w) = pay(g, p, 1, "", W) {
+    if let Some(w) = pay(g, p, 1, "", W)? {
         return say(w);
     }
     tap(g, m);
@@ -1855,7 +1874,7 @@ fn eladamri(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     else {
         return Ok(None);
     };
-    if let Some(w) = pay(g, p, 0, "G", W) {
+    if let Some(w) = pay(g, p, 0, "G", W)? {
         return say(w);
     }
     tap(g, m);
@@ -1892,26 +1911,10 @@ fn drivnod(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
         return say("Your graveyard holds fewer than three creature cards.");
     }
     // {B/P}{B/P}: each pip is {B} or 2 life
-    let mut pips = String::new();
-    let mut life = 0;
-    for i in 0..2 {
-        let b = mana::cost_problem(g, p, 0, &format!("{pips}B")).is_none();
-        if b && g.player(p).life > life + 2 {
-            let ls = ["pay {B}".to_string(), "pay 2 life".to_string()];
-            let k = choices::choose_one(g, p, "choose", &format!("Drivnod: pay {{B/P}} ({} of 2)", i + 1), &ls)?;
-            if k == 0 {
-                pips.push('B');
-            } else {
-                life += 2;
-            }
-        } else if b {
-            pips.push('B');
-        } else if g.player(p).life > life + 2 {
-            life += 2;
-        } else {
-            return say("Can't activate Drivnod. You can't pay {B/P}{B/P}.");
-        }
-    }
+    let (pips, life) = match phyrexian(g, p, 0, 2, 'B', "Drivnod")? {
+        Ok(x) => x,
+        Err(why) => return say(&why),
+    };
     let Some(three) = ({
         let mut left = cards.clone();
         let mut got = vec![];
@@ -1937,7 +1940,7 @@ fn drivnod(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
         return Ok(None);
     };
     if !pips.is_empty()
-        && let Some(w) = pay(g, p, 0, &pips, "Drivnod")
+        && let Some(w) = pay(g, p, 0, &pips, "Drivnod")?
     {
         return say(w);
     }
@@ -1972,7 +1975,7 @@ fn reclaimer(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
         return say("You control no land to sacrifice.");
     }
     let Some(l) = pick_cost(g, p, "Elvish Reclaimer: sacrifice which land?", &lands)? else { return Ok(None) };
-    if let Some(w) = pay(g, p, 2, "", W) {
+    if let Some(w) = pay(g, p, 2, "", W)? {
         return say(w);
     }
     tap(g, m);
@@ -2009,7 +2012,7 @@ fn hordechief(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
             _ => return say("Can't activate Brutal Hordechief. You can't pay {3}{R/W}{R/W}."),
         }
     }
-    if let Some(w) = pay(g, p, 3, &pips, W) {
+    if let Some(w) = pay(g, p, 3, &pips, W)? {
         return say(w);
     }
     plain(g, p, m, false, "opponents block as you choose", move |g| {
@@ -2032,11 +2035,12 @@ fn phyrexian(g: &Game, p: PlayerId, gn: u32, n: usize, c: char, what: &str) -> R
     let mut life = 0;
     for i in 0..n {
         let have = mana::cost_problem(g, p, gn, &format!("{pips}{c}")).is_none();
-        let can_life = g.player(p).life > life + 2;
+        let can_life = crate::engine::mana::can_pay_life(g, p, life + 2);
+        let prompt = format!("{what}: pay {{{c}/P}} ({} of {n})", i + 1);
         match (have, can_life) {
             (true, true) => {
                 let ls = [format!("pay {{{c}}}"), "pay 2 life".to_string()];
-                let k = choices::choose_one(g, p, "choose", &format!("{what}: pay {{{c}/P}} ({} of {n})", i + 1), &ls)?;
+                let k = choices::choose_one(g, p, "choose", &prompt, &ls)?;
                 if k == 0 {
                     pips.push(c);
                 } else {
@@ -2044,7 +2048,16 @@ fn phyrexian(g: &Game, p: PlayerId, gn: u32, n: usize, c: char, what: &str) -> R
                 }
             }
             (true, false) => pips.push(c),
-            (false, true) => life += 2,
+            (false, true) => {
+                // (life is never paid unasked)
+                let prompt =
+                    format!("{prompt}: your floating mana can't pay it. Pay 2 life, or cancel to make more first?");
+                let ls = ["pay 2 life".to_string()];
+                if choices::choose(g, p, "choose", &prompt, &ls, Some("cancel"), None)?.is_none() {
+                    return Ok(Err("Cancelled.".into()));
+                }
+                life += 2;
+            }
             _ => return Ok(Err(format!("Can't activate {what}. You can't pay the {{{c}/P}} symbols."))),
         }
     }
@@ -2090,7 +2103,7 @@ pub fn tekuthal(g: &mut Game, p: PlayerId, m: PermId, tek: PermId) -> Res<Why> {
         };
         taken.push(x);
     }
-    if let Some(w) = pay(g, p, 1, &pips, W) {
+    if let Some(w) = pay(g, p, 1, &pips, W)? {
         return say(w);
     }
     if life > 0 {
@@ -2133,7 +2146,7 @@ pub fn kefka(g: &mut Game, p: PlayerId, m: PermId, kef: PermId) -> Res<Why> {
 }
 
 fn scourge(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
-    if let Some(w) = pay(g, p, 0, "R", "Scourge of Valkas") {
+    if let Some(w) = pay(g, p, 0, "R", "Scourge of Valkas")? {
         return say(w);
     }
     plain(g, p, m, false, "+1/+0", move |g| {

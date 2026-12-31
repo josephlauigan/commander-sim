@@ -415,7 +415,9 @@ fn engineer_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !can_pay(g, p, 0, "R", false) {
         return Ok(false);
     }
-    pay(g, p, 0, "R", false)?;
+    if !pay(g, p, 0, "R", false)? {
+        return Ok(false);
+    }
     g.perm_mut(src).tapped = true;
     if !live(g, s) {
         // paying used the artifact (a Lotus Petal): sacrifice the next one, if there is another
@@ -626,7 +628,7 @@ fn thrasher_spare(g: &Game, p: PlayerId) -> bool {
 /// a spare card (`thrasher_spare`) and keeps the card it wants most (`topdeck::desire`). Missing: "noncreature spells
 /// you cast from exile have convoke" (rust/agents/engine-needs-godo.md).
 fn thrasher_main1(g: &mut Game, src: Src, p: PlayerId) -> Res {
-    if owner(g, src) != p || !live(g, src) || g.player(p).library.len() < 2 || !thrasher_spare(g, p) {
+    if owner(g, src) != p || !live(g, src) || !crate::ai::guards::may_draw(g, p, 2) || !thrasher_spare(g, p) {
         return Ok(());
     }
     if !trigger_window(g, p, Some(src), "discard a card, exile the top two, play one", Some(3.0))? {
@@ -703,7 +705,7 @@ fn grid_tax(g: &Game, src: Src, caster: PlayerId, _c: CardId) -> i32 {
 /// **Final Fortune** ({R}{R} instant) and **Last Chance** ({R}{R} sorcery): take an extra turn after this one; at the
 /// beginning of that turn's end step, you lose the game. The resolve queues the extra turn flagged as losing
 /// (`turn::add_extra_turn`; `turn::end_step` ends the game for its taker). Nothing about Oracle is left out.
-fn extra_turn_spell(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
+pub(crate) fn extra_turn_spell(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
     crate::glog!(
         g,
         "  {}: {} resolves (an extra turn follows; the caster loses at its end step)",

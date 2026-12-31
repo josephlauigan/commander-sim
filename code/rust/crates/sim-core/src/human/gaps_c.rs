@@ -41,7 +41,7 @@ fn tap_ok(g: &Game, m: PermId, creature: bool) -> Why {
 
 /// why the mana of an ability can't be paid from the pool now
 fn cost_ok(g: &Game, p: PlayerId, gn: u32, pips: &str, what: &str) -> Why {
-    mana::cost_problem(g, p, gn, pips).map(|why| format!("Can't activate {what}. {why}"))
+    mana::ability_cost_problem(g, p, gn, pips).map(|why| format!("Can't activate {what}. {why}"))
 }
 
 /// the abilities of p's permanent m (card name `nm`), or None when this file doesn't list the card
@@ -233,7 +233,9 @@ fn patriarch(g: &mut Game, p: PlayerId, m: PermId, sac: bool) -> Res<Why> {
         };
         Cost::Exile(yard[k])
     };
-    mana::pay_from_pool(g, p, 2, "B");
+    if let Some(why) = super::mana::pay_ability_from_pool(g, p, 2, "B")? {
+        return Ok(Some(why));
+    }
     match cost {
         Cost::Sac(x) => zones::die(g, x, "sac")?,
         Cost::Exile(c) => {
@@ -356,7 +358,7 @@ fn emry(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     let labels: Vec<String> = arts
         .iter()
         .map(|&c| {
-            let (gn, pips) = engine::mana::cost_of(g, p, c);
+            let (gn, pips) = legal::base_cost(g, p, c);
             format!("{} (costs {})", choices::card_label(g, c), mana::cost_text(gn, &pips))
         })
         .collect();
@@ -525,7 +527,9 @@ fn wispdrinker(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     if let Some(why) = cost_ok(g, p, 5, "WB", "Wispdrinker Vampire") {
         return Ok(Some(why));
     }
-    mana::pay_from_pool(g, p, 5, "WB");
+    if let Some(why) = super::mana::pay_ability_from_pool(g, p, 5, "WB")? {
+        return Ok(Some(why));
+    }
     crate::glog!(g, "  {} activates Wispdrinker Vampire", pname(g, p));
     stack::ability_run(g, p, Some(m), None, "small creatures gain deathtouch and lifelink", None, None, |g| {
         let mut n = 0;
@@ -581,7 +585,9 @@ fn gix(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     };
     let x = xs[k];
     let discards = choices::pick_cards(g, p, &hand, x, "Gix: discard which card?", "choose")?;
-    mana::pay_from_pool(g, p, 4, "BBB");
+    if let Some(why) = super::mana::pay_ability_from_pool(g, p, 4, "BBB")? {
+        return Ok(Some(why));
+    }
     zones::discard_cards(g, p, &discards)?;
     crate::glog!(g, "  {} activates Gix: discards {} card(s)", pname(g, p), discards.len());
     let label = format!("exile the top {x} of {}'s library", pname(g, q));

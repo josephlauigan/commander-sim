@@ -274,9 +274,7 @@ fn korvold_sac(g: &mut Game, src: Src, p: PlayerId, what: Sacrificed) -> Res {
             return Ok(());
         }
         repl::put_plus(g, src, 1);
-        if g.player(p).library.len() > 10 {
-            draw(g, p, 1, false)?;
-        }
+        draw(g, p, 1, false)?;
     }
     Ok(())
 }
@@ -330,7 +328,8 @@ fn trail(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
 fn trail_sac(g: &mut Game, src: Src, p: PlayerId, what: Sacrificed) -> Res {
     if p != g.perm(src).owner
         || what != Sacrificed::Token("Food")
-        || (!crate::human::is_human(g, p) && (!can_pay(g, p, 1, "", false) || g.player(p).library.len() <= 5))
+        || (!crate::human::is_human(g, p) && !can_pay(g, p, 1, "", false))
+        || !crate::ai::guards::may_draw_keeping(g, p, 1, 6)
     {
         return Ok(());
     }
@@ -343,10 +342,8 @@ fn trail_sac(g: &mut Game, src: Src, p: PlayerId, what: Sacrificed) -> Res {
         if !crate::human::defense::may_pay(g, p, 1, "", "Trail of Crumbs", ask)? {
             return Ok(());
         }
-    } else if !can_pay(g, p, 1, "", false) {
+    } else if !pay(g, p, 1, "", false)? {
         return Ok(());
-    } else {
-        pay(g, p, 1, "", false)?;
     }
     let mut top = vec![];
     for _ in 0..g.player(p).library.len().min(2) {
@@ -472,7 +469,9 @@ pub(crate) fn skeleton_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).gy.contains(&c) || !can_pay(g, p, 1, "B", false) {
         return Ok(false);
     }
-    pay(g, p, 1, "B", false)?;
+    if !pay(g, p, 1, "B", false)? {
+        return Ok(false);
+    }
     crate::engine::stack::ability_run(g, p, None, Some(c), "return to the battlefield", None, None, |g| {
         if remove_card(&mut g.player_mut(p).gy, c) {
             let m = enter(g, p, c, Enter::default())?;
@@ -505,7 +504,10 @@ fn gravecrawler_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     remove_card(&mut g.player_mut(p).gy, c);
-    pay_spell(g, p, c, 0, "B", false)?;
+    if !pay_spell(g, p, c, 0, "B", false)? {
+        g.player_mut(p).gy.push(c); // unpaid: it stays in the graveyard
+        return Ok(false);
+    }
     g.player_mut(p).spells_this_turn += 1;
     on_cast(g, p, c)?;
     if counter_window(g, p, c, 3.0, vec![])? {
@@ -618,7 +620,8 @@ fn fable_lore(g: &mut Game, src: Src, p: PlayerId) -> Res {
         let mut hand = g.player(p).hand.clone();
         sort_asc(&mut hand, |c| card_worth(g, p, c, false));
         let worst: Vec<CardId> = hand.into_iter().take(k).collect();
-        if !worst.is_empty() {
+        // "you may discard": not when the cards drawn for it cannot be spared
+        if !worst.is_empty() && crate::ai::guards::may_draw(g, p, worst.len()) {
             discard_cards(g, p, &worst)?;
             draw(g, p, worst.len() as u32, false)?;
         }
@@ -982,7 +985,9 @@ fn charger(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId) ->
         {
             return Ok(vec![]);
         }
-        pay(g, p, 5, "RR", false)?;
+        if !pay(g, p, 5, "RR", false)? {
+            return Ok(vec![]);
+        }
     }
     for &m in atk {
         g.perm_mut(m).tapped = false;
@@ -1017,9 +1022,9 @@ fn combat_spell_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 /// an additional combat (Relentless Assault, Seize the Day; Savage Beating entwined: double strike)
 fn combat_spell(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
     g.player_mut(p).extra_combats += 1;
-    match &*g.db.get(c).name {
-        "Savage Beating" if can_pay_spell(g, p, c, 1, "R", false) => {
-            pay_spell(g, p, c, 1, "R", false)?;
+    let db = g.db.clone();
+    match &*db.get(c).name {
+        "Savage Beating" if can_pay_spell(g, p, c, 1, "R", false) && pay_spell(g, p, c, 1, "R", false)? => {
             for m in creatures(g, p) {
                 eot_kw(g, m, "double strike");
             }
@@ -1553,7 +1558,7 @@ fn opp_discard(g: &mut Game, src: Src, q: PlayerId, c: CardId) -> Res {
         "Liliana's Caress" => lose_life(g, q, 2, Some(o), "drain", None),
         "Megrim" => lose_life(g, q, 2, Some(o), "triggers", None),
         "Geth's Grimoire" => {
-            if g.player(o).library.len() > 10 {
+            if crate::ai::guards::may_draw_keeping(g, o, 1, 11) {
                 draw(g, o, 1, false)?;
             }
             Ok(())
@@ -1840,6 +1845,11 @@ fn braids(g: &mut Game, src: Src, p: PlayerId) -> Res {
     if !trigger_window(g, p, Some(src), name, None)? {
         return Ok(());
     }
+    // "you may": not when the cards it draws (one for each opponent with nothing to give up) cannot be spared
+    let drawn = g.opps(p).filter(|&q| creatures(g, q).is_empty()).count();
+    if drawn > 0 && !crate::ai::guards::may_draw(g, p, drawn) {
+        return Ok(());
+    }
     let fod = fodder(g);
     let Some(m) = min_by(&fod, |m| pval(g, m)) else { return Ok(()) };
     die(g, m, "sac")?;
@@ -1926,7 +1936,9 @@ fn gix(g: &mut Game, src: Src, _p: PlayerId, a: PermId, d: PlayerId, _dmg: i32) 
         return Ok(());
     }
     let human = crate::human::is_human(g, who);
-    if !human && !(g.player(who).life > 10 && g.player(who).library.len() > 10) {
+    if !crate::engine::mana::can_pay_life(g, who, 1)
+        || !human && !(g.player(who).life > 10 && crate::ai::guards::may_draw_keeping(g, who, 1, 11))
+    {
         return Ok(());
     }
     if !crate::engine::stack::trigger_window(g, o, Some(src), "its controller may pay 1 life: draw a card", None)? {

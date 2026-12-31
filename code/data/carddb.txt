@@ -61,7 +61,7 @@ Mind Stone|A|2|rock=1:C
 The Soul Stone|A|1B|rock=1:B leg
 The Mind Stone|A|1W|rock=1:W leg
 Necromancy|E|2B|rean=necro
-Night's Whisper|S|1B|draw=2
+Night's Whisper|S|1B|draw=2 lose=2
 Orzhov Signet|A|2|rock=1:WB
 Overgrown Tomb|L|-|c=BG
 Path to Exile|I|W|rem=exile tgt=c rland

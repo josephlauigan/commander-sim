@@ -181,8 +181,8 @@ fn obedience_extort(g: &mut Game, src: Src, caster: PlayerId, _c: CardId) -> Res
         if !crate::human::defense::may_pay(g, caster, 0, sym, "extort", "Extort: pay {W/B}?")? {
             return Ok(());
         }
-    } else {
-        pay(g, caster, 0, sym, false)?;
+    } else if !pay(g, caster, 0, sym, false)? {
+        return Ok(());
     }
     let mut n = 0;
     for q in g.opps(caster).collect::<Vec<_>>() {

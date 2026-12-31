@@ -10,7 +10,7 @@
 //! warded target was priced with the ward in `removal_options`); a person is asked.
 
 use crate::cardcode;
-use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell};
+use crate::engine::mana::{can_pay, can_pay_price, cost_of, pay, pay_price};
 use crate::engine::values::*;
 use crate::engine::zones::*;
 use crate::flow::Res;
@@ -51,10 +51,9 @@ fn pay_ward_inner(g: &mut Game, actor: PlayerId, m: PermId) -> Res<bool> {
                 return countered(g);
             }
         } else {
-            if !can_pay(g, actor, ward, "", false) {
+            if !can_pay(g, actor, ward, "", false) || !pay(g, actor, ward, "", false)? {
                 return countered(g);
             }
-            pay(g, actor, ward, "", false)?;
         }
     }
     if crate::engine::chars::abilities_on(g, m) && card_tag(g, m, Tag::Sauron) {
@@ -148,7 +147,7 @@ fn pay_discard_ward(g: &mut Game, actor: PlayerId, m: PermId) -> Res<bool> {
 /// (the AI keeps its life above 0; a person may pay with 2 life or more)
 fn pay_life_ward(g: &mut Game, actor: PlayerId, m: PermId) -> Res<bool> {
     let human = crate::human::is_human(g, actor);
-    if g.player(actor).life < 2 || (!human && g.player(actor).life <= 2) {
+    if !crate::engine::mana::can_pay_life(g, actor, 2) || (!human && g.player(actor).life <= 2) {
         return Ok(false);
     }
     if human {
@@ -168,7 +167,7 @@ pub(crate) fn card_ward_blocks(g: &Game, actor: PlayerId, m: PermId, spell: Opti
             let hand = hand_proper(g, actor);
             hand.len() <= usize::from(spell.is_some_and(|c| hand.contains(&c)))
         }
-        Some(CardWard::Life) => g.player(actor).life <= 2,
+        Some(CardWard::Life) => !crate::engine::mana::can_pay_life(g, actor, 2) || g.player(actor).life <= 2,
         None => false,
     }
 }
@@ -325,7 +324,7 @@ pub(crate) fn once_cast(g: &Game, p: PlayerId, c: CardId) -> Cow<'_, Game> {
 /// pay c's cost (a spell with no X, for `once_paid`)
 pub(crate) fn pay_printed(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
     let (gn, pips) = cost_of(g, p, c);
-    let paid = can_pay_spell(g, p, c, gn, &pips, false) && pay_spell(g, p, c, gn, &pips, false)?;
+    let paid = can_pay_price(g, p, c, gn, &pips, false) && pay_price(g, p, c, gn, &pips, false)?;
     // on the stack now: not a card a discard ward could take
     if let Some(i) = g.player(p).hand.iter().position(|&x| x == c) {
         g.player_mut(p).hand.remove(i);

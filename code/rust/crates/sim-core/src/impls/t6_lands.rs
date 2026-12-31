@@ -8,7 +8,7 @@ use super::lands::{can_pay_without, pay_without};
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::{cast_card, castable, discard_worst, on_cast};
 use crate::engine::life::lose_life;
-use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell, total_mana};
+use crate::engine::mana::{can_pay, can_pay_price, cost_of, pay, pay_price, total_mana};
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
 use crate::engine::stack::{ability_window_card, counter_window};
@@ -37,10 +37,11 @@ fn brass_tap(g: &mut Game, p: PlayerId, _l: PermId, _n: u32) -> Res {
 // ================================================================== Mana Confluence
 /// **Mana Confluence**: {T}, Pay 1 life: Add one mana of any colour (tag c=A). The life is a cost of the mana ability,
 /// paid each time the land taps for its own ability (colourless use included): life loss, not damage, so no damage
-/// prevention applies. A cost can't be paid when the life can't change (Teferi's Protection, Flare of Fortitude) or is
-/// 1 (the AI never taps it then, as with Mount Doom); `confluence_mana` makes the land make no mana in those cases.
-/// Not charged when another free ability of the land makes the mana (`confluence_free_now`). Not modelled: the combined
-/// cost of several life-cost lands in one payment (two of them at 2 life), a named limit.
+/// prevention applies. A cost can't be paid when the life can't change (Teferi's Protection, Flare of Fortitude), and
+/// the AI does not pay its last life where that loses (as with Mount Doom); `confluence_mana` makes the land make no
+/// mana in those cases.
+/// Not charged when another free ability of the land makes the mana. The shared mana planner budgets the combined
+/// life of every selected land and any reserved symbol/ability life before spending a source.
 fn confluence_tap(g: &mut Game, p: PlayerId, _l: PermId, _n: u32) -> Res {
     if confluence_free_now(g, p) {
         return Ok(());
@@ -49,7 +50,7 @@ fn confluence_tap(g: &mut Game, p: PlayerId, _l: PermId, _n: u32) -> Res {
 }
 
 fn confluence_mana(g: &Game, p: PlayerId, _l: PermId) -> u32 {
-    (confluence_always_free(g, p) || (g.player(p).life > 1 && !g.player(p).life_locked)) as u32
+    (confluence_always_free(g, p) || pays_one_life(g, p)) as u32
 }
 
 /// p has a free "{T}: add one mana of any colour" on its lands whatever is being paid, so a tap of Mana Confluence
@@ -514,7 +515,7 @@ fn vault_options(g: &mut Game, l: PermId, p: PlayerId, post: Option<bool>) -> Re
     }
     let x = artifacts(g, p);
     let spare_land = g.player(p).hand.iter().any(|&c| g.db.get(c).land);
-    if x < 3 && !(x == 2 && spare_land) || g.player(p).library.len() < x as usize {
+    if x < 3 && !(x == 2 && spare_land) || !crate::ai::guards::may_draw_keeping(g, p, 1, x as usize) {
         return Ok(vec![]);
     }
     Ok(vec![Opt {
@@ -559,7 +560,12 @@ fn vault_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 /// the AI keeps its own two best creatures and does it when that kills at least 8 more worth of opposing creatures
 /// than it loses, after the artifact)
 fn mount_mana(g: &Game, p: PlayerId, _l: PermId) -> u32 {
-    (g.player(p).life > 1) as u32
+    u32::from(pays_one_life(g, p))
+}
+
+/// may p pay 1 life for a land's mana (`lands::may_pay`: the total can pay it, and an AI seat doesn't lose by it)
+fn pays_one_life(g: &Game, p: PlayerId) -> bool {
+    crate::impls::lands::may_pay(g, p, 1)
 }
 
 fn mount_tap(g: &mut Game, p: PlayerId, _l: PermId, _n: u32) -> Res {
@@ -694,7 +700,12 @@ pub(crate) fn mdfc_land_opt(g: &Game, c: CardId, p: PlayerId, post: Option<bool>
     if post.is_none() || g.active != Some(p) || pl.lands_played >= allowed || !pl.hand.contains(&c) {
         return None;
     }
-    if pl.lands.len() >= 4 || pl.hand.iter().any(|&x| g.db.get(x).land) {
+    // the AI's rule; a person may play the face whenever a land drop is legal (never in answer to something)
+    let human = crate::human::is_human(g, p);
+    if human && crate::human::legal::sorcery_timing(g, p).is_some() {
+        return None;
+    }
+    if !human && (pl.lands.len() >= 4 || pl.hand.iter().any(|&x| g.db.get(x).land)) {
         return None;
     }
     Some(Opt {
@@ -708,7 +719,8 @@ pub(crate) fn mdfc_land_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
     let allowed = 1 + crate::cardcode::extra_lands(g, p) + g.player(p).extra_land_now;
     let Some(i) = g.player(p).hand.iter().position(|&x| x == c) else { return Ok(false) };
-    if g.player(p).lands_played >= allowed {
+    let late = crate::human::is_human(g, p) && crate::human::legal::sorcery_timing(g, p).is_some();
+    if g.player(p).lands_played >= allowed || late {
         return Ok(false);
     }
     g.player_mut(p).hand.remove(i);
@@ -733,7 +745,7 @@ fn razorgrass_cast(g: &mut Game, c: CardId, who: PlayerId, t: PermId) -> Res<boo
         return Ok(false);
     }
     let (gn, pips) = cost_of(g, who, c);
-    if !can_pay_spell(g, who, c, gn, &pips, false) || !pay_spell(g, who, c, gn, &pips, false)? {
+    if !can_pay_price(g, who, c, gn, &pips, false) || !pay_price(g, who, c, gn, &pips, false)? {
         return Ok(false);
     }
     let i = g.player(who).hand.iter().position(|&x| x == c).unwrap();
@@ -760,7 +772,7 @@ fn razorgrass_defend(
     _assign: &mut Vec<(PermId, PermId)>,
 ) -> Res {
     let (gn, pips) = cost_of(g, d, c);
-    if !can_pay_spell(g, d, c, gn, &pips, false) {
+    if !can_pay_price(g, d, c, gn, &pips, false) {
         return Ok(());
     }
     let mine: Vec<PermId> = atk.iter().copied().filter(|&a| g.perm(a).owner == p).collect();
@@ -780,7 +792,7 @@ fn razorgrass_blocks(
     assign: &mut Vec<(PermId, PermId)>,
 ) -> Res {
     let (gn, pips) = cost_of(g, p, c);
-    if !can_pay_spell(g, p, c, gn, &pips, false) {
+    if !can_pay_price(g, p, c, gn, &pips, false) {
         return Ok(());
     }
     let blockers: Vec<PermId> = assign.iter().map(|x| x.1).collect();
@@ -862,6 +874,7 @@ fn smash_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Re
     let mut o: Vec<Opt> = mdfc_land_opt(g, c, p, post).into_iter().collect();
     if post.is_some()
         && g.active == Some(p)
+        && !crate::human::is_human(g, p)
         && let Some((x, score)) = smash_plan(g, p, c)
     {
         o.push(Opt {
@@ -887,6 +900,9 @@ fn smash_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 }
 
 fn smash_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
+    if crate::impls::vivi_lands::smash_person_resolve(g, p, ctx)? {
+        return Ok("gy");
+    }
     let dmg = smash_damage(ctx.x.max(0));
     let tg = smash_targets(g, p, dmg);
     crate::glog!(g, "    Shatterskull Smashing (X = {}, {dmg} damage)", ctx.x);

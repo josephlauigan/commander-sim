@@ -39,9 +39,7 @@
 use crate::cards::Types;
 use crate::engine::cast::{cast_card, castable, parse_cost};
 use crate::engine::life::lose_life;
-use crate::engine::mana::{
-    PHYREXIAN_LIFE_FLOOR, can_pay_life, can_pay_spell, cost_of, cost_of_alt, cost_of_x, pay_spell, phyrexian_life,
-};
+use crate::engine::mana::{PHYREXIAN_LIFE_FLOOR, can_pay_life, can_pay_price, cost_of_x, pay_price, phyrexian_life};
 use crate::engine::values::{card_name, hand_proper};
 use crate::engine::zones::discard_cards;
 use crate::flow::Res;
@@ -227,7 +225,7 @@ pub fn price(g: &Game, p: PlayerId, c: CardId, x: i32) -> (u32, String) {
 
 /// can p pay `gn` and `pips` for casting c (a mana source restricted to this spell counts)
 pub fn affordable(g: &Game, p: PlayerId, c: CardId, gn: u32, pips: &str) -> bool {
-    can_pay_spell(g, p, c, gn, pips, false) // (the spell being paid for is peeked at by `can_pay_spell`)
+    can_pay_price(g, p, c, gn, pips, false) // (the spell being paid for is peeked at by `can_pay_spell`)
 }
 
 /// The X the AI casts c with under this way, None when it can't cast it at all: a card with its own choice of X
@@ -332,7 +330,7 @@ pub fn ai_cast(g: &mut Game, p: PlayerId, c: CardId, w: &GyWay) -> Res<bool> {
     } else {
         vec![]
     };
-    if !pay_spell(g, p, c, gn, &pips, false)? {
+    if !crate::engine::mana::pay_spell_with_life(g, p, c, gn, &pips, false, w.life.saturating_add(phy_life))? {
         return Ok(false);
     }
     let db = g.db.clone();
@@ -448,15 +446,30 @@ pub fn ai_life_ok(g: &Game, p: PlayerId, w: &GyWay) -> bool {
 /// granted flashback (Snapcaster Mage, Flashback), whichever is cheaper; each with every tax and reduction (the base of the
 /// pipeline, CR 601.2f). None: no flashback now
 pub fn flashback_price(g: &Game, p: PlayerId, c: CardId) -> Option<(u32, String)> {
+    flashback_price_with(g, p, c, 0, "")
+}
+
+/// `flashback_price` with `more` generic mana and `syms` symbols of additional cost in the total (CR 601.2f)
+pub fn flashback_price_with(g: &Game, p: PlayerId, c: CardId, more: u32, syms: &str) -> Option<(u32, String)> {
+    flashback_payment_with(g, p, c, more, syms).map(|w| (w.generic, w.pips))
+}
+
+pub fn flashback_payment_with(
+    g: &Game,
+    p: PlayerId,
+    c: CardId,
+    more: u32,
+    syms: &str,
+) -> Option<crate::engine::mana::SymbolPayment> {
     let d = g.db.get(c);
+    let quote = |gn, base: String| crate::engine::mana::alternative_payment(g, p, c, gn, &base);
     let printed = d.tags.str(Tag::Fb).filter(|s| !s.is_empty()).map(|s| {
-        let (gn, pips) = parse_cost(s);
-        cost_of_alt(g, p, c, gn, &pips)
+        let (gn, base) = parse_cost(s);
+        quote(gn + more, format!("{base}{syms}"))
     });
-    // (the mark is `Player::fb_grant`, read for a person and for the AI alike)
     let granted = ((d.instant || d.sorcery) && crate::human::cards::granted_flashback(g, p, c))
-        .then(|| cost_of(g, p, c));
-    let total = |x: &(u32, String)| x.0 + x.1.chars().count() as u32;
+        .then(|| quote(d.generic + more, format!("{}{syms}", d.pips)));
+    let total = |w: &crate::engine::mana::SymbolPayment| w.generic + w.pips.chars().count() as u32;
     match (printed, granted) {
         (Some(a), Some(b)) => Some(if total(&b) < total(&a) { b } else { a }),
         (a, b) => a.or(b),
@@ -550,7 +563,7 @@ pub fn ai_cast_gyp(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
     }
     let Some(x) = ai_x_capped(g, p, c, None) else { return Ok(false) };
     let (gn, pips) = price(g, p, c, x);
-    if !castable(g, p, c, "gy") || !affordable(g, p, c, gn, &pips) || !pay_spell(g, p, c, gn, &pips, false)? {
+    if !castable(g, p, c, "gy") || !affordable(g, p, c, gn, &pips) || !pay_price(g, p, c, gn, &pips, false)? {
         return Ok(false);
     }
     let d = g.db.get(c);
@@ -607,7 +620,8 @@ pub fn order_batch(g: &mut Game, p: PlayerId, batch: &[CardId]) -> Res {
         let mut rest: Vec<CardId> = tail.iter().rev().copied().collect();
         while rest.len() > 1 {
             let labels: Vec<String> = rest.iter().map(|&c| crate::human::choices::card_label(g, c)).collect();
-            let prompt = format!("Bösium Strip: which card goes on top of your graveyard ({} left to place)?", rest.len());
+            let prompt =
+                format!("Bösium Strip: which card goes on top of your graveyard ({} left to place)?", rest.len());
             let j = crate::human::choices::choose_one(g, p, "choose", &prompt, &labels)?;
             top_first.push(rest.remove(j));
         }

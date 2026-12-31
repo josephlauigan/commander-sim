@@ -18,7 +18,7 @@
 //! (`documents/audit/phase4/hand-off-design.md`, "Deleted, part 2").
 
 use crate::cards::{CardDb, Types};
-use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell};
+use crate::engine::mana::{can_pay, can_pay_price, can_pay_spell, pay, pay_price, pay_spell};
 use crate::engine::repl;
 use crate::engine::stack::{ability_window, may_window, may_window_card, trigger_window};
 use crate::engine::values::{colors_of, epow, etgh, has_type, protected_from, pval};
@@ -753,7 +753,9 @@ fn cid_regrow(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !can_pay(g, p, 2, "", false) || g.perm(src).tapped {
         return Ok(false);
     }
-    pay(g, p, 2, "", false)?;
+    if !pay(g, p, 2, "", false)? {
+        return Ok(false);
+    }
     g.perm_mut(src).tapped = true;
     if ability_window(g, p, Some(src), "return an Equipment", None, None)?
         && let Some(i) = g.player(p).gy.iter().position(|&x| x == c)
@@ -954,7 +956,9 @@ pub fn zack_sacrifice_with(g: &mut Game, src: PermId, p: PlayerId, target: i64, 
     {
         return Ok(false);
     }
-    pay(g, p, 1, "", false)?;
+    if !pay(g, p, 1, "", false)? {
+        return Ok(false);
+    }
     let counters = g.perm(src).plus.max(0);
     // "attach an Equipment that was attached to Zack Fair": one, the most valuable
     let all = equipment_on(g, src);
@@ -1227,10 +1231,11 @@ fn will_blocks(
     if !(cloud_swung || extra >= 4) {
         return Ok(());
     }
-    if !crate::engine::cast::castable(g, p, c, "hand") || !pay_spell(g, p, c, 3, "W", false)? {
+    if !crate::engine::cast::castable(g, p, c, "hand") {
         return Ok(());
     }
-    crate::engine::cast::cast_card(g, p, c, "hand", crate::state::Ctx::default())?;
+    let pay = |h: &mut Game| pay_spell(h, p, c, 3, "W", false);
+    let _ = crate::engine::cast::cast_held(g, p, c, "hand", "hand", crate::state::Ctx::default(), pay)?;
     Ok(())
 }
 
@@ -1395,10 +1400,11 @@ pub fn cast_judgment(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
         return Ok(false);
     }
     let (gn, pips) = crate::engine::mana::cost_of(g, p, c);
-    if !can_pay_spell(g, p, c, gn, &pips, false) || !pay_spell(g, p, c, gn, &pips, false)? {
+    if !can_pay_price(g, p, c, gn, &pips, false) {
         return Ok(false);
     }
-    crate::engine::cast::cast_card(g, p, c, "hand", crate::state::Ctx::default())
+    let pay = |h: &mut Game| pay_price(h, p, c, gn, &pips, false);
+    Ok(crate::engine::cast::cast_held(g, p, c, "hand", "hand", crate::state::Ctx::default(), pay)?.resolved())
 }
 
 fn judgment_in_hand(g: &Game, p: PlayerId) -> Option<CardId> {
@@ -1445,7 +1451,7 @@ pub fn judgment_respond(g: &mut Game, q: PlayerId, top: &crate::state::StackItem
     }
     let Some(c) = judgment_in_hand(g, q) else { return Ok(false) };
     let Some(spell) = top.card else { return Ok(false) };
-    let rem = top.ctx.rem_kind.or_else(|| g.db.get(spell).tags.str(crate::tag::Tag::Rem).map(intern));
+    let rem = top.ctx.rem_kind.or_else(|| crate::engine::removal::rem_now(g, top.controller, spell));
     let n: i32 = rem.and_then(|k| k.strip_prefix("dmg")).and_then(|x| x.parse().ok()).unwrap_or(0);
     let life = g.player(q).life;
     let kills = crate::engine::life::damage_kills(g, Some(top.controller), None, q, n);

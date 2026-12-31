@@ -80,7 +80,7 @@ pub fn yawgmoth() -> Vec<PermAbility> {
 }
 
 fn yawg_sacrifice(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
-    if g.player(p).life < 1 {
+    if !crate::engine::mana::can_pay_life(g, p, 1) {
         return Ok(Some("You can't pay 1 life.".into()));
     }
     let fodder: Vec<PermId> =
@@ -251,6 +251,10 @@ fn yawg_loop(g: &mut Game, p: PlayerId) -> Res<Why> {
             why = "both creatures have a +1/+1 counter".into();
             break;
         }
+        if !crate::engine::mana::can_pay_life(g, p, 1) {
+            why = "you can't pay 1 life".into();
+            break;
+        }
         if g.player(p).life <= 1 {
             why = "your life is down to 1".into();
             break;
@@ -373,7 +377,9 @@ fn trisk_kill_player(g: &mut Game, p: PlayerId, q: PlayerId) -> Res {
             break;
         }
         let before = g.player(q).life;
-        life::lose_life(g, q, free, Some(p), "triggers", None)?;
+        crate::impls::noncombat_damage::dealing(g, Some(t), |g| {
+            life::lose_life(g, q, free, Some(p), "triggers", None)
+        })?;
         zones::die(g, t, "destroy")?; // the rest of the pings hit Triskelion; undying brings it back
         life::check_state(g)?;
         trips += 1;
@@ -398,8 +404,9 @@ fn trisk_kill_player(g: &mut Game, p: PlayerId, q: PlayerId) -> Res {
 }
 
 // ------------------------------------------------------------------ Niv-Mizzet's standing ping target
-fn is_niv(g: &Game, m: PermId) -> bool {
-    card_name(g, m).starts_with("Niv-Mizzet")
+pub(crate) fn is_niv(g: &Game, m: PermId) -> bool {
+    let n = card_name(g, m);
+    n.starts_with("Niv-Mizzet") && n != "Niv-Mizzet, Visionary" // Visionary pings nothing
 }
 
 /// where Niv-Mizzet m's pings go this turn by the person's standing choice

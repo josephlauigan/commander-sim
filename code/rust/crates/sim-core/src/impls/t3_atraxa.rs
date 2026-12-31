@@ -58,10 +58,8 @@ fn ezuri_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         if !crate::human::defense::may_pay(g, o, 3, "", "Ezuri", "Ezuri: pay {3} to proliferate twice?")? {
             return Ok(());
         }
-    } else if !worth_proliferating(g, o) || !can_pay(g, o, 3, "", false) {
+    } else if !worth_proliferating(g, o) || !pay(g, o, 3, "", false)? {
         return Ok(());
-    } else {
-        pay(g, o, 3, "", false)?;
     }
     crate::glog!(g, "    Ezuri: pays {{3}} and proliferates twice");
     proliferate(g, o, 2)
@@ -84,10 +82,8 @@ fn observer_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         )? {
             return Ok(());
         }
-    } else if !worth_proliferating(g, o) || !can_pay(g, o, 2, "", false) {
+    } else if !worth_proliferating(g, o) || !pay(g, o, 2, "", false)? {
         return Ok(());
-    } else {
-        pay(g, o, 2, "", false)?;
     }
     crate::glog!(g, "    Tainted Observer: pays {{2}} and proliferates");
     proliferate(g, o, 1)
@@ -202,7 +198,9 @@ fn canker_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !live(g, src) || g.perm(src).owner != p || !can_pay(g, p, 1, "", false) {
         return Ok(false);
     }
-    pay(g, p, 1, "", false)?;
+    if !pay(g, p, 1, "", false)? {
+        return Ok(false);
+    }
     let target = canker_target(g, p);
     let cd = g.perm(src).cd;
     die(g, src, intern("sac"))?;

@@ -252,7 +252,10 @@ pub fn flare_last_chance(g: &mut Game, q: PlayerId) -> Res<bool> {
             die(g, f, "sac")?;
         }
         None => {
-            pay_spell(g, q, c, 2, "WW", false)?;
+            if !pay_spell(g, q, c, 2, "WW", false)? {
+                g.player_mut(q).hand.push(c); // unpaid: the card stays in hand
+                return Ok(false);
+            }
         }
     }
     let pl = g.player_mut(q);

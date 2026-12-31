@@ -467,7 +467,6 @@ fn abrade_does_not_kill_a_toughness_five_creature() {
 }
 
 #[test]
-#[ignore = "engine audit: Abrade artifact mode for a person, open"]
 fn abrade_can_destroy_a_noncreature_artifact_for_a_person() {
     let mut g = game();
     let m = perm(&mut g, Q, "Sol Ring");
@@ -477,7 +476,6 @@ fn abrade_can_destroy_a_noncreature_artifact_for_a_person() {
 }
 
 #[test]
-#[ignore = "engine audit: Cut Down limit, open"]
 fn cut_down_only_targets_total_five_or_less() {
     let mut g = game();
     let small = tok(&mut g, Q, 2, 3, |_| {});
@@ -830,7 +828,6 @@ fn myr_battlesphere_makes_artifact_tokens() {
 }
 
 #[test]
-#[ignore = "engine audit: Skyclave Apparition exiles tokens, open"]
 fn skyclave_apparition_cannot_exile_a_token() {
     let mut g = game();
     let t = token(&mut g, Q, 20);
@@ -1170,7 +1167,6 @@ fn ai_offers_wipes_and_tutors_with_no_code() {
 }
 
 #[test]
-#[ignore = "engine audit: AI Cut Down limit, open"]
 fn ai_cut_down_does_not_aim_at_a_large_creature() {
     let mut g = game_for("mikaeus_retired");
     lands(&mut g, P, "Swamp", 1, false);
@@ -1507,7 +1503,8 @@ fn clean_smaug_the_magnificent_damage_equals_treasures() {
 #[test]
 fn clean_solemn_simulacrum_finds_only_basics_and_draws() {
     let mut g = game();
-    library(&mut g, P, &["Command Tower", "Island"]);
+    // (a card to spare: the AI does not take its last card with a "you may draw")
+    library(&mut g, P, &["Command Tower", "Command Tower", "Island"]);
     let s = perm(&mut g, P, "Solemn Simulacrum");
     assert_eq!(g.player(P).lands.len(), 1, "one basic land");
     assert!(g.perm(g.player(P).lands[0]).tapped);

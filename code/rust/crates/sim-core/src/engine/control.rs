@@ -62,6 +62,7 @@ pub fn gain_control(g: &mut Game, new: PlayerId, m: PermId, dur: Duration) -> bo
             x.attached = None;
         }
         x.data.remove(DataKey::Kyodai); // Kyodai's "for as long as you control" grants end when he changes hands
+        x.data.remove(DataKey::Soulbond); // a new controller unpairs it, for good (CR 702.95e)
         // a land that is no creature token is listed in `lands` alone
         if perm || !land {
             g.player_mut(new).perms.push(m);
@@ -363,6 +364,7 @@ pub fn return_borrowed(g: &mut Game, p: PlayerId) {
             g.player_mut(p).lands.retain(|&x| x != m);
             g.perm_mut(m).owner = orig;
             g.perm_mut(m).data.remove(DataKey::Kyodai); // Kyodai's grants end when he changes hands
+            g.perm_mut(m).data.remove(DataKey::Soulbond);
             if perm || !land {
                 g.player_mut(orig).perms.push(m);
             }

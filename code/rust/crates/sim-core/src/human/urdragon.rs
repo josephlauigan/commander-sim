@@ -427,7 +427,8 @@ fn jaxis_go(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
         if let Some(tok) = zones::enter_token_copy(g, p, cd)? {
             let y = g.perm_mut(tok);
             y.sick = false; // haste
-            y.data.set(DataKey::JaxisCopy, Val::Bool(true)); // drawn for and sacrificed at the end step (Jaxis's own hook)
+            y.data.set(DataKey::JaxisCopy, Val::Bool(true));
+            y.data.set(DataKey::CopySac, Val::Player(p));
         }
         crate::engine::life::check_state(g)
     })?;
@@ -687,6 +688,9 @@ pub fn dualcaster_flash(g: &mut Game, p: PlayerId, c: CardId, spell: CardId, ctx
     let sd = g.db.get(spell);
     if !(sd.instant || sd.sorcery) {
         return Ok(Some(format!("Dualcaster Mage copies an instant or sorcery spell; {} is not one.", sd.name)));
+    }
+    if !crate::engine::cast::castable(g, p, c, "hand") {
+        return Ok(Some("Something on the battlefield stops you casting that right now.".into()));
     }
     if let Some(why) = mana::card_cost_problem(g, p, c, 1, "RR") {
         return Ok(Some(format!("Can't cast Dualcaster Mage. {why}")));

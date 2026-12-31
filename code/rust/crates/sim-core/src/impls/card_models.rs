@@ -220,15 +220,15 @@ fn buster_hit(g: &mut Game, src: Src, p: PlayerId, a: PermId, _d: PlayerId, dmg:
         buster_pick(g, p, dmg)
     };
     let Some(x) = pick else { return Ok(()) };
-    g.player_mut(p).hand.retain(|&y| y != x);
-    g.player_mut(p).stat("jr_buster_free", 1);
-    if g.db.get(x).perm {
-        g.last_x = 0;
-        crate::glog!(g, "    {} casts {} free (Buster Sword)", g.player(p).name, g.db.get(x).name);
-        crate::engine::cast::clear_mana_record(g);
-        crate::engine::cast::cast_card(g, p, x, "lib", Ctx::default())?;
-    } else {
-        crate::impls::t0_stella::free_cast(g, p, x, false)?;
+    g.last_x = 0; // X is 0
+    let ctx = if g.db.get(x).perm { Ctx::default() } else { crate::engine::cast::spell_targets(g, p, x, None) };
+    // from the hand: not cast, it stays there
+    let said = |h: &mut Game| {
+        crate::glog!(h, "    {} casts {} free (Buster Sword)", h.player(p).name, h.db.get(x).name);
+        Ok(true)
+    };
+    if crate::engine::cast::cast_held(g, p, x, "hand", "hand", ctx, said)?.was_cast() {
+        g.player_mut(p).stat("jr_buster_free", 1);
     }
     Ok(())
 }
@@ -260,7 +260,9 @@ pub fn bolas_flip(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool
         return Ok(false);
     }
     let Some(back) = g.db.id(ARISEN) else { return Ok(false) };
-    pay(g, p, 4, "UBR", false)?;
+    if !pay(g, p, 4, "UBR", false)? {
+        return Ok(false);
+    }
     g.player_mut(p).stat("jr_bolas_flip", 1);
     crate::glog!(g, "  {} activates Nicol Bolas: exile him, return him transformed", g.player(p).name);
     // (a copy by a person's Rings of Brighthearth / Peter Parker's Camera does it first; the ability itself then finds
@@ -314,7 +316,9 @@ fn tinder_blocks(g: &mut Game, src: Src, _p: PlayerId, _atk: &[PermId], d: Playe
     if !go {
         return Ok(());
     }
-    pay(g, d, 0, "R", false)?;
+    if !pay(g, d, 0, "R", false)? {
+        return Ok(());
+    }
     let cd = g.perm(src).cd;
     crate::engine::zones::die(g, src, "sac")?;
     g.player_mut(d).stat("jr_tinder_wall", 1);

@@ -651,7 +651,7 @@ note = "draw three, then put back the two least wanted cards (Yuriko: the two bi
 
 ["Brazen Borrower"]
 status = "Full"
-note = "Petty Theft bounces a threat, then the Faerie is cast from exile; flash, flying"
+note = "Petty Theft (an instant adventure) returns an opponent's nonland permanent, then the Borrower is cast from exile; flash, flying, blocks only creatures with flying"
 
 ["Bribery"]
 types = "S"
@@ -1082,7 +1082,7 @@ types = "E"
 tags = "aura"
 dsl = []
 status = "Full"
-note = "whenever the enchanted creature deals damage to an opponent you draw (combat damage, and Y'shtola's trigger: one card for each opponent it hits); the AI puts it on Y'shtola"
+note = "whenever the enchanted creature deals damage to an opponent, combat or noncombat, you may draw; any creature can be enchanted (the AI picks Y'shtola, else Vivi, else a good attacker)"
 
 ["Cursed Totem"]
 types = "A"
@@ -2030,11 +2030,11 @@ note = "flying; a Food on entry; {1}{G},{T}: Food (at end of turn); {T}, sacrifi
 
 ["Gitaxian Probe"]
 types = "S"
-cost = "0"
+cost = "U"
 tags = ""
 dsl = []
 status = "Full"
-note = "{U} or 2 life; draw a card (looking at a hand has no effect in the sim). A person chooses how to pay; the Doomsday pile pays what keeps its line winning; otherwise {U} when three mana is up"
+note = "{U/P} is paid when casting through the shared symbol-payment pipeline (taxes, reductions and Trinisphere included); a person chooses mana or life. Draw a card (looking at a hand has no effect in the sim)."
 
 ["Giver of Runes"]
 status = "Full"
@@ -2638,7 +2638,7 @@ note = "reach; {T}, tap another untapped creature: any colour"
 
 ["Jaxis, the Troublemaker"]
 status = "Full"
-note = "blitz {1}{R}; {R},{T}, discard: a hasty token copy of another creature (draws when it leaves at end of turn)"
+note = "blitz {1}{R}; {R},{T}, discard: create a hasty token copy of another target creature you control, with a granted dies draw and an independent delayed sacrifice at the next end step. The token's draw triggers on death (not exile) and survives Jaxis leaving. The delayed sacrifice uses the token's CopySac mark."
 
 ["Jester's Cap"]
 types = "A"
@@ -2996,7 +2996,7 @@ types = "I"
 tags = ""
 dsl = []
 status = "Full"
-note = "digs five at a time for 1 life each until a wanted card turns up, then stacks it on top"
+note = "look at five; a person chooses each 1-life repeat and the bottom/top order, with no automatic payment. A locked life total cannot pay. The AI digs at most six batches for a wanted card while retaining its life margin. Shuffle the remaining library, then put the final batch on top."
 
 ["Lin Sivvi, Defiant Hero"]
 dsl = []
@@ -3280,7 +3280,7 @@ cost = "0"
 tags = ""
 dsl = []
 status = "Full"
-note = "{T}, sacrifice: draw at the beginning of the next upkeep (kept as an artifact for Urza)"
+note = "{T}, sacrifice: look at the top card of a player's library (the AI: its own); draw at the beginning of the next upkeep (kept as an artifact for Urza)"
 
 ["Mist-Syndicate Naga"]
 dsl = []
@@ -4567,7 +4567,7 @@ status = "Full"
 note = "{1},{T}: two mana of its colours (net one coloured mana)"
 
 ["Siren Stormtamer"]
-pool_remove_tags = ["ctr"]
+tags = "wizard pow=1 fly"
 status = "Full"
 note = "flying; {U}, sacrifice: counters a spell targeting you or one of your creatures"
 
@@ -5552,7 +5552,7 @@ cost = "0"
 tags = ""
 dsl = []
 status = "Full"
-note = "{T}, sacrifice: draw at the beginning of the next upkeep (kept as an artifact for Urza)"
+note = "{T}, sacrifice: look at a random card in a player's hand (the AI: the opponent with most cards); draw at the beginning of the next upkeep (kept as an artifact for Urza)"
 
 ["Urza's Saga"]
 status = "Full"
@@ -6000,8 +6000,9 @@ status = "Full"
 note = "+3/+0, reach and first strike on the chosen target; Zada's copies each take their own target"
 
 ["Crowd's Favor"]
+paths_ok = "card code resolves the whole spell; the compiled pump and grant are not run"
 status = "Full"
-note = "convoke; +1/+0 and first strike on the chosen target; Zada's copies each take their own target"
+note = "convoke by red creatures for {R} (any creature for a tax); +1/+0 and first strike, target chosen as it is cast; the AI casts it only to win a blocked fight"
 
 ["Speed, Young Avenger"]
 status = "Full"
@@ -6599,8 +6600,8 @@ paths_ok = "compiled: the enter trigger that mills three cards; card code (impls
 note = "enters: mill three cards (compiled); +2/+0 for every seven cards in its controller's graveyard (impls/self_mill.rs `dark_matter_pt`, a self_pt rule read as the graveyard changes; restored 2026-12-02: it had been removed with the Gix candidate in 9c289b5d while this record kept saying Full); the engine's `Perm.owner` is the controller, so a stolen one counts its current controller's graveyard, as the card says; a Human Warlock (no undying from Mikaeus). AI (the marchesa deck): cast priority 56 on turns 1-4 and 40 later, 0 with 30 or fewer cards in the library or under Rest in Peace (PROVISIONAL, impls/self_mill.rs); its enter mill is not library-aware once it is cast"
 
 ["Gollum, Silent Slinker"]
-status = "Full"
-note = "menace 4/3; Meager Meal ({B} sorcery adventure): a +1/+1 counter on the creature that connects best and you gain 2 life (cast with a creature out, more eagerly with a lifegain payoff); the creature stays in the hand to cast later"
+status = "Partial"
+note = "menace 4/3; Meager Meal (its {B} sorcery adventure) is not modelled: its code went with the retired Gix candidate"
 
 ["Grim Wanderer"]
 status = "Full"
@@ -7133,7 +7134,7 @@ note = "flying; evolve: a +1/+1 counter when a creature with greater power or to
 
 ["Defiler of Dreams"]
 status = "Full"
-note = "flying; whenever you cast a blue permanent spell, draw a card; as an additional cost to cast blue permanent spells you may pay 2 life for {U} less (the AI pays with 15 or more life; the life is taken as the draw trigger resolves, the {U} is taken off in mana::cost_of); a spell cast for its warp cost pays no life"
+note = "flying; as an additional cost to a blue permanent spell, pay 2 life for each Defiler used to reduce its cost by {U}. Life is paid during casting, with the mana minimum applied to each candidate after the reduction; a person chooses. The life total must be able to change. Casting a blue permanent spell separately triggers drawing a card; an abilityless Defiler grants neither effect. A spell cast for its warp cost pays no Defiler life."
 
 ["Deluge Virtuoso"]
 dsl = []
@@ -8657,9 +8658,10 @@ status = "Full"
 note = "1/1 toxic 1, can't block (compiled; toxic via tymna_cards::toxic_hit in combat). {W/P},{T}: another creature of yours gains toxic 1 and hexproof from a chosen colour, and can't be blocked by creatures of that colour, until end of turn. The AI uses it in response to removal on a commander or a creature worth 4+ (the spell's colour), or before combat on the best attacker against the colour of the opposing blockers that matter"
 
 ["Gut Shot"]
+tags = "rem=dmg1 tgt=cp face"
 dsl = []
 status = "Full"
-note = "1 damage to any target (tags rem=dmg1 face, like Lightning Bolt); {R/P} paid with {R} or 2 life above 10 life (engine Phyrexian payment). The AI shoots a toughness-1 creature worth a card (pval 0.9+) and otherwise holds it (tymna_cards.rs gut_shot_options)"
+note = "1 damage to any target: creature, planeswalker (a person) or player; {R/P} paid with {R} or 2 life above 10 life (engine Phyrexian payment). The AI shoots a toughness-1 creature worth a card (pval 0.9+) and otherwise holds it (tymna_cards.rs gut_shot_options)"
 
 ["White Sun's Twilight"]
 dsl = []
@@ -8866,7 +8868,7 @@ note = "{T}: {B}, {R} or {G} (dork tag); exalted is the engine's keyword"
 ["Jeweled Amulet"]
 tags = ""
 status = "Full"
-note = "{1},{T}: a charge counter noting the colour of the mana spent (when it has none); {T}, remove it: one mana of that type later; the AI charges it in the second main phase or the end-of-turn window; no longer a free colourless rock"
+note = "{1},{T}: a charge counter noting the type of the mana spent (when it has none): a person chooses which mana of their pool, the AI spends the colour its hand asks for most; {T}, remove it: one mana of that type later; the AI charges it in the second main phase or the end-of-turn window"
 
 ["Grinding Station"]
 paths_ok = "compiled: the {T}, sacrifice an artifact mill; card code: the untap when an artifact enters (t6_mana.rs)"
@@ -8897,7 +8899,7 @@ note = "destroys the targeted opposing artifact, else up to two of the opponents
 ["Pyrokinesis"]
 tags = "rem=dmg4 tgt=c"
 status = "Full"
-note = "4 damage divided as lethal damage among the opposing creatures worth the most (the chosen target first, none of your own); cast for {4}{R}{R} or by exiling a red card from hand (alternative-cost slot); the AI pitches when it can't pay the mana (main phase and as an answer to an attack), valuing the kill 1.5 lower per card given up"
+note = "4 damage divided among creatures: a person chooses the payment, the exiled card, the targets (their own too) and the split; the AI deals lethal damage to the opposing creatures worth the most and pitches when it can't pay the mana (main phase and as an answer to an attack), valuing the kill 1.5 lower per card given up"
 
 ["Scout's Warning"]
 paths_ok = "the hand-written resolve does the card; the compiled spell, the draw only (no flash for the next creature), never resolves and stays as the AI's value of the card (dsl::card_value) until the AI phase"
@@ -8911,14 +8913,20 @@ status = "Full"
 note = "X = all spare mana; takes the best two of four modes: exile the best opposing creature with mana value X or less, scry X then draw, X 0/1 Eldrazi Spawn, exile up to X creature cards from opposing graveyards (its {X}{C}{C} cost has two real colourless pips: only {C} pays them, never a coloured or any-colour mana; tests/cards_colourless_mana.rs)"
 
 ["Eldrazi Confluence"]
-paths_ok = "the hand-written resolve does the card; the compiled spell, one exile mode only (no return, no +3/-3, no Scion), never resolves and stays as the AI's value of the card (dsl::card_value) until the AI phase"
+paths_ok = "the hand-written resolve does the card; the compiled spell, an exile mode and a Scion mode (no return, no +3/-3), never resolves and stays as the AI's value of the card (dsl::card_value, ai::guards::other_uses) until the AI phase"
+dsl = [
+  { type = "spell", effects = [{ do = "modal", choose = 3, modes = [[{ do = "exile", what = { sel = "target", filter = { type = "nonland" }, upto = false } }], [{ do = "token", n = 1, pow = 1, tgh = 1, keywords = [], attacking = false, warrior = false, types = ["eldrazi", "scion"] }]] }] },
+]
 tags = "rem=shrink3 tgt=c"
 status = "Full"
 note = "three choices: +3/-3 on the opposing creatures worth the most per choice (two or three choices for a bigger creature, toughness 0 dies), then each left over exiles and returns tapped a different own permanent with an enters effect worth 3 or more, else makes a 1/1 Eldrazi Scion; cast when an opposing creature of toughness 3 or less can be killed (its {2}{C}{C} cost has two real colourless pips: only {C} pays them, never a coloured or any-colour mana; tests/cards_colourless_mana.rs)"
 
 ["Get Lost"]
 tags = "rem=destroy tgt=cep"
-paths_ok = "the hand-written resolve does the card; the compiled spell, destroy target creature only (no enchantment or planeswalker, no Maps), never resolves and stays as the AI's value of the card (dsl::card_value) until the AI phase"
+dsl = [
+  { type = "spell", effects = [{ do = "destroy", what = { sel = "target", filter = { type = "cep" } } }] },
+]
+paths_ok = "the hand-written resolve does the card; the compiled spell gives its targets and the AI's value of the card (dsl::card_value): destroy target creature, enchantment or planeswalker, no Maps"
 status = "Approximate"
 note = "destroy target creature, enchantment, or planeswalker: the engine's removal aims it at any of the three (target kind cep, card-models-3), and with no target chosen it takes the best opposing enchantment or planeswalker; left out: the two Map tokens its controller creates (the engine has no Map tokens or explore from them), a small gift to the opponent"
 
@@ -8957,7 +8965,7 @@ note = "{T}: any colour of the identity; whenever it becomes tapped it deals 1 d
 
 ["Mana Confluence"]
 status = "Full"
-note = "{T}, pay 1 life: any colour of the identity; the life is paid on every tap, colourless use included, but not when a Lantern, Leyline or Dryad gives the land a free ability, and the land makes no mana at 1 life or with the life total locked (t6_lands.rs confluence_tap, confluence_mana); the AI taps it late like a painland (mana.rs is_pain). Not modelled: the combined life cost of several such lands in one payment"
+note = "{T}, pay 1 life: any colour of the identity. The shared mana planner budgets all selected life-cost lands together with reserved spell/ability life before spending. Life is paid once for the selected own ability, including generic payment; a granted free mana ability pays no life. A locked life total cannot pay; the AI preserves its last life unless a permanent shelters it."
 
 ["City of Traitors"]
 status = "Full"
@@ -9014,11 +9022,11 @@ note = "Ambush: {1}{W} instant, 3 damage to an attacking or blocking creature, c
 
 ["Shatterskull Smashing"]
 status = "Full"
-note = "{X}{R}{R} sorcery: X damage (twice X from 6) divided between up to two opposing creatures / planeswalkers, exactly lethal to each, smallest X that kills the best targets; Shatterskull, the Hammer Pass is played as a land (pay 3 life or enters tapped, {T}: {R}) through hand_options (t6_lands.rs)"
+note = "{X}{R}{R} sorcery: X damage (twice X from 6) divided among up to two creatures / planeswalkers: a person chooses X, the targets and the division; the AI kills opposing ones (smallest X). Shatterskull, the Hammer Pass is played as a land (pay 3 life or enters tapped, {T}: {R}): a person whenever a land drop is legal (t6_lands.rs, vivi_lands.rs)"
 
 ["Shatterskull Smashing // Shatterskull, the Hammer Pass"]
 status = "Full"
-note = "same card as Shatterskull Smashing (t6_lands.rs)"
+note = "same card as Shatterskull Smashing (t6_lands.rs, vivi_lands.rs)"
 
 ["Talon Gates of Madara"]
 status = "Full"
@@ -9481,7 +9489,7 @@ note = "read ahead Saga: the AI starts on III at once when any graveyard (an opp
 ["K'rrik, Son of Yawgmoth"]
 dsl = []
 status = "Full"
-note = "lifelink 2/2; with K'rrik out, each {B} of a black spell may be paid with 2 life: the AI does so only for a pip its mana cannot pay and only while its life stays at 15 or more afterwards (a person chooses mana or life per pip, no floor); his own {B/P} costs can be paid with life too (10 life floor, the existing Phyrexian rule); a +1/+1 counter whenever you cast a black spell (code: impls/krrik.rs, engine/mana.rs cost_of / phyrexian_life). Not modeled: life for {B} in abilities' costs and in removal spells' costs"
+note = "lifelink 2/2; each black symbol in a spell or activated cost may be paid with 2 life. The shared payment candidates include alternative costs, require a changeable life total and reserve the sum of symbol, additional and mana-source life costs. The AI substitutes when mana is short while retaining its 15-life floor; a person chooses each independent payment and may cancel. Printed Phyrexian symbols retain their separate AI floor. A black spell cast puts a +1/+1 counter on K'rrik; an abilityless K'rrik supplies no substitution or trigger."
 
 ["Priest of Gix"]
 tags = "pow=2 tgh=1"
@@ -11070,6 +11078,200 @@ note = "taps for {B} only: the {T}, sacrifice a Swamp: add {B}{B}{B}{B} ability 
 
 ["Foot Headquarters"]
 paths_ok = "compiled: the enter life gain, the one path (zones::lands_entered fires a land's enter trigger through dsl::fire; Phase 3, land_etb_fx is gone); card code: the land_etb slot is City of Traitors' check, set on every land (t6_lands.rs traitors_check)"
+
+# --- vivi-cards-2026-12-23
+["Fiery Islet"]
+dsl = [] # as Horizon Canopy: impls/lands.rs's land_options does the draw
+status = "Full"
+note = "mana costs 1 life; {1}, T, sacrifice: draw (a person any time; the AI when flooded)"
+
+["Thundering Falls"]
+paths_ok = "compiled: enters tapped and surveil 1; card code: the land_etb slot is City of Traitors' check, set on every land"
+status = "Full"
+note = "Island Mountain; enters tapped; surveil 1 when it enters, fetched or played"
+
+["Ophidian Eye"]
+status = "Full"
+note = "flash; Curiosity's trigger (combat or noncombat damage to an opponent, may draw)"
+
+["Tandem Lookout"]
+status = "Full"
+note = "soulbond (a person chooses the partner or none); each paired creature draws when it deals damage to an opponent (mandatory)"
+
+["Niv-Mizzet, Visionary"]
+paths_ok = "compiled: no maximum hand size; card code: the noncombat damage draw"
+status = "Full"
+note = "flying, no maximum hand size; draws that many when a source you control deals noncombat damage to an opponent (mandatory)"
+
+["Thor, Guardian of Midgard"]
+status = "Full"
+note = "flying; may exile that many cards on your noncombat damage to an opponent, playable this turn"
+
+["Virtue of Courage // Embereth Blaze"]
+status = "Full"
+note = "Virtue's exile trigger and Embereth Blaze (an instant adventure, cast like any spell) work for the AI and a person"
+
+["Twisted Image"]
+paths_ok = "card code resolves the whole spell (switch, then draw); the compiled draw is not run"
+status = "Full"
+note = "switches a creature's power and toughness until end of turn (two switches cancel), then draws"
+
+["Invert // Invent"]
+status = "Full"
+note = "both halves for the AI and a person; mana value 7 outside the stack, the half's own (1 or 6) on it; the AI casts it from hand or free, never through a graveyard permission"
+
+["Vivi Ornitier"]
+tags = "leg wizard pow=0 tgh=3"
+status = "Partial"
+note = "her cast trigger works (+1/+1 counter and 1 damage to each opponent, above the spell); open: the {0} mana ability"
+
+["Blazing Shoal"]
+paths_ok = "card code resolves the pump (X from the card's own payment); the compiled pump is not run"
+status = "Full"
+note = "+X/+0; a person pays {X}{R}{R} or exiles a red card with mana value X, from any zone it is cast from; the AI casts it from hand when the pump finishes a player, blockers counted"
+
+["Wild Ride"]
+paths_ok = "card code resolves the whole spell; the compiled pump and haste are not run"
+status = "Full"
+note = "+3/+0 and haste; harmonize {4}{R} from the graveyard, tapping a creature to reduce it, then exiled"
+
+["Secret Identity"]
+status = "Approximate"
+note = "both modes for a person; open: the AI uses only Reveal (to finish a player with an unblocked attacker, or on a small creature when cast free)"
+
+["Boomerang Basics"]
+paths_ok = "card code resolves the whole spell; the compiled bounce is not run"
+status = "Full"
+note = "returns a nonland permanent; draws if you controlled it (the AI aims it at opposing permanents)"
+
+["Strike It Rich"]
+status = "Full"
+note = "a Treasure; flashback {2}{R}"
+
+["Cave-In"]
+paths_ok = "compiled: 2 damage to each creature and player; card code: the alternative cost and the AI's cast"
+status = "Full"
+note = "2 damage to each creature and each player; or exile a red card instead of the mana cost (a person picks it)"
+
+["Mogg Salvage"]
+paths_ok = "compiled: destroy the artifact; card code: the alternative cost"
+status = "Full"
+note = "destroy an artifact; free if an opponent controls an Island and you control a Mountain"
+
+["Submerge"]
+paths_ok = "the tag puts the creature on top of the library; card code: the alternative cost"
+tags = "rem=top tgt=c"
+status = "Full"
+note = "a creature goes on top of its owner's library; free if an opponent controls a Forest and you control an Island"
+
+["Thunderclap"]
+paths_ok = "compiled: 3 damage; card code: the alternative cost"
+status = "Full"
+note = "3 damage to a creature; or sacrifice a Mountain (a person picks which)"
+
+["Merchant Scroll"]
+paths_ok = "card code resolves the search (blue instants only); the compiled search is not run"
+status = "Full"
+note = "search for a blue instant card"
+
+["Warrior's Oath"]
+status = "Full"
+note = "an extra turn, then lose at that turn's end step; the AI casts it only when it wins this turn or the extra turn every time it plays them out on copies of the game"
+
+["Sandstone Needle"]
+status = "Full"
+note = "enters tapped with two depletion counters; each use makes {R}{R}; sacrificed after the second"
+
+["Saprazzan Skerry"]
+status = "Full"
+note = "enters tapped with two depletion counters; each use makes {U}{U}; sacrificed after the second"
+
+["Pinnacle Monk // Mystic Peak"]
+paths_ok = "compiled: the enters trigger of the creature face; card code: the land face"
+status = "Full"
+note = "prowess; enters: return an instant or sorcery card from your graveyard; Mystic Peak is played as a land (pay 3 life or enters tapped, {T}: {R})"
+
+["Hydroelectric Specimen // Hydroelectric Laboratory"]
+status = "Full"
+note = "flash; enters: may change the target of a single-target instant or sorcery to itself (the AI takes removal or burn aimed at it or at a better permanent, and flashes in to do so); Hydroelectric Laboratory is played as a land"
+
+["Sea Gate Restoration // Sea Gate, Reborn"]
+status = "Full"
+note = "draw cards equal to your hand plus one, no maximum hand size for the rest of the game; Sea Gate, Reborn is played as a land"
+
+["Night's Whisper"]
+status = "Full"
+note = "you draw two cards and lose 2 life"
+
+["Painful Truths"]
+tags = "draw=3 lose=3"
+status = "Approximate"
+note = "converge is taken as three colours: draws 3 and loses 3, whatever mana was spent"
+
+
+# --- vivi-cards-2026-12-23: what a removal spell's text lets it target
+
+["Destroy Evil"]
+tags = "rem=destroy tgt=ce"
+status = "Full"
+note = "choose one: destroy a creature with toughness 4 or greater, or an enchantment"
+
+["Exorcise"]
+tags = "rem=exile tgt=cae"
+dsl = [{ type = "spell", effects = [{ do = "exile", what = { sel = "target", filter = { type = "cae" } } }] }]
+status = "Full"
+note = "exiles an artifact, an enchantment or a creature with power 4 or greater (the power limit is removal::text_ok's)"
+
+["Make Your Move"]
+tags = "rem=destroy tgt=cae"
+dsl = [{ type = "spell", effects = [{ do = "destroy", what = { sel = "target", filter = { type = "cae" } } }] }]
+status = "Full"
+note = "destroys an artifact, an enchantment or a creature with power 4 or greater (the power limit is removal::text_ok's)"
+
+["March of Otherworldly Light"]
+tags = "rem=exile tgt=cae"
+dsl = [{ type = "additional_cost", text = "as an additional cost to cast ~, you may exile any number of white cards from your hand. ~ costs {2} less to cast for each card exiled this way" }, { type = "spell", effects = [{ do = "exile", what = { sel = "target", filter = { type = "cae" } } }] }]
+status = "Approximate"
+note = "exiles an artifact, creature or enchantment with mana value X or less, X paid for the target; the white cards exiled to reduce the cost are not offered"
+
+["Kor Sanctifiers"]
+tags = "pow=2 tgh=3 rem=destroy tgt=ae etb"
+status = "Partial"
+note = "enters: destroys an artifact or enchantment; the kicker ({W}) is neither asked nor charged"
+
+["Reprieve"]
+tags = "ctr=any remand"
+dsl = []
+status = "Full"
+note = "a response to a spell: it returns to its owner's hand (one that can't be countered too) and Reprieve's caster draws a card"
+
+["Sink into Stupor // Soporific Springs"]
+tags = "rem=bounce tgt=nl ctr=any remand"
+status = "Full"
+note = "returns an opponent's spell or nonland permanent to its owner's hand; Soporific Springs is played as a land"
+
+["Lava Axe"]
+tags = "rem=dmg5 tgt=pw face"
+dsl = []
+status = "Full"
+note = "5 damage to a player or a planeswalker"
+
+["Flame of Anor"]
+tags = "rem=destroy tgt=a"
+dsl = [{ type = "spell", effects = [{ do = "modal", choose = 1, modes = [[{ do = "draw", n = 2, who = "target_player" }], [{ do = "destroy", what = { sel = "target", filter = { type = "artifact" } } }], [{ do = "damage", n = 5, to = { sel = "target", filter = { type = "creature" } } }]] }] }]
+status = "Partial"
+note = "one of: a player draws two, destroy an artifact, 5 damage to a creature; choosing two while you control a Wizard is not modeled"
+
+["Awaken the Inferno"]
+tags = "rem=dmg6 tgt=cp"
+status = "Full"
+note = "6 damage to a creature or planeswalker"
+
+["Kozilek, the Great Distortion"]
+# no `ctr` tag: it is not cast as a counterspell; its counter is an ability of the permanent
+tags = "leg pow=12 bomb=9"
+status = "Partial"
+note = "menace; the cast trigger (draw until seven) and discarding a card to counter a spell of its mana value are not modelled"
 
 # --- fix-shared-2026-12-22: engine audit, cards several of JD's decks share
 

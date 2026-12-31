@@ -4,6 +4,7 @@
 use crate::ai;
 use crate::cardcode;
 use crate::cards::{Colors, Types};
+use crate::dsl::model::{Ability, Effect, Filter, Num, Sel, To};
 use crate::engine::life::{check_state, gain, lose_life};
 use crate::engine::mana::can_pay;
 use crate::engine::repl;
@@ -19,11 +20,280 @@ fn dmg_amount(kind: &str, prefix: &str) -> Option<i32> {
     kind.strip_prefix(prefix).and_then(|x| x.parse().ok())
 }
 
+/// the removal p's spell c does if it is cast now: its `rem` tag, with the damage its compiled spell counts ("damage
+/// equal to the number of creatures you control", Massive Raid) in place of the tag's stand-in number
+pub fn rem_now(g: &Game, p: PlayerId, c: CardId) -> Option<Sym> {
+    let d = g.db.get(c);
+    let tag = d.tags.str(Tag::Rem)?;
+    let counted = d.abilities.iter().find_map(|a| match a {
+        Ability::Spell { effects } => effects.iter().find(|e| {
+            e.kind == "damage"
+                && matches!(&e.n, Some(Num::Name(s)) if s == "creatures_you_control" || s.starts_with("type_"))
+        }),
+        _ => None,
+    });
+    match counted {
+        Some(e) if tag.starts_with("dmg") => {
+            Some(intern(&format!("dmg{}", crate::dsl::num(g, p, e.n.as_ref(), &Default::default(), None))))
+        }
+        _ => Some(intern(tag)),
+    }
+}
+
+/// the filters of the targets card d's compiled spell names (`family`: in its effects of that kind only), its modes'
+/// together; None: it names none, or one without a filter
+fn target_filters<'a>(d: &'a crate::cards::CardDef, family: Option<&str>) -> Option<Vec<&'a Filter>> {
+    fn walk<'a>(es: &'a [Effect], family: Option<&str>, out: &mut Vec<Option<&'a Filter>>) {
+        for e in es {
+            let to = match &e.to {
+                Some(To::Sel(s)) => Some(&**s),
+                _ => None,
+            };
+            if let Some(s) = e.what.as_ref().or(to)
+                && s.sel.as_deref() == Some("target")
+                && family.is_none_or(|k| k == e.kind)
+            {
+                out.push(s.filter.as_ref());
+            }
+            e.modes.iter().for_each(|m| walk(m, family, out));
+            walk(&e.if_you_do, family, out);
+        }
+    }
+    let mut out = vec![];
+    for a in d.abilities.iter() {
+        if let Ability::Spell { effects } = a {
+            walk(effects, family, &mut out);
+        }
+    }
+    let filters: Option<Vec<&Filter>> = out.into_iter().collect();
+    filters.filter(|f| !f.is_empty())
+}
+
+/// is m something card c's own text lets p target (mana value, type, power and the like, beyond the `tgt` tag's
+/// permanent types)? `kind`: the removal asked, None any of the card's targeted effects
+pub fn in_target_filter(g: &Game, p: PlayerId, c: CardId, m: PermId, kind: Option<&str>) -> bool {
+    // asked of a card with no mode chosen yet: one with a mode that takes no such target (a player, a counter, any
+    // creature) is not held to its removal mode's limit (`dsl::choose_target` holds the mode to it)
+    if kind.is_none() && !every_mode_removes(g.db.get(c)) {
+        return true;
+    }
+    if !text_ok(g, p, c, m) {
+        return false;
+    }
+    let family = match kind {
+        None => None,
+        Some(k @ ("destroy" | "exile" | "bounce")) => Some(k),
+        Some(k) if k.starts_with("dmg") => Some("damage"),
+        Some(_) => return true,
+    };
+    let flies = |g: &Game| g.perm(m).fly || crate::dsl::has_kw(g, m, "flying");
+    target_filters(g.db.get(c), family).is_none_or(|filters| {
+        filters
+            .into_iter()
+            .any(|f| crate::dsl::matches(g, p, m, Some(f), None) && (f.kw.as_deref() != Some("flying") || flies(g)))
+    })
+}
+
+/// the modes of card c's modal spell and how many are chosen (None: it has no modal spell)
+pub fn spell_modes(d: &crate::cards::CardDef) -> Option<(&[Vec<Effect>], usize)> {
+    d.abilities.iter().find_map(|a| match a {
+        Ability::Spell { effects } => {
+            effects.iter().find(|e| e.kind == "modal").map(|e| (&e.modes[..], e.choose.unwrap_or(1) as usize))
+        }
+        _ => None,
+    })
+}
+
+/// the modes chosen as card c is cast: those of a compiled modal spell that the ability language resolves. A card with
+/// a resolve of its own asks for its modes there, and its compiled list may not name them all
+pub fn cast_modes(g: &Game, c: CardId) -> Option<(&[Vec<Effect>], usize)> {
+    if g.registry.get(c).is_some_and(|i| i.resolve.is_some()) {
+        return None;
+    }
+    spell_modes(g.db.get(c))
+}
+
+/// the permanent selection effect e targets ("destroy target ...", "deals N damage to target ...")
+fn targeted(e: &Effect) -> Option<&Sel> {
+    let to = match &e.to {
+        Some(To::Sel(s)) => Some(&**s),
+        _ => None,
+    };
+    e.what.as_ref().or(to).filter(|s| s.sel.as_deref() == Some("target"))
+}
+
+/// does effect e, of one mode of card c, target permanent m
+fn effect_takes(g: &Game, p: PlayerId, c: CardId, e: &Effect, m: PermId) -> bool {
+    targeted(e).is_some_and(|s| {
+        crate::dsl::matches(g, p, m, s.filter.as_ref(), None)
+            && (!matches!(e.kind.as_str(), "destroy" | "exile") || text_ok(g, p, c, m))
+    })
+}
+
+/// does the mode target anything: Some(true) m is such a target, Some(false) it targets something else, None it
+/// targets no permanent
+pub fn mode_reach(g: &Game, p: PlayerId, c: CardId, mode: &[Effect], m: PermId) -> Option<bool> {
+    mode.iter().any(|e| targeted(e).is_some()).then(|| mode.iter().any(|e| effect_takes(g, p, c, e, m)))
+}
+
+/// does a mode of card c take m off the battlefield (a destroy or an exile mode whose words m fits)
+pub fn mode_takes(g: &Game, p: PlayerId, c: CardId, m: PermId) -> bool {
+    let off = |e: &Effect| match (e.kind.as_str(), &e.n) {
+        ("destroy" | "exile", _) => true,
+        // damage that kills it
+        ("damage", Some(Num::Int(n))) => match g.perm(m).loyalty.filter(|_| !g.is_creature(m)) {
+            Some(loyalty) => loyalty as i64 <= *n as i64,
+            None => g.is_creature(m) && etgh(g, m) as i64 <= *n as i64 && !repl::no_damage(g, m),
+        },
+        _ => false,
+    };
+    spell_modes(g.db.get(c))
+        .is_some_and(|(modes, _)| modes.iter().flatten().any(|e| off(e) && effect_takes(g, p, c, e, m)))
+}
+
+/// attacking or blocking
+pub fn fighting(g: &Game, m: PermId) -> bool {
+    g.in_combat.contains(&m) || g.blocking.contains(&m)
+}
+
+/// how a removal spell's {X} limits its target
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum XLimit {
+    /// mana value X
+    Exactly,
+    /// mana value X or less
+    AtMost,
+    /// converge: mana value at most the number of colours spent ({X} and a coloured pip)
+    Colours,
+}
+
+fn x_limit(name: &str) -> Option<XLimit> {
+    match name {
+        "Disembowel" => Some(XLimit::Exactly),
+        "March of Otherworldly Light" | "Kozilek's Command" => Some(XLimit::AtMost),
+        "Prismatic Ending" => Some(XLimit::Colours),
+        _ => None,
+    }
+}
+
+fn mana_value(g: &Game, m: PermId) -> u32 {
+    g.perm(m).cd.map_or(0, |c| g.db.get(c).cmc) // (a token's is 0)
+}
+
+/// may card c, cast with X = `x` (the colours spent, for converge), target m? true for a card with no such limit
+pub fn x_allows(g: &Game, c: CardId, x: i32, m: PermId) -> bool {
+    let (mv, x) = (mana_value(g, m) as i32, x.max(0));
+    match x_limit(&g.db.get(c).name) {
+        None => true,
+        Some(XLimit::Exactly) => mv == x,
+        Some(XLimit::AtMost | XLimit::Colours) => mv <= x,
+    }
+}
+
+/// the {X} p pays to aim c at m, as generic mana and pips beyond its printed cost (None: c has no such {X}). For
+/// converge the pips are other colours, one for each point of mana value past the first
+pub fn x_extra(g: &Game, p: PlayerId, c: CardId, m: PermId) -> Option<(u32, String)> {
+    let limit = x_limit(&g.db.get(c).name)?;
+    let mv = mana_value(g, m);
+    if limit != XLimit::Colours {
+        return Some((mv, String::new()));
+    }
+    let more = mv.saturating_sub(1) as usize; // the printed {W} is the first colour
+    let printed = &g.db.get(c).pips;
+    let others: Vec<char> = "UBRGW".chars().filter(|x| !printed.contains(*x)).collect();
+    let sets = (0u32..1 << others.len()).filter(|s| s.count_ones() as usize == more);
+    let mut pips =
+        sets.map(|s| others.iter().enumerate().filter(|(i, _)| s & (1 << i) != 0).map(|(_, &x)| x).collect::<String>());
+    let Some(first) = pips.next() else { return Some((mv, "WUBRG".into())) }; // more colours than there are
+    let found = std::iter::once(first.clone()).chain(pips).find(|x| x_payable(g, p, c, 0, x));
+    Some((0, found.unwrap_or(first)))
+}
+
+fn x_payable(g: &Game, p: PlayerId, c: CardId, more: u32, syms: &str) -> bool {
+    let (gn, pips) = crate::engine::cast::price_with(g, p, c, more, syms);
+    crate::engine::mana::can_pay_price(g, p, c, gn, &pips, false)
+}
+
+/// what aiming c at m adds to its mana cost (for `cast::price_with`): the {X} that target's mana value asks, or
+/// Bloodchief's Thirst's kicker ({2}{B}, for a mana value of 3 or more). None: the price does not depend on this target
+pub fn target_add(g: &Game, p: PlayerId, c: CardId, m: PermId) -> Option<(u32, String)> {
+    x_extra(g, p, c, m)
+        .or_else(|| (&*g.db.get(c).name == "Bloodchief's Thirst" && mana_value(g, m) > 2).then(|| (2, "B".to_string())))
+}
+
+/// every mode of card c destroys or exiles a target (Destroy Evil), or it has no modes
+fn every_mode_removes(d: &crate::cards::CardDef) -> bool {
+    let removes = |e: &Effect| {
+        matches!(e.kind.as_str(), "destroy" | "exile")
+            && e.what.as_ref().is_some_and(|s| s.sel.as_deref() == Some("target"))
+    };
+    d.abilities.iter().all(|a| match a {
+        Ability::Spell { effects } => effects
+            .iter()
+            .all(|e| e.kind != "modal" || e.modes.len() >= 2 && e.modes.iter().all(|m| m.iter().any(removes))),
+        _ => true,
+    })
+}
+
+/// the limits of a target that neither the `tgt` tag nor the compiled filter says, read from the card's text
+/// (`tests/fix_vivi4.rs` lists the removal in the pool whose text limits its target and how each is held to it)
+pub(crate) fn text_ok(g: &Game, p: PlayerId, c: CardId, m: PermId) -> bool {
+    let d = g.db.get(c);
+    let is_c = g.is_creature(m);
+    let ty = || crate::engine::values::ptypes(g, m);
+    let cre = |ok: &dyn Fn() -> bool| is_c && ok();
+    match &*d.name {
+        "Cut Down" => cre(&|| epow(g, m) + etgh(g, m) <= 5),
+        "Destroy Evil" => ty().has(Types::ENCHANTMENT) || cre(&|| etgh(g, m) >= 4),
+        "Exorcise" | "Make Your Move" => {
+            ty().has(Types::ARTIFACT) || ty().has(Types::ENCHANTMENT) || cre(&|| epow(g, m) >= 4)
+        }
+        "Valorous Stance" | "Surgical Precision" => cre(&|| etgh(g, m) >= 4),
+        "Repel Calamity" => cre(&|| epow(g, m) >= 4 || etgh(g, m) >= 4),
+        "Warping Wail" => cre(&|| epow(g, m) <= 1 || etgh(g, m) <= 1),
+        "Heartless Act" => cre(&|| !crate::impls::card_models3::has_counters(g, m)),
+        "Clear a Path" => cre(&|| crate::dsl::has_kw(g, m, "defender")),
+        "Divine Verdict" | "Puncturing Light" => fighting(g, m),
+        "Smite" => g.block_pairs.iter().any(|x| x.0 == m),
+        "Premature Burial" => entered_since_last_turn(g, p, m) && !colors_of(g, m).has('B'),
+        "Skyclave Apparition" => !g.perm(m).token,
+        "Power Word Kill" => !["angel", "demon", "devil"].iter().any(|t| crate::engine::values::has_type(g, m, t)),
+        "Rending Vines" => {
+            let hand = g.player(p).hand.iter().filter(|&&x| x != c).count();
+            g.perm(m).cd.is_none_or(|x| g.db.get(x).cmc as usize <= hand)
+        }
+        _ => true,
+    }
+}
+
 /// the opposing permanents p may target with removal of this kind (`tgt`: which permanent types). Python's
 /// `legal_targets`.
 pub fn legal_targets(g: &Game, p: PlayerId, kind: &str, tgt: &str, mv4: bool, spell: Option<CardId>) -> Vec<PermId> {
+    targets_of(g, p, kind, tgt, mv4, spell, None)
+}
+
+/// `legal_targets` for a copy of `spell`: its X is the original's (`x`), and nothing more is paid for it
+pub fn copy_legal_targets(g: &Game, p: PlayerId, kind: &str, spell: CardId, x: i32) -> Vec<PermId> {
+    let t = &g.db.get(spell).tags;
+    targets_of(g, p, kind, t.str(Tag::Tgt).unwrap_or("c"), t.has(Tag::Mv4), Some(spell), Some(x))
+}
+
+fn targets_of(
+    g: &Game,
+    p: PlayerId,
+    kind: &str,
+    tgt: &str,
+    mv4: bool,
+    spell: Option<CardId>,
+    copy_x: Option<i32>,
+) -> Vec<PermId> {
     let mut res = vec![];
     let st = spell.map(|s| g.db.get(s));
+    // the card's own removal, asked by its tag: the damage is what it would deal now
+    let kind = match spell {
+        Some(c) if g.db.get(c).tags.str(Tag::Rem) == Some(kind) => rem_now(g, p, c).unwrap_or(kind),
+        _ => kind,
+    };
     let stag = |t: Tag| st.is_some_and(|s| s.tag(t));
     for q in g.opps(p) {
         for &m in &g.player(q).perms {
@@ -41,7 +311,10 @@ pub fn legal_targets(g: &Game, p: PlayerId, kind: &str, tgt: &str, mv4: bool, sp
                 "cep" => is_c || ty.has(Types::ENCHANTMENT) || ty.has(Types::PLANESWALKER), // --- card-models-3: Get Lost
                 "nl" | "p" | "blue" => true,
                 "a" => ty.has(Types::ARTIFACT),
+                "e" => ty.has(Types::ENCHANTMENT), // Tear
                 "cna" => is_c && !ty.has(Types::ARTIFACT),
+                "cae" => is_c || ty.has(Types::ARTIFACT) || ty.has(Types::ENCHANTMENT),
+                "pw" => ty.has(Types::PLANESWALKER),
                 "ae" => ty.has(Types::ARTIFACT) || ty.has(Types::ENCHANTMENT),
                 "ac" => is_c || ty.has(Types::ARTIFACT),
                 "fe" => {
@@ -70,13 +343,13 @@ pub fn legal_targets(g: &Game, p: PlayerId, kind: &str, tgt: &str, mv4: bool, sp
             if stag(Tag::Evil) && !(ty.has(Types::ENCHANTMENT) || (is_c && etgh(g, m) >= 4)) {
                 continue;
             }
-            if stag(Tag::Verdict) && !g.in_combat.contains(&m) {
+            if stag(Tag::Verdict) && !fighting(g, m) {
                 continue;
             }
             if LOCK_KINDS.contains(&kind) && !g.auras.is_empty() && cardcode::lock_factor(g, m) < 1.0 {
                 continue;
             }
-            if let (Some(s), Some(d), Some(spell)) = (st, cd, spell) {
+            if let (Some(s), Some(d)) = (st, cd) {
                 if &*s.name == "Fatal Push" && d.cmc > 2 && !cardcode::revolt(g, p) {
                     continue;
                 }
@@ -86,21 +359,14 @@ pub fn legal_targets(g: &Game, p: PlayerId, kind: &str, tgt: &str, mv4: bool, sp
                 if &*s.name == "Depressurize" && crate::engine::values::epow(g, m) > 3 {
                     continue; // -3/-0 must leave it at 0 power or less
                 }
-                if &*s.name == "Bloodchief's Thirst"
-                    && d.cmc > 2
-                    && !{
-                        let (gn, pips) = crate::engine::mana::cost_of_with(g, p, spell, 2, "BB");
-                        crate::engine::mana::can_pay_spell(g, p, spell, gn, &pips, false)
-                    }
-                {
-                    continue;
-                }
             }
-            if stag(Tag::Alsoart) && ty.has(Types::ARTIFACT) && !is_c {
-                res.push(m); // Abrade: destroy target artifact mode
-                continue;
-            }
-            if !ok {
+            // damage to a planeswalker that takes its last loyalty removes it ("any target" names one too)
+            let burnt = dmg_amount(kind, "dmg").zip(g.perm(m).loyalty).is_some_and(|(n, l)| !is_c && l <= n);
+            let ok = ok || burnt && stag(Tag::Face);
+            // another mode of the card takes it whatever its `rem` says: Abrade's artifact, Rip Apart's enchantment
+            let other =
+                stag(Tag::Alsoart) && ty.has(Types::ARTIFACT) && !is_c || spell.is_some_and(|s| mode_takes(g, p, s, m));
+            if !other && (!ok || spell.is_some_and(|s| !in_target_filter(g, p, s, m, Some(kind)))) {
                 continue;
             }
             if mv4 && cd.is_some_and(|d| d.cmc > 4) {
@@ -135,7 +401,21 @@ pub fn legal_targets(g: &Game, p: PlayerId, kind: &str, tgt: &str, mv4: bool, sp
             {
                 continue;
             }
-            if let Some(n) = dmg_amount(kind, "dmg")
+            if let Some(s) = spell {
+                let payable = || target_add(g, p, s, m).is_none_or(|(n, syms)| x_payable(g, p, s, n, &syms));
+                let reached = match copy_x {
+                    // a copy pays no {X} (it has the original's); a kicked target still asks the kicker's mana of it
+                    Some(x) => x_allows(g, s, x, m) && (x_limit(&g.db.get(s).name).is_some() || payable()),
+                    None => payable(),
+                };
+                if !reached {
+                    continue; // the {X} or kicker that reaches this target can't be paid, or the {X} isn't the copy's
+                }
+            }
+            if burnt && repl::no_damage(g, m) {
+                continue;
+            }
+            if let Some(n) = dmg_amount(kind, "dmg").filter(|_| !other && !burnt)
                 && (!is_c || etgh(g, m) > crate::impls::t3_aurelia::gisela_scale(g, q, n) || repl::no_damage(g, m))
             {
                 continue; // (Gisela, Blade of Goldnight changes the damage)
@@ -302,6 +582,18 @@ pub fn apply_removal_rest(g: &mut Game, actor: Option<PlayerId>, m: PermId, kind
             crate::engine::damage::lose_loyalty(g, m, n);
             cause = "sba";
         }
+    }
+    if let (Some(n), Some(a)) = (dmg_amount(kind, "dmg"), actor)
+        && !g.is_creature(m)
+        && g.perm(m).loyalty.is_some()
+    {
+        // damage to a planeswalker takes loyalty (CR 120.3c), it does not destroy it
+        let (cd, before) = (g.perm(m).cd, g.perm(m).loyalty);
+        crate::human::choices::apply_damage(g, a, crate::human::Target::Perm(m), n, "damage", "burn")?;
+        if !g.perm(m).on_bf || g.perm(m).loyalty != before {
+            g.last_removed = Some((cd, owner, kind, Some(a))); // it hit: `life::removal_damage` (lifelink) reads it
+        }
+        return Ok(());
     }
     crate::glog!(g, "    {} ({}) is removed: {}", g.perm(m).name, g.player(owner).name, kind);
     if let Some(n) = dmg_amount(kind, "dmg") {

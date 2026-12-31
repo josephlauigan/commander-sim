@@ -448,16 +448,13 @@ fn rest_in_peace_means_nothing_dies_so_nothing_is_recorded_or_triggered() {
 
 #[test]
 fn a_listener_with_its_abilities_off_gets_no_look_back_triggers() {
-    // Butcher turned into an Elk (Kenrith's Transformation: `neutered`): the look-back adds nothing for the creatures
-    // that die after it. (Its own death still fires as it did before T3b: the dying-permanent path ignores `neutered`,
-    // like every live listener; reported as a noticed defect, not changed here.)
+    // An abilityless listener sees neither its own death nor another creature's death, including look-back.
     for first in [true, false] {
         let mut g = game();
         let (butcher, order) = differential_board(&mut g, "Butcher of Malakir", first);
         g.perm_mut(butcher).neutered = true;
         wipe(&mut g, &order);
-        let own_death_and_earlier = if first { 1 } else { 4 };
-        assert_eq!(queued(&g, butcher), own_death_and_earlier, "first={first}");
+        assert_eq!(queued(&g, butcher), 0, "first={first}");
     }
 }
 

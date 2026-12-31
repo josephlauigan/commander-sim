@@ -18,7 +18,7 @@
 
 use crate::cards::Colors;
 use crate::engine::cast::{cast_card, castable};
-use crate::engine::mana::{Source, can_pay_spell, cost_of, mana_units, pay_spell};
+use crate::engine::mana::{Source, can_pay_price, cost_of, mana_units, pay_price};
 use crate::engine::pool::Kind;
 use crate::flow::Res;
 use crate::ids::{CardId, PermId, PlayerId};
@@ -94,17 +94,14 @@ fn finish_keys(f: &Finish) -> Vec<PermId> {
 /// the spell that starts the line: paid for and cast as any spell (it can be countered); true if it resolved
 fn cast_start(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
     let (gn, pips) = cost_of(g, p, c);
-    if !g.player(p).hand.contains(&c) || !castable(g, p, c, "hand") || !can_pay_spell(g, p, c, gn, &pips, false) {
-        return Ok(false);
-    }
-    let ok = pay_spell(g, p, c, gn, &pips, false)?;
-    if !ok {
+    if !g.player(p).hand.contains(&c) || !castable(g, p, c, "hand") || !can_pay_price(g, p, c, gn, &pips, false) {
         return Ok(false);
     }
     g.combo_spell = true;
-    let r = cast_card(g, p, c, "hand", Ctx::default());
+    let pay = |h: &mut Game| pay_price(h, p, c, gn, &pips, false);
+    let r = crate::engine::cast::cast_held(g, p, c, "hand", "hand", Ctx::default(), pay);
     g.combo_spell = false;
-    r
+    Ok(r?.resolved())
 }
 
 /// the loop's mana pays for Agent of Treachery (dug out of the library first if need be); its cast can be countered

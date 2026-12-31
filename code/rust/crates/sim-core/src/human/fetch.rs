@@ -90,7 +90,7 @@ pub fn crack(g: &mut Game, p: PlayerId, l: PermId) -> Res<Why> {
     if g.perm(l).tapped {
         return Ok(Some(format!("{name} is tapped.")));
     }
-    if life > 0 && g.player(p).life < life {
+    if !engine::mana::can_pay_life(g, p, life) {
         return Ok(Some(format!("{name}: you can't pay {life} life.")));
     }
     if gn > 0 {

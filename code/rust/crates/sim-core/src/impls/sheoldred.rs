@@ -13,7 +13,7 @@ use crate::engine::cast::{cast_card, castable, discard_worst};
 use crate::engine::choice::{Slot, Spec, Tgt, TrigChoice};
 use crate::engine::life::{gain, lose_life};
 use crate::engine::mana::{
-    can_pay, can_pay_spell, cost_of, cost_of_x, pay, pay_spell, phyrexian_life, total_mana_spell,
+    can_pay, can_pay_price, can_pay_spell, cost_of, cost_of_x, pay, pay_spell, phyrexian_life, total_mana_spell,
 };
 use crate::engine::pool::Kind;
 use crate::engine::removal::{apply_removal, legal_targets};
@@ -68,7 +68,7 @@ fn is_walker(g: &Game, m: PermId) -> bool {
 
 fn affordable(g: &Game, p: PlayerId, c: CardId) -> bool {
     let (cg, cp) = cost_of(g, p, c);
-    can_pay_spell(g, p, c, cg, &cp, false) && castable(g, p, c, "hand")
+    can_pay_price(g, p, c, cg, &cp, false) && castable(g, p, c, "hand")
 }
 
 fn zero_prio(_g: &Game, _p: PlayerId, _c: CardId) -> i32 {
@@ -198,7 +198,7 @@ fn cost_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res
         }]);
     }
     let pl = g.player(p);
-    if pl.life <= 6 || pl.library.len() < 6 {
+    if pl.life <= 6 || !crate::ai::guards::may_draw_keeping(g, p, 2, 6) {
         return Ok(vec![]);
     }
     let mut u = 3.2 + if pl.hand.len() <= 2 { 1.2 } else { 0.0 } - if pl.life < 12 { 1.0 } else { 0.0 };
@@ -303,7 +303,9 @@ fn crawler_cycle(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !can_pay(g, p, 2, "", false) {
         return Ok(false);
     }
-    crate::engine::mana::pay(g, p, 2, "", false)?;
+    if !crate::engine::mana::pay(g, p, 2, "", false)? {
+        return Ok(false);
+    }
     crate::glog!(g, "  {} swampcycles Canyon Crawler", g.player(p).name);
     discard_cards(g, p, &[c])?;
     let swamp = crate::engine::zones::searchable(g, p).into_iter().rev().find(|&x| name_of(g, x) == "Swamp");
@@ -388,7 +390,10 @@ fn plunderer_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     }
     let target = if let Some(q) = drain_target(g, p, None, 1) {
         q // Sheoldred is out: an opponent draws and loses 3 in all
-    } else if g.player(p).life > 3 && g.player(p).library.len() > 2 && may_target_player(g, p, p, Colors::NONE) {
+    } else if g.player(p).life > 3
+        && crate::ai::guards::may_draw_keeping(g, p, 1, 3)
+        && may_target_player(g, p, p, Colors::NONE)
+    {
         p
     } else if let Some(q) = crate::engine::life::lowest_face(g, &crate::engine::choice::target_opps(g, p)) {
         q
@@ -409,8 +414,8 @@ fn plunderer_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
 fn seymour_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
     let human = crate::human::is_human(g, p); // a person decides for themselves whether it is worth the life
     if p != owner(g, src)
-        || (!human && (g.player(p).life <= 8 || g.player(p).library.len() < 3))
-        || g.player(p).life < 1
+        || (!human && (g.player(p).life <= 8 || !crate::ai::guards::may_draw_keeping(g, p, 1, 3)))
+        || !crate::engine::mana::can_pay_life(g, p, 1)
     {
         return Ok(());
     }
@@ -619,7 +624,9 @@ fn apex_cycle(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !can_pay(g, p, 2, "", false) {
         return Ok(false);
     }
-    pay(g, p, 2, "", false)?;
+    if !pay(g, p, 2, "", false)? {
+        return Ok(false);
+    }
     crate::glog!(g, "  {} basic landcycles Apex Witchstalker", pname(g, p));
     discard_cards(g, p, &[c])?;
     land_to_hand(g, p)?;
@@ -764,7 +771,9 @@ fn reveler_drain(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !on_bf(g, m) || !flipped(g, m) || !can_pay(g, p, 4, "B", false) {
         return Ok(false);
     }
-    pay(g, p, 4, "B", false)?;
+    if !pay(g, p, 4, "B", false)? {
+        return Ok(false);
+    }
     ability_run(g, p, Some(m), None, "each opponent loses 2 life and you gain 2", Some(3.0), None, |g| {
         let opps: Vec<PlayerId> = g.opps(p).collect();
         for q in opps {
@@ -780,7 +789,9 @@ pub(crate) fn blood_rummage(g: &mut Game, p: PlayerId, _arg: i64) -> Res<bool> {
     if g.player(p).bloods == 0 || g.player(p).hand.is_empty() || !can_pay(g, p, cost, "", false) {
         return Ok(false);
     }
-    pay(g, p, cost, "", false)?;
+    if !pay(g, p, cost, "", false)? {
+        return Ok(false);
+    }
     discard_worst(g, p, 1)?;
     sac_blood(g, p, 1)?;
     draw(g, p, 1, false)?;
@@ -1131,7 +1142,9 @@ pub(crate) fn warp_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, 1, "B", false) {
         return Ok(false);
     }
-    pay_spell(g, p, c, 1, "B", false)?;
+    if !pay_spell(g, p, c, 1, "B", false)? {
+        return Ok(false);
+    }
     cast_card(g, p, c, "hand", Ctx::default())?;
     let found = g.player(p).perms.iter().copied().find(|&m| g.perm(m).on_bf && g.perm(m).cd == Some(c));
     if let Some(m) = found {
@@ -1190,7 +1203,9 @@ fn spray_cycle(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !can_pay(g, p, 0, "B", false) {
         return Ok(false);
     }
-    pay(g, p, 0, "B", false)?;
+    if !pay(g, p, 0, "B", false)? {
+        return Ok(false);
+    }
     crate::glog!(g, "  {} cycles Locust Spray", pname(g, p));
     discard_cards(g, p, &[c])?;
     draw(g, p, 1, false)?;
@@ -1328,7 +1343,9 @@ fn tome_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     {
         return Ok(false);
     }
-    pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 1, 0), "", false)?;
+    if !pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 1, 0), "", false)? {
+        return Ok(false);
+    }
     g.perm_mut(src).tapped = true;
     add_pages(g, src, -1);
     ability_run(g, p, Some(src), None, "draw a card", Some(2.0), None, |g| draw(g, p, 1, false))?;
@@ -1370,7 +1387,9 @@ fn diary_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !on_bf(g, src) || g.perm(src).tapped || !can_pay(g, p, cost, "", false) {
         return Ok(false);
     }
-    pay(g, p, cost, "", false)?;
+    if !pay(g, p, cost, "", false)? {
+        return Ok(false);
+    }
     g.perm_mut(src).tapped = true;
     ability_run(g, p, Some(src), None, "draw a card", Some(2.0), None, |g| draw(g, p, 1, false))?;
     Ok(true)
@@ -1397,6 +1416,7 @@ fn leech_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
         || g.active != Some(p)
         || !can_pay(g, p, 0, "B", false)
         || human(g, p)
+        || !crate::impls::mine::copy_allowed(g, p, "Bloodletting")
     {
         return Ok(vec![]);
     }
@@ -1413,7 +1433,9 @@ fn leech_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !g.perm(src).data.truthy(DataKey::Prepared) || !can_pay(g, p, 0, "B", false) {
         return Ok(false);
     }
-    pay(g, p, 0, "B", false)?;
+    if !pay(g, p, 0, "B", false)? {
+        return Ok(false);
+    }
     g.perm_mut(src).data.set(DataKey::Prepared, Val::Bool(false));
     crate::impls::mine::cast_copy_with(g, p, None, None, false, 3.0, &mut |g| {
         crate::glog!(g, "  {} casts a copy of Bloodletting", g.player(p).name);
@@ -1798,7 +1820,7 @@ fn lesson_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> R
         }]);
     }
     let pl = g.player(p);
-    if pl.life <= 6 || pl.library.len() < 6 {
+    if pl.life <= 6 || !crate::ai::guards::may_draw_keeping(g, p, 2, 6) {
         return Ok(vec![]);
     }
     let mut u = 3.0 + if pl.hand.len() <= 2 { 1.2 } else { 0.0 } - if pl.life < 12 { 1.0 } else { 0.0 };
@@ -1861,7 +1883,7 @@ fn pact_max_x(g: &Game, p: PlayerId, c: CardId) -> i32 {
     let total = total_mana_spell(g, p, c, false) as i32;
     let payable = |x: i32| {
         let (gn, pips) = cost_of_x(g, p, c, x);
-        can_pay_spell(g, p, c, gn, &pips, false)
+        can_pay_price(g, p, c, gn, &pips, false)
     };
     if !payable(1) {
         return 0;
@@ -1970,14 +1992,12 @@ fn pact_plan(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     let (gn, pips) = cost_of_x(g, p, c, x);
-    if !can_pay_spell(g, p, c, gn, &pips, false) {
+    if !crate::engine::mana::can_pay_price(g, p, c, gn, &pips, false) {
         return Ok(false);
     }
-    pay_spell(g, p, c, gn, &pips, false)?;
-    // K'rrik: each {B} it left out of the mana is paid with 2 life (as `do_cast_with` does)
-    let life = phyrexian_life(g, p, c, &pips);
-    if life > 0 {
-        lose_life(g, p, life, Some(p), "life", None)?;
+    // K'rrik: each {B} it left out of the mana is paid with 2 life
+    if !crate::engine::mana::pay_price(g, p, c, gn, &pips, false)? {
+        return Ok(false);
     }
     cast_card(g, p, c, "hand", Ctx { face: Some(face), x, ..Ctx::default() })?;
     Ok(true)
@@ -2073,7 +2093,7 @@ pub fn howling_mines(g: &mut Game, p: PlayerId) -> Res {
         .flat_map(|q| q.perms.iter().copied())
         .filter(|&m| {
             let x = g.perm(m);
-            x.on_bf && !x.tapped && !x.phased && &*x.name == MINE
+            x.on_bf && !x.tapped && !x.phased && !x.neutered && &*x.name == MINE
         })
         .collect();
     for m in mines {
@@ -2114,7 +2134,7 @@ fn bell_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
 /// tap the Bell / use the Sanitarium or Mikokoro: only while a draw punisher is out, at the end of an opponent's turn
 /// (post: None), or in a main phase when it kills. None: don't.
 fn punish_window_utility(g: &Game, p: PlayerId, post: Option<bool>, card: &str) -> Option<f64> {
-    if !plays(g, p, card) || human(g, p) || draw_toll(g, p) == 0 || g.player(p).library.len() < 4 {
+    if !plays(g, p, card) || human(g, p) || draw_toll(g, p) == 0 || !crate::ai::guards::may_draw_keeping(g, p, 1, 4) {
         return None;
     }
     match post {
@@ -2321,9 +2341,10 @@ fn peer_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res
             }]);
         }
     }
-    // no kill: draw half our own library only with plenty of both library and life
+    // no kill: draw half our own library only with plenty of both library and life (the margin of thirty is a choice
+    // of play, kept only where an empty library loses)
     let pl = g.player(p);
-    if pl.library.len() < 30 || pl.life < 30 || pl.hand.len() > 2 {
+    if pl.library.len() < 30 && crate::ai::guards::library_reserve(g, p) > 0 || pl.life < 30 || pl.hand.len() > 2 {
         return Ok(vec![]);
     }
     Ok(vec![Opt {

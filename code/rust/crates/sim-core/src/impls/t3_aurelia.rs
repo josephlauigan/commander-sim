@@ -205,8 +205,8 @@ fn weartear_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym>
         .collect();
     if let Some(b) = max_by(&other, |m| pval(g, m)).filter(|&b| pval(g, b) >= 2.0)
         && can_pay_spell(g, p, c, 0, "W", false)
+        && pay_spell(g, p, c, 0, "W", false)?
     {
-        pay_spell(g, p, c, 0, "W", false)?;
         crate::glog!(g, "    {} fuses Wear // Tear: {} too", pname(g, p), g.perm(b).name);
         apply_removal(g, Some(p), b, "destroy", Some(c))?;
     }
@@ -455,7 +455,9 @@ fn fighter_level_up(g: &mut Game, src: PermId, p: PlayerId, level: i64) -> Res<b
     if !live(g, src) || owner(g, src) != p || class_level(g, src) != level - 1 || !can_pay(g, p, generic, "RW", false) {
         return Ok(false);
     }
-    pay(g, p, generic, "RW", false)?;
+    if !pay(g, p, generic, "RW", false)? {
+        return Ok(false);
+    }
     if ability_window(g, p, Some(src), &format!("level {level}"), None, None)? && live(g, src) {
         g.perm_mut(src).data.set(DataKey::Level, Val::Int(level));
         crate::glog!(g, "  {} levels Fighter Class to {level}", pname(g, p));
@@ -484,11 +486,11 @@ fn fighter_blocks(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], d: Player
                     && !forced.contains(&b)
                     && !untargetable(g, b)
                     && can_block(g, b, a)
-                    && (epow(g, a) >= etgh(g, b) || g.perm(a).dt)
+                    && (epow(g, a) >= etgh(g, b) || crate::engine::combat::deathtouch_bites(g, a))
                     && !indestructible(g, b)
                     && (indestructible(g, a)
                         || (first_strike(g, a) && !first_strike(g, b))
-                        || (epow(g, b) < etgh(g, a) && !g.perm(b).dt))
+                        || (epow(g, b) < etgh(g, a) && !crate::engine::combat::deathtouch_bites(g, b)))
             })
             .collect();
         let Some(b) = max_by(&cands, |b| pval(g, b)) else { continue };
@@ -733,9 +735,19 @@ fn sunforger_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !live(g, src) || g.perm(src).attached.is_none() || !can_pay(g, p, 0, "RW", false) {
         return Ok(false);
     }
-    pay(g, p, 0, "RW", false)?;
+    if !pay(g, p, 0, "RW", false)? {
+        return Ok(false);
+    }
     g.perm_mut(src).attached = None; // the unattach is a cost
     if !ability_window(g, p, Some(src), "search for an instant and cast it", None, None)? {
+        return Ok(true);
+    }
+    if !g.player(p).library.contains(&c) {
+        return Ok(true);
+    }
+    let mut ctx = spell_targets(g, p, c, None);
+    if !crate::engine::cast::will_cast(g, p, c, "lib", "lib", &mut ctx)? {
+        shuffle_library(g, p); // not cast: it stays in the library
         return Ok(true);
     }
     let found = crate::engine::zones::take_found(g, p, c);
@@ -744,7 +756,6 @@ fn sunforger_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(true);
     }
     g.last_x = 0;
-    let ctx = spell_targets(g, p, c, None);
     crate::glog!(g, "    {} casts {} without paying its mana cost (Sunforger)", pname(g, p), cname(g, c));
     crate::engine::cast::clear_mana_record(g);
     cast_card(g, p, c, "lib", ctx)?;
@@ -759,7 +770,9 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     c.attack = Some(trouble_attack);
     c.draw = Some(trouble_draw);
     c.cast = Some(trouble_cast);
-    r.card(db, "Wear // Tear")?.resolve = Some(weartear_resolve);
+    for name in ["Wear // Tear", "Wear", "Tear"] {
+        r.card(db, name)?.resolve = Some(weartear_resolve);
+    }
     r.card(db, "Angelic Skirmisher")?.each_combat = Some(skirmisher_combat);
     let c = r.card(db, "Odric, Lunarch Marshal")?;
     c.each_combat = Some(odric_combat);

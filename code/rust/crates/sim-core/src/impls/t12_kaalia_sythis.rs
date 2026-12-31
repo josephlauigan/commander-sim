@@ -498,7 +498,11 @@ fn valg_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<
     let life = g.player(p).life;
     let cs: Vec<(CardId, PlayerId)> = valg_cards(g)
         .into_iter()
-        .filter(|&(c, _)| (g.db.get(c).cmc as i32) + 10 <= life && crate::engine::cast::castable(g, p, c, "lib"))
+        .filter(|&(c, _)| {
+            (g.db.get(c).cmc as i32) + 10 <= life
+                && crate::engine::mana::can_pay_life(g, p, g.db.get(c).cmc as i32)
+                && crate::engine::cast::castable(g, p, c, "lib")
+        })
         .collect();
     let Some((c, q)) = max_by(&cs, |(c, _)| card_worth(g, p, c, false) + g.db.get(c).cmc as f64 * 5.0) else {
         return Ok(vec![]);
@@ -514,6 +518,18 @@ fn valg_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     let mv = g.db.get(c).cmc as i32;
+    if !crate::engine::mana::can_pay_life(g, p, mv) {
+        return Ok(false);
+    }
+    let mut ctx = Ctx { owner: Some(q), ..Ctx::default() };
+    if !crate::impls::vivi_cards::free_choices(g, p, c, "lib", &mut ctx)?
+        || crate::ai::guards::kills_caster(g, p, c, |h| {
+            lose_life(h, p, mv, Some(p), "life", Some(false))?; // the life is the cost
+            cast_card(h, p, c, "lib", ctx.clone())
+        })
+    {
+        return Ok(false); // not cast: nothing is paid and it stays exiled with its mark
+    }
     g.player_mut(q).exile.take(c);
     if let Some(i) = g.t12_void.iter().position(|&e| e == (c, q)) {
         g.t12_void.remove(i);
@@ -521,8 +537,9 @@ fn valg_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     g.t12_pass.push((c, q)); // its controller controlled it: back to q's graveyard for good
     crate::glog!(g, "  {} casts {} with Valgavoth, paying {} life", pname(g, p), cname(g, c), mv);
     lose_life(g, p, mv, Some(p), "life", Some(false))?;
+    g.cleared = Some(c); // tried out above, the life with it
     crate::engine::cast::clear_mana_record(g);
-    cast_card(g, p, c, "lib", Ctx { owner: Some(q), ..Ctx::default() })?;
+    cast_card(g, p, c, "lib", ctx)?;
     Ok(true)
 }
 
@@ -554,7 +571,7 @@ fn vilis_options(g: &mut Game, src: Src, p: PlayerId, _post: Option<bool>) -> Re
         let label = format!("Vilis: -1/-1 on {}", g.perm(t).name);
         return Ok(vec![ability(2.5 + pval(g, t) * 0.3, label, src, vilis_go, t.0 as i64)]);
     }
-    if g.player(p).life < 14 || g.player(p).library.len() < 10 {
+    if g.player(p).life < 14 || !crate::ai::guards::may_draw_keeping(g, p, 2, 10) {
         return Ok(vec![]);
     }
     let t = max_by(&theirs, |m| epow(g, m) as f64).unwrap_or(src);
@@ -564,10 +581,16 @@ fn vilis_options(g: &mut Game, src: Src, p: PlayerId, _post: Option<bool>) -> Re
 
 fn vilis_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     let t = PermId(arg as u32);
-    if !live(g, src) || !can_pay(g, p, 0, "B", false) || g.player(p).life <= 2 {
+    if !live(g, src)
+        || !can_pay(g, p, 0, "B", false)
+        || g.player(p).life <= 2
+        || !crate::engine::mana::can_pay_life(g, p, 2)
+    {
         return Ok(false);
     }
-    pay(g, p, 0, "B", false)?;
+    if !pay(g, p, 0, "B", false)? {
+        return Ok(false);
+    }
     lose_life(g, p, 2, Some(p), "life", Some(false))?;
     if ability_window(g, p, Some(src), "target creature gets -1/-1", None, Some(t))? && live(g, t) {
         let x = g.perm_mut(t);
@@ -689,7 +712,9 @@ fn belief_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !can_pay(g, p, 1, "W", false) {
         return Ok(false);
     }
-    pay(g, p, 1, "W", false)?;
+    if !pay(g, p, 1, "W", false)? {
+        return Ok(false);
+    }
     let pl = g.player_mut(p);
     remove_card(&mut pl.hand, c);
     pl.exile.push(c);
@@ -720,8 +745,8 @@ fn weaver_cast(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
         if !crate::human::defense::may_pay(g, o, 0, "G", "Weaver of Harmony", ask)? {
             return Ok(());
         }
-    } else {
-        pay(g, o, 0, "G", false)?;
+    } else if !pay(g, o, 0, "G", false)? {
+        return Ok(());
     }
     g.perm_mut(src).tapped = true;
     if ability_window(g, o, Some(src), "copy an enchantment's draw trigger", None, None)? {

@@ -188,6 +188,13 @@ pub fn known_top(g: &Game, p: PlayerId) -> Vec<CardId> {
     if pl.library.ends_with(&rec) { rec } else { vec![] }
 }
 
+/// how many cards on top of p's library p knows: those it put there (`known_top`), else the one it may see
+/// (`legal::top_visible`). A copy that hides the library leaves them where they are
+pub fn seen_top(g: &Game, p: PlayerId) -> usize {
+    let known = known_top(g, p).len();
+    if known == 0 && !g.player(p).library.is_empty() && crate::human::legal::top_visible(g, p) { 1 } else { known }
+}
+
 /// Atraxa, Grand Unifier: reveal the top ten; for each card type put one card of that type into your hand (a
 /// multi-type card fills one type); the rest go to the bottom in a random order
 pub fn atraxa_reveal(g: &mut Game, p: PlayerId) -> Res {
@@ -639,7 +646,9 @@ pub fn ad_nauseam(g: &mut Game, p: PlayerId, floor: Option<i32>) -> Res {
     // if it wins, so the hand cap is off (with eight cards in hand it drew none and the line stopped)
     let cap = if g.t6_going == Some(p) { usize::MAX } else { ai::plans::adnaus_hand_cap(g, p) };
     let mut n = 0;
-    while !g.player(p).library.is_empty()
+    // the cards the next draws need stay in the library (`guards::library_reserve`)
+    let reserve = crate::ai::guards::library_reserve(g, p);
+    while g.player(p).library.len() > reserve
         && g.player(p).alive
         && g.player(p).life - 7 > floor
         && g.player(p).hand.len() < cap

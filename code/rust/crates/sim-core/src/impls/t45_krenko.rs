@@ -268,7 +268,7 @@ fn life_ward_count(g: &Game, m: PermId) -> usize {
 pub fn life_ward(g: &mut Game, actor: PlayerId, m: PermId) -> Res<bool> {
     for _ in 0..life_ward_count(g, m) {
         let human = crate::human::is_human(g, actor);
-        if g.player(actor).life < 2 || (!human && g.player(actor).life <= 4) {
+        if !crate::engine::mana::can_pay_life(g, actor, 2) || (!human && g.player(actor).life <= 4) {
             return Ok(false); // (the AI keeps its life above 2 after the payment)
         }
         if human {
@@ -435,7 +435,9 @@ fn untap_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     {
         return Ok(false);
     }
-    pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 1, 0), "", false)?;
+    if !pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 1, 0), "", false)? {
+        return Ok(false);
+    }
     g.perm_mut(src).tapped = true;
     let label = format!("untap {}", g.perm(m).name);
     if ability_window(g, p, Some(src), &label, None, Some(m))? && live(g, m) {

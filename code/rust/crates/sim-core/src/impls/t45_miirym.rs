@@ -23,7 +23,7 @@
 use crate::ai::brain::{Situation, card_utility, do_cast_with};
 use crate::cards::{CardDb, Types};
 use crate::engine::cast::castable;
-use crate::engine::mana::{can_pay_spell, cost_of};
+use crate::engine::mana::{can_pay_price, cost_of};
 use crate::engine::repl;
 use crate::engine::stack::trigger_window;
 use crate::engine::values::{card_name, epow, etgh, has_type, indestructible, pval, untargetable};
@@ -277,7 +277,7 @@ fn korlessa_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> 
     let Some(u) = card_utility(g, p, &s, top) else { return Ok(vec![]) };
     let (cg, cp) = cost_of(g, p, top);
     g.pay_for = Some(top);
-    let ok = can_pay_spell(g, p, top, cg, &cp, false) && (!g.cast_checks() || castable(g, p, top, "lib"));
+    let ok = can_pay_price(g, p, top, cg, &cp, false) && (!g.cast_checks() || castable(g, p, top, "lib"));
     g.pay_for = None;
     if !ok {
         return Ok(vec![]);
@@ -494,7 +494,7 @@ fn act_ready(g: &Game, p: PlayerId) -> Ready {
     let ws = named(g, p, WRATHFUL);
     let Some(act) = g.db.id(ACT).filter(|c| g.player(p).hand.contains(c)) else { return (false, vec![], vec![]) };
     let (gn, pips) = cost_of(g, p, act);
-    if ws.is_empty() || !castable(g, p, act, "hand") || !can_pay_spell(g, p, act, gn, &pips, false) {
+    if ws.is_empty() || !castable(g, p, act, "hand") || !can_pay_price(g, p, act, gn, &pips, false) {
         return (false, vec![], vec![]);
     }
     if act_takes(g, p).is_empty() {

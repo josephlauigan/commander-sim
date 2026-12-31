@@ -191,17 +191,21 @@ fn draw_cards(g: &mut Game, p: PlayerId, n: u32, step: bool, reveal: &mut Option
                         amass(g, q, 1)?;
                         if human {
                             // practice mode: each Bowmasters, your target
-                            crate::human::choices::deal_damage_from(
-                                g,
-                                q,
-                                1,
-                                "Orcish Bowmasters",
-                                "triggers",
-                                Some(bm),
-                            )?;
+                            crate::impls::noncombat_damage::dealing(g, Some(bm), |g| {
+                                crate::human::choices::deal_damage_from(
+                                    g,
+                                    q,
+                                    1,
+                                    "Orcish Bowmasters",
+                                    "triggers",
+                                    Some(bm),
+                                )
+                            })?;
                         } else {
                             let ll = crate::engine::life::has_lifelink(g, bm);
-                            let dealt = crate::engine::life::lose_life_dealt(g, p, 1, Some(q), "triggers", None)?;
+                            let dealt = crate::impls::noncombat_damage::dealing(g, Some(bm), |g| {
+                                crate::engine::life::lose_life_dealt(g, p, 1, Some(q), "triggers", None)
+                            })?;
                             crate::engine::life::lifelink(g, bm, ll, dealt)?;
                         }
                     }
@@ -222,6 +226,7 @@ fn draw_cards(g: &mut Game, p: PlayerId, n: u32, step: bool, reveal: &mut Option
 /// discarding and countered spells; from the battlefield `to_zone_card` does the same.
 pub fn put_in_gy(g: &mut Game, o: PlayerId, c: CardId) {
     crate::impls::snapcaster::forget(g, o, c); // a new object in the graveyard: no flashback from an earlier mark
+    crate::impls::faces::leave_adventure(g, o, c);
     if crate::impls::karn_cards::shuffles_back(g, c) {
         shuffle_into_library(g, o, c);
     } else {
@@ -265,6 +270,7 @@ fn shuffle_into_library(g: &mut Game, o: PlayerId, c: CardId) {
 /// unearth and Colossus replacements, before a token's early return and before the commander goes to the command zone
 /// (CR 903.9a).
 pub fn gy_arrival(g: &mut Game, owner: PlayerId, c: CardId, token: bool) {
+    crate::impls::faces::leave_adventure(g, owner, c); // it left exile: its adventure may be cast again
     if !crate::impls::eldrazi_core::shuffles_gy(g, c) {
         return;
     }
@@ -511,9 +517,7 @@ pub fn make_tokens(g: &mut Game, p: PlayerId, mut spec: Tokens) -> Res<Vec<PermI
         }
         for _ in 0..sources(g, p, Tag::Warleader).len() {
             let copies = 1 + hooks::enter_copies(g, p, Some(out[0])) as i32;
-            for q in g.opps(p).collect::<Vec<_>>() {
-                lose_life(g, q, k * copies, Some(p), "drain", Some(true))?; // Warleader's Call deals damage
-            }
+            warleader(g, p, k as usize * copies.max(0) as usize)?;
         }
         if has(g, p, Tag::Wisp) && pw <= 2 {
             // I1: event copies and each listener's source extras add once.
@@ -664,6 +668,20 @@ pub fn creature_entered(g: &mut Game, p: PlayerId, m: PermId) -> Res {
     creature_entered_rest(g, p, m)
 }
 
+/// Warleader's Call: "it deals 1 damage to each opponent", once for each trigger
+fn warleader(g: &mut Game, p: PlayerId, triggers: usize) -> Res {
+    let Some(src) = find(g, p, Tag::Warleader).first().copied() else { return Ok(()) };
+    for _ in 0..triggers {
+        crate::impls::noncombat_damage::dealing(g, Some(src), |g| {
+            for q in g.opps(p).collect::<Vec<_>>() {
+                lose_life(g, q, 1, Some(p), "drain", Some(true))?;
+            }
+            Ok(())
+        })?;
+    }
+    Ok(())
+}
+
 /// `creature_entered` without the 0-toughness death (`enter_together` does that after every entrant's events)
 fn creature_entered_rest(g: &mut Game, p: PlayerId, m: PermId) -> Res {
     if !hooks::enter_silenced(g, p, Some(m)) {
@@ -673,9 +691,7 @@ fn creature_entered_rest(g: &mut Game, p: PlayerId, m: PermId) -> Res {
         }
         for _ in 0..sources(g, p, Tag::Warleader).len() {
             let copies = 1 + hooks::enter_copies(g, p, Some(m)) as i32;
-            for q in g.opps(p).collect::<Vec<_>>() {
-                lose_life(g, q, copies, Some(p), "drain", Some(true))?; // Warleader's Call deals damage
-            }
+            warleader(g, p, copies.max(0) as usize)?;
         }
         if has(g, p, Tag::Wisp) && epow(g, m) <= 2 {
             for w in find(g, p, Tag::Wisp).into_iter().filter(|&w| w != m) {
@@ -723,6 +739,7 @@ pub fn leave(g: &mut Game, m: PermId) -> Res {
             g.batch_left.push((b, m)); // see `Game::batch_left`
         }
         crate::impls::vondam_elspeth::leaving(g, m); // Syr Vondam: his power as he leaves, and the wipe he leaves in
+        crate::impls::noncombat_damage::note_leaving(g, m); // infect and lifelink, if it is still a source later
         crate::engine::stack::note_leaving(g, m);
     }
     if g.is_creature(m) && g.perm(m).plus > 0 && on && has(g, p, Tag::Ozolith) {
@@ -757,6 +774,7 @@ pub fn leave(g: &mut Game, m: PermId) -> Res {
         let imp = g.perm(m).cd.and_then(|c| g.registry.get(c).copied());
         if let Some(imp) = imp
             && imp.leaves.is_some()
+            && (!g.perm(m).neutered || !hooks::leave_hook_is_trigger(&imp, Event::Leaves))
         {
             // a leave-caused trigger happens once more for each Teysa Karlov, Drivnod or Gandalf the White; a duration that
             // ends with the leaving ("until this leaves the battlefield") is not a trigger
@@ -984,7 +1002,10 @@ pub fn cast_teferis_protection_then(
         return Ok(false);
     }
     g.player_mut(q).hand.retain(|&x| x != c);
-    crate::engine::mana::pay_spell(g, q, c, gn, &pips, false)?;
+    if !crate::engine::mana::pay_spell(g, q, c, gn, &pips, false)? {
+        g.player_mut(q).hand.push(c); // unpaid: the card stays in hand
+        return Ok(false);
+    }
     let pl = g.player_mut(q);
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
@@ -1141,7 +1162,8 @@ pub fn die(g: &mut Game, m: PermId, cause: Sym) -> Res {
         }
         return exiled_from_bf(g, m, None);
     }
-    let selfdies = g.perm(m).cd.and_then(|c| g.registry.get(c).copied()).filter(|i| i.self_dies.is_some());
+    let selfdies =
+        g.perm(m).cd.and_then(|c| g.registry.get(c).copied()).filter(|i| i.self_dies.is_some() && !g.perm(m).neutered);
     if repl::no_graveyard(g, p) {
         leave(g, m)?; // Rest in Peace: exiled, so it never dies
         if !token {
@@ -1255,6 +1277,15 @@ fn die_triggers(g: &mut Game, m: PermId, p: PlayerId, cause: Sym, selfdies: bool
             }
         }
     }
+    if creature && !g.perm(m).neutered && g.perm(m).data.truthy(DataKey::JaxisCopy) {
+        for k in 0..dies_times(g, p, m) {
+            let mut t = Trigger::new(p, Some(m), TrigAct::JaxisDraw { p });
+            t.repeat = k > 0;
+            t.name = Some("draw a card (Jaxis's grant)");
+            t.known = true;
+            queue_triggers(g, vec![t])?;
+        }
+    }
     // death triggers of tagged cards
     for i in 0..g.players.len() {
         let q = PlayerId(i as u8);
@@ -1279,7 +1310,7 @@ fn die_triggers(g: &mut Game, m: PermId, p: PlayerId, cause: Sym, selfdies: bool
     if creature && g.players.iter().any(|pl| pl.emblems.contains(&"seph")) {
         cardcode::emblem_dies(g)?; // Sephiroth, One-Winged Angel's emblem
     }
-    if card_tag_str(g, m, Tag::Fill) == Some("stitcher") {
+    if !g.perm(m).neutered && card_tag_str(g, m, Tag::Fill) == Some("stitcher") {
         for _ in 0..dies_times(g, p, m) {
             mill(g, p, 3)?;
         }
@@ -1378,7 +1409,7 @@ fn die_rest(g: &mut Game, m: PermId, p: PlayerId, cause: Sym, creature: bool) ->
             }
         }
     }
-    if card_tag(g, m, Tag::Wurmcoil) {
+    if !g.perm(m).neutered && card_tag(g, m, Tag::Wurmcoil) {
         for _ in 0..dies_times(g, p, m) {
             if !trigger_window(g, p, Some(m), "two 3/3 Wurms", Some(5.0))? {
                 continue;
@@ -1435,8 +1466,8 @@ fn die_rest(g: &mut Game, m: PermId, p: PlayerId, cause: Sym, creature: bool) ->
     }
     // (a commander with undying or persist may return this way too instead of going to the command zone, as under
     // Mikaeus: it comes back a commander)
-    let (undying, persist) = (d.has_kw("undying"), d.has_kw("persist"));
-    if !x.neutered && (undying || persist) && !repl::no_graveyard(g, x.orig) && returns_left(g, cd) {
+    let (undying, persist) = (crate::engine::combat::kw(g, m, "undying"), crate::engine::combat::kw(g, m, "persist"));
+    if (undying || persist) && !repl::no_graveyard(g, x.orig) && returns_left(g, cd) {
         if undying && x.plus <= 0 && trigger_window(g, p, Some(m), "undying", None)? {
             // back with a +1/+1 counter
             let n = enter(g, x.orig, x.real_card(), Enter { undying: true, ..Enter::default() })?;
@@ -1545,7 +1576,11 @@ fn exiled_from_bf_upto(g: &mut Game, m: PermId, last_born: Option<u32>) -> Res {
     if g.cur_batch.is_some() && g.is_creature(m) {
         crate::impls::vondam_elspeth::left_with(g, m, None)?; // Syr Vondam, if he left earlier in this wipe
     }
-    let imp = g.perm(m).cd.and_then(|c| g.registry.get(c).copied()).filter(|i| i.self_exiled.is_some());
+    let imp = g
+        .perm(m)
+        .cd
+        .and_then(|c| g.registry.get(c).copied())
+        .filter(|i| i.self_exiled.is_some() && !g.perm(m).neutered);
     if let Some(imp) = imp {
         let o = g.perm(m).owner;
         // put into exile from the battlefield: a leaving that is not a death
@@ -1607,6 +1642,9 @@ pub struct Enter {
     /// it enters with a finality counter (`DataKey::Finality`: Noctis, Prince of Lucis): if it would die it is exiled
     /// instead (`die`, `to_zone_card_inner`)
     pub finality: bool,
+    /// it was cast by escape (`DataKey::Escaped`, Uro): set before its enter trigger, which may resolve later or in a
+    /// copy of the game
+    pub escaped: bool,
 }
 
 impl Default for Enter {
@@ -1623,6 +1661,7 @@ impl Default for Enter {
             x: 0,
             not_creature: false,
             finality: false,
+            escaped: false,
         }
     }
 }
@@ -1827,6 +1866,9 @@ fn make_entry(g: &mut Game, p: PlayerId, cd: CardId, how: Enter) -> Res<Made> {
     }
     if how.not_creature {
         x.data.set(DataKey::NotCreature, Val::Bool(true));
+    }
+    if how.escaped {
+        x.data.set(DataKey::Escaped, Val::Bool(true));
     }
     if how.finality {
         x.data.set(DataKey::Finality, Val::Bool(true)); // a counter on the object: it stays through a copy effect
@@ -2526,7 +2568,9 @@ fn bowmasters_apply(g: &mut Game, p: PlayerId, m: PermId, ch: &crate::engine::ch
             dealt = crate::engine::life::aimed_damage(g, p, Some(m), b, 1, None)?;
         }
         Tgt::Player(q) => {
-            dealt = crate::engine::life::lose_life_dealt(g, q, 1, Some(p), "triggers", None)?;
+            dealt = crate::impls::noncombat_damage::dealing(g, Some(m), |g| {
+                crate::engine::life::lose_life_dealt(g, q, 1, Some(p), "triggers", None)
+            })?;
         }
         _ => {}
     }

@@ -466,6 +466,25 @@ pub fn pick_modes(g: &Game, p: PlayerId, modes: &[Vec<Effect>], k: usize, name: 
     Ok(got)
 }
 
+/// the targets of spell c as a person casts it: a modal spell's mode is chosen first, and the targets are that mode's
+/// (CR 601.2b-c). None: it targets nothing, the chosen modes included
+pub fn cast_aim(g: &Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> Res<Option<Vec<Target>>> {
+    let all = legal::spell_targets(g, p, c);
+    let d = g.db.get(c);
+    let Some((modes, k)) = crate::engine::removal::cast_modes(g, c).filter(|_| all.is_some()) else { return Ok(all) };
+    let open = legal::open_modes(g, p, c).unwrap_or_default();
+    if open.is_empty() {
+        return Ok(Some(vec![]));
+    }
+    if open.len() <= k {
+        ctx.modes = open; // nothing to choose between
+    } else {
+        let offered: Vec<Vec<Effect>> = open.iter().map(|&i| modes[i].clone()).collect();
+        ctx.modes = pick_modes(g, p, &offered, k, &d.name)?.into_iter().map(|j| open[j]).collect();
+    }
+    Ok(ctx.modes.iter().find_map(|&i| legal::mode_targets(g, p, c, &modes[i])))
+}
+
 pub fn yes_no(g: &Game, p: PlayerId, prompt: &str) -> Res<bool> {
     Ok(choose_one(g, p, "choose", prompt, &["yes".to_string(), "no".to_string()])? == 0)
 }
@@ -618,7 +637,7 @@ pub fn pick_damage_from(g: &mut Game, p: PlayerId, n: i32, source: &str, src: Op
     if n <= 0 {
         return Ok(None);
     }
-    let niv = src.filter(|&s| g.perm(s).cd.is_some_and(|c| g.db.get(c).name.starts_with("Niv-Mizzet")));
+    let niv = src.filter(|&s| g.perm(s).cd.is_some() && super::combos::is_niv(g, s));
     if let Some(s) = niv {
         if let Some(q) = super::combos::standing_ping(g, s) {
             crate::glog!(g, "  {source}: {n} damage to {} (your standing choice)", g.player(q).name);
@@ -661,10 +680,9 @@ pub fn apply_damage_by(g: &mut Game, p: PlayerId, t: Target, n: i32, source: &st
     let src = by.map(|b| b.0);
     let m = match t {
         Target::Player(q) => {
-            let prev = std::mem::replace(&mut g.damage_src, src);
-            let r = engine::life::lose_life_dealt(g, q, n, Some(p), intern(kind), None);
-            g.damage_src = prev;
-            let dealt = r?;
+            let dealt = crate::impls::noncombat_damage::dealing_from(g, src, |g| {
+                engine::life::lose_life_dealt(g, q, n, Some(p), intern(kind), None)
+            })?;
             if let Some((s, ll)) = by {
                 engine::life::lifelink(g, s, ll, dealt)?;
             }
@@ -921,7 +939,7 @@ pub fn alania(g: &Game, p: PlayerId, c: CardId, opps: &[PlayerId]) -> Res<Option
 pub fn copy_targets(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Ctx> {
     let mut ctx = ctx.clone();
     let old = ctx.target.map(Target::Perm).or(ctx.face.map(Target::Player));
-    let Some(tg) = legal::spell_targets(g, p, c) else { return Ok(ctx) };
+    let Some(tg) = legal::new_targets(g, p, c, &ctx) else { return Ok(ctx) };
     if tg.is_empty() {
         return Ok(ctx);
     }
@@ -958,7 +976,7 @@ pub fn aura_cast_target(
         return Ok(None);
     }
     let labels: Vec<String> = hosts.iter().map(|&m| legal::describe_target(g, p, Target::Perm(m))).collect();
-    let pr = format!("{}: enchant which artifact?", g.db.get(c).name);
+    let pr = format!("{}: enchant which {}?", g.db.get(c).name, spec.host.noun());
     Ok(choose(g, p, "target", &pr, &labels, cancel.then_some("cancel"), None)?.map(|k| hosts[k]))
 }
 
@@ -977,7 +995,7 @@ pub fn aura_copy_target(
     }
     let labels: Vec<String> = hosts.iter().map(|&m| legal::describe_target(g, p, Target::Perm(m))).collect();
     let cancel = kept.map(|k| format!("keep the same target ({})", legal::describe_target(g, p, Target::Perm(k))));
-    let pr = format!("The copy of {}: enchant which artifact?", g.db.get(c).name);
+    let pr = format!("The copy of {}: enchant which {}?", g.db.get(c).name, spec.host.noun());
     Ok(match choose(g, p, "target", &pr, &labels, cancel.as_deref(), None)? {
         Some(k) => Some(hosts[k]),
         None => kept,

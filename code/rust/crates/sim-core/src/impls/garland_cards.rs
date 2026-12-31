@@ -114,7 +114,11 @@ fn aboard_target(g: &Game, p: PlayerId, src: PermId) -> Option<(PermId, f64)> {
 }
 
 fn conductor_options(g: &mut Game, src: Src, p: PlayerId, _post: Option<bool>) -> Res<Vec<Opt>> {
-    if p != owner(g, src) || g.perm(src).phased || !g.perm(src).data.truthy(DataKey::Prepared) {
+    if p != owner(g, src)
+        || g.perm(src).phased
+        || !g.perm(src).data.truthy(DataKey::Prepared)
+        || !super::mine::copy_allowed(g, p, "All Aboard")
+    {
         return Ok(vec![]);
     }
     let Some((_, s)) = aboard_target(g, p, src) else { return Ok(vec![]) };

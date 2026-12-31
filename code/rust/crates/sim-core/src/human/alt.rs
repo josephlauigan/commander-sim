@@ -84,7 +84,9 @@ pub fn activated_label(label: &str) -> bool {
 /// (transmute) and Razorgrass Ambush (its land face) have another way from the hand besides.
 fn own_cast_only(g: &Game, c: CardId) -> bool {
     let name = &g.db.get(c).name;
-    super::specs::spec(name).is_some() && !matches!(&**name, "Dizzy Spell" | "Razorgrass Ambush // Razorgrass Field")
+    crate::impls::vivi_cards::ai_own_options(g, c)
+        || super::specs::spec(name).is_some()
+            && !matches!(&**name, "Dizzy Spell" | "Razorgrass Ambush // Razorgrass Field")
 }
 
 /// All hand-activation entry points check the same restrictions before spending costs.

@@ -9,10 +9,10 @@
 
 use crate::ai;
 use crate::engine::altcost;
-use crate::engine::gycast;
 use crate::engine::cast::discard_worst;
 use crate::engine::cast::{castable, on_cast};
 use crate::engine::choice::{AiPick, Spec, TrigChoice};
+use crate::engine::gycast;
 use crate::engine::hooks::run_hook;
 use crate::engine::life::{check_state, gain, lose_life};
 use crate::engine::mana::{can_pay, pay};
@@ -20,8 +20,8 @@ use crate::engine::values::{colors_of, commander_out, has_type, pval};
 use crate::engine::zones::{Enter, Tokens, add_treasure, draw, enter, make_tokens};
 use crate::flow::{Probe, Res, Stop};
 use crate::hooks::{TrigAct, Trigger};
-use crate::impls::gy_casters;
 use crate::ids::{CardId, PermId, PlayerId};
+use crate::impls::gy_casters;
 use crate::satsum::SatSum;
 use crate::state::{Ctx, DataKey, Game, StackItem, StackKind, Val};
 use crate::sym::Sym;
@@ -52,16 +52,39 @@ pub fn queue_triggers_no_flush(g: &mut Game, mut entries: Vec<Trigger>) {
     let mut extra = vec![];
     for t in entries.iter().filter(|t| !t.repeat) {
         let event = match &t.act {
-            TrigAct::Hook { event: crate::hooks::Event::Cast, .. } => {
-                crate::engine::hooks::total_trigger_copies(g, t.controller, "cast", t.src).max(0) as usize
+            TrigAct::Hook { event: crate::hooks::Event::Cast, call } => {
+                let copies = crate::engine::hooks::total_trigger_copies(g, t.controller, "cast", t.src);
+                copies.max(0) as usize + veyran_extra(g, t.controller, call)
             }
             _ => 0,
         };
-        let k = event + t.src.map_or(0, |s| extra_for_cause(g, s, cause_of(t)));
+        let k = event + holder(g, t).map_or(0, |s| extra_for_cause(g, s, cause_of(t)));
         extra.extend(std::iter::repeat_n(Trigger { repeat: true, ..t.clone() }, k));
     }
     entries.extend(extra);
     g.trig_queue.extend(entries);
+}
+
+/// Veyran: "If you casting or copying an instant or sorcery spell causes a triggered ability of a permanent you control
+/// to trigger, that ability triggers an additional time." Here for card code's cast hooks; magecraft and compiled
+/// triggers count it where they are made.
+fn veyran_extra(g: &Game, p: PlayerId, call: &crate::hooks::Call) -> usize {
+    let crate::hooks::Call::Cast { caster, c } = call else { return 0 };
+    let d = g.db.get(*c);
+    usize::from(*caster == p && (d.instant || d.sorcery) && crate::engine::values::has(g, p, Tag::Veyran))
+}
+
+/// whose ability a queued trigger is: Tandem Lookout gives its ability to each paired creature, so what doubles that
+/// creature's triggers (Harmonic Prodigy for a Wizard) doubles this one
+fn holder(g: &Game, t: &Trigger) -> Option<PermId> {
+    match &t.act {
+        TrigAct::Hook { call: crate::hooks::Call::DamageOpp(hit), .. }
+            if t.src.is_some_and(|s| g.perm(s).name == "Tandem Lookout") =>
+        {
+            hit.source.or(t.src)
+        }
+        _ => t.src,
+    }
 }
 
 /// Put what `queue_triggers_no_flush` queued on the stack, when nothing is resolving.
@@ -240,9 +263,28 @@ fn lki_extra(g: &Game, src: PermId) -> Option<usize> {
     (leaver.is_none() && (!g.perm(src).on_bf || g.cur_batch == Some(b))).then_some(n)
 }
 
+/// A loop of mandatory triggers that nothing ends is a draw (CR 104.4b). Far above what a real loop takes: a library
+/// drawn out by a damage loop is some hundred batches.
+const LOOP_LIMIT: u32 = 10_000;
+
 pub fn flush_triggers(g: &mut Game) -> Res {
+    let mut batches = 0;
     while !g.trig_queue.is_empty() && !g.over {
-        let batch = std::mem::take(&mut g.trig_queue);
+        batches += 1;
+        if batches > LOOP_LIMIT {
+            crate::glog!(g, "*** the triggers never end: the game is a draw");
+            g.trig_queue.clear();
+            (g.over, g.winner, g.wintype) = (true, None, Some("draw"));
+            break;
+        }
+        let mut batch = std::mem::take(&mut g.trig_queue);
+        if g.dsl_depth > 1 {
+            // a nested loop leaves what triggered too deep to the outermost one
+            (g.trig_queue, batch) = batch.into_iter().partition(|t| t.deferred);
+            if batch.is_empty() {
+                break;
+            }
+        }
         resolve_batch(g, batch)?;
     }
     Ok(())
@@ -338,7 +380,11 @@ fn late_order(g: &Game, ts: Vec<Trigger>, late_last: bool) -> Vec<Trigger> {
 /// carry out a trigger's effect
 fn call(g: &mut Game, t: &Trigger) -> Res {
     let prev = std::mem::replace(&mut g.last_cast_etb, t.cast_etb);
-    let r = match &t.act {
+    // the trigger's permanent is the source of the damage it deals; what that damage triggers waits for the loop that
+    // resolves this trigger (CR 603.3)
+    let r = crate::impls::noncombat_damage::resolving(g, t.src, |g| match &t.act {
+        TrigAct::CombatCards { p, a, d, dmg } => crate::cardcode::combat_damage_cards(g, *p, *a, *d, *dmg),
+        TrigAct::JaxisDraw { p } => crate::engine::zones::draw(g, *p, 1, false),
         TrigAct::RivazExile { m } => crate::impls::t45_urdragon::rivaz_exile(g, *m),
         TrigAct::WarpExile { caster, m } => crate::impls::generic_paths::warp_exile(g, *caster, *m),
         TrigAct::Hook { event, call } => {
@@ -362,7 +408,7 @@ fn call(g: &mut Game, t: &Trigger) -> Res {
         TrigAct::Scourge { y, .. } => crate::impls::trostani_counters::scourge_resolve(g, *y),
         TrigAct::Madness { p, c } => crate::impls::madness::resolve(g, *p, *c),
         TrigAct::GyShuffle { owner, c } => crate::impls::eldrazi_core::gy_shuffle(g, *owner, *c),
-    };
+    });
     g.last_cast_etb = prev;
     r
 }
@@ -506,6 +552,8 @@ const GAME_READ_STAT_PREFIXES: [&str; 2] = ["ty_tn_", "thanos|powerup"];
 fn act_kind(t: &Trigger) -> String {
     match &t.act {
         TrigAct::Hook { event, .. } => format!("{event:?}"),
+        TrigAct::CombatCards { .. } => "CombatDamageCards".into(),
+        TrigAct::JaxisDraw { .. } => "JaxisDraw".into(),
         TrigAct::RivazExile { .. } => "RivazExile".into(),
         TrigAct::WarpExile { .. } => "WarpExile".into(),
         TrigAct::EtbOnce { .. } => "EtbOnce".into(),
@@ -2107,11 +2155,9 @@ fn take_priority(g: &mut Game, q: PlayerId, _id: u32) -> Res<bool> {
         return Ok(false);
     }
     let n = g.stack_pushes;
-    if crate::human::is_human(g, q) {
-        crate::human::human::stack_priority(g, q)?;
-    } else {
-        ai_respond(g, q)?;
-    }
+    crate::impls::noncombat_damage::outside(g, |g| {
+        if crate::human::is_human(g, q) { crate::human::human::stack_priority(g, q) } else { ai_respond(g, q) }
+    })?;
     Ok(g.stack_pushes != n)
 }
 
@@ -2198,6 +2244,11 @@ pub fn counterable_but_veil(g: &Game, it: &StackItem) -> bool {
     !(g.db.get(c).tag(Tag::Unc) || crate::engine::hooks::any_uncounterable(g, it.controller, c) || mistrised(g, c))
 }
 
+/// does ctr return the spell instead of countering it (Reprieve, a remand)? It takes one that can't be countered too
+pub fn returns_spell(g: &Game, ctr: CardId) -> bool {
+    g.db.get(ctr).tag(Tag::Remand)
+}
+
 /// can Mindbreak Trap take this item: any spell on the stack. It exiles, it does not counter, so a spell that can't be
 /// countered (an uncounterable card, Allosaurus Shepherd, Cavern of Souls, Veil of Summer) is still a legal target
 pub fn trap_exilable(_g: &Game, it: &StackItem) -> bool {
@@ -2274,7 +2325,8 @@ pub fn ai_respond(g: &mut Game, q: PlayerId) -> Res {
     if counter_on_top(g, q).is_none()
         && !hand.iter().any(|&x| g.db.get(x).tag(Tag::Ctr) || &*g.db.get(x).name == "Venser, Shaper Savant")
         && gycast::gy_counters(g, q).is_empty() // --- gycast P2c: a counterspell the graveyard lets q cast
-        && gy_casters::strip_counter(g, q).is_none() // ... or one a Bösium Strip would
+        && gy_casters::strip_counter(g, q).is_none()
+    // ... or one a Bösium Strip would
     {
         return Ok(()); // nothing to respond with
     }
@@ -2308,14 +2360,14 @@ pub fn ai_respond(g: &mut Game, q: PlayerId) -> Res {
         return Ok(());
     }
     let only = veiled.then_some("Mindbreak Trap");
-    let pk = pick_counter_only(g, q, c, only);
+    let pk = item(g, top_id).and_then(|it| pick_counter_at(g, q, it, only));
     if only.is_some() && pk.is_none() {
         return Ok(());
     }
     if let Some(pk) = pk {
         // Force of Will pitched (no mana for it): two cards for one
         let (cg, cp) = counter_cost(g, pk, Some(c), Some(q));
-        if g.db.get(pk).tag(Tag::Free) && !crate::engine::mana::can_pay_spell(g, q, pk, cg, &cp, false) {
+        if g.db.get(pk).tag(Tag::Free) && !crate::engine::mana::can_pay_price(g, q, pk, cg, &cp, false) {
             thr += 1.5;
         } else if altcost::use_alt(g, q, pk, Some(c), cg, &cp) {
             thr += 1.5 * altcost::lost(g, q, pk, Some(c)); // cards given up for the alternative cost
@@ -2379,7 +2431,8 @@ pub fn ai_counter_threshold(g: &Game, q: PlayerId) -> f64 {
 /// graveyard into a castable card ({3} and the tap, at instant speed) is activated first, when the mana pays for both and the
 /// counterspell would then be cast
 fn answer_with_counter(g: &mut Game, q: PlayerId, c: CardId, only: Option<&str>, top_id: u32) -> Res {
-    if let Some(ctr) = pick_counter_only(g, q, c, only) {
+    let pick = |g: &Game, only: Option<&str>| item(g, top_id).and_then(|it| pick_counter_at(g, q, it, only));
+    if let Some(ctr) = pick(g, only) {
         cast_counter_spell(g, q, ctr, top_id)?;
         return Ok(());
     }
@@ -2391,9 +2444,10 @@ fn answer_with_counter(g: &mut Game, q: PlayerId, c: CardId, only: Option<&str>,
     let pays = gycast::with_now(g, q, ctr, None, |g| {
         let (cg, cp) = counter_cost(g, ctr, Some(c), Some(q));
         can_pay(g, q, cg + 3, &cp, false)
-            || (counter_alt_label(g, q, ctr, Some(c)).is_some() && can_pay(g, q, 3 + altcost::tax(g, q, ctr), "", false))
+            || (counter_alt_label(g, q, ctr, Some(c)).is_some()
+                && can_pay(g, q, 3 + altcost::tax(g, q, ctr), "", false))
     });
-    if pays && gycast::with_now(g, q, ctr, None, |g| pick_counter_only(g, q, c, Some(&name))) == Some(ctr) {
+    if pays && gycast::with_now(g, q, ctr, None, |g| pick(g, Some(&name))) == Some(ctr) {
         // the Strip's {3} must leave the sources the counterspell's own mana needs (the planner pays a generic cost from the most
         // plentiful colour, which can be the blue sources of a mixed base): they are held back while it is paid
         let held = counter_lands(g, q, ctr, c);
@@ -2412,10 +2466,7 @@ fn answer_with_counter(g: &mut Game, q: PlayerId, c: CardId, only: Option<&str>,
                 g.perm_mut(l).tapped = false;
             }
         }
-        if activated?
-            && item(g, top_id).is_some()
-            && let Some(ctr) = pick_counter_only(g, q, c, None)
-        {
+        if activated? && let Some(ctr) = pick(g, None) {
             cast_counter_spell(g, q, ctr, top_id)?;
         }
     }
@@ -2464,13 +2515,62 @@ pub fn value_seen_by(g: &Game, q: PlayerId, it: &StackItem) -> f64 {
 }
 
 // ------------------------------------------------------------------ counterspells
-/// can counterspell ctr counter spell c (its `ctr` tag's restriction)
+/// can counterspell ctr counter spell c: its `ctr` tag's restriction, and the kind of spell its text names beyond that
+/// (`counter_text_ok`). Whose spell it is and what it targets are `counter_aim_ok`'s
 pub fn counter_ok(g: &Game, ctr: CardId, c: CardId) -> bool {
+    counter_text_ok(g, ctr, c) && counter_tag_ok(g, ctr, c)
+}
+
+/// the kinds of spell a counterspell's text names that the `ctr` tag does not say, read from the card's text
+/// (`tests/fix_vivi6.rs` lists every `ctr` card whose text limits what it takes and how each is held to it)
+fn counter_text_ok(g: &Game, ctr: CardId, c: CardId) -> bool {
+    let d = g.db.get(c);
+    match &*g.db.get(ctr).name {
+        "Dispel" => d.instant,
+        "Flusterstorm" => d.instant || d.sorcery,
+        "Warping Wail" => d.sorcery,
+        "Precise Redaction" => d.colors.has('W') || d.colors.has('B'),
+        _ => true,
+    }
+}
+
+/// may q's counterspell ctr target this spell, as to whose it is, what it targets and its mana value against q's board
+/// (CR 115.1)? The kind of spell is `counter_ok`'s
+pub fn counter_aim_ok(g: &Game, q: PlayerId, ctr: CardId, it: &StackItem) -> bool {
+    match &*g.db.get(ctr).name {
+        // "target spell ... an opponent controls"
+        "Sink into Stupor // Soporific Springs" | "Hope-Ender Coatl" => it.controller != q,
+        // "target spell that targets a permanent you control"
+        "Rebuff the Wicked" => {
+            it.ctx.target.iter().chain(&it.ctx.perms).any(|&m| g.perm(m).on_bf && g.perm(m).owner == q)
+        }
+        // "mana value X or less, where X is the number of Faeries you control" (the Sprite itself is one as it asks)
+        "Spellstutter Sprite" => {
+            let faeries = g.player(q).perms.iter().filter(|&&m| has_type(g, m, "faerie") && !g.perm(m).phased).count();
+            it.card.is_some_and(|s| g.db.get(s).cmc as usize <= faeries + 1)
+        }
+        _ => true,
+    }
+}
+
+/// the topmost spell on the stack with card c. Two items may share a card (a copy, two players' decks): code that has
+/// chosen a spell asks about that item (`pick_counter_at`, `legal::check_counter_at`), not about its card
+pub fn topmost(g: &Game, c: CardId) -> Option<&StackItem> {
+    g.stack.iter().rev().find(|x| x.kind == StackKind::Spell && x.card == Some(c))
+}
+
+/// `counter_aim_ok` for the topmost spell with card c; true when no such spell is there
+pub fn counter_aim_card(g: &Game, q: PlayerId, ctr: CardId, c: CardId) -> bool {
+    topmost(g, c).is_none_or(|it| counter_aim_ok(g, q, ctr, it))
+}
+
+fn counter_tag_ok(g: &Game, ctr: CardId, c: CardId) -> bool {
     let d = g.db.get(c);
     match g.db.get(ctr).tags.str(Tag::Ctr) {
         Some("any") => true,
         Some("nc") => !d.creature,
-        Some("ise") => d.instant || d.sorcery || (d.types.has(crate::cards::Types::ENCHANTMENT) && !d.creature),
+        // (an enchantment creature spell is an enchantment spell too: Swan Song)
+        Some("ise") => d.instant || d.sorcery || d.types.has(crate::cards::Types::ENCHANTMENT),
         Some("is") => d.instant || d.sorcery, // Muddle the Mixture
         Some("mv4") => d.cmc >= 4,
         Some("cre") => d.creature,
@@ -2489,13 +2589,21 @@ pub fn counter_ok(g: &Game, ctr: CardId, c: CardId) -> bool {
 /// Wizard's Retort: {1} less while q controls a Wizard)
 pub fn counter_cost(g: &Game, ctr: CardId, spell: Option<CardId>, q: Option<PlayerId>) -> (u32, String) {
     let (gn, pips) = counter_cost_base(g, ctr, spell, q);
-    // --- gycast P2c: a counterspell cast from its caster's graveyard (it is still there as it is priced) is priced through the
-    // cost pipeline with the cost above as its base: Emet-Selch's {2}, every other reduction, every tax (Defense Grid, Thalia),
-    // the Trinisphere minimum (CR 601.2f). A hand counterspell keeps its raw cost, as before
+    // Every counter's chosen base cost uses the same taxes, reductions, mana minimum and symbol choices.
     match q {
-        Some(q) if g.player(q).gy.contains(&ctr) => crate::engine::mana::cost_of_alt(g, q, ctr, gn, &pips),
-        _ => (gn, pips),
+        Some(q) => crate::human::legal::quoted(g, q, ctr, |g| crate::engine::mana::cost_of_alt(g, q, ctr, gn, &pips)),
+        None => (gn, pips),
     }
+}
+
+/// The price ctr's caster pays for it: `counter_cost`, but the AI takes Mental Misstep's 2 life over its {U} when it can
+/// pay either (its life floor, a locked total, taxes and Trinisphere as for any price).
+fn counter_price(g: &Game, ctr: CardId, spell: Option<CardId>, q: PlayerId) -> (u32, String) {
+    if g.db.get(ctr).tags.has(Tag::Misstep) && !crate::human::is_human(g, q) {
+        let (gn, pips) = counter_cost_base(g, ctr, spell, Some(q));
+        return crate::engine::mana::cost_of_alt_by_life(g, q, ctr, gn, &pips);
+    }
+    counter_cost(g, ctr, spell, Some(q))
 }
 
 fn counter_cost_base(g: &Game, ctr: CardId, spell: Option<CardId>, q: Option<PlayerId>) -> (u32, String) {
@@ -2559,6 +2667,16 @@ pub fn pick_counter(g: &Game, q: PlayerId, c: CardId) -> Option<CardId> {
 
 /// `pick_counter`, limited to the counterspell of that name (Mindbreak Trap, the one answer to a Veiled spell)
 pub fn pick_counter_only(g: &Game, q: PlayerId, c: CardId, only: Option<&str>) -> Option<CardId> {
+    pick_for(g, q, c, topmost(g, c), only)
+}
+
+/// `pick_counter_only` for the spell that is stack item `it`
+pub fn pick_counter_at(g: &Game, q: PlayerId, it: &StackItem, only: Option<&str>) -> Option<CardId> {
+    pick_for(g, q, it.card?, Some(it), only)
+}
+
+/// the counterspell q would cast at a spell with card c; `it`: the spell on the stack it would be aimed at
+fn pick_for(g: &Game, q: PlayerId, c: CardId, it: Option<&StackItem>, only: Option<&str>) -> Option<CardId> {
     let mut best: Option<CardId> = None;
     let top = counter_on_top(g, q);
     let mut loose = false; // best is a pitch (Force of Will) or alternative-cost pick: any counter paid in mana beats it
@@ -2587,7 +2705,7 @@ pub fn pick_counter_only(g: &Game, q: PlayerId, c: CardId, only: Option<&str>) -
             && !t.has(Tag::Ctr)
         {
             let (cg, cp) = counter_cost(g, ctr, Some(c), Some(q));
-            if crate::engine::mana::can_pay_spell(g, q, ctr, cg, &cp, false)
+            if crate::engine::mana::can_pay_price(g, q, ctr, cg, &cp, false)
                 && castable(g, q, ctr, zone)
                 && cheaper(best, ctr)
             {
@@ -2595,7 +2713,7 @@ pub fn pick_counter_only(g: &Game, q: PlayerId, c: CardId, only: Option<&str>) -
             }
             continue;
         }
-        if !t.has(Tag::Ctr) || !counter_ok(g, ctr, c) {
+        if !t.has(Tag::Ctr) || !counter_ok(g, ctr, c) || it.is_some_and(|it| !counter_aim_ok(g, q, ctr, it)) {
             continue;
         }
         if g.cast_checks() && !castable(g, q, ctr, zone) {
@@ -2606,7 +2724,7 @@ pub fn pick_counter_only(g: &Game, q: PlayerId, c: CardId, only: Option<&str>) -
         if gp.is_some_and(gycast::counter_mana_only) {
             // a flashback mark: the mana cost only, no alternative cost
             let (cg, cp) = counter_cost(g, ctr, Some(c), Some(q));
-            if crate::engine::mana::can_pay_spell(g, q, ctr, cg, &cp, false) && (cheaper(best, ctr) || loose) {
+            if crate::engine::mana::can_pay_price(g, q, ctr, cg, &cp, false) && (cheaper(best, ctr) || loose) {
                 best = Some(ctr);
                 loose = false;
             }
@@ -2621,18 +2739,22 @@ pub fn pick_counter_only(g: &Game, q: PlayerId, c: CardId, only: Option<&str>) -
         if t.has(Tag::Pact) && crate::impls::t6_plans::is_t6(g, q) {
             continue; // Tier 6: a Pact whose upkeep can't be paid is not cast (the {0} cost fell through to `can_pay` below)
         }
-        if t.has(Tag::Misstep) && g.player(q).life > 10 && taxed_ok {
-            return Some(ctr); // Mental Misstep: 2 life
+        if t.has(Tag::Misstep) {
+            let (cg, cp) = counter_price(g, ctr, Some(c), q);
+            if crate::engine::mana::price_life(g, q, ctr, &cp) > 0
+                && crate::engine::mana::can_pay_price(g, q, ctr, cg, &cp, false)
+            {
+                return Some(ctr); // Mental Misstep: its mana paid with 2 life
+            }
         }
         if t.has(Tag::Fon) && g.active != Some(q) && !blue_in_hand(g, q, ctr).is_empty() && taxed_ok {
             return Some(ctr); // Force of Negation: free on others' turns
         }
         let (cg, cp) = counter_cost(g, ctr, Some(c), Some(q));
         if t.has(Tag::Free) {
-            if ((!blue_in_hand(g, q, ctr).is_empty() && taxed_ok)
-                || crate::engine::mana::can_pay_spell(g, q, ctr, cg, &cp, false))
-                && best.is_none()
-            {
+            // the alternative cost takes 1 life
+            let pitch = !blue_in_hand(g, q, ctr).is_empty() && may_pay_life(g, q, 1);
+            if (pitch && taxed_ok || crate::engine::mana::can_pay_price(g, q, ctr, cg, &cp, false)) && best.is_none() {
                 best = Some(ctr);
                 loose = true;
             }
@@ -2650,7 +2772,7 @@ pub fn pick_counter_only(g: &Game, q: PlayerId, c: CardId, only: Option<&str>) -
             }
             continue;
         }
-        if crate::engine::mana::can_pay_spell(g, q, ctr, cg, &cp, false) && (cheaper(best, ctr) || loose) {
+        if crate::engine::mana::can_pay_price(g, q, ctr, cg, &cp, false) && (cheaper(best, ctr) || loose) {
             best = Some(ctr);
             loose = false;
         }
@@ -2680,13 +2802,15 @@ pub fn counter_alt_label(g: &Game, q: PlayerId, ctr: CardId, spell: Option<CardI
     if t.has(Tag::Pact) {
         return Some("free now; pay {3}{U}{U} at your next upkeep or lose the game".into());
     }
-    if t.has(Tag::Misstep) && g.player(q).life >= 2 {
+    // (a person pays life only from a total that has it and can change: CR 119.4, 119.8)
+    let life = |n: i32| !crate::human::is_human(g, q) || crate::engine::mana::can_pay_life(g, q, n);
+    if t.has(Tag::Misstep) && g.player(q).life >= 2 && life(2) {
         return Some("pay 2 life instead of {U}".into());
     }
     if t.has(Tag::Fon) && g.active != Some(q) && blues {
         return Some("exile a blue card from your hand instead (not your turn)".into());
     }
-    if t.has(Tag::Free) && blues {
+    if t.has(Tag::Free) && blues && life(1) {
         return Some("exile a blue card from your hand and pay 1 life instead".into());
     }
     if altcost::slot(g, ctr).is_some() && altcost::available(g, q, ctr, spell) {
@@ -2722,7 +2846,7 @@ pub fn pay_counter_alt(g: &mut Game, q: PlayerId, ctr: CardId, spell: Option<Car
         g.player_mut(q).pacts += 1;
         return Ok(true);
     }
-    if t.has(Tag::Misstep) && g.player(q).life >= 2 {
+    if t.has(Tag::Misstep) && crate::engine::mana::can_pay_life(g, q, 2) {
         if !altcost::pay_tax(g, q, ctr)? {
             return Ok(false);
         }
@@ -2733,7 +2857,7 @@ pub fn pay_counter_alt(g: &mut Game, q: PlayerId, ctr: CardId, spell: Option<Car
         return Ok(altcost::pay_tax(g, q, ctr)? && pitch(g)?);
     }
     if t.has(Tag::Free) {
-        if !(altcost::pay_tax(g, q, ctr)? && pitch(g)?) {
+        if !(crate::engine::mana::can_pay_life(g, q, 1) && altcost::pay_tax(g, q, ctr)? && pitch(g)?) {
             return Ok(false);
         }
         lose_life(g, q, 1, Some(q), "other", None)?;
@@ -2766,21 +2890,13 @@ fn pay_counter_inner(g: &mut Game, q: PlayerId, ctr: CardId, spell: Option<CardI
     if mana_only {
         // the mana cost through the pipeline; a Phyrexian symbol it left out because the mana was missing (Mental Misstep's
         // {U/P}: not a second alternative cost, CR 107.4f) is paid with 2 life, after the mana
-        let (cg, cp) = counter_cost(g, ctr, spell, Some(q));
-        if !crate::engine::mana::pay_spell(g, q, ctr, cg, &cp, false)? {
-            return Ok(false);
-        }
-        let life = crate::engine::mana::phyrexian_life(g, q, ctr, &cp);
-        if life > 0 {
-            lose_life(g, q, life, Some(q), "other", None)?;
-        }
-        return Ok(true);
+        let (cg, cp) = counter_price(g, ctr, spell, q);
+        return crate::engine::mana::pay_price(g, q, ctr, cg, &cp, false);
     }
     let t = g.db.get(ctr).tags.clone();
     // a cast without paying the mana cost still pays the cost increases (Defense Grid): `altcost::tax`
     let tax_free_cast = (t.has(Tag::Fierce) && commander_out(g, q))
         || t.has(Tag::Pact)
-        || (t.has(Tag::Misstep) && g.player(q).life > 10)
         || (t.has(Tag::Fon) && g.active != Some(q) && !blue_in_hand(g, q, ctr).is_empty());
     if tax_free_cast && !altcost::pay_tax(g, q, ctr)? {
         return Ok(false);
@@ -2790,10 +2906,6 @@ fn pay_counter_inner(g: &mut Game, q: PlayerId, ctr: CardId, spell: Option<CardI
     }
     if t.has(Tag::Pact) {
         g.player_mut(q).pacts += 1; // pay {3}{U}{U} at the next upkeep or lose
-        return Ok(true);
-    }
-    if t.has(Tag::Misstep) && g.player(q).life > 10 {
-        lose_life(g, q, 2, Some(q), "other", None)?;
         return Ok(true);
     }
     let pitch = |g: &mut Game, blues: Vec<CardId>| -> Res {
@@ -2815,10 +2927,10 @@ fn pay_counter_inner(g: &mut Game, q: PlayerId, ctr: CardId, spell: Option<CardI
         pitch(g, b)?;
         return Ok(true);
     }
-    let (cg, cp) = counter_cost(g, ctr, spell, Some(q));
-    if t.has(Tag::Free) && !crate::engine::mana::can_pay_spell(g, q, ctr, cg, &cp, false) {
+    let (cg, cp) = counter_price(g, ctr, spell, q);
+    if t.has(Tag::Free) && !crate::engine::mana::can_pay_price(g, q, ctr, cg, &cp, false) {
         let blues = blue_in_hand(g, q, ctr);
-        if blues.is_empty() || !altcost::pay_tax(g, q, ctr)? {
+        if blues.is_empty() || !may_pay_life(g, q, 1) || !altcost::pay_tax(g, q, ctr)? {
             return Ok(false);
         }
         pitch(g, blues)?;
@@ -2828,7 +2940,15 @@ fn pay_counter_inner(g: &mut Game, q: PlayerId, ctr: CardId, spell: Option<CardI
     if altcost::use_alt(g, q, ctr, spell, cg, &cp) {
         return altcost::pay_alt(g, q, ctr, spell); // Daze, Flare of Denial, Disrupting Shoal, Mindbreak Trap
     }
-    crate::engine::mana::pay_spell(g, q, ctr, cg, &cp, false)
+    crate::engine::mana::pay_price(g, q, ctr, cg, &cp, false)
+}
+
+/// may q pay `n` life for a cost? A person may pay any life they have (CR 119.4); the AI never its last
+fn may_pay_life(g: &Game, q: PlayerId, n: i32) -> bool {
+    if crate::human::is_human(g, q) {
+        return crate::engine::mana::can_pay_life(g, q, n);
+    }
+    crate::ai::guards::can_pay_away(g, q, n)
 }
 
 /// --- gycast P2c: run a counterspell's payment (a Force of Will's life, a Phyrexian symbol's life) so that a trigger it causes
@@ -2853,7 +2973,7 @@ pub fn cast_counter_spell(g: &mut Game, q: PlayerId, ctr: CardId, target: u32) -
 
 /// `cast_counter_spell` with a person's further targets: the other spells they chose for Mindbreak Trap ("exile any
 /// number of target spells"), beside `target`. The AI has none: its Trap exiles every spell that is not its own.
-pub fn cast_counter_spell_with(g: &mut Game, q: PlayerId, ctr: CardId, target: u32, also: &[CardId]) -> Res<bool> {
+pub fn cast_counter_spell_with(g: &mut Game, q: PlayerId, ctr: CardId, target: u32, also: &[u32]) -> Res<bool> {
     if !g.player(q).hand.contains(&ctr) && counter_on_top(g, q) == Some(ctr) {
         // cast from the top of the library (Mystic Forge): it is a hand card while it is cast, and goes back on top if it
         // is not cast after all
@@ -2886,7 +3006,7 @@ pub fn cast_counter_spell_from_gy(
     q: PlayerId,
     ctr: CardId,
     target: u32,
-    also: &[CardId],
+    also: &[u32],
     gp: gycast::Gyp,
 ) -> Res<bool> {
     cast_counter_spell_core(g, q, ctr, target, also, Some(gp))
@@ -2902,7 +3022,7 @@ fn cast_counter_spell_core(
     q: PlayerId,
     ctr: CardId,
     target: u32,
-    also: &[CardId],
+    also: &[u32],
     gp: Option<gycast::Gyp>,
 ) -> Res<bool> {
     // (a refusal before the payment leaves no trigger waiting: `paying` may have held one for a person's payment)
@@ -2920,7 +3040,7 @@ fn cast_counter_spell_core(
         return Ok(false);
     }
     let spree = crate::impls::bulk_blue::spree_extra(g, q, ctr)?; // Phantom Interference: the Spirit mode too
-    let mut ctx = Ctx { counter: Some(target), cards: also.to_vec(), ..Ctx::default() };
+    let mut ctx = Ctx { counter: Some(target), spells: also.to_vec(), ..Ctx::default() };
     let zone = match &gp {
         None => "hand",
         Some(gp) => {
@@ -2956,9 +3076,10 @@ fn cast_counter_spell_core(
         g.db.get(ctr).name,
         t.card.map_or("an ability".into(), |c| g.db.get(c).name.to_string())
     );
-    paying(g, |g| on_cast(g, q, ctr))?; // (the triggers of the cast, and of its payment, go on the stack above it)
-    let name = g.db.get(ctr).name.to_string();
-    let it = new_item(g, q, Some(ctr), ctx.clone(), zone, t.imp.max(6.0), StackKind::Spell, name);
+    let spell = crate::impls::faces::cast_as(g, ctr, &ctx); // Spite, not Spite // Malice
+    paying(g, |g| on_cast(g, q, spell))?; // (the triggers of the cast, and of its payment, go on the stack above it)
+    let name = g.db.get(spell).name.to_string();
+    let it = new_item(g, q, Some(spell), ctx.clone(), zone, t.imp.max(6.0), StackKind::Spell, name);
     let out = stack_window_item(g, q, it)?; // --- card-models-2: its target may have been changed (Redirect Lightning)
     if !out.countered {
         if spree {
@@ -2967,7 +3088,7 @@ fn cast_counter_spell_core(
         let target = out.ctx.counter.unwrap_or(target);
         // a person's Mindbreak Trap exiles the spells they chose; the AI's exiles every other spell that is not its own
         let chosen =
-            (crate::human::is_human(g, q) && &*g.db.get(ctr).name == "Mindbreak Trap").then_some(&out.ctx.cards[..]);
+            (crate::human::is_human(g, q) && &*g.db.get(ctr).name == "Mindbreak Trap").then_some(&out.ctx.spells[..]);
         resolve_counter_x(g, q, ctr, target, chosen)?;
         if gp.is_some() {
             g.player_mut(q).exile.push(ctr); // exiled instead of the graveyard (an instant or sorcery, never a creature)
@@ -3009,7 +3130,7 @@ pub fn resolve_counter(g: &mut Game, q: PlayerId, ctr: CardId, target: u32) -> R
 }
 
 /// `resolve_counter` for a counterspell with a person's chosen further targets (Mindbreak Trap; None: the AI's rule)
-fn resolve_counter_x(g: &mut Game, q: PlayerId, ctr: CardId, target: u32, chosen: Option<&[CardId]>) -> Res {
+fn resolve_counter_x(g: &mut Game, q: PlayerId, ctr: CardId, target: u32, chosen: Option<&[u32]>) -> Res {
     if chosen.is_none() {
         return resolve_counter(g, q, ctr, target);
     }
@@ -3023,7 +3144,7 @@ fn resolve_counter_with(
     ctr: CardId,
     target: u32,
     soft_n: Option<i32>,
-    chosen: Option<&[CardId]>,
+    chosen: Option<&[u32]>,
 ) -> Res {
     let t = match item(g, target).cloned() {
         Some(t) if !t.countered => t,
@@ -3038,7 +3159,7 @@ fn resolve_counter_with(
         }
     };
     let (p, c) = (t.controller, t.card.unwrap());
-    if crate::engine::values::veil_shield(g, p) && &*g.db.get(ctr).name != "Mindbreak Trap" {
+    if crate::engine::values::veil_shield(g, p) && &*g.db.get(ctr).name != "Mindbreak Trap" && !returns_spell(g, ctr) {
         // Veil of Summer: the spell can't be countered, so the counterspell does nothing (Mindbreak Trap exiles)
         let (sn, cn) = (g.db.get(c).name.to_string(), g.db.get(ctr).name.to_string());
         crate::glog!(g, "    {sn} can't be countered (Veil of Summer): {cn} does nothing");
@@ -3056,15 +3177,15 @@ fn resolve_counter_with(
         let paid = if crate::human::is_human(g, p) {
             crate::human::choices::pay_tax(g, p, soft as u32, &ctr_name)?
         } else {
-            pay(g, p, soft as u32, "", false)?;
-            true
+            pay(g, p, soft as u32, "", false)?
         };
         if paid {
             crate::glog!(g, "    {} pays {}", g.player(p).name, soft);
             return Ok(());
         }
     }
-    crate::glog!(g, "    {} counters {} with {}", g.player(q).name, g.db.get(c).name, g.db.get(ctr).name);
+    let verb = if returns_spell(g, ctr) { "returns" } else { "counters" };
+    crate::glog!(g, "    {} {verb} {} with {}", g.player(q).name, g.db.get(c).name, g.db.get(ctr).name);
     counter_side_effects(g, q, p, ctr)?;
     if &*g.db.get(ctr).name == "Mana Drain" {
         g.player_mut(q).drain_mana += g.db.get(c).cmc;
@@ -3111,7 +3232,7 @@ pub fn settle_stack(g: &mut Game) -> Res {
             if it.kind != StackKind::Spell {
                 continue;
             }
-            let c = it.card.unwrap();
+            let c = crate::impls::faces::real(g, it.card.unwrap());
             let o = it.ctx.owner.unwrap_or(p); // a card cast from another player's deck goes back to theirs
             let land = g.db.get(c).land;
             let to_gy = crate::engine::cast::countered_to_gy(g, &it.zone, &it.ctx, it.countered_by, land);
@@ -3157,10 +3278,11 @@ pub fn settle_stack(g: &mut Game) -> Res {
                 x.countered = true;
                 x.countered_by = Some(c);
             }
+            let card = crate::impls::faces::real(g, c); // a face (Spite) goes back to being the card
             if it.ctx.gy_exile || it.zone == "gy" {
-                g.player_mut(it.ctx.owner.unwrap_or(p)).exile.push(c); // --- gycast P2c: a counterspell cast from the graveyard
+                g.player_mut(it.ctx.owner.unwrap_or(p)).exile.push(card); // --- gycast P2c: a counterspell cast from the graveyard
             } else {
-                g.player_mut(it.ctx.owner.unwrap_or(p)).gy.push(c);
+                g.player_mut(it.ctx.owner.unwrap_or(p)).gy.push(card);
             }
             continue;
         }
@@ -3212,8 +3334,8 @@ pub fn counter_side_effects(g: &mut Game, q: PlayerId, p: PlayerId, ctr: CardId)
     if name == "Amazing Acrobatics" {
         crate::impls::bulk_blue::acrobatics_tap(g, q)?; // its other mode: tap one or two creatures
     }
-    if name == "Dismiss" {
-        draw(g, q, 1, false)?; // Dismiss: counter target spell. Draw a card.
+    if name == "Dismiss" || name == "Reprieve" {
+        draw(g, q, 1, false)?; // Dismiss: counter target spell. Reprieve: return target spell. Both: draw a card.
     }
     if name == "Statute of Denial"
         && g.player(q).perms.iter().any(|&m| g.is_creature(m) && !g.perm(m).phased && colors_of(g, m).has('U'))

@@ -20,7 +20,7 @@ use crate::engine::cast::{additional_cost, cast_card, castable, on_cast, pact_af
 use crate::engine::combat::double_strike;
 use crate::engine::life::lose_life;
 use crate::engine::mana::{
-    can_pay, can_pay_spell, cost_of, cost_of_x, mana_units, pay_spell, phyrexian_life, seq_cost, total_mana,
+    can_pay, can_pay_price, cost_of, cost_of_x, mana_units, pay_price, pay_spell, phyrexian_life, seq_cost, total_mana,
     total_mana_spell,
 };
 use crate::engine::removal::legal_targets;
@@ -215,7 +215,7 @@ fn instant_removal(g: &Game, c: CardId) -> bool {
 /// p can pay what casting c costs now (`cost_of`: taxes such as Thorn of Amethyst included), not only its printed cost
 fn can_pay_now(g: &Game, p: PlayerId, c: CardId) -> bool {
     let (cg, cp) = cost_of(g, p, c);
-    can_pay_spell(g, p, c, cg, &cp, false)
+    can_pay_price(g, p, c, cg, &cp, false)
 }
 
 /// --- engine-followups: an opponent of p with half or more of a catalogued combo's pieces on the table (public
@@ -370,12 +370,8 @@ pub fn card_utility(g: &Game, p: PlayerId, s: &Situation, c: CardId) -> Option<f
     }
     let main = is_main(hand_key(g, p));
     let mut base = decks::deck_prio_f(g, p, c);
-    // (karn_gilded alone: a live Laboratory Maniac or Jace turns a draw from a small or empty library into a win)
-    if !main
-        && pl.library.len() < 8
-        && draws_cards(g, c)
-        && !(pl.key == "karn_gilded" && crate::engine::repl::labman(g, p))
-    {
+    // (not where an empty library is no loss, or nothing has to be kept: `draws_out` then stops the draw that would lose)
+    if !main && pl.library.len() < 8 && draws_cards(g, c) && super::guards::library_reserve(g, p) > 0 {
         return None; // don't draw yourself out
     }
     if !main && d.tag(Tag::Ctr) && !d.creature {
@@ -454,7 +450,12 @@ pub fn card_utility(g: &Game, p: PlayerId, s: &Situation, c: CardId) -> Option<f
     if (super::values::bomb_of(g, p, c) >= 5.0 || pl.is_commander(c) || base >= 70.0) && !d.land {
         u *= 1.0 - 0.35 * s.ctr_risk; // walking into open counter mana
     }
-    Some(u)
+    let harm = super::guards::harm_cost(g, p, c);
+    // removal with nothing worth removing is cast only for what else it does (looked up last: it reads every permanent)
+    if super::guards::removal_idle(g, p, c) {
+        return super::guards::other_uses(g, p, c).map(|v| u.min(v) - harm);
+    }
+    Some(u - harm)
 }
 
 /// --- c3: how much more an outside deck wants to cast its commander for the first time (utility points)
@@ -599,6 +600,36 @@ pub fn do_cast_with(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx
     if d.has_dsl() && !additional_cost(g, p, c, true)? {
         return Ok(false);
     }
+    let mut ctx0 = ctx0;
+    if !crate::human::is_human(g, p)
+        && crate::impls::vivi_cards::ai_own_options(g, c)
+        && !crate::impls::vivi_cards::answered(&ctx0)
+    {
+        return Ok(false); // cast only by its own options, which make its choices
+    }
+    if !crate::human::is_human(g, p) {
+        if super::guards::kills_caster(g, p, c, |h| do_cast_with(h, p, c, zone, ctx0.clone())) {
+            return Ok(false);
+        }
+        // the extra turn that loses the game: decided before anything is paid
+        if &*d.name == crate::impls::vivi_spells::OATH
+            && !crate::impls::vivi_cards::free_choices(g, p, c, "hand", &mut ctx0)?
+        {
+            return Ok(false);
+        }
+        // a removal spell that is all data (no card code, no compiled effects) is aimed as it is cast
+        let unaimed = ctx0.target.is_none() && ctx0.face.is_none();
+        let data_only = !d.perm && !d.has_dsl() && g.registry.get(c).is_none_or(|i| i.resolve.is_none());
+        if unaimed && data_only && d.tag(Tag::Rem) && !d.tag(Tag::Wipe) && !d.tag(Tag::Ctr) {
+            ctx0.target = super::guards::removal_target(g, p, c);
+            if ctx0.target.is_none() {
+                ctx0.face = super::guards::lethal_face(g, p, c);
+                if ctx0.face.is_none() {
+                    return Ok(false);
+                }
+            }
+        }
+    }
     // --- gycast: a card in the graveyard cast under a way (Emet-Selch's trigger, Vohar, Bösium Strip): its mana cost through
     // the pipeline as any spell, what the way adds paid after the mana
     let gp = if zone == Some("gyp") { crate::engine::gycast::gyp(g, p, c) } else { None };
@@ -643,6 +674,7 @@ pub fn do_cast_with(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx
         }
     }
     let fblife = d.tags.int(Tag::Fblife);
+    let mut flashback_life = None;
     let (cg, mut cp) = if zone == "gy" {
         if let Some(l) = fblife
             && g.player(p).life <= l + 5
@@ -651,10 +683,17 @@ pub fn do_cast_with(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx
         }
         // the printed flashback cost, or the card's mana cost when flashback was given until end of turn (Snapcaster Mage:
         // the cheaper when both): priced as the base of the cost pipeline, so every tax and reduction applies (601.2f)
-        crate::engine::gycast::flashback_price(g, p, c).unwrap_or_else(|| cost_of(g, p, c))
+        match crate::engine::gycast::flashback_payment_with(g, p, c, 0, "") {
+            Some(w) => {
+                flashback_life = Some(w.life);
+                (w.generic, w.pips)
+            }
+            None => cost_of(g, p, c),
+        }
     } else {
         cost_of(g, p, c)
     };
+    let mut symbol_life = flashback_life.unwrap_or_else(|| phyrexian_life(g, p, c, &cp));
     // an {X} spell of the AI's own choosing is priced by `cost_of_x` at the X it casts with and paid once (a generic
     // reducer takes its {1} off the generic part that includes X; K'rrik's life comes off the pips that go unpaid):
     // X spells of outside decks (`Tokx`: X = all the mana the cost leaves; a flashback keeps its own cost), the planner's
@@ -699,20 +738,37 @@ pub fn do_cast_with(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx
             return Ok(false); // a spell whose own code chose X = 0 (an instant or sorcery) does nothing: not cast
         }
         let (gx, px) = cost_of_x(g, p, c, per as i32 * x);
-        if !can_pay_for(g, p, c, gx, &px, cv) || !pay_spell(g, p, c, gx, &px, cv)? {
+        symbol_life = phyrexian_life(g, p, c, &px);
+        if !can_pay_for(g, p, c, gx, &px, cv)
+            || !crate::engine::mana::pay_spell_with_life(g, p, c, gx, &px, cv, symbol_life)?
+        {
             return Ok(false);
         }
-        cp = px;
         ctx.x = x;
         if d.tag(Tag::Xtutor) {
             g.last_x = x;
         }
     } else {
         // --- t6-xtutor: the planner pays X = its target's mana value (set only around its cast), not all the spare mana;
-        // the X is paid with the cost
+        // the X is paid with the cost (here only a flashback cast, so it is in that price's total: CR 601.2f)
         let plan_x = g.player(p).plan_x.filter(|_| d.tag(Tag::Xtutor)).unwrap_or(0);
-        let ok = can_pay_for(g, p, c, cg + plan_x, &cp, cv);
-        let paid = if ok { pay_spell(g, p, c, cg + plan_x, &cp, cv) } else { Ok(false) };
+        let mut cg = cg;
+        if plan_x > 0 && zone == "gy" {
+            if let Some(w) = crate::engine::gycast::flashback_payment_with(g, p, c, plan_x, "") {
+                (cg, cp, symbol_life) = (w.generic, w.pips, w.life);
+            } else {
+                (cg, cp) = crate::engine::cast::price_with(g, p, c, plan_x, "");
+                symbol_life = phyrexian_life(g, p, c, &cp);
+            }
+        }
+        let life = symbol_life;
+        let besides = if zone == "gy" { fblife.unwrap_or(0) } else { 0 } + gy_way.as_ref().map_or(0, |w| w.life);
+        let ok = crate::engine::mana::can_pay_spell_with_life(g, p, c, cg, &cp, cv, life.saturating_add(besides));
+        let paid = if ok {
+            crate::engine::mana::pay_spell_with_life(g, p, c, cg, &cp, cv, life.saturating_add(besides))
+        } else {
+            Ok(false)
+        };
         if !ok || !paid? {
             return Ok(false);
         }
@@ -722,7 +778,9 @@ pub fn do_cast_with(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx
                 Some(x) => x, // --- t6-xtutor: paid with the cost
                 None => {
                     let x = total_mana_spell(g, p, c, cv);
-                    pay_spell(g, p, c, x, "", cv)?;
+                    if !pay_spell(g, p, c, x, "", cv)? {
+                        return Ok(false);
+                    }
                     x
                 }
             };
@@ -735,7 +793,9 @@ pub fn do_cast_with(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx
             let spare = total_mana_spell(g, p, c, cv) / d.xcount;
             let x = f(g, p, c, spare).min(spare);
             if x > 0 {
-                pay_spell(g, p, c, x * d.xcount, "", cv)?;
+                if !pay_spell(g, p, c, x * d.xcount, "", cv)? {
+                    return Ok(false);
+                }
             }
             ctx.x = x as i32;
         }
@@ -751,10 +811,10 @@ pub fn do_cast_with(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx
     {
         lose_life(g, p, l, Some(p), "life", None)?;
     }
-    if zone != "gy" && !crate::impls::krrik::life_pips(g, p, c).is_empty() {
+    if symbol_life > 0 {
         // Phyrexian symbols paid with 2 life each (every zone priced by `cost_of`/`cost_of_x`: hand, command zone, and a
         // graveyard card cast through Yawgmoth's Will; a flashback pays its own printed cost above)
-        let life = phyrexian_life(g, p, c, &cp);
+        let life = symbol_life;
         if life > 0 {
             lose_life(g, p, life, Some(p), "life", None)?;
         }
@@ -769,6 +829,7 @@ pub fn do_cast_with(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx
         crate::engine::gycast::pay_extra(g, p, w, &discards)?; // --- gycast: after the mana
         crate::engine::gycast::commit(w, &mut ctx);
     }
+    g.cleared = Some(c);
     cast_card(g, p, c, cast_zone, ctx)?; // from the graveyard: exiled after
     Ok(true)
 }
@@ -797,13 +858,10 @@ fn rem_fodder(g: &Game, p: PlayerId) -> Vec<PermId> {
 /// a removal spell castable for free (Fierce Guardianship-style with your commander out; Snuff Out for 4 life)
 /// what a removal spell costs: (generic, pips, life), from `cost_of` (taxes included). For a card with Phyrexian symbols
 /// (Dismember) `cost_of` drops a {X/P} pip the mana can't pay, and the life is 2 per dropped pip.
-fn rem_cost(g: &Game, p: PlayerId, c: CardId) -> (u32, String, i32) {
-    let (gn, pips) = cost_of(g, p, c);
-    if g.db.get(c).phyrexian.is_empty() {
-        return (gn, pips, 0);
-    }
-    let life = phyrexian_life(g, p, c, &pips);
-    (gn, pips, life)
+/// what removal spell c costs p with `more` generic mana of additional cost (a kicker, "sacrifice or pay {4}") before
+/// its target is known: (generic, pips); the symbol life is charged as it is paid
+fn rem_cost(g: &Game, p: PlayerId, c: CardId, more: u32) -> (u32, String) {
+    crate::engine::cast::price_with(g, p, c, more, "")
 }
 
 fn free_removal(g: &Game, p: PlayerId, c: CardId) -> bool {
@@ -867,11 +925,11 @@ pub fn removal_options(g: &Game, p: PlayerId, s: &Situation) -> Vec<Opt> {
         }
         let fods = rem_fodder(g, p);
         let extra = if t.has(Tag::Sacor4) && fods.is_empty() { 4 } else { 0 };
-        let (rg, rp, _) = rem_cost(g, p, c);
+        let (rg, rp) = rem_cost(g, p, c, extra);
         // an alternative cost (Snapback, Pyrokinesis: cards exiled from hand) when the mana can't be paid
         let free = zone != "gyp" && free_removal(g, p, c);
-        let alt = !free && zone == "hand" && altcost::use_alt(g, p, c, None, rg + extra, &rp);
-        if !free && !alt && !can_pay_spell(g, p, c, rg + extra, &rp, t.has(Tag::Convoke)) {
+        let alt = !free && zone == "hand" && altcost::use_alt(g, p, c, None, rg, &rp);
+        if !free && !alt && !can_pay_price(g, p, c, rg, &rp, t.has(Tag::Convoke)) {
             continue;
         }
         if t.has(Tag::Needart3)
@@ -893,6 +951,14 @@ pub fn removal_options(g: &Game, p: PlayerId, s: &Situation) -> Vec<Opt> {
                 tg = on_arch;
             }
         }
+        if t.has(Tag::Losemv) {
+            // (Feed the Swarm: the life lost is the target's mana value)
+            tg.retain(|&m| {
+                let mv = g.perm(m).cd.map_or(0, |cd| g.db.get(cd).cmc as i32);
+                super::guards::out_of_reach(g, p, mv)
+                    || !super::guards::kills_caster(g, p, c, |h| cast_removal(h, p, c, &[m], 0, None))
+            });
+        }
         let Some(best) = max_by(&tg, |m| super::values::pval_for(g, p, m)) else { continue };
         let mut v = super::values::pval_for(g, p, best);
         if Some(g.perm(best).owner) == s.leader {
@@ -911,7 +977,7 @@ pub fn removal_options(g: &Game, p: PlayerId, s: &Situation) -> Vec<Opt> {
         if !main && v < 2.5 {
             continue; // outside decks: no removal on trivial targets
         }
-        let mut u = v - 3.5;
+        let mut u = v - 3.5 - super::guards::harm_cost(g, p, c);
         if zone == "gyp" {
             u -= crate::engine::gycast::EXILED_PEN; // --- gycast: the recast is exiled afterwards, as a flashback is scored
         }
@@ -936,7 +1002,10 @@ pub fn removal_options(g: &Game, p: PlayerId, s: &Situation) -> Vec<Opt> {
         });
         if let Some(k) = t.int(Tag::Kick)
             && rk.starts_with("dmg")
-            && can_pay_spell(g, p, c, rg + k as u32, &rp, false)
+            && {
+                let (kg, kp) = rem_cost(g, p, c, k as u32);
+                can_pay_price(g, p, c, kg, &kp, false)
+            }
         {
             let kd = format!("dmg{}", rk[3..].parse::<i32>().unwrap_or(0) + 2); // Burst Lightning kicked: 4 damage
             let tg4 = legal_targets(g, p, &kd, tgt, mv4, Some(c));
@@ -1000,9 +1069,9 @@ pub fn attack_response(g: &mut Game, d: PlayerId, p: PlayerId, atk: &[PermId]) -
     let mut best: Option<(f64, CardId, PermId)> = None;
     for &c in &rem {
         let x = g.db.get(c);
-        let (xg, xp, _) = rem_cost(g, d, c);
+        let (xg, xp) = rem_cost(g, d, c, 0);
         let alt = altcost::use_alt(g, d, c, None, xg, &xp);
-        if !alt && !can_pay_spell(g, d, c, xg, &xp, x.tag(Tag::Convoke)) {
+        if !alt && !can_pay_price(g, d, c, xg, &xp, x.tag(Tag::Convoke)) {
             continue;
         }
         if x.tag(Tag::Needsac) || x.tag(Tag::Pactpay) {
@@ -1067,7 +1136,7 @@ pub fn max_x_upto(g: &Game, p: PlayerId, c: CardId, per: u32, cv: bool, cap: i32
     let top = (total * per as i64 + margin).min((i32::MAX / per) as i64) as i32;
     let payable = |x: i32| {
         let (gn, pips) = cost_of_x(g, p, c, per * x);
-        can_pay_spell(g, p, c, gn, &pips, cv)
+        can_pay_price(g, p, c, gn, &pips, cv)
     };
     let (mut lo, mut hi) = (0, top.min(cap.max(0))); // lo is payable or 0; the answer is in lo..=hi
     while lo < hi {
@@ -1094,18 +1163,41 @@ fn x_total(x: i32, per: u32) -> Option<i32> {
 pub fn can_pay_x(g: &Game, p: PlayerId, c: CardId, x: i32, per: u32, cv: bool) -> bool {
     let Some(xt) = x_total(x, per) else { return false };
     let (gn, pips) = cost_of_x(g, p, c, xt);
-    can_pay_spell(g, p, c, gn, &pips, cv)
+    can_pay_price(g, p, c, gn, &pips, cv)
 }
 
 /// pay `cost_of_x` of the spell at X = x (`per` as in `max_x`) in one payment, and charge the life its unpaid Phyrexian and
 /// K'rrik pips cost (2 each, as `do_cast_with` does). False, nothing paid, if the mana can't (or X is too large to price)
 pub fn pay_x(g: &mut Game, p: PlayerId, c: CardId, x: i32, per: u32, cv: bool) -> Res<bool> {
     let Some(xt) = x_total(x, per) else { return Ok(false) };
-    let (gn, pips) = cost_of_x(g, p, c, xt);
-    if !can_pay_spell(g, p, c, gn, &pips, cv) || !pay_spell(g, p, c, gn, &pips, cv)? {
-        return Ok(false);
-    }
-    let life = phyrexian_life(g, p, c, &pips);
+    let (mut gn, mut pips) = cost_of_x(g, p, c, xt);
+    let life = if crate::human::is_human(g, p) {
+        // a person's price keeps every symbol, and they choose the life (Garth One-Eye's Terror under K'rrik)
+        use crate::human::{legal, mana};
+        (_, pips) = legal::quoted(g, p, c, |g| cost_of_x(g, p, c, xt));
+        legal::unwritten_symbols(g, p, c, &mut pips);
+        let ways = legal::payment_ways(g, p, c, gn, &pips, 0);
+        if ways.is_empty() {
+            return Ok(false);
+        }
+        let phy = legal::life_symbols(g, p, c, &pips);
+        let name = g.db.get(c).name.to_string();
+        let Some(k) = mana::ask_way(g, p, &name, &phy, &pips, &ways)? else { return Ok(false) };
+        gn = crate::engine::mana::symbol_generic(g, p, c, gn, &pips, &ways[k].1);
+        pips = ways[k].1.clone();
+        if !pay_spell(g, p, c, gn, &pips, cv)? {
+            return Ok(false);
+        }
+        ways[k].0
+    } else {
+        let life = phyrexian_life(g, p, c, &pips);
+        if !crate::engine::mana::can_pay_spell_with_life(g, p, c, gn, &pips, cv, life)
+            || !crate::engine::mana::pay_spell_with_life(g, p, c, gn, &pips, cv, life)?
+        {
+            return Ok(false);
+        }
+        life
+    };
     if life > 0 {
         lose_life(g, p, life, Some(p), "life", None)?;
     }
@@ -1115,26 +1207,29 @@ pub fn pay_x(g: &mut Game, p: PlayerId, c: CardId, x: i32, per: u32, cv: bool) -
 /// can_pay with spell c being paid for (Karn's mana is not for nonartifact spells: `Game::pay_for`)
 fn can_pay_for(g: &mut Game, p: PlayerId, c: CardId, gn: u32, pips: &str, cv: bool) -> bool {
     let prev = g.pay_for.replace(c);
-    let ok = can_pay_spell(g, p, c, gn, pips, cv);
+    let ok = crate::engine::mana::can_pay_price(g, p, c, gn, pips, cv);
     g.pay_for = prev;
     ok
 }
 
+/// the mana and the symbol life of a quoted price (`mana::pay_price`)
 fn pay_for(g: &mut Game, p: PlayerId, c: CardId, gn: u32, pips: &str, cv: bool) -> Res<bool> {
-    pay_spell(g, p, c, gn, pips, cv)
+    crate::engine::mana::pay_price(g, p, c, gn, pips, cv)
 }
 
 /// brain.cast_removal: p casts removal spell c at one of tg (sampled by value), kicked for `kick` more
 pub fn cast_removal(g: &mut Game, p: PlayerId, c: CardId, tg: &[PermId], kick: u32, kind: Option<Sym>) -> Res<bool> {
     let db = g.db.clone();
     let d = db.get(c);
+    if super::guards::kills_caster(g, p, c, |h| cast_removal(h, p, c, tg, kick, kind)) {
+        return Ok(false);
+    }
     let cv = d.tag(Tag::Convoke);
     let fods = rem_fodder(g, p);
-    let mut extra = if d.tag(Tag::Sacor4) && fods.is_empty() { 4 } else { 0 };
+    let extra = kick + if d.tag(Tag::Sacor4) && fods.is_empty() { 4 } else { 0 };
     let Some(zone) = source_zone(g, p, c) else { return Ok(false) };
     let free = zone != "gyp" && free_removal(g, p, c);
-    extra += kick;
-    let (mut rg, mut rp, rlife) = rem_cost(g, p, c);
+    let (mut rg, mut rp) = rem_cost(g, p, c, extra); // (the whole price: `cast::price_with`)
     // --- gycast: from the graveyard under a permission: the way's extra cost is planned now and paid after the mana
     let gp = if zone == "gyp" { crate::engine::gycast::gyp(g, p, c) } else { None };
     if zone == "gyp" && gp.is_none() {
@@ -1152,8 +1247,8 @@ pub fn cast_removal(g: &mut Game, p: PlayerId, c: CardId, tg: &[PermId], kick: u
         None => vec![],
     };
     let cz = cast_zone_of(g, p, c, zone);
-    let alt = !free && kick == 0 && zone == "hand" && altcost::use_alt(g, p, c, None, rg + extra, &rp);
-    if !free && !alt && !can_pay_for(g, p, c, rg + extra, &rp, cv) {
+    let alt = !free && kick == 0 && zone == "hand" && altcost::use_alt(g, p, c, None, rg, &rp);
+    if !free && !alt && !can_pay_for(g, p, c, rg, &rp, cv) {
         return Ok(false);
     }
     if g.cast_checks() && !castable(g, p, c, cz) {
@@ -1163,6 +1258,7 @@ pub fn cast_removal(g: &mut Game, p: PlayerId, c: CardId, tg: &[PermId], kick: u
         .iter()
         .copied()
         .filter(|&m| g.perm(m).on_bf && !untargetable(g, m))
+        .filter(|&m| !free || crate::engine::removal::x_allows(g, c, 0, m)) // (cast free: X = 0)
         .map(|m| (super::values::pval_for(g, p, m) / 1.5, m))
         .collect();
     if live.is_empty() {
@@ -1170,10 +1266,21 @@ pub fn cast_removal(g: &mut Game, p: PlayerId, c: CardId, tg: &[PermId], kick: u
     }
     let t = temp(g, p);
     let target = sample(&mut g.rng, &live, t).unwrap();
-    if &*d.name == "Bloodchief's Thirst" && g.perm(target).cd.is_some_and(|x| g.db.get(x).cmc > 2) {
-        (rg, rp) = crate::engine::mana::cost_of_with(g, p, c, 2, "BB");
-        if !can_pay_for(g, p, c, rg + extra, &rp, cv) {
+    // the half this target makes it (Wear // Tear) is what a lock judges, before anything is paid
+    let spell = crate::impls::faces::cast_as(g, c, &Ctx { target: Some(target), ..Ctx::default() });
+    if spell != c && g.cast_checks() && crate::engine::cast::forbidden(g, p, c, spell, cz) {
+        return Ok(false);
+    }
+    // what this target adds (the {X} of Disembowel and the like, Bloodchief's Thirst's kicker): the whole price again, with
+    // it in the total before reductions and Trinisphere (CR 601.2f)
+    let mut x = 0;
+    if let Some((more, syms)) = crate::engine::removal::target_add(g, p, c, target).filter(|_| !free) {
+        (rg, rp) = crate::engine::cast::price_with(g, p, c, extra + more, &syms);
+        if !can_pay_for(g, p, c, rg, &rp, cv) {
             return Ok(false);
+        }
+        if crate::engine::removal::x_extra(g, p, c, target).is_some() {
+            x = g.perm(target).cd.map_or(0, |t| g.db.get(t).cmc as i32);
         }
     }
     let mut fod = None;
@@ -1195,9 +1302,8 @@ pub fn cast_removal(g: &mut Game, p: PlayerId, c: CardId, tg: &[PermId], kick: u
             lose_life(g, p, 4, Some(p), "life", None)?;
         }
     } else {
-        pay_for(g, p, c, rg + extra, &rp, cv)?;
-        if rlife > 0 {
-            lose_life(g, p, rlife, Some(p), "life", None)?; // {B/P} paid with 2 life (Dismember)
+        if !pay_for(g, p, c, rg, &rp, cv)? {
+            return Ok(false);
         }
     }
     if let Some(f) = fod {
@@ -1206,11 +1312,15 @@ pub fn cast_removal(g: &mut Game, p: PlayerId, c: CardId, tg: &[PermId], kick: u
     if zone == "lib" {
         g.player_mut(p).library.pop(); // Mystic Forge: cast from the top
     }
-    let mut ctx = Ctx { target: Some(target), rem_kind: kind, ..Ctx::default() };
+    let mut ctx = Ctx { target: Some(target), rem_kind: kind, x, ..Ctx::default() };
+    if &*d.name == crate::impls::gix_outlets::BITTER_TRIUMPH {
+        crate::impls::gix_outlets::triumph_discard(g, p, c, &mut ctx)?; // "discard a card or pay 3 life"
+    }
     if let Some(w) = &gy_way {
         crate::engine::gycast::pay_extra(g, p, w, &discards)?; // --- gycast: after the mana
         crate::engine::gycast::commit(w, &mut ctx);
     }
+    g.cleared = Some(c);
     cast_card(g, p, c, cz, ctx)?;
     g.player_mut(p).stat("removal_cast", 1);
     Ok(true)
@@ -1235,7 +1345,7 @@ pub fn wipe_options(g: &Game, p: PlayerId, s: &Situation, eot: bool) -> Vec<Opt>
         }
         let (cg, cp) = decks::wipe_cost(g, p, c);
         let alt = zone == "hand" && altcost::use_alt(g, p, c, None, cg, &cp); // Sunscour: two white cards instead of {5}{W}{W}
-        if (!alt && !can_pay_spell(g, p, c, cg, &cp, false))
+        if (!alt && !can_pay_price(g, p, c, cg, &cp, false))
             || (g.cast_checks() && !castable(g, p, c, cast_zone_of(g, p, c, zone)))
         {
             continue;
@@ -1284,6 +1394,9 @@ fn overload_barred(g: &Game, p: PlayerId, c: CardId, kind: &str) -> bool {
 
 /// the executor of a wipe option
 pub fn cast_wipe(g: &mut Game, p: PlayerId, c: CardId, victim: Option<PlayerId>) -> Res<bool> {
+    if super::guards::kills_caster(g, p, c, |h| cast_wipe(h, p, c, victim)) {
+        return Ok(false);
+    }
     let (cg, cp) = decks::wipe_cost(g, p, c);
     let Some(zone) = source_zone(g, p, c) else { return Ok(false) };
     if zone == "gyp" && g.db.get(c).tags.str(Tag::Wipe).is_some_and(|k| overload_barred(g, p, c, k)) {
@@ -1318,7 +1431,9 @@ pub fn cast_wipe(g: &mut Game, p: PlayerId, c: CardId, victim: Option<PlayerId>)
             return Ok(false);
         }
     } else {
-        pay_for(g, p, c, cg, &cp, false)?;
+        if !pay_for(g, p, c, cg, &cp, false)? {
+            return Ok(false);
+        }
     }
     if zone == "lib" {
         g.player_mut(p).library.pop(); // Mystic Forge: cast from the top
@@ -1328,6 +1443,7 @@ pub fn cast_wipe(g: &mut Game, p: PlayerId, c: CardId, victim: Option<PlayerId>)
         crate::engine::gycast::pay_extra(g, p, w, &discards)?; // --- gycast: after the mana
         crate::engine::gycast::commit(w, &mut ctx);
     }
+    g.cleared = Some(c);
     cast_card(g, p, c, cz, ctx)?;
     g.player_mut(p).stat("wipes_cast", 1);
     Ok(true)
@@ -1354,7 +1470,7 @@ pub fn extra_options(g: &mut Game, p: PlayerId, s: &Situation, post: bool, sorce
             continue;
         }
         let (cg, cp) = cost_of(g, p, c);
-        if !can_pay_spell(g, p, c, cg, &cp, false) {
+        if !can_pay_price(g, p, c, cg, &cp, false) {
             continue;
         }
         if let Some((name, score)) = decks::flute_pick(g, p)
@@ -1371,12 +1487,13 @@ pub fn extra_options(g: &mut Game, p: PlayerId, s: &Situation, post: bool, sorce
     // flashback from the graveyard
     for c in g.player(p).gy.clone() {
         let d = g.db.get(c);
-        if d.tags.str(Tag::Fb).is_none() || (d.sorcery && !sorcery_ok) {
+        if d.tags.str(Tag::Fb).is_none() || (d.sorcery && !sorcery_ok) || crate::impls::vivi_cards::ai_own_options(g, c)
+        {
             continue;
         }
         // the printed cost, or the card's mana cost when Snapcaster Mage made that cheaper; every tax and reduction in it
         let Some((cg, cp)) = crate::engine::gycast::flashback_price(g, p, c) else { continue };
-        if !can_pay_spell(g, p, c, cg, &cp, false) {
+        if !can_pay_price(g, p, c, cg, &cp, false) {
             continue;
         }
         let mut u = card_utility(g, p, s, c);
@@ -1413,7 +1530,7 @@ pub fn extra_options(g: &mut Game, p: PlayerId, s: &Situation, post: bool, sorce
     let thor = has(g, p, Tag::Thor) as i32;
     for &c in &g.player(p).hand {
         let d = g.db.get(c);
-        let r = d.tags.str(Tag::Rem).unwrap_or("");
+        let r = crate::engine::removal::rem_now(g, p, c).unwrap_or("");
         if !d.tag(Tag::Face)
             || !r.starts_with("dmg")
             || !can_pay_now(g, p, c)
@@ -1425,8 +1542,8 @@ pub fn extra_options(g: &mut Game, p: PlayerId, s: &Situation, post: bool, sorce
         let kick = match d.tags.int(Tag::Kick) {
             Some(k)
                 if {
-                    let (cg, cp) = cost_of(g, p, c);
-                    can_pay_spell(g, p, c, cg + k as u32, &cp, false)
+                    let (cg, cp) = crate::engine::cast::price_with(g, p, c, k as u32, "");
+                    can_pay_price(g, p, c, cg, &cp, false)
                 } =>
             {
                 k as u32
@@ -1442,7 +1559,8 @@ pub fn extra_options(g: &mut Game, p: PlayerId, s: &Situation, post: bool, sorce
             if !crate::engine::values::may_target_player(g, p, q, d.colors) {
                 continue;
             }
-            let life = g.player(q).life;
+            // (with what q gains as it is cast: Kambal)
+            let life = g.player(q).life.saturating_add(super::lethal::cast_gain(g, q, p, c));
             let total = if aragorn {
                 let extra = if Some(q) == low_q { crate::impls::aragorn::red_damage(g, p, c) } else { 0 };
                 dmg.saturating_mul(crate::engine::combat::fiery(g, p)).saturating_add(extra)
@@ -1569,7 +1687,13 @@ fn gyp_generic(g: &mut Game, p: PlayerId, s: &Situation, c: CardId) -> Res<Optio
     let Some(Gyp::Way(w)) = gycast::gyp(g, p, c) else { return Ok(None) };
     let db = g.db.clone();
     let d = db.get(c);
-    if d.land || special(g, c) || d.tag(Tag::Rem) || d.tag(Tag::Wipe) || d.tag(Tag::Ctr) {
+    if d.land
+        || special(g, c)
+        || d.tag(Tag::Rem)
+        || d.tag(Tag::Wipe)
+        || d.tag(Tag::Ctr)
+        || crate::impls::vivi_cards::ai_own_options(g, c)
+    {
         return Ok(None);
     }
     if d.has_dsl() && !additional_cost(g, p, c, true)? {
@@ -1580,7 +1704,7 @@ fn gyp_generic(g: &mut Game, p: PlayerId, s: &Situation, c: CardId) -> Res<Optio
     }
     let Some(u) = card_utility(g, p, s, c) else { return Ok(None) };
     let (cg, cp) = cost_of(g, p, c);
-    if !can_pay_spell(g, p, c, cg, &cp, false) {
+    if !can_pay_price(g, p, c, cg, &cp, false) {
         return Ok(None);
     }
     Ok(Some(Opt {
@@ -1669,7 +1793,7 @@ pub fn main_options(g: &mut Game, p: PlayerId, post: bool) -> Res<Vec<Opt>> {
             continue;
         }
         let d = g.db.get(c);
-        if d.land {
+        if d.land || crate::impls::vivi_cards::ai_own_options(g, c) {
             continue;
         }
         let zone = if g.player(p).hand.contains(&c) { "hand" } else { "cmd" };
@@ -1679,13 +1803,10 @@ pub fn main_options(g: &mut Game, p: PlayerId, post: bool) -> Res<Vec<Opt>> {
         if d.tag(Tag::Needsac) && spare_creature(g, p).is_none() {
             continue; // Diabolic Intent with nothing to sacrifice: do_cast would refuse it
         }
-        if crate::impls::grim_servant::kills_its_caster(g, p, c) {
-            continue; // Grim Servant at 3 life or less: its own "you lose 3 life" would end the game for its caster
-        }
         let Some(mut u) = card_utility(g, p, &s, c) else { continue };
         let (cg, cp) = cost_of(g, p, c);
         g.pay_for = Some(c);
-        let ok = can_pay_spell(g, p, c, cg, &cp, d.tag(Tag::Convoke));
+        let ok = can_pay_price(g, p, c, cg, &cp, d.tag(Tag::Convoke));
         g.pay_for = None;
         if !ok {
             continue;
@@ -1734,12 +1855,16 @@ pub fn main_options(g: &mut Game, p: PlayerId, post: bool) -> Res<Vec<Opt>> {
         // Yawgmoth's Will: spells from the graveyard (reanimation has its own path)
         for c in g.player(p).gy.clone() {
             let d = g.db.get(c);
-            if d.land || !g.player(p).yawg_gy.contains(&c) || special(g, c) {
+            if d.land
+                || !g.player(p).yawg_gy.contains(&c)
+                || special(g, c)
+                || crate::impls::vivi_cards::ai_own_options(g, c)
+            {
                 continue;
             }
             let Some(u) = card_utility(g, p, &s, c) else { continue };
             let (cg, cp) = cost_of(g, p, c);
-            if !can_pay_spell(g, p, c, cg, &cp, false) {
+            if !can_pay_price(g, p, c, cg, &cp, false) {
                 continue;
             }
             opts.push(Opt {
@@ -1791,6 +1916,19 @@ pub fn main_options(g: &mut Game, p: PlayerId, post: bool) -> Res<Vec<Opt>> {
             stop_u = stop_u.max(h);
             crate::impls::karn_gilded_cards::note_hold(g, p);
         }
+    }
+    // no play takes p's last life (what it takes is read from the play itself, tried on a copy)
+    opts.retain(|o| o.act.as_ref().is_none_or(|a| !super::guards::kills_player(g, p, a)));
+    // no play draws p out of their library (mandatory triggers and loops counted). On a crowded board only the play that
+    // is taken is tried (`take_offered`)
+    if super::guards::draw_risk(g, p) && !super::guards::crowded(g) {
+        let mut kept = vec![];
+        for o in opts {
+            if o.act.as_ref().is_none_or(|a| !super::guards::draws_out(g, p, a)) {
+                kept.push(o);
+            }
+        }
+        opts = kept;
     }
     let label = if hold_card.is_some() { "stop (hold mana)" } else { "stop" };
     opts.push(Opt { utility: stop_u, label: label.into(), act: None });
@@ -1865,7 +2003,7 @@ fn stop_diag(g: &mut Game, p: PlayerId, opts: &[Opt], post: bool) {
         }
         let (cg, cp) = cost_of(g, p, c);
         g.pay_for = Some(c);
-        let ok = can_pay_spell(g, p, c, cg, &cp, d.tag(Tag::Convoke));
+        let ok = can_pay_price(g, p, c, cg, &cp, d.tag(Tag::Convoke));
         g.pay_for = None;
         if !ok {
             continue;
@@ -1903,9 +2041,23 @@ fn stop_diag(g: &mut Game, p: PlayerId, opts: &[Opt], post: bool) {
     );
 }
 
+/// make a play `main_options` offered (`act::perform`): on a crowded board it has not been tried yet, and one that would
+/// draw p out is not made
+pub(crate) fn take_offered(g: &mut Game, p: PlayerId, a: &Action) -> Res<bool> {
+    if super::guards::draws_out_as_taken(g, p, a) {
+        return Ok(false);
+    }
+    act::perform(g, p, a)
+}
+
 /// brain.main: p's main phase. The look-ahead picks when it's on; otherwise (or if its pick can't be made) the
 /// heuristic samples an order and makes the first play that works.
 pub fn main(g: &mut Game, p: PlayerId, post: bool) -> Res {
+    // the extra turn a play-out chose: it attacks first, with what it was chosen with (the card drawn there was unknown to
+    // the play-out, and paying for it could tap an attacker)
+    if !post && g.doomed_turn == Some(p) && g.player(p).played_out {
+        return Ok(());
+    }
     for _ in 0..18 {
         if g.over || !g.player(p).alive {
             return Ok(());
@@ -1952,7 +2104,7 @@ pub fn main(g: &mut Game, p: PlayerId, post: bool) -> Res {
         {
             // Tier 6: the plan's must-do play comes before the look-ahead
             let lbl = format!("{} [must]", opts[i].label);
-            if act::perform(g, p, a)? {
+            if take_offered(g, p, a)? {
                 explain(g, p, &labels(&opts), &lbl, "decides");
                 crate::gf_audit::acted(g, p, &lbl); // --- ai-audit
                 continue;
@@ -1974,7 +2126,7 @@ pub fn main(g: &mut Game, p: PlayerId, post: bool) -> Res {
                 stop_diag(g, p, &opts, post);
                 return Ok(());
             };
-            if act::perform(g, p, a)? {
+            if take_offered(g, p, a)? {
                 crate::gf_audit::acted(g, p, &lbl); // --- ai-audit
                 continue;
             }
@@ -1991,7 +2143,7 @@ pub fn main(g: &mut Game, p: PlayerId, post: bool) -> Res {
                 stop_diag(g, p, &opts, post);
                 return Ok(());
             };
-            if act::perform(g, p, a)? {
+            if take_offered(g, p, a)? {
                 explain(g, p, &labels(&opts), &o.label, "decides");
                 crate::gf_audit::acted(g, p, &o.label); // --- ai-audit
                 acted = true;
@@ -2215,7 +2367,7 @@ pub fn end_of_turn_window(g: &mut Game, p: PlayerId) -> Res {
             }
             let cv = t.has(Tag::Convoke);
             let (cg, cp) = cost_of(g, p, c);
-            if !can_pay_spell(g, p, c, cg, &cp, cv) || (g.cast_checks() && !castable(g, p, c, "hand")) {
+            if !can_pay_price(g, p, c, cg, &cp, cv) || (g.cast_checks() && !castable(g, p, c, "hand")) {
                 continue;
             }
             const EOT: [Tag; 8] =
@@ -2305,13 +2457,16 @@ fn confluence_draw(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let d = g.db.get(c);
     let n = d.tags.int_or_0(Tag::Eotdraw);
     let (gn, pips) = cost_of(g, p, c);
-    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, gn, &pips, false) {
+    if !g.player(p).hand.contains(&c) || !can_pay_price(g, p, c, gn, &pips, false) {
         return Ok(false);
     }
     let pl = g.player_mut(p);
     let i = pl.hand.iter().position(|&x| x == c).unwrap();
     pl.hand.remove(i);
-    pay_spell(g, p, c, gn, &pips, false)?;
+    if !pay_price(g, p, c, gn, &pips, false)? {
+        g.player_mut(p).hand.push(c); // unpaid: the card stays in hand
+        return Ok(false);
+    }
     let pl = g.player_mut(p);
     pl.gy.push(c);
     pl.spells_this_turn += 1;
@@ -2343,7 +2498,7 @@ fn gandalf_wipe_response(g: &mut Game, d: PlayerId, p: PlayerId, atk: &[PermId])
             continue; // instants already have their own paths
         }
         let (cg, cp) = decks::wipe_cost(g, d, c);
-        if !can_pay_spell(g, d, c, cg, &cp, false) {
+        if !can_pay_price(g, d, c, cg, &cp, false) {
             continue;
         }
         let (ol, ml, victim) = decks::wipe_eval(g, d, kind);

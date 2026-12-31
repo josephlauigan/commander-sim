@@ -394,8 +394,9 @@ fn fight_value(g: &Game, mine: PermId, theirs: PermId, x: i32, y: i32) -> f64 {
         return pval(g, theirs); // it dies to the -1/-1s before damage
     }
     let (mfs, tfs) = (first_strike(g, mine), first_strike(g, theirs));
-    let mut i_kill = (mp >= tt || (g.perm(mine).dt && mp > 0)) && !indestructible(g, theirs);
-    let mut they_kill = (tp >= mt || (g.perm(theirs).dt && tp > 0)) && !indestructible(g, mine);
+    let mut i_kill = (mp >= tt || (crate::engine::combat::deathtouch(g, mine) && mp > 0)) && !indestructible(g, theirs);
+    let mut they_kill =
+        (tp >= mt || (crate::engine::combat::deathtouch(g, theirs) && tp > 0)) && !indestructible(g, mine);
     if mfs && !tfs && i_kill {
         they_kill = false;
     } else if tfs && !mfs && they_kill {

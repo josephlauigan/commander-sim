@@ -18,6 +18,7 @@ use crate::hooks::{Action, Event};
 use crate::human::Target;
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::state::{DataKey, Game, Val};
+use crate::sym::Sym;
 use crate::tag::Tag;
 use std::cell::LazyCell;
 
@@ -87,7 +88,7 @@ fn spells(g: &Game, p: PlayerId, cd: CardId, sorcery_later: bool) -> Vec<Spell> 
     let mut out = vec![];
     for (c, zone) in own {
         let d = g.db.get(c);
-        if d.land || c == cd || !in_time(c) || !castable(g, p, c, zone) || !worth_casting(g, p, c) {
+        if d.land || c == cd || !in_time(c) || !castable(g, p, c, zone) || !worth_casting(g, p, c, zone) {
             continue;
         }
         let (generic, pips) = cost_of(g, p, c);
@@ -110,12 +111,13 @@ fn spells(g: &Game, p: PlayerId, cd: CardId, sorcery_later: bool) -> Vec<Spell> 
 
 /// what `do_cast` and the option list would refuse for something other than mana is left out. A target is asked of a
 /// spell that must be cast at sorcery speed: an instant is kept up for a target that may yet appear
-fn worth_casting(g: &Game, p: PlayerId, c: CardId) -> bool {
+fn worth_casting(g: &Game, p: PlayerId, c: CardId, zone: Sym) -> bool {
     let d = g.db.get(c);
     if d.tag(Tag::Needsac) && crate::ai::brain::spare_creature(g, p).is_none() {
         return false;
     }
-    if crate::impls::grim_servant::kills_its_caster(g, p, c) {
+    let cast = |h: &mut Game| crate::ai::brain::do_cast_with(h, p, c, Some(zone), Default::default());
+    if crate::ai::guards::kills_caster(g, p, c, cast) {
         return false;
     }
     if d.has_dsl() && d.abilities.iter().any(|a| matches!(a, crate::dsl::model::Ability::AdditionalCost { .. })) {
@@ -222,6 +224,15 @@ fn board<'a>(g: &'a Game, l: &'a Line) -> &'a Game {
     l.g.as_ref().unwrap_or(g)
 }
 
+/// can p pay this price for s: its mana, and the life its own symbols cost (a graveyard price is not c's mana cost)
+fn affords(g: &Game, p: PlayerId, s: &Spell, generic: u32, pips: &str, convoke: bool) -> bool {
+    if s.zone == "gy" {
+        can_pay_spell(g, p, s.card, generic, pips, convoke)
+    } else {
+        mana::can_pay_price(g, p, s.card, generic, pips, convoke)
+    }
+}
+
 fn pays_one(g: &Game, p: PlayerId, lines: &[Line], s: &Spell) -> bool {
     lines.iter().any(|l| {
         if l.gone.contains(&s.card) {
@@ -237,7 +248,7 @@ fn pays_one(g: &Game, p: PlayerId, lines: &[Line], s: &Spell) -> bool {
             }
         }
         let convoke = b.db.get(s.card).tag(Tag::Convoke);
-        can_pay_spell(b, p, s.card, generic, &pips, convoke)
+        affords(b, p, s, generic, &pips, convoke)
             || (!crate::human::is_human(b, p) && !casts_counted(b) && rituals_pay(b, p, s.card, generic, &pips))
     })
 }
@@ -275,8 +286,13 @@ fn pays_two(g: &Game, p: PlayerId, lines: &[Line], a: &Spell, b: &Spell) -> bool
             let mut view = s.clone();
             view.log = None;
             view.humans = Default::default();
-            mana::pay_spell(&mut view, p, a.card, x.0, &x.1, s.db.get(a.card).tag(Tag::Convoke)).unwrap_or(false)
-                && mana::can_pay_spell(&view, p, b.card, y.0, &y.1, s.db.get(b.card).tag(Tag::Convoke))
+            let convoke = s.db.get(a.card).tag(Tag::Convoke);
+            let paid = if a.zone == "gy" {
+                mana::pay_spell(&mut view, p, a.card, x.0, &x.1, convoke)
+            } else {
+                mana::pay_price(&mut view, p, a.card, x.0, &x.1, convoke)
+            };
+            paid.unwrap_or(false) && affords(&view, p, b, y.0, &y.1, s.db.get(b.card).tag(Tag::Convoke))
         };
         sequence(a, b, &x, &y) || sequence(b, a, &y, &x)
     })
@@ -327,7 +343,9 @@ fn lines(g: &Game, start: Option<Game>, p: PlayerId, cd: CardId) -> Vec<Line> {
             let mut casts = l.casts.clone();
             casts.push((c, "hand"));
             let (generic, pips) = cost_of(b, p, c);
-            if !crate::impls::combos::casts_in_a_row(g, p, &casts) || !can_pay_spell(b, p, c, generic, &pips, false) {
+            if !crate::impls::combos::casts_in_a_row(g, p, &casts)
+                || !mana::can_pay_price(b, p, c, generic, &pips, false)
+            {
                 next.push(i);
                 continue;
             }
@@ -337,7 +355,7 @@ fn lines(g: &Game, start: Option<Game>, p: PlayerId, cd: CardId) -> Vec<Line> {
                 let mut s = board(g, l).clone();
                 s.log = None;
                 s.humans = Default::default();
-                if !mana::pay_spell(&mut s, p, c, generic, &pips, false).unwrap_or(false) {
+                if !mana::pay_price(&mut s, p, c, generic, &pips, false).unwrap_or(false) {
                     continue;
                 }
                 let mut gone = l.gone.clone();

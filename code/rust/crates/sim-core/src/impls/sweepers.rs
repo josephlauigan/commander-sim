@@ -538,7 +538,7 @@ fn ral_run(g: &mut Game, saga: PermId, p: PlayerId, n: i64) -> Res {
                         }
                     }
                 }
-            } else if !g.player(p).hand.is_empty() && g.player(p).library.len() >= 2 {
+            } else if !g.player(p).hand.is_empty() && crate::ai::guards::may_draw(g, p, 2) {
                 discard_worst(g, p, 1)?;
                 for _ in 0..2 {
                     if let Some(c) = exile_top(g, p) {

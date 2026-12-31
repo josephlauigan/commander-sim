@@ -29,7 +29,7 @@ use crate::ai::brain::{Situation, card_utility, do_cast_with};
 use crate::cards::{CardDb, Colors};
 use crate::engine::cast::{cast_card, castable};
 use crate::engine::mana::{
-    can_pay, can_pay_spell, cost_of, cost_of_with, pay, pay_spell, total_mana, total_mana_spell,
+    can_pay, can_pay_price, cost_of, cost_of_with, pay, pay_price, total_mana, total_mana_spell,
 };
 use crate::engine::pool::Kind;
 use crate::engine::repl;
@@ -329,7 +329,7 @@ pub(crate) fn top_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool
         if let Some(u) = card_utility(g, p, &s, top) {
             let (cg, cp) = cost_of(g, p, top);
             g.pay_for = Some(top);
-            let ok = can_pay_spell(g, p, top, cg, &cp, false) && (!g.cast_checks() || castable(g, p, top, "lib"));
+            let ok = can_pay_price(g, p, top, cg, &cp, false) && (!g.cast_checks() || castable(g, p, top, "lib"));
             g.pay_for = None;
             if ok {
                 out.push(plan(
@@ -422,7 +422,9 @@ fn eladamri_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if g.perm(src).tapped || !can_pay(g, p, 0, "G", false) || eladamri_pick(g, p).is_none() {
         return Ok(false);
     }
-    pay(g, p, 0, "G", false)?;
+    if !pay(g, p, 0, "G", false)? {
+        return Ok(false);
+    }
     for m in [src, a, b] {
         g.perm_mut(m).tapped = true;
         on_tapped(g, m)?;
@@ -482,13 +484,18 @@ pub fn ambush_response(g: &mut Game, d: PlayerId, p: PlayerId, atk: &[PermId]) -
         return Ok(false);
     }
     let (gn, pips) = cost_of(g, d, c);
-    if !can_pay_spell(g, d, c, gn, &pips, false) || !castable(g, d, c, "hand") || !pay_spell(g, d, c, gn, &pips, false)?
-    {
+    if !can_pay_price(g, d, c, gn, &pips, false) || !castable(g, d, c, "hand") {
         return Ok(false);
     }
-    crate::glog!(g, "  {} answers the attack with Galadhrim Ambush ({} attackers)", pname(g, d), atk.len());
-    cast_card(g, d, c, "hand", Ctx { x: atk.len() as i32, ..Ctx::default() })?;
-    Ok(true)
+    let ctx = Ctx { x: atk.len() as i32, ..Ctx::default() };
+    let pay = |h: &mut Game| {
+        let paid = pay_price(h, d, c, gn, &pips, false)?;
+        if paid {
+            crate::glog!(h, "  {} answers the attack with Galadhrim Ambush ({} attackers)", pname(h, d), atk.len());
+        }
+        Ok(paid)
+    };
+    Ok(crate::engine::cast::cast_held(g, d, c, "hand", "hand", ctx, pay)?.was_cast())
 }
 
 fn zero_prio(_g: &Game, _p: PlayerId, _c: CardId) -> i32 {
@@ -510,7 +517,7 @@ fn max_kicks(g: &mut Game, p: PlayerId, c: CardId) -> u32 {
     let mut k = 0;
     while k < 6 {
         let (gn, pips) = kicked_cost(g, p, c, k + 1);
-        if !can_pay_spell(g, p, c, gn, &pips, false) {
+        if !can_pay_price(g, p, c, gn, &pips, false) {
             break;
         }
         k += 1;
@@ -544,7 +551,7 @@ fn kick_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     }
     let k = max_kicks(g, p, c);
     let (gn, pips) = kicked_cost(g, p, c, k);
-    let ok = can_pay_spell(g, p, c, gn, &pips, false) && pay_spell(g, p, c, gn, &pips, false)?;
+    let ok = can_pay_price(g, p, c, gn, &pips, false) && pay_price(g, p, c, gn, &pips, false)?;
     if !ok {
         return Ok(false);
     }
@@ -694,7 +701,7 @@ fn mantle_plan(g: &Game, p: PlayerId) -> Option<(Vec<PermId>, Vec<CardId>, Takes
     }
     let c = in_hand(g, p, EZURI)?;
     let (gn, pips) = cost_of(g, p, c);
-    let ok = can_pay_spell(g, p, c, gn, &pips, false)
+    let ok = can_pay_price(g, p, c, gn, &pips, false)
         && casts_in_a_row(g, p, &[(c, "hand")])
         && !stopped_once_out(g, p, EZURI, true);
     ok.then(|| (vec![mantle, dork], vec![c], takes))

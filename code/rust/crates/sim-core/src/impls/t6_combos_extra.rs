@@ -23,7 +23,7 @@ use super::t6_combos_godo::{Cost, affordable, bf, cost, in_hand, in_lib, nm, ok_
 use super::t6_godo::welder_go;
 use crate::cards::Colors;
 use crate::engine::cast::{cast_card, castable};
-use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell};
+use crate::engine::mana::{can_pay, can_pay_price, can_pay_spell, cost_of, pay, pay_price};
 use crate::engine::pool::Kind;
 use crate::engine::zones::die;
 use crate::flow::Res;
@@ -74,11 +74,11 @@ fn cast_hand(g: &mut Game, p: PlayerId, name: &str) -> Res<bool> {
         return Ok(false);
     }
     let (gn, pips) = cost(g, p, c);
-    if !can_pay_spell(g, p, c, gn, &pips, false) {
+    if !can_pay_price(g, p, c, gn, &pips, false) {
         return Ok(false);
     }
-    pay_spell(g, p, c, gn, &pips, false)?;
-    cast_card(g, p, c, "hand", Ctx::default())
+    let pay = |h: &mut Game| pay_price(h, p, c, gn, &pips, false);
+    Ok(crate::engine::cast::cast_held(g, p, c, "hand", "hand", Ctx::default(), pay)?.resolved())
 }
 
 /// `cast_hand` for a card of one of these names in the graveyard that has flashback until end of turn (Snapcaster Mage):
@@ -92,11 +92,11 @@ fn cast_marked(g: &mut Game, p: PlayerId, names: &[&str]) -> Res<bool> {
         return Ok(false);
     }
     let (gn, pips) = cost(g, p, c);
-    if !can_pay_spell(g, p, c, gn, &pips, false) {
+    if !can_pay_price(g, p, c, gn, &pips, false) {
         return Ok(false);
     }
-    pay_spell(g, p, c, gn, &pips, false)?;
-    cast_card(g, p, c, "gy", Ctx::default())
+    let pay = |h: &mut Game| pay_price(h, p, c, gn, &pips, false);
+    Ok(crate::engine::cast::cast_held(g, p, c, "gy", "gy", Ctx::default(), pay)?.resolved())
 }
 
 /// a step that casts this card unless it is already on the battlefield

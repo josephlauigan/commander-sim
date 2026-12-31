@@ -132,7 +132,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Abigale, Poet Laureate // Heroic Stanza",
@@ -465,7 +466,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Abundant Growth",
@@ -520,7 +522,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Academic Ascent",
@@ -590,7 +593,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Academy Manufactor",
@@ -677,7 +681,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Academy Ruins",
@@ -856,7 +861,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Act of Treason",
@@ -930,7 +936,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Adanto Vanguard",
@@ -1553,7 +1560,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Aether Hub",
@@ -1818,7 +1826,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Agadeem's Awakening // Agadeem, the Undercrypt",
@@ -1941,7 +1950,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Aggravated Assault",
@@ -2070,7 +2080,8 @@
    "python_hooks": [
     "etb"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Ajani Fells the Godsire",
@@ -2536,7 +2547,8 @@
    "python_hooks": [
     "cast"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Alela, Artful Provocateur",
@@ -2931,7 +2943,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Alseid of Life's Bounty",
@@ -3224,7 +3237,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Ambitious Augmenter",
@@ -3430,7 +3444,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Ancestral Mask",
@@ -3752,7 +3767,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Ancient Tomb",
@@ -4480,7 +4496,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Angelic Page",
@@ -4685,7 +4702,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Angrath's Marauders",
@@ -4948,7 +4966,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Anointed Procession",
@@ -5634,7 +5653,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Arcane Omens",
@@ -5844,7 +5864,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Archangel Avacyn // Avacyn, the Purifier",
@@ -6308,7 +6329,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Archmage Emeritus",
@@ -6352,7 +6374,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Archmage of Runes",
@@ -6418,7 +6441,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Archmage's Charm",
@@ -6486,7 +6510,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Archon of Absolution",
@@ -6574,7 +6599,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Archon of Emeria",
@@ -7063,7 +7089,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Arid Mesa",
@@ -7256,7 +7283,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Armored Warhorse",
@@ -7553,7 +7581,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Artisan of Kozilek",
@@ -7655,7 +7684,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Arzakon",
@@ -7944,7 +7974,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Atarka, World Render",
@@ -8056,7 +8087,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Atraxa, Praetors' Voice",
@@ -8182,7 +8214,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Attunement",
@@ -8280,7 +8313,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Augur of Bolas",
@@ -8325,7 +8359,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Aura Shards",
@@ -8592,7 +8627,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Aurelia, the Warleader",
@@ -9501,7 +9537,7 @@
    "pips": "R",
    "tags": {
     "rem": "dmg6",
-    "tgt": "c"
+    "tgt": "cp"
    },
    "pow": 0,
    "tgh": 0,
@@ -9519,10 +9555,8 @@
    "ward": 0,
    "identity": "R",
    "game_changer": false,
-   "source": "scryfall",
-   "unparsed": [
-    "Basic landcycling {2}"
-   ],
+   "source": "pool",
+   "unparsed": [],
    "derived": {
     "cmc": 5,
     "land": false,
@@ -10230,7 +10264,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Baleful Strix",
@@ -10288,7 +10323,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Ballista Squad",
@@ -10375,7 +10411,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Baneslayer Angel",
@@ -11248,7 +11285,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Battle Cry Goblin",
@@ -11714,7 +11752,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Beast Whisperer",
@@ -11771,7 +11810,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Beast Within",
@@ -12220,7 +12260,8 @@
    "python_hooks": [
     "resolve"
    ],
-   "spell_prio": true
+   "spell_prio": true,
+   "takes": "s"
   },
   {
    "name": "Bespoke Battlewagon",
@@ -12414,7 +12455,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Bilbo's Gambit",
@@ -12494,7 +12536,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Biomancer's Familiar",
@@ -12609,7 +12652,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Birds of Paradise",
@@ -13218,7 +13262,8 @@
    "python_hooks": [
     "upkeep"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Black Panther, Wakandan King",
@@ -13313,7 +13358,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Blackblade Reforged",
@@ -13905,7 +13951,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Blazing Firesinger",
@@ -13995,6 +14042,62 @@
    "python_hooks": [
     "options"
    ],
+   "spell_prio": false
+  },
+  {
+   "name": "Blazing Shoal",
+   "types": "I",
+   "generic": 0,
+   "pips": "RR",
+   "tags": {},
+   "pow": 0,
+   "tgh": 0,
+   "bomb": 0,
+   "dsl": [
+    {
+     "type": "spell",
+     "effects": [
+      {
+       "do": "pump",
+       "pow": "X",
+       "tgh": 0,
+       "what": {
+        "sel": "target",
+        "filter": {
+         "type": "creature"
+        },
+        "upto": false
+       }
+      }
+     ]
+    }
+   ],
+   "start_loyalty": null,
+   "kws": [],
+   "subtypes": [
+    "arcane"
+   ],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "R",
+   "game_changer": false,
+   "source": "scryfall+dsl",
+   "unparsed": [],
+   "derived": {
+    "cmc": 2,
+    "land": false,
+    "creature": false,
+    "instant": true,
+    "sorcery": false,
+    "perm": false
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 1,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
    "spell_prio": false
   },
   {
@@ -14396,7 +14499,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Blightstep Pathway // Searstep Pathway",
@@ -14976,7 +15080,8 @@
    "python_hooks": [
     "upkeep"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Bloodletter of Aclazotz",
@@ -15115,7 +15220,8 @@
    "python_hooks": [
     "hand_options"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Bloodstained Mire",
@@ -15905,7 +16011,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Bone Miser",
@@ -15950,7 +16057,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Bone Shards",
@@ -16106,7 +16214,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Bonesplitter",
@@ -16225,7 +16334,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Bontu the Glorified",
@@ -16339,6 +16449,64 @@
    "basic": false,
    "python_hooks": [],
    "spell_prio": false
+  },
+  {
+   "name": "Boomerang Basics",
+   "types": "S",
+   "generic": 0,
+   "pips": "U",
+   "tags": {
+    "rem": "bounce",
+    "tgt": "nl"
+   },
+   "pow": 0,
+   "tgh": 0,
+   "bomb": 0,
+   "dsl": [
+    {
+     "type": "spell",
+     "effects": [
+      {
+       "do": "bounce",
+       "what": {
+        "sel": "target",
+        "filter": {
+         "type": "nonland"
+        },
+        "upto": false
+       }
+      }
+     ]
+    }
+   ],
+   "start_loyalty": null,
+   "kws": [],
+   "subtypes": [
+    "lesson"
+   ],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "U",
+   "game_changer": false,
+   "source": "scryfall+dsl",
+   "unparsed": [],
+   "derived": {
+    "cmc": 1,
+    "land": false,
+    "creature": false,
+    "instant": false,
+    "sorcery": true,
+    "perm": false
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Boon of the Spirit Realm",
@@ -16552,7 +16720,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Boromir, Warden of the Tower",
@@ -17004,7 +17173,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Bound in Silence",
@@ -17135,7 +17305,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Brago, King Eternal",
@@ -17223,7 +17394,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Braids, Arisen Nightmare",
@@ -17267,7 +17439,8 @@
    "python_hooks": [
     "end_step"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Braids, Cabal Minion",
@@ -17351,7 +17524,8 @@
    "python_hooks": [
     "resolve"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Braingeyser",
@@ -17400,7 +17574,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Brainstorm",
@@ -17438,7 +17613,8 @@
    "python_hooks": [
     "resolve"
    ],
-   "spell_prio": true
+   "spell_prio": true,
+   "takes": "s"
   },
   {
    "name": "Branchblight Stalker",
@@ -17783,7 +17959,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Breeding Pool",
@@ -17879,7 +18056,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Breya, Etherium Shaper",
@@ -18354,7 +18532,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Bronze Guardian",
@@ -18619,7 +18798,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Budding Insurgent",
@@ -18737,7 +18917,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Bulk Up",
@@ -18896,7 +19077,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Buried Ruin",
@@ -19083,7 +19265,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Burnished Hart",
@@ -19337,7 +19520,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Butcher Ghoul",
@@ -19908,7 +20092,8 @@
    "python_hooks": [
     "attack"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Caged Zombie",
@@ -20229,7 +20414,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Call the Spirit Dragons",
@@ -20384,7 +20570,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Campus Crier",
@@ -20827,7 +21014,8 @@
    "python_hooks": [
     "attack"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Captain America, Living Legend",
@@ -21542,7 +21730,8 @@
     "etb",
     "loyalty_extra"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Cartographer",
@@ -21637,7 +21826,8 @@
    "python_hooks": [
     "resolve"
    ],
-   "spell_prio": true
+   "spell_prio": true,
+   "takes": "s"
   },
   {
    "name": "Cartouche of Solidarity",
@@ -21777,7 +21967,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Cast Out",
@@ -22498,6 +22689,66 @@
    "spell_prio": false
   },
   {
+   "name": "Cave-In",
+   "types": "S",
+   "generic": 3,
+   "pips": "RR",
+   "tags": {},
+   "pow": 0,
+   "tgh": 0,
+   "bomb": 0,
+   "dsl": [
+    {
+     "type": "spell",
+     "effects": [
+      {
+       "do": "damage",
+       "n": 2,
+       "to": {
+        "sel": "all",
+        "filter": {
+         "type": "creature"
+        }
+       }
+      },
+      {
+       "do": "damage",
+       "n": 2,
+       "to": {
+        "sel": "player",
+        "who": "each_player"
+       }
+      }
+     ]
+    }
+   ],
+   "start_loyalty": null,
+   "kws": [],
+   "subtypes": [],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "R",
+   "game_changer": false,
+   "source": "scryfall+dsl",
+   "unparsed": [],
+   "derived": {
+    "cmc": 5,
+    "land": false,
+    "creature": false,
+    "instant": false,
+    "sorcery": true,
+    "perm": false
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
    "name": "Cavern of Souls",
    "types": "L",
    "generic": 0,
@@ -23018,7 +23269,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Champion's Helm",
@@ -23126,7 +23378,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Chance for Glory",
@@ -23394,7 +23647,8 @@
    "python_hooks": [
     "resolve"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Charcoal Diamond",
@@ -24034,7 +24288,8 @@
    "python_hooks": [
     "etb"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Chittering Witch",
@@ -24253,7 +24508,8 @@
    "python_hooks": [
     "resolve"
    ],
-   "spell_prio": true
+   "spell_prio": true,
+   "takes": "s"
   },
   {
    "name": "Chromatic Lantern",
@@ -24328,7 +24584,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Chrome Companion",
@@ -24471,7 +24728,8 @@
    "python_hooks": [
     "cast"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Cid, Freeflier Pilot",
@@ -24877,7 +25135,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Cleansing Nova",
@@ -25351,7 +25610,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Cloud, Planet's Champion",
@@ -25460,7 +25720,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Cloudfin Raptor",
@@ -25631,7 +25892,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Cloudshift",
@@ -25998,7 +26260,8 @@
    "python_hooks": [
     "etb"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Coldsteel Heart",
@@ -27293,7 +27556,8 @@
    "python_hooks": [
     "draw"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Consider",
@@ -27333,7 +27597,8 @@
    "python_hooks": [
     "resolve"
    ],
-   "spell_prio": true
+   "spell_prio": true,
+   "takes": "s"
   },
   {
    "name": "Consign to Dream",
@@ -27390,7 +27655,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Conspicuous Snoop",
@@ -27676,7 +27942,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Contaminated Ground",
@@ -27760,7 +28027,8 @@
    "python_hooks": [
     "resolve"
    ],
-   "spell_prio": true
+   "spell_prio": true,
+   "takes": "s"
   },
   {
    "name": "Contract Killing",
@@ -28297,7 +28565,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Corrupted Conviction",
@@ -28350,7 +28619,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Cosmic Cube",
@@ -28388,7 +28658,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Cosmos Elixir",
@@ -28424,7 +28695,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Cost of Brilliance",
@@ -28460,7 +28732,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Council's Judgment",
@@ -28663,7 +28936,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Court of Grace",
@@ -28959,7 +29233,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Crackling Spellslinger",
@@ -29137,7 +29412,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Cranial Plating",
@@ -29472,7 +29748,8 @@
    "python_hooks": [
     "resolve"
    ],
-   "spell_prio": true
+   "spell_prio": true,
+   "takes": "s"
   },
   {
    "name": "Crowd's Favor",
@@ -29771,7 +30048,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Crumbling Necropolis",
@@ -29963,7 +30241,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Cryotheory Adept",
@@ -30302,7 +30581,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Cryptolith Rite",
@@ -30696,7 +30976,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Cunning Rhetoric",
@@ -30732,7 +31013,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Curiosity",
@@ -31048,7 +31330,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Curtains' Call",
@@ -31236,7 +31519,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Cyclonic Rift",
@@ -31320,7 +31604,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Dakkon Blackblade",
@@ -31457,7 +31742,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Damn",
@@ -31553,7 +31839,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Damnation",
@@ -31769,7 +32056,8 @@
    "python_hooks": [
     "upkeep"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Dark Deal",
@@ -31805,7 +32093,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Dark Depths",
@@ -31977,7 +32266,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Dark Petition",
@@ -32019,7 +32309,8 @@
    "python_hooks": [
     "resolve"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Dark Prophecy",
@@ -32057,7 +32348,8 @@
    "python_hooks": [
     "dies"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Dark Ritual",
@@ -32279,7 +32571,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Darksteel Forge",
@@ -32573,7 +32866,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Daxos, Blessed by the Sun",
@@ -33097,7 +33391,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Deadly Embrace",
@@ -33159,7 +33454,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Deadly Rollick",
@@ -33682,7 +33978,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Dedicated Commons",
@@ -33768,7 +34065,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Deep Analysis",
@@ -33810,7 +34108,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Deepcavern Imp",
@@ -34066,7 +34365,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Defiling Daemogoth",
@@ -34593,7 +34893,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Demonic Counsel",
@@ -34646,7 +34947,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Demonic Embrace",
@@ -34726,7 +35028,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Demonlord Belzenlok",
@@ -34776,7 +35079,8 @@
    "python_hooks": [
     "etb"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Den of the Bugbear",
@@ -34872,7 +35176,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Depressurize",
@@ -35465,7 +35770,7 @@
    "pips": "W",
    "tags": {
     "rem": "destroy",
-    "tgt": "c"
+    "tgt": "ce"
    },
    "pow": 0,
    "tgh": 0,
@@ -35514,7 +35819,7 @@
    "ward": 0,
    "identity": "W",
    "game_changer": false,
-   "source": "scryfall+dsl",
+   "source": "pool",
    "unparsed": [],
    "derived": {
     "cmc": 2,
@@ -35727,7 +36032,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Diabolic Revelation",
@@ -35778,7 +36084,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Diabolic Tutor",
@@ -35816,7 +36123,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Diamond Mare",
@@ -35998,7 +36306,8 @@
    "python_hooks": [
     "resolve"
    ],
-   "spell_prio": true
+   "spell_prio": true,
+   "takes": "s"
   },
   {
    "name": "Dimir Guildgate",
@@ -36341,7 +36650,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Disciple of the Vault",
@@ -36708,7 +37018,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Dispatch",
@@ -37183,7 +37494,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Divine Verdict",
@@ -37370,7 +37682,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Dizzy Spell",
@@ -37820,7 +38133,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Doomskar",
@@ -38073,7 +38387,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Doubling Season",
@@ -38191,7 +38506,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Dovin's Veto",
@@ -38648,7 +38964,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Dragonlord Dromoka",
@@ -38808,7 +39125,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Dragonlord Silumgar",
@@ -39406,7 +39724,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Dread Drone",
@@ -39510,7 +39829,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Dread Return",
@@ -39782,7 +40102,8 @@
     "attack",
     "draw"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Dreamroot Cascade",
@@ -39869,7 +40190,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Dreamtide Whale",
@@ -41318,7 +41640,8 @@
    "python_hooks": [
     "etb"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Eidolon of Countless Battles",
@@ -41501,7 +41824,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Eladamri, Korvecdal",
@@ -41669,7 +41993,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Elderfang Disciple",
@@ -41856,6 +42181,21 @@
            },
            "upto": false
           }
+         }
+        ],
+        [
+         {
+          "do": "token",
+          "n": 1,
+          "pow": 1,
+          "tgh": 1,
+          "keywords": [],
+          "attacking": false,
+          "warrior": false,
+          "types": [
+           "eldrazi",
+           "scion"
+          ]
          }
         ]
        ]
@@ -42078,7 +42418,8 @@
    "python_hooks": [
     "resolve"
    ],
-   "spell_prio": true
+   "spell_prio": true,
+   "takes": "s"
   },
   {
    "name": "Electroduplicate",
@@ -42230,7 +42571,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Elemental Eruption",
@@ -42356,7 +42698,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Elenda, the Dusk Rose",
@@ -43599,7 +43942,8 @@
    "python_hooks": [
     "etb"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Elvish Spirit Guide",
@@ -43695,7 +44039,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Elvish Warmaster",
@@ -43847,7 +44192,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Emerald Charm",
@@ -44369,7 +44715,8 @@
     "attack",
     "options"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Emeritus of Truce // Swords to Plowshares",
@@ -44468,7 +44815,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Emet-Selch of the Third Seat",
@@ -44777,7 +45125,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Emrakul, the Exigent Doom",
@@ -44931,7 +45280,8 @@
     "etb",
     "options"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Enchantress's Presence",
@@ -44982,7 +45332,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Encrust",
@@ -45268,7 +45619,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Enduring Innocence",
@@ -45316,7 +45668,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Enduring Tenacity",
@@ -45458,7 +45811,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Ennis, Debate Moderator",
@@ -45622,7 +45976,8 @@
    "python_hooks": [
     "resolve"
    ],
-   "spell_prio": true
+   "spell_prio": true,
+   "takes": "s"
   },
   {
    "name": "Entish Restoration",
@@ -45684,7 +46039,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Entomb",
@@ -45722,7 +46078,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Entrust the Spark",
@@ -45760,7 +46117,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Environmental Scientist",
@@ -45898,7 +46256,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Erebos, Bleak-Hearted",
@@ -45940,7 +46299,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Erebos, God of the Dead",
@@ -46172,7 +46532,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Esika's Chariot",
@@ -46311,7 +46672,8 @@
    "python_hooks": [
     "cast"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Essence Reliquary",
@@ -46464,7 +46826,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Estrid's Invocation",
@@ -46547,7 +46910,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Eternal Student",
@@ -46852,7 +47216,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Evacuation",
@@ -47183,7 +47548,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Exhibition Tidecaller",
@@ -47229,7 +47595,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Exhume",
@@ -47319,7 +47686,7 @@
    "pips": "W",
    "tags": {
     "rem": "exile",
-    "tgt": "c"
+    "tgt": "cae"
    },
    "pow": 0,
    "tgh": 0,
@@ -47333,10 +47700,8 @@
        "what": {
         "sel": "target",
         "filter": {
-         "type": "creature",
-         "min_pow": 4
-        },
-        "upto": false
+         "type": "cae"
+        }
        }
       }
      ]
@@ -47349,7 +47714,7 @@
    "ward": 0,
    "identity": "W",
    "game_changer": false,
-   "source": "scryfall+dsl",
+   "source": "pool",
    "unparsed": [],
    "derived": {
     "cmc": 2,
@@ -47490,7 +47855,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Expedition Map",
@@ -47566,7 +47932,8 @@
    "python_hooks": [
     "resolve"
    ],
-   "spell_prio": true
+   "spell_prio": true,
+   "takes": "s"
   },
   {
    "name": "Exploration",
@@ -47654,7 +48021,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Explorer's Scope",
@@ -47802,7 +48170,8 @@
    "python_hooks": [
     "resolve"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Exquisite Blood",
@@ -48117,7 +48486,8 @@
    "python_hooks": [
     "self_dies"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Eyeless Watcher",
@@ -48290,7 +48660,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Fable of the Mirror-Breaker // Reflection of Kiki-Jiki",
@@ -48337,7 +48708,8 @@
     "etb",
     "upkeep"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Fabled Passage",
@@ -48414,7 +48786,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Face of Divinity",
@@ -48496,7 +48869,8 @@
    "python_hooks": [
     "resolve"
    ],
-   "spell_prio": true
+   "spell_prio": true,
+   "takes": "s"
   },
   {
    "name": "Faeburrow Elder",
@@ -48590,7 +48964,8 @@
    "python_hooks": [
     "draw"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Faerie Seer",
@@ -48741,7 +49116,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Falcon and Redwing",
@@ -48899,7 +49275,8 @@
    "python_hooks": [
     "combat_damage"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Farewell",
@@ -49035,7 +49412,8 @@
    "python_hooks": [
     "resolve"
    ],
-   "spell_prio": true
+   "spell_prio": true,
+   "takes": "s"
   },
   {
    "name": "Fatal Push",
@@ -49118,7 +49496,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Fate of the Sun-Cryst",
@@ -49198,7 +49577,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Fatehold Annex",
@@ -49290,7 +49670,8 @@
    "python_hooks": [
     "hand_options"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Fatehold Chronologist // Peer Review",
@@ -49453,7 +49834,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Fauna Shaman",
@@ -49560,7 +49942,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Fblthp, Knows the Way",
@@ -49623,7 +50006,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Fear of Isolation",
@@ -49754,7 +50138,8 @@
    "python_hooks": [
     "etb"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Feed the Cycle",
@@ -51154,6 +51539,44 @@
    "spell_prio": false
   },
   {
+   "name": "Fiery Islet",
+   "types": "L",
+   "generic": 0,
+   "pips": "",
+   "tags": {
+    "c": "UR"
+   },
+   "pow": 0,
+   "tgh": 0,
+   "bomb": 0,
+   "dsl": null,
+   "start_loyalty": null,
+   "kws": [],
+   "subtypes": [],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "RU",
+   "game_changer": false,
+   "source": "pool",
+   "unparsed": [],
+   "derived": {
+    "cmc": 0,
+    "land": true,
+    "creature": false,
+    "instant": false,
+    "sorcery": false,
+    "perm": false
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
    "name": "Fighter Class",
    "types": "E",
    "generic": 0,
@@ -51193,7 +51616,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Final Fortune",
@@ -51265,7 +51689,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Final Showdown",
@@ -51365,7 +51790,8 @@
    "python_hooks": [
     "resolve"
    ],
-   "spell_prio": true
+   "spell_prio": true,
+   "takes": "s"
   },
   {
    "name": "Finale of Promise",
@@ -51450,7 +51876,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Fire Diamond",
@@ -51733,7 +52160,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Fireshrieker",
@@ -51868,12 +52296,55 @@
    "pips": "UR",
    "tags": {
     "rem": "destroy",
-    "tgt": "a"
+    "tgt": "a",
+    "draw": "2"
    },
    "pow": 0,
    "tgh": 0,
    "bomb": 0,
-   "dsl": null,
+   "dsl": [
+    {
+     "type": "spell",
+     "effects": [
+      {
+       "do": "modal",
+       "choose": 1,
+       "modes": [
+        [
+         {
+          "do": "draw",
+          "n": 2,
+          "who": "target_player"
+         }
+        ],
+        [
+         {
+          "do": "destroy",
+          "what": {
+           "sel": "target",
+           "filter": {
+            "type": "artifact"
+           }
+          }
+         }
+        ],
+        [
+         {
+          "do": "damage",
+          "n": 5,
+          "to": {
+           "sel": "target",
+           "filter": {
+            "type": "creature"
+           }
+          }
+         }
+        ]
+       ]
+      }
+     ]
+    }
+   ],
    "start_loyalty": null,
    "kws": [],
    "subtypes": [],
@@ -51881,10 +52352,8 @@
    "ward": 0,
    "identity": "RU",
    "game_changer": false,
-   "source": "scryfall",
-   "unparsed": [
-    "• Target player draws two cards."
-   ],
+   "source": "pool",
+   "unparsed": [],
    "derived": {
     "cmc": 3,
     "land": false,
@@ -51900,7 +52369,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Flare of Denial",
@@ -52360,7 +52830,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Flensing Raptor",
@@ -52865,7 +53336,8 @@
    "python_hooks": [
     "resolve"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Flowering of the White Tree",
@@ -53057,7 +53529,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Follow the Lumarets",
@@ -53095,7 +53568,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Fomori Vault",
@@ -53647,7 +54121,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Forerunner of the Legion",
@@ -53982,7 +54457,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Forsaken Miner",
@@ -54407,7 +54883,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Freed from the Real",
@@ -55274,7 +55751,8 @@
    "python_hooks": [
     "etb"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Gallia, the Merrymaker",
@@ -55442,7 +55920,8 @@
    "python_hooks": [
     "resolve"
    ],
-   "spell_prio": true
+   "spell_prio": true,
+   "takes": "s"
   },
   {
    "name": "Game Trail",
@@ -55699,7 +56178,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Garland, Royal Kidnapper",
@@ -55873,7 +56353,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Garth One-Eye",
@@ -56437,7 +56918,8 @@
    "python_hooks": [
     "etb"
    ],
-   "spell_prio": true
+   "spell_prio": true,
+   "takes": "s"
   },
   {
    "name": "Genesis Wave",
@@ -56477,7 +56959,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Geralf's Messenger",
@@ -56561,9 +57044,8 @@
        "what": {
         "sel": "target",
         "filter": {
-         "type": "creature"
-        },
-        "upto": false
+         "type": "cep"
+        }
        }
       }
      ]
@@ -57314,7 +57796,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Gift of Immortality",
@@ -57439,7 +57922,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Gilded Goose",
@@ -57572,7 +58056,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Gilt-Leaf Palace",
@@ -57731,7 +58216,7 @@
    "name": "Gitaxian Probe",
    "types": "S",
    "generic": 0,
-   "pips": "",
+   "pips": "U",
    "tags": {},
    "pow": 0,
    "tgh": 0,
@@ -57747,7 +58232,7 @@
    "source": "pool",
    "unparsed": [],
    "derived": {
-    "cmc": 0,
+    "cmc": 1,
     "land": false,
     "creature": false,
     "instant": false,
@@ -57763,7 +58248,8 @@
    "python_hooks": [
     "resolve"
    ],
-   "spell_prio": true
+   "spell_prio": true,
+   "takes": "s"
   },
   {
    "name": "Giver of Runes",
@@ -57851,7 +58337,8 @@
     "combat_damage",
     "options"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Glacial Chasm",
@@ -58169,7 +58656,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Glen Elendra Archmage",
@@ -58271,7 +58759,8 @@
    "python_hooks": [
     "resolve"
    ],
-   "spell_prio": true
+   "spell_prio": true,
+   "takes": "s"
   },
   {
    "name": "Glimpse the Impossible",
@@ -58307,7 +58796,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Glimpse the Unthinkable",
@@ -58356,7 +58846,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Glissa Sunslayer",
@@ -58441,7 +58932,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Glistening Sphere",
@@ -58633,7 +59125,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Glory Seeker",
@@ -59311,7 +59804,8 @@
    "python_hooks": [
     "attack"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Goblin Instigator",
@@ -59666,7 +60160,8 @@
    "python_hooks": [
     "etb"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Goblin Rimerunner",
@@ -59753,7 +60248,8 @@
    "python_hooks": [
     "etb"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Goblin Roughrider",
@@ -60756,7 +61252,8 @@
    "python_hooks": [
     "etb"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Grab the Prize",
@@ -60792,7 +61289,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Graduation Day",
@@ -61843,7 +62341,8 @@
    "python_hooks": [
     "resolve"
    ],
-   "spell_prio": true
+   "spell_prio": true,
+   "takes": "s"
   },
   {
    "name": "Greenbelt Radical",
@@ -61988,7 +62487,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Greymond, Avacyn's Stalwart",
@@ -62089,7 +62589,8 @@
    "python_hooks": [
     "dies"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Grim Hireling",
@@ -62277,7 +62778,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Grim Tutor",
@@ -62316,7 +62818,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Grim Wanderer",
@@ -62500,7 +63003,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Grist, the Hunger Tide",
@@ -62584,7 +63088,8 @@
    "python_hooks": [
     "resolve"
    ],
-   "spell_prio": true
+   "spell_prio": true,
+   "takes": "s"
   },
   {
    "name": "Growing Rites of Itlimoc // Itlimoc, Cradle of the Sun",
@@ -62628,7 +63133,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Growth Spiral",
@@ -62681,7 +63187,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Grub's Command",
@@ -62760,7 +63267,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Gruesome Realization",
@@ -62836,7 +63344,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Gruul Turf",
@@ -62936,7 +63445,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Gryff's Boon",
@@ -63089,7 +63599,8 @@
    "python_hooks": [
     "etb"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Gudul Lurker",
@@ -63193,7 +63704,7 @@
    "pips": "R",
    "tags": {
     "rem": "dmg1",
-    "tgt": "c",
+    "tgt": "cp",
     "face": true
    },
    "pow": 0,
@@ -63365,7 +63876,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Hall of Echoes",
@@ -64085,7 +64597,8 @@
    "python_hooks": [
     "etb"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Hard Evidence",
@@ -64146,7 +64659,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Hard-Hitting Question",
@@ -64342,7 +64856,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Harmonized Trio // Brainstorm",
@@ -64390,7 +64905,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Harrow",
@@ -64446,7 +64962,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Harsh Annotation",
@@ -64541,7 +65058,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Harvest Season",
@@ -64593,7 +65111,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Haughty Djinn",
@@ -64785,7 +65304,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Haywire Mite",
@@ -65887,7 +66407,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Helping Hand",
@@ -66702,7 +67223,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Hex Magic",
@@ -66740,7 +67262,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Hexhaven Battalion",
@@ -66805,7 +67328,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Hexhaven Dueling Arena",
@@ -67439,7 +67963,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Hobgoblin Bandit Lord",
@@ -67643,7 +68168,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Homing Sliver",
@@ -68085,7 +68611,8 @@
    "python_hooks": [
     "resolve"
    ],
-   "spell_prio": true
+   "spell_prio": true,
+   "takes": "s"
   },
   {
    "name": "Hour of Reckoning",
@@ -68216,7 +68743,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Howlsquad Heavy",
@@ -68608,7 +69136,8 @@
     "hand_options",
     "resolve"
    ],
-   "spell_prio": true
+   "spell_prio": true,
+   "takes": "s"
   },
   {
    "name": "Hushbringer",
@@ -68764,10 +69293,7 @@
    "identity": "U",
    "game_changer": false,
    "source": "scryfall",
-   "unparsed": [
-    "When ~ enters, you may change the target of target instant or sorcery spell with a single target to ~.",
-    "[back face] As this land enters, you may pay 3 life. If you don't, it enters tapped. / {T}: Add {U}."
-   ],
+   "unparsed": [],
    "derived": {
     "cmc": 3,
     "land": false,
@@ -68832,7 +69358,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Hyena Umbra",
@@ -69079,7 +69606,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Ichor Rats",
@@ -69216,7 +69744,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Ichormoon Gauntlet",
@@ -69427,7 +69956,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Igneous Golem",
@@ -69540,7 +70070,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Ignoble Hierarch",
@@ -69949,7 +70480,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Imperial Seal",
@@ -69987,7 +70519,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Imperious Inkmage",
@@ -70044,7 +70577,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Imperious Perfect",
@@ -70285,7 +70819,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Impulsive Pilferer",
@@ -70919,7 +71454,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Infernal Grasp",
@@ -71473,7 +72009,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Ingenious Infiltrator",
@@ -71519,7 +72056,8 @@
    "python_hooks": [
     "combat_damage"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Ingris Stingerquill",
@@ -72102,7 +72640,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Inspiring Vantage",
@@ -72334,7 +72873,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Intruder Alarm",
@@ -72411,7 +72951,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Invasion of Ikoria // Zilortha, Apex of Ikoria",
@@ -72455,7 +72996,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Inventors' Fair",
@@ -72495,6 +73037,45 @@
    "basic": false,
    "python_hooks": [],
    "spell_prio": false
+  },
+  {
+   "name": "Invert // Invent",
+   "types": "I",
+   "generic": 0,
+   "pips": "U",
+   "tags": {},
+   "pow": 0,
+   "tgh": 0,
+   "bomb": 0,
+   "dsl": null,
+   "start_loyalty": null,
+   "kws": [],
+   "subtypes": [],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "RU",
+   "game_changer": false,
+   "source": "scryfall",
+   "unparsed": [],
+   "derived": {
+    "cmc": 1,
+    "land": false,
+    "creature": false,
+    "instant": true,
+    "sorcery": false,
+    "perm": false
+   },
+   "phyrexian": "",
+   "hybrid": [
+    "UR"
+   ],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Invisible Stalker",
@@ -72581,7 +73162,8 @@
    "python_hooks": [
     "resolve"
    ],
-   "spell_prio": true
+   "spell_prio": true,
+   "takes": "so"
   },
   {
    "name": "Invoke the Divine",
@@ -72728,7 +73310,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Iroas, God of Victory",
@@ -72833,7 +73416,8 @@
    "python_hooks": [
     "attack"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Ironshell Beetle",
@@ -73405,7 +73989,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Izzet Boilerworks",
@@ -73653,7 +74238,8 @@
    "python_hooks": [
     "options"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Jace, the Mind Sculptor",
@@ -73886,7 +74472,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Jaspera Sentinel",
@@ -73986,7 +74573,8 @@
     "options",
     "self_dies"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Jazal Goldmane",
@@ -74075,7 +74663,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Jeska's Will",
@@ -74113,7 +74702,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Jester's Cap",
@@ -74427,7 +75017,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Jin-Gitaxias, Progress Tyrant",
@@ -74651,7 +75242,8 @@
     "cast",
     "etb"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Joraga Treespeaker",
@@ -74903,7 +75495,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Judge's Familiar",
@@ -75384,7 +75977,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Kaervek the Merciless",
@@ -76126,7 +76720,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Karn, Legacy Reforged",
@@ -76740,7 +77335,8 @@
    "python_hooks": [
     "etb"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Kefka, Court Mage // Kefka, Ruler of Ruin",
@@ -76794,7 +77390,8 @@
     "lose_life",
     "options"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Keldon Flamesage",
@@ -76843,7 +77440,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Kemba's Banner",
@@ -77032,7 +77630,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Kessig Flamebreather",
@@ -77295,7 +77894,8 @@
     "attack",
     "etb"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Kindred Dominance",
@@ -78228,7 +78828,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Knockout Maneuver",
@@ -78306,7 +78907,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Kogla, the Titan Ape",
@@ -78807,7 +79409,7 @@
     "pow": "2",
     "tgh": "3",
     "rem": "destroy",
-    "tgt": "a",
+    "tgt": "ae",
     "etb": true
    },
    "pow": 2,
@@ -78826,7 +79428,7 @@
    "ward": 0,
    "identity": "W",
    "game_changer": false,
-   "source": "scryfall",
+   "source": "pool",
    "unparsed": [],
    "derived": {
     "cmc": 3,
@@ -79077,7 +79679,8 @@
     "etb",
     "sacrifice"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Koskun Falls",
@@ -79192,7 +79795,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Kozilek's Predator",
@@ -79300,7 +79904,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Kozilek, the Great Distortion",
@@ -79310,8 +79915,7 @@
    "tags": {
     "leg": true,
     "pow": "12",
-    "bomb": "9",
-    "ctr": "any"
+    "bomb": "9"
    },
    "pow": 12,
    "tgh": 12,
@@ -79328,10 +79932,8 @@
    "ward": 0,
    "identity": "",
    "game_changer": false,
-   "source": "scryfall",
-   "unparsed": [
-    "When you cast ~, if you have fewer than seven cards in hand, draw cards equal to the difference."
-   ],
+   "source": "pool",
+   "unparsed": [],
    "derived": {
     "cmc": 10,
     "land": false,
@@ -79347,7 +79949,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Krark-Clan Ironworks",
@@ -79447,7 +80050,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Krenko's Command",
@@ -79927,7 +80531,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Kylox, Visionary Inventor",
@@ -79971,7 +80576,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Kyodai, Soul of Kamigawa",
@@ -80082,7 +80688,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Laelia, the Blade Reforged",
@@ -80130,7 +80737,8 @@
    "python_hooks": [
     "attack"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Lagomos, Hand of Hatred",
@@ -80605,26 +81213,13 @@
    "pips": "R",
    "tags": {
     "rem": "dmg5",
-    "tgt": "c",
+    "tgt": "pw",
     "face": true
    },
    "pow": 0,
    "tgh": 0,
    "bomb": 0,
-   "dsl": [
-    {
-     "type": "spell",
-     "effects": [
-      {
-       "do": "damage",
-       "n": 5,
-       "to": {
-        "sel": "any_target"
-       }
-      }
-     ]
-    }
-   ],
+   "dsl": null,
    "start_loyalty": null,
    "kws": [],
    "subtypes": [],
@@ -80632,7 +81227,7 @@
    "ward": 0,
    "identity": "R",
    "game_changer": false,
-   "source": "scryfall+dsl",
+   "source": "pool",
    "unparsed": [],
    "derived": {
     "cmc": 5,
@@ -80870,7 +81465,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Lazotep Plating",
@@ -81022,7 +81618,8 @@
    "python_hooks": [
     "cast"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Lecturing Scornmage",
@@ -81619,7 +82216,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Lethal Throwdown",
@@ -81655,7 +82253,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Leyline Dowser",
@@ -81914,7 +82513,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Liesa, Forgotten Archangel",
@@ -82120,7 +82720,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Lifestream's Blessing",
@@ -82160,7 +82761,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Light Up the Stage",
@@ -82199,7 +82801,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Light of Promise",
@@ -82615,7 +83218,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Liliana of the Veil",
@@ -82704,7 +83308,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Liliana's Caress",
@@ -82881,7 +83486,8 @@
     "dies",
     "options"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Liliana, Waker of the Dead",
@@ -83001,7 +83607,8 @@
    "python_hooks": [
     "resolve"
    ],
-   "spell_prio": true
+   "spell_prio": true,
+   "takes": "s"
   },
   {
    "name": "Lin Sivvi, Defiant Hero",
@@ -83782,7 +84389,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Locust Spray",
@@ -84184,7 +84792,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Lord Windgrace",
@@ -84320,7 +84929,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Lotho, Corrupt Shirriff",
@@ -84594,7 +85204,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Love on the Battlefield",
@@ -84630,7 +85241,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Loxodon Warhammer",
@@ -84828,7 +85440,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Luminarch Aspirant",
@@ -85037,7 +85650,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Lunar Insight",
@@ -85086,7 +85700,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Lurrus of the Dream-Den",
@@ -85355,7 +85970,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Mabel, Bitter Recluse",
@@ -85497,7 +86113,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Maelstrom Nexus",
@@ -85535,7 +86152,8 @@
    "python_hooks": [
     "cast"
    ],
-   "spell_prio": true
+   "spell_prio": true,
+   "takes": "s"
   },
   {
    "name": "Maelstrom Wanderer",
@@ -85591,7 +86209,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Maelstrom of the Spirit Dragon",
@@ -86028,7 +86647,7 @@
    "pips": "W",
    "tags": {
     "rem": "destroy",
-    "tgt": "c"
+    "tgt": "cae"
    },
    "pow": 0,
    "tgh": 0,
@@ -86042,10 +86661,8 @@
        "what": {
         "sel": "target",
         "filter": {
-         "type": "creature",
-         "min_pow": 4
-        },
-        "upto": false
+         "type": "cae"
+        }
        }
       }
      ]
@@ -86058,7 +86675,7 @@
    "ward": 0,
    "identity": "W",
    "game_changer": false,
-   "source": "scryfall+dsl",
+   "source": "pool",
    "unparsed": [],
    "derived": {
     "cmc": 3,
@@ -86338,7 +86955,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Mammoth Umbra",
@@ -86929,7 +87547,8 @@
    "python_hooks": [
     "resolve"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Mandate of Peace",
@@ -87015,7 +87634,8 @@
     "attack",
     "cast"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Manifold Key",
@@ -87147,7 +87767,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Marauding Blight-Priest",
@@ -87244,7 +87865,7 @@
    "pips": "W",
    "tags": {
     "rem": "exile",
-    "tgt": "c"
+    "tgt": "cae"
    },
    "pow": 0,
    "tgh": 0,
@@ -87262,9 +87883,8 @@
        "what": {
         "sel": "target",
         "filter": {
-         "type": "creature"
-        },
-        "upto": false
+         "type": "cae"
+        }
        }
       }
      ]
@@ -87277,7 +87897,7 @@
    "ward": 0,
    "identity": "W",
    "game_changer": false,
-   "source": "scryfall+dsl",
+   "source": "pool",
    "unparsed": [],
    "derived": {
     "cmc": 1,
@@ -87894,7 +88514,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Marvin, Murderous Mimic",
@@ -88182,7 +88803,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Massacre Girl",
@@ -88567,7 +89189,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Matterbending Mage",
@@ -89108,7 +89731,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Memnite",
@@ -89225,7 +89849,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Memory Trap",
@@ -89363,7 +89988,8 @@
    "python_hooks": [
     "etb"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Merchant Scroll",
@@ -89416,7 +90042,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Merchant of Truth",
@@ -90049,7 +90676,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Midnight Clock",
@@ -90087,7 +90715,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Midnight Reaper",
@@ -90131,7 +90760,8 @@
    "python_hooks": [
     "dies"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Miirym, Sentinel Wyrm",
@@ -90695,7 +91325,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Mindblade Render",
@@ -90738,7 +91369,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Mindbreak Trap",
@@ -90823,7 +91455,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Mindslicer",
@@ -90924,7 +91557,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Miner's Bane",
@@ -92445,6 +93079,61 @@
    "spell_prio": false
   },
   {
+   "name": "Mogg Salvage",
+   "types": "I",
+   "generic": 2,
+   "pips": "R",
+   "tags": {
+    "rem": "destroy",
+    "tgt": "a"
+   },
+   "pow": 0,
+   "tgh": 0,
+   "bomb": 0,
+   "dsl": [
+    {
+     "type": "spell",
+     "effects": [
+      {
+       "do": "destroy",
+       "what": {
+        "sel": "target",
+        "filter": {
+         "type": "artifact"
+        },
+        "upto": false
+       }
+      }
+     ]
+    }
+   ],
+   "start_loyalty": null,
+   "kws": [],
+   "subtypes": [],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "R",
+   "game_changer": false,
+   "source": "scryfall+dsl",
+   "unparsed": [],
+   "derived": {
+    "cmc": 3,
+    "land": false,
+    "creature": false,
+    "instant": true,
+    "sorcery": false,
+    "perm": false
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
    "name": "Mogg War Marshal",
    "types": "C",
    "generic": 1,
@@ -92545,7 +93234,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Molecule Man",
@@ -92588,7 +93278,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Molten Duplication",
@@ -93253,7 +93944,8 @@
    "python_hooks": [
     "dies"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Morcant's Loyalist",
@@ -94268,7 +94960,8 @@
    "python_hooks": [
     "resolve"
    ],
-   "spell_prio": true
+   "spell_prio": true,
+   "takes": "s"
   },
   {
    "name": "Muldrotha, the Gravetide",
@@ -94358,7 +95051,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Multani, Yavimaya's Avatar",
@@ -94593,7 +95287,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Muse's Encouragement",
@@ -94656,7 +95351,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Mutavault",
@@ -94741,7 +95437,8 @@
     "attack",
     "etb"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Mycologist",
@@ -95218,7 +95915,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Mystic Forge",
@@ -95509,7 +96207,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Nadier's Nightblade",
@@ -95710,7 +96409,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Narset, Parter of Veils",
@@ -95801,7 +96501,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Nath of the Gilt-Leaf",
@@ -95904,7 +96605,8 @@
    "python_hooks": [
     "resolve"
    ],
-   "spell_prio": true
+   "spell_prio": true,
+   "takes": "s"
   },
   {
    "name": "Nature's Claim",
@@ -95983,7 +96685,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Nature's Rhythm",
@@ -96026,7 +96729,8 @@
     "gy_options",
     "resolve"
    ],
-   "spell_prio": true
+   "spell_prio": true,
+   "takes": "s"
   },
   {
    "name": "Near-Death Experience",
@@ -96150,7 +96854,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Necrologia",
@@ -96205,7 +96910,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Necromancy",
@@ -96666,7 +97372,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Nessian Wanderer",
@@ -96710,7 +97417,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Nest of Scarabs",
@@ -96992,7 +97700,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Nezumi Informant",
@@ -97086,7 +97795,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Nicol Bolas, Dragon-God",
@@ -97328,7 +98038,8 @@
    "generic": 1,
    "pips": "B",
    "tags": {
-    "draw": "2"
+    "draw": "2",
+    "lose": "2"
    },
    "pow": 0,
    "tgh": 0,
@@ -97358,7 +98069,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Nightveil Predator",
@@ -97777,7 +98489,8 @@
    "python_hooks": [
     "landfall"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Nissa, Who Shakes the World",
@@ -97868,7 +98581,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Niv-Mizzet, Parun",
@@ -97948,7 +98662,61 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
+  },
+  {
+   "name": "Niv-Mizzet, Visionary",
+   "types": "C",
+   "generic": 4,
+   "pips": "UR",
+   "tags": {
+    "leg": true,
+    "wizard": true,
+    "pow": "5",
+    "bomb": "5",
+    "fly": true
+   },
+   "pow": 5,
+   "tgh": 5,
+   "bomb": 5,
+   "dsl": [
+    {
+     "type": "static",
+     "static": "no_max_hand"
+    }
+   ],
+   "start_loyalty": null,
+   "kws": [
+    "flying"
+   ],
+   "subtypes": [
+    "dragon",
+    "wizard"
+   ],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "RU",
+   "game_changer": false,
+   "source": "scryfall+dsl",
+   "unparsed": [],
+   "derived": {
+    "cmc": 6,
+    "land": false,
+    "creature": true,
+    "instant": false,
+    "sorcery": false,
+    "perm": true
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Niv-Mizzet, the Firemind",
@@ -98024,7 +98792,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "No Mercy",
@@ -98322,7 +99091,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Not of This World",
@@ -98412,7 +99182,8 @@
     "hand_options",
     "steal_draw"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Noxious Assault",
@@ -98596,7 +99367,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Nullmage Shepherd",
@@ -98739,7 +99511,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Nyxbloom Ancient",
@@ -98938,7 +99711,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Ob Nixilis, the Adversary",
@@ -99112,7 +99886,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Oblivion Ring",
@@ -99196,7 +99971,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Oblivion Stone",
@@ -99675,7 +100451,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Old Gnawbone",
@@ -99956,7 +100733,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Omen of the Sun",
@@ -100311,6 +101089,50 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
+   "spell_prio": false,
+   "takes": "s"
+  },
+  {
+   "name": "Ophidian Eye",
+   "types": "E",
+   "generic": 2,
+   "pips": "U",
+   "tags": {
+    "flash": true
+   },
+   "pow": 0,
+   "tgh": 0,
+   "bomb": 0,
+   "dsl": null,
+   "start_loyalty": null,
+   "kws": [
+    "enchant",
+    "flash"
+   ],
+   "subtypes": [
+    "aura"
+   ],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "U",
+   "game_changer": false,
+   "source": "scryfall",
+   "unparsed": [],
+   "derived": {
+    "cmc": 3,
+    "land": false,
+    "creature": false,
+    "instant": false,
+    "sorcery": false,
+    "perm": true
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
    "spell_prio": false
   },
   {
@@ -100515,7 +101337,8 @@
    "python_hooks": [
     "resolve"
    ],
-   "spell_prio": true
+   "spell_prio": true,
+   "takes": "s"
   },
   {
    "name": "Opulent Palace",
@@ -100695,7 +101518,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Orcish Cannonade",
@@ -100737,7 +101561,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Oreskos Explorer",
@@ -100779,7 +101604,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Orim's Chant",
@@ -100962,7 +101788,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Orzhov Basilica",
@@ -101403,7 +102230,8 @@
    "python_hooks": [
     "upkeep"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Overgrown Farmland",
@@ -101658,7 +102486,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Overlord of the Floodpits",
@@ -101742,7 +102571,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Overlord of the Mistmoors",
@@ -101946,7 +102776,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Pactdoll Terror",
@@ -102032,7 +102863,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Page, Loose Leaf",
@@ -102114,7 +102946,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Painful Quandary",
@@ -102161,7 +102994,8 @@
    "generic": 2,
    "pips": "B",
    "tags": {
-    "draw": "3"
+    "draw": "3",
+    "lose": "3"
    },
    "pow": 0,
    "tgh": 0,
@@ -102176,7 +103010,7 @@
    "ward": 0,
    "identity": "B",
    "game_changer": false,
-   "source": "scryfall",
+   "source": "pool",
    "unparsed": [],
    "derived": {
     "cmc": 3,
@@ -102193,7 +103027,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Palace Jailer",
@@ -102370,7 +103205,8 @@
    "python_hooks": [
     "end_step"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Panharmonicon",
@@ -102586,7 +103422,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Parallax Wave",
@@ -102758,7 +103595,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Pashalik Mons",
@@ -103244,7 +104082,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Peer into the Abyss",
@@ -103280,7 +104119,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Peerless Ropemaster",
@@ -103766,7 +104606,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Pest Mascot",
@@ -104345,7 +105186,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Phyrexian Boon",
@@ -104616,7 +105458,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Phyrexian Revoker",
@@ -104874,7 +105717,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Pia, Determined Rebuilder",
@@ -105208,6 +106052,64 @@
     "instant": false,
     "sorcery": true,
     "perm": false
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
+   "name": "Pinnacle Monk // Mystic Peak",
+   "types": "C",
+   "generic": 3,
+   "pips": "RR",
+   "tags": {
+    "pow": "2"
+   },
+   "pow": 2,
+   "tgh": 2,
+   "bomb": 0,
+   "dsl": [
+    {
+     "type": "triggered",
+     "effects": [
+      {
+       "do": "regrow",
+       "filter": {
+        "type": "instant_or_sorcery"
+       },
+       "from": "yours"
+      }
+     ],
+     "event": "etb",
+     "source": "self"
+    }
+   ],
+   "start_loyalty": null,
+   "kws": [
+    "prowess"
+   ],
+   "subtypes": [
+    "djinn",
+    "monk"
+   ],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "R",
+   "game_changer": false,
+   "source": "scryfall+dsl",
+   "unparsed": [],
+   "derived": {
+    "cmc": 5,
+    "land": false,
+    "creature": true,
+    "instant": false,
+    "sorcery": false,
+    "perm": true
    },
    "phyrexian": "",
    "hybrid": [],
@@ -105599,7 +106501,8 @@
     "cast",
     "etb"
    ],
-   "spell_prio": true
+   "spell_prio": true,
+   "takes": "so"
   },
   {
    "name": "Planar Bridge",
@@ -105714,7 +106617,8 @@
     "hand_options",
     "resolve"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Planar Portal",
@@ -105993,7 +106897,8 @@
    "python_hooks": [
     "resolve"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Plumecreed Mentor",
@@ -106137,7 +107042,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Poison-Tip Archer",
@@ -106278,7 +107184,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Polluted Delta",
@@ -106444,7 +107351,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Ponder",
@@ -106482,7 +107390,8 @@
    "python_hooks": [
     "resolve"
    ],
-   "spell_prio": true
+   "spell_prio": true,
+   "takes": "s"
   },
   {
    "name": "Pongify",
@@ -106858,7 +107767,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Potioner's Trove",
@@ -107443,7 +108353,8 @@
    "python_hooks": [
     "resolve"
    ],
-   "spell_prio": true
+   "spell_prio": true,
+   "takes": "s"
   },
   {
    "name": "Preston, the Vanisher",
@@ -107939,7 +108850,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Primeval Titan",
@@ -108022,7 +108934,8 @@
    "python_hooks": [
     "resolve"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Prismari, the Inspiration",
@@ -108428,7 +109341,8 @@
     "hand_options",
     "resolve"
    ],
-   "spell_prio": true
+   "spell_prio": true,
+   "takes": "s"
   },
   {
    "name": "Professional Face-Breaker",
@@ -108519,7 +109433,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Professor Onyx",
@@ -108717,7 +109632,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Promised Kannushi",
@@ -108841,7 +109757,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Prosper, Tome-Bound",
@@ -108891,7 +109808,8 @@
     "cast",
     "end_step"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Prosperous Thief",
@@ -108999,7 +109917,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Protege's Awakening",
@@ -109053,7 +109972,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Proteus Staff",
@@ -109182,7 +110102,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Psychosis Crawler",
@@ -109244,7 +110165,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Pteramander",
@@ -109386,7 +110308,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Puncturing Light",
@@ -109742,7 +110665,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Pyretic Ritual",
@@ -109962,7 +110886,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Quicksilver Amulet",
@@ -110061,7 +110986,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Quicksilver, Speedster",
@@ -110232,7 +111158,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Radiant Fountain",
@@ -110436,7 +111363,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Raffine's Tower",
@@ -110541,7 +111469,8 @@
     "end_step",
     "hand_options"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Raging Ravine",
@@ -110676,7 +111605,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Raise Dead",
@@ -111010,7 +111940,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Ral Zarek, Guest Lecturer",
@@ -111090,7 +112021,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Ral, Storm Conduit",
@@ -111532,7 +112464,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Rampart Hunter",
@@ -111995,7 +112928,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Rapacious Guest",
@@ -112138,7 +113072,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Rapturous Moment",
@@ -112197,7 +113132,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Ratchet Bomb",
@@ -112501,7 +113437,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Razaketh, the Foulblooded",
@@ -112758,7 +113695,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Reality Acid",
@@ -112843,7 +113781,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Reality Smasher",
@@ -112929,7 +113868,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Realmwalker",
@@ -113275,7 +114215,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Reckless Impulse",
@@ -113313,7 +114254,8 @@
    "python_hooks": [
     "resolve"
    ],
-   "spell_prio": true
+   "spell_prio": true,
+   "takes": "s"
   },
   {
    "name": "Reclamation Sage",
@@ -114059,7 +115001,8 @@
    "python_hooks": [
     "resolve"
    ],
-   "spell_prio": true
+   "spell_prio": true,
+   "takes": "so"
   },
   {
    "name": "Regrowth",
@@ -114255,7 +115198,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Release the Dogs",
@@ -114637,7 +115581,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Repel Calamity",
@@ -114728,7 +115673,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Replenish",
@@ -114788,35 +115734,13 @@
    "generic": 1,
    "pips": "W",
    "tags": {
-    "rem": "bounce",
-    "tgt": "nl",
-    "draw": "1"
+    "ctr": "any",
+    "remand": true
    },
    "pow": 0,
    "tgh": 0,
    "bomb": 0,
-   "dsl": [
-    {
-     "type": "spell",
-     "effects": [
-      {
-       "do": "bounce",
-       "what": {
-        "sel": "target",
-        "filter": {
-         "type": "spell"
-        },
-        "upto": false
-       }
-      },
-      {
-       "do": "draw",
-       "n": 1,
-       "who": "you"
-      }
-     ]
-    }
-   ],
+   "dsl": null,
    "start_loyalty": null,
    "kws": [],
    "subtypes": [],
@@ -114824,7 +115748,7 @@
    "ward": 0,
    "identity": "W",
    "game_changer": false,
-   "source": "scryfall+dsl",
+   "source": "pool",
    "unparsed": [],
    "derived": {
     "cmc": 2,
@@ -114841,7 +115765,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Reprobation",
@@ -115123,7 +116048,8 @@
    "python_hooks": [
     "resolve"
    ],
-   "spell_prio": true
+   "spell_prio": true,
+   "takes": "s"
   },
   {
    "name": "Resplendent Angel",
@@ -115252,7 +116178,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Restoration Angel",
@@ -115762,7 +116689,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Return the Favor",
@@ -115984,7 +116912,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Reya Dawnbringer",
@@ -116329,7 +117258,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Ricochet Trap",
@@ -116603,7 +117533,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Rionya, Fire Dancer",
@@ -116765,7 +117696,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Riptide Gearhulk",
@@ -116849,7 +117781,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Rishkar, Peema Renegade",
@@ -117313,7 +118246,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Roaming Throne",
@@ -117703,7 +118637,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Rona, Sheoldred's Faithful",
@@ -118058,7 +118993,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Rousing Refrain",
@@ -118455,7 +119391,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Rundvelt Hordemaster",
@@ -118526,7 +119463,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Rune-Scarred Demon",
@@ -118569,7 +119507,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Ruthless Ripper",
@@ -118802,7 +119741,8 @@
    "python_hooks": [
     "etb"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Saheeli, Consul of Oversight",
@@ -119063,7 +120003,8 @@
    "python_hooks": [
     "etb"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Sakashima's Student",
@@ -119513,7 +120454,8 @@
    "python_hooks": [
     "options"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Sanctuary Warden",
@@ -119566,7 +120508,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Sanctum Seeker",
@@ -119711,7 +120654,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Sandsteppe Citadel",
@@ -120088,6 +121032,52 @@
    "spell_prio": false
   },
   {
+   "name": "Saprazzan Skerry",
+   "types": "L",
+   "generic": 0,
+   "pips": "",
+   "tags": {
+    "amt": "2",
+    "c": "U",
+    "t": true
+   },
+   "pow": 0,
+   "tgh": 0,
+   "bomb": 0,
+   "dsl": [
+    {
+     "type": "static",
+     "static": "note",
+     "text": "~ enters tapped with two depletion counters on it"
+    }
+   ],
+   "start_loyalty": null,
+   "kws": [],
+   "subtypes": [],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "U",
+   "game_changer": false,
+   "source": "scryfall+dsl",
+   "unparsed": [],
+   "derived": {
+    "cmc": 0,
+    "land": true,
+    "creature": false,
+    "instant": false,
+    "sorcery": false,
+    "perm": false
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
    "name": "Sarkhan Unbroken",
    "types": "P",
    "generic": 2,
@@ -120371,7 +121361,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Satoru Umezawa",
@@ -120417,7 +121408,8 @@
    "python_hooks": [
     "ninjutsu"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Satoru, the Infiltrator",
@@ -120466,7 +121458,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Satyr Enchanter",
@@ -120522,7 +121515,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Satyr Wayfinder",
@@ -120564,7 +121558,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Sauron's Ransom",
@@ -120654,7 +121649,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Sauron, the Lidless Eye",
@@ -121269,7 +122265,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Scarlet Spider, Kaine",
@@ -121493,7 +122490,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Scion of Draco",
@@ -121863,7 +122861,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Scout's Warning",
@@ -121912,7 +122911,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Scrapheap",
@@ -122286,7 +123286,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Sea Gate Restoration // Sea Gate, Reborn",
@@ -122306,10 +123307,7 @@
    "identity": "U",
    "game_changer": false,
    "source": "scryfall",
-   "unparsed": [
-    "Draw cards equal to the number of cards in your hand plus one. You have no maximum hand size for the rest of the game.",
-    "[back face] As this land enters, you may pay 3 life. If you don't, it enters tapped. / {T}: Add {U}."
-   ],
+   "unparsed": [],
    "derived": {
     "cmc": 7,
     "land": false,
@@ -122325,7 +123323,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Sea of Clouds",
@@ -122573,7 +123572,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Seaside Citadel",
@@ -122814,6 +123814,47 @@
    "spell_prio": false
   },
   {
+   "name": "Secret Identity",
+   "types": "I",
+   "generic": 0,
+   "pips": "U",
+   "tags": {},
+   "pow": 0,
+   "tgh": 0,
+   "bomb": 0,
+   "dsl": null,
+   "start_loyalty": null,
+   "kws": [
+    "conceal"
+   ],
+   "subtypes": [],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "U",
+   "game_changer": false,
+   "source": "scryfall",
+   "unparsed": [
+    "• Conceal — Until end of turn, target creature you control becomes a Citizen with base power and toughness 1/1 and gains hexproof.",
+    "• Reveal — Until end of turn, target creature you control becomes a Hero with base power and toughness 3/4 and gains flying and vigilance."
+   ],
+   "derived": {
+    "cmc": 1,
+    "land": false,
+    "creature": false,
+    "instant": true,
+    "sorcery": false,
+    "perm": false
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
    "name": "Secret Rendezvous",
    "types": "S",
    "generic": 1,
@@ -122849,7 +123890,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Secure the Scene",
@@ -123191,7 +124233,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Seize the Day",
@@ -123293,7 +124336,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Selesnya Sanctuary",
@@ -123758,7 +124802,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Sephiroth, Fallen Hero",
@@ -124272,7 +125317,8 @@
    "python_hooks": [
     "resolve"
    ],
-   "spell_prio": true
+   "spell_prio": true,
+   "takes": "s"
   },
   {
    "name": "Setessan Champion",
@@ -124320,7 +125366,8 @@
    "python_hooks": [
     "etb"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Settle the Wreckage",
@@ -124459,7 +125506,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Shadow Summoning",
@@ -124834,7 +125882,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Shang-Chi and the Ten Rings",
@@ -124881,7 +125930,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Shang-Chi, Master of Kung Fu",
@@ -125067,7 +126117,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Shark Typhoon",
@@ -125644,7 +126695,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Shield of Duty and Reason",
@@ -126943,7 +127995,8 @@
    "python_hooks": [
     "resolve"
    ],
-   "spell_prio": true
+   "spell_prio": true,
+   "takes": "so"
   },
   {
    "name": "Signal Pest",
@@ -127949,7 +129002,9 @@
    "pips": "UU",
    "tags": {
     "rem": "bounce",
-    "tgt": "nl"
+    "tgt": "nl",
+    "ctr": "any",
+    "remand": true
    },
    "pow": 0,
    "tgh": 0,
@@ -127979,7 +129034,7 @@
    "ward": 0,
    "identity": "U",
    "game_changer": false,
-   "source": "scryfall+dsl",
+   "source": "pool",
    "unparsed": [],
    "derived": {
     "cmc": 3,
@@ -128006,8 +129061,7 @@
    "tags": {
     "wizard": true,
     "pow": "1",
-    "fly": true,
-    "ctr": "any"
+    "fly": true
    },
    "pow": 1,
    "tgh": 1,
@@ -128026,7 +129080,7 @@
    "ward": 0,
    "identity": "U",
    "game_changer": false,
-   "source": "scryfall",
+   "source": "pool",
    "unparsed": [],
    "derived": {
     "cmc": 1,
@@ -128219,7 +129273,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Skemfar Avenger",
@@ -128263,7 +129318,8 @@
    "python_hooks": [
     "dies"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Skemfar Elderhall",
@@ -128737,7 +129793,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Skullport Merchant",
@@ -129288,7 +130345,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Skyshroud Claim",
@@ -129326,7 +130384,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Slaughter Pact",
@@ -129443,7 +130502,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Slip Out the Back",
@@ -129831,7 +130891,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Smite",
@@ -130018,7 +131079,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Smuggler's Copter",
@@ -130109,7 +131171,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Snake Umbra",
@@ -131033,7 +132096,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Something Worth Saving",
@@ -131071,7 +132135,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Song of the Dryads",
@@ -131853,7 +132918,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Spara's Headquarters",
@@ -132214,7 +133280,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Spectacle Summit",
@@ -132821,7 +133888,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Sphere of Resistance",
@@ -132981,7 +134049,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Sphinx's Tutelage",
@@ -133054,7 +134123,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Spider Umbra",
@@ -133164,7 +134234,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Spider-Woman, Stunning Savior",
@@ -133564,7 +134635,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Spite // Malice",
@@ -133641,7 +134713,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Splendid Reclamation",
@@ -133842,7 +134915,8 @@
    "python_hooks": [
     "etb"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Springheart Nantuko",
@@ -134149,7 +135223,8 @@
    "python_hooks": [
     "cast"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Stadium Tidalmage",
@@ -134611,7 +135686,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Starfield Mystic",
@@ -135227,7 +136303,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Steadfast Guard",
@@ -135499,7 +136576,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Stella Lee, Wild Card",
@@ -135543,7 +136621,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Sterling Grove",
@@ -135667,7 +136746,8 @@
     "dies",
     "etb"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Stiltzkin, Moogle Merchant",
@@ -135820,7 +136900,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Stir Up Trouble",
@@ -136017,7 +137098,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Stock Up",
@@ -136057,7 +137139,8 @@
    "python_hooks": [
     "resolve"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Stoic Angel",
@@ -136585,6 +137668,57 @@
    "spell_prio": false
   },
   {
+   "name": "Strike It Rich",
+   "types": "S",
+   "generic": 0,
+   "pips": "R",
+   "tags": {
+    "fb": "2R"
+   },
+   "pow": 0,
+   "tgh": 0,
+   "bomb": 0,
+   "dsl": [
+    {
+     "type": "spell",
+     "effects": [
+      {
+       "do": "treasure",
+       "n": 1
+      }
+     ]
+    }
+   ],
+   "start_loyalty": null,
+   "kws": [
+    "flashback",
+    "treasure"
+   ],
+   "subtypes": [],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "R",
+   "game_changer": false,
+   "source": "scryfall+dsl",
+   "unparsed": [],
+   "derived": {
+    "cmc": 1,
+    "land": false,
+    "creature": false,
+    "instant": false,
+    "sorcery": true,
+    "perm": false
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
    "name": "Strionic Resonator",
    "types": "A",
    "generic": 2,
@@ -136755,7 +137889,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Stroke of Midnight",
@@ -136933,7 +138068,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Studious First-Year // Rampant Growth",
@@ -136983,7 +138119,48 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
+  },
+  {
+   "name": "Submerge",
+   "types": "I",
+   "generic": 4,
+   "pips": "U",
+   "tags": {
+    "rem": "top",
+    "tgt": "c"
+   },
+   "pow": 0,
+   "tgh": 0,
+   "bomb": 0,
+   "dsl": null,
+   "start_loyalty": null,
+   "kws": [],
+   "subtypes": [],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "U",
+   "game_changer": false,
+   "source": "pool",
+   "unparsed": [],
+   "derived": {
+    "cmc": 5,
+    "land": false,
+    "creature": false,
+    "instant": true,
+    "sorcery": false,
+    "perm": false
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Sudden Setback",
@@ -137024,7 +138201,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Sudden Substitution",
@@ -137243,7 +138421,8 @@
     "etb",
     "main1"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Sun Sentinel",
@@ -137890,7 +139069,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Sunpetal Grove",
@@ -138367,7 +139547,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Surveillance Phantasm",
@@ -138884,7 +140065,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Sword of Feast and Famine",
@@ -139000,7 +140182,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Sword of Forge and Frontier",
@@ -139071,7 +140254,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Sword of Hearth and Home",
@@ -139156,7 +140340,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Sword of Kaldra",
@@ -139809,7 +140994,8 @@
    "python_hooks": [
     "draw"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Sylvan Messenger",
@@ -139854,7 +141040,8 @@
    "python_hooks": [
     "etb"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Sylvan Safekeeper",
@@ -139972,7 +141159,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Symbiotic Beast",
@@ -140090,7 +141278,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Syphon Mind",
@@ -140128,7 +141317,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Syr Konrad, the Grim",
@@ -140287,7 +141477,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Szadek, Lord of Secrets",
@@ -140333,7 +141524,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Taiga",
@@ -140506,7 +141698,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Tainted Peak",
@@ -140625,7 +141818,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Tajic, Legion's Edge",
@@ -141305,7 +142499,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Tam, the Possibility",
@@ -141437,6 +142632,52 @@
    "spell_prio": false
   },
   {
+   "name": "Tandem Lookout",
+   "types": "C",
+   "generic": 2,
+   "pips": "U",
+   "tags": {
+    "human": true,
+    "pow": "2",
+    "tgh": "1"
+   },
+   "pow": 2,
+   "tgh": 1,
+   "bomb": 0,
+   "dsl": null,
+   "start_loyalty": null,
+   "kws": [
+    "soulbond"
+   ],
+   "subtypes": [
+    "human",
+    "scout"
+   ],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "U",
+   "game_changer": false,
+   "source": "scryfall",
+   "unparsed": [],
+   "derived": {
+    "cmc": 3,
+    "land": false,
+    "creature": true,
+    "instant": false,
+    "sorcery": false,
+    "perm": true
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false,
+   "takes": "so"
+  },
+  {
    "name": "Tannuk, Memorial Ensign",
    "types": "C",
    "generic": 1,
@@ -141479,7 +142720,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Tarnished Citadel",
@@ -141609,7 +142851,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Tatyova, Benthic Druid",
@@ -141670,7 +142913,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Tavern Scoundrel",
@@ -141926,7 +143170,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Teeka's Dragon",
@@ -142083,7 +143328,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Teferi, Hero of Dominaria",
@@ -143107,7 +144353,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Temporal Trespass",
@@ -144003,7 +145250,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Teysa Karlov",
@@ -144176,7 +145424,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Tezzeret, Cruel Captain",
@@ -144504,7 +145753,8 @@
    "python_hooks": [
     "etb"
    ],
-   "spell_prio": true
+   "spell_prio": true,
+   "takes": "s"
   },
   {
    "name": "Thassa, Deep-Dwelling",
@@ -144656,7 +145906,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "The Black Gate",
@@ -144788,7 +146039,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "The Dawning Archaic",
@@ -144971,7 +146223,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "The Eternal Wanderer",
@@ -145118,7 +146371,8 @@
     "land_gy",
     "upkeep"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "The Lord of Pain",
@@ -145327,7 +146581,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "The Mightstone and Weakstone",
@@ -145369,7 +146624,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "The Mind Stone",
@@ -145581,7 +146837,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "The Raven Man",
@@ -145853,7 +147110,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "The Seriema",
@@ -145896,7 +147154,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "The Soul Stone",
@@ -146018,7 +147277,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "The Ur-Dragon",
@@ -146068,7 +147328,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "The Wandering Emperor",
@@ -146583,7 +147844,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Third Path Iconoclast",
@@ -146694,7 +147956,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Thopter Foundry",
@@ -146794,6 +148057,54 @@
    "unparsed": [],
    "derived": {
     "cmc": 4,
+    "land": false,
+    "creature": true,
+    "instant": false,
+    "sorcery": false,
+    "perm": true
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
+   "name": "Thor, Guardian of Midgard",
+   "types": "C",
+   "generic": 3,
+   "pips": "RR",
+   "tags": {
+    "leg": true,
+    "warrior": true,
+    "pow": "5",
+    "bomb": "5",
+    "fly": true
+   },
+   "pow": 5,
+   "tgh": 5,
+   "bomb": 5,
+   "dsl": null,
+   "start_loyalty": null,
+   "kws": [
+    "flying"
+   ],
+   "subtypes": [
+    "god",
+    "hero",
+    "warrior"
+   ],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "R",
+   "game_changer": false,
+   "source": "scryfall",
+   "unparsed": [],
+   "derived": {
+    "cmc": 5,
     "land": false,
     "creature": true,
     "instant": false,
@@ -147053,7 +148364,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Thought Scour",
@@ -147109,7 +148421,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Thought Vessel",
@@ -147188,7 +148501,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Thoughtcast",
@@ -147239,7 +148553,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Thousand-Faced Shadow",
@@ -147421,7 +148736,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Thraben Watcher",
@@ -147912,7 +149228,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Three Steps Ahead",
@@ -147966,7 +149283,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Three Tree City",
@@ -148049,7 +149367,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Thrill of Possibility",
@@ -148102,7 +149421,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Thrummingbird",
@@ -148150,6 +149470,62 @@
    "python_hooks": [
     "combat_damage"
    ],
+   "spell_prio": false
+  },
+  {
+   "name": "Thunderclap",
+   "types": "I",
+   "generic": 2,
+   "pips": "R",
+   "tags": {
+    "rem": "dmg3",
+    "tgt": "c"
+   },
+   "pow": 0,
+   "tgh": 0,
+   "bomb": 0,
+   "dsl": [
+    {
+     "type": "spell",
+     "effects": [
+      {
+       "do": "damage",
+       "n": 3,
+       "to": {
+        "sel": "target",
+        "filter": {
+         "type": "creature"
+        },
+        "upto": false
+       }
+      }
+     ]
+    }
+   ],
+   "start_loyalty": null,
+   "kws": [],
+   "subtypes": [],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "R",
+   "game_changer": false,
+   "source": "scryfall+dsl",
+   "unparsed": [],
+   "derived": {
+    "cmc": 3,
+    "land": false,
+    "creature": false,
+    "instant": true,
+    "sorcery": false,
+    "perm": false
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
    "spell_prio": false
   },
   {
@@ -148245,6 +149621,70 @@
    "xcount": 0,
    "enters_rule": null,
    "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
+   "name": "Thundering Falls",
+   "types": "L",
+   "generic": 0,
+   "pips": "",
+   "tags": {
+    "c": "UR",
+    "t": true
+   },
+   "pow": 0,
+   "tgh": 0,
+   "bomb": 0,
+   "dsl": [
+    {
+     "type": "static",
+     "static": "note",
+     "text": "~ enters tapped"
+    },
+    {
+     "type": "triggered",
+     "effects": [
+      {
+       "do": "surveil",
+       "n": 1
+      }
+     ],
+     "event": "etb",
+     "source": "self"
+    }
+   ],
+   "start_loyalty": null,
+   "kws": [
+    "surveil"
+   ],
+   "subtypes": [
+    "island",
+    "mountain"
+   ],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "RU",
+   "game_changer": false,
+   "source": "scryfall+dsl",
+   "unparsed": [],
+   "derived": {
+    "cmc": 0,
+    "land": true,
+    "creature": false,
+    "instant": false,
+    "sorcery": false,
+    "perm": false
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [
+    "island",
+    "mountain"
+   ],
    "basic": false,
    "python_hooks": [],
    "spell_prio": false
@@ -148387,7 +149827,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Tibalt's Trickery",
@@ -148439,7 +149880,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Tidespout Tyrant",
@@ -148789,7 +150231,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Tinder Wall",
@@ -148904,7 +150347,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Tinybones, Trinket Thief",
@@ -148949,7 +150393,8 @@
    "python_hooks": [
     "end_step"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Tireless Provisioner",
@@ -149046,7 +150491,8 @@
     "landfall",
     "sacrifice"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Tishana's Tidebinder",
@@ -149192,7 +150638,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Tithe Taker",
@@ -149335,7 +150782,8 @@
    "python_hooks": [
     "etb"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Together as One",
@@ -149377,7 +150825,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Tolaria West",
@@ -150118,7 +151567,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Tragic Lesson",
@@ -150156,7 +151606,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Tragic Poet",
@@ -150298,7 +151749,8 @@
     "etb",
     "sacrifice"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Trailblazer's Boots",
@@ -150607,7 +152059,8 @@
    "python_hooks": [
     "resolve"
    ],
-   "spell_prio": true
+   "spell_prio": true,
+   "takes": "s"
   },
   {
    "name": "Traxos, Scourge Eternal",
@@ -150803,7 +152256,8 @@
    "python_hooks": [
     "resolve"
    ],
-   "spell_prio": true
+   "spell_prio": true,
+   "takes": "s"
   },
   {
    "name": "Treasure Nabber",
@@ -151173,7 +152627,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Triplicate Spirits",
@@ -151628,7 +153083,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Tumbleweed Rising",
@@ -151920,7 +153376,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Twilight Drover",
@@ -152044,7 +153501,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Twinblade Blessing",
@@ -152255,7 +153713,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Twisted Fates",
@@ -152295,6 +153754,56 @@
    "basic": false,
    "python_hooks": [],
    "spell_prio": false
+  },
+  {
+   "name": "Twisted Image",
+   "types": "I",
+   "generic": 0,
+   "pips": "U",
+   "tags": {
+    "draw": "1"
+   },
+   "pow": 0,
+   "tgh": 0,
+   "bomb": 0,
+   "dsl": [
+    {
+     "type": "spell",
+     "effects": [
+      {
+       "do": "draw",
+       "n": 1,
+       "who": "you"
+      }
+     ]
+    }
+   ],
+   "start_loyalty": null,
+   "kws": [],
+   "subtypes": [],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "U",
+   "game_changer": false,
+   "source": "scryfall+dsl",
+   "unparsed": [],
+   "derived": {
+    "cmc": 1,
+    "land": false,
+    "creature": false,
+    "instant": true,
+    "sorcery": false,
+    "perm": false
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Twitching Doll",
@@ -152397,7 +153906,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Two-Headed Sliver",
@@ -152483,7 +153993,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Tymna the Weaver",
@@ -152534,7 +154045,8 @@
     "combat_damage",
     "main2"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Typhoid Rats",
@@ -152745,7 +154257,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Ugin's Binding",
@@ -153088,7 +154601,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Ulamog, the Defiler",
@@ -153139,7 +154653,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Ulamog, the Infinite Gyre",
@@ -153185,7 +154700,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Ulna Alley Shopkeep",
@@ -153431,7 +154947,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Umbra Mystic",
@@ -154231,7 +155748,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Undulating Witness",
@@ -154419,7 +155937,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Unfathomable Truths",
@@ -154460,7 +155979,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Unfinished Business",
@@ -154647,7 +156167,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Unnatural Restoration",
@@ -154745,7 +156266,8 @@
    "python_hooks": [
     "etb"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Unstable Obelisk",
@@ -155134,7 +156656,8 @@
    "python_hooks": [
     "upkeep"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Urban Evolution",
@@ -155188,7 +156711,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Urborg Syphon-Mage",
@@ -155322,7 +156846,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Uro, Titan of Nature's Wrath",
@@ -155371,7 +156896,8 @@
     "etb",
     "gy_options"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Urza's Bauble",
@@ -155794,7 +157320,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Urza's Tome",
@@ -156313,7 +157840,8 @@
     "end_step",
     "landfall"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Valgavoth, Terror Eater",
@@ -156782,7 +158310,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Vandalblast",
@@ -156909,7 +158438,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Vanquish the Horde",
@@ -157042,7 +158572,8 @@
    "python_hooks": [
     "cast"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Varragoth, Bloodsky Sire",
@@ -157132,7 +158663,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Vault Skirge",
@@ -157340,7 +158872,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Veiling Oddity",
@@ -157430,7 +158963,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Venerated Rotpriest",
@@ -158097,7 +159631,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Vibrant Outburst",
@@ -158261,7 +159796,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Victimize",
@@ -158400,7 +159936,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Village Bell-Ringer",
@@ -158517,7 +160054,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Vindicate",
@@ -158770,6 +160308,43 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
+   "spell_prio": false,
+   "takes": "s"
+  },
+  {
+   "name": "Virtue of Courage // Embereth Blaze",
+   "types": "E",
+   "generic": 3,
+   "pips": "RR",
+   "tags": {},
+   "pow": 0,
+   "tgh": 0,
+   "bomb": 0,
+   "dsl": null,
+   "start_loyalty": null,
+   "kws": [],
+   "subtypes": [],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "R",
+   "game_changer": false,
+   "source": "scryfall",
+   "unparsed": [],
+   "derived": {
+    "cmc": 5,
+    "land": false,
+    "creature": false,
+    "instant": false,
+    "sorcery": false,
+    "perm": true
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
    "spell_prio": false
   },
   {
@@ -158915,7 +160490,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Vision, Synthezoid Avenger",
@@ -159000,7 +160576,8 @@
    "python_hooks": [
     "resolve"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Vitalize",
@@ -159104,6 +160681,49 @@
    "unparsed": [
     "Whenever you gain life, target opponent loses that much life."
    ],
+   "derived": {
+    "cmc": 3,
+    "land": false,
+    "creature": true,
+    "instant": false,
+    "sorcery": false,
+    "perm": true
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
+   "name": "Vivi Ornitier",
+   "types": "C",
+   "generic": 1,
+   "pips": "UR",
+   "tags": {
+    "leg": true,
+    "wizard": true,
+    "pow": "0",
+    "tgh": "3"
+   },
+   "pow": 0,
+   "tgh": 3,
+   "bomb": 0,
+   "dsl": null,
+   "start_loyalty": null,
+   "kws": [],
+   "subtypes": [
+    "wizard"
+   ],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "RU",
+   "game_changer": false,
+   "source": "pool",
+   "unparsed": [],
    "derived": {
     "cmc": 3,
     "land": false,
@@ -159520,7 +161140,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Void Mirror",
@@ -159839,7 +161460,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Voldaren Estate",
@@ -160576,7 +162198,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Wan Shi Tong, Librarian",
@@ -160625,7 +162248,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Wander Off",
@@ -160723,7 +162347,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "War Machine, Avenging Arsenal",
@@ -160848,7 +162473,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Warleader's Call",
@@ -161132,6 +162758,42 @@
    "spell_prio": false
   },
   {
+   "name": "Warrior's Oath",
+   "types": "S",
+   "generic": 0,
+   "pips": "RR",
+   "tags": {},
+   "pow": 0,
+   "tgh": 0,
+   "bomb": 0,
+   "dsl": null,
+   "start_loyalty": null,
+   "kws": [],
+   "subtypes": [],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "R",
+   "game_changer": false,
+   "source": "scryfall",
+   "unparsed": [],
+   "derived": {
+    "cmc": 2,
+    "land": false,
+    "creature": false,
+    "instant": false,
+    "sorcery": true,
+    "perm": false
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false
+  },
+  {
    "name": "Waste Not",
    "types": "E",
    "generic": 1,
@@ -161167,7 +162829,8 @@
    "python_hooks": [
     "discard"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Wasteland",
@@ -161428,7 +163091,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Way of the Mentor",
@@ -161472,7 +163136,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Way of the Paradox",
@@ -161515,7 +163180,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Way of the Pyromancer",
@@ -161559,7 +163225,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Way of the Warlord",
@@ -161603,7 +163270,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Wayfarer's Bauble",
@@ -161897,7 +163565,8 @@
    "python_hooks": [
     "etb"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Welding Jar",
@@ -162021,7 +163690,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Werefox Bodyguard",
@@ -162139,7 +163809,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Wheel of Fortune",
@@ -162177,7 +163848,8 @@
    "python_hooks": [
     "resolve"
    ],
-   "spell_prio": true
+   "spell_prio": true,
+   "takes": "so"
   },
   {
    "name": "Whip of Erebos",
@@ -162388,7 +164060,8 @@
    "python_hooks": [
     "resolve"
    ],
-   "spell_prio": true
+   "spell_prio": true,
+   "takes": "s"
   },
   {
    "name": "Whirler Rogue",
@@ -162720,7 +164393,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Widespread Brutality",
@@ -162913,6 +164587,74 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
+   "spell_prio": false,
+   "takes": "s"
+  },
+  {
+   "name": "Wild Ride",
+   "types": "S",
+   "generic": 0,
+   "pips": "R",
+   "tags": {},
+   "pow": 0,
+   "tgh": 0,
+   "bomb": 0,
+   "dsl": [
+    {
+     "type": "spell",
+     "effects": [
+      {
+       "do": "pump",
+       "pow": 3,
+       "tgh": 0,
+       "what": {
+        "sel": "target",
+        "filter": {
+         "type": "creature"
+        },
+        "upto": false
+       }
+      },
+      {
+       "do": "grant",
+       "keyword": "haste",
+       "what": {
+        "sel": "target",
+        "filter": {
+         "type": "creature"
+        },
+        "upto": false
+       }
+      }
+     ]
+    }
+   ],
+   "start_loyalty": null,
+   "kws": [
+    "harmonize"
+   ],
+   "subtypes": [],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "R",
+   "game_changer": false,
+   "source": "scryfall+dsl",
+   "unparsed": [],
+   "derived": {
+    "cmc": 1,
+    "land": false,
+    "creature": false,
+    "instant": false,
+    "sorcery": true,
+    "perm": false
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
    "spell_prio": false
   },
   {
@@ -162959,7 +164701,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Wildgrowth Archaic",
@@ -163308,7 +165051,8 @@
    "python_hooks": [
     "resolve"
    ],
-   "spell_prio": true
+   "spell_prio": true,
+   "takes": "so"
   },
   {
    "name": "Windgrace's Judgment",
@@ -163387,7 +165131,8 @@
    "python_hooks": [
     "resolve"
    ],
-   "spell_prio": true
+   "spell_prio": true,
+   "takes": "so"
   },
   {
    "name": "Winds of Rath",
@@ -163647,7 +165392,8 @@
    "python_hooks": [
     "attack"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Winter Orb",
@@ -164295,7 +166041,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Withered Wretch",
@@ -164632,7 +166379,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Wolverine Riders",
@@ -164769,7 +166517,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Wooded Foothills",
@@ -165162,7 +166911,8 @@
    "python_hooks": [
     "resolve"
    ],
-   "spell_prio": true
+   "spell_prio": true,
+   "takes": "s"
   },
   {
    "name": "Worldsoul's Rage",
@@ -165621,7 +167371,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Writhing Necromass",
@@ -165912,7 +167663,8 @@
     "cast",
     "end_step"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Yahenni, Undying Partisan",
@@ -166483,7 +168235,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "so"
   },
   {
    "name": "Young Pyromancer",
@@ -166724,7 +168477,8 @@
    "python_hooks": [
     "combat_damage"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Zack Fair",
@@ -167063,7 +168817,8 @@
     "cast",
     "land_mana"
    ],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Zendikar's Roil",
@@ -167189,7 +168944,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Zhalfirin Void",
@@ -167286,7 +169042,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "Ziatora's Proving Ground",
@@ -167778,7 +169535,8 @@
    "land_types": [],
    "basic": false,
    "python_hooks": [],
-   "spell_prio": false
+   "spell_prio": false,
+   "takes": "s"
   },
   {
    "name": "_____",

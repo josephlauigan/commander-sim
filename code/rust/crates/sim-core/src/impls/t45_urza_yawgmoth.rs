@@ -53,7 +53,7 @@ use crate::ai::hand_key; // --- phase4-hand-off
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::{cast_card, castable, grants_flash};
 use crate::engine::life::{check_state, gain};
-use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell};
+use crate::engine::mana::{can_pay, can_pay_price, can_pay_spell, cost_of, pay, pay_price};
 use crate::engine::stack::{ability_window, trigger_window};
 use crate::engine::tutors::{card_worth, shuffle_library};
 use crate::engine::values::{epow, etgh, has_type, pval, stopped};
@@ -434,7 +434,7 @@ fn chip_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<
             if let Some(u) = card_utility(g, p, &s, top) {
                 let (cg, cp) = cost_of(g, p, top);
                 g.pay_for = Some(top);
-                let ok = can_pay_spell(g, p, top, cg, &cp, false) && (!g.cast_checks() || castable(g, p, top, "lib"));
+                let ok = can_pay_price(g, p, top, cg, &cp, false) && (!g.cast_checks() || castable(g, p, top, "lib"));
                 g.pay_for = None;
                 if ok {
                     let label = format!("cast {} from the top of the library (The Reality Chip)", g.db.get(top).name);
@@ -458,7 +458,9 @@ fn chip_attach(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !live(g, h) || owner(g, h) != p || !can_pay(g, p, 2, "U", false) {
         return Ok(false);
     }
-    pay(g, p, 2, "U", false)?;
+    if !pay(g, p, 2, "U", false)? {
+        return Ok(false);
+    }
     if !ability_window(g, p, Some(src), "reconfigure", None, None)? || !live(g, h) {
         return Ok(true);
     }
@@ -571,7 +573,7 @@ fn entomb_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> R
         return Ok(vec![]);
     }
     let (cg, cp) = cost_of(g, p, c);
-    if !can_pay_spell(g, p, c, cg, &cp, false) || !castable(g, p, c, "hand") {
+    if !can_pay_price(g, p, c, cg, &cp, false) || !castable(g, p, c, "hand") {
         return Ok(vec![]);
     }
     let Some(pick) = entomb_pick(g, p, &g.player(p).library) else { return Ok(vec![]) };
@@ -582,10 +584,10 @@ fn entomb_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> R
 fn entomb_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
     let (cg, cp) = cost_of(g, p, c);
-    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, cg, &cp, false) {
+    if !g.player(p).hand.contains(&c) || !can_pay_price(g, p, c, cg, &cp, false) {
         return Ok(false);
     }
-    let ok = pay_spell(g, p, c, cg, &cp, false)?;
+    let ok = pay_price(g, p, c, cg, &cp, false)?;
     if !ok {
         return Ok(false);
     }
@@ -687,7 +689,9 @@ pub fn miner_crime(g: &mut Game, p: PlayerId) -> Res {
         if !g.player(p).gy.contains(&miner) || !can_pay(g, p, 0, "B", false) {
             return Ok(());
         }
-        pay(g, p, 0, "B", false)?;
+        if !pay(g, p, 0, "B", false)? {
+            return Ok(());
+        }
         remove_card(&mut g.player_mut(p).gy, miner);
         crate::glog!(g, "    a crime: {} returns Forsaken Miner", pname(g, p));
         enter(g, p, miner, Enter::default())?;

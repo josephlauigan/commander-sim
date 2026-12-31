@@ -109,7 +109,8 @@ pub fn put_back(g: &mut Game, p: PlayerId, n: usize, exclude: Option<CardId>) ->
 
 // ------------------------------------------------------------------ cantrips
 fn cantrip_prio(n: i32) -> impl Fn(&Game, PlayerId) -> i32 {
-    move |g, p| if g.player(p).library.len() > 10 { n } else { 0 }
+    // (Brainstorm takes three before it puts two back)
+    move |g, p| if crate::ai::guards::may_draw_keeping(g, p, 3, 11) { n } else { 0 }
 }
 
 fn prio_40(g: &Game, p: PlayerId, _c: CardId) -> i32 {
@@ -232,7 +233,9 @@ fn top_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
     {
         return Ok(());
     }
-    pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 1, 0), "", false)?;
+    if !pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 1, 0), "", false)? {
+        return Ok(());
+    }
     let top = look(g, p, 3);
     arrange(g, p, &top);
     Ok(())
@@ -304,7 +307,9 @@ fn rack(g: &mut Game, src: Src, p: PlayerId) -> Res {
         if big.is_empty() {
             return Ok(());
         }
-        pay(g, p, 1, "", false)?;
+        if !pay(g, p, 1, "", false)? {
+            return Ok(());
+        }
         g.perm_mut(src).tapped = true;
         let top = look(g, p, big.len());
         let pl = g.player_mut(p);
@@ -325,7 +330,9 @@ fn rack(g: &mut Game, src: Src, p: PlayerId) -> Res {
     if top.is_empty() || top_min <= worst_max {
         return Ok(());
     }
-    pay(g, p, 1, "", false)?;
+    if !pay(g, p, 1, "", false)? {
+        return Ok(());
+    }
     g.perm_mut(src).tapped = true;
     let top = look(g, p, worst.len());
     let pl = g.player_mut(p);
@@ -366,6 +373,9 @@ fn library(g: &mut Game, src: Src, p: PlayerId) -> Res {
     if crate::human::is_human(g, p) {
         return crate::human::triggers_t1::sylvan_library(g, p); // the person chooses (may draw; pay 4 life or put back)
     }
+    if !crate::ai::guards::may_draw(g, p, 2) {
+        return Ok(());
+    }
     let before = g.player(p).hand.len();
     draw(g, p, 2, false)?;
     // the cards just drawn are the end of the hand (Python picked them by identity, and cards are shared per name, so
@@ -373,11 +383,13 @@ fn library(g: &mut Game, src: Src, p: PlayerId) -> Res {
     let new: Vec<CardId> = g.player(p).hand.get(before..).unwrap_or(&[]).to_vec();
     let mut paid = 0u32;
     let order = sorted_by(g, &new, |g, c| -desire(g, p, c));
-    for c in order {
+    for (i, &c) in order.iter().enumerate() {
         // Tier 6: 4 life is a card, but the table kills with damage and drain: pay for one card a turn, only well
         // above the life the table could take, and only for a strong card
         let d = desire(g, p, c);
-        if sylvan_pays(g, p, d, paid) {
+        // (the next draw step needs a card: the last one goes back)
+        let left = g.player(p).library.len() + order.len() - i - 1;
+        if sylvan_pays(g, p, d, paid) && (left > 0 || !crate::ai::guards::empty_is_loss(g, p)) {
             paid += 1;
             lose_life(g, p, 4, Some(p), "other", None)?;
             crate::t6stats::flow_life(g, p, "Sylvan Library", 4); // --- ai-flow

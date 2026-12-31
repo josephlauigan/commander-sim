@@ -213,7 +213,7 @@ fn survives_any_block(g: &Game, m: PermId, d: PlayerId) -> bool {
         .filter(|&b| g.is_creature(b) && !g.perm(b).tapped && !g.perm(b).phased)
         .collect();
     let top = blockers.iter().map(|&b| epow(g, b)).max().unwrap_or(0);
-    etgh(g, m) > top && !blockers.iter().any(|&b| g.perm(b).dt || crate::engine::combat::kw(g, b, "deathtouch"))
+    etgh(g, m) > top && !blockers.iter().any(|&b| epow(g, b) > 0 && crate::engine::combat::deathtouch(g, b))
 }
 
 /// The AI's declaration, after its groups are final (`combat::combat`): every creature that must attack and is in no group

@@ -15,7 +15,7 @@
 
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::on_cast;
-use crate::engine::mana::{Source, Unit, can_pay, can_pay_spell, cost_of, land_colors_now, pay, total_mana_spell};
+use crate::engine::mana::{Source, Unit, can_pay, can_pay_price, cost_of, land_colors_now, pay, total_mana_spell};
 use crate::engine::stack::{ability_window, trigger_window};
 use crate::engine::tutors::{card_worth, shuffle_library};
 use crate::engine::zones::searchable;
@@ -85,7 +85,9 @@ fn cloud_cycle(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !can_pay(g, p, 2, "", false) {
         return Ok(false);
     }
-    pay(g, p, 2, "", false)?;
+    if !pay(g, p, 2, "", false)? {
+        return Ok(false);
+    }
     crate::glog!(g, "  {} cycles Cloud of Faeries", pname(g, p));
     discard_cards(g, p, &[c])?;
     draw(g, p, 1, false)?;
@@ -239,7 +241,7 @@ fn endurance_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
 /// is wanted; the Elemental is sacrificed as it enters.
 fn endurance_evoke(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     let (gn, pips) = cost_of(g, p, c);
-    if post.is_some() && can_pay_spell(g, p, c, gn, &pips, false) {
+    if post.is_some() && can_pay_price(g, p, c, gn, &pips, false) {
         return Ok(vec![]);
     }
     if !g.player(p).hand.contains(&c) || endurance_target(g, p).is_none() || evoke_pitch(g, p, c).is_none() {
@@ -505,10 +507,16 @@ fn woodland_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let was = g.perm(l).tapped;
     if !was && can_pay_besides(g, p, l) {
         g.perm_mut(l).tapped = true;
-        pay(g, p, 2, "GG", false)?;
+        if !pay(g, p, 2, "GG", false)? {
+            g.perm_mut(l).tapped = was;
+            return Ok(false);
+        }
         g.perm_mut(l).tapped = false;
     } else {
-        pay(g, p, 2, "GG", false)?;
+        if !pay(g, p, 2, "GG", false)? {
+            g.perm_mut(l).tapped = was;
+            return Ok(false);
+        }
     }
     let label = format!("Shifting Woodland becomes a copy of {}", cname(g, t));
     if !ability_window(g, p, Some(l), &label, Some(3.0), None)? {

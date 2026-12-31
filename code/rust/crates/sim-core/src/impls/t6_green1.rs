@@ -9,7 +9,7 @@
 use super::partials::{pack, unpack};
 use crate::cards::CardDb;
 use crate::engine::hooks as eh;
-use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell};
+use crate::engine::mana::{can_pay, can_pay_price, can_pay_spell, pay, pay_spell};
 use crate::engine::pool::Kind;
 use crate::engine::stack::{ability_window, trigger_window};
 use crate::engine::turn::remove_land;
@@ -112,7 +112,9 @@ fn oboro_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !can_pay(g, p, cost, "", false) {
         return Ok(false);
     }
-    pay(g, p, cost, "", false)?;
+    if !pay(g, p, cost, "", false)? {
+        return Ok(false);
+    }
     // the cost: return a land you control to its owner's hand
     if !land_on(g, p, b) {
         return Ok(true);
@@ -263,7 +265,9 @@ fn candelabra_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> 
     } else {
         crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, ls.len() as u32, 0)
     };
-    pay(g, p, cost, "", false)?;
+    if !pay(g, p, cost, "", false)? {
+        return Ok(false);
+    }
     g.perm_mut(src).tapped = true; // the cost
     if !ability_window(g, p, Some(src), "untap target lands", None, None)? {
         return Ok(true);
@@ -379,7 +383,9 @@ fn speaker_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         None if !land_on(g, p, PermId(arg as _)) => return Ok(false),
         _ => {}
     }
-    pay(g, p, cost, "", false)?;
+    if !pay(g, p, cost, "", false)? {
+        return Ok(false);
+    }
     g.perm_mut(src).tapped = true;
     if !ability_window(g, p, Some(src), "untap target permanent", None, None)? {
         return Ok(true);
@@ -459,7 +465,7 @@ fn vibrance_hand(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Re
     }
     // the full cast ({3}{R}{R}) is the engine's own; evoke is for when that is out of reach
     let (fg, fp) = crate::engine::mana::cost_of(g, p, c);
-    if can_pay_spell(g, p, c, fg, &fp, false) {
+    if can_pay_price(g, p, c, fg, &fp, false) {
         return Ok(o);
     }
     let plan = |u: f64, l: &str, mode: i64| Opt {
@@ -493,7 +499,10 @@ fn vibrance_evoke(g: &mut Game, p: PlayerId, mode: i64) -> Res<bool> {
         return Ok(false);
     }
     g.player_mut(p).hand.remove(i);
-    pay_spell(g, p, c, 0, pips, false)?;
+    if !pay_spell(g, p, c, 0, pips, false)? {
+        g.player_mut(p).hand.push(c); // unpaid: the card stays in hand
+        return Ok(false);
+    }
     g.player_mut(p).spells_this_turn += 1;
     crate::engine::cast::on_cast(g, p, c)?;
     crate::glog!(g, "  {} evokes Vibrance ({})", g.player(p).name, pips);

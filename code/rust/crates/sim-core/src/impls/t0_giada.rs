@@ -309,7 +309,9 @@ fn ruins_cycle_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !can_pay(g, p, 2, "", false) {
         return Ok(false);
     }
-    pay(g, p, 2, "", false)?;
+    if !pay(g, p, 2, "", false)? {
+        return Ok(false);
+    }
     crate::impls::partials::remove_card(&mut g.player_mut(p).hand, c);
     g.player_mut(p).gy.push(c);
     crate::glog!(g, "    {} plainscycles Angel of the Ruins", g.player(p).name);

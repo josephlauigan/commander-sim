@@ -73,7 +73,7 @@ const RESCUE: &str = "Shardmage's Rescue";
 
 /// The deck's bookkeeping (a field of `Game`): Flickerform's exiles, each (the creature's owner, its card, whether it
 /// was a commander, the Auras exiled with it as (owner, card)), returned at the next end step.
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, PartialEq)]
 pub struct T12 {
     pub flicker: Vec<(PlayerId, CardId, Vec<(PlayerId, CardId)>)>,
 }

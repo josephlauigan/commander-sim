@@ -152,6 +152,21 @@ pub const NONCREATURE_TYPES: [&str; 9] =
 /// m's subtypes (lower case): printed for Scryfall-built cards, set on tokens by their maker (Python's `subtypes`)
 pub fn subtypes(g: &Game, m: PermId) -> Vec<Sym> {
     let x = g.perm(m);
+    if let Some(s) = x.eot_type {
+        // "becomes a Hero" until end of turn: its creature types are replaced, its other subtypes stay (CR 205.1a)
+        let mut kept = printed_subtypes(g, m);
+        kept.retain(|t| NONCREATURE_TYPES.contains(t) || LAND_TYPES.contains(t));
+        kept.push(s);
+        return kept;
+    }
+    printed_subtypes(g, m)
+}
+
+pub const LAND_TYPES: [&str; 11] =
+    ["plains", "island", "swamp", "mountain", "forest", "cave", "desert", "gate", "lair", "locus", "sphere"];
+
+fn printed_subtypes(g: &Game, m: PermId) -> Vec<Sym> {
+    let x = g.perm(m);
     if x.data.truthy(DataKey::Facedown) {
         return vec![]; // a face-down permanent is a creature with no creature types (CR 708.2)
     }
@@ -317,6 +332,15 @@ pub fn grants_after_loss(g: &Game, src: PermId, m: PermId) -> bool {
 
 /// Does m have keyword kw (lower case)? Python's `dsl.has_kw`.
 pub fn has_keyword(g: &Game, m: PermId, kw: &str) -> bool {
+    keyword_from(g, m, kw, true)
+}
+
+/// does something give m the keyword `kw` (a card's own printed text aside)?
+pub fn granted_keyword(g: &Game, m: PermId, kw: &str) -> bool {
+    keyword_from(g, m, kw, false)
+}
+
+fn keyword_from(g: &Game, m: PermId, kw: &str, printed: bool) -> bool {
     let x = g.perm(m);
     if loses_keyword(g, m, kw) {
         return false; // Colossus Hammer
@@ -352,7 +376,7 @@ pub fn has_keyword(g: &Game, m: PermId, kw: &str) -> bool {
             }
         }
         Some(c) => {
-            if !x.neutered && g.db.get(c).has_kw(kw) {
+            if printed && !x.neutered && g.db.get(c).has_kw(kw) {
                 return true;
             }
         }
@@ -413,10 +437,22 @@ pub const POWER_CAP: i32 = 1 << 20;
 
 /// m's power now (Python's `epow`)
 pub fn power(g: &Game, m: PermId) -> i32 {
+    // layer 7d: a switched creature's power is what its toughness would be
+    let v = if g.perm(m).eot_switch { unswitched_toughness(g, m) } else { unswitched_power(g, m) };
+    v.clamp(0, POWER_CAP)
+}
+
+/// m's toughness now (Python's `etgh`)
+pub fn toughness(g: &Game, m: PermId) -> i32 {
+    let v = if g.perm(m).eot_switch { unswitched_power(g, m) } else { unswitched_toughness(g, m) };
+    v.clamp(-POWER_CAP, POWER_CAP)
+}
+
+fn unswitched_power(g: &Game, m: PermId) -> i32 {
     let x = g.perm(m);
     let p = x.owner;
     let mut v = x.pow + x.plus + static_bonus(g, m);
-    if card_tag(g, m, Tag::Adeline) && equipped_base(g, m).is_none() {
+    if card_tag(g, m, Tag::Adeline) && x.eot_base.is_none() && equipped_base(g, m).is_none() {
         // 7a (Adeline's power) is overridden by a 7b base from an Equipment (Wrecking Ball Arm)
         let n = g.player(p).perms.iter().filter(|&&o| is_creature(g, o) && !g.perm(o).phased).count() as i32;
         v = n + x.plus + static_bonus(g, m);
@@ -438,11 +474,10 @@ pub fn power(g: &Game, m: PermId) -> i32 {
     if cre {
         v = v.saturating_add(pl.pumpadd);
     }
-    v.clamp(0, POWER_CAP)
+    v
 }
 
-/// m's toughness now (Python's `etgh`)
-pub fn toughness(g: &Game, m: PermId) -> i32 {
+fn unswitched_toughness(g: &Game, m: PermId) -> i32 {
     let x = g.perm(m);
     let mut v = x.tgh + x.plus + static_bonus(g, m);
     v = v.saturating_add(pt_changes(g, m).1);
@@ -453,7 +488,7 @@ pub fn toughness(g: &Game, m: PermId) -> i32 {
     if norn_vs(g, x.owner) {
         v -= 2;
     }
-    v.clamp(-POWER_CAP, POWER_CAP)
+    v
 }
 
 /// anthems and equipment that change a creature's size (the tagged ones: card code's and auto-tagged)
@@ -521,6 +556,10 @@ pub fn pt_changes(g: &Game, m: PermId) -> (i32, i32) {
         dp += a;
         dt += b;
     }
+    if let Some((bp, bt)) = x.eot_base {
+        dp += bp - x.pow; // "base power and toughness N/M until end of turn"
+        dt += bt - x.tgh;
+    }
     if !dsl::active(g) {
         return (dp, dt);
     }
@@ -567,7 +606,7 @@ pub fn pt_changes(g: &Game, m: PermId) -> (i32, i32) {
             }
         }
     }
-    if let Some((bp, bt)) = equipped_base(g, m) {
+    if let Some((bp, bt)) = equipped_base(g, m).filter(|_| x.eot_base.is_none()) {
         dp += bp - x.pow; // Wrecking Ball Arm, Hulkbuster Armor: base power and toughness
         dt += bt - x.tgh;
     }
@@ -575,9 +614,14 @@ pub fn pt_changes(g: &Game, m: PermId) -> (i32, i32) {
     dp += shaped;
     dt += shaped;
     if let Some(cd) = x.cd.filter(|_| !x.neutered) {
+        // "*/*" is a characteristic-defining ability (layer 7a): a base set in 7b (Secret Identity, Hulkbuster Armor)
+        // replaces it. "+1/+1 for each ..." (7c) still applies on top
+        let base_set = x.eot_base.is_some() || equipped_base(g, m).is_some();
+        let defines = |base0: &Option<bool>| *base0 == Some(true) || g.db.get(cd).tags.int(Tag::Pow) == Some(0);
         for a in g.db.get(cd).abilities.iter() {
             if let Ability::Static { kind, per, pow, tgh, base0, .. } = a
                 && kind == "self_scaling"
+                && !(base_set && defines(base0))
             {
                 let k = dsl::num(g, x.owner, per.as_ref(), &DslCtx::base(), Some(m));
                 dp += pow.unwrap_or(1) * k;

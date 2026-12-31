@@ -151,11 +151,19 @@ fn emet_person(g: &mut Game, src: Src, o: PlayerId, cands: Vec<CardId>) -> Res {
     gycast::with_now(g, o, c, Some(src), |g| {
         // X: the most the sources can pay for, asked before the mana is tapped (the cast then asks again of what is in the pool)
         let per = g.db.get(c).xcount as i32;
-        let mut price = gycast::price(g, o, c, 0);
+        // the person's price, every printed symbol in it, and what of it their sources are tapped for (the rest is life)
+        let quote = |g: &Game, x: i32| {
+            let (gn, mut pips) = crate::human::legal::quoted(g, o, c, |g| gycast::price(g, o, c, x));
+            crate::human::legal::unwritten_symbols(g, o, c, &mut pips);
+            let way = crate::human::legal::tap_way(g, o, c, gn, &pips, 0);
+            let left = way.unwrap_or_else(|| pips.clone());
+            (crate::engine::mana::symbol_generic(g, o, c, gn, &pips, &left), left)
+        };
+        let mut price = quote(g, 0);
         if per > 0 {
             let mut top = 0;
             while top < 30 {
-                let (gn, pips) = gycast::price(g, o, c, top + 1);
+                let (gn, pips) = quote(g, top + 1);
                 if !mana::can_tap_to_pay(g, o, gn, &pips) {
                     break;
                 }
@@ -166,7 +174,7 @@ fn emet_person(g: &mut Game, src: Src, o: PlayerId, cands: Vec<CardId>) -> Res {
                 let labels: Vec<String> = xs.iter().map(|x| format!("X = {x}")).collect();
                 let prompt = format!("{}: choose X", g.db.get(c).name);
                 let x = xs[choices::choose_one(g, o, "choose", &prompt, &labels)?] as i32;
-                price = gycast::price(g, o, c, x);
+                price = quote(g, x);
             }
         }
         if !mana::tap_to_pay(g, o, price.0, &price.1)? {
@@ -186,7 +194,12 @@ fn emet_person_counter(g: &mut Game, src: Src, o: PlayerId, c: CardId) -> Res {
     gycast::with_now(g, o, c, Some(src), |g| {
         let spell = crate::human::human::counter_cands(g, o, c).first().and_then(|it| it.card);
         let (gn, pips) = crate::engine::stack::counter_cost(g, c, spell, Some(o));
-        crate::human::mana::tap_to_pay(g, o, gn, &pips)?;
+        let left = crate::human::legal::tap_way(g, o, c, gn, &pips, 0).unwrap_or_else(|| pips.clone());
+        let gn = crate::engine::mana::symbol_generic(g, o, c, gn, &pips, &left);
+        let pips = left;
+        if !crate::human::mana::tap_to_pay(g, o, gn, &pips)? {
+            return Ok(());
+        }
         if let Some(why) = crate::human::human::cast_counterspell(g, o, c)? {
             crate::glog!(g, "    {}", why);
         }
@@ -218,7 +231,7 @@ fn emet_counter(g: &mut Game, o: PlayerId, src: PermId) -> Res<bool> {
             continue;
         }
         let name = g.db.get(c).name.to_string();
-        if gycast::with_now(g, o, c, Some(src), |g| stack::pick_counter_only(g, o, spell, Some(&name))) == Some(c) {
+        if gycast::with_now(g, o, c, Some(src), |g| stack::pick_counter_at(g, o, &top, Some(&name))) == Some(c) {
             crate::glog!(g, "    {} counters {} from the graveyard (Emet-Selch)", g.player(o).name, g.db.get(spell).name);
             return gycast::with_now(g, o, c, Some(src), |g| stack::cast_counter_spell(g, o, c, top.id));
         }
@@ -376,7 +389,6 @@ fn lantern_block(g: &Game, p: PlayerId, c: CardId) -> Option<&'static str> {
 
 fn lantern_gy_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     use crate::engine::cast::on_cast;
-    use crate::engine::mana::pay_spell;
     use crate::engine::stack::counter_window_by;
     use crate::engine::zones::{Enter, enter};
     let c = CardId(arg as u16);
@@ -385,11 +397,12 @@ fn lantern_gy_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     }
     let l = g.db.id(crate::impls::opp_discard::LANTERN).unwrap();
     let (gn, pips) = lantern_price(g, p, c, l);
-    if !pay_spell(g, p, l, gn, &pips, false)? {
+    let life = crate::engine::mana::phyrexian_life_with(g, p, l, "B", &pips);
+    if !crate::engine::mana::pay_spell_with_life(g, p, l, gn, &pips, false, life.saturating_add(3))? {
         return Ok(false);
     }
     crate::impls::partials::remove_card(&mut g.player_mut(p).gy, c);
-    crate::engine::life::lose_life(g, p, 3, Some(p), "life", None)?;
+    crate::engine::life::lose_life(g, p, 3 + life, Some(p), "life", None)?;
     g.player_mut(p).spells_this_turn += 1;
     crate::glog!(g, "  {} casts Tergrid's Lantern from the graveyard (Noctis)", g.player(p).name);
     on_cast(g, p, l)?;
@@ -523,7 +536,9 @@ fn vohar_grant(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !gycast::spell_cards(g, p).contains(&c) {
         return Ok(false);
     }
-    pay(g, p, 2, "", false)?;
+    if !pay(g, p, 2, "", false)? {
+        return Ok(false);
+    }
     die(g, src, "sac")?; // the sacrifice is a cost
     // a copy of the ability (Rings of Brighthearth) names a card of its own
     ability_run_w(g, p, Some(src), None, "cast target instant or sorcery card from your graveyard this turn", None, None, 0.0, |g, copy| {
@@ -614,7 +629,9 @@ fn strip_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !can_tap_perm(g, src) || !can_pay(g, p, 3, "", false) {
         return Ok(false);
     }
-    pay(g, p, 3, "", false)?;
+    if !pay(g, p, 3, "", false)? {
+        return Ok(false);
+    }
     g.perm_mut(src).tapped = true;
     ability_run_w(g, p, Some(src), None, "cast instant and sorcery spells from the top of your graveyard this turn", None, None, 0.0, |g, _| {
         g.player_mut(p).strip_turn = Some(g.turn_stamp());

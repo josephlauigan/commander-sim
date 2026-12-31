@@ -5,7 +5,7 @@ use super::common::{WalkerAb, best_opp_nonland, death_value};
 use super::partials::{at_once, eot_kw, first_max, first_min, on, remove_card};
 use super::t2::{blink, blink_value};
 use crate::cards::{CardDb, Colors, Types};
-use crate::engine::cast::{cast_card, castable, discard_worst};
+use crate::engine::cast::{castable, discard_worst};
 use crate::engine::life::lose_life;
 use crate::engine::mana::{Source, Unit, can_pay, pay, total_mana_spell};
 use crate::engine::pool::Kind;
@@ -115,7 +115,7 @@ fn urza_mana(g: &Game, _src: Src, p: PlayerId, u: &[Unit]) -> Vec<Unit> {
 /// {5}: shuffle, then play the top card for free
 fn urza_five(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     let Some(post) = post else { return Ok(vec![]) };
-    if !can_pay(g, p, 5, "", false) || g.player(p).library.len() < 5 {
+    if !can_pay(g, p, 5, "", false) || !crate::ai::guards::may_draw_keeping(g, p, 1, 5) {
         return Ok(vec![]);
     }
     Ok(vec![ability(if post { 1.5 } else { 0.8 }, "Urza: free card".into(), src, urza_go, 0)])
@@ -125,7 +125,9 @@ fn urza_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !can_pay(g, p, 5, "", false) {
         return Ok(false);
     }
-    pay(g, p, 5, "", false)?;
+    if !pay(g, p, 5, "", false)? {
+        return Ok(false);
+    }
     urza_top(g, src, p)?;
     Ok(true)
 }
@@ -153,13 +155,18 @@ pub fn urza_top(g: &mut Game, src: PermId, p: PlayerId) -> Res {
             } else {
                 g.player_mut(p).exile.push(c);
             }
-        } else if castable(g, p, c, "hand")
+        } else if castable(g, p, c, "exile")
             && !d.tag(Tag::Ctr)
             && !crate::engine::hooks::would_be_cast_countered(g, p, c, 0, false)
+            && let Some(ctx) = crate::impls::vivi_cards::effect_ctx(g, p, c, None)?
         {
-            g.player_mut(p).hand.push(c);
-            crate::engine::cast::clear_mana_record(g);
-            cast_card(g, p, c, "hand", Ctx::default())?;
+            let lend = |h: &mut Game| {
+                h.player_mut(p).hand.push(c);
+                Ok(true)
+            };
+            if !crate::engine::cast::cast_held(g, p, c, "hand", "exile", ctx, lend)?.was_cast() {
+                g.player_mut(p).exile.push(c);
+            }
         } else {
             g.player_mut(p).exile.push(c);
         }
@@ -393,7 +400,9 @@ fn kinnan_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !can_pay(g, p, 5, "GU", false) {
         return Ok(false);
     }
-    pay(g, p, 5, "GU", false)?;
+    if !pay(g, p, 5, "GU", false)? {
+        return Ok(false);
+    }
     if !ability_window(g, p, Some(src), "look at the top five", None, None)? {
         return Ok(true);
     }
@@ -976,7 +985,9 @@ fn yawg_prol(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !can_pay(g, p, 0, "BB", false) || g.player(p).hand.is_empty() {
         return Ok(false);
     }
-    pay(g, p, 0, "BB", false)?;
+    if !pay(g, p, 0, "BB", false)? {
+        return Ok(false);
+    }
     discard_worst(g, p, 1)?;
     if ability_window(g, p, Some(src), "proliferate", None, None)? {
         crate::impls::common::proliferate(g, p, 1)?;
@@ -1038,8 +1049,10 @@ pub fn yawg_defend(g: &mut Game, src: Src, d: PlayerId, p: PlayerId, atk: &[Perm
 /// shadow; returns for B when another creature of yours dies
 fn traitor(g: &mut Game, c: CardId, p: PlayerId, _m: PermId) -> Res {
     if g.player(p).gy.contains(&c) && can_pay(g, p, 0, "B", false) {
+        if !pay(g, p, 0, "B", false)? {
+            return Ok(()); // it stays in the graveyard
+        }
         remove_card(&mut g.player_mut(p).gy, c);
-        pay(g, p, 0, "B", false)?;
         enter(g, p, c, Enter::default())?;
     }
     Ok(())
@@ -1068,7 +1081,9 @@ fn wishclaw_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if g.perm(src).tapped || !can_pay(g, p, 1, "", false) {
         return Ok(false);
     }
-    pay(g, p, 1, "", false)?;
+    if !pay(g, p, 1, "", false)? {
+        return Ok(false);
+    }
     g.perm_mut(src).tapped = true;
     if !ability_window(g, p, Some(src), "search for a card", Some(7.0), None)? {
         return Ok(true);

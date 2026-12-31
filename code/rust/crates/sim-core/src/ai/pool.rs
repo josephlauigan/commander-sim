@@ -8,7 +8,9 @@ use crate::cards::Types;
 use crate::engine::cast::{castable, discard_worst, on_cast, sac_fodder};
 use crate::engine::combat::can_block;
 use crate::engine::life::check_state;
-use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell, total_mana_spell};
+use crate::engine::mana::{
+    can_pay, can_pay_price, can_pay_spell, cost_of, pay, pay_price, pay_spell, total_mana_spell,
+};
 use crate::engine::removal::{apply_removal, legal_targets};
 use crate::engine::repl;
 use crate::engine::values::{commander_out, epow, etgh, find, has_type, pval, stopped, untargetable};
@@ -614,7 +616,7 @@ const EQUIP_COST: [(&str, u32); 3] = [("Lightning Greaves", 0), ("Swiftfoot Boot
 
 fn can_pay_any(g: &Game, p: PlayerId, c: CardId) -> bool {
     let (cg, cp) = cost_of(g, p, c);
-    can_pay_spell(g, p, c, cg, &cp, false) && castable(g, p, c, "hand")
+    can_pay_price(g, p, c, cg, &cp, false) && castable(g, p, c, "hand")
 }
 
 /// what p pays to equip the protection Equipment `e` (printed `base`): the Aura's {2} off, never under {1}; {0} stays {0}
@@ -709,7 +711,9 @@ fn equip_protection(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.perm(best).on_bf || g.perm(best).owner != p || !can_pay(g, p, n, "", false) {
         return Ok(false);
     }
-    pay(g, p, n, "", false)?;
+    if !pay(g, p, n, "", false)? {
+        return Ok(false);
+    }
     let en = g.perm(e).name;
     crate::glog!(g, "  {} equips {} to {}", g.player(p).name, en, g.perm(best).name);
     crate::engine::stack::equip_ability(g, p, e, best)?;
@@ -811,7 +815,7 @@ pub fn spell_options(g: &Game, p: PlayerId, s: &Situation, post: Option<bool>) -
         let payable = || {
             castable(g, p, c, "hand") && {
                 let (cg, cp) = cost_of(g, p, c);
-                can_pay_spell(g, p, c, cg, &cp, false)
+                can_pay_price(g, p, c, cg, &cp, false)
             }
         };
         if fill == Some("grisly")
@@ -943,10 +947,15 @@ fn card_arg(arg: i64) -> CardId {
 fn plain_cast(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = card_arg(arg);
     let (gn, pips) = cost_of(g, p, c);
-    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, gn, &pips, false) {
+    if !g.player(p).hand.contains(&c) || !can_pay_price(g, p, c, gn, &pips, false) {
         return Ok(false);
     }
-    pay_spell(g, p, c, gn, &pips, false)?;
+    if crate::ai::guards::kills_caster(g, p, c, |h| plain_cast(h, p, arg)) {
+        return Ok(false);
+    }
+    if !pay_price(g, p, c, gn, &pips, false)? {
+        return Ok(false);
+    }
     crate::engine::cast::cast_card(g, p, c, "hand", Ctx::default())?;
     Ok(true)
 }
@@ -960,6 +969,9 @@ fn dispute(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || fod.is_none() {
         return Ok(false);
     }
+    if crate::ai::guards::kills_caster(g, p, c, |h| dispute(h, p, arg)) {
+        return Ok(false);
+    }
     // the sacrificed Treasure can't also pay for the spell (Python pays first and can sacrifice a Treasure it spent,
     // leaving -1 Treasures; a u32 here would wrap to four billion)
     let tre = fod == Some(Fodder::Treasure);
@@ -967,14 +979,20 @@ fn dispute(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if tre {
         g.player_mut(p).sac_treasure();
     }
-    if !can_pay_spell(g, p, c, gn, &pips, false) {
+    if !can_pay_price(g, p, c, gn, &pips, false) {
         if tre {
             g.player_mut(p).treasures += 1;
             g.player_mut(p).tapped_treasures = saved;
         }
         return Ok(false);
     }
-    pay_spell(g, p, c, gn, &pips, false)?;
+    if !pay_price(g, p, c, gn, &pips, false)? {
+        if tre {
+            g.player_mut(p).treasures += 1;
+            g.player_mut(p).tapped_treasures = saved;
+        }
+        return Ok(false);
+    }
     match fod.unwrap() {
         Fodder::Treasure => {
             if !g.hooks.is_empty() {
@@ -998,10 +1016,15 @@ fn reanimate(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let src = PlayerId(((arg >> 32) & 0xff) as u8);
     let v = (arg >> 40) as f64 / 100.0;
     let (gn, pips) = cost_of(g, p, c);
-    if !g.player(p).hand.contains(&c) || !g.player(src).gy.contains(&cd) || !can_pay_spell(g, p, c, gn, &pips, false) {
+    if !g.player(p).hand.contains(&c) || !g.player(src).gy.contains(&cd) || !can_pay_price(g, p, c, gn, &pips, false) {
         return Ok(false);
     }
-    pay_spell(g, p, c, gn, &pips, false)?;
+    if crate::ai::guards::kills_caster(g, p, c, |h| reanimate(h, p, arg)) {
+        return Ok(false);
+    }
+    if !pay_price(g, p, c, gn, &pips, false)? {
+        return Ok(false);
+    }
     if !g.hooks.is_empty() && crate::cardcode::gy_response(g, p, v, src)? {
         decks::remove_from_hand(g, p, c);
         g.player_mut(p).gy.push(c);
@@ -1067,11 +1090,14 @@ fn primal_might(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 
 fn wildspeaker_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
     let (gn, pips) = cost_of(g, p, c);
-    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, gn, &pips, false) {
+    if !g.player(p).hand.contains(&c) || !can_pay_price(g, p, c, gn, &pips, false) {
         return Ok(false);
     }
     decks::remove_from_hand(g, p, c);
-    pay_spell(g, p, c, gn, &pips, false)?;
+    if !pay_price(g, p, c, gn, &pips, false)? {
+        g.player_mut(p).hand.push(c); // unpaid: the card stays in hand
+        return Ok(false);
+    }
     g.player_mut(p).gy.push(c);
     on_cast(g, p, c)?;
     Ok(true)
@@ -1344,7 +1370,10 @@ fn use_protector(g: &mut Game, p: PlayerId, i: usize, src: Option<PermId>, m: Op
             if let Some(f) = fodder {
                 die(g, f, "sac")?;
             } else if !free {
-                pay_spell(g, p, c, cg, cp, false)?;
+                if !pay_spell(g, p, c, cg, cp, false)? {
+                    g.player_mut(p).hand.push(c); // unpaid: the card stays in hand
+                    return Ok(false);
+                }
             }
             let pl = g.player_mut(p);
             pl.spells_this_turn += 1;
@@ -1397,7 +1426,9 @@ fn use_protector(g: &mut Game, p: PlayerId, i: usize, src: Option<PermId>, m: Op
                         if !can_pay(g, p, cg, cp, false) {
                             return Ok(false);
                         }
-                        pay(g, p, cg, cp, false)?;
+                        if !pay(g, p, cg, cp, false)? {
+                            return Ok(false);
+                        }
                     }
                     die(g, s, "sac")?;
                 }
@@ -1790,8 +1821,8 @@ pub fn attack_filter(g: &mut Game, p: PlayerId, atk: Vec<PermId>, d: PlayerId) -
             .iter()
             .filter(|&&b| {
                 can_block(g, b, a)
-                    && (epow(g, b) >= etgh(g, a) || g.perm(b).dt)
-                    && !(epow(g, a) >= etgh(g, b) || g.perm(a).dt)
+                    && (epow(g, b) >= etgh(g, a) || crate::engine::combat::deathtouch_bites(g, b))
+                    && !(epow(g, a) >= etgh(g, b) || crate::engine::combat::deathtouch_bites(g, a))
             })
             .count();
         // (wither and infect put -1/-1 counters, which kill an indestructible attacker: a blocker that can block it with
@@ -1812,7 +1843,9 @@ pub fn attack_filter(g: &mut Game, p: PlayerId, atk: Vec<PermId>, d: PlayerId) -
     // --- casual speed: the good blockers only (one that kills a risky attacker and survives it), not every creature
     // that can block one: each blocks a single attacker, so the rest of the risky ones get through
     let good_vs = |b: PermId, a: PermId| {
-        can_block(g, b, a) && (epow(g, b) >= etgh(g, a) || g.perm(b).dt) && !(epow(g, a) >= etgh(g, b) || g.perm(a).dt)
+        can_block(g, b, a)
+            && (epow(g, b) >= etgh(g, a) || crate::engine::combat::deathtouch_bites(g, b))
+            && !(epow(g, a) >= etgh(g, b) || crate::engine::combat::deathtouch_bites(g, a))
     };
     let n_good_blockers = blockers.iter().filter(|&&b| risky.iter().any(|&a| good_vs(b, a))).count();
     if risky.len() > n_good_blockers + 1 {

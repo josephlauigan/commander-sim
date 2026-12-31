@@ -12,7 +12,7 @@
 use crate::cards::{CardDb, Types};
 use crate::engine::cast::discard_worst;
 use crate::engine::life::{gain, lose_life};
-use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, total_mana};
+use crate::engine::mana::{can_pay, can_pay_price, cost_of, pay, total_mana};
 use crate::engine::stack::{ability_run, ability_run_w, ability_window, trigger_window};
 use crate::engine::tutors::card_worth;
 use crate::engine::values::{epow, pval};
@@ -234,7 +234,7 @@ fn urzas_tome_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -
     if owner(g, src) != p || !live(g, src) || g.perm(src).tapped || locked(g, src, p) {
         return Ok(out);
     }
-    if g.player(p).library.len() <= 8 || !can_pay(g, p, 3, "", false) {
+    if !crate::ai::guards::may_draw_keeping(g, p, 1, 9) || !can_pay(g, p, 3, "", false) {
         return Ok(out);
     }
     let hand = g.player(p).hand.len() as f64;
@@ -410,7 +410,7 @@ fn forge_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
         if let Some(u) = crate::ai::brain::card_utility(g, p, &s, top) {
             let (cg, cp) = cost_of(g, p, top);
             g.pay_for = Some(top);
-            let ok = can_pay_spell(g, p, top, cg, &cp, false)
+            let ok = can_pay_price(g, p, top, cg, &cp, false)
                 && (!g.cast_checks() || crate::engine::cast::castable(g, p, top, "lib"));
             g.pay_for = None;
             if ok {
@@ -425,7 +425,7 @@ fn forge_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
         && !g.perm(src).tapped
         && !locked(g, src, p)
         && g.player(p).life > 8
-        && g.player(p).library.len() > 12
+        && crate::ai::guards::may_draw_keeping(g, p, 1, 13)
     {
         let pl = g.player(p);
         let in_hand = pl.hand.iter().filter(|&&c| g.db.get(c).land).count();
@@ -452,7 +452,14 @@ fn forge_cast(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 }
 
 pub(crate) fn forge_exile(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
-    if !live(g, src) || g.perm(src).tapped || g.player(p).library.is_empty() || g.player(p).life <= 1 {
+    // (the AI keeps its last life; a person may pay it)
+    let spare = crate::human::is_human(g, p) || g.player(p).life > 1;
+    if !live(g, src)
+        || g.perm(src).tapped
+        || g.player(p).library.is_empty()
+        || !spare
+        || !crate::engine::mana::can_pay_life(g, p, 1)
+    {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;
@@ -481,7 +488,8 @@ fn blueprints_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
     }
     let total = total_mana(g, p, false);
     let hand = g.player(p).hand.len();
-    let pays = can_pay(g, p, 6, "", false) && g.player(p).library.len() > 12 && (total >= 9 || hand <= 2);
+    let pays =
+        can_pay(g, p, 6, "", false) && crate::ai::guards::may_draw_keeping(g, p, 1, 13) && (total >= 9 || hand <= 2);
     g.perm_mut(src).data.set(DataKey::Echo, Val::Str("done"));
     if pays && pay(g, p, 6, "", false)? {
         crate::glog!(g, "    {} pays {{6}} for Urza's Blueprints' echo", pname(g, p));
@@ -833,7 +841,7 @@ fn atlas_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
         return Ok(vec![]);
     }
     if !can_pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 2, 0), "", false)
-        || g.player(p).library.len() <= 8
+        || !crate::ai::guards::may_draw_keeping(g, p, 1, 9)
     {
         return Ok(vec![]);
     }
@@ -1075,8 +1083,17 @@ pub fn infinite_mana(g: &Game, p: PlayerId) -> bool {
 /// win need no further draws.
 pub const SAFE_LIBRARY: usize = 3;
 
+/// The margin is a choice of play: it is kept only where an empty library loses (`guards::library_reserve`), and is
+/// never less than what the draws before p's next main phase take
+fn staff_floor(g: &Game, p: PlayerId) -> usize {
+    match crate::ai::guards::library_reserve(g, p) {
+        0 => 0,
+        n => n.max(SAFE_LIBRARY),
+    }
+}
+
 /// Draw cards with Staff of Domination's loop until a Walking Ballista (the win) is in the hand or on the battlefield,
-/// or only `SAFE_LIBRARY` cards remain. The cards drawn.
+/// or only `staff_floor` cards remain. The cards drawn.
 pub fn staff_draw_down(g: &mut Game, p: PlayerId) -> Res<u32> {
     let mut n = 0;
     let have_ballista = |g: &Game| {
@@ -1088,7 +1105,8 @@ pub fn staff_draw_down(g: &mut Game, p: PlayerId) -> Res<u32> {
                 .any(|&m| live(g, m) && g.perm(m).cd.is_some_and(|c| &*g.db.get(c).name == "Walking Ballista"))
     };
     let cap = g.player(p).library.len() as u32; // never more draws than cards
-    while g.player(p).library.len() > SAFE_LIBRARY && !have_ballista(g) && !g.over && n < cap {
+    let floor = staff_floor(g, p);
+    while g.player(p).library.len() > floor && !have_ballista(g) && !g.over && n < cap {
         let before = g.player(p).library.len();
         draw(g, p, 1, false)?;
         n += 1;
@@ -1103,7 +1121,7 @@ fn staff_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
     if post.is_none() || owner(g, src) != p || !live(g, src) || locked(g, src, p) {
         return Ok(vec![]);
     }
-    if !infinite_mana(g, p) || g.player(p).library.len() <= SAFE_LIBRARY {
+    if !infinite_mana(g, p) || g.player(p).library.len() <= staff_floor(g, p) {
         return Ok(vec![]);
     }
     Ok(vec![ability(12.0, "Staff of Domination: draw with infinite mana".into(), src, staff_go, 0)])

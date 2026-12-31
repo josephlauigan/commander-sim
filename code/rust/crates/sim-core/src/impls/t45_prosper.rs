@@ -45,7 +45,7 @@
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::{cast_card, castable};
 use crate::engine::life::{gain, lose_life};
-use crate::engine::mana::{can_pay, can_pay_spell, land_colors_now, pay, pay_spell};
+use crate::engine::mana::{can_pay, can_pay_price, can_pay_spell, land_colors_now, pay, pay_spell};
 use crate::engine::pool::Kind;
 use crate::engine::repl;
 use crate::engine::stack::trigger_window;
@@ -784,7 +784,7 @@ fn ardent_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> R
     let payoff = ["Prosper, Tome-Bound", "Passionate Archaeologist", "Wild-Magic Sorcerer"]
         .iter()
         .any(|n| on_bf(g, p, n).is_some());
-    if can_pay_spell(g, p, c, cg, &cp, false) && !payoff {
+    if can_pay_price(g, p, c, cg, &cp, false) && !payoff {
         return Ok(vec![]);
     }
     Ok(vec![plan(2.5, format!("{ARDENT} (warp)"), ardent_warp, c.0 as i64)])
@@ -869,7 +869,8 @@ fn citadel_ready(g: &Game, p: PlayerId) -> Ready {
     }
     let top_up = on_bf(g, p, TOP).filter(|&t| !g.perm(t).tapped && check::works(g, p, t));
     let top_on_top = g.player(p).library.last().is_some_and(|&x| cname(g, x) == TOP);
-    if g.player(p).library.len() < 15 {
+    // the loop plays from the top: a margin, kept only where an empty library loses
+    if g.player(p).library.len() < 15 && crate::ai::guards::library_reserve(g, p) > 0 {
         return no();
     }
     match top_up {

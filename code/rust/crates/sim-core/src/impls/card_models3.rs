@@ -336,15 +336,17 @@ fn mandate_defend(
         return Ok(());
     }
     let (gn, pips) = crate::engine::mana::cost_of(g, d, c);
-    if !crate::engine::mana::can_pay_spell(g, d, c, gn, &pips, false) {
+    if !crate::engine::mana::can_pay_price(g, d, c, gn, &pips, false) {
         return Ok(());
     }
-    let paid = crate::engine::mana::pay_spell(g, d, c, gn, &pips, false);
-    if !paid? {
-        return Ok(());
-    }
-    crate::glog!(g, "  {} casts {MANDATE} ({unblocked} damage coming)", g.player(d).name);
-    crate::engine::cast::cast_card(g, d, c, "hand", Ctx::default())?;
+    let pay = |h: &mut Game| {
+        let paid = crate::engine::mana::pay_price(h, d, c, gn, &pips, false)?;
+        if paid {
+            crate::glog!(h, "  {} casts {MANDATE} ({unblocked} damage coming)", h.player(d).name);
+        }
+        Ok(paid)
+    };
+    let _ = crate::engine::cast::cast_held(g, d, c, "hand", "hand", Ctx::default(), pay)?;
     Ok(())
 }
 
@@ -429,7 +431,9 @@ fn innkeeper_level_up(g: &mut Game, src: PermId, p: PlayerId, level: i64) -> Res
     {
         return Ok(false);
     }
-    crate::engine::mana::pay(g, p, generic, "G", false)?;
+    if !crate::engine::mana::pay(g, p, generic, "G", false)? {
+        return Ok(false);
+    }
     if crate::engine::stack::ability_window(g, p, Some(src), &format!("level {level}"), None, None)? && live(g, src) {
         // no new timestamp: the level's ability is granted by the Class's own static ability (CR 613.7a, 716.2a)
         g.perm_mut(src).data.set(DataKey::Level, Val::Int(level));
@@ -440,7 +444,7 @@ fn innkeeper_level_up(g: &mut Game, src: PermId, p: PlayerId, level: i64) -> Res
 }
 
 /// a permanent with counters on it (+1/+1 or -1/-1, loyalty, charge, lore, time, the engine's other counters)
-fn has_counters(g: &Game, m: PermId) -> bool {
+pub(crate) fn has_counters(g: &Game, m: PermId) -> bool {
     let x = g.perm(m);
     x.plus != 0
         || x.loyalty.is_some_and(|l| l > 0)

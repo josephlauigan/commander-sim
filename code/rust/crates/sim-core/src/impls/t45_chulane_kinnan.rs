@@ -53,7 +53,7 @@ use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::{castable, copy_spell, discard_worst, on_cast};
 use crate::engine::life::{gain, lose_life};
 use crate::engine::mana::{
-    Source, Unit, can_pay, can_pay_spell, cost_of, land_colors_now, mana_units, pay, pay_spell, plan_pay,
+    Source, Unit, can_pay, can_pay_price, can_pay_spell, cost_of, land_colors_now, mana_units, pay, pay_spell, plan_pay,
 };
 use crate::engine::removal::apply_removal;
 use crate::engine::stack::{ability_window, counter_window, trigger_window};
@@ -146,7 +146,7 @@ fn rebuy_value(g: &Game, p: PlayerId, x: PermId) -> f64 {
     }
     let (gn, pips) = cost_of(g, p, cd);
     let free = mine(g, p, ALUREN).is_some() && g.db.get(cd).cmc <= 3; // Aluren: cast without paying its mana cost
-    if !free && !can_pay_spell(g, p, cd, gn, &pips, false) {
+    if !free && !can_pay_price(g, p, cd, gn, &pips, false) {
         return 0.0;
     }
     let chulane = mine(g, p, CHULANE).is_some();
@@ -413,7 +413,9 @@ fn skite_redirect(
         return Ok(false);
     }
     if can_pay(g, p, 0, "U", false) {
-        pay(g, p, 0, "U", false)?;
+        if !pay(g, p, 0, "U", false)? {
+            return Ok(false);
+        }
     } else if g.player(p).life > 10 {
         lose_life(g, p, 2, Some(p), "other", None)?;
     } else {
@@ -509,8 +511,7 @@ fn archaic_cast(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
         if crate::human::choices::pay_tax(g, caster, 2, "Wandering Archaic (or its owner may copy the spell)")? {
             return Ok(());
         }
-    } else if worth >= 2.0 && can_pay(g, caster, 2, "", false) {
-        pay(g, caster, 2, "", false)?;
+    } else if worth >= 2.0 && can_pay(g, caster, 2, "", false) && pay(g, caster, 2, "", false)? {
         crate::glog!(g, "    {} pays {{2}} (Wandering Archaic)", pname(g, caster));
         return Ok(());
     }
@@ -548,7 +549,10 @@ fn vastlands_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     crate::ai::decks::remove_from_hand(g, p, c);
-    pay_spell(g, p, c, 3, "", false)?;
+    if !pay_spell(g, p, c, 3, "", false)? {
+        g.player_mut(p).hand.push(c); // unpaid: the card stays in hand
+        return Ok(false);
+    }
     let pl = g.player_mut(p);
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);

@@ -427,7 +427,11 @@ fn check_ultimate_draw_triggers(human: bool) {
     if human {
         human_use(&mut g, w, "-6");
     } else {
-        ai_use(&mut g, w, "-6");
+        // (`perform` does not make a play that kills its player: the ability is run as `perform` would run it)
+        let a = options(&mut g, w).into_iter().find(|o| o.label.ends_with("-6")).unwrap().act.unwrap();
+        let sim_core::hooks::Action::Ability { src, f, arg } = a else { panic!("the card's own ability") };
+        assert!(!perform(&mut g, P0, &a).unwrap(), "refused: Sheoldred kills P0");
+        assert!(f(&mut g, src, P0, arg).unwrap());
     }
     assert_eq!(g.perm(a).plus, 3, "draw triggers wait until the ultimate finishes drawing and placing counters");
     life::check_state(&mut g).unwrap();

@@ -275,7 +275,6 @@ const ASKS_TWICE_BY_DESIGN: &[&str] = &[];
 /// a new gap fails the test.
 /// (2026-11-05: Doomsday and Ponder, listed by the rewire, were fixed by the doomsday branch.)
 const TO_FIX: &[&str] = &[
-    "vren: Lim-Dûl's Vault", // found 2026-12-14 (JD put it in the Garth list): the repeat-or-keep choice and the order of the top five resolve without asking the person; cause not investigated, open for JD (not accepted).
     "captain_sisay: Eternal Witness", // found 2026-12-19 (JD put it in the Emiel list): the optional return of a card from the graveyard resolves without asking the person; cause not investigated, open for JD (not accepted).
     "molecule_man: Belbe's Portal", // found 2026-12-30 (JD put it in the Molecule Man list): Unmodeled: the creature type is not chosen as it enters; open for JD (not accepted).
     "molecule_man: Inventors' Fair", // found 2026-12-13 (JD put it in the Ulamog list): the search is an activated ability, not an enter effect, so the probe never uses it, exactly as for the Karn list's copy (whose person path play_karn_abilities inventors_fair_searches_with_three_artifacts pins on the Karn table); listed here as not yet probed on this deck, open for JD (not accepted).

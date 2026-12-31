@@ -73,7 +73,10 @@ pub fn redirect_lightning_life(g: &Game, p: PlayerId) -> Option<bool> {
     let c = g.db.id("Redirect Lightning")?;
     if can_pay_spell(g, p, c, 2, "R", false) {
         Some(false)
-    } else if can_pay_spell(g, p, c, 0, "R", false) && g.player(p).life > 10 {
+    } else if can_pay_spell(g, p, c, 0, "R", false)
+        && g.player(p).life > 10
+        && crate::engine::mana::can_pay_life(g, p, 5)
+    {
         Some(true)
     } else {
         None
@@ -104,22 +107,30 @@ pub fn redirect_removal(
     }
     let Some(t) = redirect_to(g, actor, &kind, m) else { return Ok(false) };
     for name in ["Redirect Lightning", "Untimely Malfunction", "Ricochet Trap"] {
-        let Some(c) = g.db.id(name).filter(|c| g.player(owner).hand.contains(c)) else { continue };
+        let castable =
+            |c: &CardId| g.player(owner).hand.contains(c) && crate::engine::cast::castable(g, owner, *c, "hand");
+        let Some(c) = g.db.id(name).filter(castable) else { continue };
         match name {
             "Redirect Lightning" => {
                 let Some(life) = redirect_lightning_life(g, owner) else { continue };
                 if life {
-                    pay_spell(g, owner, c, 0, "R", false)?;
+                    if !pay_spell(g, owner, c, 0, "R", false)? {
+                        return Ok(false);
+                    }
                     lose_life(g, owner, 5, Some(owner), "other", None)?;
                 } else {
-                    pay_spell(g, owner, c, 2, "R", false)?;
+                    if !pay_spell(g, owner, c, 2, "R", false)? {
+                        return Ok(false);
+                    }
                 }
             }
             "Untimely Malfunction" => {
                 if !can_pay_spell(g, owner, c, 1, "R", false) {
                     continue;
                 }
-                pay_spell(g, owner, c, 1, "R", false)?;
+                if !pay_spell(g, owner, c, 1, "R", false)? {
+                    return Ok(false);
+                }
             }
             _ => {
                 // Ricochet Trap: change the target of a spell; {R} if an opponent cast a blue spell this turn
@@ -127,7 +138,9 @@ pub fn redirect_removal(
                 if !can_pay_spell(g, owner, c, gn, pips, false) {
                     continue;
                 }
-                pay_spell(g, owner, c, gn, pips, false)?;
+                if !pay_spell(g, owner, c, gn, pips, false)? {
+                    return Ok(false);
+                }
             }
         }
         cast_from_hand(g, owner, c)?;
@@ -160,11 +173,18 @@ fn redirect_held(g: &Game, q: PlayerId) -> Option<CardId> {
 /// (the caller then changes the item's target); the card is in the graveyard either way.
 fn cast_redirect(g: &mut Game, q: PlayerId, c: CardId, id: u32) -> Res<bool> {
     let Some(life) = redirect_lightning_life(g, q) else { return Ok(false) };
+    if !crate::engine::cast::castable(g, q, c, "hand") {
+        return Ok(false);
+    }
     if life {
-        pay_spell(g, q, c, 0, "R", false)?;
+        if !pay_spell(g, q, c, 0, "R", false)? {
+            return Ok(false);
+        }
         lose_life(g, q, 5, Some(q), "other", None)?;
     } else {
-        pay_spell(g, q, c, 2, "R", false)?;
+        if !pay_spell(g, q, c, 2, "R", false)? {
+            return Ok(false);
+        }
     }
     remove_card(&mut g.player_mut(q).hand, c);
     let pl = g.player_mut(q);
@@ -241,6 +261,7 @@ pub fn redirect_counter(g: &mut Game, q: PlayerId, id: u32) -> Res<bool> {
                 && x.controller != q
                 && !x.countered
                 && x.card.is_some_and(|s| crate::engine::stack::counter_ok(g, ctr, s))
+                && crate::engine::stack::counter_aim_ok(g, it.controller, ctr, x)
                 && crate::engine::stack::counterable(g, x)
         })
         .map(|x| {
@@ -294,11 +315,14 @@ fn malfunction_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<S
 // ================================================================== Pyrokinesis
 /// the red cards in p's hand other than `card` (Pyrokinesis exiles one instead of paying {4}{R}{R})
 pub fn red_pitch(g: &Game, p: PlayerId, card: CardId) -> Vec<CardId> {
-    g.player(p).hand.iter().copied().filter(|&x| x != card && g.db.get(x).colors.has('R')).collect()
+    crate::impls::vivi_spells::red_cards(g, p, card)
 }
 
 /// Pyrokinesis' alternative cost: exile a red card from p's hand (the least useful one). False if there is none.
 pub fn pay_pyro_pitch(g: &mut Game, p: PlayerId, card: CardId) -> Res<bool> {
+    if crate::human::is_human(g, p) {
+        return crate::impls::vivi_spells::pitch_red(g, p, card);
+    }
     let pitch = red_pitch(g, p, card);
     let Some(x) = crate::engine::zones::min_by(&pitch, |c| crate::engine::tutors::card_worth(g, p, c, false)) else {
         return Ok(false);
@@ -345,6 +369,10 @@ pub fn pyro_split(g: &Game, p: PlayerId, first: Option<PermId>) -> Vec<(PermId, 
 
 /// Pyrokinesis: 4 damage divided among any number of target creatures
 fn pyro_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
+    if ctx.mode == Some("split") {
+        crate::impls::vivi_spells::pyro_person_split(g, p, ctx)?; // a person's targets and division
+        return Ok("gy");
+    }
     let split = pyro_split(g, p, ctx.target);
     let targets: Vec<PermId> = split.iter().map(|x| x.0).collect();
     crate::engine::damage::with_targets(g, p, &targets, |g| {
@@ -421,7 +449,11 @@ fn gy_exile_picks(g: &Game, p: PlayerId, x: i32) -> Vec<(PlayerId, CardId)> {
 /// exile up to X cards from graveyards: 1.5 when an opponent has a creature card there.
 fn kozilek_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
     let x = ctx.x.max(0);
-    let target = exile_target_for(g, p, c, x);
+    // the creature it was aimed at as it was cast, else the best X reaches
+    let target = ctx
+        .target
+        .filter(|&m| g.perm(m).on_bf && g.is_creature(m) && crate::engine::removal::x_allows(g, c, x, m))
+        .or_else(|| exile_target_for(g, p, c, x));
     let picks = gy_exile_picks(g, p, x);
     let mut modes: Vec<(f64, u8)> = vec![
         (2.0 + 0.01, 1),                                  // scry X, draw a card
@@ -431,6 +463,8 @@ fn kozilek_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> 
     ];
     modes.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap());
     modes.truncate(2);
+    // carried out in the printed order (CR 608.2c): Spawn, scry and draw, exile a creature, graveyards
+    modes.sort_by_key(|&(_, mode)| [2, 1, 0, 3][mode as usize]);
     // an unpaid ward on the creature counters the whole spell (CR 702.21a)
     let warded: Vec<PermId> = target.filter(|_| modes.iter().any(|m| m.1 == 0)).into_iter().collect();
     crate::engine::damage::with_targets(g, p, &warded, |g| kozilek_modes(g, p, c, x, target, &modes, &picks))?;
@@ -733,7 +767,9 @@ fn splendor_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.perm(src).on_bf || !g.player(q).alive || !can_pay(g, p, 2, "W", false) {
         return Ok(false);
     }
-    pay(g, p, 2, "W", false)?;
+    if !pay(g, p, 2, "W", false)? {
+        return Ok(false);
+    }
     if !crate::engine::stack::ability_window(g, p, Some(src), "two target players each draw a card", Some(3.0), None)? {
         return Ok(true);
     }

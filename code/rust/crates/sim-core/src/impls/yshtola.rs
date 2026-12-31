@@ -32,7 +32,7 @@ use crate::engine::tutors::{card_worth, tutor};
 use crate::engine::values::{card_name, epow, protected_from, pval, threat, untargetable};
 use crate::engine::zones::{Enter, die, discard_cards, draw, enter, max_by, min_by};
 use crate::flow::Res;
-use crate::hooks::{Action, Opt, Registry, Src};
+use crate::hooks::{Action, Damage, DamageWatch, Opt, Registry, Src};
 use crate::human::{cards, choices, human_of};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::impls::common::{AURA, AuraSpec, aura};
@@ -126,18 +126,13 @@ pub fn ysh_drain(g: &mut Game, o: PlayerId, src: PermId) -> Res {
     g.player_mut(o).milestone.entry("yshtola").or_insert(turns);
     g.player_mut(o).stat("ysh_triggers", 1);
     crate::glog!(g, "    Y'shtola deals 2 damage to each opponent; {} gains 2 life", pname(g, o));
-    let mut hit = 0;
-    for q in g.opps(o).collect::<Vec<_>>() {
-        let before = g.player(q).life;
-        lose_life(g, q, 2, Some(o), "triggers", Some(true))?;
-        if g.player(q).life < before {
-            hit += 1;
+    // her damage: what watches it (Curiosity on her) triggers once for each opponent, after the whole ability
+    crate::impls::noncombat_damage::dealing(g, Some(src), |g| {
+        for q in g.opps(o).collect::<Vec<_>>() {
+            lose_life(g, q, 2, Some(o), "triggers", Some(true))?;
         }
-    }
-    gain(g, o, 2)?;
-    if g.perm(src).on_bf && g.perm(src).owner == o && hit > 0 {
-        curiosity_draws(g, src, hit)?;
-    }
+        gain(g, o, 2)
+    })?;
     check_state(g)
 }
 
@@ -155,64 +150,44 @@ fn ysh_end(g: &mut Game, src: Src, _p: PlayerId) -> Res {
 }
 
 // ======================================================== Curiosity
-/// on Y'shtola (her trigger hits every opponent), else your best evasive creature
-fn curiosity_host(g: &mut Game, p: PlayerId, a: PermId) -> Res<Option<PermId>> {
-    if human_of(g, p).is_some() {
-        return Ok(None); // the person picks (common.human_aura_host)
+// (Ophidian Eye has the same trigger: `impls::vivi_cards`)
+/// the AI's host: Y'shtola (her trigger hits every opponent), else Vivi Ornitier (the same), else your best evasive
+/// creature
+fn curiosity_host(g: &Game, p: PlayerId, cands: &[PermId]) -> Option<PermId> {
+    if let Some(y) = ysh_perm(g, p).filter(|y| cands.contains(y)) {
+        return Some(y);
     }
-    if let Some(y) = ysh_perm(g, p)
-        && !crate::impls::zur::untargetable_by_you(g, y)
-    {
-        return Ok(Some(y));
+    if let Some(&v) = cands.iter().find(|&&m| crate::impls::vivi_cards::is_vivi(g, m)) {
+        return Some(v);
     }
-    let cands: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
-        .copied()
-        .filter(|&m| g.is_creature(m) && !g.perm(m).phased && m != a && !g.perm(m).noatk)
-        .collect();
-    Ok(max_by(&cands, |m| (if g.perm(m).fly { 3.0 } else { 0.0 }) + epow(g, m) as f64 + pval(g, m) * 0.2))
+    let cands: Vec<PermId> = cands.iter().copied().filter(|&m| !g.perm(m).noatk).collect();
+    max_by(&cands, |m| (if g.perm(m).fly { 3.0 } else { 0.0 }) + epow(g, m) as f64 + pval(g, m) * 0.2)
 }
 
-static CURIOSITY: AuraSpec = AuraSpec { target: "either", host_pick: Some(curiosity_host), ..AURA };
+pub(crate) static CURIOSITY: AuraSpec =
+    AuraSpec { target: "either", cast_target: true, cast_pick: Some(curiosity_host), ..AURA };
 
-/// yshtola.may_draw: draws are skipped with three cards or fewer left in the library
+/// yshtola.may_draw: the AI leaves the cards its next draws need (`guards::library_reserve`)
 fn may_draw(g: &Game, p: PlayerId) -> bool {
-    g.player(p).library.len() > 3 || (crate::human::is_human(g, p) && !g.player(p).library.is_empty()) // a person decides for themselves
+    let left = g.player(p).library.len();
+    left > 0 && crate::ai::guards::may_draw(g, p, 1) // a person decides for themselves
 }
 
-/// whenever the enchanted creature deals combat damage to an opponent, you draw
-fn curiosity(g: &mut Game, src: Src, _p: PlayerId, a: PermId, d: PlayerId, dmg: i32) -> Res {
+/// "enchanted creature deals damage to an opponent", combat or not, as the damage is dealt
+fn curiosity_sees(g: &Game, src: Src, hit: &Damage) -> bool {
+    hit.source.is_some() && hit.source == g.perm(src).attached && g.opps(g.perm(src).owner).any(|q| q == hit.d)
+}
+
+fn curiosity_hit(g: &mut Game, src: Src, _hit: Damage) -> Res {
+    // its condition was read as the damage was dealt (`curiosity_sees`): the host may have left since
     let o = g.perm(src).owner;
-    if Some(a) != g.perm(src).attached || !g.opps(o).any(|q| q == d) || dmg <= 0 || !may_draw(g, o) {
+    if !may_draw(g, o) || !may_window(g, o, Some(src), "draw a card", None)? {
         return Ok(());
     }
-    if !may_window(g, o, Some(src), "draw a card", None)? {
-        return Ok(());
-    }
-    draw(g, o, 1, false)
+    crate::impls::noncombat_damage::draw(g, o, 1)
 }
 
-/// yshtola.curiosity_draws: creature (Y'shtola) dealt damage to n opponents outside combat: each Curiosity on it draws n
-pub fn curiosity_draws(g: &mut Game, creature: PermId, n: usize) -> Res {
-    for a in g.auras.clone() {
-        let x = g.perm(a);
-        if x.attached != Some(creature) || !name_is(g, a, "Curiosity") || x.phased || !x.on_bf {
-            continue;
-        }
-        let o = x.owner;
-        for _ in 0..n {
-            if !may_draw(g, o) {
-                break;
-            }
-            if may_window(g, o, Some(a), "draw a card", None)? {
-                draw(g, o, 1, false)?;
-            }
-        }
-    }
-    Ok(())
-}
+pub(crate) const CURIOSITY_DAMAGE: DamageWatch = DamageWatch { combat: true, sees: curiosity_sees, run: curiosity_hit };
 
 // ======================================================== the drain package
 /// yshtola.drain_extra: life each opponent also loses for each time you gain life (Marauding Blight-Priest)
@@ -432,7 +407,9 @@ fn inheritance_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool>
     if !g.perm(src).on_bf || g.perm(src).owner != p || !can_pay(g, p, 5, "B", false) || !g.player(t).alive {
         return Ok(false);
     }
-    pay(g, p, 5, "B", false)?;
+    if !pay(g, p, 5, "B", false)? {
+        return Ok(false);
+    }
     inheritance_sac(g, p, src, t)?;
     Ok(true)
 }
@@ -524,7 +501,9 @@ fn syphon_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !x.on_bf || x.owner != p || x.tapped || !hand_has(g, p, worst) || !can_pay(g, p, 2, "B", false) {
         return Ok(false);
     }
-    pay(g, p, 2, "B", false)?;
+    if !pay(g, p, 2, "B", false)? {
+        return Ok(false);
+    }
     g.perm_mut(src).tapped = true;
     discard_cards(g, p, &[worst])?;
     syphon(g, p, src)?;
@@ -889,7 +868,9 @@ fn cap_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !x.on_bf || x.owner != p || x.tapped || !can_pay(g, p, cost, "", false) || !g.player(q).alive {
         return Ok(false);
     }
-    pay(g, p, cost, "", false)?;
+    if !pay(g, p, cost, "", false)? {
+        return Ok(false);
+    }
     cap_use(g, p, src, q)?;
     Ok(true)
 }
@@ -1055,7 +1036,8 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     y.cast = Some(ysh_cast);
     y.end_step = Some(ysh_end);
     aura(r, db, "Curiosity", &CURIOSITY)?;
-    r.card(db, "Curiosity")?.combat_damage = Some(curiosity);
+    let c = r.card(db, "Curiosity")?;
+    c.damage_opp = Some(CURIOSITY_DAMAGE);
     r.card(db, "Marauding Blight-Priest")?.gain_life = Some(priest);
     for n in ["Exsanguinate", "Debt to the Deathless"] {
         let c = r.card(db, n)?;

@@ -275,7 +275,8 @@ pub fn portal_pick(g: &Game, p: PlayerId) -> Res<Option<(CardId, PlayerId)>> {
 pub fn free_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res<Option<(Ctx, super::specs::Costs)>> {
     let name = g.db.get(c).name.to_string();
     let mut ctx = Ctx::default();
-    if let Some(tgts) = legal::spell_targets(g, p, c) {
+    if let Some(mut tgts) = choices::cast_aim(g, p, c, &mut ctx)? {
+        tgts.retain(|x| !matches!(x, Target::Perm(m) if !crate::engine::removal::x_allows(g, c, 0, *m)));
         if tgts.is_empty() {
             return Ok(None); // no legal target: it can't be cast now
         }
@@ -375,7 +376,7 @@ pub fn sylvan_library(g: &mut Game, p: PlayerId) -> Res {
     )?;
     for c in picked {
         let name = choices::card_label(g, c);
-        let can_pay = g.player(p).life >= 4;
+        let can_pay = crate::engine::mana::can_pay_life(g, p, 4);
         let mut labels = vec!["put it on top of your library".to_string()];
         if can_pay {
             labels.push("pay 4 life and keep it".to_string());

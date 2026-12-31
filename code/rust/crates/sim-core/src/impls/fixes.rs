@@ -7,7 +7,7 @@ use crate::engine::cast::{castable, on_cast};
 use crate::engine::hooks::hooked;
 use crate::engine::life::{gain, lose_life};
 use crate::engine::mana::{
-    Source, Unit, can_pay, can_pay_spell, cost_of, pay, pay_spell, total_mana, total_mana_spell,
+    Source, Unit, can_pay, can_pay_price, cost_of, pay, pay_price, total_mana, total_mana_spell,
 };
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
@@ -77,7 +77,7 @@ fn aetherize(
         return Ok(());
     }
     let (gn, pips) = cost_of(g, d, c);
-    if !can_pay_spell(g, d, c, gn, &pips, false) {
+    if !can_pay_price(g, d, c, gn, &pips, false) {
         return Ok(());
     }
     let power: i32 =
@@ -86,7 +86,9 @@ fn aetherize(
     if (power as f64) < (8.0f64).max(g.player(d).life as f64 / 3.0) && toks < 4 {
         return Ok(());
     }
-    pay_spell(g, d, c, gn, &pips, false)?;
+    if !pay_price(g, d, c, gn, &pips, false)? {
+        return Ok(());
+    }
     remove_card(&mut g.player_mut(d).hand, c);
     crate::glog!(g, "  {} casts Aetherize", pname(g, d));
     on_cast(g, d, c)?;
@@ -252,8 +254,15 @@ fn drs_pay(g: &mut Game, src: PermId, p: PlayerId, q: PlayerId, x: CardId, pip: 
         g.perm_mut(src).tapped = false;
         return Ok(false);
     }
+    let at = g.player(q).gy.iter().position(|&c| c == x).unwrap_or(0);
     remove_card(&mut g.player_mut(q).gy, x);
-    pay(g, p, 0, pip, false)?;
+    if !pay(g, p, 0, pip, false)? {
+        // cancelled: nothing was paid
+        let gy = &mut g.player_mut(q).gy;
+        gy.insert(at.min(gy.len()), x);
+        g.perm_mut(src).tapped = false;
+        return Ok(false);
+    }
     g.player_mut(q).exile.push(x);
     Ok(true)
 }
@@ -309,7 +318,9 @@ fn clancaller_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool>
     if g.perm(src).tapped || find(g).is_none() || !can_pay(g, p, 4, "GG", false) {
         return Ok(false);
     }
-    pay(g, p, 4, "GG", false)?;
+    if !pay(g, p, 4, "GG", false)? {
+        return Ok(false);
+    }
     g.perm_mut(src).tapped = true;
     if !ability_window(g, p, Some(src), "search for Elvish Clancaller", None, None)? {
         return Ok(true);
@@ -645,7 +656,9 @@ fn foundry_untap(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool>
     if !g.perm(src).tapped || !can_pay(g, p, cost, "", false) {
         return Ok(false);
     }
-    pay(g, p, cost, "", false)?;
+    if !pay(g, p, cost, "", false)? {
+        return Ok(false);
+    }
     if ability_window(g, p, Some(src), "untap", None, None)? {
         g.perm_mut(src).tapped = false;
     }
@@ -665,7 +678,9 @@ fn foundry_make(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     {
         return Ok(false);
     }
-    pay(g, p, cost, "", false)?;
+    if !pay(g, p, cost, "", false)? {
+        return Ok(false);
+    }
     g.perm_mut(src).tapped = true;
     if let Some(f) = fod {
         leave(g, f)?;
@@ -859,7 +874,9 @@ fn vault_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
     if avail - 1 < need {
         return Ok(());
     }
-    pay(g, o, 4, "", false)?;
+    if !pay(g, o, 4, "", false)? {
+        return Ok(());
+    }
     g.perm_mut(src).tapped = false;
     crate::glog!(g, "    {} pays {{4}} to untap Mana Vault", pname(g, o));
     Ok(())

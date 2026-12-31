@@ -231,7 +231,7 @@ fn banner_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 
 // ================================================================== Bounty of Skemfar
 fn bounty_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
-    if g.player(p).library.len() >= 6 { 52 } else { 0 }
+    if crate::ai::guards::may_draw_keeping(g, p, 2, 6) { 52 } else { 0 }
 }
 
 fn bounty(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
@@ -297,7 +297,9 @@ pub(crate) fn crown_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).gy.contains(&c) || !can_pay(g, p, 2, "G", false) {
         return Ok(false);
     }
-    pay(g, p, 2, "G", false)?;
+    if !pay(g, p, 2, "G", false)? {
+        return Ok(false);
+    }
     crate::engine::stack::ability_run(g, p, None, Some(c), "return it to hand", None, None, |g| {
         let gy = &mut g.player_mut(p).gy;
         let Some(i) = gy.iter().position(|&x| x == c) else { return Ok(()) };
@@ -507,11 +509,20 @@ fn morcant_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
 
 // ================================================================== Miara, Thorn of the Glade
 fn miara_draw(g: &mut Game, src: Src, me: PlayerId) -> Res {
-    if g.player(me).life <= 6 || !can_pay(g, me, 1, "", false) || g.player(me).library.is_empty() {
+    let human = crate::human::is_human(g, me); // a person decides for themselves, and is asked
+    if !can_pay(g, me, 1, "", false)
+        || !crate::engine::mana::can_pay_life(g, me, 1)
+        || !human && (g.player(me).life <= 6 || g.player(me).library.is_empty())
+    {
         return Ok(());
     }
-    if trigger_window(g, me, Some(src), "pay {1} and 1 life: draw a card", None)? && can_pay(g, me, 1, "", false) {
-        pay(g, me, 1, "", false)?;
+    if trigger_window(g, me, Some(src), "pay {1} and 1 life: draw a card", None)?
+        && can_pay(g, me, 1, "", false)
+        && (!human || crate::human::choices::yes_no(g, me, "Miara: pay {1} and 1 life to draw a card?")?)
+    {
+        if !pay(g, me, 1, "", false)? {
+            return Ok(());
+        }
         lose_life(g, me, 1, Some(me), "other", None)?;
         draw(g, me, 1, false)?;
     }
@@ -622,7 +633,9 @@ fn rhys_regen(g: &mut Game, m: PermId) -> Res<bool> {
         if pval(g, f) >= pval(g, m) {
             return Ok(false);
         }
-        pay(g, p, 0, "B", false)?;
+        if !pay(g, p, 0, "B", false)? {
+            return Ok(false);
+        }
         f
     };
     crate::glog!(g, "    {} pays {{B}} and sacrifices {} to regenerate Rhys", pname(g, p), g.perm(f).name);

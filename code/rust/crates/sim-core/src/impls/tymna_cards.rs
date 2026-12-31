@@ -14,7 +14,7 @@ use super::partials::eot_kw;
 use crate::ai::hand_key; // --- phase4-hand-off
 use crate::cards::{CardDb, Colors};
 use crate::engine::cast::{castable, casts_this_turn};
-use crate::engine::mana::{Source, Unit, can_pay, can_pay_spell, pay, pay_spell};
+use crate::engine::mana::{Source, Unit, can_pay, can_pay_price, can_pay_spell, pay, pay_spell};
 use crate::engine::pool::Kind;
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
@@ -88,7 +88,7 @@ fn thrasios_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> 
     if crate::engine::values::once_per_turn(g, p, crate::sym::intern(&format!("ty_th_f_{when}"))) {
         g.player_mut(p).stat(crate::sym::intern(&format!("ty_th_turns_{when}")), 1);
     }
-    if !can_pay(g, p, cost, "", false) || g.player(p).library.len() < 3 || super::doomsday::active(g, p) {
+    if !can_pay(g, p, cost, "", false) || thrasios_short(g, p) || super::doomsday::active(g, p) {
         return Ok(vec![]);
     }
     if when == "main2" {
@@ -113,12 +113,18 @@ fn thrasios_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> 
     Ok(vec![ability(u, "Thrasios: scry 1, a land or a card", src, thrasios_go, 0)])
 }
 
+/// is the library too short for Thrasios's {4}? Never for a person who has a card to decide about; the AI leaves what
+/// its next draws need, and its plan keeps a margin of three cards, only while an empty library loses
+fn thrasios_short(g: &Game, p: PlayerId) -> bool {
+    !crate::ai::guards::may_draw_keeping(g, p, 1, 3)
+}
+
 fn thrasios_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     let cost = crate::impls::t6_green1::creature_ability_cost(g, p, 4);
     if super::triskaidekaphile::thrasios_barred(g, p)
         || !g.perm(src).on_bf
         || !can_pay(g, p, cost, "", false)
-        || g.player(p).library.len() < 3
+        || thrasios_short(g, p)
         || super::doomsday::active(g, p)
     {
         return Ok(false);
@@ -128,7 +134,9 @@ fn thrasios_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
         let when = if g.active == Some(p) { "own" } else { "eot" };
         g.player_mut(p).stat(crate::sym::intern(&format!("mn|dig|{when}")), 1);
     }
-    pay(g, p, cost, "", false)?;
+    if !pay(g, p, cost, "", false)? {
+        return Ok(false);
+    }
     if !ability_window(g, p, Some(src), "scry 1, then a land or a card", None, None)? {
         return Ok(true);
     }
@@ -277,6 +285,7 @@ fn abigale_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> R
         || g.active != Some(p)
         || g.perm(src).phased
         || !g.perm(src).data.truthy(DataKey::Prepared)
+        || !super::mine::copy_allowed(g, p, "Heroic Stanza")
         || stanza_pip(g, p).is_none()
         || counter_target(g, p).is_none()
     {
@@ -482,10 +491,8 @@ fn lynx_regen(g: &mut Game, m: PermId) -> Res<bool> {
         if !crate::human::defense::may_pay(g, p, 0, "B", "regeneration", ask)? {
             return Ok(false);
         }
-    } else if !can_pay(g, p, 0, "B", false) {
+    } else if !pay(g, p, 0, "B", false)? {
         return Ok(false);
-    } else {
-        pay(g, p, 0, "B", false)?;
     }
     crate::engine::zones::regenerated(g, m);
     crate::glog!(g, "    {} regenerates", g.perm(m).name);
@@ -824,7 +831,7 @@ fn charm_modes(g: &Game, p: PlayerId) -> Vec<(f64, i64, Option<PermId>)> {
 
 fn charm_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     let (cg, cp) = crate::engine::mana::cost_of(g, p, c);
-    if !can_pay_spell(g, p, c, cg, &cp, false) || !crate::engine::cast::castable(g, p, c, "hand") {
+    if !can_pay_price(g, p, c, cg, &cp, false) || !crate::engine::cast::castable(g, p, c, "hand") {
         return Ok(vec![]);
     }
     let label = |m: i64| match m {
@@ -940,7 +947,7 @@ fn witherbloom_modes(g: &Game, p: PlayerId) -> Vec<(f64, i64, Option<PermId>)> {
 
 fn witherbloom_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     let (cg, cp) = crate::engine::mana::cost_of(g, p, c);
-    if !can_pay_spell(g, p, c, cg, &cp, false) || !crate::engine::cast::castable(g, p, c, "hand") {
+    if !can_pay_price(g, p, c, cg, &cp, false) || !crate::engine::cast::castable(g, p, c, "hand") {
         return Ok(vec![]);
     }
     let label = |m: i64| match m {
@@ -1226,7 +1233,10 @@ fn prison_options(g: &mut Game, l: PermId, p: PlayerId, post: Option<bool>) -> R
         return Ok(vec![]);
     }
     let pl = g.player(p);
-    if pl.lands.len() < 6 || pl.hand.iter().any(|&c| g.db.get(c).land) || pl.library.len() < 8 {
+    if pl.lands.len() < 6
+        || pl.hand.iter().any(|&c| g.db.get(c).land)
+        || !crate::ai::guards::may_draw_keeping(g, p, 1, 8)
+    {
         return Ok(vec![]);
     }
     Ok(vec![Opt {
@@ -1602,7 +1612,11 @@ pub const FARMLAND: &str = "Irrigated Farmland";
 /// another land in hand; never to draw itself out.
 fn farmland_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     let pl = g.player(p);
-    if post == Some(true) || !pl.hand.contains(&c) || pl.library.len() < 8 || !can_pay(g, p, 2, "", false) {
+    if post == Some(true)
+        || !pl.hand.contains(&c)
+        || !crate::ai::guards::may_draw_keeping(g, p, 1, 8)
+        || !can_pay(g, p, 2, "", false)
+    {
         return Ok(vec![]);
     }
     let in_play = pl.lands.len();
@@ -1623,7 +1637,9 @@ fn farmland_cycle(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !can_pay(g, p, 2, "", false) {
         return Ok(false);
     }
-    pay(g, p, 2, "", false)?;
+    if !pay(g, p, 2, "", false)? {
+        return Ok(false);
+    }
     crate::glog!(g, "  {} cycles Irrigated Farmland", g.player(p).name);
     crate::engine::zones::discard_cards(g, p, &[c])?;
     draw(g, p, 1, false)?;
@@ -1698,9 +1714,15 @@ fn blessing_protect(
     }
     crate::ai::decks::remove_from_hand(g, owner_p, c);
     if by_mana {
-        pay_spell(g, owner_p, c, 1, "W", false)?;
+        if !pay_spell(g, owner_p, c, 1, "W", false)? {
+            g.player_mut(owner_p).hand.push(c); // unpaid: the card stays in hand
+            return Ok(false);
+        }
     } else {
-        pay_spell(g, owner_p, c, 1, "", false)?;
+        if !pay_spell(g, owner_p, c, 1, "", false)? {
+            g.player_mut(owner_p).hand.push(c); // unpaid: the card stays in hand
+            return Ok(false);
+        }
         crate::engine::life::lose_life(g, owner_p, 2, Some(owner_p), "life", None)?;
     }
     let pl = g.player_mut(owner_p);
@@ -1787,12 +1809,17 @@ fn archfiend_save(g: &mut Game, src: PermId, p: PlayerId) -> Res<bool> {
     if !can_pay_spell(g, p, c, 3, "W", false) {
         return Ok(false);
     }
-    pay_spell(g, p, c, 3, "W", false)?;
-    crate::glog!(g, "  {} casts {} in response to the oil counter trigger", g.player(p).name, RESTO);
     g.resto_target = Some(src);
-    let r = crate::engine::cast::cast_card(g, p, c, "hand", crate::state::Ctx::default());
+    let pay = |h: &mut Game| {
+        let paid = pay_spell(h, p, c, 3, "W", false)?;
+        if paid {
+            crate::glog!(h, "  {} casts {} in response to the oil counter trigger", h.player(p).name, RESTO);
+        }
+        Ok(paid)
+    };
+    let r = crate::engine::cast::cast_held(g, p, c, "hand", "hand", crate::state::Ctx::default(), pay);
     g.resto_target = None;
-    r?;
+    let _ = r?;
     let saved = !g.perm(src).on_bf;
     if saved {
         g.player_mut(p).stat("archfiend_saved", 1);
@@ -1886,26 +1913,39 @@ fn skrelv_ready(g: &Game, s: PermId, p: PlayerId) -> bool {
     x.on_bf && x.owner == p && !x.tapped && !x.sick && !x.phased && !x.neutered && !silenced(g, p)
 }
 
-/// can p pay {W/P} for Skrelv: {W}, or 2 life above `floor`
+/// can p pay {W/P} for Skrelv: {W}, or 2 life above `floor` (the AI's margin)
 fn skrelv_can_pay(g: &Game, p: PlayerId, floor: i32) -> bool {
-    can_pay(g, p, 0, "W", false) || g.player(p).life > floor
+    can_pay(g, p, 0, "W", false) || g.player(p).life > floor && crate::engine::mana::can_pay_life(g, p, 2)
 }
 
 /// the ability: pay {W/P} and tap Skrelv; `target` (another creature of p's) gets toxic 1 and hexproof from colour
-/// `ch` until end of turn, and can't be blocked by creatures of that colour. Returns false when it isn't legal.
-pub(crate) fn skrelv_activate(g: &mut Game, s: PermId, p: PlayerId, target: PermId, ch: char, floor: i32) -> Res<bool> {
+/// `ch` until end of turn, and can't be blocked by creatures of that colour. `by_mana`: the person's choice of {W} or
+/// life; None: the AI's ({W} if it can). Returns false when it isn't legal.
+pub(crate) fn skrelv_activate(
+    g: &mut Game,
+    s: PermId,
+    p: PlayerId,
+    target: PermId,
+    ch: char,
+    by_mana: Option<bool>,
+) -> Res<bool> {
     let Some((hx, nb)) = skrelv_kws(ch) else { return Ok(false) };
     if !skrelv_ready(g, s, p)
         || target == s
         || !g.perm(target).on_bf
         || g.perm(target).owner != p
         || !g.is_creature(target)
-        || !skrelv_can_pay(g, p, floor)
     {
         return Ok(false);
     }
-    if can_pay(g, p, 0, "W", false) {
-        pay(g, p, 0, "W", false)?;
+    let by_mana = by_mana.unwrap_or_else(|| can_pay(g, p, 0, "W", false));
+    if !by_mana && !crate::engine::mana::can_pay_life(g, p, 2) {
+        return Ok(false);
+    }
+    if by_mana {
+        if !pay(g, p, 0, "W", false)? {
+            return Ok(false);
+        }
     } else {
         crate::engine::life::lose_life(g, p, 2, Some(p), "life", None)?;
     }
@@ -1950,7 +1990,7 @@ fn skrelv_protect(
     let Some(sk) = on_bf_named(g, owner_p, SKRELV).into_iter().find(|&k| k != m && skrelv_ready(g, k, owner_p)) else {
         return Ok(false);
     };
-    if !skrelv_activate(g, sk, owner_p, m, ch, 6)? {
+    if !skrelv_can_pay(g, owner_p, 6) || !skrelv_activate(g, sk, owner_p, m, ch, None)? {
         return Ok(false);
     }
     g.player_mut(owner_p).stat("skrelv_protected", 1);
@@ -2012,7 +2052,7 @@ fn skrelv_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Re
 
 fn skrelv_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     let (a, ch) = (PermId((arg >> 8) as u32), (arg & 0xff) as u8 as char);
-    skrelv_activate(g, src, p, a, ch, 20)
+    Ok(skrelv_can_pay(g, p, 20) && skrelv_activate(g, src, p, a, ch, None)?)
 }
 
 // ------------------------------------------------------------------ Gut Shot
@@ -2021,7 +2061,7 @@ fn skrelv_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
 /// creature, a token that attacks, anything pval 0.9 or more, which an elf is) at any time it has the mana, and otherwise holds it.
 fn gut_shot_options(g: &mut Game, c: CardId, p: PlayerId, _post: Option<bool>) -> Res<Vec<Opt>> {
     let (gn, pips) = crate::engine::mana::cost_of(g, p, c);
-    if !can_pay_spell(g, p, c, gn, &pips, false) {
+    if !can_pay_price(g, p, c, gn, &pips, false) {
         return Ok(vec![]);
     }
     let tg: Vec<PermId> = crate::engine::removal::legal_targets(g, p, "dmg1", "c", false, Some(c))
@@ -2211,8 +2251,14 @@ fn endurance_protect(g: &mut Game, owner_p: PlayerId, m: PermId, kind: Sym, acto
 /// pay for and cast Dark Endurance `c` on m ({1}{B}), apply it if it resolves; true when m has it
 pub fn cast_endurance(g: &mut Game, owner_p: PlayerId, c: CardId, m: PermId) -> Res<bool> {
     const ENDURANCE: &str = "Dark Endurance";
+    if !crate::engine::cast::castable(g, owner_p, c, "hand") {
+        return Ok(false);
+    }
     crate::ai::decks::remove_from_hand(g, owner_p, c);
-    pay_spell(g, owner_p, c, 1, "B", false)?;
+    if !pay_spell(g, owner_p, c, 1, "B", false)? {
+        g.player_mut(owner_p).hand.push(c); // unpaid: the card stays in hand
+        return Ok(false);
+    }
     let pl = g.player_mut(owner_p);
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);

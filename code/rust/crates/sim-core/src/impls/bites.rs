@@ -17,7 +17,7 @@
 use super::partials::eot_kw;
 use crate::cards::CardDb;
 use crate::engine::cast::{castable, is_casts};
-use crate::engine::mana::{can_pay_spell, cost_of};
+use crate::engine::mana::{can_pay_price, cost_of};
 use crate::engine::removal::legal_targets;
 use crate::engine::repl;
 use crate::engine::stack::{may_window, trigger_window};
@@ -52,7 +52,7 @@ fn live_creature(g: &Game, m: PermId) -> bool {
 }
 
 fn deathtouch(g: &Game, m: PermId) -> bool {
-    g.perm(m).dt || crate::engine::combat::kw(g, m, "deathtouch")
+    crate::engine::combat::deathtouch(g, m)
 }
 
 fn is_walker(g: &Game, m: PermId) -> bool {
@@ -66,7 +66,7 @@ pub fn gained_life(g: &Game, p: PlayerId) -> bool {
 
 fn affordable(g: &Game, p: PlayerId, c: CardId) -> bool {
     let (cg, cp) = cost_of(g, p, c);
-    can_pay_spell(g, p, c, cg, &cp, false) && castable(g, p, c, "hand")
+    can_pay_price(g, p, c, cg, &cp, false) && castable(g, p, c, "hand")
 }
 
 fn zero_prio(_g: &Game, _p: PlayerId, _c: CardId) -> i32 {
@@ -343,7 +343,7 @@ fn track_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> 
 }
 
 fn track_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
-    if g.player(p).library.len() < 8 { 0 } else { 32 }
+    if crate::ai::guards::may_draw_keeping(g, p, 1, 8) { 32 } else { 0 }
 }
 
 // ------------------------------------------------------------------ cost reductions
@@ -385,7 +385,8 @@ pub fn becomes_target(g: &mut Game, m: PermId, _by: PlayerId) -> Res {
         return Ok(());
     }
     let o = owner(g, m);
-    if (g.player(o).library.len() > 2 || (crate::human::is_human(g, o) && !g.player(o).library.is_empty()))
+    if !g.player(o).library.is_empty()
+        && crate::ai::guards::may_draw_keeping(g, o, 1, 3)
         && may_window(g, o, Some(m), "you may draw a card", Some(3.0))?
     {
         draw(g, o, 1, false)?;

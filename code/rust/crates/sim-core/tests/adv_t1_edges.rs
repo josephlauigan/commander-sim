@@ -241,7 +241,8 @@ fn person_can_pay_exactly_two_life() {
     let mut g = tbl();
     g.player_mut(P0).life = 2;
     pool(&mut g, P0, &[('C', 1)]);
-    person(&mut g, |_| panic!("one payment way"));
+    // (life is never paid without the person choosing it, even as the only way)
+    person(&mut g, |r| choose(r, "2 life"));
     assert_eq!(mana::pay_phyrexian(&mut g, P0, 1, "G", "G", "probe").unwrap(), Some(2));
     assert_eq!(g.player(P0).life, 0);
 }

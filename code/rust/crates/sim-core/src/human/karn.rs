@@ -367,10 +367,12 @@ fn bauble(g: &mut Game, p: PlayerId, m: PermId, hand: bool) -> Res<Why> {
     if let Some(why) = tap_ok(g, m, false) {
         return Ok(Some(why));
     }
-    let who: Vec<PlayerId> =
-        g.players.iter().filter(|q| q.alive && (!hand || !q.hand.is_empty())).map(|q| q.id).collect();
+    let who: Vec<PlayerId> = crate::engine::values::target_players(g, p, crate::cards::Colors::NONE)
+        .into_iter()
+        .filter(|&q| !hand || !g.player(q).hand.is_empty())
+        .collect();
     if who.is_empty() {
-        return Ok(Some("No player has a card in hand to look at.".into()));
+        return Ok(Some("No player you can target has a card to look at.".into()));
     }
     let labels: Vec<String> = who.iter().map(|&q| legal::describe_target(g, p, Target::Player(q))).collect();
     let nm = g.perm(m).name.to_string();
@@ -557,7 +559,7 @@ fn forge(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     if let Some(why) = tap_ok(g, m, false) {
         return Ok(Some(why));
     }
-    if g.player(p).life <= 1 {
+    if !crate::engine::mana::can_pay_life(g, p, 1) {
         return Ok(Some("You can't pay 1 life.".into()));
     }
     via_ability(g, p, m, crate::impls::karn_engines::forge_exile, 0, "Mystic Forge")
@@ -986,7 +988,7 @@ fn war_room(g: &mut Game, p: PlayerId, l: PermId) -> Res<Why> {
         return Ok(Some(why));
     }
     let n = g.player(p).ident.count() as i32;
-    if g.player(p).life < n {
+    if !crate::engine::mana::can_pay_life(g, p, n) {
         return Ok(Some(format!("War Room: you can't pay {n} life.")));
     }
     if let Some(why) = need(g, p, 3, "", "War Room") {

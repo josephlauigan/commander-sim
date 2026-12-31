@@ -57,7 +57,10 @@ pub fn available(g: &Game, p: PlayerId, c: CardId, spell: Option<CardId>) -> boo
     let zone = if g.player(p).hand.contains(&c) {
         "hand"
     } else {
-        match crate::engine::gycast::counter_permission(g, p, c) {
+        use crate::engine::gycast::{counter_permission, gyp};
+        // a counter's graveyard permission, else any other (Yawgmoth's Will lets an alternative cost be paid; escape
+        // and flashback are alternative costs themselves, CR 118.9a)
+        match counter_permission(g, p, c).or_else(|| gyp(g, p, c)) {
             Some(gp) if !crate::engine::gycast::counter_mana_only(&gp) => crate::engine::gycast::gyp_zone(&gp),
             _ => return false,
         }

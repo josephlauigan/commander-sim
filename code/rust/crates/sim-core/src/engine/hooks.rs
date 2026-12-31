@@ -522,6 +522,10 @@ pub fn attack_for(g: &Game, src: PermId, imp: &CardImpl, call: &Call) -> Option<
 
 /// Run src's hook for event e with these arguments (a trigger resolving, or a hook marked at once).
 pub fn run_hook(g: &mut Game, src: PermId, e: Event, call: &Call) -> Res {
+    crate::impls::noncombat_damage::dealing(g, Some(src), |g| run_hook_from(g, src, e, call))
+}
+
+fn run_hook_from(g: &mut Game, src: PermId, e: Event, call: &Call) -> Res {
     let Some(c) = g.perm(src).cd else { return Ok(()) };
     let Some(imp) = g.registry.get(c).copied() else { return Ok(()) };
     match (e, call) {
@@ -583,6 +587,7 @@ pub fn run_hook(g: &mut Game, src: PermId, e: Event, call: &Call) -> Res {
             imp.token_created.map_or(Ok(()), |f| f(g, src, *p, kinds, *n))
         }
         (Event::CreatureToGy, Call::Leaves { m }) => imp.creature_to_gy.map_or(Ok(()), |f| f(g, src, *m)),
+        (Event::DamageOpp, Call::DamageOpp(hit)) => imp.damage_opp.map_or(Ok(()), |w| (w.run)(g, src, *hit)),
         (Event::Copycast, Call::Copycast { p, effect }) => imp.copycast.map_or(Ok(()), |f| f(g, src, *p, *effect)),
         (Event::CombatStart, Call::Player { p }) => {
             // the attacking tokens it made join the attack (cardcode::combat_start collects g.new_attackers)

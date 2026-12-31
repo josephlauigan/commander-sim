@@ -98,6 +98,7 @@ pub fn spec(name: &str) -> Option<&'static [Ask]> {
         "Blood on the Snow" => &[Ask::Mode(BLOOD)],
         "Comet Storm" => &[Ask::Comet],
         "Sign in Blood" => &[Ask::Target(Tk::Player)],
+        "Twisted Image" | "Wild Ride" => &[Ask::Target(Tk::Creature)],
         "Cost of Brilliance" | "Painful Lesson" | "Peer into the Abyss" | "Decorum Dissertation" => {
             &[Ask::Target(Tk::Player)]
         }
@@ -601,14 +602,61 @@ pub fn pay_costs(g: &mut Game, p: PlayerId, c: CardId, costs: &Costs) -> Res {
     Ok(())
 }
 
-/// What comes out of the mana left in the pool (X, kicks) and the targets that depend on it. Pays that mana.
-pub fn choose_post(g: &mut Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> Res {
+/// The price of the spell being cast, while its X and kickers are chosen. Nothing is paid here: each choice is added to
+/// the one total, which is paid at once (CR 601.2b, 601.2f)
+pub struct Price<'a> {
+    /// the whole price with `more` generic mana and `syms` symbols of additional cost in the total
+    pub at: &'a dyn Fn(&Game, u32, &str) -> (u32, String),
+    /// what the choices so far have added
+    pub add: (u32, String),
+    /// cast without paying its mana cost: X = 0 (CR 107.3b)
+    pub x_locked: bool,
+    /// the cap a graveyard permission puts on X
+    pub x_cap: u32,
+    /// the life the cast's other costs take (Toxic Deluge's X, a graveyard permission's life)
+    pub life: i32,
+}
+
+impl Price<'_> {
+    /// can the whole price, with `more` and `syms` added to what has been chosen, be paid: from the pool, and with life
+    /// where a symbol takes it (`legal::payment_ways`)
+    pub fn payable(&self, g: &Game, p: PlayerId, c: CardId, more: u32, syms: &str) -> bool {
+        let (gn, pips) = (self.at)(g, self.add.0 + more, &format!("{}{syms}", self.add.1));
+        !crate::human::legal::payment_ways(g, p, c, gn, &pips, self.life).is_empty()
+    }
+
+    /// the largest n, at most `cap`, for which `per` * n more generic mana is still payable (0 when nothing is)
+    pub fn most(&self, g: &Game, p: PlayerId, c: CardId, per: u32, cap: u32) -> u32 {
+        let fits = |n: u32| self.payable(g, p, c, per.saturating_mul(n), "");
+        if cap == 0 || !fits(0) {
+            return 0;
+        }
+        let (mut low, mut high) = (0, 1);
+        while high < cap && fits(high) {
+            (low, high) = (high, high.saturating_mul(2).min(cap));
+        }
+        if fits(high) {
+            return high;
+        }
+        while high - low > 1 {
+            let mid = low + (high - low) / 2;
+            if fits(mid) { low = mid } else { high = mid }
+        }
+        low
+    }
+}
+
+/// the most mana a person can be asked to choose an amount of
+pub const X_MOST: u32 = 1 << 20;
+
+/// What comes out of the pool beyond the mana cost (X, kicks) and the targets that depend on it, added to `price`
+pub fn choose_post(g: &mut Game, p: PlayerId, c: CardId, ctx: &mut Ctx, price: &mut Price) -> Res {
     let name = g.db.get(c).name.to_string();
     let Some(asks) = spec(&name) else { return Ok(()) };
     for a in asks {
         match *a {
             Ask::X => {
-                let top = g.player(p).pool.total();
+                let top = if price.x_locked { 0 } else { price.most(g, p, c, 1, price.x_cap) };
                 let x = if top > 0 {
                     let labels: Vec<String> = (0..=top).map(|x| format!("X = {x}")).collect();
                     let pr = format!("{name}: choose X (paid from what is left in your pool)");
@@ -616,23 +664,22 @@ pub fn choose_post(g: &mut Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> Res {
                 } else {
                     0
                 };
-                mana::pay_card_from_pool(g, p, c, x, "");
+                price.add.0 += x;
                 ctx.x = x as i32;
             }
             Ask::Kick(pips) => {
-                let ok = mana::card_cost_problem(g, p, c, 0, pips).is_none();
+                let ok = price.payable(g, p, c, 0, pips);
                 let pr = format!("{name}: pay the kicker {{{pips}}}?");
                 let labels = vec![format!("kick it ({{{pips}}})"), "no kicker".to_string()];
                 if ok && choices::choose(g, p, "choose", &pr, &labels, None, None)? == Some(0) {
-                    mana::pay_card_from_pool(g, p, c, 0, pips);
+                    price.add.1.push_str(pips);
                     ctx.kicks = 1;
                 }
             }
             Ask::Comet => {
                 // {X}{R}{R}, multikicker {1}: X damage to each of 1 + kicks distinct targets
-                let pool = g.player(p).pool.total();
                 let tg = choices::damage_targets(g, p, Colors::from_letters("R"));
-                let max_k = (pool as usize).min(tg.len().saturating_sub(1));
+                let max_k = price.most(g, p, c, 1, tg.len().saturating_sub(1) as u32) as usize;
                 let labels: Vec<String> = (0..=max_k)
                     .map(|k| match k {
                         0 => "no kicker: 1 target".to_string(),
@@ -642,11 +689,12 @@ pub fn choose_post(g: &mut Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> Res {
                     .collect();
                 let pr = format!("{name}: multikicker {{1}}: how many times?");
                 let k = choices::choose(g, p, "choose", &pr, &labels, None, None)?.unwrap_or(0);
-                let rest = pool - k as u32;
+                price.add.0 += k as u32;
+                let rest = if price.x_locked { 0 } else { price.most(g, p, c, 1, price.x_cap) };
                 let xl: Vec<String> = (0..=rest).map(|x| format!("X = {x}")).collect();
                 let pr = format!("{name}: choose X (damage to each target)");
                 let x = choices::choose(g, p, "choose", &pr, &xl, None, None)?.unwrap_or(0) as u32;
-                mana::pay_card_from_pool(g, p, c, x + k as u32, "");
+                price.add.0 += x;
                 ctx.x = x as i32;
                 ctx.kicks = k as u32;
                 let mut left = tg;
@@ -664,16 +712,21 @@ pub fn choose_post(g: &mut Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> Res {
             }
             Ask::Overload if ctx.mode.is_some_and(|m| m == "overload") => {
                 // {4}{W}{W} in all, {1}{W} of it paid with the spell; if the pool can't pay the rest, it is not overloaded
-                if mana::pay_card_from_pool(g, p, c, 3, "W").is_some() {
+                if price.payable(g, p, c, 3, "W") {
+                    price.add.0 += 3;
+                    price.add.1.push('W');
+                } else {
                     ctx.mode = None;
                 }
             }
             Ask::Dismissal if ctx.mode.is_some_and(|m| m == "kicked") => {
-                if mana::pay_card_from_pool(g, p, c, 2, "W").is_some() {
+                if price.payable(g, p, c, 2, "W") {
+                    price.add.0 += 2;
+                    price.add.1.push('W');
+                    ctx.kicks = 1;
+                } else {
                     ctx.mode = None;
                     ctx.face = None;
-                } else {
-                    ctx.kicks = 1;
                 }
             }
             _ => {}

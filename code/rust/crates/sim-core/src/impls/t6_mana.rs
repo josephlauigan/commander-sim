@@ -309,7 +309,8 @@ fn amulet_noted(g: &Game, m: PermId) -> Option<Sym> {
 /// tag. The AI charges it in the second main phase or the end-of-turn window with a spare {1}, spending a source of
 /// the colour it wants noted (the one the payment planner would tap).
 fn amulet_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    if post == Some(false)
+    let human = crate::human::is_human(g, p);
+    if (post == Some(false) && !human) // (a person may charge it whenever they can pay)
         || !live(g, src)
         || owner(g, src) != p
         || g.perm(src).tapped
@@ -329,16 +330,66 @@ fn spent_type(g: &Game, p: PlayerId) -> Option<&'static str> {
     Some(["W", "U", "B", "R", "G"].into_iter().find(|c| w.cols.has(c.chars().next().unwrap())).unwrap_or("C"))
 }
 
+/// the colour the AI's hand asks for most that it can spend now
+fn wanted_colour(g: &Game, p: PlayerId) -> Option<&'static str> {
+    let need = |c: &str| g.player(p).hand.iter().map(|&x| g.db.get(x).pips.matches(c).count()).sum::<usize>();
+    let mut best: Option<(&'static str, usize)> = None;
+    for c in ["W", "U", "B", "R", "G"] {
+        let n = need(c);
+        if n > 0 && can_pay(g, p, 0, c, false) && best.is_none_or(|b| n > b.1) {
+            best = Some((c, n));
+        }
+    }
+    best.map(|b| b.0)
+}
+
+/// a person picks which mana of their pool pays the activation; its type is what gets noted (None: backed out)
+fn person_spends(g: &mut Game, p: PlayerId) -> Res<Option<&'static str>> {
+    const TYPES: [(&str, &str); 6] =
+        [("W", "white"), ("U", "blue"), ("B", "black"), ("R", "red"), ("G", "green"), ("C", "colorless")];
+    let pool = g.player(p).pool.m;
+    // mana "of any colour" (slot 6) may be spent as any of the five
+    let have: Vec<usize> = (0..6).filter(|&i| pool[i] > 0 || (i < 5 && pool[6] > 0)).collect();
+    if have.is_empty() {
+        return Ok(None);
+    }
+    let labels: Vec<String> = have.iter().map(|&i| TYPES[i].1.to_string()).collect();
+    let prompt = "Jeweled Amulet: which mana do you spend? (it notes the type)";
+    let Some(k) = crate::human::choices::choose(g, p, "choose", prompt, &labels, Some("cancel"), None)? else {
+        return Ok(None);
+    };
+    let i = have[k];
+    let slot = if pool[i] > 0 { i } else { 6 };
+    g.player_mut(p).pool.m[slot] -= 1;
+    Ok(Some(TYPES[i].0))
+}
+
 fn amulet_charge(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !live(g, src) || owner(g, src) != p || g.perm(src).tapped || amulet_noted(g, src).is_some() {
         return Ok(false);
     }
-    let Some(kind) = spent_type(g, p) else { return Ok(false) };
+    let cost = crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 1, 0);
+    let kind = if crate::human::is_human(g, p) {
+        let Some(kind) = person_spends(g, p)? else { return Ok(true) };
+        if cost > 1 {
+            if !pay(g, p, cost - 1, "", false)? {
+                return Ok(false);
+            }
+        }
+        kind
+    } else if let Some(c) = wanted_colour(g, p) {
+        if !pay(g, p, cost.saturating_sub(1), c, false)? {
+            return Ok(false);
+        }
+        c
+    } else {
+        let Some(kind) = spent_type(g, p) else { return Ok(false) };
+        if !pay(g, p, cost, "", false)? {
+            return Ok(false);
+        }
+        kind
+    };
     g.perm_mut(src).tapped = true;
-    if !pay(g, p, 1, "", false)? {
-        g.perm_mut(src).tapped = false;
-        return Ok(false);
-    }
     g.perm_mut(src).data.set(DataKey::Charge, Val::Str(intern(kind)));
     crate::glog!(g, "  {} charges Jeweled Amulet (noting {})", g.player(p).name, kind);
     Ok(true)
@@ -392,7 +443,7 @@ fn historic(g: &Game, c: CardId) -> bool {
 /// put it into your hand, the rest go to the bottom in a random order. The AI uses it in the second main phase or
 /// the end-of-turn window with the mana to spare, when a historic card is on top (it looks at the real top five).
 fn henge_options(g: &mut Game, l: PermId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    if post == Some(false) || g.perm(l).tapped || g.player(p).library.len() < 5 {
+    if post == Some(false) || g.perm(l).tapped || !crate::ai::guards::may_draw_keeping(g, p, 1, 5) {
         return Ok(vec![]);
     }
     if !can_pay_without(g, p, l, 2, "WW") {
@@ -461,6 +512,7 @@ fn apple_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
         || g.active != Some(p)
         || g.perm(src).tapped
         || g.player(p).life < 16
+        || !crate::engine::mana::can_pay_life(g, p, 4)
     {
         return Ok(vec![]);
     }
@@ -474,7 +526,12 @@ fn apple_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
 }
 
 fn apple_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
-    if !live(g, src) || owner(g, src) != p || g.perm(src).tapped || g.player(p).life < 5 {
+    if !live(g, src)
+        || owner(g, src) != p
+        || g.perm(src).tapped
+        || g.player(p).life < 5
+        || !crate::engine::mana::can_pay_life(g, p, 4)
+    {
         return Ok(false);
     }
     // a person names the opponent; the AI takes the fullest hand

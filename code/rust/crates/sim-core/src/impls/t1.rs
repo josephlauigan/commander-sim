@@ -322,7 +322,9 @@ fn tilonalli(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId) 
     if x < 1 || !can_pay(g, p, x as u32, "R", false) {
         return Ok(vec![]);
     }
-    pay(g, p, x as u32, "R", false)?;
+    if !pay(g, p, x as u32, "R", false)? {
+        return Ok(vec![]);
+    }
     let made = attacking_tokens(g, p, x as u32, 1, "R")?;
     let city = g.player(p).perms.len() + g.player(p).lands.len() >= 10;
     if !city {
@@ -402,7 +404,9 @@ fn mentor_meek(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
         && trigger_window(g, p, Some(src), "pay {1}: draw a card", None)?
         && can_pay(g, p, 1, "", false)
     {
-        pay(g, p, 1, "", false)?;
+        if !pay(g, p, 1, "", false)? {
+            return Ok(());
+        }
         draw(g, p, 1, false)?;
     }
     Ok(())
@@ -473,7 +477,7 @@ fn bmc(g: &mut Game, src: Src, p: PlayerId) -> Res {
     }
     add_treasure(g, p, 1)?;
     lose_life(g, p, 1, Some(p), "other", None)?;
-    if g.player(p).life > 15 {
+    if g.player(p).life > 15 && crate::ai::guards::may_draw(g, p, 1) {
         draw(g, p, 1, false)?;
         lose_life(g, p, 2, Some(p), "other", None)?;
     }
@@ -697,7 +701,9 @@ fn warmaster_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> 
     if !can_pay(g, p, 5, "GG", false) {
         return Ok(false);
     }
-    pay(g, p, 5, "GG", false)?;
+    if !pay(g, p, 5, "GG", false)? {
+        return Ok(false);
+    }
     if !ability_window(g, p, Some(src), "Elves get +2/+2 and deathtouch", None, None)? {
         return Ok(true);
     }
@@ -741,8 +747,8 @@ fn leafcrowned(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
             {
                 return Ok(());
             }
-        } else {
-            pay(g, caster, 0, "G", false)?;
+        } else if !pay(g, caster, 0, "G", false)? {
+            return Ok(());
         }
         draw(g, caster, 1, false)?;
     }
@@ -944,7 +950,9 @@ fn allosaurus_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool>
     if !can_pay(g, p, 4, "GG", false) {
         return Ok(false);
     }
-    pay(g, p, 4, "GG", false)?;
+    if !pay(g, p, 4, "GG", false)? {
+        return Ok(false);
+    }
     if !ability_window(g, p, Some(src), "Elves become 5/5", None, None)? {
         return Ok(true);
     }
@@ -1154,7 +1162,9 @@ fn ward_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !controls(g, p, src) || !can_pay(g, p, 0, "WW", false) {
         return Ok(false);
     }
-    pay(g, p, 0, "W", false)?;
+    if !pay(g, p, 0, "W", false)? {
+        return Ok(false);
+    }
     if !ability_window(g, p, Some(src), "return to hand", None, None)? || !controls(g, p, src) {
         return Ok(true);
     }
@@ -1386,7 +1396,9 @@ fn wayfarer_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if g.perm(src).tapped || !can_pay(g, p, 0, "W", false) {
         return Ok(false);
     }
-    pay(g, p, 0, "W", false)?;
+    if !pay(g, p, 0, "W", false)? {
+        return Ok(false);
+    }
     g.perm_mut(src).tapped = true;
     if ability_window(g, p, Some(src), "search for a land", None, None)? {
         tutor_named(g, p, &|g, c| g.db.get(c).land, 1, "hand", "Weathered Wayfarer")?;
@@ -1419,7 +1431,9 @@ fn greenwarden(g: &Game, src: Src, p: PlayerId, kind: Sym, _x: Option<PermId>) -
 
 /// landfall: you may draw (the AI does with more than 15 cards in library)
 fn aesi(g: &mut Game, src: Src, p: PlayerId) -> Res {
-    if g.perm(src).owner == p && g.player(p).library.len() > 15 && trigger_window(g, p, Some(src), "draw a card", None)?
+    if g.perm(src).owner == p
+        && crate::ai::guards::may_draw_keeping(g, p, 1, 16)
+        && trigger_window(g, p, Some(src), "draw a card", None)?
     {
         draw(g, p, 1, false)?;
     }
@@ -1472,7 +1486,9 @@ fn druidclass_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool>
     if !can_pay(g, p, 2, "G", false) {
         return Ok(false);
     }
-    pay(g, p, 2, "G", false)?;
+    if !pay(g, p, 2, "G", false)? {
+        return Ok(false);
+    }
     if ability_window(g, p, Some(src), "level 2", None, None)? && controls(g, p, src) {
         let mut d = PermData::default(); // Python replaces the dict: `src.data = {'level': 2}`
         d.set(DataKey::Level, Val::Int(2));
@@ -1708,16 +1724,12 @@ fn uro(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     if m != src {
         return Ok(());
     }
-    let esc = g.uro_escaping;
+    let esc = g.perm(src).data.truthy(DataKey::Escaped);
     let o = g.perm(src).owner;
     if trigger_window(g, o, Some(src), "gain 3 life, draw, put a land", None)? {
         uro_value(g, o)?;
     }
-    if esc {
-        let mut d = PermData::default(); // Python: `src.data = {'escaped': True}`
-        d.set(DataKey::Escaped, Val::Bool(true));
-        g.perm_mut(src).data = d;
-    } else {
+    if !esc {
         die(g, src, "sac")?; // the sacrifice trigger, kept as before
     }
     Ok(())
@@ -1776,7 +1788,10 @@ fn uro_escape_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     remove_first(&mut g.player_mut(p).gy, c);
-    pay_spell(g, p, c, gn, &pips, false)?;
+    if !crate::engine::mana::pay_alternative(g, p, c, 0, "GGUU", 0)? {
+        g.player_mut(p).gy.push(c); // unpaid: it stays in the graveyard
+        return Ok(false);
+    }
     let mut others = g.player(p).gy.clone();
     sort_by_key(&mut others, |x| card_worth(g, p, x, true));
     for &x in others.iter().take(5) {
@@ -1792,10 +1807,7 @@ fn uro_escape_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         g.player_mut(p).gy.push(c);
         return Ok(true);
     }
-    g.uro_escaping = true;
-    let r = enter(g, p, c, Enter { was_cast: true, ..Enter::default() });
-    g.uro_escaping = false;
-    r?;
+    enter(g, p, c, Enter { was_cast: true, escaped: true, ..Enter::default() })?;
     Ok(true)
 }
 

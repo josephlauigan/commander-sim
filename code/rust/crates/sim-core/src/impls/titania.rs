@@ -20,7 +20,7 @@
 //! and End-Raze Forerunners when the attack is lethal through the blockers.
 
 use crate::cards::CardDb;
-use crate::engine::mana::{can_pay_spell, cost_of, pay_spell, total_mana};
+use crate::engine::mana::{can_pay_price, can_pay_spell, cost_of, pay_spell, total_mana};
 use crate::engine::removal::apply_removal;
 use crate::engine::stack::{counter_window, trigger_window};
 use crate::engine::values::{card_name, epow, etgh, pval};
@@ -161,7 +161,7 @@ fn uprising_first(g: &Game, p: PlayerId) -> bool {
     !on_bf
         && in_hand(g, p, UPRISING).is_some_and(|c| {
             let (gn, pips) = cost_of(g, p, c);
-            can_pay_spell(g, p, c, gn, &pips, false) && crate::engine::cast::castable(g, p, c, "hand")
+            can_pay_price(g, p, c, gn, &pips, false) && crate::engine::cast::castable(g, p, c, "hand")
         })
 }
 
@@ -514,7 +514,7 @@ pub fn attack_fog(g: &mut Game, d: PlayerId, p: PlayerId, atk: &[PermId]) -> Res
         return Ok(false);
     }
     let (gn, pips) = cost_of(g, d, c);
-    if !can_pay_spell(g, d, c, gn, &pips, false) {
+    if !can_pay_price(g, d, c, gn, &pips, false) {
         return Ok(false);
     }
     crate::glog!(
@@ -776,7 +776,8 @@ pub fn titania_prio(g: &Game, p: PlayerId, c: CardId) -> i32 {
         "Overwhelming Stampede" | "End-Raze Forerunners" => finisher_prio(g, p, name, base),
         // the graveyard fillers: before Titania while no fetch land waits in the graveyard
         "Satyr Wayfinder" | "Malevolent Rumble" | "Something Worth Saving" | "Scout the City" => {
-            if pl.library.len() <= 12 {
+            // (they mill: a margin of play, kept only where an empty library loses)
+            if pl.library.len() <= 12 && crate::ai::guards::library_reserve(g, p) > 0 {
                 0
             } else if filler {
                 86
@@ -785,7 +786,7 @@ pub fn titania_prio(g: &Game, p: PlayerId, c: CardId) -> i32 {
             }
         }
         "Follow the Lumarets" => {
-            if pl.library.len() > 12 {
+            if crate::ai::guards::may_draw_keeping(g, p, 1, 13) {
                 48
             } else {
                 0

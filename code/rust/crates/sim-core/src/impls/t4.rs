@@ -303,8 +303,8 @@ pub fn ninjutsu(g: &mut Game, p: PlayerId, atk: &mut Vec<PermId>, _d: PlayerId, 
             if !crate::human::mana::pay_cost_ask(g, p, gen_, pips, "ninjutsu", None)? {
                 return Ok(());
             }
-        } else {
-            pay(g, p, gen_, pips, false)?;
+        } else if !pay(g, p, gen_, pips, false)? {
+            return Ok(());
         }
         atk.retain(|&x| x != a);
         if g.perm(a).token {
@@ -473,10 +473,15 @@ fn shinobi(g: &mut Game, src: Src, p: PlayerId, a: PermId, d: PlayerId, _dmg: i3
         }
         if def.perm {
             enter(g, p, c, Enter { was_cast: true, orig: Some(d), ..Enter::default() })?;
-        } else if def.instant || def.sorcery {
-            g.player_mut(d).exile.take(c);
-            g.player_mut(p).hand.push(c);
-            cast_card(g, p, c, "hand", Ctx { owner: Some(d), ..Ctx::default() })?; // back to d's graveyard
+        } else if (def.instant || def.sorcery)
+            && let Some(ctx) = crate::impls::vivi_cards::effect_ctx(g, p, c, Some(d))?
+        {
+            // back to d's graveyard (`ctx.owner`); not cast, it stays exiled
+            let _ = crate::engine::cast::cast_held(g, p, c, "hand", "exile", ctx, |h| {
+                h.player_mut(d).exile.take(c);
+                h.player_mut(p).hand.push(c);
+                Ok(true)
+            })?;
         }
     }
     Ok(())
@@ -495,12 +500,16 @@ fn oni(g: &mut Game, src: Src, p: PlayerId, a: PermId, d: PlayerId, _dmg: i32) -
     }
     let cs = cards(g);
     let Some(c) = max_by(&cs, |c| card_worth(g, d, c, false)) else { return Ok(()) };
-    remove_first(&mut g.player_mut(d).hand, c);
     if g.db.get(c).perm {
+        remove_first(&mut g.player_mut(d).hand, c);
         enter(g, p, c, Enter { was_cast: true, orig: Some(d), ..Enter::default() })?;
-    } else {
-        g.player_mut(p).hand.push(c);
-        cast_card(g, p, c, "hand", Ctx { owner: Some(d), ..Ctx::default() })?; // back to d's graveyard
+    } else if let Some(ctx) = crate::impls::vivi_cards::effect_ctx(g, p, c, Some(d))? {
+        // back to d's graveyard (`ctx.owner`); not cast, it stays in d's hand
+        let _ = crate::engine::cast::cast_held(g, p, c, "hand", "their_hand", ctx, |h| {
+            remove_first(&mut h.player_mut(d).hand, c);
+            h.player_mut(p).hand.push(c);
+            Ok(true)
+        })?;
     }
     Ok(())
 }
@@ -930,10 +939,19 @@ fn chandra_plus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
     let Some(c) = g.player_mut(p).library.pop() else { return Ok(()) };
     let d = g.db.get(c);
     let (gen_, pips) = (d.generic, d.pips.to_string());
-    if !d.land && can_pay_spell(g, p, c, gen_, &pips, false) && !d.tag(Tag::Ctr) {
-        g.player_mut(p).hand.push(c);
-        pay_spell(g, p, c, gen_, &pips, false)?;
-        cast_card(g, p, c, "hand", Ctx::default())?;
+    if !d.land
+        && can_pay_spell(g, p, c, gen_, &pips, false)
+        && !d.tag(Tag::Ctr)
+        && let Some(ctx) = crate::impls::vivi_cards::effect_ctx(g, p, c, None)?
+        && crate::engine::cast::cast_held(g, p, c, "hand", "exile", ctx, |h| {
+            let paid = pay_spell(h, p, c, gen_, &pips, false)?;
+            if paid {
+                h.player_mut(p).hand.push(c);
+            }
+            Ok(paid)
+        })?
+        .was_cast()
+    {
     } else {
         g.player_mut(p).exile.push(c);
         each_opp_loses(g, p, 2)?;
@@ -1062,7 +1080,7 @@ fn sphinx(g: &mut Game, src: Src, p: PlayerId) -> Res {
             if choices::yes_no(g, o, &format!("Consecrated Sphinx: {who} drew. Draw two cards?"))? {
                 draw(g, o, 2, false)?;
             }
-        } else if g.player(o).library.len() > 12
+        } else if crate::ai::guards::may_draw_keeping(g, o, 2, 13)
             && g.sphinx_depth < 4
             && !(crate::impls::t6_plans::is_t6(g, o) && g.player(o).hand.len() >= 10)
         {
@@ -1236,7 +1254,9 @@ fn scoundrel_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> 
     if g.perm(src).tapped || !can_pay(g, p, 1, "", false) {
         return Ok(false);
     }
-    pay(g, p, 1, "", false)?;
+    if !pay(g, p, 1, "", false)? {
+        return Ok(false);
+    }
     g.perm_mut(src).tapped = true;
     sac_worst_permanent(g, p, Some(src))?;
     if !ability_window(g, p, Some(src), "flip a coin", None, None)? {
@@ -1383,7 +1403,13 @@ fn scepter_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     let Some(c) = imprinted(g, src) else { return Ok(false) };
-    pay(g, p, cost, "", false)?;
+    let mut asked = Ctx { target: (arg >= 0).then_some(PermId(arg as u32)), ..Ctx::default() };
+    if !crate::engine::cast::will_cast(g, p, c, "lib", "copy", &mut asked)? {
+        return Ok(false); // the copy would not be cast: nothing is activated
+    }
+    if !pay(g, p, cost, "", false)? {
+        return Ok(false);
+    }
     g.perm_mut(src).tapped = true;
     let n = name(g, c).to_string();
     let name = format!("cast a copy of {n}");
@@ -1911,7 +1937,9 @@ fn heliod_grant(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     {
         return Ok(false);
     }
-    pay(g, p, 1, "W", false)?;
+    if !pay(g, p, 1, "W", false)? {
+        return Ok(false);
+    }
     if ability_window(g, p, Some(src), "lifelink", None, None)? && heliod_grant_legal(g, p, src, t) {
         crate::impls::partials::eot_kw(g, t, intern("lifelink"));
         crate::glog!(g, "    {} gains lifelink until end of turn (Heliod)", g.perm(t).name);

@@ -75,7 +75,7 @@ pub fn has(g: &Game, p: PlayerId, t: Tag) -> bool {
     })
 }
 
-/// p's permanents with tag t (not phased out): Python's `find`
+/// p's ability sources with tag t (not phased out, abilities on): Python's `find`
 pub fn find(g: &Game, p: PlayerId, t: Tag) -> Vec<PermId> {
     g.player(p)
         .perms
@@ -83,7 +83,7 @@ pub fn find(g: &Game, p: PlayerId, t: Tag) -> Vec<PermId> {
         .copied()
         .filter(|&m| {
             let x = g.perm(m);
-            !x.phased && x.cd.is_some_and(|c| g.db.get(c).tag(t))
+            !x.phased && !x.neutered && x.cd.is_some_and(|c| g.db.get(c).tag(t))
         })
         .collect()
 }
@@ -219,7 +219,7 @@ pub fn ward_legends(g: &Game, p: PlayerId) -> Vec<PermId> {
 pub fn no_sac(g: &Game, m: PermId) -> bool {
     let x = g.perm(m);
     (x.orig != x.owner && g.is_creature(m) && has(g, x.owner, Tag::Garland))
-        || card_name(g, m) == Some("Alexios, Deimos of Kosmos") // --- Tiers 4/5 (winota): can't be sacrificed
+        || !x.neutered && card_name(g, m) == Some("Alexios, Deimos of Kosmos") // --- Tiers 4/5 (winota): can't be sacrificed
 }
 
 pub fn untargetable(g: &Game, m: PermId) -> bool {
@@ -424,7 +424,10 @@ pub fn add_cmd_dmg(g: &mut Game, d: PlayerId, p: PlayerId, a: PermId, dmg: i32) 
 
 /// Glacial Chasm
 pub fn chasm(g: &Game, p: PlayerId) -> bool {
-    g.player(p).lands.iter().any(|&l| g.db.get(g.perm(l).card()).tag(Tag::Chasm))
+    g.player(p)
+        .lands
+        .iter()
+        .any(|&l| !g.perm(l).phased && !g.perm(l).neutered && g.db.get(g.perm(l).card()).tag(Tag::Chasm))
 }
 
 /// damage to p from an opponent would be prevented (attack and burn AIs look elsewhere)

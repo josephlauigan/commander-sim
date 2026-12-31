@@ -25,7 +25,7 @@ use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::{cast_card, castable, on_cast};
 use crate::engine::combat::{can_block, first_strike, has_haste, kw};
 use crate::engine::life::gain;
-use crate::engine::mana::{can_pay, can_pay_spell, cost_of, land_colors_now, pay, pay_spell};
+use crate::engine::mana::{can_pay, can_pay_price, can_pay_spell, cost_of, land_colors_now, pay, pay_price, pay_spell};
 use crate::engine::removal::{apply_removal, legal_targets};
 use crate::engine::repl;
 use crate::engine::stack::{ability_run, ability_run_w, ability_window, counter_window, may_window, trigger_window};
@@ -390,7 +390,9 @@ fn fatehold_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, 0, "WU", false) {
         return Ok(false);
     }
-    pay_spell(g, p, c, 0, "WU", false)?;
+    if !pay_spell(g, p, c, 0, "WU", false)? {
+        return Ok(false);
+    }
     remove_first(&mut g.player_mut(p).hand, c);
     g.player_mut(p).spells_this_turn += 1;
     on_cast(g, p, c)?;
@@ -408,7 +410,10 @@ fn fatehold_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 /// Spite // Malice: Spite is held to counter a noncreature spell; Malice ({3}{B}) destroys a nonblack creature (no
 /// regeneration) when the creature is worth more than holding the counter
 fn malice(g: &mut Game, c: CardId, p: PlayerId, _post: Option<bool>) -> Res<Vec<Opt>> {
-    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, 3, "B", false) {
+    if !g.player(p).hand.contains(&c)
+        || !crate::engine::cast::castable(g, p, super::faces::face(g, "Malice"), "hand")
+        || !can_pay_spell(g, p, c, 3, "B", false)
+    {
         return Ok(vec![]);
     }
     let tg: Vec<PermId> = legal_targets(g, p, "destroy", "c", false, Some(c))
@@ -425,20 +430,22 @@ fn malice(g: &mut Game, c: CardId, p: PlayerId, _post: Option<bool>) -> Res<Vec<
 fn malice_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let (c, t) = unpack(arg);
     let (c, t) = (CardId(c as u16), PermId(t));
-    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, 3, "B", false) || !on_bf(g, t) {
+    let spell = super::faces::face(g, "Malice");
+    let (gn, pips) = cost_of(g, p, spell);
+    if !g.player(p).hand.contains(&c) || !on_bf(g, t) || !pay_price(g, p, spell, gn, &pips, false)? {
         return Ok(false);
     }
-    pay_spell(g, p, c, 3, "B", false)?;
-    remove_first(&mut g.player_mut(p).hand, c);
-    g.player_mut(p).spells_this_turn += 1;
-    on_cast(g, p, c)?;
-    let ok = counter_window(g, p, c, 4.0, vec![])?;
-    g.player_mut(p).gy.push(c);
-    crate::glog!(g, "  {} casts Malice on {}", pname(g, p), name_of(g, t));
-    if ok && on_bf(g, t) && !untargetable(g, t) {
-        apply_removal(g, Some(p), t, "destroy", Some(c))?; // noregen tag
-    }
+    cast_card(g, p, c, "hand", Ctx { mode: Some("malice"), target: Some(t), ..Ctx::default() })?;
     Ok(true)
+}
+
+/// "Destroy target nonblack creature. It can't be regenerated." (the face's noregen tag)
+fn malice_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
+    let legal = legal_targets(g, p, "destroy", "c", false, Some(c));
+    if let Some(t) = ctx.target.filter(|t| legal.contains(t) && !colors_of(g, *t).has('B')) {
+        apply_removal(g, Some(p), t, "destroy", Some(c))?;
+    }
+    Ok("gy")
 }
 
 /// Muddle the Mixture: transmute {1}{U}{U} (sorcery speed): the best two-mana card in the library, when it is worth
@@ -469,7 +476,9 @@ fn transmute_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !can_pay(g, p, 1, "UU", false) || !listed {
         return Ok(false);
     }
-    pay(g, p, 1, "UU", false)?;
+    if !pay(g, p, 1, "UU", false)? {
+        return Ok(false);
+    }
     remove_first(&mut g.player_mut(p).hand, c);
     g.player_mut(p).gy.push(c);
     ability_run_w(g, p, None, Some(c), "transmute", None, None, 0.0, |g, _| {
@@ -523,7 +532,9 @@ fn ray_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, 3, "U", false) || !on_bf(g, t) {
         return Ok(false);
     }
-    pay_spell(g, p, c, 3, "U", false)?;
+    if !pay_spell(g, p, c, 3, "U", false)? {
+        return Ok(false);
+    }
     remove_first(&mut g.player_mut(p).hand, c);
     g.player_mut(p).spells_this_turn += 1;
     on_cast(g, p, c)?;
@@ -1142,7 +1153,7 @@ fn emry_cast(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec
         .collect();
     for c in gy {
         let (gn, pips) = cost_of(g, p, c);
-        if !can_pay_spell(g, p, c, gn, &pips, false) {
+        if !can_pay_price(g, p, c, gn, &pips, false) {
             continue;
         }
         let v = crate::ai::decks::deck_prio(g, p, c);
@@ -1162,7 +1173,7 @@ pub(crate) fn emry_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<b
     }
     let (gn, pips) = cost_of(g, p, c);
     let r = (|| -> Res<Option<bool>> {
-        if !can_pay_spell(g, p, c, gn, &pips, false) {
+        if !can_pay_price(g, p, c, gn, &pips, false) {
             return Ok(Some(false));
         }
         g.perm_mut(src).tapped = true;
@@ -1170,7 +1181,10 @@ pub(crate) fn emry_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<b
         if !ability_window(g, p, Some(src), &text, None, None)? {
             return Ok(Some(true));
         }
-        pay_spell(g, p, c, gn, &pips, false)?;
+        if !pay_price(g, p, c, gn, &pips, false)? {
+            g.perm_mut(src).tapped = false;
+            return Ok(Some(false));
+        }
         Ok(None)
     })();
     if let Some(done) = r? {
@@ -1198,7 +1212,9 @@ fn thopter_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).gy.contains(&c) || !can_pay(g, p, 2, "", false) {
         return Ok(false);
     }
-    pay(g, p, 2, "", false)?;
+    if !pay(g, p, 2, "", false)? {
+        return Ok(false);
+    }
     if !g.player(p).unearthed.contains(&c) {
         g.player_mut(p).unearthed.push(c);
     }
@@ -1420,7 +1436,9 @@ fn ajani_lore(g: &mut Game, src: Src, p: PlayerId) -> Res {
         }
     } else if ok && n >= 3 {
         let cs: Vec<PermId> = creatures(g, p).into_iter().filter(|&m| !g.perm(m).tapped).collect();
-        if let Some(t) = first_max(&cs, |m| (flier(g, m), epow(g, m) + if g.perm(m).dt { 3 } else { 0 })) {
+        if let Some(t) =
+            first_max(&cs, |m| (flier(g, m), epow(g, m) + if crate::engine::combat::deathtouch(g, m) { 3 } else { 0 }))
+        {
             add_kw(g, t, "double strike");
             g.dsl_on = true;
         }
@@ -1565,7 +1583,8 @@ fn voucher_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> R
     }
     let junk = junk_in_hand(g, p).len();
     let need = if post == Some(false) { 2 } else { 1 };
-    if junk < need || g.player(p).library.len() <= junk {
+    // (it draws as many as it shuffles in, so the library ends as large as it was)
+    if junk < need {
         return Ok(vec![]);
     }
     Ok(vec![ability(0.8 + 0.3 * junk as f64, format!("Credit Voucher: put back {junk} card(s)"), src, voucher_go, 0)])
@@ -1580,7 +1599,9 @@ fn voucher_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     {
         return Ok(false);
     }
-    pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 2, 0), "", false)?;
+    if !pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 2, 0), "", false)? {
+        return Ok(false);
+    }
     g.perm_mut(src).tapped = true;
     die(g, src, "sac")?; // the sacrifice is a cost
     if !ability_window(g, p, Some(src), "shuffle cards from hand into the library, draw that many", None, None)? {
@@ -1715,7 +1736,9 @@ fn mirror_become(g: &mut Game, src: PermId, p: PlayerId, t: PermId) -> Res<bool>
     {
         return Ok(false);
     }
-    pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 2, 0), "", false)?;
+    if !pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 2, 0), "", false)? {
+        return Ok(false);
+    }
     if !ability_window(g, p, Some(src), &format!("becomes a copy of {}", name_of(g, t)), None, Some(t))? {
         return Ok(true);
     }
@@ -1833,7 +1856,10 @@ fn mirror_blocks(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], d: PlayerI
         .into_iter()
         .filter(|&t| {
             mirror_body(g, t).is_some_and(|(pow, tgh, fly)| {
-                tgh > epow(g, a) && !g.perm(a).dt && (pow >= 1 || tgh >= 5) && (fly || !g.perm(a).fly)
+                tgh > epow(g, a)
+                    && !crate::engine::combat::deathtouch_bites(g, a)
+                    && (pow >= 1 || tgh >= 5)
+                    && (fly || !g.perm(a).fly)
             })
         })
         .collect();
@@ -1871,10 +1897,13 @@ fn page_blocks(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], d: PlayerId,
     let decisive = |mine: PermId, other: PermId| {
         let (mp, mt) = (epow(g, mine), etgh(g, mine));
         let (op, ot) = (epow(g, other), etgh(g, other));
-        let dies = (op >= mt || g.perm(other).dt) && !(first(mine) && !first(other) && mp >= ot);
-        let dies_after = (op >= mt + 1 || g.perm(other).dt) && !(first(mine) && !first(other) && mp + 1 >= ot);
-        let kills = mp >= ot || g.perm(mine).dt;
-        let kills_after = mp + 1 >= ot || g.perm(mine).dt;
+        // (deathtouch takes some damage: a powerless creature pumped to 1 power has it)
+        let (dto, dtm) =
+            (crate::engine::combat::deathtouch(g, other) && op > 0, crate::engine::combat::deathtouch(g, mine));
+        let dies = (op >= mt || dto) && !(first(mine) && !first(other) && mp >= ot);
+        let dies_after = (op >= mt + 1 || dto) && !(first(mine) && !first(other) && mp + 1 >= ot);
+        let kills = mp >= ot || dtm && mp > 0;
+        let kills_after = mp + 1 >= ot || dtm && mp + 1 > 0;
         (dies && !dies_after) || (!kills && kills_after && !dies_after)
     };
     let mut pick = fights.iter().copied().find(|&(mine, other)| decisive(mine, other)).map(|f| f.0);
@@ -1914,7 +1943,7 @@ fn wall_blocks(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], d: PlayerId,
                     && !assign.iter().any(|y| y.0 == a)
                     && epow(g, a) >= 1
                     && epow(g, a) < etgh(g, src)
-                    && !g.perm(a).dt
+                    && !crate::engine::combat::deathtouch(g, a)
                     && !kw(g, a, "menace")
                     && can_block(g, src, a)
             })
@@ -2036,7 +2065,9 @@ fn patriarch_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
             break;
         }
         let Some(cost) = patriarch_costs(g, p, src, 1).and_then(|v| v.first().copied()) else { break };
-        pay(g, p, 2, "B", false)?;
+        if !pay(g, p, 2, "B", false)? {
+            return Ok(false);
+        }
         match cost {
             Pay::Sac(m) => die(g, m, "sac")?,
             Pay::Gy(c) => {
@@ -2178,7 +2209,9 @@ pub(crate) fn chimes_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Re
     {
         return Ok(false);
     }
-    pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 3, 0), "", false)?;
+    if !pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 3, 0), "", false)? {
+        return Ok(false);
+    }
     g.perm_mut(src).tapped = true;
     die(g, src, "sac")?;
     ability_run(g, p, Some(src), None, "return all enchantment cards from the graveyard to hand", None, None, |g| {
@@ -2261,6 +2294,7 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     c.cast = Some(plan_cast);
     c.prio = Some(plan_prio);
     r.card(db, "Fatehold Charm")?.hand_options = Some(fatehold_draw);
+    r.card(db, "Malice")?.resolve = Some(malice_resolve);
     r.card(db, "Spite // Malice")?.hand_options = Some(malice);
     r.card(db, "Muddle the Mixture")?.hand_options = Some(transmute);
     r.card(db, "Ray of Command")?.hand_options = Some(ray);

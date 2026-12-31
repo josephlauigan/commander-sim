@@ -25,8 +25,8 @@ use std::collections::HashMap;
 use std::hash::{BuildHasherDefault, Hasher};
 
 use crate::cards::Types;
-use crate::engine::cast::{cast_allowed, cast_card};
-use crate::engine::mana::{can_pay_spell, cost_of, pay_spell};
+use crate::engine::cast::{cast_allowed, cast_held};
+use crate::engine::mana::{cost_of, pay_price};
 use crate::engine::pool::Kind;
 use crate::engine::stack::ability_run;
 use crate::engine::zones::{self, Enter};
@@ -982,16 +982,25 @@ fn cast_from(g: &mut Game, p: PlayerId, c: CardId, zone: &'static str) -> Res<bo
         crate::engine::turn::play_land_card(g, p, c, "plays")?;
         return Ok(true);
     }
-    if !cast_allowed(g, p, c, zone) {
-        return Ok(false);
+    let (gn, pips) = cost_of(g, p, c);
+    cast_out(g, p, c, zone, |h| Ok(zone == "exile" || pay_price(h, p, c, gn, &pips, false)?))
+}
+
+/// p casts c from `zone` (taken off its library or out of its exile already), paying with `pay`. True: it resolved. Not
+/// cast, nothing is paid; a card of the library or exile then stays exiled
+fn cast_out(
+    g: &mut Game,
+    p: PlayerId,
+    c: CardId,
+    zone: &'static str,
+    pay: impl Fn(&mut Game) -> Res<bool>,
+) -> Res<bool> {
+    let exiled = g.player(p).exile.len();
+    let cast = cast_held(g, p, c, zone, zone, Ctx::default(), pay)?;
+    if !cast.was_cast() && zone != "hand" && g.player(p).exile.len() == exiled {
+        g.player_mut(p).exile.push(c);
     }
-    if zone != "exile" {
-        let (gn, pips) = cost_of(g, p, c);
-        if !can_pay_spell(g, p, c, gn, &pips, false) || !pay_spell(g, p, c, gn, &pips, false)? {
-            return Ok(false);
-        }
-    }
-    cast_card(g, p, c, zone, Ctx::default())
+    Ok(cast.resolved())
 }
 
 /// p takes `c` out of the zone it is cast from and casts or plays it; left there (or in exile) when it can't be
@@ -1226,15 +1235,14 @@ fn run_loop(g: &mut Game, p: PlayerId, x: i32) -> Res<bool> {
 
 fn cast_ballista(g: &mut Game, p: PlayerId, b: CardId, zone: &'static str, x: i32) -> Res<bool> {
     let (gn, pips) = crate::engine::mana::cost_of_x(g, p, b, x);
-    if !cast_allowed(g, p, b, zone) || !pay_spell(g, p, b, gn, &pips, false)? {
-        return Ok(false);
-    }
     if zone == "hand" && in_hand(g, p, BALLISTA).is_none() {
         return Ok(false);
     }
-    g.last_x = 2 * x; // {X}{X}: what the Ballista reads as it enters
     g.combo_spell = true;
-    let r = cast_card(g, p, b, zone, Ctx::default());
+    let r = cast_out(g, p, b, zone, |h| {
+        h.last_x = 2 * x; // {X}{X}: what the Ballista reads as it enters
+        pay_price(h, p, b, gn, &pips, false)
+    });
     g.combo_spell = false;
     Ok(r? && permanent(g, p, BALLISTA).is_some())
 }

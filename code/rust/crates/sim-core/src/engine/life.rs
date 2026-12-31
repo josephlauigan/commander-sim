@@ -6,6 +6,7 @@ use crate::engine::values::chasm;
 use crate::flow::Res;
 use crate::hooks::{Call, Event};
 use crate::ids::{CardId, PermId, PlayerId};
+use crate::impls::noncombat_damage;
 use crate::state::{DataKey, Game, Val};
 use crate::sym::{Sym, intern};
 
@@ -101,6 +102,16 @@ pub fn lose_life(g: &mut Game, p: PlayerId, n: i32, src: Option<PlayerId>, kind:
     lose_life_dealt(g, p, n, src, kind, damage).map(|_| ())
 }
 
+/// noncombat damage was dealt to p where no life is lost (poison, a floor, a locked total): it is remembered as damage
+/// all the same
+fn noncombat_marks(g: &mut Game, p: PlayerId, src: Option<PlayerId>, dealt: i32) -> Res {
+    g.player_mut(p).nc_dmg_this = true;
+    match src.filter(|&s| s != p) {
+        Some(s) if dealt >= 5 => crate::impls::t45_miirym::champion_hit(g, s, dealt),
+        _ => Ok(()),
+    }
+}
+
 /// `lose_life`, returning the damage that was dealt to p (what a source with lifelink gains, CR 702.15b): the amount
 /// after Fiery Emancipation, Stagger and Gisela changed it, and after prevention (0 when it was prevented, when p is
 /// dead, or when the loss was not damage). A locked life total (Flare of Fortitude) does not stop damage, only the loss of
@@ -138,25 +149,31 @@ pub fn lose_life_dealt(
         crate::glog!(g, "    {} damage to {} is prevented", n, g.player(p).name);
         return Ok(0);
     }
-    if damage && g.damage_src.is_some_and(|s| crate::engine::combat::kw(g, s, "infect")) {
-        repl::give_poison(g, src.unwrap_or(p), p, dealt_n, repl::Path::POISON);
-        if let Some(s) = g.damage_src {
-            crate::glog!(
-                g,
-                "    {} deals {} to {}: {} poison counters (infect)",
-                g.perm(s).name,
-                dealt_n,
-                g.player(p).name,
-                g.player(p).poison
-            );
+    let noncombat = damage && kind != "combat"; // raises `Event::DamageOpp` when it reaches p
+    if damage && noncombat_damage::infects(g) {
+        // poison counters instead of life loss (CR 120.3b), a locked life total or not
+        if noncombat && crate::impls::t12_lightpaws::pariah_take(g, p, dealt_n) {
+            crate::impls::t12_lightpaws::pariah_finish(g)?;
+            return Ok(dealt_n);
+        }
+        noncombat_damage::infect(g, src, p, dealt_n);
+        if noncombat {
+            noncombat_marks(g, p, src, dealt_n)?;
+            noncombat_damage::dealt(g, src, p, dealt_n)?;
+            check_state(g)?;
         }
         return Ok(dealt_n);
     }
     if locked {
+        // the life total can't change: nothing is lost, but damage that is not prevented was dealt
         if !damage {
             return Ok(0);
         }
         crate::impls::tymna_cards::unlife_infect(g, src.unwrap_or(p), p, dealt_n);
+        if noncombat {
+            noncombat_marks(g, p, src, dealt_n)?;
+            noncombat_damage::dealt(g, src, p, dealt_n)?;
+        }
         return Ok(dealt_n);
     }
     n = crate::impls::t45_edgar::bloodletter(g, p, n); // --- Tiers 4/5 (edgar): Bloodletter of Aclazotz
@@ -171,6 +188,10 @@ pub fn lose_life_dealt(
         return Ok(dealt);
     }
     if damage && crate::impls::alela::serra_floor(g, p, &mut n) {
+        if noncombat {
+            noncombat_marks(g, p, src, dealt_n)?;
+            noncombat_damage::dealt(g, src, p, dealt_n)?;
+        }
         return Ok(dealt); // Serra the Benevolent's emblem left nothing to lose
     }
     if damage && kind != "combat" {
@@ -178,6 +199,10 @@ pub fn lose_life_dealt(
     }
     // (as many counters as the damage dealt: Bloodletter doubles a life loss, and there is none)
     if damage && crate::impls::tymna_cards::unlife_infect(g, src.unwrap_or(p), p, dealt_n) {
+        if noncombat {
+            noncombat_marks(g, p, src, dealt_n)?;
+            noncombat_damage::dealt(g, src, p, dealt_n)?;
+        }
         return Ok(dealt); // Phyrexian Unlife at 0 or less life: the damage is dealt as poison counters
     }
     // --- card-models-3: Angel's Grace: damage that would reduce p's life total to less than 1 reduces it to 1
@@ -215,6 +240,9 @@ pub fn lose_life_dealt(
         && let Some(s) = src.filter(|&s| s != p)
     {
         crate::impls::t45_miirym::champion_hit(g, s, n)?;
+    }
+    if noncombat {
+        noncombat_damage::dealt(g, src, p, dealt_n)?;
     }
     Ok(dealt)
 }
@@ -608,6 +636,10 @@ pub fn check_state(g: &mut Game) -> Res {
         {
             eliminate(g, PlayerId(i as u8));
         }
+        // 704.5b asks about draws since the last check: a player it did not take out has that draw behind them
+        if g.players[i].alive {
+            g.players[i].decked = false;
+        }
     }
     if g.players.iter().any(|q| !q.alive) {
         crate::engine::control::drop_orphans(g)?;
@@ -656,7 +688,9 @@ fn sba_toughness(g: &mut Game) -> Res {
             }
             // damage marked and now lethal (its toughness fell after it was dealt); a resolving effect or damage step
             // finishes first
-            (!x.army && x.tgh + x.plus + x.eot_pt.1 < 6 && crate::engine::values::etgh(g, m) <= 0)
+            (!x.army
+                && (x.tgh + x.plus + x.eot_pt.1 < 6 || x.eot_switch || x.eot_base.is_some())
+                && crate::engine::values::etgh(g, m) <= 0)
                 || (g.resolving == 0 && lethal_marks(g, m))
         })
         .collect();

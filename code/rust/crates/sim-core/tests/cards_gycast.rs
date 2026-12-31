@@ -668,13 +668,16 @@ fn twinned_vision_flashback_pays_thalias_tax() {
 // ------------------------------------------------------------------ the final review's fixes
 
 #[test]
-fn krrik_does_not_drop_the_black_pips_of_an_alternative_cost() {
-    // K'rrik's life is counted against the printed mana cost's pips, so a {B} dropped from an escape cost would be free
+fn krrik_substitutes_life_for_black_pips_of_an_alternative_cost() {
+    // The actual alternative cost, including each substituted black symbol, is paid by the shared helper.
     let mut g = game();
     perm(&mut g, P0, "K'rrik, Son of Yawgmoth");
     let woe = grave(&mut g, P0, "Woe Strider");
     lands(&mut g, P0, "Swamp", 4, false); // {3}{B}{B} is five mana
-    assert_eq!(sim_core::engine::mana::cost_of_alt(&g, P0, woe, 3, "BB"), (3, "BB".to_string()));
+    assert_eq!(sim_core::engine::mana::cost_of_alt(&g, P0, woe, 3, "BB"), (3, "B".to_string()));
+    let life = g.player(P0).life;
+    assert!(sim_core::engine::mana::pay_alternative(&mut g, P0, woe, 3, "BB", 0).unwrap());
+    assert_eq!(g.player(P0).life, life - 2);
 }
 
 #[test]

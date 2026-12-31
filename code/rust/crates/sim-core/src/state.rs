@@ -184,6 +184,9 @@ pub enum DataKey {
     /// whether a permanent was legendary or an artifact as it left, `Bool` (Gandalf the White reads it; set on every
     /// permanent that leaves while a Gandalf is on the battlefield or a copier left in the same wipe)
     LkiLegArt,
+    /// last known information of a creature that left, as a source of damage (infect, lifelink), `Int` bits
+    /// (`impls/noncombat_damage.rs`)
+    LkiSource,
     /// a Spellgorger Weird token made by Ral and the Implicit Maze (+1/+1 counter per noncreature spell)
     WeirdToken,
     Lure,
@@ -545,6 +548,11 @@ pub struct Perm {
     /// until end of turn: power/toughness change and granted keywords (Python's `g.eot_pt`, `g.eot_kw`)
     pub eot_pt: (i32, i32),
     pub eot_kw: Vec<Sym>,
+    /// until end of turn: power and toughness switched (CR 613.4d, applied after everything else; two switches cancel),
+    /// base power and toughness set, and the only creature type it has (Secret Identity)
+    pub eot_switch: bool,
+    pub eot_base: Option<(i32, i32)>,
+    pub eot_type: Option<Sym>,
     /// the exceptions this permanent was copied with (added types, only one creature type, new colour, not legendary)
     pub exc: CopyExc,
     // layer 6 timestamps (CR 613.7), in battlefield generations; fields, not `data` keys, so that card code that
@@ -620,6 +628,9 @@ pub struct Player {
     pub novel_outlets: bool,
     /// Fblthp's trigger is waiting on the stack for this player (impls/library_out.rs); 0 means none
     pub lib_win_pending: u8,
+    /// the AI cast an extra turn that ends in a loss after playing it out (Warrior's Oath): the turns left are played
+    /// as the play-out played them
+    pub played_out: bool,
     /// the player's own turn count (`turns`) when the Fblthp line was armed this turn (impls/library_out.rs); None = not armed
     pub fblthp_armed: Option<u32>,
     /// the novel Doomsday pile planned for the Doomsday on the stack (`impls::doomsday`, as a `NovelKind` index); None = none
@@ -971,6 +982,7 @@ impl Player {
             deck_names: cards,
             novel_outlets: false,
             lib_win_pending: 0,
+            played_out: false,
             fblthp_armed: None,
             dd_novel: None,
             library,
@@ -1232,6 +1244,8 @@ pub struct Ctx {
     pub face: Option<PlayerId>,
     /// a counterspell: the stack item it counters (by `StackItem::id`)
     pub counter: Option<u32>,
+    /// a person's Mindbreak Trap: the stack items it targets besides `counter`
+    pub spells: Vec<u32>,
     /// an ability or trigger: its source
     pub source: Option<PermId>,
     /// a trigger on the stack: what it does when it resolves
@@ -1253,6 +1267,9 @@ pub struct Ctx {
     pub rean_value: f64,
     /// Muldrotha: the permanent type it was cast as
     pub muld_type: Option<Sym>,
+    /// the modes a person chose as a modal spell was cast, by their place in the card's list (empty: chosen as it
+    /// resolves)
+    pub modes: Vec<usize>,
     /// Mizzix's Mastery overloaded
     pub overload: bool,
     /// Toxic Deluge's X when a person chose it
@@ -1335,12 +1352,80 @@ impl StackItem {
 
 // ------------------------------------------------------------------ the game
 /// A control-changing effect lasting only while its holder controls an anchor permanent.
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ControlLink {
     pub stolen: PermId,
     pub anchor: PermId,
     pub holder: PlayerId,
     pub prev: PlayerId,
+}
+
+/// The last reserve worked out: (whose, the answer, the game it was asked in). A cache, no part of the game's state: it
+/// prints as nothing and a copy of the game starts without one
+#[derive(Default)]
+pub struct ReserveMemo(pub std::cell::RefCell<Option<(PlayerId, usize, Box<Game>)>>);
+
+impl Clone for ReserveMemo {
+    fn clone(&self) -> ReserveMemo {
+        ReserveMemo::default()
+    }
+}
+
+impl std::fmt::Debug for ReserveMemo {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("ReserveMemo")
+    }
+}
+
+/// is `b` the game `a` was, to a trial of the turns ahead (`ai::guards::library_reserve`): every field of the game but
+/// those named below as none of its business. A new field must be put on one side or the other: the list is exhaustive
+pub(crate) fn same_for_trial(a: &Game, b: &Game) -> bool {
+    macro_rules! same {
+        (read: $($f:ident),*; not: $($s:ident),*) => {{
+            let Game { $($f: _,)* $($s: _,)* } = a;
+            true $(&& a.$f == b.$f)*
+        }};
+    }
+    // Not read: the card data, settings and card code (one for the whole game); traces and reports; what a copy of the
+    // game starts without (the people, a session's links and tape, this memo); a cache derived from the board; the work
+    // budget and the counts of trials and look-aheads (the trial sets and counts its own); what every copy puts back to
+    // rest, being part of the call stack that is running (`ai::search::copy_of`); what the trial overwrites.
+    if a.dmg_event.is_some() || b.dmg_event.is_some() {
+        return false; // the middle of a damage event is not compared
+    }
+    same!(
+        read:
+        rng, round, turn_round, active, step, over, winner, wintype, elim, monarch, bf_ver, auras, flutes, imprint,
+        spear, gy_now, sac_snapshot, silence, locks_used, returns_turn, returns, left_copiers, died_turn, died_count,
+        treasure_paid, cast_treasure, mana_spent, mana_colored, enter_no, entered, in_combat, last_removed, batch,
+        marchesa_on, dsl_on, selfpt, pump_live, blocking, block_pairs, out_of_combat, fog, end_combat, fog_spiders, ground_noblock,
+        day_night, dn_last, no_prevent, new_attackers, atk_targets, human_walker_atk, turn_enter, stopped, goldfish,
+        garland, control_links, garland_list, marchesa_due, extra_turns, doomed_turn, jar_due, t45_due, beheld,
+        t12_due, t12_batch, t12_valg, t12_void, t12_kept, t12_pass, t12_emissary, t12_gy, batch_dead_listeners,
+        batch_entered, hooks, stack_pushes, force_stack_path, ttgt_full, discard_events, trig_copies, last_counter,
+        bounced_spell, unc_cast, free_counter, confluence, chump_policy, trial_of_play, turn_ahead, theorist_drawn, cast_watch,
+        jeska_mana, line_no_setup, breach_dry, search_from, last_x, dmg_marks, trig_orders, forced_attack,
+        release_attack, animated, karn_anim, combo_spell, exile_intent, gifts_intent, plan_for, lattice_lock, coat,
+        lineage, hybrid_paid, leyline_deck, monument_deck, deaths_turn, zur_due, resto_target, eot_returns, jailed,
+        t0c, t12lp, stack, trig_queue, perms, players, token_loans, left_game, batch_left, lands_kept_out, drain_loop,
+        step_fired, targeting, window_passed, loop_wants, loop_blue, loop_groups;
+        not:
+        db, settings, registry, log, audit, probe_audit, humans, link, search_tape, reserve_memo, coat_cache, work,
+        work_cap, trials, search_n, search_work,
+            // the call stack's (`ai::search::copy_of`; `dmg` is put to rest by its own `Clone`)
+        resolving, dsl_depth, chatter_depth, blink_depth, sphinx_depth, cur_cast, cast_target, attach_to,
+        pay_for, sac_reserved, cleared, cast_depth, skip_etb, last_cast_etb, aura_put, no_fang, spent_keep, in_rtf,
+        entering_spent, tap_cols, keep_untapped, thief_chain, cur_batch, dying, exiling, leaving, rem_src, destroyer,
+        noregen, trig_probe, trig_choosing, probe_chooses, trig_current, trig_ctl, trig_choice, damage_batch,
+        t6_going, trig_abs, discard_ev, draw_ord, responding, probe_wins, trig_pending, dmg,
+        damage_src, damage_dealt,
+            // compared below
+        dmg_event,
+            // read with `loop_groups`, which names the line it belongs to
+        loop_takes,
+            // the trial's own
+        tolling, in_search, sizing, board_cap
+    )
 }
 
 #[derive(Debug, Clone)]
@@ -1461,8 +1546,6 @@ pub struct Game {
     pub damage_dealt: i32,
     /// an Aura put onto the battlefield without being cast (Zur): placed by its card code
     pub aura_put: bool,
-    /// Uro, Titan of Nature's Wrath is entering by escape: it isn't sacrificed (Python's `g.uro_escaping`)
-    pub uro_escaping: bool,
     /// the last removal: (card, owner, kind, who removed it)
     pub last_removed: Option<(Option<CardId>, PlayerId, Sym, Option<PlayerId>)>,
     /// wipes resolved so far: creatures destroyed together die simultaneously
@@ -1578,6 +1661,8 @@ pub struct Game {
     pub trig_current: Option<u32>,
     /// the source and controller of the hook trigger being probed or resolved (`hooks::trigger_controller`)
     pub trig_ctl: Option<(PermId, PlayerId)>,
+    /// the source of the damage being dealt (`impls::noncombat_damage`)
+    pub dmg: crate::impls::noncombat_damage::DamageState,
     /// the abilities of the multi-ability hook being resolved that it may run (0 = all): `Trigger::abs`, set by
     /// `stack::call` (`stack::trigger_ability_window`)
     pub trig_abs: u8,
@@ -1630,6 +1715,34 @@ pub struct Game {
     pub board_cap: Option<usize>,
     /// a copy being played forward by the look-ahead
     pub in_search: bool,
+    /// a play-out on a copy that has to win (Warrior's Oath): how a defender chooses to chump-block there. Some(true):
+    /// wherever it can; Some(false): only to stay alive; None: as in a game, drawn
+    pub chump_policy: Option<bool>,
+    /// a copy on which a cast is tried out for what it takes from its caster (`ai::guards::toll`): no cast is refused
+    pub tolling: bool,
+    /// a trial of a play that is not itself a cast (an ability, a card's own way of casting): the casts it leads to are
+    /// asked about as in the game
+    pub trial_of_play: bool,
+    /// a copy on which the turns up to its player's next main phase are played to count the cards they take
+    /// (`ai::guards::library_reserve`): each turn stops once its first main phase has begun, nobody gets priority and no
+    /// optional draw is taken
+    pub sizing: bool,
+    /// where the start of the current turn stands: 3 in the upkeep (its draws and the draw step ahead), 2 the upkeep is
+    /// over and the draw step ahead, 1 its draw being made or made and the first main phase ahead, 0 the main phase begun
+    /// (`engine::turn::step_start`)
+    pub turn_ahead: u8,
+    /// the Theorists whose draw of this draw step has been made (`impls::common::theorist_draws`): the trial counts the
+    /// others' as still to come, and not theirs again
+    pub theorist_drawn: Vec<PermId>,
+    /// on a copy made to ask what a play casts (`ai::guards::locked_as_made`): whose casts are watched, and the first one
+    /// made or refused, as (the card, the spell: a split card's half)
+    pub cast_watch: Option<(PlayerId, Option<(CardId, CardId)>)>,
+    /// the card the AI's casting code has just tried out (`ai::guards::kills_caster`) and is now casting
+    pub cleared: Option<CardId>,
+    /// casts in progress (a cast made while another is: cascade, a free cast on resolution)
+    pub cast_depth: u8,
+    /// how many copies deep this one is of the trials `ai::guards::toll` runs
+    pub trials: u8,
     /// Jeska's Will always adds mana (the Underworld Breach line, impls/breach_line.rs)
     pub jeska_mana: bool,
     /// the Breach line's dry run worked only without its setup casts (Laboratory Maniac, Birgi, Jeska's Will)
@@ -1698,6 +1811,8 @@ pub struct Game {
     pub lineage: bool,
     /// partials.coat_bonus's cache: (bf_ver, each creature's bonus), as Python's `g.coat_cache`
     pub coat_cache: std::cell::RefCell<Option<(u64, Vec<(PermId, i32)>)>>,
+    /// `ai::guards::library_reserve`'s last answer, which stands while the game does (`same_for_trial`)
+    pub reserve_memo: ReserveMemo,
     /// the colours the hybrid symbols of a card were last priced at (engine::hybrid; per game, never shared)
     pub hybrid_paid: std::cell::RefCell<std::collections::HashMap<CardId, String>>,
     /// some seat's deck holds Leyline of the Guildpact (set in `Game::new`); false: `chars::leyline` skips its scan
@@ -1836,7 +1951,6 @@ impl Game {
             damage_src: None,
             damage_dealt: 0,
             aura_put: false,
-            uro_escaping: false,
             last_removed: None,
             batch: 0,
             marchesa_on: false,
@@ -1889,6 +2003,7 @@ impl Game {
             step_fired: vec![],
             trig_current: None,
             trig_ctl: None,
+            dmg: Default::default(),
             trig_abs: 0,
             probe_wins: vec![],
             force_stack_path: false,
@@ -1912,6 +2027,16 @@ impl Game {
             work_cap,
             board_cap: None,
             in_search: false,
+            chump_policy: None,
+            tolling: false,
+            trial_of_play: false,
+            sizing: false,
+            turn_ahead: 0,
+            theorist_drawn: Vec::new(),
+            cast_watch: None,
+            cleared: None,
+            cast_depth: 0,
+            trials: 0,
             jeska_mana: false,
             line_no_setup: false,
             breach_dry: None,
@@ -1940,6 +2065,7 @@ impl Game {
             coat: false,
             lineage: false,
             coat_cache: std::cell::RefCell::new(None),
+            reserve_memo: Default::default(),
             hybrid_paid: Default::default(),
             leyline_deck,
             monument_deck,
@@ -2092,6 +2218,9 @@ impl Game {
             on_bf: false,
             eot_pt: (0, 0),
             eot_kw: vec![],
+            eot_switch: false,
+            eot_base: None,
+            eot_type: None,
             exc: CopyExc::default(),
             ability_time: 0,
             loss_time: 0,

@@ -181,7 +181,9 @@ fn tithe_unpaid_inner(g: &mut Game, p: PlayerId) -> Res<bool> {
         return Ok(!paid);
     }
     if spare_after(g, p, 2) {
-        crate::engine::mana::pay(g, p, 2, "", false)?;
+        if !crate::engine::mana::pay(g, p, 2, "", false)? {
+            return Ok(false);
+        }
         return Ok(false);
     }
     Ok(true)
@@ -201,7 +203,9 @@ fn rhystic_unpaid_inner(g: &mut Game, p: PlayerId) -> Res<bool> {
         return Ok(!paid);
     }
     if spare_after(g, p, 1) {
-        crate::engine::mana::pay(g, p, 1, "", false)?;
+        if !crate::engine::mana::pay(g, p, 1, "", false)? {
+            return Ok(false);
+        }
         return Ok(false);
     }
     Ok(true)
@@ -449,6 +453,9 @@ pub fn hand_opp_cast(g: &mut Game, q: PlayerId, c: CardId) -> Res {
 /// CI.SELF_REGEN: m regenerates instead of being destroyed (the caller checks the cause and Rest in Peace-style
 /// `noregen`)
 pub fn self_regen(g: &mut Game, m: PermId) -> Res<bool> {
+    if g.perm(m).neutered {
+        return Ok(false);
+    }
     match g.perm(m).cd.and_then(|c| imp_of(g, c)).and_then(|i| i.self_regen) {
         Some(f) => f(g, m),
         None => Ok(false),
@@ -709,6 +716,14 @@ pub fn defend_hooks(
 /// t4.ninjutsu (Yuriko's Ninjas swap in for unblocked attackers): changes the attack
 pub fn ninjutsu(g: &mut Game, p: PlayerId, atk: &mut Vec<PermId>, d: PlayerId, assign: &mut [(PermId, PermId)]) -> Res {
     crate::impls::t4::ninjutsu(g, p, atk, d, assign)
+}
+
+/// Whether a legacy granted damage trigger or emblem has something to resolve for this hit.
+pub fn has_combat_damage_cards(g: &Game, p: PlayerId, a: PermId) -> bool {
+    g.player(p).insight == Some((g.turn_stamp(), a))
+        || g.perm(a).eot_kw.contains(&"heirloom_draw")
+        || g.perm(a).data.truthy(crate::state::DataKey::Cipher)
+        || g.player(p).emblems.iter().any(|&e| matches!(e, "vraska" | "kaito"))
 }
 
 /// partials.insight_draw (Hunter's Insight) and rules.emblem_combat (Vraska's and Kaito's emblems) on combat damage
@@ -972,9 +987,7 @@ pub fn turn_start(g: &mut Game, p: PlayerId) -> Res {
     use crate::engine::mana::{can_pay, pay};
     let pacts = std::mem::take(&mut g.player_mut(p).pacts);
     for _ in 0..pacts {
-        if can_pay(g, p, 3, "UU", false) {
-            pay(g, p, 3, "UU", false)?;
-        } else {
+        if !(can_pay(g, p, 3, "UU", false) && pay(g, p, 3, "UU", false)?) {
             crate::glog!(g, "  {} can't pay for Pact of Negation and loses", g.player(p).name);
             lose_to_pact(g, p)?;
             break;
@@ -982,9 +995,7 @@ pub fn turn_start(g: &mut Game, p: PlayerId) -> Res {
     }
     let debts = std::mem::take(&mut g.player_mut(p).pact_debts);
     for (generic, pips) in debts {
-        if can_pay(g, p, generic, &pips, false) {
-            pay(g, p, generic, &pips, false)?;
-        } else {
+        if !(can_pay(g, p, generic, &pips, false) && pay(g, p, generic, &pips, false)?) {
             crate::glog!(g, "  {} can't pay for a pact and loses", g.player(p).name);
             lose_to_pact(g, p)?;
             break;

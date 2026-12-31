@@ -29,6 +29,11 @@ pub fn kw(g: &Game, m: PermId, k: &str) -> bool {
     crate::dsl::has_kw(g, m, k)
 }
 
+/// does p's attacker `a` deal its excess over a blocker to the player
+pub fn tramples(g: &Game, p: PlayerId, a: PermId) -> bool {
+    g.player(p).trample || has(g, p, Tag::Uprising) || card_tag(g, a, Tag::Trample) || kw(g, a, "trample")
+}
+
 /// --- c3: the poison counters attacker `a` gives a player it connects with: infect (its power) and toxic N, twice with
 /// double strike. 0 for a creature that deals plain damage.
 pub fn poison_hit(g: &Game, a: PermId) -> i32 {
@@ -84,13 +89,24 @@ fn untapped_creatures(g: &Game, q: PlayerId) -> impl Iterator<Item = PermId> + '
     g.player(q).perms.iter().copied().filter(|&b| g.is_creature(b) && !g.perm(b).tapped && !g.perm(b).phased)
 }
 
+/// has m deathtouch and damage to deal with it? Zero damage is no damage: it destroys nothing (CR 702.2b, 704.5h)
+pub fn deathtouch_bites(g: &Game, m: PermId) -> bool {
+    deathtouch(g, m) && epow(g, m) > 0
+}
+
+/// does m have deathtouch now: its own (`Perm::dt`, which a transform or an effect may take away), or a granted
+/// "deathtouch" keyword
+pub fn deathtouch(g: &Game, m: PermId) -> bool {
+    g.perm(m).dt || crate::engine::chars::granted_keyword(g, m, "deathtouch")
+}
+
 /// q's untapped creatures that could block attacker a, kill it and survive
 pub fn good_blockers(g: &Game, q: PlayerId, a: PermId, p: PlayerId) -> Vec<PermId> {
     untapped_creatures(g, q)
         .filter(|&b| {
             can_block(g, b, a)
-                && (epow(g, b).saturating_mul(fiery(g, q)) >= etgh(g, a) || g.perm(b).dt)
-                && !(epow(g, a).saturating_mul(fiery(g, p)) >= etgh(g, b) || g.perm(a).dt)
+                && (epow(g, b).saturating_mul(fiery(g, q)) >= etgh(g, a) || deathtouch_bites(g, b))
+                && !(epow(g, a).saturating_mul(fiery(g, p)) >= etgh(g, b) || deathtouch_bites(g, a))
         })
         .collect()
 }
@@ -208,6 +224,7 @@ pub fn attack_limits(g: &mut Game, p: PlayerId, d: PlayerId, atk: Vec<PermId>) -
     let (tax, cap) = attack_restrictions(g, p, d);
     let mut atk = atk;
     atk.retain(|&a| !crate::impls::t0_anikthea::flyer_barred(g, a, d)); // Sandwurm Convergence
+    crate::ai::guards::keep_in_library(g, p, &mut atk);
     atk.sort_by_key(|&m| -epow(g, m)); // stable
     let moc: Vec<PermId> = atk.iter().copied().filter(|&m| card_name(g, m) == Some("Master of Cruelties")).collect();
     if let Some(&mc) = moc.first()
@@ -234,7 +251,9 @@ pub fn attack_limits(g: &mut Game, p: PlayerId, d: PlayerId, atk: Vec<PermId>) -
         atk = worth[..k].to_vec();
         if !atk.is_empty() {
             let total = tax * atk.len() as i32;
-            pay(g, p, total as u32, "", false)?;
+            if !pay(g, p, total as u32, "", false)? {
+                return Ok(vec![]); // the tax unpaid: no attack
+            }
             crate::glog!(g, "  {} pays {} to attack {} with {}", g.player(p).name, total, g.player(d).name, atk.len());
             g.player_mut(p).stat("attack_tax_paid", total as i64);
         }
@@ -815,9 +834,9 @@ pub fn ai_blocks(
             .iter()
             .copied()
             .filter(|&b| {
-                ((epow(g, b).saturating_mul(fd) >= at || g.perm(b).dt)
+                ((epow(g, b).saturating_mul(fd) >= at || deathtouch_bites(g, b))
                     && !(mon_p && !counters(b) && indestructible(g, a)))
-                    && !((ap.saturating_mul(fp) >= etgh(g, b) || g.perm(a).dt)
+                    && !((ap.saturating_mul(fp) >= etgh(g, b) || deathtouch_bites(g, a))
                         && !(mon_d && !counters_a && indestructible(g, b)))
             })
             .collect();
@@ -837,7 +856,9 @@ pub fn ai_blocks(
                 .iter()
                 .copied()
                 .filter(|&b| {
-                    (epow(g, b).saturating_mul(fd) >= at || g.perm(b).dt || card_name(g, b) == Some("Defiant Vanguard"))
+                    (epow(g, b).saturating_mul(fd) >= at
+                        || deathtouch_bites(g, b)
+                        || card_name(g, b) == Some("Defiant Vanguard"))
                         && !(mon_p && !counters(b) && indestructible(g, a))
                 })
                 .collect();
@@ -845,9 +866,13 @@ pub fn ai_blocks(
                 min_by(&trade, |x| pval(g, x)).unwrap()
             } else if shielded(g, d) {
                 continue; // the damage is prevented anyway: no chump blocks
-            } else if (ap >= 2 || poison_hit(g, a) > 0)
-                && rng.random() < ai::chump_prob_poison(g, d, incoming, poison_in as f64 / poison_left)
-            {
+            } else if (ap >= 2 || poison_hit(g, a) > 0) && {
+                let chump = ai::chump_prob_poison(g, d, incoming, poison_in as f64 / poison_left);
+                match g.chump_policy {
+                    None => rng.random() < chump,
+                    Some(always) => always || chump > 0.999, // 0.999: it dies if it does not
+                }
+            } {
                 let mut cs = cands.clone();
                 // --- plan-files-3: or a plan's `commander_chumps_to_live`
                 if crate::ai::plan_data::commander_chumps_to_live(g, d) && incoming < g.player(d).life {
@@ -991,7 +1016,7 @@ struct Dealt {
 }
 
 /// can combat damage from `src` be dealt to the creature `to` (not fogged, not prevented, no protection)
-fn damage_lands(g: &Game, src: PermId, to: PermId) -> bool {
+pub(crate) fn damage_lands(g: &Game, src: PermId, to: PermId) -> bool {
     !(g.fog == Some(g.turn_stamp()) && !g.unpreventable())
         && !repl::source_prevented(g, src)
         && !repl::no_damage(g, to)
@@ -1080,7 +1105,7 @@ fn decide_strike(
     if repl::source_prevented(g, a) || repl::dovin(g, a) {
         ap = 0; // Old Fat Spider's chapter II, Dovin's lock
     }
-    let tr = g.player(p).trample || has(g, p, Tag::Uprising) || card_tag(g, a, Tag::Trample) || kw(g, a, "trample");
+    let tr = tramples(g, p, a);
     let (mut assign_b, past) = match (blocker, b) {
         (None, _) => (0, ap),
         (Some(_), None) => (0, if tr { ap } else { 0 }),
@@ -1375,8 +1400,16 @@ fn hit_player(
     }
     if !g.hooks.is_empty() {
         fire_trigger(g, Event::CombatDamage, Call::CombatDamage { p, a, d, dmg: amount })?;
+        crate::impls::noncombat_damage::combat_dealt(g, p, a, d, amount)?;
     }
-    cardcode::combat_damage_cards(g, p, a, d, amount)?; // Insight, emblems
+    if cardcode::has_combat_damage_cards(g, p, a) {
+        // Insight, emblems
+        let act = crate::hooks::TrigAct::CombatCards { p, a, d, dmg: amount };
+        let mut t = crate::hooks::Trigger::new(p, Some(a), act);
+        t.known = true;
+        t.name = Some("combat damage abilities");
+        crate::engine::stack::queue_triggers(g, vec![t])?;
+    }
     if g.monarch == Some(d) {
         cardcode::become_monarch(g, p)?;
     }
@@ -1903,6 +1936,7 @@ pub fn combat(g: &mut Game, p: PlayerId) -> Res {
             }
             let all_atk = atk.clone();
             let pool = all_atk.clone(); // every creature that could attack (Tymna's spread)
+            let last_turn = g.doomed_turn == Some(p); // p loses at its end step: nothing is worth holding back
             let d = match plan {
                 _ if none_plan => ai::choose_defender(g, p), // the plan holds everything back but what must attack
                 Some((i, _)) => i,
@@ -1912,14 +1946,16 @@ pub fn combat(g: &mut Game, p: PlayerId) -> Res {
                 vec![(d, must.clone())]
             } else if plan.is_some_and(|x| x.1 == "all") {
                 // --- plan-files-3: the plan's stay-home rules (no rules: unchanged)
-                let all_atk = crate::ai::plan_data::stay_home(g, p, all_atk, d);
+                let all_atk = if last_turn { all_atk } else { crate::ai::plan_data::stay_home(g, p, all_atk, d) };
                 vec![(d, all_atk)] // everything at one player
             } else {
-                if ncomb == 1 {
+                if ncomb == 1 && !last_turn {
                     atk = ai::filter_attackers(g, p, atk);
                 }
                 let pre = atk.clone();
-                atk = ai::attack_filter(g, p, atk, d); // outside decks' own filter
+                if !last_turn {
+                    atk = ai::attack_filter(g, p, atk, d); // outside decks' own filter
+                }
                 let held: Vec<PermId> = pre.into_iter().filter(|m| !atk.contains(m)).collect();
                 split_attack(g, p, d, &atk, &held)
             };
@@ -2026,8 +2062,7 @@ pub fn combat(g: &mut Game, p: PlayerId) -> Res {
             }
             if let Some(l) = passage {
                 g.perm_mut(l).tapped = true;
-                if can_pay(g, p, 4, "", false) {
-                    pay(g, p, 4, "", false)?;
+                if can_pay(g, p, 4, "", false) && pay(g, p, 4, "", false)? {
                     unbl.push(a);
                 } else {
                     g.perm_mut(l).tapped = false;

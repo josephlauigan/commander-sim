@@ -1269,7 +1269,7 @@ fn amulet_castable_now(g: &Game, p: PlayerId, c: CardId, at_eot: bool) -> bool {
         return false;
     }
     let (gn, pips) = crate::engine::mana::cost_of(g, p, c);
-    crate::engine::mana::can_pay_spell(g, p, c, gn, &pips, false)
+    crate::engine::mana::can_pay_price(g, p, c, gn, &pips, false)
         && (!g.cast_checks() || crate::engine::cast::castable(g, p, c, "hand"))
 }
 
@@ -1304,7 +1304,7 @@ fn amulet_competes(g: &Game, p: PlayerId, at_eot: bool) -> bool {
             return false;
         }
         let (gn, pips) = crate::engine::mana::cost_of(g, p, c);
-        crate::engine::mana::can_pay_spell(g, p, c, gn, &pips, d.tag(Tag::Convoke))
+        crate::engine::mana::can_pay_price(g, p, c, gn, &pips, d.tag(Tag::Convoke))
             && (!g.cast_checks() || crate::engine::cast::castable(g, p, c, "hand"))
             && crate::ai::brain::card_utility(g, p, &s, c).is_some()
     })

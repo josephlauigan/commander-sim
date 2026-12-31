@@ -908,7 +908,6 @@ fn crop_rotation_can_find_an_ordinary_basic_land() {
 }
 
 #[test]
-#[ignore = "engine audit: merchant scroll cannot find a red sorcery, open"]
 fn merchant_scroll_cannot_find_a_red_sorcery() {
     let mut g = game();
     library(&mut g, P, &["Gamble"]);
@@ -918,7 +917,6 @@ fn merchant_scroll_cannot_find_a_red_sorcery() {
 }
 
 #[test]
-#[ignore = "engine audit: sandstone needle is sacrificed after second use, open"]
 fn sandstone_needle_is_sacrificed_after_second_use() {
     let mut g = game();
     let l = lands(&mut g, P, "Sandstone Needle", 1, false)[0];
@@ -1040,7 +1038,6 @@ fn sink_into_stupor_can_be_played_as_its_land_face() {
 }
 
 #[test]
-#[ignore = "engine audit: curiosity triggers on noncombat damage from enchanted creature, open"]
 fn curiosity_triggers_on_noncombat_damage_from_enchanted_creature() {
     let mut g = game();
     let source = perm(&mut g, P, "Orcish Bowmasters");
@@ -1524,7 +1521,6 @@ fn person_redirect_lightning_can_pay_its_printed_additional_cost() {
 }
 
 #[test]
-#[ignore = "engine audit: person pyrokinesis chooses which red card to exile, open"]
 fn person_pyrokinesis_chooses_which_red_card_to_exile() {
     let mut g = game();
     token(&mut g, Q, 2);
@@ -1547,7 +1543,6 @@ fn person_pyrokinesis_chooses_which_red_card_to_exile() {
 }
 
 #[test]
-#[ignore = "engine audit: person shatterskull smashing chooses x on a normal cast, open"]
 fn person_shatterskull_smashing_chooses_x_on_a_normal_cast() {
     let mut g = game();
     token(&mut g, Q, 2);

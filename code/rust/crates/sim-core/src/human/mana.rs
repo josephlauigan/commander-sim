@@ -437,7 +437,28 @@ pub fn pay_card_from_pool(g: &mut Game, p: PlayerId, c: CardId, generic: u32, pi
     let prev = g.player_mut(p).pool.spending.replace(Spending::Card(c));
     let result = pay_from_pool(g, p, generic, pips);
     g.player_mut(p).pool.spending = prev;
+    if result.is_none() {
+        // the record of mana spent on the spell (Vexing Bauble, Chalice of the Void, Void Mirror read it)
+        g.mana_spent += generic + pips.chars().count() as u32;
+        g.mana_colored |= pips.chars().any(|c| c != 'C');
+    }
     result
+}
+
+/// Affordability of an ability's cost, including a person's independent K'rrik choices.
+pub fn ability_cost_problem(g: &Game, p: PlayerId, generic: u32, pips: &str) -> Option<String> {
+    if !crate::engine::mana::ability_payments(g, p, generic, pips, 0, false).is_empty() {
+        return None;
+    }
+    cost_problem(g, p, generic, pips).or_else(|| Some("You can't pay the life cost.".into()))
+}
+
+pub fn pay_ability_from_pool(g: &mut Game, p: PlayerId, generic: u32, pips: &str) -> Res<Option<String>> {
+    if pips.contains('B') && crate::impls::krrik::out(g, p) {
+        return Ok((!crate::engine::mana::pay_ability(g, p, generic, pips, 0, false)?)
+            .then(|| "Payment cancelled or unaffordable.".into()));
+    }
+    Ok(pay_from_pool(g, p, generic, pips))
 }
 
 pub fn cost_problem(g: &Game, p: PlayerId, generic: u32, pips: &str) -> Option<String> {
@@ -1024,55 +1045,65 @@ pub fn phyrexian_ways_cost(
     phy: &str,
     spend: Option<CardId>,
 ) -> Vec<(i32, String)> {
-    let phy: Vec<char> = phy.chars().collect();
-    let mut out = vec![];
-    for k in 0..=phy.len() {
-        let mut left = pips.to_string();
-        for &col in &phy[..k] {
-            if let Some(i) = left.find(col) {
-                left.remove(i);
-            }
-        }
-        if k > 0 && !crate::engine::mana::can_pay_life(g, p, 2 * k as i32) {
-            continue;
-        }
-        let problem = match spend {
-            Some(c) => card_cost_problem(g, p, c, gn, &left),
-            None => cost_problem(g, p, gn, &left),
-        };
-        if problem.is_none() {
-            out.push((2 * k as i32, left));
-        }
-    }
-    out
+    crate::engine::mana::symbol_choices(pips, phy)
+        .into_iter()
+        .filter(|(life, left)| {
+            crate::engine::mana::can_pay_life(g, p, *life)
+                && match spend {
+                    Some(c) => {
+                        card_cost_problem(g, p, c, crate::engine::mana::symbol_generic(g, p, c, gn, pips, left), left)
+                            .is_none()
+                    }
+                    None => cost_problem(g, p, gn, left).is_none(),
+                }
+        })
+        .collect()
 }
 
-/// A person pays an activation's `gn` generic and `pips` whose symbols `phy` are Phyrexian: with two or more ways to pay
-/// it, "pay {G/P} with mana or life?" (cancel: nothing is paid); with one it takes that way, with none nothing is paid. The
-/// mana comes out of the pool first and the life after it, so a payment that fails costs no life (CR 602.2b). Some(life
-/// paid), or None when nothing was paid. `engine::mana::pay_phyrexian` calls this for a person's seat.
+/// How p pays the symbols `phy` of a price, one of `ways` (`phyrexian_ways_cost`). Asked when there is a choice, and
+/// when life is the only way the floating mana allows too: life is never paid without the person having chosen it. The
+/// way chosen, or None: cancelled, nothing is paid
+pub fn ask_way(g: &Game, p: PlayerId, name: &str, phy: &str, full: &str, ways: &[(i32, String)]) -> Res<Option<usize>> {
+    if ways.len() == 1 && ways[0].0 == 0 {
+        return Ok(Some(0));
+    }
+    let sym: String = phy.chars().map(|x| format!("{{{x}/P}}")).collect();
+    let mut fixed = full.to_string();
+    for col in phy.chars() {
+        fixed = fixed.replacen(col, "", 1);
+    }
+    let labels: Vec<String> = ways
+        .iter()
+        .map(|(paid, left)| {
+            let mut variable = left.clone();
+            for col in fixed.chars() {
+                variable = variable.replacen(col, "", 1);
+            }
+            let mana_part: String = variable.chars().map(|y| format!("{{{y}}}")).collect();
+            let life_part = if *paid != 0 { format!("{paid} life") } else { String::new() };
+            [mana_part, life_part].into_iter().filter(|x| !x.is_empty()).collect::<Vec<_>>().join(" and ")
+        })
+        .collect();
+    let prompt = match ways.first() {
+        Some(&(least, _)) if least > 0 => format!(
+            "{name}: your floating mana can't pay {sym} without life. Pay with {least} life or more, or cancel to make \
+             more mana first?"
+        ),
+        _ => format!("{name}: pay {sym} with mana or life?"),
+    };
+    super::choices::choose(g, p, "choose", &prompt, &labels, Some("cancel"), None)
+}
+
+/// A person pays an activation's `gn` generic and `pips` whose symbols `phy` are Phyrexian: asked how (`ask_way`; cancel:
+/// nothing is paid), with no way nothing is paid. The mana comes out of the pool first and the life after it, so a
+/// payment that fails costs no life (CR 602.2b). Some(life paid), or None when nothing was paid.
+/// `engine::mana::pay_phyrexian` calls this for a person's seat.
 pub fn pay_phyrexian_ask(g: &mut Game, p: PlayerId, gn: u32, pips: &str, phy: &str, what: &str) -> Res<Option<i32>> {
     let ways = phyrexian_ways_cost(g, p, gn, pips, phy, None);
     if ways.is_empty() {
         return Ok(None);
     }
-    let mut k = 0;
-    if ways.len() > 1 {
-        let sym: String = phy.chars().map(|x| format!("{{{x}/P}}")).collect();
-        let labels: Vec<String> = ways
-            .iter()
-            .map(|(paid, _)| {
-                let mana_part: String = phy.chars().skip((*paid / 2) as usize).map(|y| format!("{{{y}}}")).collect();
-                let life_part = if *paid != 0 { format!("{paid} life") } else { String::new() };
-                [mana_part, life_part].into_iter().filter(|x| !x.is_empty()).collect::<Vec<_>>().join(" and ")
-            })
-            .collect();
-        let prompt = format!("{what}: pay {sym} with mana or life?");
-        let Some(j) = super::choices::choose(g, p, "choose", &prompt, &labels, Some("cancel"), None)? else {
-            return Ok(None);
-        };
-        k = j;
-    }
+    let Some(k) = ask_way(g, p, what, phy, pips, &ways)? else { return Ok(None) };
     let (life, left) = ways[k].clone();
     if pay_from_pool(g, p, gn, &left).is_some() {
         return Ok(None);
