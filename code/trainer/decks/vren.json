@@ -553,7 +553,7 @@
         "Bitterblossom",
         "Retrofitter Foundry"
       ],
-      "bad": "You sacrifice one too, and each opponent chooses what to lose.",
+      "bad": "You sacrifice one too, so with no token out you lose Vren. Each opponent chooses what to lose.",
       "without": "You lose a one-mana answer to every opponent at once."
     },
     {
@@ -1045,7 +1045,7 @@
         "Hullbreaker Horror",
         "Mass Polymorph"
       ],
-      "bad": "A giant you leave goes to the bottom, where a switch can still find it.",
+      "bad": "It cannot put back a giant from your hand.",
       "without": "One fewer cheap way to find a switch or an answer."
     },
     {
