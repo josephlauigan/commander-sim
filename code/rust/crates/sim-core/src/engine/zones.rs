@@ -2899,6 +2899,10 @@ pub fn land_ramp(g: &mut Game, p: PlayerId, n: u32, tapped: bool) -> Res {
             let prompt =
                 format!("Search for a basic land to put onto the battlefield{}", if tapped { " tapped" } else { "" });
             let Some(c) = crate::human::choices::pick_basic(g, p, &prompt)? else { return Ok(()) };
+            if let Some(a) = agent_for(g, p) {
+                agent_take(g, a, p, c);
+                continue;
+            }
             g.add_land_entering(p, c, tapped);
             landfall(g, p)?;
             continue;

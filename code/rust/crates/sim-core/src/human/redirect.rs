@@ -18,6 +18,8 @@ use crate::tag::Tag;
 pub const COMMANDEER: &str = "Commandeer";
 pub const MISDIRECTION: &str = "Misdirection";
 pub const IMPS: &str = "Imp's Mischief";
+pub const REDIRECT_LIGHTNING: &str = "Redirect Lightning";
+pub const BOLT_BEND: &str = "Bolt Bend";
 
 /// a new target for a spell on the stack
 #[derive(Clone, Copy, PartialEq)]
@@ -668,6 +670,78 @@ pub fn misdirection(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<String>>
     retarget(g, id, news[k].1);
     lose(g, q)?;
     Ok(None)
+}
+
+/// Redirect Lightning ({R}, and pay 5 life or {2}) and Bolt Bend ({3}{R}, less with a creature of power 4): change the
+/// target of target spell or ability with a single target, cast by q in response: None, or why not
+pub fn bend(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<String>> {
+    let name = cname(g, c);
+    let items = bend_items(g);
+    if items.is_empty() {
+        return Ok(Some(format!("{name} changes the target of a spell or ability with a single target: there is none.")));
+    }
+    let Some(id) = pick_spell(g, q, &name, &items)? else { return Ok(Some("Cancelled.".into())) };
+    let what = item(g, id).map_or_else(String::new, |x| x.name.clone());
+    let (mut gn, pips) = legal::base_cost(g, q, c);
+    let mut life = false;
+    if name == REDIRECT_LIGHTNING {
+        // the additional cost
+        let mana_way = mana::card_cost_problem(g, q, c, gn + 2, &pips).is_none();
+        let life_way = g.player(q).life >= 5 && mana::card_cost_problem(g, q, c, gn, &pips).is_none();
+        life = match (mana_way, life_way) {
+            (true, true) => {
+                let labels = vec!["pay {2} more".to_string(), "pay 5 life".to_string()];
+                let prompt = format!("{name}: the additional cost?");
+                let Some(k) = choices::choose(g, q, "choose", &prompt, &labels, Some("cancel"), None)? else {
+                    return Ok(Some("Cancelled.".into()));
+                };
+                k == 1
+            }
+            (_, way) => way,
+        };
+        if !life {
+            gn += 2;
+        }
+    }
+    if let Some(why) = mana::card_cost_problem(g, q, c, gn, &pips) {
+        return Ok(Some(format!("Can't cast {name}. {why}")));
+    }
+    mana::pay_card_from_pool(g, q, c, gn, &pips);
+    if life {
+        lose_life(g, q, 5, Some(q), "other", None)?;
+    }
+    let pl = g.player_mut(q);
+    let Some(i) = pl.hand.iter().position(|&x| x == c) else { return Ok(Some(format!("{name} left your hand."))) };
+    pl.hand.remove(i);
+    pl.spells_this_turn += 1;
+    pl.stat("spells_cast", 1);
+    pl.cast_names.insert(c);
+    crate::glog!(g, "  {} casts {name} at {what}", g.player(q).name);
+    let Some((who, _)) = stack::cast_window(g, q, c, "hand", Ctx::default(), 4.0, vec![])? else { return Ok(None) };
+    g.player_mut(q).gy.push(c);
+    if !g.stack.iter().any(|x| x.id == id && !x.countered) {
+        return Ok(None);
+    }
+    if who != q {
+        retarget_by(g, who, id)?; // taken: its new controller redirects
+        return Ok(None);
+    }
+    let news = new_targets(g, q, id, None);
+    if news.is_empty() {
+        crate::glog!(g, "    {what} has no other legal target, so it keeps its own");
+        return Ok(None);
+    }
+    let labels: Vec<String> = news.iter().map(|n| n.0.clone()).collect();
+    let prompt = format!("{name}: choose a new target for {what}");
+    let k = choices::choose_one(g, q, "target", &prompt, &labels)?;
+    crate::glog!(g, "    {what} now targets {}", news[k].0);
+    retarget(g, id, news[k].1);
+    Ok(None)
+}
+
+/// the spells and abilities with a single target (`bend`)
+pub(super) fn bend_items(g: &Game) -> Vec<u32> {
+    g.stack.iter().rev().filter(|it| !it.countered && single_target(g, it)).map(|it| it.id).collect()
 }
 
 /// A "change the target" effect that `who` controls because they took the spell that has it: they pick the new target of

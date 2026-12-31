@@ -204,8 +204,8 @@ pub fn check_cast(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Option<St
     if d.land {
         return Some(format!("{name} is a land: play it as your land drop instead."));
     }
-    use crate::human::redirect::{COMMANDEER, IMPS, MISDIRECTION};
-    if matches!(&*d.name, COMMANDEER | MISDIRECTION | IMPS) {
+    use crate::human::redirect::{BOLT_BEND, COMMANDEER, IMPS, MISDIRECTION, REDIRECT_LIGHTNING};
+    if matches!(&*d.name, COMMANDEER | MISDIRECTION | IMPS | BOLT_BEND | REDIRECT_LIGHTNING) {
         return Some(format!("{} targets a spell: cast it in response to one.", d.name));
     }
     if d.tag(Tag::Ctr) && !d.creature {

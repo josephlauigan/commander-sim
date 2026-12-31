@@ -955,3 +955,323 @@ fn a_person_may_kick_a_cast_copy() {
         assert_eq!(log(&g).contains("kicked Orim's Chant"), kick, "{}", log(&g));
     }
 }
+
+// ------------------------------------------------------------------ item 13: Commandeer
+/// p answers the first spell on the stack with their card (Commandeer), then takes `wants` in turn; every question asked
+/// is kept
+fn take_over(g: &mut Game, p: PlayerId, wants: &[&'static str]) -> Arc<Mutex<Vec<String>>> {
+    hand(g, p, &["Commandeer"]);
+    pool(g, p, &[('U', 7)]);
+    let asked: Arc<Mutex<Vec<String>>> = Arc::default();
+    let eye = asked.clone();
+    let mut wants: std::collections::VecDeque<_> = wants.to_vec().into();
+    let mut done = false;
+    watch(g, p, move |g, r| {
+        if priority(r) {
+            let go = !done && !g.stack.is_empty();
+            done |= go;
+            return Answer::Action(if go { json!({"do":"cast","card":0}) } else { json!({"do":"pass"}) });
+        }
+        eye.lock().unwrap().push(format!("{} {:?}", r.prompt, r.choices));
+        if r.choices.is_empty() {
+            return Answer::Yes;
+        }
+        match wants.front().and_then(|w| choice(r, w)) {
+            Some(a) => {
+                wants.pop_front();
+                a
+            }
+            None => Answer::Pick(0),
+        }
+    });
+    asked
+}
+
+#[test]
+fn a_commandeered_modal_spell_takes_new_targets_for_each_mode() {
+    let mut g = game();
+    let (ring, angel) = (perm(&mut g, P1, "Sol Ring"), perm(&mut g, P1, "Serra Angel"));
+    let (vault, titan) = (perm(&mut g, P2, "Mana Vault"), perm(&mut g, P2, "Grave Titan"));
+    let c = take(&mut g, P2, "Casualties of War");
+    g.player_mut(P2).hand.push(c); // (the AI aims it at P1's two)
+    let asked = take_over(&mut g, P1, &["Mana Vault", "Grave Titan"]);
+    cast::cast_card(&mut g, P2, c, "hand", Ctx::default()).unwrap();
+    stack::settle_stack(&mut g).unwrap();
+    let asked = asked.lock().unwrap().join("\n");
+    assert!(g.perm(ring).on_bf && g.perm(angel).on_bf, "{asked}\n{}", log(&g));
+    assert!(!g.perm(vault).on_bf && !g.perm(titan).on_bf, "{asked}\n{}", log(&g));
+}
+
+#[test]
+fn a_commandeered_divided_spell_keeps_off_its_new_controller() {
+    let mut g = game();
+    let angel = perm(&mut g, P1, "Serra Angel");
+    let visionary = perm(&mut g, P1, "Llanowar Elves");
+    let elf = perm(&mut g, P2, "Llanowar Elves");
+    let c = take(&mut g, P2, "Pyrokinesis");
+    g.player_mut(P2).hand.push(c);
+    let asked = take_over(&mut g, P1, &["Llanowar Elves (Zirda"]);
+    cast::cast_card(&mut g, P2, c, "hand", Ctx { target: Some(angel), ..Ctx::default() }).unwrap();
+    stack::settle_stack(&mut g).unwrap();
+    let asked = asked.lock().unwrap().join("\n");
+    assert!(g.perm(angel).on_bf && g.perm(visionary).on_bf, "{asked}\n{}", log(&g));
+    assert!(!g.perm(elf).on_bf, "{asked}\n{}", log(&g));
+}
+
+#[test]
+fn a_commandeered_reanimation_reads_your_graveyard_as_its_new_controllers() {
+    for retarget in [false, true] {
+        let mut g = game();
+        let angel = take(&mut g, P2, "Serra Angel");
+        g.player_mut(P2).gy.push(angel);
+        let titan = take(&mut g, P1, "Grave Titan");
+        g.player_mut(P1).gy.push(titan);
+        let c = take(&mut g, P2, "Zombify");
+        g.player_mut(P2).hand.push(c);
+        let second = if retarget { "Grave Titan" } else { "keep" };
+        let asked = take_over(&mut g, P1, &[second]);
+        let ctx = Ctx { rean_target: Some(angel), rean_src: Some(P2), ..Ctx::default() };
+        cast::cast_card(&mut g, P2, c, "hand", ctx).unwrap();
+        stack::settle_stack(&mut g).unwrap();
+        let asked = asked.lock().unwrap().join("\n");
+        assert_eq!(has_perm(&g, P1, "Grave Titan"), retarget, "{asked}\n{}", log(&g));
+        assert!(!has_perm(&g, P1, "Serra Angel") && !has_perm(&g, P2, "Serra Angel"), "{asked}\n{}", log(&g));
+        assert!(g.player(P2).gy.contains(&angel), "{}", log(&g));
+    }
+}
+
+// ------------------------------------------------------------------ item 13: Settle the Wreckage's land search
+/// P1 settles P0's attacking Angel
+fn settle(g: &mut Game) -> PermId {
+    g.active = Some(P0);
+    g.step = Step::Combat;
+    let a = perm(g, P0, "Serra Angel");
+    g.in_combat = vec![a];
+    let c = take(g, P1, "Settle the Wreckage");
+    g.player_mut(P1).hand.push(c);
+    cast::cast_card(g, P1, c, "hand", Ctx { victim: Some(P0), ..Ctx::default() }).unwrap();
+    stack::settle_stack(g).unwrap();
+    a
+}
+
+#[test]
+fn opposition_agent_takes_a_persons_settle_land() {
+    for agent in [false, true] {
+        let mut g = game();
+        if agent {
+            perm(&mut g, P1, "Opposition Agent");
+        }
+        let plains = take(&mut g, P0, "Plains");
+        g.player_mut(P0).library.push(plains);
+        watch(&mut g, P0, |_, r| {
+            if priority(r) { Answer::Action(json!({"do":"pass"})) } else { choice(r, "Plains").unwrap_or(Answer::Pick(0)) }
+        });
+        let had = g.player(P0).lands.len();
+        let a = settle(&mut g);
+        assert!(!g.perm(a).on_bf, "{}", log(&g));
+        assert_eq!(g.player(P0).lands.len(), had + usize::from(!agent), "{}", log(&g));
+        assert_eq!(g.player(P1).agent_ids.len(), usize::from(agent), "{}", log(&g));
+    }
+}
+
+#[test]
+fn a_person_may_decline_settles_search() {
+    let mut g = game();
+    watch(&mut g, P0, |_, r| {
+        if priority(r) { Answer::Action(json!({"do":"pass"})) } else { choice(r, "find nothing").unwrap_or(Answer::Pick(0)) }
+    });
+    let had = (g.player(P0).lands.len(), g.player(P0).library.len());
+    let a = settle(&mut g);
+    assert!(!g.perm(a).on_bf, "{}", log(&g));
+    assert_eq!((g.player(P0).lands.len(), g.player(P0).library.len()), had, "{}", log(&g));
+}
+
+#[test]
+fn aven_mindcensor_limits_settles_search_to_the_top_four() {
+    let mut g = game();
+    perm(&mut g, P1, "Aven Mindcensor");
+    let filler = g.db.id("Sol Ring").unwrap();
+    let plains = take(&mut g, P0, "Plains");
+    g.player_mut(P0).library = vec![plains, filler, filler, filler, filler].into(); // (the top card is the last)
+    let had = g.player(P0).lands.len();
+    let a = settle(&mut g);
+    assert!(!g.perm(a).on_bf, "{}", log(&g));
+    assert_eq!(g.player(P0).lands.len(), had, "{}", log(&g));
+}
+
+/// the attacker exiled in the declare attackers window deals no combat damage
+#[test]
+fn settled_attackers_deal_no_combat_damage() {
+    for cast_it in [false, true] {
+        let mut g = game();
+        g.active = Some(P0);
+        g.step = Step::Combat;
+        let a = perm(&mut g, P0, "Serra Angel");
+        g.in_combat = vec![a];
+        hand(&mut g, P1, &["Settle the Wreckage"]);
+        mana(&mut g, P1);
+        let mut done = !cast_it;
+        watch(&mut g, P1, move |_, r| {
+            if priority(r) {
+                let go = !std::mem::replace(&mut done, true);
+                Answer::Action(if go { json!({"do":"cast","card":0}) } else { json!({"do":"pass"}) })
+            } else {
+                choice(r, "Tymna").unwrap_or(Answer::Pick(0))
+            }
+        });
+        let life = g.player(P1).life;
+        sim_core::engine::combat::resolve_combat(&mut g, P0, &[a], P1, &[]).unwrap();
+        assert_eq!(g.perm(a).on_bf, !cast_it, "{}", log(&g));
+        assert_eq!(g.player(P1).life, life - if cast_it { 0 } else { 4 }, "{}", log(&g));
+    }
+}
+
+// ------------------------------------------------------------------ item 13: regeneration and umbra armor
+#[test]
+fn umbra_armor_and_a_shield_each_save_once() {
+    let mut g = game();
+    let m = perm(&mut g, P0, "Serra Angel");
+    let a = perm(&mut g, P0, "Hyena Umbra");
+    g.perm_mut(a).attached = Some(m);
+    g.auras.push(a);
+    let turn = Val::Stamp(g.turn_stamp());
+    g.perm_mut(m).data.set(DataKey::RegenShield, turn);
+    sim_core::human::combos::mark(&mut g, m, 3);
+    zones::die(&mut g, m, "destroy").unwrap();
+    assert!(g.perm(m).on_bf && !g.perm(a).on_bf, "{}", log(&g));
+    assert_eq!(sim_core::human::combos::marked(&g, m), 0, "umbra armor removes its damage: {}", log(&g));
+    sim_core::human::combos::mark(&mut g, m, 3);
+    zones::die(&mut g, m, "destroy").unwrap();
+    assert!(g.perm(m).on_bf && g.perm(m).tapped, "the shield is still there: {}", log(&g));
+    assert_eq!(sim_core::human::combos::marked(&g, m), 0, "regeneration removes its damage: {}", log(&g));
+    zones::die(&mut g, m, "destroy").unwrap();
+    assert!(!g.perm(m).on_bf, "{}", log(&g));
+}
+
+#[test]
+fn a_free_fused_wear_tear_under_a_tax_costs_no_white() {
+    let mut g = game();
+    perm(&mut g, P0, "Thalia, Guardian of Thraben");
+    let (ring, arena) = (perm(&mut g, P0, "Sol Ring"), perm(&mut g, P0, "Phyrexian Arena"));
+    let c = take(&mut g, P1, "Wear // Tear");
+    g.player_mut(P1).hand.push(c);
+    person(&mut g, P1, &["Phyrexian Arena"]);
+    pool(&mut g, P1, &[('W', 1)]);
+    let aimed = Ctx { target: Some(ring), ..Ctx::default() };
+    cast::cast_held(&mut g, P1, c, "hand", "hand", aimed, |_| Ok(true)).unwrap();
+    stack::settle_stack(&mut g).unwrap();
+    assert!(!g.perm(ring).on_bf && !g.perm(arena).on_bf, "{}", log(&g));
+    assert_eq!(g.player(P1).pool.total(), 1, "{}", log(&g));
+}
+
+// ------------------------------------------------------------------ item 13: the single-target redirects, by a person
+/// P0 casts Swords to Plowshares at P1's Angel; p takes `action` once it may, and `wants` in turn
+fn redirect_swords(
+    g: &mut Game,
+    p: PlayerId,
+    action: serde_json::Value,
+    wants: &[&'static str],
+) -> (PermId, Arc<Mutex<Vec<String>>>) {
+    let angel = perm(g, P1, "Serra Angel");
+    let asked: Arc<Mutex<Vec<String>>> = Arc::default();
+    let eye = asked.clone();
+    let mut wants: std::collections::VecDeque<_> = wants.to_vec().into();
+    let mut done = false;
+    watch(g, p, move |g, r| {
+        if priority(r) {
+            let go = !done && !g.stack.is_empty();
+            done |= go;
+            return Answer::Action(if go { action.clone() } else { json!({"do":"pass"}) });
+        }
+        eye.lock().unwrap().push(format!("{} {:?}", r.prompt, r.choices));
+        if r.choices.is_empty() {
+            return Answer::Yes;
+        }
+        match wants.front().and_then(|w| choice(r, w)) {
+            Some(a) => {
+                wants.pop_front();
+                a
+            }
+            None => Answer::Pick(0),
+        }
+    });
+    let c = take(g, P0, "Swords to Plowshares");
+    g.player_mut(P0).hand.push(c);
+    cast::cast_card(g, P0, c, "hand", Ctx { target: Some(angel), ..Ctx::default() }).unwrap();
+    stack::settle_stack(g).unwrap();
+    (angel, asked)
+}
+
+#[test]
+fn a_person_moves_swords_with_each_redirect_spell() {
+    for name in ["Misdirection", "Redirect Lightning", "Bolt Bend"] {
+        let mut g = game();
+        let titan = perm(&mut g, P2, "Grave Titan");
+        let c = take(&mut g, P1, name);
+        g.player_mut(P1).hand.push(c);
+        mana(&mut g, P1);
+        let (angel, asked) = redirect_swords(&mut g, P1, json!({"do":"cast","card":0}), &["Grave Titan"]);
+        let asked = asked.lock().unwrap().join("\n");
+        assert!(g.perm(angel).on_bf && !g.perm(titan).on_bf, "{name}: {asked}\n{}", log(&g));
+    }
+}
+
+#[test]
+fn a_person_moves_swords_onto_spellskite() {
+    let mut g = game();
+    let skite = perm(&mut g, P1, "Spellskite");
+    mana(&mut g, P1);
+    let i = g.player(P1).perms.iter().position(|&x| x == skite).unwrap();
+    let (angel, asked) = redirect_swords(&mut g, P1, json!({"do":"use","perm":i}), &["Swords"]);
+    let asked = asked.lock().unwrap().join("\n");
+    assert!(g.perm(angel).on_bf && !g.perm(skite).on_bf, "{asked}\n{}", log(&g));
+}
+
+#[test]
+fn a_persons_hydroelectric_specimen_takes_swords() {
+    let mut g = game();
+    let c = take(&mut g, P1, "Hydroelectric Specimen // Hydroelectric Laboratory");
+    g.player_mut(P1).hand.push(c);
+    mana(&mut g, P1);
+    let (angel, asked) = redirect_swords(&mut g, P1, json!({"do":"cast","card":0}), &["Swords"]);
+    let asked = asked.lock().unwrap().join("\n");
+    assert!(g.perm(angel).on_bf, "{asked}\n{}", log(&g));
+    assert!(!has_perm(&g, P1, "Hydroelectric Specimen"), "{asked}\n{}", log(&g));
+}
+
+// ------------------------------------------------------------------ item 13: a shrink after a flicker
+#[test]
+fn a_flickered_creature_sheds_its_shrink() {
+    for name in ["Drown in Ichor", "Phyresis Outbreak"] {
+        let mut g = game();
+        let titan = perm(&mut g, P0, "Grave Titan");
+        let c = take(&mut g, P1, name);
+        g.player_mut(P1).hand.push(c);
+        let ctx = if name == "Drown in Ichor" { Ctx { target: Some(titan), ..Ctx::default() } } else { Ctx::default() };
+        cast::cast_card(&mut g, P1, c, "hand", ctx).unwrap();
+        stack::settle_stack(&mut g).unwrap();
+        let shrunk = sim_core::engine::values::etgh(&g, titan);
+        assert!(shrunk < 6, "{name}: {shrunk}: {}", log(&g));
+        let e = take(&mut g, P0, "Ephemerate");
+        g.player_mut(P0).hand.push(e);
+        cast::cast_card(&mut g, P0, e, "hand", Ctx { target: Some(titan), ..Ctx::default() }).unwrap();
+        stack::settle_stack(&mut g).unwrap();
+        let now = g.player(P0).perms.iter().copied().find(|&m| g.perm(m).name == "Grave Titan").unwrap();
+        assert_eq!(sim_core::engine::values::etgh(&g, now), 6, "{name}: {}", log(&g));
+    }
+}
+
+// ------------------------------------------------------------------ item 13: only a spell to aim at
+#[test]
+fn a_person_aims_sink_and_setback_at_a_spell_alone() {
+    for name in ["Sink into Stupor // Soporific Springs", "Sudden Setback"] {
+        let mut g = game();
+        let c = take(&mut g, P1, name);
+        g.player_mut(P1).hand.push(c);
+        mana(&mut g, P1);
+        let (angel, asked) = redirect_swords(&mut g, P1, json!({"do":"cast","card":0}), &["Swords"]);
+        let asked = asked.lock().unwrap().join("\n");
+        assert!(g.perm(angel).on_bf, "{name}: {asked}\n{}", log(&g));
+        assert!(!g.player(P0).gy.iter().any(|&x| &*g.db.get(x).name == "Swords to Plowshares"), "{}", log(&g));
+    }
+}

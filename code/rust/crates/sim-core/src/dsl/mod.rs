@@ -1811,6 +1811,8 @@ pub fn resolve_spell(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res {
         target: ctx.target,
         face: ctx.face,
         card_target: ctx.cards.first().copied(),
+        // (a graveyard card announced as the spell was cast, CR 601.2c)
+        aimed_card: ctx.rean_target.zip(ctx.rean_src),
         x_paid: g.db.get(c).xcount > 0,
         modes: ctx.modes.clone(),
         ..DslCtx::default()

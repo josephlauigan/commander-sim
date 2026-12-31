@@ -501,6 +501,7 @@ pub fn umbra_save(g: &mut Game, m: PermId) -> Res<bool> {
         // --- Tiers 1/2 (lightpaws): Umbra Mystic gives every Aura on its controller's permanents umbra armor
         if spec_of(g, a).is_some_and(|s| s.umbra) || crate::impls::t12_lightpaws::mystic_umbra(g, m) {
             crate::glog!(g, "    {} is destroyed instead of {} (umbra armor)", card_name(g, a), name_of(g, m));
+            g.perm_mut(m).data.remove(DataKey::Marked); // (CR 702.89a: all damage is removed from it)
             die(g, a, "destroy")?;
             return Ok(true);
         }

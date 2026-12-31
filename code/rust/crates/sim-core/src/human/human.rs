@@ -587,6 +587,10 @@ fn cast_usable(g: &Game, q: PlayerId, c: CardId) -> bool {
     if matches!(&*d.name, super::redirect::COMMANDEER | super::redirect::MISDIRECTION | super::redirect::IMPS) {
         return can_redirect_now(g, q, c);
     }
+    if matches!(&*d.name, super::redirect::REDIRECT_LIGHTNING | super::redirect::BOLT_BEND) {
+        let (gn, pips) = legal::base_cost(g, q, c);
+        return !super::redirect::bend_items(g).is_empty() && mana::could_pay_card(g, q, c, gn, &pips);
+    }
     if d.land {
         return false;
     }
@@ -849,6 +853,8 @@ fn own_route(g: &Game, c: CardId) -> bool {
             | super::redirect::MISDIRECTION
             | super::redirect::IMPS
             | super::redirect::COMMANDEER
+            | super::redirect::REDIRECT_LIGHTNING
+            | super::redirect::BOLT_BEND
     ) || super::modes::handles(g, c)
         || cards::copy_card(g, c)
 }
@@ -862,6 +868,7 @@ fn respond_card(g: &mut Game, q: PlayerId, c: CardId) -> Res<Response> {
         super::protect::SWAT => done(super::protect::deflecting_swat(g, q, c)?),
         super::redirect::MISDIRECTION | super::redirect::IMPS => done(super::redirect::misdirection(g, q, c)?),
         super::redirect::COMMANDEER => done(super::redirect::commandeer(g, q, c)?),
+        super::redirect::REDIRECT_LIGHTNING | super::redirect::BOLT_BEND => done(super::redirect::bend(g, q, c)?),
         _ if super::modes::handles(g, c) => match super::modes::play(g, q, c)? {
             Some(why) => Response::Refused(why),
             None if g.stack_pushes != n => Response::Done, // it went on the stack and resolved
