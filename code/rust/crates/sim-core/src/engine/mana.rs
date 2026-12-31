@@ -2950,9 +2950,6 @@ impl Leave<'_> {
         true
     }
 
-    /// plan with the sources of `set` only (floating mana is there whatever is tapped): as they are, and, where that
-    /// keeps as much as the best, with each ability lent to one of them left unused (a Karoo tapped for the {B} Urborg
-    /// lends it floats nothing)
     /// the units with only the sources of the set left to offer anything
     fn only_set(&self) -> Vec<Unit> {
         let mut v = self.u.to_vec();
@@ -2970,9 +2967,10 @@ impl Leave<'_> {
     }
 
     /// A set the search tried chose its activations knowing only the set: for the payment it settled on they are chosen
-    /// again, what each choice leaves read on the whole board
+    /// again, what each choice leaves read on the whole board. (Only on a board small enough to be counted exactly: on a
+    /// large one that takes seconds, for what is mostly the last tie-break)
     fn chosen_again(&mut self, best: Plan) -> Plan {
-        if self.u.iter().all(|w| w.act.is_none()) {
+        if self.pools.is_none() || self.u.iter().all(|w| w.act.is_none()) {
             return best;
         }
         let (g, u) = (self.g, self.u);
@@ -2986,6 +2984,9 @@ impl Leave<'_> {
         if key(&p) < key(&best) { p } else { best }
     }
 
+    /// plan with the sources of `set` only (floating mana is there whatever is tapped): as they are, and, where that
+    /// keeps as much as the best, with each ability lent to one of them left unused (a Karoo tapped for the {B} Urborg
+    /// lends it floats nothing)
     fn try_set(&mut self) {
         let v = self.only_set();
         let (generic, pips, _) = self.ask;
