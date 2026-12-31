@@ -41,11 +41,13 @@ const DECKS: &[&str] = &[
     "tymna_esior",
     "scion_dragons_retired",
     "yshtola",
-    "arzakon",
+    "arzakon_retired",
     "captain_sisay",
-    "loot",
+    "loot_retired",
     "lurrus",
     "molecule_man",
+    "korvold",
+    "vren",
 ];
 
 /// where the ability is used from
@@ -173,6 +175,12 @@ fn prep(g: &mut Game, name: &str, m: PermId) {
             // its only ability is casting a creature from the top of the library: put a cheap one there (the deck's
             // shuffle decides the top card, so a list change moved it)
             let c = take(g, P0, "Avacyn's Pilgrim");
+            g.player_mut(P0).library.push(c);
+        }
+        "Professional Face-Breaker" => g.player_mut(P0).treasures = 1, // its cost
+        "Mystic Forge" => {
+            // the menu casts the top card only when it is an artifact or colorless spell: the shuffle must not decide that
+            let c = take(g, P0, "Sol Ring");
             g.player_mut(P0).library.push(c);
         }
         "Kiki-Jiki, Mirror Breaker" => {
@@ -436,8 +444,13 @@ fn sweep(decks: &[&str]) -> BTreeMap<String, Out> {
 /// `rust/agents/report-model-gaps-b2.md`): not one of them is an activated ability Rings could copy, or the probe cannot
 /// set the position up. An entry that is now offered (or no longer found) fails the test: take it off the list.
 const EXCEPTIONS: &[(&str, &str)] = &[
-    ("arzakon: Basalt Monolith #0", "the table shortcut for the Rings loop itself, which pays Rings as it goes"),
     ("molecule_man: Basalt Monolith #0", "the table shortcut for the Rings loop itself"),
+    ("molecule_man: Mystic Forge #1", "casts the top card of the library: a spell, not an ability"),
+    ("molecule_man: Mystic Forge #2", "casts the top card of the library: a spell, not an ability"),
+    (
+        "vren: Retrofitter Foundry #0",
+        "found 2026-12-30 (JD put it in the Vren list): a real gap, its token abilities go on the stack without asking for Rings' copy; no deck of JD's has both cards; open for JD (not accepted)",
+    ),
     ("captain_sisay: Elven Chorus #0", "casts a creature spell from the top of the library: no ability is activated"),
     ("lurrus: Bolas's Citadel #0", "plays the top card of the library: a spell, not an ability"),
     ("lurrus: Phyrexian Tower #0", "a mana ability (CR 605.1a): Rings cannot copy it"),

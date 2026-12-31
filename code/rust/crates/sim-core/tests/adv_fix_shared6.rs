@@ -127,7 +127,7 @@ impl Dice {
 /// no damage in the regular step
 #[test]
 fn a_creature_that_regenerated_in_the_first_step_deals_no_regular_damage() {
-    let mut g = seats(&["arzakon", KR]);
+    let mut g = seats(&["arzakon_retired", KR]);
     let a = body(&mut g, P, 3, 2);
     give(&mut g, a, "first strike");
     let b = body(&mut g, Q, 3, 3);
@@ -141,7 +141,7 @@ fn a_creature_that_regenerated_in_the_first_step_deals_no_regular_damage() {
 /// Lead (c): Sword of Kaldra's exile is a trigger: what the damage kills has died by the time it resolves
 #[test]
 fn sword_of_kaldras_exile_waits_for_the_deaths() {
-    let mut g = seats(&["arzakon", KR]);
+    let mut g = seats(&["arzakon_retired", KR]);
     let a = body(&mut g, P, 5, 5);
     let s = perm(&mut g, P, "Sword of Kaldra");
     g.perm_mut(s).attached = Some(a);
@@ -153,7 +153,7 @@ fn sword_of_kaldras_exile_waits_for_the_deaths() {
 /// Lead (c): another creature damaged in the same step is judged with the exiled lord's bonus gone, both ways the same
 #[test]
 fn sword_of_kaldra_leaves_the_rest_of_the_step_alone() {
-    let mut g = seats(&["arzakon", KR]);
+    let mut g = seats(&["arzakon_retired", KR]);
     let (a, c) = (body(&mut g, P, 1, 20), body(&mut g, P, 2, 2));
     let s = perm(&mut g, P, "Sword of Kaldra");
     g.perm_mut(s).attached = Some(a);
@@ -166,7 +166,7 @@ fn sword_of_kaldra_leaves_the_rest_of_the_step_alone() {
 #[test]
 fn a_pariah_that_takes_nothing_gives_no_lifelink() {
     for (safe, gained) in [(false, 4), (true, 0)] {
-        let mut g = seats(&["arzakon", KR]);
+        let mut g = seats(&["arzakon_retired", KR]);
         let a = body(&mut g, P, 4, 4);
         g.perm_mut(a).lifelink = true;
         let host = body(&mut g, Q, 1, 30);
@@ -186,7 +186,7 @@ fn a_pariah_that_takes_nothing_gives_no_lifelink() {
 /// Lead (b): Szadek's damage is replaced: none is dealt, so nothing that reads combat damage to a player triggers
 #[test]
 fn szadek_deals_no_combat_damage() {
-    let mut g = seats(&["arzakon", KR]);
+    let mut g = seats(&["arzakon_retired", KR]);
     let s = perm(&mut g, P, "Szadek, Lord of Secrets");
     give(&mut g, s, "infect");
     g.perm_mut(s).lifelink = true;
@@ -201,7 +201,7 @@ fn szadek_deals_no_combat_damage() {
 /// CR 514.2: damage stays on a creature until the cleanup step: a second combat adds to the first one's
 #[test]
 fn damage_stays_marked_over_an_extra_combat() {
-    let mut g = seats(&["arzakon", KR]);
+    let mut g = seats(&["arzakon_retired", KR]);
     let b = body(&mut g, Q, 0, 5);
     for _ in 0..2 {
         let a = body(&mut g, P, 3, 3);
@@ -216,7 +216,7 @@ fn damage_stays_marked_over_an_extra_combat() {
 fn the_ai_sends_no_attacker_too_many_at_a_planeswalker() {
     let mut bad = vec![];
     for (powers, loyalty) in [(&[1, 2, 4][..], 5), (&[2, 3], 3), (&[1, 1, 5], 5), (&[3, 3], 5), (&[1, 2], 3)] {
-        let mut g = seats(&["arzakon", KR]);
+        let mut g = seats(&["arzakon_retired", KR]);
         let w = perm(&mut g, Q, "Karn, the Great Creator");
         g.perm_mut(w).loyalty = Some(loyalty);
         let atk: Vec<PermId> = powers.iter().map(|&p| body(&mut g, P, p, p)).collect();
@@ -233,7 +233,7 @@ fn the_ai_sends_no_attacker_too_many_at_a_planeswalker() {
 /// Lead (e): Hellkite Tyrant: "gain control of all artifacts that player controls": creatures and lands among them
 #[test]
 fn hellkite_tyrant_takes_artifact_creatures_and_lands() {
-    let mut g = seats(&["loot", KR]);
+    let mut g = seats(&["loot_retired", KR]);
     let t = perm(&mut g, P, "Hellkite Tyrant");
     let rock = perm(&mut g, Q, "Sol Ring");
     let robot = perm(&mut g, Q, "Solemn Simulacrum");
@@ -248,7 +248,7 @@ fn hellkite_tyrant_takes_artifact_creatures_and_lands() {
 #[test]
 fn hellkite_tyrants_token_artifacts_follow_their_owner() {
     let board = || {
-        let mut g = seats(&["loot", KR, KRENKO]);
+        let mut g = seats(&["loot_retired", KR, KRENKO]);
         let t = perm(&mut g, P, "Hellkite Tyrant");
         g.player_mut(Q).treasures = 3;
         fight(&mut g, &[t], &[]);
@@ -267,7 +267,7 @@ fn hellkite_tyrants_token_artifacts_follow_their_owner() {
 #[test]
 fn an_attacker_gone_between_the_steps_is_out_of_combat() {
     for how in ["bounce", "phase", "steal"] {
-        let mut g = seats(&["arzakon", KR, KRENKO]);
+        let mut g = seats(&["arzakon_retired", KR, KRENKO]);
         let quick = body(&mut g, P, 1, 1);
         give(&mut g, quick, "first strike");
         let a = body(&mut g, P, 6, 6);
@@ -310,7 +310,7 @@ fn an_attacker_gone_between_the_steps_is_out_of_combat() {
 #[test]
 fn grim_hireling_counts_players_copies_and_steps() {
     for (copies, players, double, want) in [(1, 1, false, 2), (1, 2, false, 4), (2, 1, false, 4), (1, 1, true, 4)] {
-        let mut g = seats(&["arzakon", KR, KRENKO]);
+        let mut g = seats(&["arzakon_retired", KR, KRENKO]);
         for _ in 0..copies {
             perm(&mut g, P, "Grim Hireling");
         }
@@ -500,7 +500,7 @@ fn a_leaving_players_triggers_and_combat_end() {
 #[test]
 fn face_breaker_counts_players_and_copies() {
     for (copies, players, want) in [(1, 1, 1), (1, 2, 2), (2, 1, 2), (2, 2, 4)] {
-        let mut g = seats(&["loot", KR, KRENKO]);
+        let mut g = seats(&["loot_retired", KR, KRENKO]);
         for _ in 0..copies {
             perm(&mut g, P, "Professional Face-Breaker");
         }
@@ -695,7 +695,7 @@ fn cromat_and_the_sisters_meet_ward_and_protection() {
     let mut bad = vec![];
     for (me, k) in [("Cromat", 0), ("Sisters of Stone Death", 1)] {
         for foe in ["Miirym, Sentinel Wyrm", "Mirran Crusader"] {
-            let mut g = seats(&["arzakon", KR]);
+            let mut g = seats(&["arzakon_retired", KR]);
             let m = perm(&mut g, P, me);
             let t = perm(&mut g, Q, foe);
             g.in_combat = vec![m];
@@ -1269,7 +1269,7 @@ fn nothing_is_spent_for_a_person_who_passes() {
 
 /// what was done for the seat, card by card, over an opponent's turn (and a person's own: an AI plays its own)
 fn sweep(person: bool) -> Vec<String> {
-    let base = seats(&["arzakon", KR]);
+    let base = seats(&["arzakon_retired", KR]);
     let mut cards: Vec<CardId> = decks().iter().flat_map(|d| deck_cards(&base, d.key.as_str())).collect();
     cards.sort_by_key(|c| c.0);
     cards.dedup();

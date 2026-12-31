@@ -7,7 +7,7 @@ use std::sync::Arc;
 const P: PlayerId = PlayerId(0);
 const Q: PlayerId = PlayerId(1);
 fn check(human: bool) {
-    let mut g = table(&["arzakon", "krenko-mono-red-goblins"]);
+    let mut g = table(&["arzakon_retired", "krenko-mono-red-goblins"]);
     g.player_mut(P).hand.clear();
     g.player_mut(Q).hand.clear();
     let src = perm(&mut g, P, "Niv-Mizzet, the Firemind");
@@ -41,7 +41,7 @@ fn human_face_damage_does_not_pay_an_untargeted_creatures_ward() {
 #[test]
 fn modal_removal_honors_the_target_chosen_as_cast() {
     for human in [false, true] {
-        let mut g = table(&["arzakon", "krenko-mono-red-goblins"]);
+        let mut g = table(&["arzakon_retired", "krenko-mono-red-goblins"]);
         if human {
             g.humans.add(
                 P,
@@ -69,7 +69,7 @@ fn modal_removal_honors_the_target_chosen_as_cast() {
 #[test]
 fn every_chosen_modes_ward_is_settled_before_any_mode_resolves() {
     for human in [false, true] {
-        let mut g = table(&["arzakon", "krenko-mono-red-goblins"]);
+        let mut g = table(&["arzakon_retired", "krenko-mono-red-goblins"]);
         g.player_mut(P).hand.clear();
         perm(&mut g, Q, "Kappa Cannoneer");
         if human {

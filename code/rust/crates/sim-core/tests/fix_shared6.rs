@@ -927,20 +927,20 @@ fn at_walker(g: &mut Game, loyalty: i32, atk: &[PermId], blocks: &[(PermId, Perm
 /// what was declared at it goes nowhere once it is gone
 #[test]
 fn several_attackers_on_a_planeswalker_hit_it_together() {
-    let mut g = seats(&["arzakon", KR]);
+    let mut g = seats(&["arzakon_retired", KR]);
     let atk: Vec<PermId> = (0..3).map(|_| body(&mut g, P, 2, 2)).collect();
     let w = at_walker(&mut g, 9, &atk, &[]);
     assert_eq!(g.perm(w).loyalty, Some(3));
     assert_eq!(g.player(Q).life, 40);
 
-    let mut g = seats(&["arzakon", KR]);
+    let mut g = seats(&["arzakon_retired", KR]);
     let atk: Vec<PermId> = (0..3).map(|_| body(&mut g, P, 3, 3)).collect();
     let w = at_walker(&mut g, 4, &atk, &[]);
     assert!(!g.perm(w).on_bf);
     assert_eq!(g.player(Q).life, 40, "nothing carries over to the player");
 
     // two first strikers kill it: the third attacker was attacking it too
-    let mut g = seats(&["arzakon", KR]);
+    let mut g = seats(&["arzakon_retired", KR]);
     let atk: Vec<PermId> = (0..3).map(|_| body(&mut g, P, 3, 3)).collect();
     give(&mut g, atk[0], "first strike");
     give(&mut g, atk[1], "first strike");
@@ -949,7 +949,7 @@ fn several_attackers_on_a_planeswalker_hit_it_together() {
     assert_eq!(g.player(Q).life, 40);
 
     // a blocked trampler's excess goes to what it attacks, a blocked attacker without trample deals the walker nothing
-    let mut g = seats(&["arzakon", KR]);
+    let mut g = seats(&["arzakon_retired", KR]);
     let atk: Vec<PermId> = (0..2).map(|_| body(&mut g, P, 5, 5)).collect();
     give(&mut g, atk[0], "trample");
     let blocks = [(atk[0], body(&mut g, Q, 0, 2)), (atk[1], body(&mut g, Q, 0, 2))];
@@ -961,7 +961,7 @@ fn several_attackers_on_a_planeswalker_hit_it_together() {
 /// several attackers on a battle take its defense counters together, and it is defeated once
 #[test]
 fn several_attackers_on_a_battle_defeat_it_once() {
-    let mut g = seats(&["arzakon", KR]);
+    let mut g = seats(&["arzakon_retired", KR]);
     let c = card(&g, "Invasion of Ikoria // Zilortha, Apex of Ikoria");
     let w = sim_core::impls::card_models3::battle_enter(&mut g, P, c, 6).unwrap();
     settle(&mut g);
@@ -980,7 +980,7 @@ fn several_attackers_on_a_battle_defeat_it_once() {
 /// they are no longer the monarch
 #[test]
 fn the_monarch_changes_once_over_both_damage_steps() {
-    let mut g = seats(&["arzakon", KR]);
+    let mut g = seats(&["arzakon_retired", KR]);
     g.monarch = Some(Q);
     let a = body(&mut g, P, 2, 2);
     give(&mut g, a, "double strike");
@@ -995,7 +995,7 @@ fn the_monarch_changes_once_over_both_damage_steps() {
 /// a second combat has its own two damage steps: who struck first in the first one strikes first again
 #[test]
 fn an_extra_combat_has_its_own_damage_steps() {
-    let mut g = seats(&["arzakon", KR]);
+    let mut g = seats(&["arzakon_retired", KR]);
     let a = body(&mut g, P, 2, 2);
     give(&mut g, a, "double strike");
     let b = body(&mut g, P, 3, 3);
@@ -1015,7 +1015,7 @@ fn an_extra_combat_has_its_own_damage_steps() {
 /// player: "if it's still on the battlefield"
 #[test]
 fn heroic_sacrifices_creature_dies_between_the_steps() {
-    let mut g = seats(&["arzakon", KR]);
+    let mut g = seats(&["arzakon_retired", KR]);
     lands(&mut g, Q, "Plains", 3, false);
     let host = body(&mut g, Q, 1, 1);
     hand(&mut g, Q, &["Heroic Sacrifice"]);
@@ -1036,7 +1036,7 @@ fn heroic_sacrifices_creature_dies_between_the_steps() {
 #[test]
 fn an_animated_land_taken_and_taken_back_is_a_land_again() {
     use sim_core::engine::control::{Duration, gain_control};
-    let mut g = seats(&["arzakon", KR, KRENKO]);
+    let mut g = seats(&["arzakon_retired", KR, KRENKO]);
     lands(&mut g, P, "Island", 1, false);
     let l = g.player(P).lands[0];
     let m = sim_core::impls::lands::animate(&mut g, P, l, 2, 2, &[], false);
@@ -1059,7 +1059,7 @@ fn one_or_more_triggers_fire_once_for_each_damage_step() {
     };
     for (name, one) in [("Grim Hireling", 2), ("Prosperous Thief", 1), ("Mindblade Render", 1), ("Norn's Decree", 1)] {
         for first_strikers in [0, 1] {
-            let mut g = seats(&["arzakon", KR]);
+            let mut g = seats(&["arzakon_retired", KR]);
             let owner = if name == "Norn's Decree" { Q } else { P };
             perm(&mut g, owner, name);
             g.player_mut(P).library = vec![card(&g, "Wastes"); 5];
@@ -1092,7 +1092,7 @@ fn one_or_more_triggers_fire_once_for_each_damage_step() {
 #[test]
 fn spirit_link_and_the_aetherspark_read_damage_to_creatures() {
     for name in ["Spirit Link", "The Aetherspark"] {
-        let mut g = seats(&["arzakon", KR]);
+        let mut g = seats(&["arzakon_retired", KR]);
         let a = body(&mut g, P, 5, 9);
         give(&mut g, a, "double strike");
         give(&mut g, a, "trample");
@@ -1234,7 +1234,7 @@ fn random_combats_with_three_defenders_follow_the_rules() {
     let mut bad = vec![];
     for seed in 0..3000u64 {
         let mut d = Dice(seed.wrapping_mul(0x9E37_79B9) | 1);
-        let mut g = seats(&["arzakon", KR, KRENKO, "edgar-markov-mardu-vampires"]);
+        let mut g = seats(&["arzakon_retired", KR, KRENKO, "edgar-markov-mardu-vampires"]);
         let mut life = [40i32; 4];
         let mut loyalty = [0i32; 4];
         let mut walkers = [None; 4];

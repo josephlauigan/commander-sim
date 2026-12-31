@@ -20,7 +20,7 @@ fn every_deck_finishes_games_at_every_tier() {
             played += 1;
         }
     }
-    assert_eq!(played, 49); // seven decks of yours x seven tiers (the Mikaeus deck merged into Lurrus 2026-12-28; arzakon, then `garth`, registered 2026-12-14, trostani 2026-11-27, gix 2026-12-01; the Jin-Gitaxias deck retired 2026-12-27)
+    assert_eq!(played, 49); // seven decks of yours x seven tiers (the Mikaeus deck merged into Lurrus 2026-12-28; arzakon, then `garth`, registered 2026-12-14, trostani 2026-11-27, gix 2026-12-01; the Jin-Gitaxias deck retired 2026-12-27; Korvold and Vren took the places of Loot and Arzakon 2026-12-30)
 }
 
 #[test]

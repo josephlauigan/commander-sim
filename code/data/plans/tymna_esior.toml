@@ -143,6 +143,7 @@ enchantments = ["Attunement", "Cemetery Tampering", "Court of Grace", "Dance of 
     "The Cruelty of Gix", "The Eldest Reborn", "The Restoration of Eiganjo // Architect of Restoration", "Shark Typhoon",
     "Telepathy", "Trouble in Pairs", "Tymaret Calls the Dead", "Underworld Coinsmith"]
 # 2026-12-27 (list change, not simulated): Solitude left the list, `pieces` and the midrange prio row; Hullbreaker Horror is in no set.
+# 2026-12-30 (list change, not simulated): Hullbreaker Horror and Elspeth Tirel left the list (they were in no set); Thassa, Deep-Dwelling and Overlord of the Mistmoors are in no set.
 pieces = ["Restoration Angel", "Skyclave Apparition",
     "The Eldest Reborn", "Elspeth Conquers Death", "The Cruelty of Gix",
     "Tymaret Calls the Dead", "The Restoration of Eiganjo // Architect of Restoration", "Court of Grace",

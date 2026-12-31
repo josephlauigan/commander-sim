@@ -230,7 +230,7 @@ fn random_boards_follow_the_rules_of_combat_damage() {
         let mut pairs: Vec<(Body, Option<Body>)> =
             (0..1 + rng.below(5)).map(|_| (roll(&mut rng), (rng.below(3) > 0).then(|| roll(&mut rng)))).collect();
         let start = if rng.below(4) == 0 { 1 + rng.below(12) as i32 } else { 40 };
-        let mut g = seats(&["arzakon", KR, KRENKO]);
+        let mut g = seats(&["arzakon_retired", KR, KRENKO]);
         g.player_mut(Q).life = start;
         let ms: Vec<(PermId, Option<PermId>)> =
             pairs.iter().map(|(a, b)| (spawn(&mut g, P, a), b.as_ref().map(|b| spawn(&mut g, Q, b)))).collect();
@@ -271,7 +271,7 @@ fn random_boards_follow_the_rules_of_combat_damage() {
 fn a_trampler_that_dies_in_the_step_still_tramples_over() {
     let mut seen = vec![];
     for other in [false, true] {
-        let mut g = seats(&["arzakon", KR]);
+        let mut g = seats(&["arzakon_retired", KR]);
         let (a, b) = (body(&mut g, P, 5, 5), body(&mut g, Q, 5, 1));
         give(&mut g, a, "trample");
         let mut atk = vec![a];
@@ -291,14 +291,14 @@ fn a_trampler_that_dies_in_the_step_still_tramples_over() {
 #[test]
 fn hercules_counts_first_strike_damage_once() {
     // Hercules strikes first (3 damage to a 5/4): the 5/4 has dealt him nothing yet, so he has no counters when it kills him
-    let mut g = seats(&["arzakon", KR]);
+    let mut g = seats(&["arzakon_retired", KR]);
     let h = perm(&mut g, Q, "Hercules, Olympian Hero");
     give(&mut g, h, "first strike");
     let a = body(&mut g, P, 5, 4);
     fight(&mut g, &[a], &[(a, h)]);
     assert!(!g.perm(h).on_bf, "a 3/3 dealt 5 damage dies: {} counters", g.perm(h).plus);
     let marks = |first: bool| {
-        let mut g = seats(&["arzakon", KR]);
+        let mut g = seats(&["arzakon_retired", KR]);
         let h = perm(&mut g, Q, "Hercules, Olympian Hero");
         let a = body(&mut g, P, 1, 30);
         if first {
@@ -315,7 +315,7 @@ fn hercules_counts_first_strike_damage_once() {
 /// CR 702.2c, 702.19b: with deathtouch one damage is lethal, so a 5/5 trampler sends 4 past a 3/3 blocker
 #[test]
 fn deathtouch_and_trample_assign_one() {
-    let mut g = seats(&["arzakon", KR]);
+    let mut g = seats(&["arzakon_retired", KR]);
     let (a, b) = (body(&mut g, P, 5, 5), body(&mut g, Q, 3, 3));
     give(&mut g, a, "trample");
     g.perm_mut(a).dt = true;
@@ -327,7 +327,7 @@ fn deathtouch_and_trample_assign_one() {
 /// player, so the regular step deals nothing (CR 506.4c, 510.1b)
 #[test]
 fn a_double_striker_that_killed_its_planeswalker_does_not_hit_the_player() {
-    let mut g = seats(&["arzakon", KR]);
+    let mut g = seats(&["arzakon_retired", KR]);
     let w = perm(&mut g, Q, "Karn, the Great Creator");
     g.perm_mut(w).loyalty = Some(3);
     let a = body(&mut g, P, 4, 4);
@@ -341,7 +341,7 @@ fn a_double_striker_that_killed_its_planeswalker_does_not_hit_the_player() {
 /// the same with two attackers: the first striker kills the planeswalker, the other one was attacking it too
 #[test]
 fn a_regular_attacker_whose_planeswalker_died_to_first_strike_deals_nothing() {
-    let mut g = seats(&["arzakon", KR]);
+    let mut g = seats(&["arzakon_retired", KR]);
     let w = perm(&mut g, Q, "Karn, the Great Creator");
     g.perm_mut(w).loyalty = Some(5);
     let (a, b) = (body(&mut g, P, 3, 3), body(&mut g, P, 4, 4));
@@ -428,7 +428,7 @@ fn a_blocker_phased_out_between_the_steps_fights_no_more() {
 /// Pariah: the creature that takes the first-strike damage dies before the regular step, whose damage reaches the player
 #[test]
 fn a_pariah_dies_between_the_steps() {
-    let mut g = seats(&["arzakon", "light-paws-aura-voltron"]);
+    let mut g = seats(&["arzakon_retired", "light-paws-aura-voltron"]);
     let host = body(&mut g, Q, 1, 2);
     g.attach_to = Some(host);
     let aura = perm(&mut g, Q, "Pariah");
@@ -444,7 +444,7 @@ fn a_pariah_dies_between_the_steps() {
 /// CR 510.3: after first-strike damage the players get priority before the regular damage
 #[test]
 fn a_person_gets_priority_between_the_damage_steps() {
-    let mut g = seats(&["arzakon", KR]);
+    let mut g = seats(&["arzakon_retired", KR]);
     let a = body(&mut g, P, 2, 2);
     give(&mut g, a, "double strike");
     lands(&mut g, Q, "Plains", 1, false);
@@ -469,7 +469,7 @@ fn a_person_gets_priority_between_the_damage_steps() {
 
 #[test]
 fn each_step_triggers_once_and_counts_commander_damage() {
-    let mut g = seats(&["arzakon", KR, KRENKO]);
+    let mut g = seats(&["arzakon_retired", KR, KRENKO]);
     let a = perm(&mut g, P, "Drana, Liberator of Malakir");
     g.perm_mut(a).is_cmd = true;
     give(&mut g, a, "double strike");
@@ -481,7 +481,7 @@ fn each_step_triggers_once_and_counts_commander_damage() {
 
 #[test]
 fn a_first_striker_strikes_once_and_the_others_after_it() {
-    let mut g = seats(&["arzakon", KR, KRENKO]);
+    let mut g = seats(&["arzakon_retired", KR, KRENKO]);
     let a = body(&mut g, P, 3, 3);
     give(&mut g, a, "first strike");
     let b = body(&mut g, P, 2, 2);
@@ -491,7 +491,7 @@ fn a_first_striker_strikes_once_and_the_others_after_it() {
 
 #[test]
 fn a_defender_dead_in_the_first_step_ends_its_combat() {
-    let mut g = seats(&["arzakon", KR, KRENKO]);
+    let mut g = seats(&["arzakon_retired", KR, KRENKO]);
     g.player_mut(Q).life = 3;
     let (a, b) = (body(&mut g, P, 3, 3), body(&mut g, P, 2, 2));
     let block = body(&mut g, Q, 9, 9);
@@ -591,7 +591,7 @@ fn a_persons_removal_is_not_cast_for_them() {
 /// a 0/3 with deathtouch deals no damage, so it kills nothing (CR 702.2b)
 #[test]
 fn deathtouch_without_damage_kills_nothing() {
-    let mut g = seats(&["arzakon", KR]);
+    let mut g = seats(&["arzakon_retired", KR]);
     let (a, b) = (body(&mut g, P, 4, 4), body(&mut g, Q, 0, 3));
     g.perm_mut(b).dt = true;
     fight(&mut g, &[a], &[(a, b)]);
@@ -834,7 +834,7 @@ fn stolen_permanents_follow_their_owner_when_a_player_leaves() {
 // ================================================================== lands that change hands
 #[test]
 fn lands_are_listed_once_through_every_change_of_control() {
-    let mut g = four("arzakon");
+    let mut g = four("arzakon_retired");
     let l = lands(&mut g, Q, "Forest", 1, false)[0];
     let at = |g: &Game| -> Vec<(u8, usize, usize)> {
         g.players
@@ -867,7 +867,7 @@ fn lands_are_listed_once_through_every_change_of_control() {
 #[test]
 #[ignore = "adv4: after the copy-effects branch"]
 fn a_stolen_animated_land_becomes_a_land_again() {
-    let mut g = four("arzakon");
+    let mut g = four("arzakon_retired");
     let l = lands(&mut g, Q, "Mishra's Factory", 1, false)[0];
     let m = sim_core::impls::lands::animate(&mut g, Q, l, 2, 2, &[], false);
     control::gain_control(&mut g, P, m, control::Duration::Permanent);

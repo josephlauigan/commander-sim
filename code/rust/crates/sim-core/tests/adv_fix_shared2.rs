@@ -40,7 +40,7 @@ fn game_for(key: &str) -> Game {
 }
 
 fn game() -> Game {
-    game_for("arzakon")
+    game_for("arzakon_retired")
 }
 
 fn four_for(key: &str) -> Game {
@@ -48,7 +48,7 @@ fn four_for(key: &str) -> Game {
 }
 
 fn four() -> Game {
-    four_for("arzakon")
+    four_for("arzakon_retired")
 }
 
 /// a person who passes priority and picks the first choice holding one of `want`, else the first

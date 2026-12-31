@@ -17,7 +17,7 @@ const P: PlayerId = PlayerId(0);
 const Q: PlayerId = PlayerId(1);
 
 fn game() -> Game {
-    game_for("arzakon")
+    game_for("arzakon_retired")
 }
 
 fn game_for(key: &str) -> Game {

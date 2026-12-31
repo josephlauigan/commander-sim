@@ -8,7 +8,7 @@ use std::sync::Arc;
 const P: PlayerId = PlayerId(0);
 const Q: PlayerId = PlayerId(1);
 fn game() -> sim_core::state::Game {
-    table(&["arzakon", "krenko-mono-red-goblins", "captain_sisay"])
+    table(&["arzakon_retired", "krenko-mono-red-goblins", "captain_sisay"])
 }
 #[test]
 fn thor_before_gisela_can_minimize_damage() {

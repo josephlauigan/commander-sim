@@ -48,7 +48,7 @@ fn spell(g: &mut Game, p: PlayerId, name: &str, ctx: Ctx) {
 /// the same (CR 608.2b: a spell does as much as it can to the targets that are still legal).
 #[test]
 fn decimate_destroys_the_other_targets_when_one_left_in_response() {
-    let mut g = seats("arzakon");
+    let mut g = seats("arzakon_retired");
     let ring = perm(&mut g, R, "Sol Ring");
     let study = perm(&mut g, R, "Rhystic Study");
     let titan = perm(&mut g, Q, "Inferno Titan");
@@ -81,7 +81,7 @@ fn decimate_destroys_the_other_targets_when_one_left_in_response() {
 /// paid for P, who cannot pay it (2 life), so Razia aims at Q's own 1/1 and the 2/2 lives.
 #[test]
 fn razia_does_not_count_another_players_ward_payment_as_hers() {
-    let mut g = seats("arzakon");
+    let mut g = seats("arzakon_retired");
     perm(&mut g, P, "Razia, Boros Archangel");
     let mine = token(&mut g, P, 2);
     let squelcher = perm(&mut g, R, "Hexing Squelcher"); // 2/2, ward: pay 2 life
@@ -98,7 +98,7 @@ fn razia_does_not_count_another_players_ward_payment_as_hers() {
 /// control: Q's spell hits only P's 2/2, and Razia finds the 1/1
 #[test]
 fn ok_razia_alone_names_what_she_can_pay_for() {
-    let mut g = seats("arzakon");
+    let mut g = seats("arzakon_retired");
     perm(&mut g, P, "Razia, Boros Archangel");
     let mine = token(&mut g, P, 2);
     let squelcher = perm(&mut g, R, "Hexing Squelcher");
@@ -254,7 +254,7 @@ fn ok_auras_and_oko_in_every_order() {
             continue; // the second Mutation, leaving after the first, leaves its indestructibility: so before this round
         }
         for perm3 in [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]] {
-            let mut g = seats("arzakon");
+            let mut g = seats("arzakon_retired");
             let m = perm(&mut g, Q, "Exalted Angel");
             stack::settle_stack(&mut g).unwrap();
             let auras: Vec<Option<PermId>> = seq.iter().map(|&f| put(&mut g, f, m)).collect();

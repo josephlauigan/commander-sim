@@ -10,7 +10,7 @@ use crate::hooks::Registry;
 
 pub mod alela;
 pub mod aragorn; // --- aragorn (2026-11-06): Aragorn, the Uniter's four cast triggers
-pub mod arzakon; // --- arzakon (2026-11-23): Arzakon, once the `arzakon` deck's commander (the card is in the Ur-Dragon list now)
+pub mod arzakon; // --- arzakon (2026-11-23): Arzakon, once the `arzakon` deck's commander (the card is in the retired `arzakon_retired` list)
 pub mod bites;
 pub mod blue_cards;
 pub mod breach_line; // --- aragorn-ai (2026-11-06): the Underworld Breach line, restored for every deck
@@ -26,7 +26,7 @@ pub mod colourless; // --- E3a: the {C} pip, Eldrazi Temple, Shrine of the Forsa
 pub mod combos;
 pub mod common;
 pub mod discard_engine; // --- gix (2026-12-02): the discard engine's cards (the discard payoffs, cycling, Necropotence)
-pub mod dockside; // --- arzakon (2026-11-23): Dockside Extortionist's enter trigger (legal in Cali; it left the Ur-Dragon list on 2026-12-12, so no live deck plays it now)
+pub mod dockside; // --- arzakon (2026-11-23): Dockside Extortionist's enter trigger (legal in Cali; it left the Ur-Dragon list on 2026-12-12, and has been in the Korvold list since 2026-12-30)
 pub mod doomsday;
 pub mod draconic_visitor;
 pub mod eldrazi_cast; // --- ulamog E2a (2026-12-12): Thought-Knot Seer, Oblivion Sower, Desolation Twin, Matter Reshaper, Ulamog the Ceaseless Hunger

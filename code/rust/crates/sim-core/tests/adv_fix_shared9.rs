@@ -15,7 +15,7 @@ const Q: PlayerId = PlayerId(1);
 const R: PlayerId = PlayerId(2);
 
 fn game() -> Game {
-    let mut g = table(&["arzakon", "krenko-mono-red-goblins", "captain_sisay"]);
+    let mut g = table(&["arzakon_retired", "krenko-mono-red-goblins", "captain_sisay"]);
     let mut settings = (*g.settings).clone();
     settings.profile = sim_core::settings::Profile::Loose;
     g.settings = Arc::new(settings);

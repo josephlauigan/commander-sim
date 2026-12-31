@@ -1,5 +1,7 @@
 # Loot, the Pathfinder (key `loot`; earlier key `zirda`): findings (living file)
 
+**Retired 2026-12-30 (JD):** the deck is broken up; its cards went to the new Korvold and Vren decks (`decklists/CHANGELOG.md`). The list is `decklists/pool/retired/loot_retired.md` (it was `decklists/JD/loot_dragon_hoard.md`), the test seat `loot_retired`; paths below are as they were.
+
 Key `loot` since 2026-12-27; `zirda` from 2026-12-19 to 2026-12-27. The key seeds the shuffle, so results under different keys do not pair. The entries below the Loot adoption describe the earlier Zirda lists. The Scion Dragons list's own findings remain in `documents/audit/retired/scion_dragons/FINDINGS.md`.
 
 The deck's living list of strengths and weaknesses and what was tested.

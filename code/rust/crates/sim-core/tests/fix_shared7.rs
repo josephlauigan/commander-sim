@@ -151,7 +151,7 @@ fn the_found_creature_flies_over_a_ground_blocker() {
 #[test]
 fn a_walker_gets_no_attacker_it_can_do_without() {
     for (powers, loyalty, sent) in [(&[1, 2, 4][..], 5, &[1, 4][..]), (&[2, 3], 3, &[3]), (&[1, 1, 5], 5, &[5])] {
-        let mut g = seats(&["arzakon", KR]);
+        let mut g = seats(&["arzakon_retired", KR]);
         let w = perm(&mut g, Q, "Karn, the Great Creator");
         g.perm_mut(w).loyalty = Some(loyalty);
         let atk: Vec<PermId> = powers.iter().map(|&p| body(&mut g, P, p, p)).collect();
@@ -165,7 +165,7 @@ fn a_walker_gets_no_attacker_it_can_do_without() {
 /// of the attackers one player can't block, only as many as kill it are kept from the others
 #[test]
 fn a_certain_kill_holds_back_no_more_than_it_needs() {
-    let mut g = seats(&["arzakon", KR, KRENKO]);
+    let mut g = seats(&["arzakon_retired", KR, KRENKO]);
     g.player_mut(Q).life = 3;
     g.player_mut(R).life = 3;
     let atk: Vec<PermId> = (0..2).map(|_| body(&mut g, P, 3, 3)).collect();

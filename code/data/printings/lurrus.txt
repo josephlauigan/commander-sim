@@ -11,7 +11,6 @@
 1 Bloodletter of Aclazotz (lci) 336
 1 Bloodthirsty Conqueror (fdn) 318
 1 Bolas's Citadel (plg21) 3
-1 Bontu the Glorified (mp2) 20
 1 Cabal Coffers (mh2) 325
 1 Carrion Feeder (sld) 1114
 1 Chrome Mox (2xm) 240

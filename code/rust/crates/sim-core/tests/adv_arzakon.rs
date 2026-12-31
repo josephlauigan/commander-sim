@@ -364,17 +364,17 @@ fn a_commander_deck_with_a_black_lotus_card_is_refused_at_a_cali_table_but_garth
     // applies to a Commander deck sat at a Cali table
     let e = engine_with("lotus", |_| {}).unwrap();
     assert!(
-        e.admits("loot", "cali").is_ok(),
+        e.admits("lurrus", "cali").is_ok(),
         "no Black Lotus card in the list (Garth's Lotus, in the retired Scion list, was a token)"
     );
     let e = engine_with("lotus2", |v| {
-        let d = v["mine"].as_array_mut().unwrap().iter_mut().find(|d| d["key"] == "loot").unwrap();
+        let d = v["mine"].as_array_mut().unwrap().iter_mut().find(|d| d["key"] == "lurrus").unwrap();
         let cards = d["cards"].as_array_mut().unwrap();
         let i = cards.iter().position(|c| c == "Sol Ring").unwrap();
         cards[i] = json!("Black Lotus");
     })
     .unwrap();
-    assert!(e.admits("loot", "cali").is_err(), "Black Lotus the card is banned in Cali");
+    assert!(e.admits("lurrus", "cali").is_err(), "Black Lotus the card is banned in Cali");
 }
 
 #[test]

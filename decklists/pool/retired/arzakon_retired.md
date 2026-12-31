@@ -1,3 +1,5 @@
+> **Retired 2026-12-30:** the deck is broken up; its real cards went to the Korvold and Vren decks (`decklists/CHANGELOG.md`). This list is kept as the test seat `arzakon_retired`; it is not simulated.
+
 # Arzakon — Doomsday piles (five colours, Bracket 5)
 
 A five-colour Bracket 5 deck that tutors for Doomsday and builds the five-card pile that suits the board: Near-Death Experience at its own upkeep, Zirda with Basalt Monolith and Walking Ballista, Sneak Attack with Kiki-Jiki and Zealous Conscripts, or Aggravated Assault with Sword of Feast and Famine. Tinker into Blightsteel Colossus and Basalt Monolith with Rings of Brighthearth are routes that need no pile. Arzakon is the commander: his −3 makes a Black Lotus token the turn he lands.

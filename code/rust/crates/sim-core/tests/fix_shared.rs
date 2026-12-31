@@ -31,7 +31,7 @@ fn loose(mut g: Game) -> Game {
 }
 
 fn game() -> Game {
-    loose(table(&["arzakon", "kraum-tymna-blue-breach-midrange"]))
+    loose(table(&["arzakon_retired", "kraum-tymna-blue-breach-midrange"]))
 }
 
 fn game_for(key: &str) -> Game {
@@ -40,7 +40,7 @@ fn game_for(key: &str) -> Game {
 
 fn four() -> Game {
     loose(table(&[
-        "arzakon",
+        "arzakon_retired",
         "kraum-tymna-blue-breach-midrange",
         "krenko-mono-red-goblins",
         "edgar-markov-mardu-vampires",

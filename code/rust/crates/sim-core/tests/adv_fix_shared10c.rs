@@ -82,7 +82,7 @@ fn finisher_reads_identical_token_copies_as_one_kind() {
 
 #[test]
 fn a_vanilla_card_permanent_carries_no_per_permanent_state() {
-    let mut g = four("arzakon");
+    let mut g = four("arzakon_retired");
     let m = perm(&mut g, P, "Memnite");
     assert!(g.perm(m).data == PermData::default(), "{:?}", g.perm(m).data);
 }
@@ -97,7 +97,7 @@ fn cast_grasp(g: &mut Game) {
 /// not lose the whole trigger to it.
 #[test]
 fn ai_grasp_leaves_an_unpayable_ward_target_alone() {
-    let mut g = four("arzakon");
+    let mut g = four("arzakon_retired");
     let warded = perm(&mut g, Q, "Kappa Cannoneer"); // ward {4}
     let b = token(&mut g, R, 5);
     let c = token(&mut g, S, 5);
@@ -109,7 +109,7 @@ fn ai_grasp_leaves_an_unpayable_ward_target_alone() {
 /// two ward targets, mana for only one of them: the AI must not pay one and then lose everything to the other
 #[test]
 fn ai_grasp_does_not_pay_a_ward_and_then_drop_the_trigger_on_the_next() {
-    let mut g = four("arzakon");
+    let mut g = four("arzakon_retired");
     perm(&mut g, Q, "Kappa Cannoneer");
     perm(&mut g, R, "Kappa Cannoneer");
     let c = token(&mut g, S, 5);
@@ -125,7 +125,7 @@ fn ai_grasp_does_not_pay_a_ward_and_then_drop_the_trigger_on_the_next() {
 /// its targets with their wards (finding 3's fix), no longer names a ward it cannot pay (fix_shared11.rs).
 #[test]
 fn angel_of_the_ruins_unpaid_ward_counters_both_exiles() {
-    let mut g = four("arzakon");
+    let mut g = four("arzakon_retired");
     perm(&mut g, Q, "Bronze Guardian"); // other artifacts have ward {2}
     let ring = perm(&mut g, Q, "Sol Ring");
     let study = perm(&mut g, R, "Rhystic Study");

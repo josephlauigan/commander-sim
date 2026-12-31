@@ -259,7 +259,7 @@ Engine limits (for JD): no end-step Vault under Teferi, Time Raveler's +1 (an AI
 
 ## Ur-Dragon
 
-Deck document: `decklists/pool/retired/scion_dragons_retired.md` (retired 2026-12-19; the Zirda deck, now the Loot deck (`decklists/JD/loot_dragon_hoard.md`), took the `scion` slot and has its own FINDINGS in `documents/audit/loot/FINDINGS.md`).
+Deck document: `decklists/pool/retired/scion_dragons_retired.md` (retired 2026-12-19; the Zirda deck, later the Loot deck (`decklists/pool/retired/loot_retired.md`, retired 2026-12-30), took the `scion` slot and has its own FINDINGS in `documents/audit/retired/loot/FINDINGS.md`).
 
 ### Header row
 

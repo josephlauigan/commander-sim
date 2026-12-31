@@ -1000,12 +1000,15 @@ const TWICE_OK: &[(&str, &str)] = &[];
 /// (`human/walkers.rs`, `human/cards.rs` blightspeaker; tests in `practice_trigger_fixes.rs`).
 const TO_FIX: &[&str] = &[
     "tymna_esior: The Eldest Reborn (Start)", // found 2026-12-09 (JD put it in the Tymna/Esior list): the driven chapter resolves without asking; cause not investigated, open for JD (not accepted).
-    "tymna_esior: Hullbreaker Horror (Main1)", // found 2026-12-27 (JD put it in the Tymna/Esior list): the cast trigger ("choose up to one": return a spell or a nonland permanent) resolves without asking the person; cause not investigated, open for JD (not accepted).
     "noctis: Tezzeret the Seeker (Activate(0), Activate(1))", // found 2026-12-20 in the Jin-Gitaxias list, in the Noctis list since 2026-12-27: the +1 (untap up to two artifacts) and the -X search resolve without asking the person; cause not investigated, open for JD (not accepted).
     "lurrus: Sorin, Imperious Bloodlord (Activate(0), Activate(1), Activate(2))", // engine4-practice: person loyalty choices are pending.
-    "loot: Goldspan Dragon (Combat)", // found 2026-12-19 (JD put it in the Zirda list): the attack/target Treasure trigger resolves without asking the person; cause not investigated, open for JD (not accepted).
-    "loot: Grenzo, Havoc Raiser (Combat)", // found 2026-12-19 (JD put it in the Zirda list): the combat-damage "choose one" resolves without asking the person; cause not investigated, open for JD (not accepted).
+    "korvold: Goldspan Dragon (Combat)", // found 2026-12-19 (JD put it in the Zirda list): the attack/target Treasure trigger resolves without asking the person; cause not investigated, open for JD (not accepted).
     "molecule_man: Bag of Holding (Activate(1))", // found 2026-12-21 (JD put it in the Molecule Man list, the Library of Leng package): the {2}, {T} loot (draw, then discard) resolves without asking the person; Bag of Holding is Partial (its discard-exile trigger is not modelled); cause not investigated, open for JD (not accepted).
+    "korvold: Grenzo, Havoc Raiser (Combat)", // found 2026-12-30 (JD put it in the Korvold list): the combat-damage "choose one" resolves without asking the person; cause not investigated, open for JD (not accepted).
+    "lurrus: Vengeful Bloodwitch (DieSelf, DieOwn)", // found 2026-12-30 (JD put it in the Lurrus list): the "target opponent" of its death drain is chosen without asking the person; cause not investigated, open for JD (not accepted).
+    "vren: Hullbreaker Horror (Main1)", // found 2026-12-30 (JD put it in the Vren list): the cast trigger ("choose up to one": return a spell or a nonland permanent) resolves without asking the person; cause not investigated, open for JD (not accepted).
+    "vren: Jace, the Mind Sculptor (Activate(0), Activate(1))", // found 2026-12-30 (JD put it in the Vren list): the +2 (which player, and the "may" put on the bottom) and the 0 (which two cards go back) resolve without asking the person; cause not investigated, open for JD (not accepted).
+    "vren: Reconnaissance Mission (Combat)", // found 2026-12-30 (JD put it in the Vren list): the "may draw a card" on combat damage resolves without asking the person; cause not investigated, open for JD (not accepted).
 ];
 
 /// listed by the probe but not a gap, each with why
@@ -1015,12 +1018,16 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
         "no choice: Necropotence's mandatory discard trigger exiles the discarded card; a person orders it against their other discard triggers through the trigger-order prompt (tests/cards_gix_discard.rs)",
     ),
     (
-        "arzakon: Necropotence (Discard)",
-        "no choice: Necropotence's mandatory discard trigger exiles the discarded card; a person orders it against their other discard triggers through the trigger-order prompt (tests/cards_gix_discard.rs), as in the Mikaeus deck",
-    ),
-    (
         "captain_sisay: Tireless Tracker (SacOwn)",
         "\"whenever you sacrifice a Clue, put a +1/+1 counter on this creature\": a mandatory trigger with no target and no choice, so there is nothing to ask a person (the probe cracks a Clue for it)",
+    ),
+    (
+        "korvold: Korvold, Fae-Cursed King (SacOwn (state only))",
+        "\"whenever you sacrifice a permanent, put a +1/+1 counter on Korvold and draw a card\": a mandatory trigger with no target and no choice (the probe matched \"sacrifice another permanent\" in his enters/attacks ability)",
+    ),
+    (
+        "korvold: Mirkwood Bats (Token)",
+        "a mandatory drain with no target and no choice, as for the Lurrus copy",
     ),
     (
         "lurrus: Mirkwood Bats (Token)",
@@ -1056,7 +1063,7 @@ const UNPROBED: &[(&str, &str)] = &[
         "found 2026-12-20 (JD put it in the Captain Sisay list): Approximate: the {2}, {T} chosen-type mana ability did not fire in the driven moments; cause not investigated, proposed, not accepted (open for JD).",
     ),
     (
-        "arzakon: Necrodominance",
+        "vren: Necrodominance",
         "found 2026-12-29 (JD put it in the Arzakon list): Unmodeled: all four lines are unparsed, so its end-step payment never fires; open for JD (not accepted).",
     ),
     (
@@ -1151,22 +1158,13 @@ const UNPROBED: &[(&str, &str)] = &[
         "molecule_man: Ulamog, the Infinite Gyre",
         "not modelled yet: a body-only record with its cast trigger (destroy target permanent), annihilator 4 and graveyard shuffle unparsed, so the driven moments never offer them (the Karn engine work adds them)",
     ),
-    ("loot: Sarkhan, Dragonsoul", "engine4-walkers: no choice fired in the driven moments"),
     (
-        "loot: Belbe's Portal",
-        "found 2026-12-19 (JD put it in the Zirda list): Unmodeled; no choice fired in the driven moments; open for JD (not accepted).",
-    ),
-    (
-        "loot: Captain Lannery Storm",
+        "korvold: Captain Lannery Storm",
         "found 2026-12-19 (JD put it in the Zirda list): no choice fired in the driven moments; cause not investigated, open for JD (not accepted).",
     ),
     (
         "captain_sisay: The Mind Stone",
         "its end-step ability exists only once the stone is harnessed ({5}{W}): the driven moments never harness it, so the trigger does not fire",
-    ),
-    (
-        "arzakon: Zirda, the Dawnwaker",
-        "found 2026-12-27 (JD put it in the Arzakon list): Partial, body only; no choice fired in the driven moments; open for JD (not accepted).",
     ),
     (
         "captain_sisay: Patriar's Seal",
@@ -1177,12 +1175,12 @@ const UNPROBED: &[(&str, &str)] = &[
         "found 2026-12-27 (JD put it in the Captain Sisay list): the untap is the AI's hand-written path; no choice fired in the driven moments; open for JD (not accepted).",
     ),
     (
-        "loot: Haven of the Spirit Dragon",
-        "found 2026-12-27 (JD put it in the Loot list): the return from the graveyard is the AI's hand-written path; no choice fired in the driven moments; open for JD (not accepted).",
+        "vren: Forbidden Orchard",
+        "found 2026-12-30 (JD put it in the Vren list): the Spirit it gives an opponent (\"target opponent\") did not fire a choice in the driven moments; cause not investigated, open for JD (not accepted).",
     ),
     (
-        "loot: Sarkhan, Soul Aflame",
-        "found 2026-12-27 (JD put it in the Loot list): the may-become-a-copy trigger is unparsed; no choice fired in the driven moments; open for JD (not accepted).",
+        "vren: Proteus Staff",
+        "found 2026-12-30 (JD put it in the Vren list): Unmodeled; no choice fired in the driven moments; open for JD (not accepted).",
     ),
 ];
 

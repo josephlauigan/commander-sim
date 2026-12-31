@@ -31,7 +31,7 @@ fn loose(mut g: Game) -> Game {
 }
 
 fn game() -> Game {
-    loose(table(&["arzakon", KR]))
+    loose(table(&["arzakon_retired", KR]))
 }
 
 /// four players, P's hand empty, P's turn
@@ -407,11 +407,11 @@ fn boards() -> Vec<Board> {
             }
             hand(g, P, &["Eternal Witness", "Snap", "Finale of Devastation"]);
         }),
-        ("doomsday-necro", "Doctor Doom + Necro", "arzakon", |g| {
+        ("doomsday-necro", "Doctor Doom + Necro", "arzakon_retired", |g| {
             ps(g, &["Doctor Doom, Unrivaled", "Necropotence"]);
             lands(g, P, "Swamp", 3, false);
         }),
-        ("doom-consult", "Doctor Doom + Demonic", "arzakon", |g| {
+        ("doom-consult", "Doctor Doom + Demonic", "arzakon_retired", |g| {
             ps(g, &["Doctor Doom, Unrivaled"]);
             lands(g, P, "Swamp", 3, false);
             hand(g, P, &["Demonic Consultation"]);
@@ -1431,7 +1431,7 @@ fn elks_copies_and_oko() {
 #[test]
 fn each_opponent_effects_reach_a_hexproof_player() {
     for (name, n) in [("Zulaport Cutthroat", 1), ("Elas il-Kor, Sadistic Pilgrim", 1), ("Cruel Celebrant", 1)] {
-        let mut g = four("arzakon");
+        let mut g = four("arzakon_retired");
         perm(&mut g, P, name);
         let t = token(&mut g, P, 1);
         perm(&mut g, Q, "Shalai, Voice of Plenty");
@@ -1440,7 +1440,7 @@ fn each_opponent_effects_reach_a_hexproof_player() {
         settle(&mut g);
         assert_eq!([Q, R, S].map(|q| g.player(q).life), l.map(|x| x - n), "{name}");
     }
-    let mut g = four("arzakon");
+    let mut g = four("arzakon_retired");
     perm(&mut g, Q, "Shalai, Voice of Plenty");
     let n = [Q, R, S].map(|q| g.player(q).hand.len());
     perm(&mut g, P, "Burglar Rat");

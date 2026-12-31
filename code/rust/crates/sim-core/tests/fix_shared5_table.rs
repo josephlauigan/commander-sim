@@ -541,12 +541,12 @@ fn rows() -> Vec<Row> {
             let lib = [card(g, "Island"), card(g, "Island")];
             g.player_mut(P).library = lib.to_vec();
         }),
-        row("Doctor Doom + Demonic", "arzakon", |g| {
+        row("Doctor Doom + Demonic", "arzakon_retired", |g| {
             ps(g, &["Doctor Doom, Unrivaled"]);
             l(g, "Swamp", 1);
             h(g, &["Demonic Consultation"]);
         }),
-        row("Doctor Doom + Necro", "arzakon", |g| {
+        row("Doctor Doom + Necro", "arzakon_retired", |g| {
             ps(g, &["Doctor Doom, Unrivaled", "Necropotence"]);
             l(g, "Swamp", 3);
         }),

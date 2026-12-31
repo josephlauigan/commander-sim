@@ -61,7 +61,7 @@ cardgen validate                                                                
 
 `commander-sim --help` lists every option (`code/rust/crates/sim-cli/src/args.rs`). The ones that matter most:
 
-- `--deck`: `lurrus`, `noctis`, `tymna_esior`, `loot`, `molecule_man`, `captain_sisay` or `arzakon`.
+- `--deck`: `lurrus`, `noctis`, `tymna_esior`, `korvold`, `molecule_man`, `captain_sisay` or `vren`.
 - `--pool`: `t0` to `t6`, or `all` (the deck's own tiers). Each deck plays only its own tiers (`code/data/my_decks.toml`);
   `--any-tier` lifts that, only when JD asks.
 - `--swap "Card Out=>Card In"`: repeat for several. Every swap run first does a preflight (`--no-preflight`,
@@ -98,10 +98,9 @@ the same opponents and draws.
 
 | JD's decks | Tiers |
 | --- | --- |
-| loot | t4-t5 |
 | tymna_esior | t5-t6 |
-| noctis, captain_sisay | t3-t4 |
-| lurrus, molecule_man, arzakon | t4-t5 |
+| noctis, captain_sisay, vren | t3-t4 |
+| lurrus, molecule_man, korvold | t4-t5 |
 
 ## The realism loop
 

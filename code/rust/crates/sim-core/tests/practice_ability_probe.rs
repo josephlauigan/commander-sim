@@ -219,14 +219,11 @@ fn every_activated_ability_of_the_owned_decks_is_offered_to_a_person() {
 /// cannot activate these in practice mode (or only when the AI's own conditions say so). Fixing one means taking it
 /// off this list; a new gap fails the test.
 const TO_FIX: &[&str] = &[
-    "tymna_esior: Elspeth Tirel", // found 2026-12-14 (JD put it in the Tymna/Esior list): Full-auto (compiled from Oracle text): its loyalty abilities (+2 gain life per creature, -2 three Soldiers) are not offered to a person in the driven state; cause not investigated, open for JD (not accepted).
     "tymna_esior: Sakashima the Impostor", // found 2026-12-20 (JD put it in the Tymna/Esior list): Partial, body only: the {2}{U}{U} return-to-hand activation is unparsed, so a person is offered nothing to activate; open for JD (not accepted).
     "noctis: Cryogen Relic", // found 2026-12-13 (JD put it in the Noctis list): Full for the AI ({1}{U}, sacrifice: a stun counter on an opponent's tapped creature at the end of their turn, or the card draw with two or fewer in hand), but a person is offered no activation in the driven state; cause not investigated, open for JD (not accepted).
-    "arzakon: Emergence Zone", // found 2026-12-14 (JD put it in the Garth list): Full for the AI (it sacrifices it at an opponent's end step holding a creature spell, t6_lands.rs), but a person is offered no activation in the driven state; cause not investigated, open for JD (not accepted).
     "captain_sisay: Elspeth, Storm Slayer", // found 2026-12-20 (JD put it in the Captain Sisay list): Partial: her loyalty abilities (+1 Soldier token, 0 counters and flying, -3 destroy) are not offered to a person in the driven state; cause not investigated, proposed, not accepted (open for JD).
     "captain_sisay: Three Tree City", // found 2026-12-20 (JD put it in the Captain Sisay list): Approximate: the {2}, {T} chosen-type mana ability is not offered to a person in the driven state; cause not investigated, proposed, not accepted (open for JD).
     "lurrus: The Soul Stone", // Its harness options explicitly exclude a human seat (common::soul_stone); person activation is pending, not accepted; the ledger has no row for this probe entry (PT-unprobed covers only the trigger-probe row).
-    "noctis: Bösium Strip", // Unmodeled: no graveyard-casting activation; added to the list on 2026-12-12, open for JD (not accepted).
     "tymna_esior: Attunement", // Unmodeled: the bounce/draw/discard activation has no person path, open for JD (not accepted).
     "tymna_esior: Parallax Wave", // Unmodeled: fading and the exile/return abilities are absent, open for JD (not accepted).
     "molecule_man: Helm of Possession", // Unmodeled: the sacrifice/control activation has no person path, open for JD (not accepted).
@@ -240,16 +237,13 @@ const TO_FIX: &[&str] = &[
     "tymna_esior: Hall of Heliod's Generosity", // found 2026-12-09 (JD put it in the Tymna/Esior list): no person activation in the driven state; cause not investigated, open for JD (not accepted).
     "tymna_esior: City of Shadows", // found 2026-12-21 (JD put it in the Tymna/Esior list, the steal-and-exile package): Partial: the {T}, exile-a-creature storage-counter ability is not offered to a person in the driven state (the land taps for {C}); cause not investigated, open for JD (not accepted).
     "lurrus: Sorin, Imperious Bloodlord", // engine4-practice: no person activation in the driven state.
-    "loot: Sarkhan, Dragonsoul",    // engine4-walkers: no person activation in the driven state.
-    "loot: Belbe's Portal", // found 2026-12-19 (JD put it in the Zirda list): Unmodeled: the {3}, {T} put-onto-the-battlefield ability is unparsed, so a person is offered nothing to activate; open for JD (not accepted).
-    "loot: Fable of the Mirror-Breaker // Reflection of Kiki-Jiki", // found 2026-12-19 (JD put it in the Zirda list): the Reflection's {1}, {T} copy ability is not offered to a person in the driven state (no nonlegendary copy target); cause not investigated, open for JD (not accepted).
-    "arzakon: Zirda, the Dawnwaker", // found 2026-12-27 (JD put it in the Arzakon list): Partial, body only: the {1}, {T} can't-block ability is unparsed, so a person is offered nothing to activate; open for JD (not accepted).
     "captain_sisay: Patriar's Seal", // found 2026-12-27 (JD put it in the Captain Sisay list): the {1}, {T} untap is the AI's hand-written path (impls/t45_krenko.rs), so a person is offered nothing to activate; open for JD (not accepted).
     "captain_sisay: Shalai, Voice of Plenty", // found 2026-12-27 (JD put it in the Captain Sisay list): no person activation in the driven state: the {4}{G}{G} counter ability is the AI's hand-written path (impls/legends.rs); open for JD (not accepted).
     "captain_sisay: Thousand-Year Elixir", // found 2026-12-27 (JD put it in the Captain Sisay list): the {1}, {T} untap is the AI's hand-written path (impls/t45_krenko.rs), so a person is offered nothing to activate; open for JD (not accepted).
-    "loot: Deadeye Navigator", // found 2026-12-27 (JD put it in the Loot list): the soulbound {1}{U} blink is the AI's hand-written path (impls/t2.rs), so a person is offered nothing to activate; open for JD (not accepted).
-    "loot: Haven of the Spirit Dragon", // found 2026-12-27 (JD put it in the Loot list): no person activation in the driven state: the {2}, {T}, sacrifice return is the AI's hand-written path (impls/t45_urdragon.rs); open for JD (not accepted).
-    "loot: Thassa, Deep-Dwelling", // found 2026-12-27 (JD put it in the Loot list): the {3}{U} tap ability is unparsed, so a person is offered nothing to activate; open for JD (not accepted).
+    "tymna_esior: Thassa, Deep-Dwelling", // found 2026-12-27 (JD put it in the Loot list): the {3}{U} tap ability is unparsed, so a person is offered nothing to activate; open for JD (not accepted).
+    "vren: Mirrex", // found 2026-12-30 (JD put it in the Vren list): no person activation in the driven state: the {3}, {T} Mite ability is not offered; cause not investigated, open for JD (not accepted).
+    "vren: Proteus Staff", // found 2026-12-30 (JD put it in the Vren list): Unmodeled: the {2}{U}, {T} ability is unparsed, so a person is offered nothing to activate; open for JD (not accepted).
+    "vren: Retrofitter Foundry", // found 2026-12-30 (JD put it in the Vren list): no person activation in the driven state; cause not investigated, open for JD (not accepted).
 ];
 
 /// listed by the probe but not a gap, each with why

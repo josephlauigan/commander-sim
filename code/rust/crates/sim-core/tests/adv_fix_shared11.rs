@@ -18,7 +18,7 @@ const R: PlayerId = PlayerId(2);
 
 fn four() -> Game {
     let mut g = table(&[
-        "arzakon",
+        "arzakon_retired",
         "kraum-tymna-blue-breach-midrange",
         "krenko-mono-red-goblins",
         "edgar-markov-mardu-vampires",

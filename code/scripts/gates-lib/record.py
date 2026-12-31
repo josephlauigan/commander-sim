@@ -153,7 +153,7 @@ def main():
             "decks": wanted, "cards": cards, "started": time.strftime("%F %T")}
 
     if a.mode == "goldfish":
-        key = wanted[0] if wanted else "loot"
+        key = wanted[0] if wanted else "korvold"
         games = a.seeds or 500
         rc, out, err = play([a.bin, "--goldfish", key, "--games", str(games), "--seed", str(SEED0)], env, a.tree, 3600)
         with open(os.path.join(a.out, "goldfish.txt"), "wb") as f:

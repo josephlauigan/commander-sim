@@ -297,6 +297,22 @@ fn retired_decks() -> Vec<RawDeck> {
             "WB",
             include_str!("../../../../../decklists/pool/retired/lurrus_edicts_retired.md"),
         ),
+        // 2026-12-30: JD broke up the Loot, the Pathfinder and Arzakon decks (keys `loot` and `arzakon` until then); their
+        // cards went to the Korvold and Vren decks. The tests of their card code still seat both old lists.
+        listed(
+            "loot_retired",
+            "Loot",
+            "Loot, the Pathfinder",
+            "URG",
+            include_str!("../../../../../decklists/pool/retired/loot_retired.md"),
+        ),
+        listed(
+            "arzakon_retired",
+            "Arzakon",
+            "Arzakon",
+            "WUBRG",
+            include_str!("../../../../../decklists/pool/retired/arzakon_retired.md"),
+        ),
         // --- ghave: JD's Seph/Atraxa deck, retired 2026-10-30 (Ghave took its seat): the tests of its card code
         // (the loops in impls::mine, the reanimation spells, Sephiroth's cards) still seat it with its real list
         listed(

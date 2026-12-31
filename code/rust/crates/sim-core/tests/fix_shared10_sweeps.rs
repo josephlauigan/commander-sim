@@ -9,7 +9,7 @@ use std::sync::Arc;
 const P: PlayerId = PlayerId(0);
 const Q: PlayerId = PlayerId(1);
 fn game() -> sim_core::state::Game {
-    let mut g = table(&["arzakon", "krenko-mono-red-goblins", "captain_sisay"]);
+    let mut g = table(&["arzakon_retired", "krenko-mono-red-goblins", "captain_sisay"]);
     g.round = 6;
     g.active = Some(P);
     g.step = Step::Main1;

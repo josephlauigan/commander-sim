@@ -24,11 +24,12 @@ commander2 = "Esior, Wardwing Familiar"
 ident = "WUB"
 tiers = ["t5", "t6"]
 
-[loot]
-file = "JD/loot_dragon_hoard.md"
-name = "Loot"
-commander = "Loot, the Pathfinder"
-ident = "URG"
+[korvold]
+allow_banned = ["Dockside Extortionist", "Mana Crypt", "Yawgmoth's Bargain"]
+file = "JD/korvold_treasure_hoard.md"
+name = "Korvold"
+commander = "Korvold, Fae-Cursed King"
+ident = "BRG"
 tiers = ["t4", "t5"]
 
 [lurrus]
@@ -45,10 +46,9 @@ commander = "Captain Sisay"
 ident = "WG"
 tiers = ["t3", "t4"]
 
-[arzakon]
-allow_banned = ["Dockside Extortionist", "Mana Crypt", "Tinker", "Yawgmoth's Bargain"]
-file = "JD/arzakon_doomsday.md"
-name = "Arzakon"
-commander = "Arzakon"
-ident = "WUBRG"
-tiers = ["t4", "t5"]
+[vren]
+file = "JD/vren_gift_and_switch.md"
+name = "Vren"
+commander = "Vren, the Relentless"
+ident = "UB"
+tiers = ["t3", "t4"]
