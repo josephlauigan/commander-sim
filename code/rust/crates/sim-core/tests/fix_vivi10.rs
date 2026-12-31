@@ -152,6 +152,25 @@ fn the_probe_never_takes_the_last_life() {
     assert_eq!(mana::cost_of(&g, P, c), (0, String::new()));
 }
 
+#[test]
+fn the_pile_keeps_its_two_blue_sources_when_three_mana_is_up() {
+    let mut g = table_with(&["thrasios", "sauron"], 1, 40);
+    g.log = Some(vec![]);
+    g.active = Some(P);
+    lands(&mut g, P, "Island", 2, false);
+    lands(&mut g, P, "Wastes", 1, false);
+    let probe = card(&g, "Gitaxian Probe");
+    let l: Vec<CardId> = ["Island", "Thassa's Oracle"].iter().map(|n| card(&g, n)).collect();
+    let pl = g.player_mut(P);
+    pl.hand = vec![probe];
+    pl.library = l;
+    pl.gy = vec![];
+    pl.stats.insert("doomsday", 1);
+    sim_core::impls::doomsday::run_pile(&mut g, P).unwrap();
+    assert!(g.over && g.winner == Some(P), "{:?}", g.log);
+    assert_eq!(g.player(P).life, 38, "{:?}", g.log);
+}
+
 // ------------------------------------------------------------------ Jaxis
 #[test]
 fn a_blitzed_jaxis_is_sacrificed_by_one_delayed_trigger() {
