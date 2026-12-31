@@ -275,7 +275,7 @@ fn pathway_cols(g: &Game, _p: PlayerId, l: PermId) -> Colors {
 
 // ================================================================== Koma, Cosmos Serpent
 /// p's other Serpents, the least valuable first (Koma's Coil tokens)
-fn serpents(g: &Game, p: PlayerId, koma: PermId) -> Vec<PermId> {
+pub(crate) fn serpents(g: &Game, p: PlayerId, koma: PermId) -> Vec<PermId> {
     let mut v: Vec<PermId> =
         creatures_of(g, p).into_iter().filter(|&m| m != koma && has_type(g, m, "serpent")).collect();
     v.sort_by(|&a, &b| pval(g, a).total_cmp(&pval(g, b)));
@@ -295,6 +295,10 @@ fn sac_serpent(g: &mut Game, p: PlayerId, koma: PermId) -> Res<bool> {
 fn koma_regen(g: &mut Game, m: PermId) -> Res<bool> {
     let p = owner(g, m);
     if !named(g, m, KOMA) || g.perm(m).eot_kw.contains(&"indestructible") || serpents(g, p, m).is_empty() {
+        return Ok(false);
+    }
+    let prompt = "Koma would be destroyed: sacrifice another Serpent for indestructible?";
+    if crate::human::is_human(g, p) && !crate::human::choices::yes_no(g, p, prompt)? {
         return Ok(false);
     }
     if !sac_serpent(g, p, m)? {
@@ -324,7 +328,8 @@ fn koma_taps(g: &Game, q: PlayerId, attackers: bool) -> Vec<PermId> {
 /// for indestructible, at most two taps a combat.
 fn koma_combat(g: &mut Game, src: Src, active: PlayerId) -> Res {
     let o = owner(g, src);
-    if !live(g, src) || crate::cardcode::ability_locked(g, src, o) {
+    // (a person uses the ability when they like: `human::gaps_a`)
+    if !live(g, src) || crate::cardcode::ability_locked(g, src, o) || crate::human::is_human(g, o) {
         return Ok(());
     }
     let mut targets: Vec<PermId> = if active == o {

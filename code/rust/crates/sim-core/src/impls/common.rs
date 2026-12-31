@@ -3189,13 +3189,15 @@ fn frost_atk(g: &mut Game, src: Src, _p: PlayerId, atk: &[PermId], _d: PlayerId)
 }
 
 fn frost_tap(g: &mut Game, src: PermId) -> Res {
+    let me = owner(g, src);
+    let chosen = frost_person(g, src, me)?;
     let cands: Vec<PermId> = g
         .opps(owner(g, src))
         .flat_map(|q| g.player(q).perms.iter().copied())
         .filter(|&x| g.is_creature(x) && !g.perm(x).phased && !untargetable(g, x))
         .collect();
-    let me = owner(g, src);
-    if let Some(t) = max_by(&cands, |x| pval(g, x))
+    let pick = if crate::human::is_human(g, me) { chosen } else { max_by(&cands, |x| pval(g, x)) };
+    if let Some(t) = pick
         && crate::engine::ward::pay_ward(g, me, t)?
     {
         g.perm_mut(t).tapped = true;
@@ -3205,6 +3207,17 @@ fn frost_tap(g: &mut Game, src: PermId) -> Res {
         }
     }
     Ok(())
+}
+
+/// a person's Frost Titan: "tap target permanent" (any of them, mandatory)
+pub(crate) fn frost_person(g: &mut Game, src: PermId, o: PlayerId) -> Res<Option<PermId>> {
+    if !crate::human::is_human(g, o) {
+        return Ok(None);
+    }
+    let cols = crate::engine::values::colors_of(g, src);
+    let cands = crate::human::cards::any_target(g, o, cols, &|_| true);
+    let prompt = "Frost Titan: tap which permanent? (it doesn't untap next time)";
+    crate::human::cards::pick_perm(g, o, "target", prompt, &cands, None)
 }
 
 /// Dream Trawler (Approximate): draws on attack, +1/+0 per draw; the discard-for-hexproof is used by the protection

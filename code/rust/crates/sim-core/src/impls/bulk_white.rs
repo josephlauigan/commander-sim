@@ -315,7 +315,16 @@ pub(crate) fn face_up_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         crate::impls::green_cards::RADICAL => crate::impls::green_cards::radical_turned(g, p),
         FAMILIAR => {
             // return another target permanent you control to its owner's hand and put a +1/+1 counter on this creature
-            if let Some((_, mut t)) = familiar_target(g, p, Some(m))
+            let chosen = if crate::human::is_human(g, p) {
+                // "another target permanent you control": the person's, tokens and lands too
+                let cols = crate::engine::values::colors_of(g, m);
+                let cands = crate::human::cards::any_target(g, p, cols, &|n| n != m && g.perm(n).owner == p);
+                let prompt = "Forum Familiar: return which permanent you control?";
+                crate::human::cards::pick_perm(g, p, "target", prompt, &cands, None)?
+            } else {
+                familiar_target(g, p, Some(m)).map(|x| x.1)
+            };
+            if let Some(mut t) = chosen
                 && ability_window(
                     g,
                     p,

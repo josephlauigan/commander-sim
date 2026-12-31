@@ -29,6 +29,17 @@ pub fn pick_perm(
     Ok(choices::choose(g, p, kind, prompt, &labels, cancel, None)?.map(|k| cands[k]))
 }
 
+/// every permanent or land that a spell or ability of p's with these colours may target and `ok` takes (the whole
+/// table, for a person's "target permanent")
+pub(crate) fn any_target(g: &Game, p: PlayerId, cols: crate::cards::Colors, ok: &dyn Fn(PermId) -> bool) -> Vec<PermId> {
+    g.players
+        .iter()
+        .filter(|q| q.alive)
+        .flat_map(|q| q.perms.iter().chain(q.lands.iter().filter(|l| !q.perms.contains(l))).copied())
+        .filter(|&m| g.perm(m).on_bf && !g.perm(m).phased && ok(m) && crate::engine::values::may_target(g, p, cols, m))
+        .collect()
+}
+
 /// The person picks `n` of the permanents `cands` (fewer if there are fewer), one at a time, no cancelling: "chooses two
 /// creatures they control". The prompt says "(1 of 2)" when n is more than one.
 pub fn pick_perms(g: &Game, p: PlayerId, kind: &str, prompt: &str, cands: &[PermId], n: usize) -> Res<Vec<PermId>> {

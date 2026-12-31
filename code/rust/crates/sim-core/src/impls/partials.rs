@@ -2833,6 +2833,9 @@ fn oath(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         return Ok(());
     }
     let o = g.perm(src).owner;
+    if crate::human::is_human(g, o) {
+        return oath_person(g, src, o);
+    }
     if oath_cands(g, o, src).is_empty()
         || !trigger_window(g, o, Some(src), "exile a permanent you control until the end step", None)?
     {
@@ -2848,6 +2851,28 @@ fn oath(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         let cd = g.perm(t).cd.unwrap();
         g.player_mut(o).oath_return.push(cd);
         crate::glog!(g, "    Oath of Teferi exiles {} until the end step", g.perm(t).name);
+    }
+    Ok(())
+}
+
+/// a person's Oath: "exile another target permanent you control"; a token does not come back
+fn oath_person(g: &mut Game, src: Src, o: PlayerId) -> Res {
+    let cols = crate::engine::values::colors_of(g, src);
+    let cands = crate::human::cards::any_target(g, o, cols, &|m| m != src && g.perm(m).owner == o);
+    let prompt = "Oath of Teferi: exile which permanent until the end step?";
+    let Some(t) = crate::human::cards::pick_perm(g, o, "target", prompt, &cands, None)? else { return Ok(()) };
+    if !trigger_window(g, o, Some(src), "exile a permanent you control until the end step", None)?
+        || !g.perm(t).on_bf
+        || g.perm(t).owner != o
+    {
+        return Ok(());
+    }
+    let (card, token) = (g.perm(t).cd, g.perm(t).token);
+    crate::glog!(g, "    Oath of Teferi exiles {} until the end step", g.perm(t).name);
+    leave(g, t)?;
+    crate::engine::zones::exiled_from_bf(g, t, None)?;
+    if let Some(cd) = card.filter(|_| !token) {
+        g.player_mut(o).oath_return.push(cd);
     }
     Ok(())
 }

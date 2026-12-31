@@ -242,6 +242,21 @@ fn agent_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         return Ok(());
     }
     let o = owner(g, src);
+    if crate::human::is_human(g, o) {
+        // "target permanent": whichever the person names, mandatory
+        let cols = crate::engine::values::colors_of(g, src);
+        let cands = crate::human::cards::any_target(g, o, cols, &|_| true);
+        let prompt = "Agent of Treachery: gain control of which permanent?";
+        let Some(t) = crate::human::cards::pick_perm(g, o, "target", prompt, &cands, None)? else { return Ok(()) };
+        if trigger_window(g, o, Some(src), "gain control of target permanent", Some(6.0))?
+            && g.perm(t).on_bf
+            && crate::engine::values::may_target(g, o, cols, t)
+            && g.perm(t).owner != o
+        {
+            crate::engine::control::steal(g, o, t, Duration::Permanent)?;
+        }
+        return Ok(());
+    }
     if agent_pick(g, o).is_none() {
         return Ok(());
     }

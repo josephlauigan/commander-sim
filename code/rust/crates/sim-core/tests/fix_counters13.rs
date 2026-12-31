@@ -1400,3 +1400,109 @@ fn an_army_dies_to_a_static_shrink() {
     sim_core::engine::life::check_state(&mut g).unwrap();
     assert!(!g.perm(army).on_bf, "a 2/2 under -2/-2: {}", log(&g));
 }
+
+// ------------------------------------------------------------------ C: a person's target for the eight cards
+#[test]
+fn a_person_names_the_permanent_agent_of_treachery_takes() {
+    let mut g = game();
+    perm(&mut g, P0, "Grave Titan");
+    let ring = perm(&mut g, P0, "Sol Ring");
+    person(&mut g, P1, &["Sol Ring"]);
+    let c = take(&mut g, P1, "Agent of Treachery");
+    zones::enter(&mut g, P1, c, zones::Enter::default()).unwrap();
+    stack::settle_stack(&mut g).unwrap();
+    assert!(g.player(P1).perms.contains(&ring), "{}", log(&g));
+}
+
+#[test]
+fn a_person_names_what_oath_of_teferi_and_frost_titan_take() {
+    let mut g = game();
+    let angel = perm(&mut g, P1, "Serra Angel");
+    let ring = perm(&mut g, P1, "Sol Ring");
+    person(&mut g, P1, &["Sol Ring"]);
+    let c = take(&mut g, P1, "Oath of Teferi");
+    zones::enter(&mut g, P1, c, zones::Enter::default()).unwrap();
+    stack::settle_stack(&mut g).unwrap();
+    assert!(g.perm(angel).on_bf && !g.perm(ring).on_bf, "{}", log(&g));
+
+    let mut g = game();
+    perm(&mut g, P0, "Grave Titan");
+    let study = perm(&mut g, P0, "Rhystic Study");
+    person(&mut g, P1, &["Rhystic Study"]);
+    let c = take(&mut g, P1, "Frost Titan");
+    zones::enter(&mut g, P1, c, zones::Enter::default()).unwrap();
+    stack::settle_stack(&mut g).unwrap();
+    assert!(g.perm(study).tapped, "{}", log(&g));
+}
+
+#[test]
+fn a_person_names_what_teferis_emblem_exiles() {
+    let mut g = game();
+    let titan = perm(&mut g, P0, "Grave Titan");
+    lands(&mut g, P0, "Plains", 1, false);
+    let plains = g.player(P0).lands[0];
+    g.player_mut(P1).emblems.push("teferi");
+    person(&mut g, P1, &["Plains"]);
+    sim_core::impls::rules::emblem_draw(&mut g, P1).unwrap();
+    assert!(g.perm(titan).on_bf && !g.perm(plains).on_bf, "{}", log(&g));
+}
+
+#[test]
+fn a_person_names_what_flash_photography_copies() {
+    let mut g = game();
+    perm(&mut g, P0, "Grave Titan");
+    perm(&mut g, P0, "Sol Ring");
+    let c = take(&mut g, P1, "Flash Photography");
+    g.player_mut(P1).hand.push(c);
+    mana(&mut g, P1);
+    let mut done = false;
+    watch(&mut g, P1, move |_, r| {
+        if priority(r) {
+            let go = !std::mem::replace(&mut done, true);
+            Answer::Action(if go { json!({"do":"cast","card":0}) } else { json!({"do":"pass"}) })
+        } else {
+            choice(r, "Sol Ring").unwrap_or(Answer::Pick(0))
+        }
+    });
+    sim_core::human::human::human_main(&mut g, P1, false).unwrap();
+    assert!(has_perm(&g, P1, "Sol Ring") && !has_perm(&g, P1, "Grave Titan"), "{}", log(&g));
+}
+
+#[test]
+fn a_person_uses_koma_and_the_staff() {
+    let mut g = game();
+    let koma = perm(&mut g, P1, "Koma, Cosmos Serpent");
+    let coil = sim_core::engine::zones::make_tokens(
+        &mut g,
+        P1,
+        zones::Tokens { types: vec!["serpent"], ..zones::Tokens::new(1, 3) },
+    )
+    .unwrap();
+    let ring = perm(&mut g, P0, "Sol Ring");
+    // Koma does not act on its own for a person
+    sim_core::engine::combat::combat(&mut g, P0).unwrap();
+    use_ability(&mut g, P1, koma, "tap target", &["Sol Ring", "Serpent"]);
+    stack::settle_stack(&mut g).unwrap();
+    assert!(g.perm(ring).tapped, "{coil:?}: {}", log(&g));
+    assert_eq!(g.player(P1).perms.iter().filter(|&&m| g.perm(m).token).count(), 0, "{}", log(&g));
+
+    let mut g = game();
+    let staff = perm(&mut g, P1, "Staff of Compleation");
+    let angel = perm(&mut g, P1, "Serra Angel");
+    use_ability(&mut g, P1, staff, "destroy target", &["Serra Angel"]);
+    stack::settle_stack(&mut g).unwrap();
+    assert!(!g.perm(angel).on_bf && g.perm(staff).tapped, "{}", log(&g));
+}
+
+#[test]
+fn a_person_names_what_forum_familiar_returns() {
+    let mut g = game();
+    let angel = perm(&mut g, P1, "Serra Angel");
+    let ring = perm(&mut g, P1, "Sol Ring");
+    mana(&mut g, P1);
+    let c = take(&mut g, P1, "Forum Familiar");
+    let fam = sim_core::impls::galadriel::enter_face_down(&mut g, P1, c).unwrap();
+    use_ability(&mut g, P1, fam, "face up", &["Sol Ring"]);
+    stack::settle_stack(&mut g).unwrap();
+    assert!(g.perm(angel).on_bf && !g.perm(ring).on_bf, "{}", log(&g));
+}

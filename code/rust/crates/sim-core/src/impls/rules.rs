@@ -582,9 +582,19 @@ pub fn emblem_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
 
 /// rules.emblem_draw: Teferi's emblem exiles an opposing permanent whenever you draw
 pub fn emblem_draw(g: &mut Game, p: PlayerId) -> Res {
-    if g.player(p).emblems.contains(&"teferi")
-        && let Some(t) = best_opp_nonland(g, p, |_, _| true)
-    {
+    if !g.player(p).emblems.contains(&"teferi") {
+        return Ok(());
+    }
+    let target = if crate::human::is_human(g, p) {
+        // "exile target permanent an opponent controls": a land too
+        let cols = crate::cards::Colors::default();
+        let cands = crate::human::cards::any_target(g, p, cols, &|m| g.perm(m).owner != p);
+        let prompt = "Teferi's emblem: exile which permanent?";
+        crate::human::cards::pick_perm(g, p, "target", prompt, &cands, None)?
+    } else {
+        best_opp_nonland(g, p, |_, _| true)
+    };
+    if let Some(t) = target {
         apply_removal(g, Some(p), t, "exile", None)?;
     }
     Ok(())
@@ -1500,9 +1510,12 @@ fn dovin_tax(g: &Game, src: Src, caster: PlayerId, c: CardId) -> i32 {
 /// rules._freeze: Frost Titan taps a creature or artifact; it doesn't untap during its controller's next untap step
 fn freeze(g: &mut Game, src: PermId) -> Res {
     let o = g.perm(src).owner;
-    let Some(t) = best_opp_nonland(g, o, |g, m| g.is_creature(m) || card_is(g, m, Types::ARTIFACT)) else {
-        return Ok(());
+    let chosen = if crate::human::is_human(g, o) {
+        super::common::frost_person(g, src, o)?
+    } else {
+        best_opp_nonland(g, o, |g, m| g.is_creature(m) || card_is(g, m, Types::ARTIFACT))
     };
+    let Some(t) = chosen else { return Ok(()) };
     g.perm_mut(t).tapped = true;
     g.perm_mut(t).data.set(DataKey::Frozen, Val::Int(1));
     crate::glog!(g, "    Frost Titan taps {} (it doesn't untap next turn)", g.perm(t).name);

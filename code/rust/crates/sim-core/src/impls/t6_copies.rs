@@ -277,6 +277,22 @@ fn token_prio(g: &Game, p: PlayerId, c: CardId) -> i32 {
     }
 }
 
+/// what a person's token-copy spell c may name, by its words (a token with no card behind it can't be copied here)
+pub(crate) fn person_copy_targets(g: &Game, p: PlayerId, c: CardId) -> Vec<PermId> {
+    let kind = kind_of(&g.db.get(c).name);
+    crate::human::cards::any_target(g, p, g.db.get(c).colors, &|m| {
+        let mine = g.perm(m).owner == p;
+        let art = || crate::engine::values::ptypes(g, m).has(Types::ARTIFACT);
+        g.perm(m).cd.is_some()
+            && match kind {
+                Kind::Creature => g.is_creature(m),
+                Kind::OwnCreature => mine && g.is_creature(m),
+                Kind::OwnArtOrCreature => mine && (g.is_creature(m) || art()),
+                _ => true,
+            }
+    })
+}
+
 /// Create a token that's a copy of a permanent. Heat Shimmer (exiled at the end step) and Electroduplicate (sacrificed
 /// at the end step) and Molten Duplication (sacrificed at the next end step) give it haste; Flash Photography's copy
 /// stays. A target chosen when the spell was cast (`ctx.target`) is kept if it is still there.
@@ -284,8 +300,22 @@ fn token_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
     let n_owned = name_of(g, c).to_string();
     let n = n_owned.as_str();
     let lasting = spell_lasting(n);
-    let chosen = ctx.target.filter(|&t| copyable(g, p, t, kind_of(n)));
-    let Some((t, _)) = best_token(g, p, kind_of(n), lasting, chosen) else {
+    let target = if crate::human::is_human(g, p) {
+        // the person's target: the one named as it was cast, gone or illegal it does nothing
+        match ctx.target {
+            Some(t) => Some(t).filter(|&t| person_copy_targets(g, p, c).contains(&t)),
+            None if ctx.announced => None,
+            None => {
+                let cands = person_copy_targets(g, p, c);
+                let prompt = format!("{n}: create a token that's a copy of which permanent?");
+                crate::human::cards::pick_perm(g, p, "target", &prompt, &cands, None)?
+            }
+        }
+    } else {
+        let chosen = ctx.target.filter(|&t| copyable(g, p, t, kind_of(n)));
+        best_token(g, p, kind_of(n), lasting, chosen).map(|x| x.0)
+    };
+    let Some(t) = target else {
         crate::glog!(g, "    {n}: no target");
         return Ok("gy");
     };
