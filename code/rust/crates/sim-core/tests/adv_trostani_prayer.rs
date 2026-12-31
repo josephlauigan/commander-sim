@@ -452,13 +452,19 @@ fn guide_fixture_types_packages_and_ownership_agree_with_the_swap() {
             "{flag}"
         );
     }
-    // JD's marks of 2026-12-09 (PR #479) and 2026-12-19: Privileged Position and Eternal Witness are proxies; Grand Abolisher
+    // JD's marks of 2026-12-09 (PR #479) and 2026-12-19: Privileged Position and Eternal Witness were proxies (JD's own copies,
+    // marked Getting, since JD's tagged list of 2026-12-31); Grand Abolisher
     // and Clever Concealment left the list on 2026-12-20 (the Captain Sisay pairs) and left its ownership rows with it, and the
     // eight incoming cards of that day are proxies (JD's word, 2026-12-20; Emiel the Blessed stays `have`); Worldly Tutor and
     // Natural Order are `have`, and so are Reclamation Sage and Wood Elves (JD's tagged list of 2026-12-19, later)
     let proxy = ownership["deck"]["captain_sisay"]["proxy"].as_array().unwrap();
+    let have = ownership["deck"]["captain_sisay"]["have"].as_array().unwrap();
     for incoming in ["Privileged Position", "Eternal Witness"] {
-        assert!(proxy.iter().any(|v| v.as_str() == Some(incoming)), "{incoming} is a proxy");
+        assert!(
+            have.iter()
+                .any(|v| v.as_str() == Some(incoming) || v.get("card").and_then(|c| c.as_str()) == Some(incoming)),
+            "{incoming} is JD's copy"
+        );
     }
     // 2026-12-29 (JD): Mondrak (a proxy) left for Karn, Scion of Urza (JD's copy, from the Noctis deck)
     for incoming in ["Three Tree City", "Elspeth, Storm Slayer", "Selvala, Heart of the Wilds"] {
