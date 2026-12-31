@@ -1500,11 +1500,13 @@ fn a_person_names_what_forum_familiar_returns() {
     let angel = perm(&mut g, P1, "Serra Angel");
     let ring = perm(&mut g, P1, "Sol Ring");
     mana(&mut g, P1);
+    lands(&mut g, P1, "Plains", 1, false);
+    let plains = g.player(P1).lands[0];
     let c = take(&mut g, P1, "Forum Familiar");
     let fam = sim_core::impls::galadriel::enter_face_down(&mut g, P1, c).unwrap();
-    use_ability(&mut g, P1, fam, "face up", &["Sol Ring"]);
+    use_ability(&mut g, P1, fam, "face up", &["Plains"]);
     stack::settle_stack(&mut g).unwrap();
-    assert!(g.perm(angel).on_bf && !g.perm(ring).on_bf, "{}", log(&g));
+    assert!(g.perm(angel).on_bf && g.perm(ring).on_bf && !g.perm(plains).on_bf, "{}", log(&g));
 }
 
 #[test]
@@ -1536,4 +1538,32 @@ fn a_person_copies_a_token_or_a_land() {
         let made: Vec<_> = mine.filter(|&m| g.perm(m).token).map(|m| g.perm(m).name.to_string()).collect();
         assert!(!made.is_empty() && !made.iter().any(|n| n.contains("Titan")), "{name}: {made:?}\n{}", log(&g));
     }
+}
+
+#[test]
+fn a_persons_koma_shields_only_when_they_say() {
+    for yes in [false, true] {
+        let mut g = game();
+        let koma = perm(&mut g, P1, "Koma, Cosmos Serpent");
+        let coil = zones::Tokens { types: vec!["serpent"], ..zones::Tokens::new(1, 3) };
+        zones::make_tokens(&mut g, P1, coil).unwrap();
+        watch(&mut g, P1, move |_, r| {
+            if priority(r) {
+                return Answer::Action(json!({"do":"pass"}));
+            }
+            choice(r, if yes { "yes" } else { "no" }).unwrap_or(Answer::Pick(0))
+        });
+        zones::die(&mut g, koma, "destroy").unwrap();
+        assert_eq!(g.perm(koma).on_bf, yes, "{yes}: {}", log(&g));
+        let tokens = g.player(P1).perms.iter().filter(|&&m| g.perm(m).token).count();
+        assert_eq!(tokens, usize::from(!yes), "{yes}: {}", log(&g));
+    }
+
+    let mut g = game();
+    let koma = perm(&mut g, P1, "Koma, Cosmos Serpent");
+    let coil = zones::Tokens { types: vec!["serpent"], ..zones::Tokens::new(1, 3) };
+    zones::make_tokens(&mut g, P1, coil).unwrap();
+    use_ability(&mut g, P1, koma, "indestructible", &["Serpent"]);
+    stack::settle_stack(&mut g).unwrap();
+    assert!(g.perm(koma).eot_kw.contains(&"indestructible"), "{}", log(&g));
 }
