@@ -1682,6 +1682,12 @@ pub fn cost_of_alt(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -
     cost_of_pipeline(g, p, c, 0, "", Some((generic as i64, pips)), true, None)
 }
 
+/// `cost_of_alt` for the AI paying now with the most life it can rather than the mana (Mental Misstep cast as a counter:
+/// it keeps its blue mana).
+pub fn cost_of_alt_by_life(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> (u32, String) {
+    cost_of_pipeline(g, p, c, 0, "", Some((generic as i64, pips)), true, Some(true))
+}
+
 /// An alternative cost's complete price, including its actual life substitutions.
 pub fn alternative_payment(g: &Game, p: PlayerId, c: CardId, generic: u32, base: &str) -> SymbolPayment {
     let (generic, pips) = cost_of_alt(g, p, c, generic, base);
@@ -1864,14 +1870,13 @@ fn cost_of_pipeline(
         ways.sort_by_key(|w| (std::cmp::Reverse(by_defiler(&w.pips)), w.life));
         let payable =
             |w: &&SymbolPayment| can_pay_spell_with_life(g, p, c, w.generic, &w.pips, d.tag(Tag::Convoke), w.life);
-        // between ways that can both be paid: the AI keeps its blue mana for Mental Misstep, and for the Probe unless
-        // three mana is up
+        // between ways that can both be paid: the mana, but for Gitaxian Probe only when three mana is up (else the AI
+        // keeps its blue mana). A caller that has already chosen says which (`cost_of_choosing`, `cost_of_alt_by_life`)
         let by_life = by_life.unwrap_or_else(|| {
-            t.has(Tag::Misstep)
-                || (probe
-                    && !ways.iter().any(|w| {
-                        w.life == 0 && payable(&w) && total_mana_spell(g, p, c, false) >= w.generic.saturating_add(3)
-                    }))
+            probe
+                && !ways.iter().any(|w| {
+                    w.life == 0 && payable(&w) && total_mana_spell(g, p, c, false) >= w.generic.saturating_add(3)
+                })
         });
         let found = if by_life { ways.iter().rev().find(payable) } else { ways.iter().find(payable) };
         if let Some(w) = found.or_else(|| if defiler { ways.first() } else { ways.last() }) {

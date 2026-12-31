@@ -2536,6 +2536,16 @@ pub fn counter_cost(g: &Game, ctr: CardId, spell: Option<CardId>, q: Option<Play
     }
 }
 
+/// The price ctr's caster pays for it: `counter_cost`, but the AI takes Mental Misstep's 2 life over its {U} when it can
+/// pay either (its life floor, a locked total, taxes and Trinisphere as for any price).
+fn counter_price(g: &Game, ctr: CardId, spell: Option<CardId>, q: PlayerId) -> (u32, String) {
+    if g.db.get(ctr).tags.has(Tag::Misstep) && !crate::human::is_human(g, q) {
+        let (gn, pips) = counter_cost_base(g, ctr, spell, Some(q));
+        return crate::engine::mana::cost_of_alt_by_life(g, q, ctr, gn, &pips);
+    }
+    counter_cost(g, ctr, spell, Some(q))
+}
+
 fn counter_cost_base(g: &Game, ctr: CardId, spell: Option<CardId>, q: Option<PlayerId>) -> (u32, String) {
     let d = g.db.get(ctr);
     if d.tag(Tag::Brushoff) && spell.is_some_and(|s| g.db.get(s).instant || g.db.get(s).sorcery) {
@@ -2670,7 +2680,7 @@ fn pick_for(g: &Game, q: PlayerId, c: CardId, it: Option<&StackItem>, only: Opti
             continue; // Tier 6: a Pact whose upkeep can't be paid is not cast (the {0} cost fell through to `can_pay` below)
         }
         if t.has(Tag::Misstep) {
-            let (cg, cp) = counter_cost(g, ctr, Some(c), Some(q));
+            let (cg, cp) = counter_price(g, ctr, Some(c), q);
             if crate::engine::mana::price_life(g, q, ctr, &cp) > 0
                 && crate::engine::mana::can_pay_price(g, q, ctr, cg, &cp, false)
             {
@@ -2820,7 +2830,7 @@ fn pay_counter_inner(g: &mut Game, q: PlayerId, ctr: CardId, spell: Option<CardI
     if mana_only {
         // the mana cost through the pipeline; a Phyrexian symbol it left out because the mana was missing (Mental Misstep's
         // {U/P}: not a second alternative cost, CR 107.4f) is paid with 2 life, after the mana
-        let (cg, cp) = counter_cost(g, ctr, spell, Some(q));
+        let (cg, cp) = counter_price(g, ctr, spell, q);
         return crate::engine::mana::pay_price(g, q, ctr, cg, &cp, false);
     }
     let t = g.db.get(ctr).tags.clone();
@@ -2857,7 +2867,7 @@ fn pay_counter_inner(g: &mut Game, q: PlayerId, ctr: CardId, spell: Option<CardI
         pitch(g, b)?;
         return Ok(true);
     }
-    let (cg, cp) = counter_cost(g, ctr, spell, Some(q));
+    let (cg, cp) = counter_price(g, ctr, spell, q);
     if t.has(Tag::Free) && !crate::engine::mana::can_pay_price(g, q, ctr, cg, &cp, false) {
         let blues = blue_in_hand(g, q, ctr);
         if blues.is_empty() || !may_pay_life(g, q, 1) || !altcost::pay_tax(g, q, ctr)? {
