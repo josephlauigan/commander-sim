@@ -13,8 +13,9 @@ use crate::engine::mana::{
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
 use crate::engine::stack::{abilities_answered, ability_window, counter_window, stack_window, trigger_window};
-use crate::engine::tutors::{card_worth, shuffle_library};
-use crate::engine::values::{epow, etgh, has_type, indestructible, once_per_turn, pval, threat, untargetable};
+use crate::engine::tutors::card_worth;
+use crate::engine::tutors::shuffle_only;
+use crate::engine::values::{epow, etgh, has_type, once_per_turn, pval, threat, untargetable};
 use crate::engine::zones::{
     Enter, Tokens, bounce, die, discard_cards, draw, enter, enter_token_copy, exile_perm, leave, make_tokens, max_by,
     min_by,
@@ -289,7 +290,7 @@ fn chaos_warp(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
             enter(g, q, top, Enter::default())?;
         } else if d.land {
             g.player_mut(q).library.pop();
-            g.add_land(q, top, false);
+            crate::engine::turn::land_put_in(g, q, top, Default::default())?;
         }
     }
     Ok("gy")
@@ -532,9 +533,12 @@ fn gryff_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     }
     pay(g, p, 3, "W", false)?;
     crate::glog!(g, "  {} returns Gryff's Boon from the graveyard", pname(g, p));
-    if ability_window_card(g, p, c, "return to the battlefield")? && remove_card(&mut g.player_mut(p).gy, c) {
-        enter(g, p, c, Enter::default())?;
-    }
+    crate::engine::stack::ability_run(g, p, None, Some(c), "return to the battlefield", None, None, |g| {
+        if remove_card(&mut g.player_mut(p).gy, c) {
+            enter(g, p, c, Enter::default())?;
+        }
+        Ok(())
+    })?;
     Ok(true)
 }
 
@@ -598,7 +602,7 @@ fn archers_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     g.perm_mut(src).tapped = true;
     let label = format!("{n} damage to {}", g.perm(t).name);
     if ability_window(g, p, Some(src), &label, None, Some(t))? && g.perm(t).on_bf {
-        apply_removal(g, Some(p), t, &format!("dmg{n}"), None)?;
+        crate::engine::life::removal_damage(g, p, Some(src), t, n as i32, None)?;
     }
     Ok(true)
 }
@@ -777,8 +781,20 @@ fn mardu_charm(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
 /// Mardu Charm's third mode: the most threatening opponent reveals their hand; p takes the noncreature, nonland card worth
 /// most among the cards really in it (`hand_proper`); one discard event (`zones::discard_cards`)
 pub fn mardu_discard(g: &mut Game, p: PlayerId) -> Res {
-    let os: Vec<PlayerId> = g.opps(p).collect();
-    let q = max_by(&os, |q| threat(g, p, q)).unwrap();
+    let os = crate::engine::values::target_opponents(g, p, crate::cards::Colors::from_letters("RWB"));
+    if crate::human::is_human(g, p) {
+        let Some(q) =
+            crate::human::defense::pick_opponent(g, p, "Mardu Charm", crate::cards::Colors::from_letters("RWB"))?
+        else {
+            return Ok(());
+        };
+        let cands: Vec<CardId> = crate::engine::values::hand_proper(g, q)
+            .into_iter()
+            .filter(|&x| !g.db.get(x).creature && !g.db.get(x).land)
+            .collect();
+        return crate::human::defense::take_from(g, p, q, &cands, "Mardu Charm");
+    }
+    let Some(q) = max_by(&os, |q| threat(g, p, q)) else { return Ok(()) };
     let cs: Vec<CardId> = crate::engine::values::hand_proper(g, q)
         .into_iter()
         .filter(|&x| !g.db.get(x).creature && !g.db.get(x).land)
@@ -925,11 +941,36 @@ fn rabble_play(g: &mut Game, src: Src, p: PlayerId, _atk: &[PermId], _d: PlayerI
         if !trigger_window(g, p, Some(src), "play the hidden card", Some(5.0))? || !hidden(g) {
             return Ok(vec![]);
         }
-        let Some(Val::Card(c)) = g.perm_mut(src).data.remove(DataKey::Hidden) else { return Ok(vec![]) };
+        let Some(&Val::Card(c)) = g.perm(src).data.get(DataKey::Hidden) else { return Ok(vec![]) };
+        // playing a land takes a land drop, on p's own turn (CR 305.2, 305.3); without one it stays hidden
+        if g.db.get(c).land
+            && (g.active != Some(p) || g.player(p).lands_played as i32 >= crate::human::legal::land_drops(g, p))
+        {
+            return Ok(vec![]);
+        }
+        g.perm_mut(src).data.remove(DataKey::Hidden);
+        if crate::human::is_human(g, p) {
+            // "you may play the exiled card": theirs to say; unplayed, it stays hidden
+            let played = if g.db.get(c).land {
+                let ask = format!("Rabble Rousing: play the hidden {}?", g.db.get(c).name);
+                let yes = crate::human::choices::yes_no(g, p, &ask)?;
+                if yes {
+                    crate::engine::turn::play_land_card(g, p, c, "plays (Rabble Rousing)")?;
+                }
+                yes
+            } else {
+                crate::human::defense::may_cast_free(g, p, c, None, "Rabble Rousing")?
+            };
+            if !played {
+                g.perm_mut(src).data.set(DataKey::Hidden, Val::Card(c));
+            }
+            return Ok(vec![]);
+        }
         crate::glog!(g, "    Rabble Rousing plays the hidden {}", g.db.get(c).name);
         if g.db.get(c).land {
-            g.add_land(p, c, false);
+            crate::engine::turn::play_land_card(g, p, c, "plays (Rabble Rousing)")?;
         } else {
+            crate::engine::cast::clear_mana_record(g);
             cast_card(g, p, c, "lib", Ctx::default())?;
         }
     }
@@ -1008,9 +1049,6 @@ fn miracle_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 // - N4 Duplicant is cast free exactly when the normal AI would cast it; following `main_options`, that is without a target.
 // - Human practice only, cards in no deck: Crackle with Power's own X block (human.rs) and the `spec_x` asks (Stargaze,
 //   Comet Storm) still ask for X under a miracle {0} cast.
-// - Ticket (existing engine defect, not part of this change): the Aetherflux Reservoir does not trigger on creature or
-//   artifact casts (engine/cast.rs dispatches it for instants and sorceries only; an ordinary paid cast fails the same
-//   way): `artifact_cast_triggers_reservoir_and_preserves_karns_artifact_mana` is ignored in tests/adv2_molecule_man.rs.
 const MOLECULE_MAN: &str = "Molecule Man";
 
 /// the miracle cost a static grant gives card c as p draws it (`Some(0)`: Molecule Man, which p controls on the
@@ -1213,7 +1251,7 @@ fn eyes_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     crate::glog!(g, "  {} escapes Sentinel's Eyes", pname(g, p));
     on_cast(g, p, c)?;
     if counter_window(g, p, c, 3.0, vec![])? {
-        enter(g, p, c, Enter::default())?;
+        enter(g, p, c, Enter { was_cast: true, ..Enter::default() })?;
     } else {
         g.player_mut(p).exile.push(c);
     }
@@ -1319,7 +1357,12 @@ fn incubate_go(g: &mut Game, p: PlayerId, _arg: i64) -> Res<bool> {
 // ======================================================== Tajic, Legion's Edge
 /// {R}{W}: first strike when it attacks (with the mana to spare)
 fn tajic_fs(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId) -> Res<Vec<PermId>> {
-    if g.perm(src).owner == p && atk.contains(&src) && can_pay(g, p, 0, "RW", false) && total_mana(g, p, false) >= 4 {
+    if g.perm(src).owner == p
+        && !crate::human::is_human(g, p)
+        && atk.contains(&src)
+        && can_pay(g, p, 0, "RW", false)
+        && total_mana(g, p, false) >= 4
+    {
         pay(g, p, 0, "RW", false)?;
         eot_kw(g, src, "first strike");
     }
@@ -1361,8 +1404,7 @@ pub fn tidebinder_response(g: &mut Game, p: PlayerId, m: PermId) -> Res<bool> {
             return Ok(false);
         }
         let tb = enter(g, q, c, Enter { was_cast: true, ..Enter::default() })?;
-        g.perm_mut(tb).data.set(DataKey::Bound, Val::Perm(m));
-        g.perm_mut(m).neutered = true;
+        bind(g, tb, m);
         g.last_counter = Some(c); // the combo report names the card that stopped a line
         crate::t6stats::counter_hit(g, q, c, p);
         return Ok(true);
@@ -1428,17 +1470,34 @@ pub fn answer_ability(g: &mut Game, q: PlayerId, item: u32) -> Res {
                 g.is_creature(src) || t.has(Types::ARTIFACT) || t.has(Types::PLANESWALKER)
             })
         {
-            g.perm_mut(tb).data.set(DataKey::Bound, Val::Perm(src));
-            g.perm_mut(src).neutered = true;
+            bind(g, tb, src);
         }
     }
     Ok(())
 }
 
-/// the bound permanent gets its abilities back when Tidebinder leaves.
+/// Tidebinder `tb` takes m's abilities for as long as it stays on the battlefield
+fn bind(g: &mut Game, tb: PermId, m: PermId) {
+    crate::engine::chars::remove_abilities(g, m);
+    let at = g.perm(m).loss_time;
+    g.perm_mut(tb).data.set(DataKey::Bound, Val::List(vec![Val::Perm(m), Val::Int(at)]));
+}
+
+/// the permanent whose abilities `tb` has taken, and when it took them
+pub(crate) fn binding(g: &Game, tb: PermId) -> Option<(PermId, i64)> {
+    match g.perm(tb).data.get(DataKey::Bound) {
+        Some(Val::List(v)) => match (v.first(), v.get(1)) {
+            (Some(&Val::Perm(m)), Some(&Val::Int(at))) => Some((m, at)),
+            _ => None,
+        },
+        _ => None,
+    }
+}
+
+/// the bound permanent gets its abilities back when Tidebinder leaves, unless something else still takes them
 fn tide_free(g: &mut Game, _src: Src, m: PermId) -> Res {
-    if let Some(&Val::Perm(b)) = g.perm(m).data.get(DataKey::Bound) {
-        g.perm_mut(b).neutered = false;
+    if let Some((b, _)) = binding(g, m) {
+        crate::engine::chars::abilities_return(g, b, m);
     }
     Ok(())
 }
@@ -1476,22 +1535,6 @@ fn opp_creatures(g: &Game, p: PlayerId) -> Vec<PermId> {
 
 fn data_val(g: &Game, m: PermId, k: DataKey) -> Option<&Val> {
     g.perm(m).data.get(k)
-}
-
-/// partials.deal_noncombat: n damage to creature m from a non-combat source (Tajic prevents it for the other
-/// creatures of its owner)
-pub fn deal_noncombat(g: &mut Game, _src_owner: PlayerId, m: PermId, n: i32) -> Res {
-    if !g.perm(m).on_bf {
-        return Ok(());
-    }
-    if repl::tajic_prevents(g, m) {
-        crate::glog!(g, "    damage to {} is prevented (Tajic)", g.perm(m).name);
-        return Ok(());
-    }
-    if etgh(g, m) <= n && !indestructible(g, m) {
-        die(g, m, "destroy")?;
-    }
-    Ok(())
 }
 
 // ======================================================== Archangel Avacyn
@@ -1532,16 +1575,20 @@ fn avacyn_flip(g: &mut Game, src: Src, _p: PlayerId) -> Res {
     x.pow = 6;
     x.tgh = 5;
     crate::glog!(g, "    Archangel Avacyn transforms: 3 damage to each other creature and each opponent");
-    for q in 0..g.players.len() {
-        for m in g.players[q].perms.clone() {
-            if m != src && g.is_creature(m) {
-                deal_noncombat(g, o, m, 3)?;
-            }
+    let hits: Vec<(PermId, i32)> =
+        g.players.iter().flat_map(|q| q.perms.iter().filter(|&&m| m != src).map(|&m| (m, 3))).collect();
+    let ll = crate::engine::life::has_lifelink(g, src);
+    let mut dealt = 0;
+    crate::engine::removal::at_once(g, |g| {
+        dealt = crate::engine::life::damage_creatures(g, o, Some(src), &hits)?;
+        let prev = g.damage_src.replace(src);
+        for q in g.opps(o).collect::<Vec<_>>() {
+            dealt = dealt.saturating_add(crate::engine::life::lose_life_dealt(g, q, 3, Some(o), "burn", Some(true))?);
         }
-    }
-    for q in g.opps(o).collect::<Vec<_>>() {
-        lose_life(g, q, 3, Some(o), "burn", Some(true))?;
-    }
+        g.damage_src = prev;
+        Ok(())
+    })?;
+    crate::engine::life::lifelink(g, src, ll, dealt)?;
     check_state(g)
 }
 
@@ -1558,21 +1605,23 @@ fn archfiend_unearth(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -
     Ok(vec![opt_plan(small / 3.0, "unearth Archfiend of Sorrows".into(), archfiend_go, c.0 as i64)])
 }
 
-fn archfiend_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
+pub(crate) fn archfiend_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
     if !g.player(p).gy.contains(&c) || !can_pay(g, p, 3, "BB", false) {
         return Ok(false);
     }
     pay(g, p, 3, "BB", false)?;
-    if !ability_window_card(g, p, c, "unearth")? || !g.player(p).gy.contains(&c) {
-        return Ok(true);
-    }
-    remove_card(&mut g.player_mut(p).gy, c);
-    let m = enter(g, p, c, Enter::default())?;
-    let x = g.perm_mut(m);
-    x.sick = false;
-    x.data.set(DataKey::Unearth, Val::Bool(true));
-    crate::glog!(g, "  {} unearths Archfiend of Sorrows", pname(g, p));
+    crate::engine::stack::ability_run(g, p, None, Some(c), "unearth", None, None, |g| {
+        if !remove_card(&mut g.player_mut(p).gy, c) {
+            return Ok(());
+        }
+        let m = enter(g, p, c, Enter::default())?;
+        let x = g.perm_mut(m);
+        x.sick = false;
+        x.data.set(DataKey::Unearth, Val::Bool(true));
+        crate::glog!(g, "  {} unearths Archfiend of Sorrows", pname(g, p));
+        Ok(())
+    })?;
     Ok(true)
 }
 
@@ -1810,13 +1859,8 @@ fn coat_on(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
 
 /// partials._ctypes: a creature's creature types
 fn ctypes(g: &Game, m: PermId) -> Vec<Sym> {
-    let x = g.perm(m);
-    match x.cd {
-        Some(c) => {
-            g.db.get(c).subtypes.iter().filter(|t| !matches!(&***t, "aura" | "equipment")).map(|t| intern(t)).collect()
-        }
-        None => x.ttypes.iter().copied().filter(|t| !matches!(*t, "land" | "artifact")).collect(),
-    }
+    let card_type = |t: &Sym| matches!(*t, "aura" | "equipment" | "land" | "artifact" | "enchantment");
+    crate::engine::chars::subtypes(g, m).into_iter().filter(|t| !card_type(t)).collect()
 }
 
 /// partials.coat_bonus: Coat of Arms: +1/+1 per other creature sharing a creature type (cached per battlefield
@@ -1941,7 +1985,14 @@ fn extort(g: &mut Game, src: Src, caster: PlayerId, _c: CardId) -> Res {
     if caster != g.perm(src).owner || g.perm(src).phased {
         return Ok(());
     }
-    let ok = |g: &Game| total_mana(g, caster, false) >= 3 && can_pay(g, caster, 0, "B", false);
+    let person = crate::human::is_human(g, caster);
+    let ok = |g: &Game| {
+        if person {
+            ["W", "B"].iter().any(|c| crate::human::defense::can_pay(g, caster, 0, c))
+        } else {
+            total_mana(g, caster, false) >= 3 && can_pay(g, caster, 0, "B", false)
+        }
+    };
     if ok(g) {
         if !trigger_window(g, caster, Some(src), "extort", None)? {
             return Ok(());
@@ -1949,7 +2000,14 @@ fn extort(g: &mut Game, src: Src, caster: PlayerId, _c: CardId) -> Res {
         if !ok(g) {
             return Ok(());
         }
-        pay(g, caster, 0, "B", false)?;
+        if person {
+            let ask = "Extort: pay {W/B}?";
+            if !crate::human::defense::may_pay_either(g, caster, "W", "B", "extort", ask)? {
+                return Ok(());
+            }
+        } else {
+            pay(g, caster, 0, "B", false)?;
+        }
         let mut n = 0;
         for q in g.opps(caster).collect::<Vec<_>>() {
             lose_life(g, q, 1, Some(caster), "drain", None)?;
@@ -2064,9 +2122,13 @@ fn draco_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
         return Ok(());
     }
     let n = (10 - 2 * domain(g, p)).max(0) as u32;
-    if can_pay(g, p, n, "", false) {
-        pay(g, p, n, "", false)?;
+    let ask = format!("Draco: pay {{{n}}}? (otherwise it is sacrificed)");
+    let paid = if crate::human::is_human(g, p) {
+        crate::human::defense::may_pay(g, p, n, "", "Draco", &ask)?
     } else {
+        can_pay(g, p, n, "", false) && pay(g, p, n, "", false)?
+    };
+    if !paid {
         crate::glog!(g, "    {} sacrifices Draco", pname(g, p));
         die(g, src, "sac")?;
     }
@@ -2143,7 +2205,8 @@ fn prio_40(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 
 // ======================================================== Gix, Yawgmoth Praetor
 fn gix_target(g: &Game, p: PlayerId) -> Option<PlayerId> {
-    first_max(&g.opps(p).collect::<Vec<_>>(), |q| g.player(q).library.len())
+    let black = crate::cards::Colors::from_letters("B");
+    first_max(&crate::engine::values::target_opponents(g, p, black), |q| g.player(q).library.len())
 }
 
 /// Full: {4}{B}{B}{B}, discard X cards: plays the top X of an opponent's library free. The AI discards the cards of little
@@ -2189,6 +2252,7 @@ fn gix_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
         if is_land && land_ok {
             crate::engine::turn::play_land_card(g, p, c, "plays (Gix)")?;
         } else if !is_land && castable(g, p, c, "hand") {
+            crate::engine::cast::clear_mana_record(g);
             cast_card(g, p, c, "lib", Ctx { owner: Some(q), ..Ctx::default() })?;
         } else {
             g.player_mut(q).exile.push(c);
@@ -2223,7 +2287,11 @@ fn cratermaker_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool>
     let cd = g.perm(src).cd.unwrap();
     let label = g.perm(t).name.to_string();
     if crate::engine::stack::ability_window_card(g, p, cd, &label, None, Some(t))? && g.perm(t).on_bf {
-        apply_removal(g, Some(p), t, if dmg != 0 { "dmg2" } else { "destroy" }, None)?;
+        if dmg != 0 {
+            crate::engine::life::removal_damage(g, p, Some(src), t, 2, None)?;
+        } else {
+            apply_removal(g, Some(p), t, "destroy", None)?;
+        }
     }
     Ok(true)
 }
@@ -2238,16 +2306,8 @@ fn golgari_charm(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
             return Ok("gy");
         }
         Some("shrink") => {
-            for q in 0..g.players.len() {
-                for m in g.players[q].perms.clone() {
-                    if g.is_creature(m) {
-                        super::common::eot(g, m, -1, -1);
-                        if etgh(g, m) <= 0 {
-                            die(g, m, "sba")?;
-                        }
-                    }
-                }
-            }
+            let hits: Vec<(PermId, i32)> = g.players.iter().flat_map(|q| q.perms.iter().map(|&m| (m, 1))).collect();
+            crate::engine::life::shrink_creatures(g, &hits, false)?;
             return Ok("gy");
         }
         _ => {}
@@ -2469,7 +2529,7 @@ fn vault(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
             return Ok("gy");
         }
         if top.iter().any(|x| wish.contains(x)) || i == 5 || g.player(p).life <= 15 || g.player(p).library.len() < 10 {
-            shuffle_library(g, p);
+            shuffle_only(g, p);
             crate::ai::topdeck::arrange(g, p, &top);
             return Ok("gy");
         }
@@ -2509,8 +2569,7 @@ fn loran(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt
     if g.player(p).library.len() < 8 || g.player(p).hand.len() >= 7 {
         return Ok(vec![]);
     }
-    let os: Vec<PlayerId> =
-        g.opps(p).filter(|&q| g.player(q).alive && !crate::engine::values::player_hexproof(g, q)).collect();
+    let os = crate::engine::values::target_opponents(g, p, crate::cards::Colors::from_letters("W"));
     let Some(q) = min_by(&os, |q| card_use(g, q) + 0.02 * threat(g, p, q)) else { return Ok(vec![]) };
     let gain = card_use(g, p) - card_use(g, q);
     if gain < 0.0 {
@@ -2547,21 +2606,9 @@ fn massacre(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     let mut shrink = 1;
     while shrink != 0 {
         let before = count(g);
-        for q in 0..g.players.len() {
-            for x in g.players[q].perms.clone() {
-                if x == src || !g.is_creature(x) {
-                    continue;
-                }
-                super::common::eot(g, x, -shrink, -shrink);
-            }
-        }
-        for q in 0..g.players.len() {
-            for x in g.players[q].perms.clone() {
-                if x != src && g.is_creature(x) && etgh(g, x) <= 0 {
-                    die(g, x, "sba")?;
-                }
-            }
-        }
+        let hits: Vec<(PermId, i32)> =
+            g.players.iter().flat_map(|q| q.perms.iter().filter(|&&x| x != src).map(|&x| (x, shrink))).collect();
+        crate::engine::life::shrink_creatures(g, &hits, false)?;
         let after = count(g);
         shrink = before - after;
         if shrink <= 0 || after <= 1 {
@@ -2610,7 +2657,10 @@ fn fanatic(g: &mut Game, src: Src, p: PlayerId, _post: Option<bool>) -> Res<Vec<
         return Ok(vec![]);
     }
     let t = best_opp_creature(g, p, |g, m| etgh(g, m) <= 1);
-    if let Some(q) = g.opps(p).find(|&q| g.player(q).life <= 1) {
+    if let Some(q) = crate::engine::choice::target_opps(g, p)
+        .into_iter()
+        .find(|&q| crate::engine::life::damage_kills(g, Some(p), Some(src), q, 1))
+    {
         return Ok(vec![opt_ability(9.0, "Mogg Fanatic (lethal)".into(), src, fanatic_kill, q.0 as i64)]);
     }
     let Some(t) = t.filter(|&t| pval(g, t) >= 3.0) else { return Ok(vec![]) };
@@ -2634,7 +2684,7 @@ fn fanatic_ping(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     let cd = g.perm(src).cd.unwrap();
     let label = format!("1 damage to {}", g.perm(t).name);
     if crate::engine::stack::ability_window_card(g, p, cd, &label, None, Some(t))? && g.perm(t).on_bf {
-        apply_removal(g, Some(p), t, "dmg1", None)?;
+        crate::engine::life::removal_damage(g, p, Some(src), t, 1, None)?;
     }
     Ok(true)
 }
@@ -2652,7 +2702,7 @@ fn multani(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<
     Ok(vec![opt_plan(1.5, "Multani (graveyard)".into(), multani_go, c.0 as i64)])
 }
 
-fn multani_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
+pub(crate) fn multani_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
     if !g.player(p).gy.contains(&c) || !can_pay(g, p, 1, "G", false) || g.player(p).lands.len() < 2 {
         return Ok(false);
@@ -2664,16 +2714,28 @@ fn multani_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         (!x.tapped, g.db.get(x.card()).tags.str(Tag::C).map_or(0, |s| s.chars().count()))
     };
     lands.sort_by_key(|&l| key(g, l)); // stable, as Python's sorted
+    if crate::human::is_human(g, p) {
+        // which two lands go back is theirs
+        let mut left = std::mem::take(&mut lands);
+        for i in 1..=2 {
+            let prompt = format!("Multani: return which land to your hand? ({i} of 2)");
+            let Some(l) = crate::human::cards::pick_perm(g, p, "choose", &prompt, &left, None)? else { break };
+            left.retain(|&x| x != l);
+            lands.push(l);
+        }
+    }
     for l in lands.into_iter().take(2) {
         crate::engine::turn::remove_land(g, p, l, Some(crate::engine::zones::Zone::Hand));
     }
-    if !ability_window_card(g, p, c, "return to hand")? || !g.player(p).gy.contains(&c) {
-        return Ok(true);
-    }
-    let pl = g.player_mut(p);
-    remove_card(&mut pl.gy, c);
-    pl.hand.push(c);
-    crate::glog!(g, "  {} returns Multani to hand", pname(g, p));
+    crate::engine::stack::ability_run(g, p, None, Some(c), "return to hand", None, None, |g| {
+        let pl = g.player_mut(p);
+        if !remove_card(&mut pl.gy, c) {
+            return Ok(());
+        }
+        pl.hand.push(c);
+        crate::glog!(g, "  {} returns Multani to hand", pname(g, p));
+        Ok(())
+    })?;
     Ok(true)
 }
 
@@ -3008,7 +3070,12 @@ fn protege_cascade(g: &mut Game, o: PlayerId, src: PermId) -> Res {
         if !d.land && d.cmc < 6 {
             crate::glog!(g, "    cascade: {}", d.name);
             cs.push(c);
-            cast_card(g, o, c, "lib", Ctx::default())?;
+            if crate::human::is_human(g, o) {
+                crate::human::defense::may_cast_free(g, o, c, None, "cascade")?;
+            } else {
+                crate::engine::cast::clear_mana_record(g);
+                cast_card(g, o, c, "lib", Ctx::default())?;
+            }
             break;
         }
         cs.push(c);
@@ -3250,7 +3317,7 @@ fn ring(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     Ok(())
 }
 
-fn burden(g: &Game, src: PermId) -> i64 {
+pub(crate) fn burden(g: &Game, src: PermId) -> i64 {
     g.perm(src).data.get(DataKey::Burden).map_or(0, Val::int)
 }
 
@@ -3298,7 +3365,7 @@ fn ring_draw(g: &mut Game, src: Src, p: PlayerId, _post: Option<bool>) -> Res<Ve
     Ok(vec![opt_ability(2.0 + b as f64, "The One Ring".into(), src, ring_go, 0)])
 }
 
-fn ring_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
+pub(crate) fn ring_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if g.perm(src).tapped {
         return Ok(false);
     }
@@ -3379,8 +3446,7 @@ fn tide_etb_you(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     if let Some(s) = source
         && g.perm(s).on_bf
     {
-        g.perm_mut(src).data.set(DataKey::Bound, Val::Perm(s));
-        g.perm_mut(s).neutered = true;
+        bind(g, src, s);
     }
     crate::glog!(g, "    Tishana's Tidebinder counters {}", name);
     Ok(())
@@ -3478,7 +3544,7 @@ fn druid2_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
 /// what Mardu Charm's discard mode is worth: the most threatening opponent's hand (its size is public), the card it
 /// would take being a noncreature, nonland one (a counterspell, a combo piece, a wipe)
 fn mardu_discard_value(g: &Game, p: PlayerId) -> f64 {
-    let os: Vec<PlayerId> = g.opps(p).collect();
+    let os = crate::engine::values::target_opponents(g, p, crate::cards::Colors::from_letters("RWB"));
     let Some(q) = max_by(&os, |q| threat(g, p, q)) else { return 0.0 };
     0.3 * g.player(q).hand.len() as f64
 }

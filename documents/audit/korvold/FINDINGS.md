@@ -2,7 +2,7 @@
 
 The deck's living list of strengths and weaknesses and what was tested. (The pool deck `korvold-jund-sacrifice` is a different list with its own folder.)
 
-**List:** `decklists/JD/korvold_treasure_hoard.md`, registered 2026-12-30 (JD's design, built from the broken-up Loot and Arzakon decks). B/R/G, Bracket 4, 36 lands. **Tiers:** t4 and t5 (`code/data/my_decks.toml`), chosen from the bracket, PROVISIONAL. **Ownership:** 37 `have`, 22 `proxy`, 21 to buy; not confirmed from a tagged list yet.
+**List:** `decklists/JD/korvold_treasure_hoard.md`, registered 2026-12-30 (JD's design, built from the broken-up Loot and Arzakon decks). B/R/G, Bracket 4, 36 lands. **Tiers:** t4 and t5 (`code/data/my_decks.toml`), chosen from the bracket, PROVISIONAL. **Ownership:** 51 `have`, 29 `proxy`, none missing (basics excluded); confirmed 2026-12-30 (JD's own tagged list).
 
 ## Plan (what the deck is meant to do)
 - **Engine:** Treasure makers and multipliers; each Treasure sacrificed draws a card and grows Korvold.

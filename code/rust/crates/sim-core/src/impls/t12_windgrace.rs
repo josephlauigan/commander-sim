@@ -50,9 +50,8 @@ use crate::engine::repl;
 use crate::engine::stack::{ability_window, ability_window_card, counter_window, trigger_window};
 use crate::engine::tutors::{card_worth, shuffle_library};
 use crate::engine::values::epow;
-use crate::engine::zones::{
-    Enter, Tokens, discard_cards, draw, enter, landfall, make_tokens, max_by, mill, min_by, searchable,
-};
+use crate::engine::zones::take_found;
+use crate::engine::zones::{Enter, Tokens, discard_cards, draw, enter, make_tokens, max_by, mill, min_by, searchable};
 use crate::flow::Res;
 use crate::hooks::{Action, Event, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
@@ -163,10 +162,9 @@ fn worst_land(g: &Game, p: PlayerId, except: Option<PermId>) -> Option<PermId> {
 /// card c (already out of its zone) enters as p's land: its enter effect (Lotus Field, Bojuka Bog), landfall, a
 /// fetch land cracked at once
 pub(crate) fn land_onto_bf(g: &mut Game, p: PlayerId, c: CardId, tapped: bool) -> Res {
-    let l = g.add_land(p, c, tapped);
     crate::glog!(g, "    {} puts {} onto the battlefield", pname(g, p), cname(g, c));
-    crate::cardcode::land_etb(g, p, l)?;
-    landfall(g, p)?;
+    let how = crate::engine::turn::PutIn { tapped, ..Default::default() };
+    let l = crate::engine::turn::land_put_in(g, p, c, how)?;
     if g.db.get(c).tag(Tag::F) && g.player(p).lands.contains(&l) {
         crate::engine::turn::crack_fetch(g, p, l)?;
     }
@@ -293,7 +291,7 @@ fn stage_ready(g: &Game, p: PlayerId) -> Ready {
     let (Some(_), Some(s)) = (land_named(g, p, DEPTHS), land_named(g, p, STAGE)) else {
         return (false, vec![], vec![]);
     };
-    if g.perm(s).tapped || total_mana(g, p, false) < 3 {
+    if g.perm(s).tapped || total_mana(g, p, false) < 3 || !crate::impls::line_check::works(g, p, s) {
         return (false, vec![], vec![]);
     }
     (true, vec![], vec![])
@@ -331,6 +329,7 @@ pub static COMBOS: [Combo; 1] = [Combo {
     ready: stage_ready,
     mana: (0, ""),
     finish: Some(no_finish),
+    takes: None, // Marit Lage still has to attack
     xcost: &[],
     steps: &[
         Step {
@@ -349,7 +348,13 @@ pub static COMBOS: [Combo; 1] = [Combo {
 /// When it enters, sacrifice two lands: the least useful others, itself when there aren't two
 fn lotus_etb(g: &mut Game, p: PlayerId, l: PermId) -> Res {
     for _ in 0..2 {
-        let x = worst_land(g, p, Some(l)).unwrap_or(l);
+        let x = if crate::human::is_human(g, p) {
+            let lands = g.player(p).lands.clone();
+            let ask = "Lotus Field: sacrifice which land?";
+            crate::human::cards::pick_perm(g, p, "choose", ask, &lands, None)?.unwrap_or(l)
+        } else {
+            worst_land(g, p, Some(l)).unwrap_or(l)
+        };
         if !g.player(p).lands.contains(&x) {
             break;
         }
@@ -425,12 +430,10 @@ fn reclaimer_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> 
     if !ability_window(g, p, Some(src), "search for a land card", None, None)? {
         return Ok(true);
     }
-    if let Some((c, _)) = reclaimer_target(g, p) {
-        remove_card(&mut g.player_mut(p).library, c);
-        shuffle_library(g, p);
+    let found = reclaimer_target(g, p).map(|x| x.0).filter(|&c| take_found(g, p, c));
+    shuffle_library(g, p);
+    if let Some(c) = found {
         land_onto_bf(g, p, c, true)?;
-    } else {
-        shuffle_library(g, p);
     }
     Ok(true)
 }
@@ -865,9 +868,7 @@ fn mists_defend(
 fn realms_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
     let lib: Vec<CardId> = searchable(g, p).into_iter().filter(|&c| g.db.get(c).land).collect();
     let mut got = pick_lands(g, p, &lib, 4, true);
-    for &c in &got {
-        remove_card(&mut g.player_mut(p).library, c);
-    }
+    got.retain(|&c| take_found(g, p, c));
     shuffle_library(g, p);
     got.sort_by(|&a, &b| land_want(g, p, b, &[]).total_cmp(&land_want(g, p, a, &[])));
     for (i, &c) in got.iter().enumerate() {
@@ -919,10 +920,8 @@ fn shift_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> 
         sac_land(g, p, l)?;
     }
     let lib: Vec<CardId> = searchable(g, p).into_iter().filter(|&c| g.db.get(c).land).collect();
-    let got = pick_lands(g, p, &lib, n, false);
-    for &c in &got {
-        remove_card(&mut g.player_mut(p).library, c);
-    }
+    let mut got = pick_lands(g, p, &lib, n, false);
+    got.retain(|&c| take_found(g, p, c));
     shuffle_library(g, p);
     crate::glog!(g, "    Scapeshift: {} sacrifices {n} lands and finds {}", pname(g, p), got.len());
     for c in got {
@@ -935,7 +934,7 @@ fn shift_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> 
 fn rage_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
     let x = total_mana_spell(g, p, _c, false) as i32 - 2;
     let lands = (hand_lands(g, p).len() + gy_lands(g, p).len()) as i32;
-    let lethal = g.opps(p).any(|q| g.player(q).life <= x);
+    let lethal = g.opps(p).any(|q| crate::engine::life::damage_kills(g, Some(p), None, q, x));
     if x >= 1 && (lethal || (x >= 3 && lands >= 2) || x >= 6) { 55 } else { 0 }
 }
 

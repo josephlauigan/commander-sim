@@ -265,7 +265,7 @@ pub fn redirect_counter(g: &mut Game, q: PlayerId, id: u32) -> Res<bool> {
 /// single target (`redirect_removal`, the response); one or two target creatures can't block this turn. With an
 /// artifact as the chosen target it is destroyed; without one, up to two of the opponents' best blockers can't block
 /// (the creatures that stop the most damage: toughness then power).
-fn malfunction_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
+fn malfunction_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
     if let Some(t) = ctx.target.filter(|&t| g.perm(t).on_bf && g.perm(t).owner != p) {
         let artifact = g.perm(t).cd.is_some_and(|c| g.db.get(c).types.has(crate::cards::Types::ARTIFACT));
         if artifact {
@@ -273,19 +273,21 @@ fn malfunction_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<
             return Ok("gy");
         }
     }
+    let cols = g.db.get(c).colors;
     let mut blockers: Vec<PermId> = g
         .opps(p)
         .flat_map(|q| g.player(q).perms.clone())
-        .filter(|&m| {
-            let x = g.perm(m);
-            x.on_bf && !x.phased && !x.tapped && g.is_creature(m) && !untargetable(g, m)
-        })
+        .filter(|&m| crate::impls::common::may_target_colors(g, p, cols, m) && !g.perm(m).tapped && g.is_creature(m))
         .collect();
     blockers.sort_by_key(|&m| std::cmp::Reverse(etgh(g, m) * 4 + epow(g, m)));
-    for m in blockers.into_iter().take(2) {
-        super::partials::eot_kw(g, m, "cant_block");
-        crate::glog!(g, "    {} can't block this turn (Untimely Malfunction)", g.perm(m).name);
-    }
+    let blockers = crate::engine::ward::pick_n(g, p, &blockers, 2);
+    crate::engine::damage::with_targets(g, p, &blockers, |g| {
+        for &m in &blockers {
+            super::partials::eot_kw(g, m, "cant_block");
+            crate::glog!(g, "    {} can't block this turn (Untimely Malfunction)", g.perm(m).name);
+        }
+        Ok(())
+    })?;
     Ok("gy")
 }
 
@@ -309,25 +311,31 @@ pub fn pay_pyro_pitch(g: &mut Game, p: PlayerId, card: CardId) -> Res<bool> {
 }
 
 /// how the AI divides Pyrokinesis' 4 damage: lethal damage to the opposing creatures worth the most (the chosen
-/// target first), each only if what is left kills it
+/// target first), each only if what is left kills it and its ward can be paid with those before it; the chosen target
+/// alone when its own ward cannot be (it is chosen, so the spell is countered)
 pub fn pyro_split(g: &Game, p: PlayerId, first: Option<PermId>) -> Vec<(PermId, i32)> {
+    let red = crate::cards::Colors::from_letters("R");
     let mut cs: Vec<PermId> = g
         .opps(p)
         .flat_map(|q| g.player(q).perms.clone())
-        .filter(|&m| {
-            let x = g.perm(m);
-            x.on_bf && !x.phased && g.is_creature(m) && !untargetable(g, m) && pval(g, m) >= 0.5
-        })
+        .filter(|&m| crate::impls::common::may_target_colors(g, p, red, m) && g.is_creature(m) && pval(g, m) >= 0.5)
         .collect();
     cs.sort_by(|&a, &b| {
         let key = |m: PermId| (Some(m) == first, pval(g, m));
         key(b).partial_cmp(&key(a)).unwrap()
     });
     let mut left = 4;
-    let mut out = vec![];
+    let mut out: Vec<(PermId, i32)> = vec![];
     for m in cs {
         let need = etgh(g, m).max(1);
         if need <= left {
+            let with: Vec<PermId> = out.iter().map(|x| x.0).chain([m]).collect();
+            if !crate::engine::ward::pays_all(g, p, &with) {
+                if Some(m) == first {
+                    return vec![(m, need)];
+                }
+                continue;
+            }
             left -= need;
             out.push((m, need));
         }
@@ -337,11 +345,16 @@ pub fn pyro_split(g: &Game, p: PlayerId, first: Option<PermId>) -> Vec<(PermId, 
 
 /// Pyrokinesis: 4 damage divided among any number of target creatures
 fn pyro_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
-    for (m, n) in pyro_split(g, p, ctx.target) {
-        if g.perm(m).on_bf {
-            apply_removal(g, Some(p), m, &format!("dmg{n}"), Some(c))?;
+    let split = pyro_split(g, p, ctx.target);
+    let targets: Vec<PermId> = split.iter().map(|x| x.0).collect();
+    crate::engine::damage::with_targets(g, p, &targets, |g| {
+        for (m, n) in split {
+            if g.perm(m).on_bf {
+                apply_removal(g, Some(p), m, &format!("dmg{n}"), Some(c))?;
+            }
         }
-    }
+        Ok(())
+    })?;
     Ok("gy")
 }
 
@@ -376,21 +389,20 @@ fn scout_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> 
 
 // ================================================================== Kozilek's Command
 /// the opposing creature Kozilek's Command (or any exile-by-mana-value effect) would exile for X: the best one whose
-/// mana value is X or less (a token has mana value 0)
-fn exile_target_for(g: &Game, p: PlayerId, x: i32) -> Option<PermId> {
-    let cs: Vec<PermId> = g
+/// mana value is X or less (a token has mana value 0) and whose ward it can pay
+fn exile_target_for(g: &Game, p: PlayerId, c: CardId, x: i32) -> Option<PermId> {
+    let cols = g.db.get(c).colors;
+    let mut cs: Vec<PermId> = g
         .opps(p)
         .flat_map(|q| g.player(q).perms.clone())
         .filter(|&m| {
-            let o = g.perm(m);
-            o.on_bf
-                && !o.phased
+            crate::impls::common::may_target_colors(g, p, cols, m)
                 && g.is_creature(m)
-                && !untargetable(g, m)
-                && o.cd.map_or(0, |c| g.db.get(c).cmc as i32) <= x
+                && g.perm(m).cd.map_or(0, |c| g.db.get(c).cmc as i32) <= x
         })
         .collect();
-    max_by(&cs, |m| pval(g, m))
+    cs.sort_by(|&a, &b| pval(g, b).total_cmp(&pval(g, a)));
+    crate::engine::ward::pick_n(g, p, &cs, 1).first().copied()
 }
 
 /// the cards Kozilek's Command's graveyard mode would exile: up to X from the opponents' graveyards, creatures (the
@@ -409,7 +421,7 @@ fn gy_exile_picks(g: &Game, p: PlayerId, x: i32) -> Vec<(PlayerId, CardId)> {
 /// exile up to X cards from graveyards: 1.5 when an opponent has a creature card there.
 fn kozilek_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
     let x = ctx.x.max(0);
-    let target = exile_target_for(g, p, x);
+    let target = exile_target_for(g, p, c, x);
     let picks = gy_exile_picks(g, p, x);
     let mut modes: Vec<(f64, u8)> = vec![
         (2.0 + 0.01, 1),                                  // scry X, draw a card
@@ -418,7 +430,23 @@ fn kozilek_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> 
         (target.map_or(0.0, |m| pval(g, m).max(2.5)), 0), // exile a creature
     ];
     modes.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap());
-    for &(_, mode) in modes.iter().take(2) {
+    modes.truncate(2);
+    // an unpaid ward on the creature counters the whole spell (CR 702.21a)
+    let warded: Vec<PermId> = target.filter(|_| modes.iter().any(|m| m.1 == 0)).into_iter().collect();
+    crate::engine::damage::with_targets(g, p, &warded, |g| kozilek_modes(g, p, c, x, target, &modes, &picks))?;
+    Ok("gy")
+}
+
+fn kozilek_modes(
+    g: &mut Game,
+    p: PlayerId,
+    c: CardId,
+    x: i32,
+    target: Option<PermId>,
+    modes: &[(f64, u8)],
+    picks: &[(PlayerId, CardId)],
+) -> Res {
+    for &(_, mode) in modes {
         match mode {
             0 => {
                 if let Some(m) = target.filter(|&m| g.perm(m).on_bf) {
@@ -441,7 +469,7 @@ fn kozilek_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> 
                 }
             }
             _ => {
-                for (q, card) in picks.clone() {
+                for &(q, card) in picks {
                     let pl = g.player_mut(q);
                     if pl.gy.contains(&card) {
                         remove_card(&mut pl.gy, card);
@@ -452,7 +480,7 @@ fn kozilek_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> 
             }
         }
     }
-    Ok("gy")
+    Ok(())
 }
 
 // ================================================================== Eldrazi Confluence
@@ -461,31 +489,35 @@ fn kozilek_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> 
 /// two choices, 7 to 9 three), each only if the choices left can kill it; then each remaining choice exiles and returns
 /// (tapped) a different permanent of its own with an enters effect worth at least 3 (`t2::blink_value`), else it makes
 /// a 1/1 Eldrazi Scion.
-fn confluence_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
+fn confluence_resolve(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
     let mut left = 3;
+    let cols = g.db.get(c).colors;
     let mut cs: Vec<(PermId, i32, f64)> = g
         .opps(p)
         .flat_map(|q| g.player(q).perms.clone())
-        .filter(|&m| {
-            let x = g.perm(m);
-            x.on_bf && !x.phased && g.is_creature(m) && !untargetable(g, m)
-        })
+        .filter(|&m| crate::impls::common::may_target_colors(g, p, cols, m) && g.is_creature(m))
         .map(|m| (m, (etgh(g, m).max(1) + 2) / 3, pval(g, m)))
         .collect();
     cs.sort_by(|a, b| (b.2 / b.1 as f64).partial_cmp(&(a.2 / a.1 as f64)).unwrap());
     let mut chosen = vec![];
+    let mut targets: Vec<PermId> = vec![];
     for (m, k, v) in cs {
         if k <= left && v >= 0.5 {
+            targets.push(m);
+            if !crate::engine::ward::pays_all(g, p, &targets) {
+                targets.pop(); // its ward is beyond what is left: the choice goes elsewhere
+                continue;
+            }
             left -= k;
             chosen.push((m, k));
         }
     }
-    for &(m, _) in &chosen {
-        if !crate::engine::ward::pay_ward(g, p, m)? {
-            return Ok("gy");
-        }
-    }
-    for (m, k) in chosen {
+    crate::engine::damage::with_targets(g, p, &targets, |g| confluence_modes(g, p, &chosen, left))?;
+    Ok("gy")
+}
+
+fn confluence_modes(g: &mut Game, p: PlayerId, chosen: &[(PermId, i32)], left: i32) -> Res {
+    for &(m, k) in chosen {
         for _ in 0..k {
             super::common::eot(g, m, 3, -3);
         }
@@ -518,7 +550,7 @@ fn confluence_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<
             crate::engine::zones::make_tokens(g, p, spec)?;
         }
     }
-    Ok("gy")
+    Ok(())
 }
 
 // ================================================================== removal with a price
@@ -558,10 +590,7 @@ fn erode_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
     let Some(t) = ctx.target.filter(|&t| g.perm(t).on_bf) else { return Ok("gy") };
     let owner = g.perm(t).owner;
     apply_removal(g, Some(p), t, "destroy", Some(c))?;
-    crate::engine::zones::land_ramp(g, owner, 1, true)?;
-    let mut lib = std::mem::take(&mut g.player_mut(owner).library);
-    g.rng.shuffle(&mut lib);
-    g.player_mut(owner).library = lib;
+    crate::engine::zones::land_ramp(g, owner, 1, true)?; // one search, one shuffle
     Ok("gy")
 }
 

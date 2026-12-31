@@ -20,6 +20,7 @@ use crate::engine::repl;
 use crate::engine::stack::{ability_window, counter_window, trigger_window};
 use crate::engine::tutors::{card_worth, shuffle_library, tutor};
 use crate::engine::values::{colors_of, epow, etgh, has_type, protected_from, pval, untargetable};
+use crate::engine::zones::take_found;
 use crate::engine::zones::{
     Enter, Tokens, die, draw, enter, enter_token_copy, exile_perm, land_ramp, leave, make_artifact_tokens, make_tokens,
     max_by, min_by, searchable,
@@ -179,7 +180,10 @@ pub fn aura_ward(g: &Game, m: PermId) -> u32 {
     if g.auras.is_empty() {
         return 0;
     }
-    2 * auras_on(g, m).iter().filter(|&&a| name_of(g, a) == "Sheltered by Ghosts").count() as u32
+    2 * auras_on(g, m)
+        .iter()
+        .filter(|&&a| name_of(g, a) == "Sheltered by Ghosts" && crate::engine::chars::grants_after_loss(g, a, m))
+        .count() as u32
 }
 
 // ================================================================== Glimpse of Nature, Chatterfang
@@ -351,9 +355,13 @@ fn kotwo(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
             })
             .collect();
         if let Some(&x) = cs.first() {
-            remove_card(&mut g.player_mut(o).library, x);
+            let found = take_found(g, o, x);
             shuffle_library(g, o);
-            g.add_land(o, x, false);
+            if found {
+                crate::engine::turn::land_put_in(g, o, x, Default::default())?;
+            }
+        } else {
+            shuffle_library(g, o);
         }
     }
     Ok(())
@@ -395,7 +403,7 @@ fn woe_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     on_cast(g, p, c)?;
     let (ok, by) = crate::engine::stack::counter_window_by(g, p, c, 3.0, vec![])?;
     if ok {
-        enter(g, p, c, Enter { plus: 2, ..Enter::default() })?;
+        enter(g, p, c, Enter { was_cast: true, plus: 2, ..Enter::default() })?;
     } else {
         // countered: an escaped spell goes where the counter sends it, the graveyard for an ordinary one (the library for
         // Memory Lapse, the hand for Remand); escape exiles nothing afterwards
@@ -649,7 +657,7 @@ fn emperor_flash(
         return Ok(());
     }
     let m = enter(g, d, c, Enter { was_cast: true, ..Enter::default() })?;
-    let st = crate::state::TurnStamp { round: g.round, active: Some(d) };
+    let st = g.turn_stamp();
     let x = g.perm_mut(m);
     x.loyalty = Some(x.loyalty.unwrap_or(3) - 2);
     x.loyalty_used = Some(st);
@@ -816,6 +824,7 @@ fn obnix_casualty(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         return Ok(());
     }
     let o = g.perm(src).owner;
+    let person = crate::human::is_human(g, o);
     let fod: Vec<PermId> = g
         .player(o)
         .perms
@@ -823,13 +832,17 @@ fn obnix_casualty(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         .copied()
         .filter(|&x| {
             g.is_creature(x)
-                && !g.perm(x).is_cmd
                 && x != src
-                && (g.perm(x).token || pval(g, x) < 3.0)
-                && epow(g, x) >= 2
+                && (person || (!g.perm(x).is_cmd && (g.perm(x).token || pval(g, x) < 3.0) && epow(g, x) >= 2))
         })
         .collect();
-    let Some(x) = max_by(&fod, |x| epow(g, x) as f64) else { return Ok(()) };
+    let x = if person {
+        let ask = "Ob Nixilis casualty: sacrifice which creature (X is its power)?";
+        crate::human::cards::pick_perm(g, o, "choose", ask, &fod, Some("none"))?
+    } else {
+        max_by(&fod, |x| epow(g, x) as f64)
+    };
+    let Some(x) = x else { return Ok(()) };
     let n = epow(g, x);
     die(g, x, "sac")?; // casualty: a cost paid as it's cast
     obnix_copy(g, o, src, n)
@@ -1096,6 +1109,7 @@ fn beseech(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
         }
         remove_card(&mut g.player_mut(p).hand, x);
         crate::glog!(g, "    bargained: {} is cast free", g.db.get(x).name);
+        crate::engine::cast::clear_mana_record(g);
         cast_card(g, p, x, "lib", Ctx::default())?;
     }
     Ok("gy")
@@ -1141,6 +1155,14 @@ fn whir(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
         g.perm_mut(m).tapped = true;
     }
     x += arts.len() as i32;
+    if crate::human::is_human(g, p) {
+        let pred = move |g: &Game, y: CardId| g.db.get(y).types.has(Types::ARTIFACT) && g.db.get(y).cmc as i32 <= x;
+        let prompt = format!("Whir of Invention: search your library for an artifact card with mana value {x} or less");
+        for y in crate::human::choices::search(g, p, &pred, 1, &prompt, true)? {
+            enter(g, p, y, Enter::default())?;
+        }
+        return Ok("gy");
+    }
     let cs: Vec<CardId> = searchable(g, p)
         .into_iter()
         .filter(|&y| g.db.get(y).types.has(Types::ARTIFACT) && g.db.get(y).cmc as i32 <= x)
@@ -1149,9 +1171,13 @@ fn whir(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
     if let Some(y) = planned.or_else(|| {
         first_max(&cs, |y| (IC_COMBO_ART.contains(&&*g.db.get(y).name), card_worth(g, p, y, false), g.db.get(y).cmc))
     }) {
-        remove_card(&mut g.player_mut(p).library, y);
+        let found = take_found(g, p, y);
         shuffle_library(g, p);
-        enter(g, p, y, Enter::default())?;
+        if found {
+            enter(g, p, y, Enter::default())?;
+        }
+    } else {
+        shuffle_library(g, p);
     }
     Ok("gy")
 }
@@ -1179,11 +1205,40 @@ pub fn transmute_fodder(g: &Game, p: PlayerId) -> Option<PermId> {
 }
 
 fn transmute(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
-    let Some(s) = transmute_fodder(g, p) else { return Ok("gy") };
+    let person = crate::human::is_human(g, p);
+    let s = if person {
+        let arts: Vec<PermId> = g
+            .player(p)
+            .perms
+            .iter()
+            .copied()
+            .filter(|&m| card_is(g, m, Types::ARTIFACT) && !g.perm(m).phased)
+            .collect();
+        crate::human::cards::pick_perm(g, p, "pick", "Transmute Artifact: sacrifice an artifact", &arts, None)?
+    } else {
+        transmute_fodder(g, p)
+    };
+    let Some(s) = s else { return Ok("gy") };
     let mv = g.db.get(g.perm(s).cd.unwrap()).cmc;
     die(g, s, "sac")?;
+    if person {
+        let pred = |g: &Game, y: CardId| g.db.get(y).types.has(Types::ARTIFACT);
+        let prompt = "Transmute Artifact: search your library for an artifact card";
+        let Some(&found) = crate::human::choices::search(g, p, &pred, 1, prompt, true)?.first() else {
+            return Ok("gy");
+        };
+        let diff = g.db.get(found).cmc.saturating_sub(mv);
+        let ask = format!("Transmute Artifact: pay {{{diff}}} to put {} onto the battlefield?", g.db.get(found).name);
+        if diff == 0 || crate::human::mana::pay_tax_ask(g, p, diff, "Transmute Artifact", Some(ask))? {
+            enter(g, p, found, Enter::default())?;
+        } else {
+            crate::engine::zones::put_in_gy(g, p, found);
+        }
+        return Ok("gy");
+    }
     let cs: Vec<CardId> = searchable(g, p).into_iter().filter(|&y| g.db.get(y).types.has(Types::ARTIFACT)).collect();
     if cs.is_empty() {
+        shuffle_library(g, p);
         return Ok("gy");
     }
     let wish = crate::ai::plans::wish_list(g, p);
@@ -1196,8 +1251,11 @@ fn transmute(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
         })
         .unwrap()
     });
-    remove_card(&mut g.player_mut(p).library, best);
+    let found = take_found(g, p, best);
     shuffle_library(g, p);
+    if !found {
+        return Ok("gy");
+    }
     let diff = g.db.get(best).cmc.saturating_sub(mv);
     if can_pay(g, p, diff, "", false) {
         pay(g, p, diff, "", false)?;
@@ -1269,17 +1327,20 @@ fn wishclaw(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<
 fn wishclaw_search(g: &mut Game, p: PlayerId) -> Res {
     if super::t6_plans::is_t6(g, p) && !crate::human::is_human(g, p) {
         let left = (total_mana(g, p, false) as i32).max(0);
+        let seen = searchable(g, p);
         let pick = super::t6_pieces::completers_in_library(g, p)
             .into_iter()
+            .filter(|x| seen.contains(x))
             .filter(|&x| g.db.get(x).cmc as i32 <= left)
             .min_by_key(|&x| g.db.get(x).cmc);
         if let Some(x) = pick {
-            remove_card(&mut g.player_mut(p).library, x);
-            g.player_mut(p).hand.push(x);
-            g.player_mut(p).stat("tutored", 1);
-            crate::ai::rules::mark_tutored(g, p, x); // --- phase4-rules
+            if take_found(g, p, x) {
+                g.player_mut(p).hand.push(x);
+                g.player_mut(p).stat("tutored", 1);
+                crate::ai::rules::mark_tutored(g, p, x); // --- phase4-rules
+                crate::engine::tutors::log_found(g, p, x, "hand", "Wishclaw Talisman");
+            }
             shuffle_library(g, p);
-            crate::engine::tutors::log_found(g, p, x, "hand", "Wishclaw Talisman");
             return Ok(());
         }
     }
@@ -1430,7 +1491,12 @@ fn tithes_block(
     }
     let mut kept = vec![];
     for (a, b) in assign.drain(..).collect::<Vec<_>>() {
-        if can_pay(g, d, 1, "", false) {
+        if crate::human::is_human(g, d) {
+            let ask = format!("Archangel of Tithes: pay {{1}} so that {} can block?", g.perm(b).name);
+            if crate::human::defense::may_pay(g, d, 1, "", "Archangel of Tithes", &ask)? {
+                kept.push((a, b));
+            }
+        } else if can_pay(g, d, 1, "", false) {
             pay(g, d, 1, "", false)?;
             kept.push((a, b));
         }
@@ -1473,8 +1539,18 @@ fn glimpse(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
 }
 
 // ================================================================== Chatterfang
+/// p's Squirrels but Chatterfang itself, tokens first (the AI sacrifices from the front)
 pub fn squirrels(g: &Game, p: PlayerId) -> Vec<PermId> {
-    g.player(p).perms.iter().copied().filter(|&m| g.perm(m).token && g.perm(m).ttypes.contains(&"squirrel")).collect()
+    let mut all: Vec<PermId> = g.player(p).perms.clone();
+    all.retain(|&m| {
+        let x = g.perm(m);
+        !x.phased
+            && !x.name.starts_with("Chatterfang")
+            && g.is_creature(m)
+            && crate::engine::chars::has_subtype(g, m, "squirrel")
+    });
+    all.sort_by_key(|&m| !g.perm(m).token);
+    all
 }
 
 /// {B}, sacrifice X Squirrels: target creature gets +X/-X
@@ -1533,8 +1609,81 @@ pub fn grist_plus(g: &mut Game, p: PlayerId, src: PermId) -> Res {
 }
 
 // ================================================================== Detention Sphere, Eldrazi Displacer, Charming Prince
-fn dsphere_target(g: &Game, o: PlayerId) -> Option<PermId> {
-    best_opp_nonland(g, o, |g, x| !g.perm(x).cd.is_some_and(|c| g.db.get(c).land))
+/// a permanent's name as "with the same name" compares it (CR 201.2): a card's (or the card it copies), a named
+/// token's, or what an unnamed token was made as: its types (CR 111.4), else its colours and size
+#[derive(PartialEq, Eq)]
+enum Named {
+    Name(Sym),
+    Types(Vec<Sym>, bool),
+    Plain(Colors, i32, i32, bool),
+}
+
+/// None for a face-down permanent, which has no name (CR 708.2)
+fn named(g: &Game, m: PermId) -> Option<Named> {
+    let x = g.perm(m);
+    if x.data.truthy(DataKey::Facedown) {
+        return None;
+    }
+    if x.cd.is_some() || x.name != "Token" {
+        return Some(Named::Name(x.name));
+    }
+    let types = if x.born_types.is_empty() { &x.ttypes } else { &x.born_types };
+    let mut kinds: Vec<Sym> =
+        types.iter().copied().filter(|t| !matches!(*t, "artifact" | "creature" | "enchantment" | "land")).collect();
+    kinds.sort_unstable();
+    Some(if kinds.is_empty() && !x.army {
+        Named::Plain(x.colors, x.pow, x.tgh, x.fly)
+    } else {
+        Named::Types(kinds, x.army)
+    })
+}
+
+/// what goes when t is targeted: it and all other permanents with the same name, whoever controls them
+fn dsphere_same(g: &Game, src: PermId, t: PermId) -> Vec<PermId> {
+    let name = named(g, t);
+    g.players
+        .iter()
+        .filter(|q| q.alive)
+        .flat_map(|q| q.perms.iter().copied())
+        .filter(|&x| x != src && !g.perm(x).phased && (x == t || (name.is_some() && named(g, x) == name)))
+        .collect()
+}
+
+/// "target nonland permanent not named Detention Sphere": the targets o may take, their own included
+fn dsphere_cands(g: &Game, o: PlayerId, src: PermId) -> Vec<PermId> {
+    let sphere = Named::Name(g.perm(src).name);
+    g.players
+        .iter()
+        .filter(|q| q.alive)
+        .flat_map(|q| q.perms.iter().copied())
+        .filter(|&x| {
+            x != src
+                && !super::common::is_land_object(g, x)
+                && named(g, x).as_ref() != Some(&sphere)
+                && super::common::may_be_targeted(g, o, src, x)
+        })
+        .collect()
+}
+
+/// the AI's target: the opposing permanent that takes the most from the opponents, less what goes with it of its
+/// own, whose ward it can pay; none that takes no more from them than from itself
+fn dsphere_target(g: &Game, o: PlayerId, src: PermId) -> Option<PermId> {
+    // (each permanent counts for something, so that a mana rock of worth 0 still counts)
+    let worth = |t: PermId| -> f64 {
+        dsphere_same(g, src, t)
+            .iter()
+            .map(|&x| if g.perm(x).owner == o { -(pval(g, x) + 0.1) } else { pval(g, x) + 0.1 })
+            .sum()
+    };
+    let mut cs: Vec<(PermId, f64)> = dsphere_cands(g, o, src)
+        .into_iter()
+        .filter(|&x| g.perm(x).owner != o)
+        .map(|x| (x, worth(x)))
+        .filter(|&(_, v)| v > 0.0)
+        .collect();
+    cs.sort_by(|a, b| b.1.total_cmp(&a.1));
+    let ranked: Vec<(PermId, usize)> = cs.into_iter().map(|(x, _)| (x, 0)).collect();
+    crate::engine::ward::ward_picks(g, o, &ranked, &[1]).first().copied()
 }
 
 /// exiles a nonland permanent and every other one with its name (tokens are gone for good); they return when it leaves
@@ -1543,19 +1692,28 @@ fn dsphere(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         return Ok(());
     }
     let o = g.perm(src).owner;
-    if dsphere_target(g, o).is_none() {
+    let person = crate::human::is_human(g, o);
+    if if person { dsphere_cands(g, o, src).is_empty() } else { dsphere_target(g, o, src).is_none() } {
         return Ok(());
     }
     if !trigger_window(g, o, Some(src), "exile a nonland permanent and all with its name", Some(5.0))? {
         return Ok(());
     }
-    let Some(t) = dsphere_target(g, o) else { return Ok(()) };
-    let name = g.perm(t).name;
-    let same: Vec<PermId> = g
-        .opps(o)
-        .flat_map(|q| g.player(q).perms.iter().copied())
-        .filter(|&x| g.perm(x).name == name && !g.perm(x).phased)
-        .collect();
+    let t = if person {
+        let prompt = "Detention Sphere: exile which nonland permanent (and all with its name)?";
+        super::common::person_targets(g, o, prompt, &dsphere_cands(g, o, src), 1, true)?.first().copied()
+    } else {
+        dsphere_target(g, o, src)
+    };
+    let Some(t) = t else { return Ok(()) };
+    // the one target's ward, then "all other permanents with the same name"
+    crate::engine::damage::targeted(g, o, &[t], |g| dsphere_exile(g, src, t))
+}
+
+fn dsphere_exile(g: &mut Game, src: PermId, t: PermId) -> Res {
+    let x = g.perm(t);
+    let name = if x.cd.is_some() { x.name.to_string() } else { crate::human::legal::token_name(g, x) };
+    let same = dsphere_same(g, src, t);
     g.perm_mut(src).data.set(DataKey::Held, Val::List(vec![]));
     for x in same {
         if g.perm(x).token {
@@ -2061,9 +2219,22 @@ fn finale(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
     let x = ctx.x;
     let gy: Vec<CardId> =
         g.player(p).gy.iter().copied().filter(|&y| g.db.get(y).creature && g.db.get(y).cmc as i32 <= x).collect();
-    let got = super::t3::put_creature(g, p, |g, y| g.db.get(y).cmc as i32 <= x, true)?;
+    // "your library and/or graveyard": a person says which
+    let person = crate::human::is_human(g, p);
+    let mut from_gy = None;
+    if person && !gy.is_empty() {
+        let labels: Vec<String> = gy.iter().map(|&y| format!("{} (graveyard)", g.db.get(y).name)).collect();
+        let prompt = "Finale of Devastation: put a creature card from your graveyard onto the battlefield?";
+        let other = Some("search your library instead");
+        from_gy = crate::human::choices::choose(g, p, "pick", prompt, &labels, other, None)?.map(|j| gy[j]);
+    }
+    let got = match from_gy {
+        Some(_) => None,
+        None => super::t3::put_creature(g, p, |g, y| g.db.get(y).cmc as i32 <= x, true)?,
+    };
+    let fallback = || if person { None } else { first_max(&gy, |y| (card_worth(g, p, y, false), g.db.get(y).cmc)) };
     if got.is_none()
-        && let Some(y) = first_max(&gy, |y| (card_worth(g, p, y, false), g.db.get(y).cmc))
+        && let Some(y) = from_gy.or_else(fallback)
     {
         remove_card(&mut g.player_mut(p).gy, y);
         enter(g, p, y, Enter::default())?;
@@ -2095,43 +2266,16 @@ fn forest_ramp(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
     } else {
         let cs: Vec<CardId> = searchable(g, p).into_iter().filter(|&x| is_forest(g, x)).collect();
         let best = max_by(&cs, |x| g.db.get(x).tags.str(Tag::C).map_or(0, |s| s.len()) as f64);
-        if let Some(x) = best {
-            remove_card(&mut g.player_mut(p).library, x);
-        }
-        best
+        best.filter(|&x| take_found(g, p, x))
     };
     if !human {
         shuffle_library(g, p); // "then shuffle", found or not (a person's search shuffles itself)
     }
     let Some(x) = found else { return Ok("gy") };
-    if let Some(a) = crate::engine::zones::agent_for(g, p) {
-        crate::engine::zones::agent_take(g, a, p, x); // Opposition Agent: the searcher's card is theirs to exile
-        return Ok("gy");
-    }
     // the land's own enters rule, as `turn::play_land_card` applies it
-    let tapped = match crate::engine::turn::shock_cost(g, p, x) {
-        Some(n) => {
-            let pay = if human {
-                g.player(p).life >= n
-                    && crate::human::choices::yes_no(
-                        g,
-                        p,
-                        &format!("{}: pay {n} life so it enters untapped?", g.db.get(x).name),
-                    )?
-            } else {
-                crate::engine::turn::pays_for_land(g, p, x, n)
-            };
-            if pay {
-                crate::engine::life::lose_life(g, p, n, Some(p), "other", None)?;
-            }
-            !pay
-        }
-        None => crate::engine::turn::land_enters_tapped(g, p, x),
-    };
-    let l = g.add_land_entering(p, x, tapped);
     crate::glog!(g, "    {} finds {}", name, g.db.get(x).name);
-    crate::cardcode::land_etb(g, p, l)?;
-    crate::engine::zones::landfall(g, p)?;
+    let how = crate::engine::turn::PutIn::default();
+    crate::engine::turn::land_put_in(g, p, x, how)?;
     Ok("gy")
 }
 
@@ -2157,11 +2301,11 @@ fn farseek(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
     } else {
         max_by(&cs, |x| g.db.get(x).tags.str(Tag::C).map_or(0, |s| s.len()) as f64)
     };
-    if let Some(x) = best {
-        remove_card(&mut g.player_mut(p).library, x);
-        shuffle_library(g, p);
-        g.add_land(p, x, true);
+    let found = best.filter(|&x| take_found(g, p, x));
+    shuffle_library(g, p);
+    if let Some(x) = found {
         crate::glog!(g, "    Farseek finds {}", g.db.get(x).name);
+        crate::engine::turn::land_put_in(g, p, x, crate::engine::turn::PutIn::TAPPED)?;
     }
     Ok("gy")
 }

@@ -217,17 +217,24 @@ fn tenacity_is_a_gain_drain_in_the_exquisite_blood_loop() {
     assert!(!(combos::all()[i].ready)(&g, P0).0);
     perm(&mut g, P0, TEN);
     assert!(!(combos::all()[i].ready)(&g, P0).0, "one half only");
+    perm(&mut g, P0, "Blood Artist"); // what starts the loop: a creature to sacrifice for a drain
+    perm(&mut g, P0, "Viscera Seer");
     hand(&mut g, P0, &["Exquisite Blood"]);
     let (ok, keys, cast) = (combos::all()[i].ready)(&g, P0);
     assert!(ok && keys.len() == 1 && cast.len() == 1, "Tenacity out, Exquisite Blood to cast");
     let mut g = game();
     perm(&mut g, P0, TEN);
     perm(&mut g, P0, "Exquisite Blood");
+    assert!(!(combos::all()[i].ready)(&g, P0).0, "nothing starts it");
+    perm(&mut g, P0, "Blood Artist"); // what starts the loop: a creature to sacrifice for a drain
+    perm(&mut g, P0, "Viscera Seer");
     assert!((combos::all()[i].ready)(&g, P0).0, "both out");
     // the returned enchantment is still half of it
     let mut g = game();
     returned(&mut g);
     perm(&mut g, P0, "Exquisite Blood");
+    perm(&mut g, P0, "Blood Artist"); // what starts the loop: a creature to sacrifice for a drain
+    perm(&mut g, P0, "Viscera Seer");
     assert!((combos::all()[i].ready)(&g, P0).0, "as an enchantment it still drains");
 }
 

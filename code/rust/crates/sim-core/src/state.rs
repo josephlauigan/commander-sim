@@ -31,6 +31,10 @@ pub const MAX_SEATS: usize = 4;
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum DataKey {
     Abducted,
+    /// "this ability triggers only once each turn", used by this permanent this turn (a `Val::Stamp`); `Once2` for a
+    /// second such ability of the same card
+    Once,
+    Once2,
     Act,
     Age,
     Alliance,
@@ -88,6 +92,9 @@ pub enum DataKey {
     /// wherever it is by then (a Silumgar steal that ended, any change of control while phased out; see
     /// `control::note_phase_holder`). Every site that phases a permanent in or takes it off the battlefield must clear it.
     PhaseInWith,
+    /// it entered the battlefield under this player's control with a card another owns (a reanimation, a free cast):
+    /// no control effect gave them it, so it is exiled when they leave the game (CR 800.4a)
+    EnteredUnder,
     /// Ferocity of the Hunt was on the creature as it died: its card returns to the battlefield tapped
     Ferocity,
     /// Kaya's Ghostform was on the creature as it left: its card returns under this player (a `Val::Player`)
@@ -103,6 +110,8 @@ pub enum DataKey {
     /// Ragavan was cast for its dash cost (returned to hand at the end step)
     Dash,
     Elk,
+    /// the one creature type a permanent's "loses all abilities and is a ..." Aura left it (Elk, Insect, Coward)
+    NewType,
     Escaped,
     Exerted,
     Exiled,
@@ -180,6 +189,8 @@ pub enum DataKey {
     Lure,
     /// practice mode: damage a person dealt to this creature this turn, [Stamp, Int] (Triskelion pinging itself)
     Marked,
+    /// "if it would die this turn, exile it instead" (Scorching Dragonfire), for a creature the damage didn't kill, [Stamp]
+    ExileIfDies,
     /// practice mode: where a person sends every ping of this Niv-Mizzet this turn, [Stamp, Player]
     Ping,
     /// Knight of the Holy Nimbus: an opponent paid {2}, it can't regenerate this turn
@@ -299,9 +310,9 @@ pub enum DataKey {
     /// a token made by a Tombstone Stairwell: the Stairwell (`Val::Perm`). It is destroyed at the next end step and
     /// when that Stairwell leaves the battlefield (`impls/marchesa.rs`); appended last so no discriminant moves
     Tombspawn,
-    /// a Skullclamp that already took a doomed Tombspawn this turn (a `Val::Stamp`): once per Skullclamp per turn
-    /// (`ai/pool.rs`; only set when a Tombstone Stairwell's token is clamped)
-    ClampedDoomed,
+    /// a permanent to destroy at the beginning of the next end step (`Val::Bool`): Rocket Launcher after it was
+    /// activated (`impls/fix_shared.rs`). In the slot of a retired key, so no discriminant moves
+    DestroyAtEnd,
     /// a permanent whose exhaust ability was used (`Val::Bool`): once per object, so a new object (a return, a blink, a
     /// copy) can use it again (`impls/self_mill.rs`: Liliana the Repentant); appended last so no discriminant moves
     Exhausted,
@@ -424,11 +435,14 @@ pub struct CastLock {
     pub end: LockEnd,
 }
 
-/// Python's `turn_stamp(g)`: (round, the active player). Used for "this turn" flags.
+/// Python's `turn_stamp(g)`: (round, the active player), with that player's count of extra turns. Used for "this turn"
+/// flags; with another player's id in `active` (`Game::stamp_of`), for "once in that player's turn each round".
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct TurnStamp {
     pub round: u32,
     pub active: Option<PlayerId>,
+    /// `PlayerState::extra_begun`: a turn and the extra turn that follows it have the same round and active player
+    pub extra: u32,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
@@ -522,6 +536,8 @@ pub struct Perm {
     pub colors: Colors,
     /// a token's subtypes (lower case)
     pub ttypes: Vec<Sym>,
+    /// the types a token was made with: its name is them (CR 111.4), and a later type change leaves it alone
+    pub born_types: Vec<Sym>,
     pub data: PermData,
     pub born: u32,
     /// is it on the battlefield? (Python: `m in m.owner.perms`)
@@ -531,6 +547,16 @@ pub struct Perm {
     pub eot_kw: Vec<Sym>,
     /// the exceptions this permanent was copied with (added types, only one creature type, new colour, not legendary)
     pub exc: CopyExc,
+    // layer 6 timestamps (CR 613.7), in battlefield generations; fields, not `data` keys, so that card code that
+    // replaces `data` keeps them and identical permanents still read as one kind (`combos::alike`)
+    /// when its static abilities began: it was made, or became attached
+    pub ability_time: i64,
+    /// the latest effect still removing its abilities (0: none)
+    pub loss_time: i64,
+    /// the latest removal of its abilities that no source's leaving ends (Oko); 0: none
+    pub lost_for_good: i64,
+    /// when its Role was made
+    pub role_time: i64,
 }
 
 impl Perm {
@@ -636,6 +662,10 @@ pub struct Player {
     /// practice mode: the mana a person has made and not spent (Python's `p.pool`; inert for AI seats)
     pub pool: crate::human::mana::ManaPool,
     pub extra_combats: u32,
+    /// turns this player has begun in a round that already had one of theirs (`TurnStamp::extra`)
+    pub extra_begun: u32,
+    /// the round of the last turn this player began (`turn::step_start`)
+    pub begun_round: Option<u32>,
     pub combat_no: u32,
     pub spells_this_turn: u32,
     pub land_played: bool,
@@ -970,6 +1000,8 @@ impl Player {
             mana: Default::default(),
             pool: Default::default(),
             extra_combats: 0,
+            extra_begun: 0,
+            begun_round: None,
             combat_no: 0,
             spells_this_turn: 0,
             land_played: false,
@@ -1327,6 +1359,8 @@ pub struct Game {
     /// before the end-of-turn window ahead of seat 0, while `active` still names the last turn's player; an effect that
     /// lasts "until your next turn" for a player who has left the game reads this (Liliana, the Last Hope's +1)
     pub turn_round: u32,
+    /// the damage event under way: what it killed dies when all of it is dealt (`engine::damage`)
+    pub dmg_event: Option<Box<crate::engine::damage::Event>>,
     pub active: Option<PlayerId>,
     pub step: Step,
     pub over: bool,
@@ -1383,7 +1417,7 @@ pub struct Game {
     pub silence: Option<(TurnStamp, PlayerId)>,
     /// a player cast-lock was ever set this game (the gate that turns the lock checks on when no card is hooked)
     pub locks_used: bool,
-    /// undying / persist returns this turn, by card (RETURN_CAP)
+    /// undying / persist returns this turn, by card (RETURN_CAP: the endless-loop guard)
     pub returns_turn: Option<TurnStamp>,
     pub returns: IndexMap<CardId, u32>,
     /// the permanent dying now (Auras that care how their creature left)
@@ -1418,6 +1452,13 @@ pub struct Game {
     pub entered: Vec<(TurnStamp, PermId)>,
     /// creatures in combat now (Settle the Wreckage, Prophesied End)
     pub in_combat: Vec<PermId>,
+    /// creatures that left this combat without leaving the battlefield (they regenerated): they deal no more damage
+    pub out_of_combat: Vec<PermId>,
+    /// the permanent dealing the damage a `dmgN` removal deals (`life::removal_damage`): its wither, infect,
+    /// deathtouch and colours
+    pub damage_src: Option<PermId>,
+    /// what that removal dealt to its creature, after prevention
+    pub damage_dealt: i32,
     /// an Aura put onto the battlefield without being cast (Zur): placed by its card code
     pub aura_put: bool,
     /// Uro, Titan of Nature's Wrath is entering by escape: it isn't sacrificed (Python's `g.uro_escaping`)
@@ -1440,6 +1481,8 @@ pub struct Game {
     pub pump_live: bool,
     /// blocking creatures in the combat being resolved
     pub blocking: Vec<PermId>,
+    /// who blocks whom in that combat: (attacker, blocker)
+    pub block_pairs: Vec<(PermId, PermId)>,
     /// a fog this turn (Spore Frog): no combat damage
     pub fog: Option<TurnStamp>,
     /// "end the combat phase" (Mandate of Peace) was cast: the current combat skips its remaining steps (cleared by `combat`)
@@ -1516,6 +1559,10 @@ pub struct Game {
     /// wipe (`ai::wipe_response`, which `removal::apply_wipe_inner` asks inside `cur_batch`) that put a permanent onto the
     /// battlefield, such as a flash Dictate of Erebos, would be recorded here and miss the deaths; none does today
     pub batch_entered: Vec<(u32, PermId)>,
+    /// Skullclamps, Mikaeuses and death drains that left the battlefield in a batch (a wipe, one step of combat damage,
+    /// one check of state-based actions), with the batch: a creature dying later in the same batch died at the same time
+    /// as they left, so it still had the clamp on it, still had undying and was still seen by the drain (CR 603.10a)
+    pub batch_left: Vec<(u32, PermId)>,
     /// permanents with hand-written card code, in entry order (Python's `g.hooks`)
     pub hooks: Vec<PermId>,
     pub stack: Vec<StackItem>,
@@ -1525,6 +1572,8 @@ pub struct Game {
     pub stack_pushes: u32,
     /// 'probe' while finding out which pending triggers really trigger (Python's `trig_mode`)
     pub trig_probe: bool,
+    /// the "one or more ... deal combat damage" triggers that have fired in the combat damage step being dealt
+    pub step_fired: Vec<(PlayerId, Sym)>,
     /// the stack item of the trigger being resolved (by id)
     pub trig_current: Option<u32>,
     /// the source and controller of the hook trigger being probed or resolved (`hooks::trigger_controller`)
@@ -1602,6 +1651,9 @@ pub struct Game {
     pub last_x: i32,
     /// creatures dealt damage this turn: (the creature, the turn) (Rooftop Assassin); cleared of old turns on write
     pub dmg_marks: Vec<(PermId, TurnStamp)>,
+    /// a creature land a Containment Priest exiled instead of letting it enter, for the `landfall` its caller asks for
+    /// next: one entry a land
+    pub lands_kept_out: Vec<PlayerId>,
     /// the order each person chose for their simultaneous triggers last time (practice mode; Python's `trig_orders`)
     pub trig_orders: Vec<(Sym, Vec<String>)>,
     /// a look-ahead copy playing out one attack plan: (defender, 'filtered' | 'all' | 'none')
@@ -1660,8 +1712,25 @@ pub struct Game {
     pub blink_depth: u32,
     /// how deep Consecrated Sphinx draws are nested (two Sphinxes feed each other: t4's `g.sphinx_depth`)
     pub sphinx_depth: u32,
-    /// how deep Sanguine Bond / Exquisite Blood are nested (t4's `g.bond_depth`)
-    pub bond_depth: u32,
+    /// the life-gain / life-loss loops of this turn (Sanguine Bond with Exquisite Blood and their like): each player's
+    /// steps, and the opponent a person named for theirs (`impls/t4.rs`)
+    pub drain_loop: crate::impls::t4::LoopRecord,
+    /// the card names (one group per piece) of the combo line now running, read around its loop windows
+    pub loop_groups: &'static [&'static [&'static str]],
+    /// whom the running line takes, as a function of the board: read before and after its windows (`ai::win_over`)
+    pub loop_takes: Option<crate::impls::line_check::TakesFn>,
+    /// the colours of the source whose targets are being chosen or checked (CR 702.11c: hexproof from a colour)
+    pub targeting: crate::cards::Colors,
+    /// the cards a loop in progress is looking for: a search or a Ponder takes one of them (`urza_loop::run`)
+    pub loop_wants: Vec<CardId>,
+    /// the blue mana that loop has left for cards cast from the hand
+    pub loop_blue: u8,
+    /// token artifacts kept as counts that changed hands: (holder, their owner, [Treasures, Clues, Food, Blood])
+    pub token_loans: Vec<(PlayerId, PlayerId, [u32; 4])>,
+    /// permanents that left the game with their owner, until the effects they sustained have ended
+    pub left_game: Vec<PermId>,
+    /// the persons who passed a loop's window, at what board and hand size: not asked again there for the same loop
+    pub window_passed: Vec<(PlayerId, TurnStamp, u64, usize)>,
     /// creatures that died this turn while Mahadi, Emporium Master was out (t4's `g.deaths_turn`, current turn only)
     pub deaths_turn: Option<(TurnStamp, i32)>,
     /// The Eternal Wanderer's exiles, back at their owner's next end step: (owner, card) (zur's `g.zur_due`)
@@ -1716,6 +1785,7 @@ impl Game {
             rng,
             round: 0,
             turn_round: 0,
+            dmg_event: None,
             active: None,
             step: Step::Start,
             over: false,
@@ -1762,6 +1832,9 @@ impl Game {
             enter_no: 0,
             entered: vec![],
             in_combat: vec![],
+            out_of_combat: vec![],
+            damage_src: None,
+            damage_dealt: 0,
             aura_put: false,
             uro_escaping: false,
             last_removed: None,
@@ -1773,6 +1846,7 @@ impl Game {
             selfpt: false,
             pump_live: false,
             blocking: vec![],
+            block_pairs: vec![],
             fog: None,
             end_combat: false,
             fog_spiders: None,
@@ -1806,11 +1880,13 @@ impl Game {
             cur_batch: None,
             batch_dead_listeners: vec![],
             batch_entered: vec![],
+            batch_left: vec![],
             hooks: vec![],
             stack: vec![],
             responding: 0,
             stack_pushes: 0,
             trig_probe: false,
+            step_fired: vec![],
             trig_current: None,
             trig_ctl: None,
             trig_abs: 0,
@@ -1846,6 +1922,7 @@ impl Game {
             search_tape: Default::default(),
             last_x: 0,
             dmg_marks: vec![],
+            lands_kept_out: vec![],
             trig_orders: vec![],
             forced_attack: None,
             release_attack: None,
@@ -1870,7 +1947,15 @@ impl Game {
             chatter_depth: 0,
             blink_depth: 0,
             sphinx_depth: 0,
-            bond_depth: 0,
+            drain_loop: (None, 0, vec![]),
+            loop_groups: &[],
+            loop_takes: None,
+            targeting: crate::cards::Colors::NONE,
+            token_loans: vec![],
+            left_game: vec![],
+            loop_wants: vec![],
+            loop_blue: 0,
+            window_passed: vec![],
             deaths_turn: None,
             zur_due: vec![],
             resto_target: None,
@@ -1931,7 +2016,16 @@ impl Game {
     }
 
     pub fn turn_stamp(&self) -> TurnStamp {
-        TurnStamp { round: self.round, active: self.active }
+        TurnStamp {
+            round: self.round,
+            active: self.active,
+            extra: self.active.map_or(0, |a| self.player(a).extra_begun),
+        }
+    }
+
+    /// the stamp of p's turn in this round: the same from any player's turn until p takes an extra one
+    pub fn stamp_of(&self, p: PlayerId) -> TurnStamp {
+        TurnStamp { round: self.round, active: Some(p), extra: self.player(p).extra_begun }
     }
 
     /// Do the cast checks (`engine::cast::castable`) have anything to look at: a hooked card, or a cast lock / split
@@ -1992,12 +2086,17 @@ impl Game {
             loyalty_used: None,
             colors: Colors::NONE,
             ttypes: vec![],
+            born_types: vec![],
             data: PermData::default(),
             born: 0,
             on_bf: false,
             eot_pt: (0, 0),
             eot_kw: vec![],
             exc: CopyExc::default(),
+            ability_time: 0,
+            loss_time: 0,
+            lost_for_good: 0,
+            role_time: 0,
         };
         if let Some(c) = cd {
             use crate::tag::Tag;
@@ -2013,11 +2112,26 @@ impl Game {
             m.warrior = t.has(Tag::Warrior);
             m.noatk = t.has(Tag::Noatk);
         }
+        self.bf_ver += 1;
+        m.ability_time = self.bf_ver as i64;
         self.perms.push(m);
         if let Some(b) = self.cur_batch {
             self.batch_entered.push((b, id)); // created inside a wipe: see `batch_entered`
         }
         id
+    }
+
+    /// l was to enter under p's control from owner's cards: if it was exiled instead, it is in its owner's exile
+    pub fn owners_exile(&mut self, l: PermId, p: PlayerId, owner: PlayerId) {
+        if self.perm(l).on_bf || p == owner {
+            return;
+        }
+        let cd = self.perm(l).card();
+        let mine = &mut self.player_mut(p).exile;
+        if let Some(i) = mine.iter().rposition(|&c| c == cd) {
+            mine.remove(i);
+            self.player_mut(owner).exile.push(cd);
+        }
     }
 
     /// A land put onto p's battlefield, without its enter effects (the engine's land play adds those).
@@ -2034,6 +2148,15 @@ impl Game {
         x.tapped = tapped;
         x.sick = false;
         x.on_bf = true;
+        // a creature land (Dryad Arbor) put onto the battlefield is a creature that wasn't cast: under a Containment
+        // Priest it is exiled instead. What this returns then is a permanent that never entered (`on_bf` false)
+        if self.db.get(cd).creature && self.db.get(cd).land && crate::engine::repl::contained(self) {
+            self.perm_mut(id).on_bf = false;
+            self.player_mut(p).exile.push(cd);
+            self.lands_kept_out.push(p);
+            crate::glog!(self, "    Containment Priest: {} is exiled instead of entering", self.db.get(cd).name);
+            return id;
+        }
         if !self.dsl_on && crate::dsl::land_live(self.db.get(cd)) {
             self.dsl_on = true; // its compiled abilities run (Phase 3), as zones::enter does for other permanents
         }

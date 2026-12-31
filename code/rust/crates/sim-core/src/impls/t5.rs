@@ -12,8 +12,10 @@ use crate::engine::pool::Kind;
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
 use crate::engine::stack::{ability_window, trigger_window};
+use crate::engine::tutors::shuffle_only;
 use crate::engine::tutors::{card_worth, shuffle_library, tutor, tutor_to_top};
 use crate::engine::values::{epow, etgh, has_type, pval, threat, untargetable};
+use crate::engine::zones::take_found;
 use crate::engine::zones::{
     Enter, Tokens, die, discard_cards, draw, enter, enter_token_copy, make_tokens, max_by, mill, minus_counter,
     searchable,
@@ -134,7 +136,7 @@ pub fn urza_top(g: &mut Game, src: PermId, p: PlayerId) -> Res {
         if g.player(p).library.is_empty() {
             return Ok(());
         }
-        shuffle_library(g, p);
+        shuffle_only(g, p); // not a search: nothing that watches searches sees it
         let c = g.player_mut(p).library.pop().unwrap();
         crate::glog!(g, "  Urza: {} off the top, free", g.db.get(c).name);
         if crate::human::is_human(g, p) {
@@ -151,8 +153,12 @@ pub fn urza_top(g: &mut Game, src: PermId, p: PlayerId) -> Res {
             } else {
                 g.player_mut(p).exile.push(c);
             }
-        } else if castable(g, p, c, "hand") && !d.tag(Tag::Ctr) {
+        } else if castable(g, p, c, "hand")
+            && !d.tag(Tag::Ctr)
+            && !crate::engine::hooks::would_be_cast_countered(g, p, c, 0, false)
+        {
             g.player_mut(p).hand.push(c);
+            crate::engine::cast::clear_mana_record(g);
             cast_card(g, p, c, "hand", Ctx::default())?;
         } else {
             g.player_mut(p).exile.push(c);
@@ -227,9 +233,13 @@ fn tezz_minus(g: &mut Game, p: PlayerId, src: PermId) -> Res {
     if let Some(c) =
         first_max(&cs, |c| (pref.contains(&&*g.db.get(c).name), card_worth(g, p, c, false), g.db.get(c).cmc))
     {
-        remove_card(&mut g.player_mut(p).library, c);
+        let found = take_found(g, p, c);
         shuffle_library(g, p);
-        enter(g, p, c, Enter::default())?;
+        if found {
+            enter(g, p, c, Enter::default())?;
+        }
+    } else {
+        shuffle_library(g, p);
     }
     Ok(())
 }
@@ -317,9 +327,13 @@ fn whir(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
     if let Some(y) =
         first_max(&cs, |y| (IC_COMBO_ART.contains(&&*g.db.get(y).name), card_worth(g, p, y, false), g.db.get(y).cmc))
     {
-        remove_card(&mut g.player_mut(p).library, y);
+        let found = take_found(g, p, y);
         shuffle_library(g, p);
-        enter(g, p, y, Enter::default())?;
+        if found {
+            enter(g, p, y, Enter::default())?;
+        }
+    } else {
+        shuffle_library(g, p);
     }
     Ok("gy")
 }
@@ -514,15 +528,33 @@ pub(crate) fn kiki_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<b
     }
     g.perm_mut(src).tapped = true;
     let label = format!("copy {}", g.perm(t).name);
-    if !ability_window(g, p, Some(src), &label, None, Some(t))? || !on(g, p, t) {
-        return Ok(true);
-    }
-    let cd = g.perm(t).cd.unwrap();
-    if let Some(c) = enter_token_copy(g, p, cd)? {
-        let x = g.perm_mut(c);
-        x.sick = false;
-        x.temp = true;
-    }
+    crate::engine::stack::ability_run_w(g, p, Some(src), None, &label, None, Some(t), 0.0, |g, is_copy| {
+        let mut t = t;
+        // a copy of the ability may take a new target: the person's choice
+        if is_copy && crate::human::is_human(g, p) {
+            let cs: Vec<PermId> = g
+                .player(p)
+                .perms
+                .iter()
+                .copied()
+                .filter(|&c| g.is_creature(c) && g.perm(c).cd.is_some_and(|cd| !g.db.get(cd).tag(crate::tag::Tag::Leg)))
+                .collect();
+            let prompt = "The copy of Kiki-Jiki's ability: copy which creature?";
+            if let Some(x) = crate::human::cards::pick_perm(g, p, "target", prompt, &cs, Some("keep the target"))? {
+                t = x;
+            }
+        }
+        if !on(g, p, t) {
+            return Ok(());
+        }
+        let cd = g.perm(t).cd.unwrap();
+        if let Some(c) = enter_token_copy(g, p, cd)? {
+            let x = g.perm_mut(c);
+            x.sick = false;
+            x.temp = true;
+        }
+        Ok(())
+    })?;
     Ok(true)
 }
 
@@ -774,10 +806,14 @@ fn zur(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId) -> Res
         let name = &*g.db.get(c).name;
         (ZUR_PREF.iter().position(|&n| n == name).unwrap_or(99), -card_worth(g, p, c, false))
     }) else {
+        shuffle_library(g, p);
         return Ok(vec![]);
     };
-    remove_card(&mut g.player_mut(p).library, c);
+    let found = take_found(g, p, c);
     shuffle_library(g, p);
+    if !found {
+        return Ok(vec![]);
+    }
     let host = zur_host(g, p, src, c).flatten();
     g.attach_to = host;
     // a lock Aura (Arrest ...) has no enter hook of its own that honours `attach_to`: its removal code picks a target
@@ -801,6 +837,11 @@ fn conf_dmg(g: &Game, src: Src, p: PlayerId) -> bool {
     p == owner(g, src)
 }
 
+/// you have shroud
+fn conf_shroud(g: &Game, src: Src, p: PlayerId) -> bool {
+    p == owner(g, src)
+}
+
 /// skip your draw step
 fn conf_draw(g: &Game, src: Src, p: PlayerId) -> i32 {
     (p == owner(g, src)) as i32
@@ -814,7 +855,10 @@ fn conf_up(g: &mut Game, src: Src, p: PlayerId) -> Res {
     if !trigger_window(g, p, Some(src), "sacrifice unless you discard", None)? || !on(g, p, src) {
         return Ok(());
     }
-    if !g.player(p).hand.is_empty() { discard_worst(g, p, 1) } else { die(g, src, "sac") }
+    let discards = !g.player(p).hand.is_empty()
+        && (!crate::human::is_human(g, p)
+            || crate::human::choices::yes_no(g, p, &format!("Discard a card to keep {}?", g.perm(src).name))?);
+    if discards { discard_worst(g, p, 1) } else { die(g, src, "sac") }
 }
 
 /// opponents' extra draws become yours
@@ -841,7 +885,7 @@ fn copy_ench(g: &mut Game, _p: PlayerId, _c: CardId) -> Option<CopyOf> {
 
 /// +1: mill two (the opponent with the most cards), draw
 fn jace_plus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
-    let opps: Vec<PlayerId> = g.opps(p).collect();
+    let opps = crate::engine::choice::target_opps(g, p);
     let q = if opps.is_empty() { p } else { max_by(&opps, |q| g.player(q).library.len() as f64).unwrap() };
     mill(g, q, 2)?;
     draw(g, p, 1, false)
@@ -1101,6 +1145,7 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     r.card(db, "Zur the Enchanter")?.attack = Some(zur);
     let c = r.card(db, "Solitary Confinement")?;
     c.prevent_damage = Some(conf_dmg);
+    c.player_shroud = Some(conf_shroud);
     c.skip_draw = Some(conf_draw);
     c.upkeep = Some(conf_up);
     r.card(db, "Notion Thief")?.steal_draw = Some(thief);

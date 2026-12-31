@@ -369,12 +369,13 @@ fn ai_scry_to_the_bottom_is_not_heard_in_the_graveyard() {
 
 // ================================================================== MDFC: one LandFace rule in `cardcode::land_etb`
 /// the land faces by card name: every card the registry gives `land_cols` whose printed data is not a land
-const LAND_FACES: [&str; 12] = [
+const LAND_FACES: [&str; 13] = [
     "Aclazotz, Deepest Betrayal // Temple of the Dead",
     "Agadeem's Awakening // Agadeem, the Undercrypt",
     "Fell the Profane // Fell Mire",
     "Hydroelectric Specimen // Hydroelectric Laboratory",
     "Malakir Rebirth // Malakir Mire",
+    "Ojer Taq, Deepest Foundation // Temple of Civilization",
     "Razorgrass Ambush // Razorgrass Field",
     "Sea Gate Restoration // Sea Gate, Reborn",
     "Shatterskull Smashing",
@@ -575,6 +576,7 @@ fn haven_of_the_harvest_under_spelunking_enters_untapped() {
 fn razorgrass_played(setup: impl Fn(&mut Game)) -> (i32, bool) {
     let mut g = land_table_at(40);
     setup(&mut g);
+    hand(&mut g, P0, &["Mother of Runes"]); // something the untapped land lets P0 cast
     let c = ai_plays_as_land(&mut g, RAZORGRASS);
     let l = *g.player(P0).lands.iter().find(|&&l| g.perm(l).card() == c).unwrap();
     (g.player(P0).life, g.perm(l).tapped)

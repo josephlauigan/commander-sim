@@ -217,6 +217,7 @@ pub fn step_priority(g: &mut Game, q: PlayerId, step: &str, defender: Option<Pla
             "end" => a != q || crate::impls::near_death::person_end_stop(g, q),
             "attackers" => Some(q) == defender,
             "blockers" => (q == a || Some(q) == defender) && can_act(g, q)?,
+            "first_strike" => can_act(g, q)?, // between the combat damage steps (CR 510.3)
             _ => false,
         };
         if !stop {
@@ -235,12 +236,23 @@ pub fn step_priority(g: &mut Game, q: PlayerId, step: &str, defender: Option<Pla
             "combat" => "beginning of combat",
             "attackers" => "declare attackers step",
             "blockers" => "declare blockers step",
+            "first_strike" => "first-strike damage step",
             "end" => "end step",
             other => other,
         };
         format!("{} {sn}", if a == q { "Your".to_string() } else { format!("{}'s", name_of(g, a)) })
     };
     respond(g, q, &prompt, None, None)
+}
+
+/// priority before a combo's loop is carried out as a shortcut (CR 732.2a): asked whenever q could do something
+pub fn loop_priority(g: &mut Game, q: PlayerId) -> Res {
+    if g.over || (autopass(g, q) != "all" && !can_act(g, q)?) {
+        return Ok(());
+    }
+    let Some(a) = g.active else { return Ok(()) };
+    let whose = if a == q { "Your".to_string() } else { format!("{}'s", name_of(g, a)) };
+    respond(g, q, &format!("{whose} combo loop is about to be carried out"), None, None)
 }
 
 /// anything q could do at instant speed now: an instant or flash card they can afford, or an ability
@@ -275,6 +287,15 @@ fn can_act_abilities(g: &mut Game, q: PlayerId) -> Res<bool> {
             return Ok(true);
         }
     }
+    // an ability of a card in their graveyard, with mana for the cheapest of them ({1} and a colour)
+    let have = engine::mana::total_mana(g, q, false) + g.player(q).mana.spell() + g.player(q).pool.total();
+    if have >= 2 {
+        for c in g.player(q).gy.clone() {
+            if super::alt::gy_alts(g, q, c)?.iter().any(|(_, o)| super::alt::activated_label(&o.label)) {
+                return Ok(true);
+            }
+        }
+    }
     Ok(false)
 }
 
@@ -297,6 +318,7 @@ pub fn can_respond(g: &Game, q: PlayerId) -> bool {
                     && legal::spell_targets(g, q, c).is_some_and(|t| !t.is_empty())))
             && !d.land)
             || crate::impls::yoshimaru_p7::eiganjo_ready(g, q, c, have) // a channel from the hand
+            || crate::impls::t6_lands::gates_ready(g, q, c, have) // Talon Gates put onto the battlefield
             || crate::impls::discard_engine::cycle_ready(g, q, c) // cycling
     }) {
         return true;
@@ -468,7 +490,7 @@ pub fn counter_cands(g: &Game, q: PlayerId, c: CardId) -> Vec<&StackItem> {
         .collect()
 }
 
-fn counter_target(g: &mut Game, q: PlayerId, c: CardId) -> Res<Result<(u32, CardId, Vec<CardId>), String>> {
+pub(crate) fn counter_target(g: &mut Game, q: PlayerId, c: CardId) -> Res<Result<(u32, CardId, Vec<CardId>), String>> {
     let trap = card_name(g, c) == "Mindbreak Trap";
     let cands = counter_cands(g, q, c);
     if cands.is_empty() {
@@ -949,6 +971,7 @@ fn use_perm(g: &mut Game, p: PlayerId, m: PermId) -> Res<Option<String>> {
             crate::impls::cloud::note_equip(g, p); // Forge Anew: the first equip of the turn is spent
             crate::glog!(g, "  {} equips {} to {}", name_of(g, p), mname, perm_name(g, t));
             stack::equip_ability(g, p, m, t)?;
+            engine::life::check_state(g)?; // (Skullclamp's -1 kills an X/1)
             Ok(None)
         }
         AbilityKind::Extra(f) => f(g, p, m),
@@ -1249,12 +1272,7 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
     if d.tags.str(Tag::Wipe) == Some("rebuke") {
         // River's Rebuke: "return all nonland permanents target player controls to their owner's hand": the person
         // names the player (the AI's wipe evaluation does it for a seat without one; without it the wipe hit nobody)
-        let ps: Vec<PlayerId> = g
-            .players
-            .iter()
-            .filter(|q| q.alive && (q.id == p || legal::player_targetable(g, q.id)))
-            .map(|q| q.id)
-            .collect();
+        let ps = crate::engine::values::target_players(g, p, crate::cards::Colors::from_letters("U"));
         let labels: Vec<String> = ps.iter().map(|&q| legal::describe_target(g, p, Target::Player(q))).collect();
         let prompt = format!("{cname}: return all nonland permanents of which player?");
         let k = pick!(choices::choose(g, p, "target", &prompt, &labels, Some("cancel"), None)?);

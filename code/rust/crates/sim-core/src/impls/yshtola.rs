@@ -28,7 +28,7 @@ use crate::engine::pool::Kind;
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
 use crate::engine::stack::{ability_window_card, may_window, trigger_window};
-use crate::engine::tutors::{card_worth, shuffle_library, tutor};
+use crate::engine::tutors::{card_worth, tutor};
 use crate::engine::values::{card_name, epow, protected_from, pval, threat, untargetable};
 use crate::engine::zones::{Enter, die, discard_cards, draw, enter, max_by, min_by};
 use crate::flow::Res;
@@ -234,10 +234,7 @@ fn priest(g: &mut Game, src: Src, p: PlayerId, _n: i32) -> Res {
     if !trigger_window(g, o, Some(src), "each opponent loses 1 life", None)? {
         return Ok(());
     }
-    for q in g.opps(o).collect::<Vec<_>>() {
-        lose_life(g, q, 1, Some(o), "drain", None)?;
-    }
-    Ok(())
+    crate::impls::t4::drain_each(g, o, 1)
 }
 
 // ------------------------------------------------------------------ Exsanguinate, Debt to the Deathless
@@ -283,11 +280,11 @@ fn x_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
 pub fn drain_kills(g: &Game, p: PlayerId, per_opp: i32, gained: i32) -> usize {
     let opps: Vec<PlayerId> = g.opps(p).collect();
     let mut dead: Vec<PlayerId> =
-        opps.iter().copied().filter(|&q| g.player(q).life <= per_opp && !g.player(q).life_locked).collect();
+        opps.iter().copied().filter(|&q| crate::engine::life::would_die(g, q, per_opp)).collect();
     if bond_on(g, p) {
         let left: Vec<PlayerId> =
             opps.iter().copied().filter(|q| !dead.contains(q) && !g.player(*q).life_locked).collect();
-        if left.iter().any(|&q| g.player(q).life <= per_opp + gained) {
+        if left.iter().any(|&q| crate::engine::life::would_die(g, q, per_opp + gained)) {
             dead.push(min_by(&left, |q| g.player(q).life as f64).unwrap());
         }
     }
@@ -411,7 +408,11 @@ fn inheritance(g: &mut Game, src: Src, p: PlayerId) -> Res {
 /// yshtola._inheritance_sac: {5}{B}, sacrifice it: 4 damage to target opponent and you gain 4 life (for a kill, or at
 /// an opponent's end step with the mana spare)
 pub fn inheritance_sac_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    if p != g.perm(src).owner || human(g, p) || !can_pay(g, p, 5, "B", false) || g.opps(p).next().is_none() {
+    if p != g.perm(src).owner
+        || human(g, p)
+        || !can_pay(g, p, 5, "B", false)
+        || crate::engine::values::target_opponents(g, p, crate::cards::Colors::from_letters("B")).is_empty()
+    {
         return Ok(vec![]);
     }
     let (t, kill) = inheritance_target(g, p);
@@ -439,12 +440,16 @@ fn inheritance_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool>
 /// yshtola.inheritance_target: the opponent it kills (the most threatening), else the most threatening
 pub fn inheritance_target(g: &Game, p: PlayerId) -> (PlayerId, bool) {
     let per = 4 + drain_extra(g, p);
-    let mut opps: Vec<PlayerId> =
-        g.opps(p).filter(|&q| !g.player(q).life_locked && !prevents_damage(g, q, Some(p))).collect();
+    let black = crate::cards::Colors::from_letters("B");
+    let legal = crate::engine::values::target_opponents(g, p, black);
+    let mut opps: Vec<PlayerId> = legal.iter().copied().filter(|&q| !prevents_damage(g, q, Some(p))).collect();
     if opps.is_empty() {
-        opps = g.opps(p).collect();
+        opps = legal;
     }
-    let dead: Vec<PlayerId> = opps.iter().copied().filter(|&q| g.player(q).life <= per).collect();
+    if opps.is_empty() {
+        opps = g.opps(p).collect(); // nobody can be targeted: the options offer nothing
+    }
+    let dead: Vec<PlayerId> = opps.iter().copied().filter(|&q| crate::engine::life::would_die(g, q, per)).collect();
     if !dead.is_empty() {
         return (max_by(&dead, |q| threat(g, p, q)).unwrap(), true);
     }
@@ -461,7 +466,7 @@ pub fn inheritance_sac(g: &mut Game, p: PlayerId, src: PermId, t: PlayerId) -> R
         let mut t = t;
         if is_copy && crate::human::is_human(g, p) {
             // "you may choose a new target for the copy" (a person's Rings of Brighthearth / Peter Parker's Camera)
-            let now: Vec<PlayerId> = g.opps(p).filter(|&q| g.player(q).alive).collect();
+            let now = crate::engine::values::target_opponents(g, p, crate::cards::Colors::from_letters("B"));
             let labels: Vec<String> = now.iter().map(|&q| g.player(q).name.to_string()).collect();
             let prompt = "The copy of Ill-Gotten Inheritance's ability: 4 damage to which opponent?";
             if let Some(k) =
@@ -470,9 +475,11 @@ pub fn inheritance_sac(g: &mut Game, p: PlayerId, src: PermId, t: PlayerId) -> R
                 t = now[k];
             }
         }
-        if g.player(t).alive {
-            lose_life(g, t, 4, Some(p), "triggers", Some(true))?;
+        // a target that can't be targeted any more: the whole ability does nothing (CR 608.2b)
+        if !crate::engine::values::may_target_player(g, p, t, crate::cards::Colors::from_letters("B")) {
+            return Ok(());
         }
+        lose_life(g, t, 4, Some(p), "triggers", Some(true))?;
         gain(g, p, 4)?;
         check_state(g)
     })
@@ -548,6 +555,59 @@ pub fn syphon(g: &mut Game, p: PlayerId, src: PermId) -> Res {
         check_state(g)
     })
     .map(|_| ())
+}
+
+// ======================================================== Praetor's Grasp
+/// "Search target opponent's library for a card and exile it face down. Then that player shuffles. You may play that
+/// card for as long as it remains exiled." The card waits in the hand (`stolen`, an `impulse_long` mark that never
+/// runs out): it is cast or played with ordinary mana, and stays its owner's
+fn praetors_grasp(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
+    let colors = g.db.get(c).colors;
+    let opps = crate::engine::values::target_opponents(g, p, colors);
+    if opps.is_empty() {
+        return Ok("gy");
+    }
+    let person = human_of(g, p).is_some();
+    let q = match ctx.face.filter(|q| opps.contains(q)) {
+        Some(q) => q,
+        None if person => cards::pick_player(g, p, "target", "Praetor's Grasp: search whose library?", &opps)?,
+        None => max_by(&opps, |q| threat(g, p, q)).unwrap_or(opps[0]),
+    };
+    let mut cs = crate::engine::zones::searchable_in(g, p, q);
+    let pick = if cs.is_empty() {
+        None
+    } else if person {
+        cs.sort_by(|&a, &b| g.db.get(a).name.cmp(&g.db.get(b).name));
+        let labels: Vec<String> = cs.iter().map(|&x| g.db.get(x).name.to_string()).collect();
+        let prompt = format!("Praetor's Grasp: exile which card from {}'s library?", g.player(q).name);
+        Some(cs[choices::choose_one(g, p, "search", &prompt, &labels)?])
+    } else {
+        // the card worth most that p's colours can cast, a spell before a land
+        let ident = g.player(p).ident;
+        let can = |g: &Game, x: CardId| "WUBRG".chars().all(|ch| !g.db.get(x).colors.has(ch) || ident.has(ch));
+        max_by(&cs, |x| {
+            let d = g.db.get(x);
+            card_worth(g, p, x, false) + if can(g, x) { 100.0 } else { 0.0 } - if d.land { 100.0 } else { 0.0 }
+        })
+    };
+    if let Some(x) = pick
+        && let Some(i) = g.player(q).library.iter().rposition(|&y| y == x)
+    {
+        g.player_mut(q).library.remove(i);
+        let pl = g.player_mut(p);
+        pl.hand.push(x);
+        pl.seen.insert(x);
+        pl.stolen.insert(x, q);
+        pl.impulse_long.push((x, u32::MAX));
+        pl.stat("cards_stolen", 1);
+        let (public, line) = (
+            format!("    {} exiles a card face down (Praetor's Grasp)", g.player(p).name),
+            format!("    {} exiles {} with Praetor's Grasp", g.player(p).name, g.db.get(x).name),
+        );
+        g.log_secret(p, &public, &line);
+    }
+    crate::engine::tutors::shuffle_only(g, q); // p searched q's library, q did not
+    Ok("gy")
 }
 
 // ======================================================== cards taken from opponents
@@ -627,13 +687,15 @@ fn gonti(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         return Ok(());
     }
     let o = g.perm(src).owner;
-    if !g.opps(o).any(|q| !g.player(q).library.is_empty()) {
+    let black = crate::cards::Colors::from_letters("B");
+    if !crate::engine::values::target_opponents(g, o, black).into_iter().any(|q| !g.player(q).library.is_empty()) {
         return Ok(());
     }
     if !trigger_window(g, o, Some(src), "look at the top four of an opponent's library, exile one", Some(4.0))? {
         return Ok(());
     }
-    let opps: Vec<PlayerId> = g.opps(o).filter(|&q| !g.player(q).library.is_empty()).collect();
+    let mut opps = crate::engine::values::target_opponents(g, o, crate::cards::Colors::from_letters("B"));
+    opps.retain(|&q| !g.player(q).library.is_empty());
     if opps.is_empty() {
         return Ok(());
     }
@@ -834,7 +896,6 @@ fn cap_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
 
 /// yshtola.cap_picks: the three cards of q's library p exiles: combo pieces, wished cards and bombs first
 pub fn cap_picks(g: &Game, p: PlayerId, q: PlayerId) -> (Vec<CardId>, f64) {
-    let _ = p;
     let wish = wish_list(g, q); // empty for your decks (Python: `if q.key in E.SEATS`)
     let worth = |c: CardId| -> f64 {
         let d = g.db.get(c);
@@ -843,7 +904,8 @@ pub fn cap_picks(g: &Game, p: PlayerId, q: PlayerId) -> (Vec<CardId>, f64) {
             + 2.0 * d.bomb as f64
             + if !d.land { card_worth(g, q, c, false) / 10.0 } else { 0.0 }
     };
-    let mut lib: Vec<(f64, CardId)> = g.player(q).library.iter().map(|&c| (-worth(c), c)).collect();
+    let mut lib: Vec<(f64, CardId)> =
+        crate::engine::zones::searchable_in(g, p, q).into_iter().map(|c| (-worth(c), c)).collect();
     lib.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap_or(std::cmp::Ordering::Equal)); // stable, as Python's sorted
     let mut out: Vec<CardId> = vec![]; // one of each name
     for (_, c) in lib {
@@ -889,7 +951,7 @@ pub fn cap_use(g: &mut Game, p: PlayerId, src: PermId, q: PlayerId) -> Res {
         let mut picks: Vec<CardId> = vec![];
         for i in 0..3 {
             let mut pool: Vec<CardId> = vec![];
-            for &c in &g.player(q).library {
+            for c in crate::engine::zones::searchable_in(g, p, q) {
                 if !picks.contains(&c) && !pool.iter().any(|&x| g.db.get(x).name == g.db.get(c).name) {
                     pool.push(c);
                 }
@@ -900,7 +962,8 @@ pub fn cap_use(g: &mut Game, p: PlayerId, src: PermId, q: PlayerId) -> Res {
             }
             let labels: Vec<String> = pool.iter().map(|&c| g.db.get(c).name.to_string()).collect();
             let prompt = format!("Jester's Cap: exile which card from {}'s library? ({} of 3)", pname(g, q), i + 1);
-            let Some(k) = choices::choose(g, p, "search", &prompt, &labels, Some("stop"), None)? else { break };
+            // "for three cards", no quality named: all three must be found (CR 701.23d)
+            let Some(k) = choices::choose(g, p, "search", &prompt, &labels, None, None)? else { break };
             picks.push(pool[k]);
         }
         picks
@@ -913,7 +976,7 @@ pub fn cap_use(g: &mut Game, p: PlayerId, src: PermId, q: PlayerId) -> Res {
             pl.exile.push(c);
         }
     }
-    shuffle_library(g, q);
+    crate::engine::tutors::shuffle_only(g, q); // p searched q's library, q did not
     let names: Vec<&str> = picks.iter().map(|&c| &*g.db.get(c).name).collect();
     crate::glog!(
         g,
@@ -987,6 +1050,7 @@ fn helm(_g: &mut Game, _src: Src, _p: PlayerId, _post: Option<bool>) -> Res<Vec<
 
 // ======================================================== registration
 pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
+    r.card(db, "Praetor's Grasp")?.resolve = Some(praetors_grasp);
     let y = r.card(db, YSH)?;
     y.cast = Some(ysh_cast);
     y.end_step = Some(ysh_end);

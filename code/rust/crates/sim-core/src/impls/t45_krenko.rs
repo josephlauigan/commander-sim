@@ -48,6 +48,7 @@ use crate::flow::Res;
 use crate::hooks::{Action, Event, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::impls::combos::{Combo, Ready};
+use crate::impls::line_check::{self as check, Takes};
 use crate::state::{DataKey, Game, Step, Val};
 use crate::sym::Sym;
 
@@ -71,23 +72,19 @@ fn owner(g: &Game, m: PermId) -> PlayerId {
     g.perm(m).owner
 }
 
-fn live(g: &Game, m: PermId) -> bool {
-    g.perm(m).on_bf && !g.perm(m).phased
-}
+use super::line_check::live;
 
 fn named(g: &Game, m: PermId, name: &str) -> bool {
     card_name(g, m) == Some(name)
 }
 
 /// p's live permanent with this name
-fn mine(g: &Game, p: PlayerId, name: &str) -> Option<PermId> {
-    g.player(p).perms.iter().copied().find(|&m| live(g, m) && named(g, m, name))
-}
+use super::line_check::bf as mine;
 
 /// n damage to an opponent of p: one it kills first, else the biggest threat ("target player")
 fn ping_player(g: &mut Game, p: PlayerId, n: i32) -> Res {
-    let os: Vec<PlayerId> = g.opps(p).collect();
-    let q = match os.iter().copied().find(|&q| g.player(q).life <= n) {
+    let os = crate::engine::choice::target_opps(g, p);
+    let q = match os.iter().copied().find(|&q| crate::engine::life::damage_kills(g, Some(p), None, q, n)) {
         Some(q) => Some(q),
         None => max_by(&os, |q| threat(g, p, q)),
     };
@@ -225,7 +222,7 @@ pub fn chirurgeon_regen(g: &mut Game, m: PermId) -> Res<bool> {
     if !ability_window(g, p, Some(ch), &label, Some(4.0), Some(m))? || !g.perm(m).on_bf {
         return Ok(false);
     }
-    g.perm_mut(m).tapped = true;
+    crate::engine::zones::regenerated(g, m);
     crate::glog!(g, "    {} regenerates", g.perm(m).name);
     Ok(true)
 }
@@ -252,33 +249,38 @@ pub fn mountainwalk(g: &Game, b: PermId, a: PermId) -> bool {
 // ------------------------------------------------------------------ Hexing Squelcher
 /// does m carry Hexing Squelcher's "Ward—Pay 2 life" (a creature of a controller who has a Squelcher): a pure check
 pub fn has_life_ward(g: &Game, m: PermId) -> bool {
-    g.is_creature(m) && mine(g, owner(g, m), SQUELCHER).is_some()
+    life_ward_count(g, m) > 0
+}
+fn life_ward_count(g: &Game, m: PermId) -> usize {
+    if !g.is_creature(m) {
+        return 0;
+    }
+    g.player(owner(g, m))
+        .perms
+        .iter()
+        .filter(|&&s| named(g, s, SQUELCHER) && crate::engine::chars::grants_after_loss(g, s, m))
+        .count()
 }
 
 /// "Ward—Pay 2 life" on m (Hexing Squelcher, or another creature of its controller's): actor pays 2 life, or the
 /// spell is countered (false) when the AI is at 4 life or less (a person is asked, and can pay at any life total of 2
 /// or more)
 pub fn life_ward(g: &mut Game, actor: PlayerId, m: PermId) -> Res<bool> {
-    if !g.is_creature(m) {
-        return Ok(true);
-    }
-    let o = owner(g, m);
-    if mine(g, o, SQUELCHER).is_none() {
-        return Ok(true);
-    }
-    let human = crate::human::is_human(g, actor);
-    if g.player(actor).life < 2 || (!human && g.player(actor).life <= 4) {
-        return Ok(false); // (the AI keeps its life above 2 after the payment)
-    }
-    if human {
-        // practice mode: the person decides whether the spell is worth 2 life (any life total of 2 or more can pay)
-        let prompt = format!("Ward (pay 2 life) on {}: pay 2 life, or the spell is countered?", g.perm(m).name);
-        if !crate::human::choices::yes_no(g, actor, &prompt)? {
-            return Ok(false);
+    for _ in 0..life_ward_count(g, m) {
+        let human = crate::human::is_human(g, actor);
+        if g.player(actor).life < 2 || (!human && g.player(actor).life <= 4) {
+            return Ok(false); // (the AI keeps its life above 2 after the payment)
         }
+        if human {
+            // practice mode: the person decides whether the spell is worth 2 life (any life total of 2 or more can pay)
+            let prompt = format!("Ward (pay 2 life) on {}: pay 2 life, or the spell is countered?", g.perm(m).name);
+            if !crate::human::choices::yes_no(g, actor, &prompt)? {
+                return Ok(false);
+            }
+        }
+        crate::glog!(g, "    {} pays 2 life for ward ({})", g.player(actor).name, g.perm(m).name);
+        lose_life(g, actor, 2, Some(actor), "life", Some(false))?;
     }
-    crate::glog!(g, "    {} pays 2 life for ward ({})", g.player(actor).name, g.perm(m).name);
-    lose_life(g, actor, 2, Some(actor), "life", Some(false))?;
     Ok(true)
 }
 
@@ -509,18 +511,29 @@ fn hasty_goblins(g: &Game, p: PlayerId) -> bool {
         .any(|n| on_bf(g, p, n).is_some())
 }
 
-/// unbounded Goblins (and mana) win: Goblin Bombardment, an enters payoff, a death payoff with an outlet out, or
-/// hasty Goblins before combat
-fn goblins_win(g: &Game, p: PlayerId) -> bool {
+/// whom unbounded Goblins (and mana) take out: Goblin Bombardment's pings, an enters payoff's damage, a death payoff's
+/// pings with an outlet out, or hasty Goblins attacking before combat
+fn goblin_takes(g: &Game, p: PlayerId) -> Takes {
     let any = |ns: &[&str]| ns.iter().any(|n| on_bf(g, p, n).is_some());
-    if any(&["Goblin Bombardment", "Impact Tremors", "Purphoros, God of the Forge", "General Kreat, the Boltbringer"]) {
-        return true;
+    let mut takes = Takes::none();
+    if on_bf(g, p, "Goblin Bombardment").is_some_and(|m| check::works(g, p, m)) {
+        takes = takes.and(check::pinged(g, p));
     }
-    let outlet = any(&[ALTAR, "Skirk Prospector", "Phyrexian Altar"]);
-    if outlet && any(&["Boggart Shenanigans", "Goblin Sharpshooter", "Pashalik Mons"]) {
-        return true;
+    if any(&["Impact Tremors", "Purphoros, God of the Forge", "General Kreat, the Boltbringer"])
+        && check::enters_work(g, p, true)
+    {
+        takes = takes.and(check::burned(g, p));
     }
-    hasty_goblins(g, p)
+    let outlet = [ALTAR, "Skirk Prospector", "Phyrexian Altar"]
+        .iter()
+        .any(|n| on_bf(g, p, n).is_some_and(|m| check::mana_works(g, p, m)));
+    if outlet && any(&["Boggart Shenanigans", "Goblin Sharpshooter", "Pashalik Mons"]) && check::deaths_work(g, p) {
+        takes = takes.and(check::pinged(g, p));
+    }
+    if hasty_goblins(g, p) {
+        takes = takes.and(check::token_attack(g, p, true));
+    }
+    takes
 }
 
 /// Krenko (untapped, able to use {T}) with Umbral Mantle ({3}: untap) or Staff of Domination ({1} + {3}: untap him),
@@ -537,7 +550,18 @@ fn krenko_untap_ready(g: &Game, p: PlayerId) -> Ready {
     let Some(e) = on_bf(g, p, ALTAR).or_else(|| on_bf(g, p, ECHOES)) else { return no() };
     let gobs = crate::impls::t1::count_type(g, p, "goblin", false);
     let cost = if named(g, u, MANTLE) { 3 } else { 4 };
-    if (gobs < 3 && !can_pay(g, p, cost, "", false)) || !goblins_win(g, p) {
+    // Krenko's {T}, the untap (the Staff's ability, or the one the Mantle gives him, which needs the equip) and the mana:
+    // Ashnod's ability, or Mana Echoes' enters trigger
+    let untaps = if named(g, u, MANTLE) {
+        g.perm(u).attached == Some(k) || check::works(g, p, u)
+    } else {
+        check::works(g, p, u)
+    };
+    let mana = if named(g, e, ALTAR) { check::mana_works(g, p, e) } else { check::enters_work(g, p, true) };
+    if !check::works(g, p, k) || !untaps || !mana {
+        return no();
+    }
+    if (gobs < 3 && !can_pay(g, p, cost, "", false)) || goblin_takes(g, p).is_empty() {
         return no();
     }
     (true, vec![k, u, e], vec![])
@@ -550,6 +574,7 @@ pub static COMBOS: [Combo; 1] = [Combo {
     mana: (0, ""),
     finish: None,
     xcost: &[],
+    takes: Some(goblin_takes),
     steps: &[],
 }];
 

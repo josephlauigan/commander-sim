@@ -22,7 +22,7 @@
 use crate::engine::life::gain;
 use crate::engine::mana::{can_pay, pay};
 use crate::engine::repl;
-use crate::engine::stack::{ability_window, trigger_window};
+use crate::engine::stack::trigger_window;
 use crate::engine::values::{colors_of, has_type, pval, untargetable_by_its_controller};
 use crate::engine::zones::{draw, max_by};
 use crate::flow::Res;
@@ -181,9 +181,23 @@ fn mine_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
         return Ok(false);
     }
     crate::glog!(g, "  {} activates {}: Mine Vibranium", g.player(p).name, PANTHER);
-    if ability_window(g, p, Some(src), "move all +1/+1 counters from a land onto a creature", None, Some(target))? {
-        mine_resolve(g, src, p, land, target)?;
-    }
+    let name = "move all +1/+1 counters from a land onto a creature";
+    crate::engine::stack::ability_run_w(g, p, Some(src), None, name, None, Some(target), 0.0, |g, is_copy| {
+        let (mut l, mut t) = (land, target);
+        // a copy may take new targets: the person's choice
+        if is_copy && person {
+            let (from, to) = (lands(g, p, src), creature_targets(g, p, src));
+            let prompt = "The copy of Mine Vibranium: move the counters from which land?";
+            let keep = Some("keep the targets");
+            if let Some(x) = crate::human::cards::pick_perm(g, p, "target", prompt, &from, keep)? {
+                let prompt = "The copy of Mine Vibranium: move the counters onto which creature?";
+                if let Some(y) = crate::human::cards::pick_perm(g, p, "target", prompt, &to, keep)? {
+                    (l, t) = (x, y);
+                }
+            }
+        }
+        mine_resolve(g, src, p, l, t).map(drop)
+    })?;
     Ok(true)
 }
 

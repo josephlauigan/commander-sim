@@ -497,10 +497,12 @@ fn lurrus_refreshes_on_a_consecutive_extra_turn() {
     let stamp = g.turn_stamp();
     g.step = Step::End;
     turn::end_step(&mut g, P0).unwrap();
-    // an extra turn right after this one: the round and the active player are the same, the stamp repeats
+    // an extra turn right after this one: the round and the active player are the same
     g.step = Step::Start;
     turn::step_start(&mut g, P0).unwrap();
-    assert_eq!(g.turn_stamp(), stamp, "the actual consecutive-turn stamp collision");
+    let now = g.turn_stamp();
+    assert_eq!((now.round, now.active), (stamp.round, stamp.active), "an extra turn: the same round and player");
+    assert_ne!(now, stamp, "and a new turn all the same");
     assert!(!gycast::used_this_turn(&g, l), "a new turn: Lurrus may be used again");
     assert!(gycast::ways(&g, P0, b).iter().any(|w| matches!(w.way, Way::Lurrus(m) if m == l)));
 }

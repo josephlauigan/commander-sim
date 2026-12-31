@@ -23,7 +23,6 @@ use crate::engine::zones::{Tokens, die, draw, make_tokens, max_by, min_by, sac_w
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry};
 use crate::ids::{CardId, PermId, PlayerId};
-use crate::satsum::SatSum;
 use crate::state::{Ctx, Game, StackKind};
 use crate::sym::Sym;
 
@@ -361,6 +360,7 @@ pub fn tibalt_after(g: &mut Game, q: PlayerId, p: PlayerId, spell: CardId) -> Re
             crate::glog!(g, "    Tibalt's Trickery ({}): {} casts {} free", pname(g, q), pname(g, p), cname(g, h));
             g.last_x = 0;
             let ctx = spell_targets(g, p, h, None);
+            crate::engine::cast::clear_mana_record(g);
             cast_card(g, p, h, "lib", ctx)?;
             cast = Some(h);
         } else {
@@ -404,11 +404,14 @@ fn dizzy_defend(
         .copied()
         .filter(|&a| g.perm(a).on_bf && g.perm(a).owner != d && !assign.iter().any(|x| x.0 == a))
         .collect();
-    let dmg: i32 = open.iter().map(|&a| epow(g, a).max(0)).ssum();
+    let dmg = crate::engine::combat::dealt_by(g, &open, d);
     let Some(big) = max_by(&open, |a| epow(g, a) as f64) else { return Ok(()) };
     let saved = epow(g, big).clamp(0, 3);
     let life = g.player(d).life;
-    let worth = (dmg >= life && dmg - saved < life) || (saved >= 3 && dmg * 3 >= life);
+    let by = g.perm(big).owner;
+    let kills = |n: i32| crate::engine::life::amount_kills(g, Some(by), d, n);
+    let stopped = crate::engine::damage::amount(g, Some(by), Some(big), d, saved);
+    let worth = (kills(dmg) && !kills(dmg.saturating_sub(stopped))) || (saved >= 3 && dmg.saturating_mul(3) >= life);
     if !worth {
         return Ok(());
     }
@@ -467,7 +470,7 @@ fn maw_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
         let owner = g.perm(t).owner;
         let others: Vec<PlayerId> = g.opps(p).filter(|&o| o != owner).collect();
         let pool = if others.is_empty() { vec![owner] } else { others };
-        if let Some(o) = min_by(&pool, |o| g.player(o).life as f64) {
+        if let Some(o) = crate::engine::life::lowest_face(g, &pool) {
             let spec = Tokens { color: Some(Colors::from_letters("U")), types: vec!["fish"], ..Tokens::new(1, 1) };
             for f in make_tokens(g, o, spec)? {
                 g.perm_mut(f).tapped = true;
@@ -485,7 +488,7 @@ fn maw_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
 /// Abeyance: target player (the opponent with the most cards in hand) can't cast instants or sorceries or activate
 /// non-mana abilities this turn; draw a card
 fn abeyance_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
-    let opps: Vec<PlayerId> = g.opps(p).collect();
+    let opps = crate::engine::choice::target_opps(g, p);
     let target = ctx.face.filter(|f| opps.contains(f)).or_else(|| max_by(&opps, |o| g.player(o).hand.len() as f64));
     if let Some(t) = target {
         crate::engine::cast::lock_this_turn(g, t, crate::state::LockKind::InstSorcAbilities);

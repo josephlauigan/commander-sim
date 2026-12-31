@@ -80,7 +80,7 @@ pub fn prismari_on(g: &Game, p: PlayerId) -> bool {
 
 /// a Dragon permanent card of this name in p's library
 fn dragon_in_lib(g: &Game, p: PlayerId, name: &str) -> Option<CardId> {
-    g.player(p).library.iter().copied().find(|&c| {
+    crate::engine::zones::searchable(g, p).into_iter().find(|&c| {
         let d = g.db.get(c);
         &*d.name == name && d.perm && super::t45_urdragon::dragon_card(g, c)
     })
@@ -132,18 +132,15 @@ pub fn activate(g: &mut Game, src: PermId, p: PlayerId, dragons: &[&str]) -> Res
         if !ability_window(g, p, Some(src), &label, None, None)? || g.over {
             continue; // countered (Stifle)
         }
-        if let Some(c) = dragon_in_lib(g, p, name) {
-            let lib = &mut g.player_mut(p).library;
-            if let Some(i) = lib.iter().position(|&x| x == c) {
-                lib.remove(i);
-            }
+        let found = dragon_in_lib(g, p, name).filter(|&c| crate::engine::zones::take_found(g, p, c));
+        shuffle_library(g, p); // before the copy's abilities are there to see anything
+        if let Some(c) = found {
             g.player_mut(p).gy.push(c);
             g.player_mut(p).stat(intern(&format!("scion|act|{name}")), 1);
             if live(g, src) {
                 become_copy(g, src, c);
             }
         }
-        shuffle_library(g, p);
     }
     Ok(true)
 }
@@ -425,13 +422,13 @@ fn prismari_cast(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
 
 /// is m Prismari (or Scion as a copy of it), which has "Ward—Pay 5 life": a pure check
 pub fn has_life_ward(g: &Game, m: PermId) -> bool {
-    g.perm(m).cd.is_some_and(|c| cname(g, c) == PRISMARI)
+    g.perm(m).cd.is_some_and(|c| cname(g, c) == PRISMARI) && crate::engine::chars::abilities_on(g, m)
 }
 
 /// "Ward—Pay 5 life" on Prismari (or Scion as a copy of it): the actor pays 5 life, or (at 5 life or less) the
 /// spell is countered (false)
 pub fn prismari_ward(g: &mut Game, actor: PlayerId, m: PermId) -> Res<bool> {
-    if !g.perm(m).cd.is_some_and(|c| cname(g, c) == PRISMARI) {
+    if !has_life_ward(g, m) {
         return Ok(true);
     }
     if g.player(actor).life <= 5 {

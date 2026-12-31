@@ -35,9 +35,8 @@ use crate::engine::pool::Kind;
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
 use crate::engine::stack::{ability_window, counter_window, trigger_window};
-use crate::engine::tutors::shuffle_library;
 use crate::engine::values::{colors_of, epow, pval, untargetable};
-use crate::engine::zones::{Enter, Tokens, die, enter, land_ramp, landfall, make_tokens, max_by, sac_worth};
+use crate::engine::zones::{Enter, Tokens, die, enter, land_ramp, make_tokens, max_by, sac_worth};
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
@@ -166,8 +165,7 @@ fn footsteps_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         g.player_mut(p).gy.push(c);
         return Ok(true);
     }
-    land_ramp(g, p, 1, false)?;
-    shuffle_library(g, p);
+    land_ramp(g, p, 1, false)?; // one search, one shuffle
     let pl = g.player_mut(p);
     pl.hand.push(c);
     pl.adv_done.push(c);
@@ -202,8 +200,7 @@ fn bonny_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
 fn entish_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
     crate::impls::t3_korvold::sac_worst_land(g, p)?;
     let big = g.player(p).perms.iter().any(|&m| live(g, m) && g.is_creature(m) && epow(g, m) >= 4);
-    land_ramp(g, p, if big { 3 } else { 2 }, true)?;
-    shuffle_library(g, p);
+    land_ramp(g, p, if big { 3 } else { 2 }, true)?; // one search, one shuffle
     Ok("gy")
 }
 
@@ -314,17 +311,8 @@ fn wrenn_zero_v(g: &Game, p: PlayerId, _src: PermId) -> Option<f64> {
 fn wrenn_zero(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
     let ls = lands_in_hand(g, p);
     crate::glog!(g, "    {} puts {} lands onto the battlefield tapped", pname(g, p), ls.len());
-    for c in ls {
-        if !remove_card(&mut g.player_mut(p).hand, c) {
-            continue;
-        }
-        g.add_land_entering(p, c, true);
-        landfall(g, p)?;
-        if g.over {
-            break;
-        }
-    }
-    Ok(())
+    let ls: Vec<CardId> = ls.into_iter().filter(|&c| remove_card(&mut g.player_mut(p).hand, c)).collect();
+    crate::engine::turn::lands_put_in(g, p, &ls, crate::engine::turn::PutIn::TAPPED)
 }
 
 /// -3: a body as big as the lands
@@ -515,7 +503,7 @@ fn indebted_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(true);
     }
     if !live(g, host) {
-        enter(g, p, c, Enter::default())?; // its target is gone: it resolves as a creature
+        enter(g, p, c, Enter { was_cast: true, ..Enter::default() })?; // its target is gone: it resolves as a creature
         return Ok(true);
     }
     let data = &mut g.perm_mut(host).data;

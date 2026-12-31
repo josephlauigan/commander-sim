@@ -18,11 +18,12 @@ use crate::engine::cast::{cast_card, casts_this_turn, copy_spell, is_casts, spel
 use crate::engine::life::check_state;
 use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell, total_mana};
 use crate::engine::pool::Kind;
-use crate::engine::removal::{apply_removal, legal_targets};
+use crate::engine::removal::apply_removal;
 use crate::engine::repl;
 use crate::engine::stack::{ability_window, trigger_window};
-use crate::engine::tutors::{card_worth, shuffle_library};
-use crate::engine::values::{epow, has_type, pval};
+use crate::engine::tutors::card_worth;
+use crate::engine::tutors::shuffle_only;
+use crate::engine::values::{epow, has_type, protected_from, pval};
 use crate::engine::zones::{Tokens, bounce, discard_cards, draw, exile_perm, make_tokens, mill, min_by};
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
@@ -149,6 +150,7 @@ pub(crate) fn free_cast(g: &mut Game, p: PlayerId, c: CardId, exile_after: bool)
     g.last_x = 0; // X is 0
     let ctx = Ctx { exile_after, ..spell_targets(g, p, c, None) };
     crate::glog!(g, "    {} casts {} without paying its mana cost", pname(g, p), cname(g, c));
+    crate::engine::cast::clear_mana_record(g);
     cast_card(g, p, c, "lib", ctx)
 }
 
@@ -243,7 +245,9 @@ pub fn foundry_exiles(g: &mut Game, p: PlayerId, c: CardId) -> bool {
 pub fn boots_ward(g: &Game, m: PermId) -> u32 {
     let o = owner(g, m);
     let attached = g.player(o).perms.iter().any(|&e| {
-        g.perm(e).on_bf && g.perm(e).attached == Some(m) && g.perm(e).cd.is_some_and(|c| &*g.db.get(c).name == BOOTS)
+        crate::engine::chars::grants_after_loss(g, e, m)
+            && g.perm(e).attached == Some(m)
+            && g.perm(e).cd.is_some_and(|c| &*g.db.get(c).name == BOOTS)
     });
     if attached { 4 } else { 0 }
 }
@@ -475,27 +479,28 @@ fn torrent_resolve(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym>
     let x = casts_this_turn(g, p);
     crate::glog!(g, "    Volcanic Torrent deals {x} damage to each opposing creature and planeswalker");
     if x > 0 {
-        let kind = format!("dmg{x}");
+        let cols = g.db.get(c).colors;
         let victims: Vec<PermId> = g
             .opps(p)
             .flat_map(|q| g.player(q).perms.clone())
-            .filter(|&m| g.perm(m).on_bf && (g.is_creature(m) || g.perm(m).loyalty.is_some()))
+            .filter(|&m| g.perm(m).on_bf && !protected_from(g, m, cols))
+            .filter(|&m| g.is_creature(m) || g.perm(m).loyalty.is_some())
             .collect();
-        for m in victims {
-            if !g.perm(m).on_bf {
-                continue;
-            }
-            if g.is_creature(m) {
-                if crate::engine::values::etgh(g, m) <= x {
-                    apply_removal(g, Some(p), m, &kind, Some(c))?; // damage that kills; smaller damage wears off
+        crate::engine::removal::at_once(g, |g| {
+            let mut hits = vec![];
+            for m in victims {
+                if !g.perm(m).on_bf {
+                    continue;
                 }
-            } else if let Some(l) = g.perm(m).loyalty {
-                g.perm_mut(m).loyalty = Some(l - x);
-                if l - x <= 0 {
-                    crate::engine::zones::die(g, m, "sba")?;
+                if g.is_creature(m) {
+                    hits.push((m, x));
+                } else {
+                    crate::engine::damage::walker_hit(g, p, None, m, x, None)?;
                 }
             }
-        }
+            crate::engine::life::damage_creatures(g, p, None, &hits)?;
+            Ok(())
+        })?;
     }
     check_state(g)?;
     Ok(intern("gy"))
@@ -552,20 +557,21 @@ fn bombard_cast(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
 // ================================================================== Baral's Expertise
 const BARAL: &str = "Baral's Expertise";
 
-/// the artifacts and creatures worth returning: opposing ones by value
+/// the artifacts and creatures worth returning: up to three opposing ones by value whose wards it can pay
 fn baral_targets(g: &Game, p: PlayerId, c: CardId) -> Vec<PermId> {
-    let mut tg: Vec<PermId> = legal_targets(g, p, "bounce", "nl", false, Some(c))
-        .into_iter()
+    let cols = g.db.get(c).colors;
+    let mut tg: Vec<PermId> = g
+        .opps(p)
+        .flat_map(|q| g.player(q).perms.iter().copied())
         .filter(|&m| {
-            let x = g.perm(m);
-            x.owner != p
-                && !x.token
-                && (g.is_creature(m) || x.cd.is_some_and(|cd| g.db.get(cd).types.has(Types::ARTIFACT)))
+            crate::impls::common::may_target_colors(g, p, cols, m)
+                && !g.perm(m).token
+                && (g.is_creature(m) || g.perm(m).cd.is_some_and(|cd| g.db.get(cd).types.has(Types::ARTIFACT)))
+                && pval(g, m) >= 2.0
         })
         .collect();
     tg.sort_by(|&a, &b| pval(g, b).total_cmp(&pval(g, a)));
-    tg.truncate(3);
-    tg
+    crate::engine::ward::pick_n(g, p, &tg, 3)
 }
 
 /// the best spell with mana value 4 or less in hand to cast free
@@ -585,10 +591,19 @@ fn baral_pick(g: &Game, p: PlayerId, except: CardId) -> Option<CardId> {
 /// Return up to three target artifacts and/or creatures to their owners' hands. You may cast a spell with mana value
 /// 4 or less from your hand without paying its mana cost.
 fn baral_resolve(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
-    for m in baral_targets(g, p, c) {
-        if g.perm(m).on_bf && pval(g, m) >= 2.0 {
-            bounce(g, m)?;
+    let tg = baral_targets(g, p, c);
+    let mut countered = true;
+    crate::engine::damage::with_targets(g, p, &tg, |g| {
+        countered = false;
+        for &m in &tg {
+            if g.perm(m).on_bf {
+                bounce(g, m)?;
+            }
         }
+        Ok(())
+    })?;
+    if countered {
+        return Ok(intern("gy"));
     }
     if let Some(x) = baral_pick(g, p, c)
         && remove_card(&mut g.player_mut(p).hand, x)
@@ -596,6 +611,7 @@ fn baral_resolve(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
         let ex = g.db.get(x).perm;
         if ex {
             g.last_x = 0;
+            crate::engine::cast::clear_mana_record(g);
             cast_card(g, p, x, "lib", Ctx::default())?;
         } else {
             free_cast(g, p, x, false)?;
@@ -605,8 +621,8 @@ fn baral_resolve(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
 }
 
 fn baral_prio(g: &Game, p: PlayerId, c: CardId) -> i32 {
-    let tg = baral_targets(g, p, c);
-    let worth: f64 = tg.iter().map(|&m| pval(g, m)).filter(|&v| v >= 2.0).sum();
+    let paid = crate::engine::ward::once_cast(g, p, c);
+    let worth: f64 = baral_targets(&paid, p, c).iter().map(|&m| pval(&paid, m)).sum();
     let free = baral_pick(g, p, c).map_or(0, |x| g.db.get(x).cmc as i32);
     if free >= 3 || worth >= 8.0 { 48 + free.min(4) * 2 + (worth as i32).min(10) } else { 0 }
 }
@@ -614,27 +630,34 @@ fn baral_prio(g: &Game, p: PlayerId, c: CardId) -> i32 {
 // ================================================================== Curse of the Swine
 const SWINE: &str = "Curse of the Swine";
 
-/// the opposing creatures worth exiling (a 2/2 Boar replaces each)
-fn swine_targets(g: &Game, p: PlayerId, c: CardId) -> Vec<PermId> {
-    let mut tg: Vec<PermId> = legal_targets(g, p, "exile", "c", false, Some(c))
-        .into_iter()
-        .filter(|&m| g.perm(m).owner != p && g.is_creature(m) && pval(g, m) >= 3.0)
+/// the opposing creatures worth exiling (a 2/2 Boar replaces each), best first
+fn swine_cands(g: &Game, p: PlayerId, c: CardId) -> Vec<PermId> {
+    let cols = g.db.get(c).colors;
+    let mut tg: Vec<PermId> = g
+        .opps(p)
+        .flat_map(|q| g.player(q).perms.iter().copied())
+        .filter(|&m| crate::impls::common::may_target_colors(g, p, cols, m) && g.is_creature(m) && pval(g, m) >= 3.0)
         .collect();
     tg.sort_by(|&a, &b| pval(g, b).total_cmp(&pval(g, a)));
     tg
+}
+
+/// the most creatures (X) p can exile and still pay their wards, with what they are worth: None for none
+fn swine_plan(g: &Game, p: PlayerId, c: CardId) -> Option<(i32, f64)> {
+    let tg = swine_cands(g, p, c);
+    let top = (tg.len() as i32).min(max_x(g, p, c, 1, false)); // `cost_of_x`: a reducer applies to the generic part
+    (1..=top).rev().find_map(|x| {
+        let paid = crate::engine::ward::once_paid(g, p, |g| pay_x(g, p, c, x, 1, false))?;
+        let got = crate::engine::ward::pick_n(&paid, p, &tg, x as usize);
+        (got.len() == x as usize).then(|| (x, got.iter().map(|&m| pval(g, m) - 1.5).sum()))
+    })
 }
 
 fn swine_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     if post.is_none() || g.active != Some(p) || !g.player(p).hand.contains(&c) {
         return Ok(vec![]);
     }
-    let spare = max_x(g, p, c, 1, false); // `cost_of_x`: a reducer applies to the generic part that includes X
-    let tg = swine_targets(g, p, c);
-    let x = (tg.len() as i32).min(spare);
-    if x < 1 {
-        return Ok(vec![]);
-    }
-    let val: f64 = tg.iter().take(x as usize).map(|&m| pval(g, m) - 1.5).sum();
+    let Some((x, val)) = swine_plan(g, p, c) else { return Ok(vec![]) };
     if val < 3.0 {
         return Ok(vec![]);
     }
@@ -646,8 +669,8 @@ fn swine_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) {
         return Ok(false);
     }
-    let x = (swine_targets(g, p, c).len() as i32).min(max_x(g, p, c, 1, false));
-    if x < 1 || !pay_x(g, p, c, x, 1, false)? {
+    let Some((x, _)) = swine_plan(g, p, c) else { return Ok(false) };
+    if !pay_x(g, p, c, x, 1, false)? {
         return Ok(false);
     }
     cast_card(g, p, c, "hand", Ctx { x, ..Ctx::default() })?;
@@ -656,20 +679,24 @@ fn swine_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 
 /// Exile X target creatures. For each creature exiled this way, its controller creates a 2/2 green Boar.
 fn swine_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
-    let tg = swine_targets(g, p, c);
-    for m in tg.into_iter().take(ctx.x.max(0) as usize) {
-        let q = g.perm(m).owner;
-        apply_removal(g, Some(p), m, "exile", Some(c))?;
-        if !g.perm(m).on_bf {
-            let spec = Tokens {
-                color: Some(Colors::from_letters("G")),
-                types: vec!["boar"],
-                tgh: Some(2),
-                ..Tokens::new(1, 2)
-            };
-            make_tokens(g, q, spec)?;
+    // (the spell is paid for: the mana left is all for the wards)
+    let tg = crate::engine::ward::pick_n(g, p, &swine_cands(g, p, c), ctx.x.max(0) as usize);
+    crate::engine::damage::with_targets(g, p, &tg, |g| {
+        for &m in &tg {
+            let q = g.perm(m).owner;
+            apply_removal(g, Some(p), m, "exile", Some(c))?;
+            if !g.perm(m).on_bf {
+                let spec = Tokens {
+                    color: Some(Colors::from_letters("G")),
+                    types: vec!["boar"],
+                    tgh: Some(2),
+                    ..Tokens::new(1, 2)
+                };
+                make_tokens(g, q, spec)?;
+            }
         }
-    }
+        Ok(())
+    })?;
     Ok(intern("gy"))
 }
 
@@ -850,7 +877,7 @@ fn revelation_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<S
     if x >= 10 {
         let gy = std::mem::take(&mut g.player_mut(p).gy);
         g.player_mut(p).library.extend(gy);
-        shuffle_library(g, p);
+        shuffle_only(g, p);
         draw(g, p, x as u32, false)?;
         let tapped: Vec<_> = g.player(p).lands.iter().copied().filter(|&l| g.perm(l).tapped).take(5).collect();
         for l in tapped {
@@ -866,10 +893,24 @@ fn revelation_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<S
 // ================================================================== Rousing Refrain (suspend)
 const REFRAIN: &str = "Rousing Refrain";
 
+/// the opponents Rousing Refrain may target
+fn refrain_targets(g: &Game, p: PlayerId) -> Vec<PlayerId> {
+    crate::engine::values::target_opponents(g, p, crate::cards::Colors::from_letters("R"))
+}
+
 /// Add {R} for each card in target opponent's hand (kept until the end of the turn, as
 /// steps and phases end). Exile it with three time counters; the suspend upkeep casts it free when the last is removed.
 fn refrain_resolve(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
-    let n = g.opps(p).map(|q| g.player(q).hand.len()).max().unwrap_or(0) as u32;
+    let opps = refrain_targets(g, p);
+    if opps.is_empty() {
+        return Ok(intern("gy")); // no legal target: it doesn't resolve (CR 608.2b)
+    }
+    let q = if crate::human::is_human(g, p) {
+        crate::human::cards::pick_player(g, p, "target", "Rousing Refrain: whose hand do you count?", &opps)?
+    } else {
+        crate::engine::zones::max_by(&opps, |q| g.player(q).hand.len() as f64).unwrap()
+    };
+    let n = g.player(q).hand.len() as u32;
     crate::glog!(g, "    Rousing Refrain adds {n} red mana");
     g.player_mut(p).mana.add_kept(Kind::R, n);
     let pl = g.player_mut(p);
@@ -883,7 +924,7 @@ fn refrain_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> 
     if post.is_none() || g.active != Some(p) || !g.player(p).hand.contains(&c) || !can_pay(g, p, 1, "R", false) {
         return Ok(vec![]);
     }
-    let theirs = g.opps(p).map(|q| g.player(q).hand.len()).max().unwrap_or(0);
+    let theirs = refrain_targets(g, p).into_iter().map(|q| g.player(q).hand.len()).max().unwrap_or(0);
     if theirs < 3 || g.player(p).suspended.iter().any(|e| e.0 == c) {
         return Ok(vec![]);
     }
@@ -1237,7 +1278,7 @@ fn add_hours(g: &mut Game, m: PermId, n: i64) -> Res {
                 let (hand, gy) = (std::mem::take(&mut pl.hand), std::mem::take(&mut pl.gy));
                 pl.library.extend(hand);
                 pl.library.extend(gy);
-                shuffle_library(g, o);
+                shuffle_only(g, o);
                 draw(g, o, 7, false)?;
                 exile_perm(g, m)?;
             }
@@ -1397,6 +1438,7 @@ fn plot_free(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     }
     g.player_mut(p).impulse_long.retain(|x| x.0 != c);
     crate::glog!(g, "  {} casts the plotted {} for free", pname(g, p), cname(g, c));
+    crate::engine::cast::clear_mana_record(g);
     g.last_x = 0;
     cast_card(g, p, c, "hand", Ctx::default())?;
     Ok(true)
@@ -1446,7 +1488,12 @@ fn radical_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> 
     if post.is_none() && g.active == Some(p) {
         return Ok(vec![]);
     }
-    if !g.player(p).gy.contains(&c) || !can_pay_spell(g, p, c, 1, "U", false) || discard_choice(g, p).is_none() {
+    let can_discard = if crate::human::is_human(g, p) {
+        !crate::engine::values::hand_proper(g, p).is_empty()
+    } else {
+        discard_choice(g, p).is_some()
+    };
+    if !g.player(p).gy.contains(&c) || !can_pay_spell(g, p, c, 1, "U", false) || !can_discard {
         return Ok(vec![]);
     }
     Ok(vec![plan(1.7, "Radical Idea (jump-start)".into(), radical_go, c.0 as i64)])
@@ -1462,10 +1509,21 @@ fn discard_choice(g: &Game, p: PlayerId) -> Option<CardId> {
 
 fn radical_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    let Some(d) = discard_choice(g, p) else { return Ok(false) };
     if !g.player(p).gy.contains(&c) || !can_pay_spell(g, p, c, 1, "U", false) {
         return Ok(false);
     }
+    let d = if crate::human::is_human(g, p) {
+        let cs = crate::engine::values::hand_proper(g, p);
+        let prompt = "Radical Idea (jump-start): discard which card?";
+        let picked = crate::human::gaps_t2::pick_card(g, p, &cs, prompt, Some("cancel"))?;
+        if picked.is_none() && !cs.is_empty() {
+            return Ok(true); // backed out: nothing was paid
+        }
+        picked
+    } else {
+        discard_choice(g, p)
+    };
+    let Some(d) = d else { return Ok(false) };
     pay_spell(g, p, c, 1, "U", false)?;
     discard_cards(g, p, &[d])?;
     cast_card(g, p, c, "gy", Ctx::default())?; // from the graveyard: exiled after it resolves

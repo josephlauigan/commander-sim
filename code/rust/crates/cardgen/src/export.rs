@@ -62,6 +62,9 @@ impl Inputs {
         // The Mightstone and Weakstone: left every list in the 2026-12-20 Jin-Gitaxias rebuild, but its card code and tests
         // (the artifact-only mana, tag `pstone`) stay, and tag edits apply only to a played card
         played.insert("The Mightstone and Weakstone".to_string());
+        // Academy Rector: played only by the retired arzakon seat since 2026-12-30; its dies trigger is card code, and its
+        // pool_remove_tags override (no tutor on entry) applies only to a played card
+        played.insert("Academy Rector".to_string());
         let mut extra: BTreeSet<String> = self.my.iter().map(|d| d.commander.clone()).collect();
         extra.extend(self.my.iter().filter_map(|d| d.commander2.clone()));
         extra.extend(self.pool.iter().map(|d| d.commander.clone()));

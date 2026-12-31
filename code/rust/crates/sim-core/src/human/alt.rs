@@ -37,30 +37,77 @@ fn needled(g: &Game, c: CardId) -> bool {
 }
 
 /// a hook option that is an activated ability (unearth, cycling ...) and not a way to cast the card
-fn activated_label(label: &str) -> bool {
+/// an activated ability of the card, not a way to cast it
+pub fn activated_label(label: &str) -> bool {
     let l = label.to_lowercase();
-    [
-        "unearth",
-        "eternalize",
-        "embalm",
-        "encore",
-        "scavenge",
-        "cycling",
-        "channel",
-        "transmute",
-        "ninjutsu",
-        "bloodrush",
-        "exile this card", // Emrakul, the Exigent Doom's {3}, exile this card from your hand
-    ]
-    .iter()
-    .any(|k| l.contains(k))
+    if l.starts_with("cast ") {
+        return false;
+    }
+    // Whole mechanic words: a card name such as Cyclonic Rift is not cycling.
+    let mechanic = l.split(|c: char| !c.is_ascii_alphabetic()).any(|w| {
+        matches!(
+            w,
+            "unearth"
+                | "encore"
+                | "cycling"
+                | "cycle"
+                | "landcycling"
+                | "plainscycling"
+                | "islandcycling"
+                | "swampcycling"
+                | "mountaincycling"
+                | "forestcycling"
+                | "plainscycle"
+                | "channel"
+                | "transmute"
+        )
+    });
+    mechanic
+        || matches!(
+            l.as_str(),
+            "put talon gates onto the battlefield"
+                | "put it onto the battlefield ({4}, at instant speed)"
+                | "radiant solar (discard: venture, gain 3)"
+                | "return reassembling skeleton"
+                | "{1}{b}: return it to the battlefield tapped"
+                | "gryff's boon (graveyard)"
+                | "multani (graveyard)"
+                | "otharri, suns' glory (return from the graveyard)"
+                | "return crown of skemfar to hand"
+                | "postmortem professor (return)"
+                | "earthquake dragon: back to hand"
+        )
+        || label == crate::impls::exigent_doom::LABEL
+}
+
+/// a card whose cast asks the person (specs.rs) and whose hand hook is only the AI's plan for that cast. Dizzy Spell
+/// (transmute) and Razorgrass Ambush (its land face) have another way from the hand besides.
+fn own_cast_only(g: &Game, c: CardId) -> bool {
+    let name = &g.db.get(c).name;
+    super::specs::spec(name).is_some() && !matches!(&**name, "Dizzy Spell" | "Razorgrass Ambush // Razorgrass Field")
+}
+
+/// All hand-activation entry points check the same restrictions before spending costs.
+pub(crate) fn hand_activation_problem(g: &Game, p: PlayerId, c: CardId, label: &str) -> Option<String> {
+    if activated_label(label) && needled(g, c) {
+        return Some(format!(
+            "Pithing Needle or Phyrexian Revoker names {}: its activated abilities can't be activated.",
+            g.db.get(c).name
+        ));
+    }
+    if activated_label(label)
+        && (needled(g, c) || crate::engine::cast::abilities_locked(g, p) || crate::engine::cast::split_second_up(g))
+    {
+        Some(format!("{}'s activated abilities can't be activated.", g.db.get(c).name))
+    } else {
+        None
+    }
 }
 
 /// The hook options for a card in p's hand, as (label, option).
 pub fn hand_alts(g: &mut Game, p: PlayerId, c: CardId) -> Res<Vec<(String, Opt)>> {
     let Some(f) = g.registry.get(c).and_then(|i| i.hand_options) else { return Ok(vec![]) };
-    let needled = needled(g, c);
-    if super::specs::spec(&g.db.get(c).name).is_some() {
+    if own_cast_only(g, c) {
         return Ok(vec![]); // its own cast asks the person (specs.rs); the hook is only the AI's plan for that cast
     }
     // a "can't cast spells" effect (Conqueror's Flail) leaves the activated abilities: cycling and channel
@@ -70,7 +117,7 @@ pub fn hand_alts(g: &mut Game, p: PlayerId, c: CardId) -> Res<Vec<(String, Opt)>
     let on_time = timing_ok(g, p, c);
     let mut out: Vec<(String, Opt)> = f(g, c, p, Some(false))?
         .into_iter()
-        .filter(|o| o.act.is_some() && !plain_cast(o, c) && !(needled && activated_label(&o.label)))
+        .filter(|o| o.act.is_some() && !plain_cast(o, c) && hand_activation_problem(g, p, c, &o.label).is_none())
         .filter(|o| (on_time && !silenced) || instant_ability(&o.label))
         .map(|o| (named(g, c, &o.label), o))
         .collect();
@@ -90,19 +137,29 @@ fn instant_ability(label: &str) -> bool {
 /// plain cast is left out).
 pub fn gy_alts(g: &mut Game, p: PlayerId, c: CardId) -> Res<Vec<(String, Opt)>> {
     let Some(f) = g.registry.get(c).and_then(|i| i.gy_options) else { return Ok(vec![]) };
-    let needled = needled(g, c);
-    if !timing_ok(g, p, c) || crate::engine::values::silenced(g, p) {
-        return Ok(vec![]);
-    }
-    let mut out: Vec<(String, Opt)> = f(g, c, p, Some(false))?
+    let (on_time, silenced) = (timing_ok(g, p, c), crate::engine::values::silenced(g, p));
+    let options = f(g, c, p, Some(false))?;
+    // an ability is not cast: "can't cast" does not stop it, and most of these may be used at any time
+    let usable = |g: &Game, label: &str| {
+        let timing = if activated_label(label) { on_time || !sorcery_ability(label) } else { on_time && !silenced };
+        timing && hand_activation_problem(g, p, c, label).is_none()
+    };
+    let mut out: Vec<(String, Opt)> = options
         .into_iter()
-        .filter(|o| o.act.is_some() && !plain_cast(o, c) && !(needled && activated_label(&o.label)))
+        .filter(|o| o.act.is_some() && !plain_cast(o, c) && usable(g, &o.label))
         .map(|o| (named(g, c, &o.label), o))
         .collect();
-    if out.is_empty() && !needled {
-        out.extend(forced_gy(g, c)); // (Reassembling Skeleton: an activated ability)
+    if out.is_empty() {
+        out.extend(forced_gy(g, c).filter(|(_, o)| usable(g, &o.label)));
     }
     Ok(out)
+}
+
+/// the graveyard abilities that are used only as a sorcery (unearth and encore by their rules, Gryff's Boon by its text)
+fn sorcery_ability(label: &str) -> bool {
+    let l = label.to_lowercase();
+    l.split(|c: char| !c.is_ascii_alphabetic()).any(|w| matches!(w, "unearth" | "encore"))
+        || l == "gryff's boon (graveyard)"
 }
 
 /// The hook options of land l.
@@ -124,7 +181,7 @@ pub fn land_alts(g: &mut Game, p: PlayerId, l: PermId) -> Res<Vec<(String, Opt)>
 
 /// Does the card have a hook the person's menus should look at? (a cheap test for the page)
 pub fn hand_hook(g: &Game, c: CardId) -> bool {
-    super::specs::spec(&g.db.get(c).name).is_none() && g.registry.get(c).is_some_and(|i| i.hand_options.is_some())
+    !own_cast_only(g, c) && g.registry.get(c).is_some_and(|i| i.hand_options.is_some())
 }
 pub fn gy_hook(g: &Game, c: CardId) -> bool {
     g.registry.get(c).is_some_and(|i| i.gy_options.is_some())
@@ -135,6 +192,9 @@ pub fn land_hook(g: &Game, l: PermId) -> bool {
 
 /// Run one hook option for the person. Ok(None) when it was done (or the person backed out); else why not.
 pub fn run(g: &mut Game, p: PlayerId, c: CardId, o: &Opt) -> Res<Why> {
+    if let Some(why) = hand_activation_problem(g, p, c, &o.label) {
+        return Ok(Some(why));
+    }
     let Some(a) = &o.act else { return Ok(None) };
     let did = crate::ai::act::perform(g, p, a)?;
     crate::engine::life::check_state(g)?;
@@ -201,6 +261,14 @@ fn forced_gy(g: &Game, c: CardId) -> Option<(String, Opt)> {
             forced("mayhem {B}: cast it from your graveyard (discarded this turn)", kefka::mayhem_go, n)
         }
         "Reassembling Skeleton" => forced("{1}{B}: return it to the battlefield tapped", t3::skeleton_go, n),
+        "Earthquake Dragon" => forced("Earthquake Dragon: back to hand", crate::impls::t45_miirym::earthquake_go, n),
+        "Multani, Yavimaya's Avatar" => forced("Multani (graveyard)", crate::impls::partials::multani_go, n),
+        "Crown of Skemfar" => forced("return Crown of Skemfar to hand", crate::impls::t12_lathril::crown_go, n),
+        "Otharri, Suns' Glory" => {
+            forced("Otharri, Suns' Glory (return from the graveyard)", crate::impls::t12_isshin::otharri_return, n)
+        }
+        "Postmortem Professor" => forced("Postmortem Professor (return)", kefka::professor_go, n),
+        "Archfiend of Sorrows" => forced("unearth Archfiend of Sorrows", crate::impls::partials::archfiend_go, n),
         _ => return None,
     })
 }
@@ -227,4 +295,39 @@ fn forced_land(g: &Game, l: PermId) -> Option<(String, Opt)> {
         ),
         _ => return None,
     })
+}
+
+#[cfg(test)]
+mod label_tests {
+    use super::activated_label;
+    #[test]
+    fn cast_descriptions_are_not_activated_abilities() {
+        for label in [
+            "Cyclonic Rift (overloaded)",
+            "cast it and put it onto the battlefield",
+            "cast Unearth",
+            "cast it face down for {3} (morph / disguise)",
+            "Demonic Embrace (graveyard)",
+            "escape Uro",
+            "Twinned Vision (flashback)",
+            "Rona, Sheoldred's Faithful (graveyard, discarding two cards)",
+        ] {
+            assert!(!activated_label(label), "{label}");
+        }
+    }
+    #[test]
+    fn nonkeyword_hand_and_graveyard_activations_are_recognized() {
+        for label in [
+            "Radiant Solar (discard: venture, gain 3)",
+            "return Reassembling Skeleton",
+            "{1}{B}: return it to the battlefield tapped",
+            "Gryff's Boon (graveyard)",
+            "Multani (graveyard)",
+            "Otharri, Suns' Glory (return from the graveyard)",
+            "return Crown of Skemfar to hand",
+            "Postmortem Professor (return)",
+        ] {
+            assert!(activated_label(label), "{label}");
+        }
+    }
 }

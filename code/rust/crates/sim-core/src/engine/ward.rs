@@ -10,17 +10,22 @@
 //! warded target was priced with the ward in `removal_options`); a person is asked.
 
 use crate::cardcode;
-use crate::engine::mana::{can_pay, pay};
+use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell};
 use crate::engine::values::*;
 use crate::engine::zones::*;
 use crate::flow::Res;
-use crate::ids::{PermId, PlayerId};
+use crate::ids::{CardId, PermId, PlayerId};
 use crate::state::Game;
 use crate::tag::Tag;
+use std::borrow::Cow;
 
 /// `actor`'s spell or ability targets permanent `m`: false if a ward on it counters the spell or ability (the
 /// effect does not happen), true if there is no ward or it was paid. Targeting your own permanent never wards.
 pub fn pay_ward(g: &mut Game, actor: PlayerId, m: PermId) -> Res<bool> {
+    crate::engine::damage::ward(g, actor, m)
+}
+
+pub(crate) fn pay_ward_once(g: &mut Game, actor: PlayerId, m: PermId) -> Res<bool> {
     let prev = g.pay_for.take();
     let result = pay_ward_inner(g, actor, m);
     g.pay_for = prev;
@@ -29,7 +34,7 @@ pub fn pay_ward(g: &mut Game, actor: PlayerId, m: PermId) -> Res<bool> {
 
 fn pay_ward_inner(g: &mut Game, actor: PlayerId, m: PermId) -> Res<bool> {
     let owner = g.perm(m).owner;
-    if actor == owner || !g.perm(m).on_bf {
+    if actor == owner || !g.perm(m).on_bf || g.perm(m).phased {
         return Ok(true);
     }
     let name = g.perm(m).name;
@@ -38,7 +43,7 @@ fn pay_ward_inner(g: &mut Game, actor: PlayerId, m: PermId) -> Res<bool> {
         Ok(false)
     };
     // ward {N}
-    let ward = g.perm(m).cd.map_or(0, |c| g.db.get(c).ward) + cardcode::aura_ward(g, m);
+    let ward = mana_ward(g, m);
     if ward > 0 {
         if crate::human::is_human(g, actor) {
             let prompt = format!("{}: ward {{{ward}}}: pay it or the spell or ability is countered?", shown(g, m));
@@ -52,7 +57,7 @@ fn pay_ward_inner(g: &mut Game, actor: PlayerId, m: PermId) -> Res<bool> {
             pay(g, actor, ward, "", false)?;
         }
     }
-    if card_tag(g, m, Tag::Sauron) {
+    if crate::engine::chars::abilities_on(g, m) && card_tag(g, m, Tag::Sauron) {
         // Sauron's ward: sacrifice a legendary artifact or creature
         let legs = ward_legends(g, actor);
         if crate::human::is_human(g, actor) && !legs.is_empty() {
@@ -73,6 +78,12 @@ fn pay_ward_inner(g: &mut Game, actor: PlayerId, m: PermId) -> Res<bool> {
             let Some(x) = min_by(&legs, |x| pval(g, x)) else { return countered(g) };
             die(g, x, "sac")?;
         }
+    }
+    // Forum Necroscribe's "Ward—Discard a card" and Strife Scholar's "Ward—Pay 2 life"
+    match card_ward(g, m) {
+        Some(CardWard::Discard) if !pay_discard_ward(g, actor, m)? => return countered(g),
+        Some(CardWard::Life) if !pay_life_ward(g, actor, m)? => return countered(g),
+        _ => {}
     }
     // --- Tiers 4/5 (krenko): Hexing Squelcher's "Ward—Pay 2 life" (on itself and its controller's other creatures)
     if !crate::impls::t45_krenko::life_ward(g, actor, m)? {
@@ -99,6 +110,75 @@ fn pay_ward_inner(g: &mut Game, actor: PlayerId, m: PermId) -> Res<bool> {
     Ok(true)
 }
 
+/// the wards printed on one card each that are not mana and not permanents
+#[derive(Clone, Copy, PartialEq)]
+enum CardWard {
+    /// Forum Necroscribe: discard a card
+    Discard,
+    /// Strife Scholar: pay 2 life
+    Life,
+}
+
+fn card_ward(g: &Game, m: PermId) -> Option<CardWard> {
+    let name = &g.db.get(g.perm(m).cd?).name;
+    let ward = match name.split(" // ").next() {
+        Some("Forum Necroscribe") => CardWard::Discard,
+        Some("Strife Scholar") => CardWard::Life,
+        _ => return None,
+    };
+    crate::engine::chars::abilities_on(g, m).then_some(ward)
+}
+
+fn pay_discard_ward(g: &mut Game, actor: PlayerId, m: PermId) -> Res<bool> {
+    let hand = hand_proper(g, actor);
+    if hand.is_empty() {
+        return Ok(false);
+    }
+    if crate::human::is_human(g, actor) {
+        let prompt = format!("{}: ward - discard a card, or it is countered", shown(g, m));
+        let cancel = Some("let it be countered");
+        let Some(c) = crate::human::gaps_t2::pick_card(g, actor, &hand, &prompt, cancel)? else { return Ok(false) };
+        discard_cards(g, actor, &[c])?;
+    } else {
+        crate::engine::cast::discard_worst(g, actor, 1)?;
+    }
+    Ok(true)
+}
+
+/// (the AI keeps its life above 0; a person may pay with 2 life or more)
+fn pay_life_ward(g: &mut Game, actor: PlayerId, m: PermId) -> Res<bool> {
+    let human = crate::human::is_human(g, actor);
+    if g.player(actor).life < 2 || (!human && g.player(actor).life <= 2) {
+        return Ok(false);
+    }
+    if human {
+        let prompt = format!("Ward (pay 2 life) on {}: pay 2 life, or the spell is countered?", shown(g, m));
+        if !crate::human::choices::yes_no(g, actor, &prompt)? {
+            return Ok(false);
+        }
+    }
+    crate::engine::life::lose_life(g, actor, 2, Some(actor), "life", Some(false))?;
+    Ok(true)
+}
+
+/// a discard or 2-life ward that `actor` cannot pay; `spell`: the card it is casting, no longer in the hand to discard
+pub(crate) fn card_ward_blocks(g: &Game, actor: PlayerId, m: PermId, spell: Option<CardId>) -> bool {
+    match card_ward(g, m) {
+        Some(CardWard::Discard) => {
+            let hand = hand_proper(g, actor);
+            hand.len() <= usize::from(spell.is_some_and(|c| hand.contains(&c)))
+        }
+        Some(CardWard::Life) => g.player(actor).life <= 2,
+        None => false,
+    }
+}
+
+/// the ward {N} on m now: its card's own while it has its abilities, plus what is granted to it
+pub(crate) fn mana_ward(g: &Game, m: PermId) -> u32 {
+    let own = if crate::engine::chars::abilities_on(g, m) { g.perm(m).cd.map_or(0, |c| g.db.get(c).ward) } else { 0 };
+    own + cardcode::aura_ward(g, m)
+}
+
 /// the name of what m shows (a land permanent has no name of its own)
 fn shown(g: &Game, m: PermId) -> String {
     g.perm(m).cd.map_or_else(|| g.perm(m).name.to_string(), |c| g.db.get(c).name.to_string())
@@ -108,8 +188,12 @@ fn shown(g: &Game, m: PermId) -> String {
 /// "sacrifice a legendary artifact or creature", Hexing Squelcher's "pay 2 life", Prismari's "pay 5 life" and Valgavoth's
 /// "sacrifice three nonland permanents": the wards `pay_ward` pays
 pub fn has_ward(g: &Game, m: PermId) -> bool {
-    g.perm(m).cd.map_or(0, |c| g.db.get(c).ward) + cardcode::aura_ward(g, m) > 0
-        || card_tag(g, m, Tag::Sauron)
+    if !g.perm(m).on_bf || g.perm(m).phased {
+        return false;
+    }
+    mana_ward(g, m) > 0
+        || (crate::engine::chars::abilities_on(g, m) && card_tag(g, m, Tag::Sauron))
+        || card_ward(g, m).is_some()
         || crate::impls::t45_krenko::has_life_ward(g, m)
         || crate::impls::t6_scion::has_life_ward(g, m)
         || crate::impls::t12_kaalia_sythis::has_sac_ward(g, m)
@@ -125,23 +209,135 @@ pub fn ward_affordable(g: &Game, actor: PlayerId, m: PermId, extra_generic: u32,
     if g.perm(m).owner == actor {
         return true;
     }
-    let ward = g.perm(m).cd.map_or(0, |c| g.db.get(c).ward) + cardcode::aura_ward(g, m);
+    let ward = mana_ward(g, m);
     if ward > 0 && !can_pay(g, actor, extra_generic + ward, pips, false) {
         return false;
     }
-    if card_tag(g, m, Tag::Sauron) && ward_legends(g, actor).is_empty() {
+    if crate::engine::chars::abilities_on(g, m) && card_tag(g, m, Tag::Sauron) && ward_legends(g, actor).is_empty() {
         return false;
     }
     !crate::impls::t12_kaalia_sythis::ward_blocks(g, actor, m)
+        && !card_ward_blocks(g, actor, m, None)
         && !sac_ward_blocks(g, actor, m)
         && !crate::impls::fullauto_fixes::mv_ward_blocks(g, actor, m)
 }
 
+/// The AI's targets for one spell or ability with several (CR 702.21a: one unpaid ward counters all of it). `ranked`
+/// is (candidate, its group), best first; `max[group]` is how many targets that group takes. A candidate is kept only
+/// when `actor` can and will pay its ward on top of the wards of those already kept: each is paid in turn, on a copy of
+/// the game, by the code that pays at resolution. Returned in that order, which is the order to settle the wards in.
+pub(crate) fn ward_picks(g: &Game, actor: PlayerId, ranked: &[(PermId, usize)], max: &[usize]) -> Vec<PermId> {
+    picks(g, actor, ranked, max, false).into_iter().map(|x| x.0).collect()
+}
+
+/// `ward_picks` for up to n targets of one kind
+pub(crate) fn pick_n(g: &Game, actor: PlayerId, best_first: &[PermId], n: usize) -> Vec<PermId> {
+    let ranked: Vec<(PermId, usize)> = best_first.iter().map(|&m| (m, 0)).collect();
+    ward_picks(g, actor, &ranked, &[n])
+}
+
+/// can actor target all of these at once: every ward paid on top of those before it
+pub(crate) fn pays_all(g: &Game, actor: PlayerId, ms: &[PermId]) -> bool {
+    pick_n(g, actor, ms, ms.len()).len() == ms.len()
+}
+
+/// one target for each of the groups, every one mandatory ("target artifact, target creature ..."; one permanent may
+/// be the target of two of them): in the groups' order, or None if they cannot all be paid for. Unwarded candidates
+/// are tried first when the best ones cannot be.
+pub(crate) fn ward_picks_each(g: &Game, actor: PlayerId, groups: &[Vec<PermId>]) -> Option<Vec<PermId>> {
+    let mut ranked: Vec<(PermId, usize)> =
+        groups.iter().enumerate().flat_map(|(i, ms)| ms.iter().map(move |&m| (m, i))).collect();
+    let max = vec![1; groups.len()];
+    for unwarded_first in [false, true] {
+        if unwarded_first {
+            ranked.sort_by_key(|&(m, i)| (i, has_ward(g, m)));
+        }
+        let got = picks(g, actor, &ranked, &max, true);
+        if got.len() == groups.len() {
+            let mut out = got;
+            out.sort_by_key(|x| x.1);
+            return Some(out.into_iter().map(|x| x.0).collect());
+        }
+    }
+    None
+}
+
+fn picks(g: &Game, actor: PlayerId, ranked: &[(PermId, usize)], max: &[usize], again: bool) -> Vec<(PermId, usize)> {
+    let mut left = max.to_vec();
+    let mut paid: Option<Game> = None;
+    let mut out: Vec<(PermId, usize)> = vec![];
+    // a person is asked as the wards are settled: here only what their mana can pay for together (a copy of the game
+    // would pay as the AI does, and not from their pool)
+    let person = crate::human::is_human(g, actor);
+    let mut mana = 0;
+    for &(m, group) in ranked {
+        if left[group] == 0 || out.iter().any(|x| x.0 == m && (!again || x.1 == group)) {
+            continue;
+        }
+        let now = paid.as_ref().unwrap_or(g);
+        // (a ward already paid for this spell or ability is not paid again)
+        if now.perm(m).owner != actor
+            && has_ward(now, m)
+            && crate::engine::damage::ward_paid(now, actor, m) != Some(true)
+        {
+            if person {
+                let n = mana + mana_ward(g, m);
+                if n > 0 && !crate::human::mana::can_tap_to_pay(g, actor, n, "") {
+                    continue;
+                }
+                mana = n;
+                left[group] -= 1;
+                out.push((m, group));
+                continue;
+            }
+            let mut next = crate::impls::near_death::copy_of(now);
+            // as `damage::targeted` settles them: one event, what a payment triggers waits for its end
+            next.resolving += 1;
+            next.dmg_event.get_or_insert_with(Default::default);
+            if !matches!(crate::engine::damage::ward(&mut next, actor, m), Ok(true)) {
+                continue;
+            }
+            paid = Some(next);
+        }
+        left[group] -= 1;
+        out.push((m, group));
+    }
+    out
+}
+
+/// The board as it is once `p` has paid for the spell it is about to cast (`pay`): what is left for the wards of its
+/// targets. g itself when no opponent's permanent has a ward; None if `pay` cannot pay.
+pub(crate) fn once_paid(g: &Game, p: PlayerId, pay: impl FnOnce(&mut Game) -> Res<bool>) -> Option<Cow<'_, Game>> {
+    if !g.opps(p).any(|q| g.player(q).perms.iter().chain(&g.player(q).lands).any(|&m| has_ward(g, m))) {
+        return Some(Cow::Borrowed(g));
+    }
+    let mut paid = crate::impls::near_death::copy_of(g);
+    paid.resolving += 1; // nothing the payment triggers resolves before the spell is cast
+    matches!(pay(&mut paid), Ok(true)).then_some(Cow::Owned(paid))
+}
+
+/// `once_paid` for how much a card is worth casting, which is also asked when nobody is about to cast it (a tutor, a
+/// discard): the board as it is when its cost cannot be paid now
+pub(crate) fn once_cast(g: &Game, p: PlayerId, c: CardId) -> Cow<'_, Game> {
+    once_paid(g, p, |g| pay_printed(g, p, c)).unwrap_or(Cow::Borrowed(g))
+}
+
+/// pay c's cost (a spell with no X, for `once_paid`)
+pub(crate) fn pay_printed(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
+    let (gn, pips) = cost_of(g, p, c);
+    let paid = can_pay_spell(g, p, c, gn, &pips, false) && pay_spell(g, p, c, gn, &pips, false)?;
+    // on the stack now: not a card a discard ward could take
+    if let Some(i) = g.player(p).hand.iter().position(|&x| x == c) {
+        g.player_mut(p).hand.remove(i);
+    }
+    Ok(paid)
+}
+
 // ================================================================== Ward—Sacrifice N permanents
 /// The cards with "Ward—Sacrifice N permanents" (any permanents, lands and Treasure, Food, Clue and Blood tokens included),
-/// by name, with N. Ulamog, the Defiler's "Ward—Sacrifice two permanents" is one more row (its code is not built yet).
+/// by name, with N. Ulamog, the Defiler's "Ward—Sacrifice two permanents" uses the same path.
 /// Valgavoth's nonland version is `t12_kaalia_sythis::sac_ward`.
-pub const SAC_WARDS: &[(&str, usize)] = &[("Emrakul, the Exigent Doom", 3)];
+pub const SAC_WARDS: &[(&str, usize)] = &[("Emrakul, the Exigent Doom", 3), ("Ulamog, the Defiler", 2)];
 
 /// PROVISIONAL: what the AI counts as lost with a token it sacrifices (a Treasure is worth the most: it is mana)
 const WARD_TOKEN_WORTH: [(&str, f64); 4] = [("Food", 0.3), ("Blood", 0.3), ("Clue", 0.6), ("Treasure", 1.0)];
@@ -152,6 +348,9 @@ pub const WARD_KEEP_LANDS: usize = 4;
 
 /// N, if m has a sacrifice-N-permanents ward
 pub fn sac_ward_n(g: &Game, m: PermId) -> Option<usize> {
+    if !crate::engine::chars::abilities_on(g, m) {
+        return None;
+    }
     let name = &*g.perm(m).name;
     SAC_WARDS.iter().find(|w| w.0 == name).map(|w| w.1)
 }

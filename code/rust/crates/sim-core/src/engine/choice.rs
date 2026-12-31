@@ -188,13 +188,24 @@ pub fn perm_legal(
 /// is player `q` a legal target of `ctl`'s ability, by `filter`: still in the game, not unable to be targeted (Leyline
 /// of Sanctity and Shalai keep an opponent from targeting them)
 pub fn player_legal(g: &Game, ctl: PlayerId, q: PlayerId, filter: &dyn Fn(&Game, PlayerId) -> bool) -> bool {
-    legal::player_targetable(g, q) && (q == ctl || !crate::engine::values::player_hexproof(g, q)) && filter(g, q)
+    crate::engine::values::may_target_player(g, ctl, q, g.targeting) && filter(g, q)
 }
 
 /// is graveyard card `c` still in `owner`'s graveyard (CR 400.7: a card that left it is a new object; the engine has no
 /// zone-change identity for cards, so one that left and came back counts as the same: named limit L1)
 pub fn card_legal(g: &Game, owner: PlayerId, c: CardId) -> bool {
     g.player(owner).gy.contains(&c)
+}
+
+/// the opponents `p`'s spell or ability may target: where the AI picks the player of a drain, a ping or any other
+/// "target opponent" or "target player"
+pub fn target_opps(g: &Game, p: PlayerId) -> Vec<PlayerId> {
+    let mut out: Vec<PlayerId> = g.opps(p).filter(|&q| player_legal(g, p, q, &|_, _| true)).collect();
+    // one whose life can't change may be targeted, and the AI picks it only where there is no other
+    if out.iter().any(|&q| !g.player(q).life_locked) {
+        out.retain(|&q| !g.player(q).life_locked);
+    }
+    out
 }
 
 // ------------------------------------------------------------------ the spec
@@ -625,8 +636,7 @@ pub fn players_where(g: &Game, ctl: PlayerId, filter: &dyn Fn(&Game, PlayerId) -
 
 /// every creature, planeswalker and player that `ctl`'s damage from `src` may hit ("any target")
 pub fn any_target(g: &Game, ctl: PlayerId, src: Option<PermId>) -> Vec<Tgt> {
-    let colours = src.map_or(Colors::NONE, |s| colors_of(g, s));
-    choices::damage_targets(g, ctl, colours)
+    choices::targets_by(g, ctl, choices::by(g, src))
         .into_iter()
         .filter(|t| match *t {
             Target::Player(q) => player_legal(g, ctl, q, &|_, _| true),
@@ -640,7 +650,7 @@ pub fn any_target(g: &Game, ctl: PlayerId, src: Option<PermId>) -> Vec<Tgt> {
 pub fn any_target_legal(g: &Game, ctl: PlayerId, src: Option<PermId>, t: Tgt) -> bool {
     match t {
         Tgt::Perm(m) => any_target(g, ctl, src).contains(&Tgt::Perm(m)),
-        Tgt::Player(q) => player_legal(g, ctl, q, &|_, _| true),
+        Tgt::Player(q) => any_target(g, ctl, src).contains(&Tgt::Player(q)),
         _ => false,
     }
 }

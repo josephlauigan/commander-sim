@@ -195,12 +195,16 @@ fn the_drain_loops_are_in_the_combo_catalogue() {
     assert!(!(combos::all()[i].ready)(&g, P0).0);
     perm(&mut g, P0, "Vito, Thorn of the Dusk Rose");
     assert!(!(combos::all()[i].ready)(&g, P0).0, "one half only");
+    perm(&mut g, P0, "Blood Artist"); // what starts the loop: a creature to sacrifice for a drain
+    perm(&mut g, P0, "Viscera Seer");
     hand(&mut g, P0, &["Exquisite Blood"]);
     let (ok, keys, cast) = (combos::all()[i].ready)(&g, P0);
     assert!(ok && keys.len() == 1 && cast.len() == 1, "Vito out, Exquisite Blood to cast");
     let mut g = edgar();
     perm(&mut g, P0, "Sanguine Bond");
     perm(&mut g, P0, "Bloodthirsty Conqueror");
+    perm(&mut g, P0, "Blood Artist"); // what starts the loop: a creature to sacrifice for a drain
+    perm(&mut g, P0, "Viscera Seer");
     assert!((combos::all()[i].ready)(&g, P0).0, "Sanguine Bond + Bloodthirsty Conqueror");
     let mut g = edgar();
     perm(&mut g, P0, "Sanguine Bond");

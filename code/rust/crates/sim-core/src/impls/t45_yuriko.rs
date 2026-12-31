@@ -271,6 +271,7 @@ fn nashi(g: &mut Game, src: Src, p: PlayerId, a: PermId, _d: PlayerId, _dmg: i32
     crate::glog!(g, "    {} casts {} with Nashi for {} life", pname(g, p), cname(g, c), mv);
     g.player_mut(p).hand.push(c);
     let own = if q == p { None } else { Some(q) };
+    crate::engine::cast::clear_mana_record(g);
     cast_card(g, p, c, "hand", Ctx { owner: own, ..Ctx::default() })?;
     Ok(())
 }
@@ -541,13 +542,17 @@ fn mastery_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 
 // ======================================================== Scheming Symmetry
 /// you and the opponent who threatens least each put a card from the library on top
-fn symmetry(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
-    let opps: Vec<PlayerId> = g.opps(p).collect();
+fn symmetry(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
+    // "choose two target players"
+    let colours = g.db.get(c).colors;
+    let opps = crate::engine::values::target_opponents(g, p, colours);
     let other = opps
         .iter()
         .copied()
         .min_by(|&a, &b| threat(g, p, a).partial_cmp(&threat(g, p, b)).unwrap_or(std::cmp::Ordering::Equal));
-    tutor_to_top(g, p, "any", 0, "Scheming Symmetry")?;
+    if crate::engine::values::may_target_player(g, p, p, colours) {
+        tutor_to_top(g, p, "any", 0, "Scheming Symmetry")?;
+    }
     if let Some(q) = other {
         crate::glog!(g, "    {} also searches (Scheming Symmetry)", pname(g, q));
         tutor_to_top(g, q, "any", 0, "Scheming Symmetry")?;
@@ -722,7 +727,6 @@ fn pathway_face(g: &Game, p: PlayerId, l: PermId) -> &'static str {
 }
 
 fn pathway_etb(g: &mut Game, p: PlayerId, l: PermId) -> Res {
-    crate::impls::t6_lands::traitors_check(g, p, l)?;
     let face = pathway_face(g, p, l);
     g.perm_mut(l).data.set(DataKey::ChosenColor, Val::Str(face));
     crate::glog!(

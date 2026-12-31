@@ -201,6 +201,11 @@ pub fn xtutor_rule(g: &Game, c: CardId) -> Option<Box<dyn Fn(CardId) -> bool + '
     if !g.settings.xtutor || d.land || d.perm || !d.tag(Tag::Xtutor) {
         return None;
     }
+    xtutor_filter(g, c)
+}
+/// The real eligibility filter, independent of whether line planning is enabled.
+pub fn xtutor_filter(g: &Game, c: CardId) -> Option<Box<dyn Fn(CardId) -> bool + '_>> {
+    let d = g.db.get(c);
     let creature = |x: CardId| g.db.get(x).creature;
     match &*d.name {
         "Finale of Devastation" | "Chord of Calling" | "Nature's Rhythm" => Some(Box::new(creature)),

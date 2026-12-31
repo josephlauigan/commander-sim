@@ -179,7 +179,6 @@ fn decking_during_multidraw_loses_before_miracle_can_resolve() {
 }
 
 #[test]
-#[ignore = "existing Aetherflux Reservoir defect, ticket: engine/cast.rs dispatches it for instants and sorceries only (fails for an ordinary paid cast too)"]
 fn artifact_cast_triggers_reservoir_and_preserves_karns_artifact_mana() {
     let mut g = game();
     perm(&mut g, P0, MM);

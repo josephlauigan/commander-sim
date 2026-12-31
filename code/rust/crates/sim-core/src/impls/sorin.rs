@@ -13,11 +13,11 @@
 
 use crate::cards::{CardDb, Types};
 use crate::engine::chars::card_types;
-use crate::engine::values::{colors_of, player_hexproof_from, protected_from, threat, untargetable};
+use crate::engine::values::{colors_of, protected_from, threat, untargetable};
 use crate::engine::zones::{Enter, enter, max_by};
 use crate::flow::Res;
 use crate::hooks::{Registry, Src};
-use crate::human::{Target, choices, legal};
+use crate::human::{Target, choices};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::impls::common::{WalkerAb, walker};
 use crate::state::{CopyExc, Game};
@@ -38,9 +38,8 @@ fn grant(g: &Game, src: Src, m: PermId, kw: Sym) -> bool {
 /// who the AI's +2 hits: a player at 1 life, an opposing planeswalker at 1 loyalty, else the most threatening opponent
 fn plus_target(g: &Game, p: PlayerId, src: PermId) -> Option<Target> {
     let cols = colors_of(g, src);
-    let players: Vec<PlayerId> =
-        g.opps(p).filter(|&q| legal::player_targetable(g, q) && !player_hexproof_from(g, q, cols)).collect();
-    if let Some(&q) = players.iter().find(|&&q| g.player(q).life <= 1) {
+    let players = crate::engine::values::target_opponents(g, p, cols);
+    if let Some(&q) = players.iter().find(|&&q| crate::engine::life::damage_kills(g, Some(p), Some(src), q, 1)) {
         return Some(Target::Player(q));
     }
     for q in g.opps(p) {
@@ -62,7 +61,7 @@ fn plus_target(g: &Game, p: PlayerId, src: PermId) -> Option<Target> {
 
 fn plus_val(g: &Game, p: PlayerId, src: PermId) -> Option<f64> {
     match plus_target(g, p, src)? {
-        Target::Player(q) if g.player(q).life <= 1 => Some(8.0),
+        Target::Player(q) if crate::engine::life::damage_kills(g, Some(p), Some(src), q, 1) => Some(8.0),
         _ => Some(2.0),
     }
 }

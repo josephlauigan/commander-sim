@@ -905,7 +905,7 @@ Deck key `korvold`, `decklists/JD/korvold_treasure_hoard.md`. Tiers t4-t5 (place
 
 ### Changes
 
-- **2026-12-30 (new deck; JD; list only, not simulated).** Built from the broken-up Loot and Arzakon decks: Treasure makers feed Korvold, with Kiki-Jiki and Zealous Conscripts, Revel in Riches, Hellkite Tyrant and drains as finishes. Dockside Extortionist takes the slot planned for Jeska's Will, and JD's own Big Score the one planned for Atsushi, the Blazing Sky (JD). Five Game Changers; three banned cards under JD's house rule (Dockside Extortionist, Mana Crypt, Yawgmoth's Bargain). 22 proxies.
+- **2026-12-30 (new deck; JD; list only, not simulated).** Built from the broken-up Loot and Arzakon decks: Treasure makers feed Korvold, with Kiki-Jiki and Zealous Conscripts, Revel in Riches, Hellkite Tyrant and drains as finishes. Dockside Extortionist takes the slot planned for Jeska's Will, and JD's own Big Score the one planned for Atsushi, the Blazing Sky (JD). Five Game Changers; three banned cards under JD's house rule (Dockside Extortionist, Mana Crypt, Yawgmoth's Bargain). 29 proxies (JD's tagged list).
 
 ## Vren, the Relentless — Gift and Switch (Bracket 3)
 
@@ -913,7 +913,7 @@ Deck key `vren`, `decklists/JD/vren_gift_and_switch.md`. Tiers t3-t4 (placeholde
 
 ### Changes
 
-- **2026-12-30 (new deck; JD; list only, not simulated).** JD's first control deck: removal that hands out tokens becomes Rats with Vren out, and Polymorph effects turn those tokens into Hullbreaker Horror, Tidespout Tyrant or Toxrill. Necrodominance takes the slot planned for Kindred Discovery (JD). Three Game Changers, 21 proxies.
+- **2026-12-30 (new deck; JD; list only, not simulated).** JD's first control deck: removal that hands out tokens becomes Rats with Vren out, and Polymorph effects turn those tokens into Hullbreaker Horror, Tidespout Tyrant or Toxrill. Necrodominance takes the slot planned for Kindred Discovery (JD). Three Game Changers, 35 proxies (JD's tagged list).
 
 ## Loot, the Pathfinder — Dragons, Treasure and Blink (Bracket 4)
 

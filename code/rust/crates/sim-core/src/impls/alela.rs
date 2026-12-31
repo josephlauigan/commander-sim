@@ -15,7 +15,7 @@
 //! for t2.blink / blink_value and marchesa.best_steal / steal in `galadriel.rs`.
 
 use super::common::{
-    AURA, AuraSpec, WalkerAb, allowed, aura, best_opp_creature, best_opp_nonland, oring_exile, oring_return,
+    AURA, AuraSpec, ExileText, WalkerAb, allowed, aura, best_opp_creature, best_opp_nonland, oring_exile, oring_return,
     round_stamp, uses, walker,
 };
 use super::galadriel::{best_steal, blink, blink_value, steal};
@@ -29,6 +29,7 @@ use crate::engine::mana::{can_pay, can_pay_spell, cost_of, land_colors_now, pay,
 use crate::engine::removal::{apply_removal, legal_targets};
 use crate::engine::repl;
 use crate::engine::stack::{ability_run, ability_run_w, ability_window, counter_window, may_window, trigger_window};
+use crate::engine::tutors::shuffle_only;
 use crate::engine::tutors::{card_worth, shuffle_library};
 use crate::engine::values::{card_name, colors_of, epow, etgh, no_sac, pval, untargetable};
 use crate::engine::zones::{
@@ -446,6 +447,10 @@ fn transmute(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Ve
     if post.is_none() || g.active != Some(p) || !g.player(p).hand.contains(&c) || !can_pay(g, p, 1, "UU", false) {
         return Ok(vec![]);
     }
+    if crate::human::is_human(g, p) {
+        // the card is theirs to choose as the search resolves
+        return Ok(vec![plan(1.0, "transmute Muddle the Mixture".into(), transmute_go, pack(c.0 as u32, c.0 as u32))]);
+    }
     let cs: Vec<CardId> = searchable(g, p).into_iter().filter(|&x| g.db.get(x).cmc == 2).collect();
     let Some(best) = max_by(&cs, |x| card_worth(g, p, x, false)) else { return Ok(vec![]) };
     let gain = card_worth(g, p, best, false) - card_worth(g, p, c, false);
@@ -459,30 +464,34 @@ fn transmute(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Ve
 fn transmute_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let (c, best) = unpack(arg);
     let (c, best) = (CardId(c as u16), CardId(best as u16));
-    if !g.player(p).hand.contains(&c) || !can_pay(g, p, 1, "UU", false) || !g.player(p).library.contains(&best) {
+    let person = crate::human::is_human(g, p);
+    let listed = person || g.player(p).library.contains(&best);
+    if !g.player(p).hand.contains(&c) || !can_pay(g, p, 1, "UU", false) || !listed {
         return Ok(false);
     }
     pay(g, p, 1, "UU", false)?;
     remove_first(&mut g.player_mut(p).hand, c);
     g.player_mut(p).gy.push(c);
-    ability_run_w(g, p, None, Some(c), "transmute", None, None, 0.0, |g, is_copy| {
-        let mut best = best;
-        if is_copy && crate::human::is_human(g, p) {
-            // a copy (a person's Rings of Brighthearth / Peter Parker's Camera) searches for a card of its own
+    ability_run_w(g, p, None, Some(c), "transmute", None, None, 0.0, |g, _| {
+        if crate::human::is_human(g, p) {
+            // a person (and each copy, Rings of Brighthearth) searches as it resolves
             let mv = g.db.get(c).cmc;
-            let prompt = format!("The copy of transmute: search your library for a card with mana value {mv}");
-            let found =
-                crate::human::choices::search(g, p, &move |g: &Game, x| g.db.get(x).cmc == mv, 1, &prompt, true)?;
-            match found.first() {
-                Some(&x) => best = x,
-                None => return Ok(()),
-            }
+            let pred = move |g: &Game, x: CardId| g.db.get(x).cmc == mv;
+            return crate::impls::t1::tutor_named(g, p, &pred, 1, "hand", "Muddle the Mixture").map(|_| ());
         }
-        if !g.player(p).library.contains(&best) {
+        // the card is chosen as the search resolves: under Aven Mindcensor one of the top four with that mana value
+        let mut best = best;
+        let seen = crate::engine::zones::searchable(g, p);
+        if !seen.contains(&best) {
+            let mv = g.db.get(c).cmc;
+            let cs: Vec<CardId> = seen.into_iter().filter(|&x| !g.db.get(x).land && g.db.get(x).cmc == mv).collect();
+            best = crate::engine::zones::max_by(&cs, |x| card_worth(g, p, x, false)).unwrap_or(best);
+        }
+        let found = crate::engine::zones::take_found(g, p, best);
+        shuffle_library(g, p);
+        if !found {
             return Ok(());
         }
-        remove_first(&mut g.player_mut(p).library, best);
-        shuffle_library(g, p);
         g.player_mut(p).hand.push(best);
         crate::glog!(g, "  {} transmutes Muddle the Mixture for {}", pname(g, p), g.db.get(best).name);
         Ok(())
@@ -763,7 +772,7 @@ fn prison(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     }
     let o = g.perm(src).owner;
     if trigger_window(g, o, Some(src), "exile a permanent; you get {E}{E}", Some(5.0))? && controls(g, o, src) {
-        oring_exile(g, src, o, |_, _| true, false, false)?;
+        oring_exile(g, src, o, |_, _| true, false, false, ExileText::OPPONENTS)?;
     }
     g.player_mut(o).energy += 2;
     Ok(())
@@ -778,7 +787,11 @@ fn prison_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
     if p != g.perm(src).owner {
         return Ok(());
     }
-    if g.player(p).energy >= 1 && g.perm(src).data.truthy(DataKey::Oring) {
+    let has = g.player(p).energy >= 1 && g.perm(src).data.truthy(DataKey::Oring);
+    let pays = has
+        && (!crate::human::is_human(g, p)
+            || crate::human::choices::yes_no(g, p, "Static Prison: pay {E}? (otherwise it is sacrificed)")?);
+    if pays {
         g.player_mut(p).energy -= 1;
         crate::glog!(g, "    Static Prison: {} pays {{E}} ({} left)", pname(g, p), g.player(p).energy);
     } else if trigger_window(g, p, Some(src), "sacrifice it (no energy)", Some(2.0))? && controls(g, p, src) {
@@ -1578,7 +1591,7 @@ fn voucher_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
         remove_first(&mut g.player_mut(p).hand, c);
         g.player_mut(p).library.push(c);
     }
-    shuffle_library(g, p);
+    shuffle_only(g, p);
     crate::glog!(g, "  {} Credit Voucher: shuffles {} card(s) away and draws {}", pname(g, p), junk.len(), junk.len());
     draw(g, p, junk.len() as u32, false)?;
     Ok(true)

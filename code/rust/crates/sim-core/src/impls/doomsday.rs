@@ -1097,8 +1097,8 @@ fn ai_pile(g: &Game, p: PlayerId) -> Vec<CardId> {
 }
 
 fn human_pile(g: &Game, p: PlayerId) -> Res<Vec<CardId>> {
-    let pl = g.player(p);
-    let pool: Vec<CardId> = pl.library.iter().rev().chain(&pl.gy).copied().collect();
+    let library = crate::engine::zones::searchable(g, p);
+    let pool: Vec<CardId> = library.iter().rev().chain(&g.player(p).gy).copied().collect();
     let n = pool.len().min(5);
     let picked = crate::human::choices::pick_cards(
         g,
@@ -1127,21 +1127,30 @@ fn human_pile(g: &Game, p: PlayerId) -> Res<Vec<CardId>> {
 
 /// the effect: `chosen` (top first) on top of the library, the rest of library and graveyard exiled, half the life lost
 fn apply(g: &mut Game, p: PlayerId, chosen: &[CardId]) -> Res {
-    let pl = g.player_mut(p);
-    let mut all: Vec<CardId> = pl.library.drain(..).collect();
-    all.extend(pl.gy.drain(..));
+    // a search of the library and the graveyard: a card found in the library is Opposition Agent's to exile, and
+    // under Aven Mindcensor only the top four can be found there
+    let mut seen = crate::engine::zones::searchable(g, p);
     let mut keep: Vec<CardId> = vec![];
     for &c in chosen.iter().take(5) {
-        if let Some(i) = all.iter().position(|&x| x == c) {
-            all.remove(i);
+        if let Some(i) = seen.iter().position(|&x| x == c) {
+            seen.remove(i);
+            if crate::engine::zones::take_found(g, p, c) {
+                keep.push(c);
+            }
+        } else if let Some(i) = g.player(p).gy.iter().position(|&x| x == c) {
+            g.player_mut(p).gy.remove(i);
             keep.push(c);
         }
     }
+    let pl = g.player_mut(p);
+    let mut all: Vec<CardId> = std::mem::take(&mut pl.library);
+    all.append(&mut pl.gy);
     let n_exiled = all.len();
     pl.exile.extend(all);
     pl.library = keep.iter().rev().copied().collect();
     pl.stat("doomsday", 1);
-    let life = pl.life;
+    crate::engine::tutors::searched(g, p); // no shuffle: what a search sets off still sees it
+    let life = g.player(p).life;
     let names: Vec<String> = keep.iter().map(|&c| g.db.get(c).name.to_string()).collect();
     crate::glog!(
         g,
@@ -1770,7 +1779,13 @@ fn pile_ready(g: &Game, p: PlayerId) -> Ready {
     {
         return no;
     }
-    (plan_now(g, p).is_some(), vec![], vec![])
+    // Thassa's Oracle wins through its enters trigger
+    let wins = !pile_takes(g, p).is_empty() && crate::impls::line_check::enters_work(g, p, true);
+    (wins && plan_now(g, p).is_some(), vec![], vec![])
+}
+
+fn pile_takes(g: &Game, p: PlayerId) -> crate::impls::line_check::Takes {
+    crate::impls::line_check::outright(g, p)
 }
 
 fn play_pile(g: &mut Game, p: PlayerId) -> Res<bool> {
@@ -1796,6 +1811,7 @@ pub static COMBOS: [Combo; 1] = [Combo {
     ready: pile_ready,
     mana: (0, ""),
     finish: Some(finish),
+    takes: Some(pile_takes),
     xcost: &[],
     steps: &STEPS,
 }];

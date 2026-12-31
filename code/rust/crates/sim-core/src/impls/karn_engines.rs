@@ -365,9 +365,10 @@ fn mirror_land(g: &mut Game, src: Src, p: PlayerId, c: CardId) -> Res {
         return Ok(());
     }
     crate::glog!(g, "    Mirrorworks copies {}", g.db.get(c).name);
-    let tapped = crate::engine::turn::land_enters_tapped(g, o, c);
+    let tapped = crate::engine::turn::entering_tapped(g, o, c)?;
     let t = g.add_land(o, c, tapped);
     g.perm_mut(t).token = true;
+    crate::cardcode::land_etb(g, o, t)?; // the copy's own "enters" ability
     crate::engine::zones::landfall(g, o)
 }
 
@@ -596,7 +597,16 @@ fn tron_land_want(g: &Game, p: PlayerId, c: CardId) -> f64 {
 /// search p's library for a land card (any land, not only a basic) and put it onto the battlefield (tapped or not) or
 /// into the hand, then shuffle; the AI takes the one it wants most (`land_want`). The card, if one was found.
 pub fn fetch_land(g: &mut Game, p: PlayerId, to_hand: bool, tapped: bool) -> Res<Option<CardId>> {
-    let c = if crate::human::is_human(g, p) {
+    let human = crate::human::is_human(g, p);
+    // (a person's `search` has been seen already: what follows only shuffles again)
+    let shuffle = |g: &mut Game| {
+        if human {
+            crate::engine::tutors::shuffle_only(g, p);
+        } else {
+            crate::engine::tutors::shuffle_library(g, p);
+        }
+    };
+    let c = if human {
         let got = crate::human::choices::search(
             g,
             p,
@@ -609,30 +619,20 @@ pub fn fetch_land(g: &mut Game, p: PlayerId, to_hand: bool, tapped: bool) -> Res
     } else {
         let cands: Vec<CardId> =
             crate::engine::zones::searchable(g, p).into_iter().filter(|&c| g.db.get(c).land).collect();
-        let pick = max_by(&cands, |c| land_want(g, p, c));
-        if let Some(c) = pick {
-            let lib = &mut g.player_mut(p).library;
-            if let Some(i) = lib.iter().position(|&x| x == c) {
-                lib.remove(i);
-            }
-        }
-        pick
+        max_by(&cands, |c| land_want(g, p, c)).filter(|&c| crate::engine::zones::take_found(g, p, c))
     };
+    shuffle(g); // before the land's arrival sets anything off
     let Some(c) = c else {
-        crate::engine::tutors::shuffle_library(g, p);
         return Ok(None);
     };
-    if let Some(a) = crate::engine::zones::agent_for(g, p) {
-        crate::engine::zones::agent_take(g, a, p, c); // Opposition Agent
-    } else if to_hand {
+    if to_hand {
         let pl = g.player_mut(p);
         pl.hand.push(c);
         pl.seen.insert(c);
     } else {
-        g.add_land_entering(p, c, tapped);
-        crate::engine::zones::landfall(g, p)?;
+        let how = crate::engine::turn::PutIn { tapped, ..Default::default() };
+        crate::engine::turn::land_put_in(g, p, c, how)?;
     }
-    crate::engine::tutors::shuffle_library(g, p);
     crate::glog!(g, "    {} searches for {}", pname(g, p), g.db.get(c).name);
     Ok(Some(c))
 }

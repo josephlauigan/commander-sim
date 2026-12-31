@@ -10,7 +10,6 @@ use crate::cards::{CardDb, Types};
 use crate::dsl::has_kw;
 use crate::engine::choice::{self, Slot, Spec, Tgt, TrigChoice};
 use crate::engine::life::{check_state, lose_life};
-use crate::engine::removal::apply_removal;
 use crate::engine::repl;
 use crate::engine::stack::{target_window, trigger_window};
 use crate::engine::values::{etgh, indestructible, pval, untargetable};
@@ -58,15 +57,18 @@ pub fn smaug_target(g: &Game, p: PlayerId, x: i32, ok: &dyn Fn(PermId) -> bool) 
 fn smaug_pick(g: &Game, p: PlayerId, x: i32, src: PermId) -> Option<TrigChoice> {
     let legal = choice::any_target(g, p, Some(src));
     let opps: Vec<PlayerId> = g.opps(p).filter(|&q| legal.contains(&Tgt::Player(q))).collect();
-    if let Some(q) = opps.iter().copied().filter(|&q| g.player(q).life <= x).min_by_key(|&q| g.player(q).life) {
+    if let Some(q) = opps
+        .iter()
+        .copied()
+        .filter(|&q| crate::engine::life::damage_kills(g, Some(p), Some(src), q, x))
+        .min_by_key(|&q| g.player(q).life)
+    {
         return Some(TrigChoice::of_player(q));
     }
     if let Some((m, _)) = smaug_target(g, p, x, &|m| legal.contains(&Tgt::Perm(m))) {
         return Some(TrigChoice::of_perm(m));
     }
-    opps.iter()
-        .copied()
-        .min_by_key(|&q| g.player(q).life)
+    crate::engine::life::lowest_face(g, &opps)
         .map(TrigChoice::of_player)
         .or_else(|| crate::engine::zones::opposing_perm_pick(g, p, &legal))
 }
@@ -103,7 +105,7 @@ fn smaug_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerI
             Some(Tgt::Player(q)) => crate::human::Target::Player(q),
             _ => return Ok(vec![]),
         };
-        crate::human::choices::apply_damage_by(g, p, t, x, "Smaug", "burn", None)?;
+        crate::human::choices::apply_damage_by(g, p, t, x, "Smaug", "burn", crate::human::choices::by(g, Some(src)))?;
         return Ok(vec![]);
     }
     match ch.slot(0).next() {
@@ -113,23 +115,9 @@ fn smaug_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerI
         }
         Some(Tgt::Perm(m)) => {
             crate::glog!(g, "    Smaug deals {x} damage to {}", g.perm(m).name);
-            if g.perm(m).loyalty.is_some() && !g.is_creature(m) {
-                let l = g.perm(m).loyalty.unwrap_or(0) - x;
-                g.perm_mut(m).loyalty = Some(l);
-                if l <= 0 {
-                    apply_removal(g, Some(p), m, &format!("dmg{x}"), None)?;
-                }
-            } else {
-                // exactly X, counted as the trigger resolves: the target was chosen as it went on the stack, so X is
-                // not raised to what kills it now. The creature dies only if X (with damage already marked) is lethal.
-                let dealt = crate::engine::life::creature_damage(g, p, Some(src), m, x);
-                if etgh(g, m) <= dealt + crate::human::combos::marked(g, m) {
-                    apply_removal(g, Some(p), m, &format!("dmg{x}"), None)?;
-                } else if g.perm(m).owner == p || crate::engine::ward::pay_ward(g, p, m)? {
-                    crate::human::combos::mark(g, m, dealt);
-                    crate::glog!(g, "    {} survives the damage", g.perm(m).name);
-                }
-            }
+            // exactly X, counted as the trigger resolves: the target was chosen as it went on the stack, so X is not
+            // raised to what kills it now. A creature dies only if X (with damage already marked) is lethal.
+            crate::engine::life::aimed_damage(g, p, Some(src), m, x, None)?;
         }
         _ => {}
     }

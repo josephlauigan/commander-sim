@@ -119,6 +119,15 @@ fn offered(key: &str, name: &str, land: bool, active: PlayerId, step: Step) -> R
                 g.player_mut(P0).pool.add(c, n);
             }
         }
+        if name == "Mondrak, Glory Dominus" {
+            // {1}{W/P}{W/P} from the person's pool, and two others to sacrifice
+            for (c, n) in [('W', 2), ('C', 1)] {
+                g.player_mut(P0).pool.add(c, n);
+            }
+            for _ in 0..2 {
+                token(&mut g, P0, 1);
+            }
+        }
         if name == "Wishclaw Talisman" {
             // Its {1} activation is paid from a person's floating pool, not the fixture's untapped lands.
             g.player_mut(P0).pool.add('C', 1);
@@ -210,11 +219,9 @@ fn every_activated_ability_of_the_owned_decks_is_offered_to_a_person() {
 /// cannot activate these in practice mode (or only when the AI's own conditions say so). Fixing one means taking it
 /// off this list; a new gap fails the test.
 const TO_FIX: &[&str] = &[
-    "tymna_esior: Stiltzkin, Moogle Merchant", // found 2026-12-18 (JD put it in the Tymna/Esior list): Approximate from regex tags, no card code: the {2},{T} donate-and-draw activation is not offered to a person; open for JD (not accepted).
     "tymna_esior: Sakashima the Impostor", // found 2026-12-20 (JD put it in the Tymna/Esior list): Partial, body only: the {2}{U}{U} return-to-hand activation is unparsed, so a person is offered nothing to activate; open for JD (not accepted).
     "noctis: Cryogen Relic", // found 2026-12-13 (JD put it in the Noctis list): Full for the AI ({1}{U}, sacrifice: a stun counter on an opponent's tapped creature at the end of their turn, or the card draw with two or fewer in hand), but a person is offered no activation in the driven state; cause not investigated, open for JD (not accepted).
     "captain_sisay: Elspeth, Storm Slayer", // found 2026-12-20 (JD put it in the Captain Sisay list): Partial: her loyalty abilities (+1 Soldier token, 0 counters and flying, -3 destroy) are not offered to a person in the driven state; cause not investigated, proposed, not accepted (open for JD).
-    "noctis: Mondrak, Glory Dominus", // found 2026-12-20 in the Captain Sisay list, in the Noctis list since 2026-12-29: Partial: the {1}{W/P}{W/P}, sacrifice two other artifacts and/or creatures indestructible-counter ability is not offered to a person in the driven state; cause not investigated, proposed, not accepted (open for JD).
     "captain_sisay: Three Tree City", // found 2026-12-20 (JD put it in the Captain Sisay list): Approximate: the {2}, {T} chosen-type mana ability is not offered to a person in the driven state; cause not investigated, proposed, not accepted (open for JD).
     "lurrus: The Soul Stone", // Its harness options explicitly exclude a human seat (common::soul_stone); person activation is pending, not accepted; the ledger has no row for this probe entry (PT-unprobed covers only the trigger-probe row).
     "tymna_esior: Attunement", // Unmodeled: the bounce/draw/discard activation has no person path, open for JD (not accepted).
@@ -222,8 +229,6 @@ const TO_FIX: &[&str] = &[
     "molecule_man: Helm of Possession", // Unmodeled: the sacrifice/control activation has no person path, open for JD (not accepted).
     "molecule_man: Phyrexian Portal", // Unmodeled: the opponent's piles and search activation are absent; CM-portal (documents/engine-limits.md, accepted by JD 2026-12-12).
     "molecule_man: Kozilek, the Great Distortion", // [deferred] found 2026-12-11 (JD put it in the Ulamog list): Partial: the discard-to-counter ability is unparsed, so a person is offered no activation; open for JD (not accepted).
-    "molecule_man: Sensei's Divining Top", // [deferred] found 2026-12-11 (JD put it in the Ulamog list): no person activation in the driven state, as for the Karn Reforged copy below: the rearrange and the {T} draw are the AI's automatic path; open for JD (not accepted).
-    "molecule_man: Scroll Rack", // [deferred] found 2026-12-14 (JD put it in the Ulamog list): no person activation in the driven state: the hand-for-top swap is the AI's automatic upkeep path; ticket PA-rack (documents/engine-limits.md, open), now also on the Ulamog deck; open for JD (not accepted).
     "molecule_man: Ugin's Labyrinth", // [deferred] found 2026-12-20 (JD put it in the Molecule Man list; found 2026-12-11 in the Karn Reforged list): Partial: its imprint and {T}: return-the-exiled-card ability are unparsed (land utility ignored), so a person is offered no activation; open for JD (not accepted).
     "molecule_man: Hall of Echoes", // found 2026-12-20 (JD put it in the Molecule Man list; engine4-practice in the Karn Reforged list): no person activation in the driven state.
     "molecule_man: Mutavault", // found 2026-12-20 (JD put it in the Molecule Man list): lands::manland_options retains AI attack/just-played guards; no unrestricted person path.
@@ -244,12 +249,8 @@ const TO_FIX: &[&str] = &[
 
 /// listed by the probe but not a gap, each with why
 const FALSE_ALARMS: &[(&str, &str)] = &[
-    // Not a clean false alarm: this probe cannot see hand-zone abilities, so the wrong-zone reason below is true, but it
-    // hides a real gap. A person's only path to the {4} hand ability is `gates_options` (impls/t6_lands.rs), which offers
-    // it only under the AI's own conditions (own turn, main phase, land drop already spent, an opposing creature worth
-    // >= 3), while Oracle allows it at any time, at instant speed. That is a gap in the TO_FIX sense above (cannot
-    // activate in practice mode, or only when the AI's own conditions say so); it is kept here only because this probe
-    // reports the card for the wrong-zone reason. Pending for JD, not accepted (review of 15d329d1, finding 1).
+    // (a person uses it from the hand, at instant speed: `gates_person` in impls/t6_lands.rs, offered by
+    // human::cards::hand_ways. This probe cannot see hand-zone abilities)
     (
         "tymna_esior: Talon Gates of Madara",
         "the {4} ability is used from the hand; this probe puts the land onto the battlefield, where only its mana abilities remain",

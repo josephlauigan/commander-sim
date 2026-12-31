@@ -2,7 +2,7 @@
 
 The deck's living list of strengths and weaknesses and what was tested.
 
-**List:** `decklists/JD/vren_gift_and_switch.md`, registered 2026-12-30 (JD's design, built from the broken-up Loot and Arzakon decks). U/B, Bracket 3, 36 lands. **Tiers:** t3 and t4 (`code/data/my_decks.toml`), chosen from the bracket, PROVISIONAL. **Ownership:** 18 `have`, 21 `proxy`, 38 to buy; not confirmed from a tagged list yet.
+**List:** `decklists/JD/vren_gift_and_switch.md`, registered 2026-12-30 (JD's design, built from the broken-up Loot and Arzakon decks). U/B, Bracket 3, 36 lands. **Tiers:** t3 and t4 (`code/data/my_decks.toml`), chosen from the bracket, PROVISIONAL. **Ownership:** 42 `have`, 35 `proxy`, none missing (basics excluded); confirmed 2026-12-30 (JD's own tagged list).
 
 ## Plan (what the deck is meant to do)
 - **Engine:** cheap removal on opponents' creatures; with Vren out each one also makes a Rat at the next end step.

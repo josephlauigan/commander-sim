@@ -26,7 +26,7 @@ use crate::cards::{CardDb, Types};
 use crate::engine::mana::{can_pay, pay};
 use crate::engine::repl;
 use crate::engine::values::{etgh, pval, untargetable};
-use crate::engine::zones::{die, draw, landfall};
+use crate::engine::zones::{die, draw};
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
@@ -51,10 +51,18 @@ fn worth_proliferating(g: &Game, p: PlayerId) -> bool {
 // ================================================================== Ezuri, Stalker of Spheres
 fn ezuri_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     let o = g.perm(src).owner;
-    if m != src || !worth_proliferating(g, o) || !can_pay(g, o, 3, "", false) {
+    if m != src {
         return Ok(());
     }
-    pay(g, o, 3, "", false)?;
+    if crate::human::is_human(g, o) {
+        if !crate::human::defense::may_pay(g, o, 3, "", "Ezuri", "Ezuri: pay {3} to proliferate twice?")? {
+            return Ok(());
+        }
+    } else if !worth_proliferating(g, o) || !can_pay(g, o, 3, "", false) {
+        return Ok(());
+    } else {
+        pay(g, o, 3, "", false)?;
+    }
     crate::glog!(g, "    Ezuri: pays {{3}} and proliferates twice");
     proliferate(g, o, 2)
 }
@@ -65,10 +73,22 @@ fn observer_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     if m == src || g.perm(m).owner != o || !g.is_creature(m) || !live(g, src) {
         return Ok(());
     }
-    if !worth_proliferating(g, o) || !can_pay(g, o, 2, "", false) {
+    if crate::human::is_human(g, o) {
+        if !crate::human::defense::may_pay(
+            g,
+            o,
+            2,
+            "",
+            "Tainted Observer",
+            "Tainted Observer: pay {2} to proliferate?",
+        )? {
+            return Ok(());
+        }
+    } else if !worth_proliferating(g, o) || !can_pay(g, o, 2, "", false) {
         return Ok(());
+    } else {
+        pay(g, o, 2, "", false)?;
     }
-    pay(g, o, 2, "", false)?;
     crate::glog!(g, "    Tainted Observer: pays {{2}} and proliferates");
     proliferate(g, o, 1)
 }
@@ -80,8 +100,8 @@ fn grafter_damage(g: &mut Game, src: Src, p: PlayerId, a: PermId, _d: PlayerId, 
         return Ok(());
     }
     let key = intern(&format!("grafter{}", src.0));
-    if !crate::engine::values::once_per_turn(g, o, key) {
-        return Ok(()); // "one or more creatures ... one or more players": once a combat
+    if !crate::engine::values::once_per_step(g, o, key) {
+        return Ok(()); // "one or more creatures ... one or more players": once a damage step
     }
     proliferate(g, o, 1)
 }
@@ -95,10 +115,8 @@ fn grafter_end(g: &mut Game, src: Src, _p: PlayerId) -> Res {
     let land = g.player(o).hand.iter().copied().find(|&c| g.db.get(c).land);
     if let Some(c) = land {
         crate::impls::partials::remove_card(&mut g.player_mut(o).hand, c);
-        let tapped = crate::engine::turn::land_enters_tapped(g, o, c);
-        g.add_land(o, c, tapped);
-        landfall(g, o)?;
         crate::glog!(g, "    Contaminant Grafter: draws, then puts {} onto the battlefield", g.db.get(c).name);
+        crate::engine::turn::land_put_in(g, o, c, Default::default())?;
     }
     Ok(())
 }
@@ -140,16 +158,11 @@ fn engine_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
             .map(|&x| if etgh(g, x) <= 1 { pval(g, x) } else { 0.3 })
             .sum()
     };
-    let Some(q) = g.opps(o).max_by(|&a, &b| score(g, a).total_cmp(&score(g, b))) else { return Ok(()) };
-    for x in g.player(q).perms.clone() {
-        if live(g, x) && g.is_creature(x) {
-            repl::put_plus(g, x, -1);
-            if etgh(g, x) <= 0 {
-                die(g, x, intern("sba"))?;
-            }
-        }
-    }
+    let legal = crate::engine::choice::target_opps(g, o).into_iter();
+    let Some(q) = legal.max_by(|&a, &b| score(g, a).total_cmp(&score(g, b))) else { return Ok(()) };
+    let hits: Vec<(PermId, i32)> = g.player(q).perms.iter().filter(|&&x| live(g, x)).map(|&x| (x, 1)).collect();
     crate::glog!(g, "    Contagion Engine: a -1/-1 counter on each of {}'s creatures", g.player(q).name);
+    crate::engine::life::shrink_creatures(g, &hits, true)?;
     Ok(())
 }
 
@@ -204,20 +217,17 @@ fn canker_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
 
 // ================================================================== Phyresis Outbreak
 fn outbreak_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
+    let mut hits = vec![];
     for q in g.opps(p).collect::<Vec<_>>() {
         repl::give_poison(g, p, q, 1, repl::Path::POISON); // Melira, Vorinclex
         let x = g.player(q).poison as i32;
-        for m in g.player(q).perms.clone() {
-            if live(g, m) && g.is_creature(m) && etgh(g, m) <= x {
-                die(g, m, intern("sba"))?;
-            }
-        }
+        hits.extend(g.player(q).perms.iter().filter(|&&m| live(g, m)).map(|&m| (m, x)));
     }
     crate::glog!(
         g,
         "    Phyresis Outbreak: each opponent gets a poison counter; their creatures shrink by their poison"
     );
-    crate::engine::life::check_state(g)?;
+    crate::engine::life::shrink_creatures(g, &hits, false)?;
     Ok(intern("gy"))
 }
 

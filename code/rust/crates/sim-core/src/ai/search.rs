@@ -123,6 +123,8 @@ pub fn clone(g: &mut Game) -> Game {
     g2.resolving = 0;
     g2.trig_probe = false;
     g2.trig_current = None; // pending triggers come along (play_on settles them)
+    // (a failure here is the work limit, which the playout meets again at its next step)
+    let _ = crate::engine::damage::settle(&mut g2);
     g2
 }
 

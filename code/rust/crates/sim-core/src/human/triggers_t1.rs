@@ -62,7 +62,7 @@ pub fn leveler_pick(g: &Game, p: PlayerId, when: &str) -> Res<Option<PermId>> {
 /// can the person pay the ward of the opposing creature m: the check `ward::pay_ward` makes as it pays (`can_tap_to_pay`:
 /// floating mana and untapped sources that are not restricted); no ward: `ward_affordable`'s other checks
 fn ward_payable(g: &Game, p: PlayerId, m: PermId) -> bool {
-    let ward = g.perm(m).cd.map_or(0, |c| g.db.get(c).ward) + crate::cardcode::aura_ward(g, m);
+    let ward = crate::engine::ward::mana_ward(g, m);
     if ward == 0 {
         return crate::engine::ward::ward_affordable(g, p, m, 0, "");
     }
@@ -176,10 +176,11 @@ pub fn kura_dies(g: &mut Game, p: PlayerId) -> Res {
     ];
     let k = choices::choose_one(g, p, "choose", "Kura, the Boundless Sky: choose one", &labels)?;
     if k == 0 {
+        let mut seen = crate::engine::zones::searchable(g, p); // one search: what it saw as it began
         for i in 0..3 {
             // the library may hold several copies of a land: the pool is rebuilt after each pick, one entry per name
             let mut pool: Vec<CardId> = vec![];
-            for c in crate::engine::zones::searchable(g, p) {
+            for &c in &seen {
                 if g.db.get(c).land && !pool.iter().any(|&x| g.db.get(x).name == g.db.get(c).name) {
                     pool.push(c);
                 }
@@ -194,13 +195,12 @@ pub fn kura_dies(g: &mut Game, p: PlayerId) -> Res {
                 break;
             };
             let c = pool[j];
-            let lib = &mut g.player_mut(p).library;
-            if let Some(at) = lib.iter().position(|&x| x == c) {
-                lib.remove(at);
+            seen.remove(seen.iter().position(|&x| x == c).unwrap());
+            if crate::engine::zones::take_found(g, p, c) {
+                g.player_mut(p).hand.push(c);
             }
-            g.player_mut(p).hand.push(c);
         }
-        choices::shuffle_library(g, p);
+        crate::engine::tutors::shuffle_library(g, p);
     } else {
         let x = g.player(p).lands.len() as i32;
         let mut spec = Tokens::new(1, x);
