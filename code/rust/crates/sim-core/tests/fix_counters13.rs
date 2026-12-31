@@ -903,3 +903,55 @@ fn a_free_overload_card_with_no_target_is_not_cast() {
         assert_eq!(out.was_cast(), theirs, "{name}: {}", log(&g));
     }
 }
+
+// ------------------------------------------------------------------ item 13: Panoptic Mirror, Garth, a copy's kicker
+#[test]
+fn a_person_chooses_the_mirrors_card_and_its_copys_target() {
+    for take_it in [false, true] {
+        let mut g = game();
+        let mirror = perm(&mut g, P1, "Panoptic Mirror");
+        let angel = perm(&mut g, P0, "Serra Angel");
+        let titan = perm(&mut g, P0, "Grave Titan");
+        for name in ["Counterspell", "Swords to Plowshares"] {
+            let c = take(&mut g, P1, name);
+            g.player_mut(P1).exile.push(c);
+            g.imprint.push((mirror, c));
+        }
+        mana(&mut g, P1);
+        let first = if take_it { "Swords to Plowshares" } else { "none" };
+        person(&mut g, P1, &[first, "Serra Angel"]);
+        sim_core::impls::mine::mirror_upkeep(&mut g, P1).unwrap();
+        stack::settle_stack(&mut g).unwrap();
+        assert_eq!(g.perm(angel).on_bf, !take_it, "{}", log(&g));
+        assert!(g.perm(titan).on_bf, "{}", log(&g));
+        assert_eq!(g.player(P1).exile.len(), 2, "the cards stay under the Mirror: {}", log(&g));
+    }
+}
+
+#[test]
+fn a_person_aims_garths_copy() {
+    let mut g = game();
+    let garth = perm(&mut g, P1, "Garth One-Eye");
+    g.perm_mut(garth).sick = false;
+    let ring = perm(&mut g, P0, "Sol Ring");
+    let study = perm(&mut g, P0, "Rhystic Study");
+    mana(&mut g, P1);
+    use_ability(&mut g, P1, garth, "Disenchant", &["cast Disenchant", "Sol Ring"]);
+    stack::settle_stack(&mut g).unwrap();
+    assert!(!g.perm(ring).on_bf && g.perm(study).on_bf, "{}", log(&g));
+}
+
+#[test]
+fn a_person_may_kick_a_cast_copy() {
+    for kick in [false, true] {
+        let mut g = game();
+        let c = take(&mut g, P1, "Orim's Chant");
+        g.player_mut(P1).exile.push(c);
+        mana(&mut g, P1);
+        person(&mut g, P1, &["Tymna", if kick { "kick it" } else { "no kicker" }]);
+        cast::copy_spell(&mut g, P1, c, None, true).unwrap();
+        stack::settle_stack(&mut g).unwrap();
+        assert!(log(&g).contains("can't cast spells this turn (Orim's Chant)"), "{}", log(&g));
+        assert_eq!(log(&g).contains("kicked Orim's Chant"), kick, "{}", log(&g));
+    }
+}
