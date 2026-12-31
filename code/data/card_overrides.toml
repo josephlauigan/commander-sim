@@ -3555,7 +3555,7 @@ note = "{2},{T}: mana equal to devotion"
 # exiled another permanent of yours for good, on top of the blink
 dsl = []
 status = "Full"
-note = "blinks a permanent with an ETB or a used planeswalker until the end step; planeswalkers activate twice each turn"
+note = "blinks a permanent with an ETB or a used planeswalker until the end step; planeswalkers activate twice each turn; a person names any other permanent they control"
 
 ["Ob Nixilis, the Adversary"]
 tags = "leg"
@@ -8809,7 +8809,7 @@ note = "not played by the AI: it needs vehicles with crew and a copy that loses 
 
 ["Flash Photography"]
 status = "Full"
-note = "a token copy of the best nonland permanent (any controller's), which stays; the AI casts it on its own permanent with flash (opponent's turn or end of turn) when the copy is worth 4 or more; flashback {4}{U}{U}"
+note = "a token copy of the best nonland permanent (any controller's), which stays; the AI casts it on its own permanent with flash (opponent's turn or end of turn) when the copy is worth 4 or more; a person names any permanent; flashback {4}{U}{U}"
 
 ["Peter Parker's Camera"]
 status = "Full"
