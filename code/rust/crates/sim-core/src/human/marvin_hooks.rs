@@ -1665,7 +1665,13 @@ fn priest(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
         sacrifice(g, p, x)?;
     }
     let aimed: Vec<Target> = chosen.iter().copied().map(Target::Player).collect();
-    let rule = AimRule { ok: std::sync::Arc::new(|_: &Game, _| false), more: aimed.len() > 1, each: true, any: true, numbered: None };
+    let rule = AimRule {
+        ok: std::sync::Arc::new(|_: &Game, _| false),
+        more: aimed.len() > 1,
+        each: true,
+        any: true,
+        numbered: None,
+    };
     let what = "players lose 2 life and sacrifice a creature";
     stack::ability_run_at(g, p, Some(m), None, what, None, &aimed, rule, |g, ts, _| {
         for &t in ts {

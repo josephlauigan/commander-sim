@@ -3037,11 +3037,8 @@ fn flush_held_triggers(g: &mut Game) -> Res {
 
 /// the cards a "reanimate" effect of p's may take, each with its owner
 fn reanimate_pool(g: &Game, p: PlayerId, e: &Effect, f: &Filter, own: Option<CardId>) -> Vec<(CardId, PlayerId)> {
-    let seats: Vec<PlayerId> = if e.from.as_deref() == Some("any") {
-        std::iter::once(p).chain(g.opps(p)).collect()
-    } else {
-        vec![p]
-    };
+    let seats: Vec<PlayerId> =
+        if e.from.as_deref() == Some("any") { std::iter::once(p).chain(g.opps(p)).collect() } else { vec![p] };
     seats
         .into_iter()
         .flat_map(|q| g.player(q).gy.iter().copied().map(move |c| (c, q)))

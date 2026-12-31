@@ -2,9 +2,9 @@
 mod play_common;
 
 use play_common::*;
-use sim_core::ids::CardId;
 use sim_core::engine::{cast, stack, zones};
 use sim_core::hooks::Action;
+use sim_core::ids::CardId;
 use sim_core::state::{Ctx, DataKey, Step, Val};
 use std::sync::{Arc, Mutex};
 
@@ -77,7 +77,8 @@ fn activate(g: &mut Game, p: PlayerId, m: PermId, index: i64) -> (bool, Vec<Perm
         }
     });
     let opts = sim_core::impls::common::walker_options(g, m, p, Some(false)).unwrap();
-    let act = opts.into_iter().filter_map(|o| o.act).find(|a| matches!(a, Action::Ability { arg, .. } if *arg == index));
+    let act =
+        opts.into_iter().filter_map(|o| o.act).find(|a| matches!(a, Action::Ability { arg, .. } if *arg == index));
     let Some(Action::Ability { src, f, arg }) = act else { return (false, vec![]) };
     let did = f(g, src, p, arg).unwrap();
     let t = seen.lock().unwrap().clone();
@@ -146,8 +147,10 @@ fn an_ai_ajani_announces_its_creatures_and_distributes_all_three() {
     for n in [1, 2, 3] {
         let mut g = game();
         let a = walker(&mut g, P1, "Ajani, Sleeper Agent");
-        let cs: Vec<PermId> =
-            ["Serra Angel", "Ragavan, Nimble Pilferer", "Elvish Archdruid"][..n].iter().map(|c| perm(&mut g, P1, c)).collect();
+        let cs: Vec<PermId> = ["Serra Angel", "Ragavan, Nimble Pilferer", "Elvish Archdruid"][..n]
+            .iter()
+            .map(|c| perm(&mut g, P1, c))
+            .collect();
         let (did, t) = activate(&mut g, P1, a, 1);
         assert!(did, "{}", log(&g));
         assert_eq!(sorted(t), cs, "{n}: targets on the item: {}", log(&g));
@@ -887,7 +890,9 @@ fn wear_tear_cast_from_exile_is_not_fused() {
 // ------------------------------------------------------------------ B: an overload card cast for nothing needs a target
 #[test]
 fn a_free_overload_card_with_no_target_is_not_cast() {
-    for (name, theirs) in [("Cyclonic Rift", false), ("Winds of Abandon", false), ("Vandalblast", false), ("Cyclonic Rift", true)] {
+    for (name, theirs) in
+        [("Cyclonic Rift", false), ("Winds of Abandon", false), ("Vandalblast", false), ("Cyclonic Rift", true)]
+    {
         let mut g = game();
         if theirs {
             perm(&mut g, P0, "Sol Ring");
@@ -1064,7 +1069,11 @@ fn opposition_agent_takes_a_persons_settle_land() {
         let plains = take(&mut g, P0, "Plains");
         g.player_mut(P0).library.push(plains);
         watch(&mut g, P0, |_, r| {
-            if priority(r) { Answer::Action(json!({"do":"pass"})) } else { choice(r, "Plains").unwrap_or(Answer::Pick(0)) }
+            if priority(r) {
+                Answer::Action(json!({"do":"pass"}))
+            } else {
+                choice(r, "Plains").unwrap_or(Answer::Pick(0))
+            }
         });
         let had = g.player(P0).lands.len();
         let a = settle(&mut g);
@@ -1078,7 +1087,11 @@ fn opposition_agent_takes_a_persons_settle_land() {
 fn a_person_may_decline_settles_search() {
     let mut g = game();
     watch(&mut g, P0, |_, r| {
-        if priority(r) { Answer::Action(json!({"do":"pass"})) } else { choice(r, "find nothing").unwrap_or(Answer::Pick(0)) }
+        if priority(r) {
+            Answer::Action(json!({"do":"pass"}))
+        } else {
+            choice(r, "find nothing").unwrap_or(Answer::Pick(0))
+        }
     });
     let had = (g.player(P0).lands.len(), g.player(P0).library.len());
     let a = settle(&mut g);

@@ -1277,10 +1277,8 @@ fn stage(g: &mut Game, p: PlayerId, l: PermId) -> Res<Why> {
     if let Some(why) = mana::cost_problem(g, p, 2, "") {
         return Ok(Some(format!("Can't activate Thespian's Stage. {why}")));
     }
-    let labels: Vec<String> = cands
-        .iter()
-        .map(|&t| crate::human::legal::describe_target(g, p, crate::human::Target::Perm(t)))
-        .collect();
+    let labels: Vec<String> =
+        cands.iter().map(|&t| crate::human::legal::describe_target(g, p, crate::human::Target::Perm(t))).collect();
     let prompt = "Thespian's Stage: become a copy of which land?";
     let Some(k) = choices::choose(g, p, "target", prompt, &labels, Some("cancel"), None)? else { return Ok(None) };
     g.perm_mut(l).tapped = true;

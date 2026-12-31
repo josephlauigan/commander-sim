@@ -31,7 +31,12 @@ pub fn pick_perm(
 
 /// every permanent or land that a spell or ability of p's with these colours may target and `ok` takes (the whole
 /// table, for a person's "target permanent")
-pub(crate) fn any_target(g: &Game, p: PlayerId, cols: crate::cards::Colors, ok: &dyn Fn(PermId) -> bool) -> Vec<PermId> {
+pub(crate) fn any_target(
+    g: &Game,
+    p: PlayerId,
+    cols: crate::cards::Colors,
+    ok: &dyn Fn(PermId) -> bool,
+) -> Vec<PermId> {
     g.players
         .iter()
         .filter(|q| q.alive)
@@ -425,7 +430,8 @@ pub(super) fn go_at(
     ok: impl Fn(&Game, PermId) -> bool + Send + Sync + 'static,
     f: impl Fn(&mut Game, &[Target]) -> Res + 'static,
 ) -> Res<Ready> {
-    let rule = AimRule { ok: std::sync::Arc::new(ok), more: targets.len() > 1, each: true, any: players, numbered: None };
+    let rule =
+        AimRule { ok: std::sync::Arc::new(ok), more: targets.len() > 1, each: true, any: players, numbered: None };
     Ok(Ready::At(targets, rule, Box::new(f)))
 }
 
@@ -749,11 +755,9 @@ fn prepared(g: &Game, m: PermId) -> Vec<PermAbility> {
                     Target::Perm(x) => aim.target = Some(x),
                     Target::Player(q) => aim.face = Some(q),
                 }
-                Box::new(|g, who, now| {
-                    match now.target.map(Target::Perm).or(now.face.map(Target::Player)) {
-                        Some(x) => damage(g, who, x, 3, "Lightning Bolt", "burn"),
-                        None => Ok(()),
-                    }
+                Box::new(|g, who, now| match now.target.map(Target::Perm).or(now.face.map(Target::Player)) {
+                    Some(x) => damage(g, who, x, 3, "Lightning Bolt", "burn"),
+                    None => Ok(()),
                 })
             }
             "Seething Song" => {

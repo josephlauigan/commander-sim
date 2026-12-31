@@ -16,7 +16,6 @@
 //!
 //! The `view` the page wants in `data` is added by the `Human` itself (see `human/mod.rs`).
 
-use crate::impls::t45_chulane_kinnan::winnower_x_ok;
 use super::mana::Spending;
 use super::{Target, abilities, cards, choices, human_of, legal, mana, specs};
 use crate::control::{Answer, Human, Request};
@@ -28,6 +27,7 @@ use crate::flow::Res;
 use crate::flow::Stop;
 use crate::hooks::{Action, Event};
 use crate::ids::{CardId, PermId, PlayerId};
+use crate::impls::t45_chulane_kinnan::winnower_x_ok;
 use crate::satsum::SatSum;
 use crate::state::{CopyPass, Ctx, DataKey, Game, StackItem, StackKind, Step, Val};
 use crate::sym::intern;

@@ -39,9 +39,8 @@ pub fn cipher_host(g: &Game, p: PlayerId) -> Option<PermId> {
 /// `DataKey::Cipher`), else "gy". A cipher copy (`CIPHER_COPY`) is not encoded again.
 pub fn cipher_encode(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> &'static str {
     // (a copy of an encoded card, which a person casts without the mode: the card is encoded already)
-    let encoded = |m: &PermId| {
-        matches!(g.perm(*m).data.get(DataKey::Cipher), Some(Val::List(v)) if v.contains(&Val::Card(c)))
-    };
+    let encoded =
+        |m: &PermId| matches!(g.perm(*m).data.get(DataKey::Cipher), Some(Val::List(v)) if v.contains(&Val::Card(c)));
     if ctx.mode == Some(CIPHER_COPY) || ctx.owner.is_some_and(|o| o != p) || g.player(p).perms.iter().any(encoded) {
         return "gy";
     }

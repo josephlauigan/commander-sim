@@ -824,8 +824,7 @@ pub(crate) fn bolt_pick(g: &Game, p: PlayerId, dmg: i32) -> Option<(Option<PermI
         .filter(|&m| g.is_creature(m) && crate::engine::values::may_target(g, p, red, m) && etgh(g, m) <= dmg)
         .collect();
     let best = max_by(&tg, |m| pval(g, m));
-    let opps: Vec<PlayerId> =
-        g.opps(p).filter(|&q| crate::engine::values::may_target_player(g, p, q, red)).collect();
+    let opps: Vec<PlayerId> = g.opps(p).filter(|&q| crate::engine::values::may_target_player(g, p, q, red)).collect();
     if let Some(b) = best.filter(|&b| pval(g, b) >= 3.0) {
         Some((Some(b), None))
     } else {

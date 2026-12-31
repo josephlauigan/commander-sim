@@ -12,7 +12,6 @@
 //! The temperature sets how human the AI is: low is near-optimal and predictable, high is looser. Each deck also has
 //! a play style (aggression, caution) that shifts the utilities.
 
-use crate::impls::t45_chulane_kinnan::{winnower_x, winnower_x_ok};
 use super::{act, decks, explain, gumbel_order, is_main, pool, sample, search, sig, style, temp};
 use super::{hand_key, jd_deck}; // --- phase4-hand-off
 use crate::cards::Types;
@@ -33,6 +32,7 @@ use crate::engine::zones::{die, draw, max_by, min_by, sac_worth};
 use crate::flow::Res;
 use crate::hooks::{Action, Event, Opt};
 use crate::ids::{CardId, PermId, PlayerId};
+use crate::impls::t45_chulane_kinnan::{winnower_x, winnower_x_ok};
 use crate::pysum::PySum;
 use crate::state::{Ctx, Game};
 use crate::sym::{Sym, intern};

@@ -518,9 +518,7 @@ pub(crate) fn winnower_x_ok(g: &Game, p: PlayerId, c: CardId, x: i32) -> bool {
     xs % 2 == 0
         || !even(g.db.get(c).cmc + xs * x.max(0) as u32)
         || !g.players.iter().filter(|q| q.alive && q.id != p).any(|q| {
-            q.perms.iter().any(|&m| {
-                live(g, m) && g.perm(m).cd.is_some_and(|w| &*g.db.get(w).name == WINNOWER)
-            })
+            q.perms.iter().any(|&m| live(g, m) && g.perm(m).cd.is_some_and(|w| &*g.db.get(w).name == WINNOWER))
         })
 }
 

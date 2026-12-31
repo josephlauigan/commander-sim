@@ -678,7 +678,9 @@ pub fn bend(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<String>> {
     let name = cname(g, c);
     let items = bend_items(g);
     if items.is_empty() {
-        return Ok(Some(format!("{name} changes the target of a spell or ability with a single target: there is none.")));
+        return Ok(Some(format!(
+            "{name} changes the target of a spell or ability with a single target: there is none."
+        )));
     }
     let Some(id) = pick_spell(g, q, &name, &items)? else { return Ok(Some("Cancelled.".into())) };
     let what = item(g, id).map_or_else(String::new, |x| x.name.clone());

@@ -2607,11 +2607,9 @@ fn prepared_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         // the targeted ones name their target as the copy is cast (CR 601.2c)
         "Ancestral Recall" => {
             let aim = Ctx { face: Some(p), ..Ctx::default() };
-            cast_copy_aimed(g, p, Some(arg as u8), Some(spell), instant, 4.0, aim, &mut |g, _, now| {
-                match now.face {
-                    Some(q) => draw(g, q, 3, false),
-                    None => Ok(()),
-                }
+            cast_copy_aimed(g, p, Some(arg as u8), Some(spell), instant, 4.0, aim, &mut |g, _, now| match now.face {
+                Some(q) => draw(g, q, 3, false),
+                None => Ok(()),
             })?;
         }
         "Lightning Bolt" => {

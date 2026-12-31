@@ -1633,7 +1633,13 @@ fn priest_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     let colors = crate::engine::values::colors_of(g, src);
     let aimed = crate::engine::values::target_opponents(g, p, colors).into_iter().map(Target::Player);
     let aimed: Vec<Target> = aimed.collect();
-    let rule = AimRule { ok: std::sync::Arc::new(|_: &Game, _| false), more: aimed.len() > 1, each: true, any: true, numbered: None };
+    let rule = AimRule {
+        ok: std::sync::Arc::new(|_: &Game, _| false),
+        more: aimed.len() > 1,
+        each: true,
+        any: true,
+        numbered: None,
+    };
     let what = "each opponent loses 2 life and sacrifices a creature";
     crate::engine::stack::ability_run_at(g, p, Some(src), None, what, Some(6.0), &aimed, rule, |g, ts, _| {
         for &t in ts {
@@ -2188,7 +2194,9 @@ fn walker_split(g: &Game, p: PlayerId, src: PermId, i: usize, aim: &[Tgt]) -> Re
     let n = aim.len() as i32;
     Ok(match (name, i) {
         ("Calix, Destiny's Hand", 1) => (0..n).collect(),
-        (THEORIST, 1) => aim.iter().map(|t| if let Tgt::Perm(m) = *t { i32::from(g.perm(m).owner.0) } else { -1 }).collect(),
+        (THEORIST, 1) => {
+            aim.iter().map(|t| if let Tgt::Perm(m) = *t { i32::from(g.perm(m).owner.0) } else { -1 }).collect()
+        }
         ("Teferi, Who Slows the Sunset", 0) => super::t6_legends2::teferi_slots(g, p),
         ("Ajani, Sleeper Agent", 1) if n > 0 => {
             let mut left = 3;
@@ -2231,9 +2239,9 @@ pub(crate) fn teferi_slot_ok(g: &Game, k: i32, m: PermId) -> bool {
 /// what a numbered target of loyalty ability `i` of p's walker `name` may be changed to (`AimRule::numbered`)
 fn walker_numbered(name: &str, i: usize, p: PlayerId) -> Option<std::sync::Arc<crate::state::AimNumbered>> {
     match (name, i) {
-        ("Calix, Destiny's Hand", 1) => Some(std::sync::Arc::new(move |g: &Game, k: i32, m| {
-            super::t0_anikthea::calix_slot_ok(g, p, k as usize, m)
-        })),
+        ("Calix, Destiny's Hand", 1) => {
+            Some(std::sync::Arc::new(move |g: &Game, k: i32, m| super::t0_anikthea::calix_slot_ok(g, p, k as usize, m)))
+        }
         ("Teferi, Who Slows the Sunset", 0) => Some(std::sync::Arc::new(teferi_slot_ok)),
         // "that player controls": the same opponent's
         (THEORIST, 1) => Some(std::sync::Arc::new(|g: &Game, k: i32, m| i32::from(g.perm(m).owner.0) == k)),
@@ -2252,9 +2260,7 @@ pub(crate) fn aim_number(g: &Game, m: PermId) -> Option<i32> {
 fn walker_aim(g: &Game, p: PlayerId, src: PermId, i: usize) -> Option<Vec<Tgt>> {
     let one = |m: Option<PermId>| m.into_iter().map(Tgt::Perm).collect();
     Some(match (card_name(g, src), i) {
-        ("Ajani, Sleeper Agent", 1) => {
-            super::card_models3::ajani_targets(g, p).into_iter().map(Tgt::Perm).collect()
-        }
+        ("Ajani, Sleeper Agent", 1) => super::card_models3::ajani_targets(g, p).into_iter().map(Tgt::Perm).collect(),
         (name, i) if walker_cards(name, i).is_some() => {
             walker_card_picks(g, p, name, i).into_iter().map(|c| Tgt::Card(c, p)).collect()
         }
@@ -2444,8 +2450,7 @@ fn person_walker_aim(g: &mut Game, p: PlayerId, src: PermId, i: usize) -> Res<Op
                 }
                 _ => cands.clone(),
             };
-            let Some(m) =
-                pick_target(g, p, &prompt, &now, Some(if optional { "no more targets" } else { "cancel" }))?
+            let Some(m) = pick_target(g, p, &prompt, &now, Some(if optional { "no more targets" } else { "cancel" }))?
             else {
                 break;
             };
@@ -2595,9 +2600,7 @@ pub(crate) fn walker_pay_run(
     let at = target.map(std::cell::Cell::new);
     let name = card_name(g, src).to_string();
     let more = g.walker_aim.as_ref().is_some_and(|a| a.len() > 1);
-    let aim = at.as_ref().and_then(|c| {
-        crate::engine::stack::aim_cell(c, move |g, n| walker_target(g, &name, i, p, n))
-    });
+    let aim = at.as_ref().and_then(|c| crate::engine::stack::aim_cell(c, move |g, n| walker_target(g, &name, i, p, n)));
     // (a walker's several targets are each acted on alone: `aimed_perms`)
     let aim = if more { aim.map(crate::engine::stack::AimCell::each_of_more) } else { aim };
     let cards: Vec<(CardId, PlayerId)> = g

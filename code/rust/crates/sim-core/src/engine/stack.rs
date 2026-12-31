@@ -1765,7 +1765,10 @@ pub fn aim_cell<'a>(
     at: &'a Cell<PermId>,
     ok: impl Fn(&Game, PermId) -> bool + Send + Sync + 'static,
 ) -> Option<AimCell<'a>> {
-    Some(AimCell { at, ok: AimRule { ok: std::sync::Arc::new(ok), more: false, each: false, any: false, numbered: None } })
+    Some(AimCell {
+        at,
+        ok: AimRule { ok: std::sync::Arc::new(ok), more: false, each: false, any: false, numbered: None },
+    })
 }
 
 impl AimCell<'_> {
@@ -1908,9 +1911,8 @@ pub fn ability_may_retarget(g: &Game, it: &StackItem, n: PermId) -> bool {
         (Some(r), old) => {
             // (`target` is the one being replaced: found among the others, it is one of them, else the first)
             let at = old.and_then(|o| it.ctx.perms.iter().position(|&m| m == o)).map_or(0, |i| i + 1);
-            let fits = |f: &std::sync::Arc<crate::state::AimNumbered>| {
-                it.ctx.division.get(at).is_none_or(|&k| f(g, k, n))
-            };
+            let fits =
+                |f: &std::sync::Arc<crate::state::AimNumbered>| it.ctx.division.get(at).is_none_or(|&k| f(g, k, n));
             (old.is_some() || r.any && it.ctx.face.is_some()) && (r.ok)(g, n) && r.numbered.as_ref().is_none_or(fits)
         }
         (None, Some(old)) => g.is_creature(n) == g.is_creature(old),

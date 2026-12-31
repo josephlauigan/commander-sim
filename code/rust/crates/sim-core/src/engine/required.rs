@@ -92,9 +92,9 @@ pub(crate) fn has_targets(g: &Game, p: PlayerId, c: CardId) -> Option<bool> {
         "Ritual of the Machine" => perm(&|m| creature(m) && !artifact(m) && !black(m)),
         "Skulduggery" => perm(&|m| mine(m) && creature(m)) && perm(&|m| !mine(m) && creature(m)),
         "Magnetic Theft" => perm(&creature) && perm(&|m| crate::impls::cloud::is_equipment(g, m)),
-        "Gideon's Reproach" | "Judge Unworthy" | "Razorgrass Ambush // Razorgrass Field" => perm(&|m| {
-            creature(m) && (g.in_combat.contains(&m) || !g.in_combat.is_empty() && g.blocking.contains(&m))
-        }),
+        "Gideon's Reproach" | "Judge Unworthy" | "Razorgrass Ambush // Razorgrass Field" => {
+            perm(&|m| creature(m) && (g.in_combat.contains(&m) || !g.in_combat.is_empty() && g.blocking.contains(&m)))
+        }
         // (an unblocked attacker, so only once blockers are declared)
         "Curtain of Light" => perm(&|m| creature(m) && g.unblocked.contains(&m)),
         // a permanent
@@ -164,9 +164,7 @@ pub(crate) fn has_targets(g: &Game, p: PlayerId, c: CardId) -> Option<bool> {
         "Flashback" => own(&spellish) > 0,
         "Reanimate" => any_gy(&|x| x.creature),
         "Noxious Revival" => any_gy(&|_| true),
-        "Reenact the Crime" => {
-            crate::impls::mine::gy_this_turn(g).iter().any(|&(x, _)| x != c && !g.db.get(x).land)
-        }
+        "Reenact the Crime" => crate::impls::mine::gy_this_turn(g).iter().any(|&(x, _)| x != c && !g.db.get(x).land),
         "Glorious Decay" => {
             perm(&|m| artifact(m) || creature(m) && (g.perm(m).fly || crate::dsl::has_kw(g, m, "flying")))
                 || any_gy(&|_| true)
