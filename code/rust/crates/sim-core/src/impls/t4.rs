@@ -246,7 +246,9 @@ pub fn ninjutsu(g: &mut Game, p: PlayerId, atk: &mut Vec<PermId>, _d: PlayerId, 
         if pval(g, a) > (ninja_worth(g, p, c) + 3) as f64 && !yuri {
             return Ok(());
         }
-        pay(g, p, gen_, pips, false)?;
+        if !pay(g, p, gen_, pips, false)? {
+            return Ok(());
+        }
         atk.retain(|&x| x != a);
         if g.perm(a).token {
             leave(g, a)?;
@@ -1183,7 +1185,9 @@ fn scoundrel_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> 
     if g.perm(src).tapped || !can_pay(g, p, 1, "", false) {
         return Ok(false);
     }
-    pay(g, p, 1, "", false)?;
+    if !pay(g, p, 1, "", false)? {
+        return Ok(false);
+    }
     g.perm_mut(src).tapped = true;
     sac_worst_permanent(g, p, Some(src))?;
     if !ability_window(g, p, Some(src), "flip a coin", None, None)? {
@@ -1312,7 +1316,9 @@ fn scepter_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !crate::engine::cast::will_cast(g, p, c, "lib", "copy", &mut asked)? {
         return Ok(false); // the copy would not be cast: nothing is activated
     }
-    pay(g, p, cost, "", false)?;
+    if !pay(g, p, cost, "", false)? {
+        return Ok(false);
+    }
     g.perm_mut(src).tapped = true;
     let n = name(g, c).to_string();
     if !ability_window(g, p, Some(src), &format!("cast a copy of {n}"), None, None)? {
@@ -1551,7 +1557,9 @@ fn heliod_grant(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     {
         return Ok(false);
     }
-    pay(g, p, 1, "W", false)?;
+    if !pay(g, p, 1, "W", false)? {
+        return Ok(false);
+    }
     if ability_window(g, p, Some(src), "lifelink", None, None)? && heliod_grant_legal(g, p, src, t) {
         crate::impls::partials::eot_kw(g, t, intern("lifelink"));
         crate::glog!(g, "    {} gains lifelink until end of turn (Heliod)", g.perm(t).name);

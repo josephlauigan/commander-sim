@@ -39,7 +39,7 @@
 use crate::cards::Types;
 use crate::engine::cast::{cast_card, castable, parse_cost};
 use crate::engine::life::lose_life;
-use crate::engine::mana::{PHYREXIAN_LIFE_FLOOR, can_pay_life, can_pay_spell, cost_of_x, pay_spell, phyrexian_life};
+use crate::engine::mana::{PHYREXIAN_LIFE_FLOOR, can_pay_life, can_pay_price, cost_of_x, pay_price, phyrexian_life};
 use crate::engine::values::{card_name, hand_proper};
 use crate::engine::zones::discard_cards;
 use crate::flow::Res;
@@ -225,7 +225,7 @@ pub fn price(g: &Game, p: PlayerId, c: CardId, x: i32) -> (u32, String) {
 
 /// can p pay `gn` and `pips` for casting c (a mana source restricted to this spell counts)
 pub fn affordable(g: &Game, p: PlayerId, c: CardId, gn: u32, pips: &str) -> bool {
-    can_pay_spell(g, p, c, gn, pips, false) // (the spell being paid for is peeked at by `can_pay_spell`)
+    can_pay_price(g, p, c, gn, pips, false) // (the spell being paid for is peeked at by `can_pay_spell`)
 }
 
 /// The X the AI casts c with under this way, None when it can't cast it at all: a card with its own choice of X
@@ -563,7 +563,7 @@ pub fn ai_cast_gyp(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
     }
     let Some(x) = ai_x_capped(g, p, c, None) else { return Ok(false) };
     let (gn, pips) = price(g, p, c, x);
-    if !castable(g, p, c, "gy") || !affordable(g, p, c, gn, &pips) || !pay_spell(g, p, c, gn, &pips, false)? {
+    if !castable(g, p, c, "gy") || !affordable(g, p, c, gn, &pips) || !pay_price(g, p, c, gn, &pips, false)? {
         return Ok(false);
     }
     let d = g.db.get(c);

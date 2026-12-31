@@ -18,7 +18,7 @@
 //! (`documents/audit/phase4/hand-off-design.md`, "Deleted, part 2").
 
 use crate::cards::{CardDb, Types};
-use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell};
+use crate::engine::mana::{can_pay, can_pay_price, can_pay_spell, pay, pay_price, pay_spell};
 use crate::engine::repl;
 use crate::engine::stack::{ability_window, may_window, may_window_card, trigger_window};
 use crate::engine::values::{colors_of, epow, etgh, has_type, protected_from, pval};
@@ -752,7 +752,9 @@ fn cid_regrow(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !can_pay(g, p, 2, "", false) || g.perm(src).tapped {
         return Ok(false);
     }
-    pay(g, p, 2, "", false)?;
+    if !pay(g, p, 2, "", false)? {
+        return Ok(false);
+    }
     g.perm_mut(src).tapped = true;
     if ability_window(g, p, Some(src), "return an Equipment", None, None)?
         && let Some(i) = g.player(p).gy.iter().position(|&x| x == c)
@@ -954,7 +956,9 @@ pub fn zack_sacrifice_with(g: &mut Game, src: PermId, p: PlayerId, target: i64, 
     {
         return Ok(false);
     }
-    pay(g, p, 1, "", false)?;
+    if !pay(g, p, 1, "", false)? {
+        return Ok(false);
+    }
     let counters = g.perm(src).plus.max(0);
     // "attach an Equipment that was attached to Zack Fair": one, the most valuable
     let all = equipment_on(g, src);
@@ -1396,10 +1400,10 @@ pub fn cast_judgment(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
         return Ok(false);
     }
     let (gn, pips) = crate::engine::mana::cost_of(g, p, c);
-    if !can_pay_spell(g, p, c, gn, &pips, false) {
+    if !can_pay_price(g, p, c, gn, &pips, false) {
         return Ok(false);
     }
-    let pay = |h: &mut Game| pay_spell(h, p, c, gn, &pips, false);
+    let pay = |h: &mut Game| pay_price(h, p, c, gn, &pips, false);
     Ok(crate::engine::cast::cast_held(g, p, c, "hand", "hand", crate::state::Ctx::default(), pay)?.resolved())
 }
 

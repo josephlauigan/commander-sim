@@ -372,7 +372,9 @@ fn amulet_charge(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool>
     let kind = if crate::human::is_human(g, p) {
         let Some(kind) = person_spends(g, p)? else { return Ok(true) };
         if cost > 1 {
-            pay(g, p, cost - 1, "", false)?;
+            if !pay(g, p, cost - 1, "", false)? {
+                return Ok(false);
+            }
         }
         kind
     } else if let Some(c) = wanted_colour(g, p) {

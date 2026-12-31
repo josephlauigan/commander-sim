@@ -518,7 +518,9 @@ pub fn cast_counterspell_free(g: &mut Game, q: PlayerId, c: CardId) -> Res<Optio
     if !engine::altcost::tax_payable(g, q, c) {
         return Ok(Some(format!("Can't pay the extra cost of casting {}.", card_name(g, c))));
     }
-    engine::altcost::pay_tax(g, q, c)?;
+    if !engine::altcost::pay_tax(g, q, c)? {
+        return Ok(Some(format!("Can't pay the extra cost of casting {}.", card_name(g, c))));
+    }
     g.player_mut(owner).exile.take(c);
     g.player_mut(q).hand.push(c);
     g.free_counter = true; // nothing more to pay

@@ -19,7 +19,7 @@
 
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::{cast_card, castable};
-use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell};
+use crate::engine::mana::{can_pay, can_pay_price, can_pay_spell, cost_of, pay, pay_price};
 use crate::engine::stack::trigger_window;
 use crate::engine::tutors::{card_worth, shuffle_library, tutor};
 use crate::engine::values::{colors_of, has_type, pval, untargetable};
@@ -190,7 +190,7 @@ pub fn rain_enables(g: &mut Game, p: PlayerId, rain: CardId) -> Option<CardId> {
     let mut best: Option<(CardId, i32)> = None;
     for c in hand {
         let (gn, pips) = cost_of(g, p, c);
-        if can_pay_spell(g, p, c, gn, &pips, false) || !castable(g, p, c, "hand") {
+        if can_pay_price(g, p, c, gn, &pips, false) || !castable(g, p, c, "hand") {
             continue;
         }
         let pr = crate::ai::pool::generic_prio(g, p, c);
@@ -400,7 +400,9 @@ fn drift_transmute(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !can_pay(g, p, 1, "UU", false) {
         return Ok(false);
     }
-    pay(g, p, 1, "UU", false)?;
+    if !pay(g, p, 1, "UU", false)? {
+        return Ok(false);
+    }
     crate::glog!(g, "  {} transmutes Drift of Phantasms", g.player(p).name);
     discard_cards(g, p, &[c])?;
     let mv = g.db.get(c).cmc;
@@ -501,7 +503,7 @@ fn silas_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
             continue;
         }
         let (gn, pips) = cost_of(g, p, c);
-        if !can_pay_spell(g, p, c, gn, &pips, false) {
+        if !can_pay_price(g, p, c, gn, &pips, false) {
             continue;
         }
         let v = silas_value(g, p, c);
@@ -520,11 +522,11 @@ fn silas_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
 fn silas_cast(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
     let (gn, pips) = cost_of(g, p, c);
-    if !silas_chosen(g, p, c) || !can_pay_spell(g, p, c, gn, &pips, false) {
+    if !silas_chosen(g, p, c) || !can_pay_price(g, p, c, gn, &pips, false) {
         return Ok(false);
     }
     g.player_mut(p).flag_turn.shift_remove(silas_key(c));
-    let r = pay_spell(g, p, c, gn, &pips, false);
+    let r = pay_price(g, p, c, gn, &pips, false);
     r?;
     crate::glog!(g, "  {} casts {} from the graveyard (Silas Renn)", g.player(p).name, g.db.get(c).name);
     cast_card(g, p, c, "mgy", Ctx::default())?;

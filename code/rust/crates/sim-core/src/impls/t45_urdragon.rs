@@ -52,7 +52,9 @@
 
 use crate::cards::{CardDb, Colors};
 use crate::engine::cast::{additional_cost, cast_card, castable, spell_targets};
-use crate::engine::mana::{can_pay, can_pay_spell, cost_of, cost_of_free, pay, pay_spell, restr_ok, total_mana};
+use crate::engine::mana::{
+    can_pay, can_pay_price, can_pay_spell, cost_of, cost_of_free, pay, pay_price, pay_spell, restr_ok, total_mana,
+};
 use crate::engine::pool::Kind;
 use crate::engine::pool::Restr;
 use crate::engine::repl;
@@ -802,7 +804,7 @@ fn lathliss_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> 
     }
     let castable = g.player(p).hand.iter().any(|&c| {
         let (gn, pips) = cost_of(g, p, c);
-        !g.db.get(c).land && can_pay_spell(g, p, c, gn, &pips, false)
+        !g.db.get(c).land && can_pay_price(g, p, c, gn, &pips, false)
     });
     let power: i32 = ds.iter().map(|&m| epow(g, m)).ssum();
     if castable || !crate::impls::lands::open_attack(g, p, power + k * ds.len() as i32, true) {
@@ -828,7 +830,9 @@ fn lathliss_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !live(g, src) || !can_pay(g, p, k, &pips, false) {
         return Ok(false);
     }
-    pay(g, p, k, &pips, false)?;
+    if !pay(g, p, k, &pips, false)? {
+        return Ok(false);
+    }
     crate::engine::stack::ability_run(g, p, Some(src), None, &format!("Dragons get +{k}/+0"), None, None, |g| {
         for m in dragons_of(g, p) {
             crate::impls::common::eot(g, m, k as i32, 0);
@@ -933,7 +937,7 @@ fn rivaz_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
         }
         let (gn, pips) = cost_of(g, p, c);
         g.pay_for = Some(c);
-        let can = can_pay_spell(g, p, c, gn, &pips, false);
+        let can = can_pay_price(g, p, c, gn, &pips, false);
         g.pay_for = None;
         if can && crate::engine::cast::castable(g, p, c, "mgy") {
             ok.push(c);
@@ -961,7 +965,7 @@ fn rivaz_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     let (gn, pips) = cost_of(g, p, c);
-    let paid = can_pay_spell(g, p, c, gn, &pips, false) && pay_spell(g, p, c, gn, &pips, false)?;
+    let paid = can_pay_price(g, p, c, gn, &pips, false) && pay_price(g, p, c, gn, &pips, false)?;
     if !paid {
         return Ok(false);
     }
@@ -1052,7 +1056,9 @@ fn scion_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !live(g, src) || !can_pay(g, p, 2, "", false) {
         return Ok(false);
     }
-    pay(g, p, 2, "", false)?;
+    if !pay(g, p, 2, "", false)? {
+        return Ok(false);
+    }
     if !ability_window(g, p, Some(src), "a Dragon into the graveyard", None, None)? {
         return Ok(true);
     }

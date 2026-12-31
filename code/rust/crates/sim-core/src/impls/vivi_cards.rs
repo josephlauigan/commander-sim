@@ -18,7 +18,7 @@ use crate::ai::lethal::{self, Blow};
 use crate::cards::{CardDb, Colors};
 use crate::engine::cast::{cast_card, castable};
 use crate::engine::life::{check_state, gain, lose_life, lose_life_dealt};
-use crate::engine::mana::{can_pay_spell, cost_of, pay_spell};
+use crate::engine::mana::{can_pay_price, can_pay_spell, cost_of, pay_price, pay_spell};
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
 use crate::engine::stack::{may_window, trigger_window};
@@ -283,7 +283,7 @@ fn blaze_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Re
     if post.is_none() && g.active == Some(p)
         || !blaze_open(g, p, c)
         || !castable(g, p, blaze, "hand")
-        || !can_pay_spell(g, p, blaze, gn, &pips, false)
+        || !can_pay_price(g, p, blaze, gn, &pips, false)
     {
         return Ok(vec![]);
     }
@@ -300,7 +300,7 @@ fn blaze_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let Some((t, _)) = blaze_pick(g, p) else { return Ok(false) };
     let blaze = faces::face(g, "Embereth Blaze");
     let (gn, pips) = cost_of(g, p, blaze);
-    if !blaze_open(g, p, c) || !castable(g, p, blaze, "hand") || !pay_spell(g, p, blaze, gn, &pips, false)? {
+    if !blaze_open(g, p, c) || !castable(g, p, blaze, "hand") || !pay_price(g, p, blaze, gn, &pips, false)? {
         return Ok(false);
     }
     cast_card(g, p, c, "hand", blaze_ctx(t))?;
@@ -521,7 +521,7 @@ fn split_options(g: &mut Game, c: CardId, p: PlayerId, _post: Option<bool>) -> R
     }
     let invent = faces::face(g, "Invent");
     let (gn, pips) = cost_of(g, p, invent);
-    if castable(g, p, invent, "hand") && can_pay_spell(g, p, invent, gn, &pips, false) {
+    if castable(g, p, invent, "hand") && can_pay_price(g, p, invent, gn, &pips, false) {
         let act = Some(Action::Plan { f: invent_go, arg: c.0 as i64 });
         out.push(Opt { utility: 3.0, label: "Invent".into(), act });
     }
@@ -537,7 +537,7 @@ fn invert_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if perms.is_empty()
         || !g.player(p).hand.contains(&c)
         || !castable(g, p, invert, "hand")
-        || !(pay_spell(g, p, invert, gn, &pips, false)? || pay_spell(g, p, invert, gn, "R", false)?)
+        || !(pay_price(g, p, invert, gn, &pips, false)? || pay_spell(g, p, invert, gn, "R", false)?)
     {
         return Ok(false);
     }
@@ -548,7 +548,7 @@ fn invent_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
     let invent = faces::face(g, "Invent");
     let (gn, pips) = cost_of(g, p, invent);
-    if !g.player(p).hand.contains(&c) || !castable(g, p, invent, "hand") || !pay_spell(g, p, invent, gn, &pips, false)?
+    if !g.player(p).hand.contains(&c) || !castable(g, p, invent, "hand") || !pay_price(g, p, invent, gn, &pips, false)?
     {
         return Ok(false);
     }

@@ -312,7 +312,9 @@ fn trail_sac(g: &mut Game, src: Src, p: PlayerId, what: Sacrificed) -> Res {
     if !trigger_window(g, p, Some(src), "pay 1: look at the top two", Some(2.0))? || !can_pay(g, p, 1, "", false) {
         return Ok(());
     }
-    pay(g, p, 1, "", false)?;
+    if !pay(g, p, 1, "", false)? {
+        return Ok(());
+    }
     let mut top = vec![];
     for _ in 0..g.player(p).library.len().min(2) {
         top.push(g.player_mut(p).library.pop().unwrap());
@@ -430,7 +432,9 @@ pub(crate) fn skeleton_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).gy.contains(&c) || !can_pay(g, p, 1, "B", false) {
         return Ok(false);
     }
-    pay(g, p, 1, "B", false)?;
+    if !pay(g, p, 1, "B", false)? {
+        return Ok(false);
+    }
     if ability_window_card(g, p, c, "return to the battlefield", None, None)? && remove_card(&mut g.player_mut(p).gy, c)
     {
         let m = enter(g, p, c, Enter::default())?;
@@ -461,7 +465,10 @@ fn gravecrawler_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     remove_card(&mut g.player_mut(p).gy, c);
-    pay_spell(g, p, c, 0, "B", false)?;
+    if !pay_spell(g, p, c, 0, "B", false)? {
+        g.player_mut(p).gy.push(c); // unpaid: it stays in the graveyard
+        return Ok(false);
+    }
     g.player_mut(p).spells_this_turn += 1;
     on_cast(g, p, c)?;
     if counter_window(g, p, c, 3.0, vec![])? {
@@ -919,7 +926,9 @@ fn charger(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId) ->
         {
             return Ok(vec![]);
         }
-        pay(g, p, 5, "RR", false)?;
+        if !pay(g, p, 5, "RR", false)? {
+            return Ok(vec![]);
+        }
     }
     for &m in atk {
         g.perm_mut(m).tapped = false;
@@ -954,9 +963,9 @@ fn combat_spell_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 /// an additional combat (Relentless Assault, Seize the Day; Savage Beating entwined: double strike)
 fn combat_spell(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
     g.player_mut(p).extra_combats += 1;
-    match &*g.db.get(c).name {
-        "Savage Beating" if can_pay_spell(g, p, c, 1, "R", false) => {
-            pay_spell(g, p, c, 1, "R", false)?;
+    let db = g.db.clone();
+    match &*db.get(c).name {
+        "Savage Beating" if can_pay_spell(g, p, c, 1, "R", false) && pay_spell(g, p, c, 1, "R", false)? => {
             for m in creatures(g, p) {
                 eot_kw(g, m, "double strike");
             }

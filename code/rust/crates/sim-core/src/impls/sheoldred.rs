@@ -12,7 +12,7 @@ use crate::engine::cast::{cast_card, castable, discard_worst};
 use crate::engine::choice::{Slot, Spec, Tgt, TrigChoice};
 use crate::engine::life::{gain, lose_life};
 use crate::engine::mana::{
-    can_pay, can_pay_spell, cost_of, cost_of_x, pay, pay_spell, phyrexian_life, total_mana_spell,
+    can_pay, can_pay_price, can_pay_spell, cost_of, cost_of_x, pay, pay_spell, phyrexian_life, total_mana_spell,
 };
 use crate::engine::pool::Kind;
 use crate::engine::removal::{apply_removal, legal_targets};
@@ -68,7 +68,7 @@ fn is_walker(g: &Game, m: PermId) -> bool {
 
 fn affordable(g: &Game, p: PlayerId, c: CardId) -> bool {
     let (cg, cp) = cost_of(g, p, c);
-    can_pay_spell(g, p, c, cg, &cp, false) && castable(g, p, c, "hand")
+    can_pay_price(g, p, c, cg, &cp, false) && castable(g, p, c, "hand")
 }
 
 fn zero_prio(_g: &Game, _p: PlayerId, _c: CardId) -> i32 {
@@ -298,7 +298,9 @@ fn crawler_cycle(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !can_pay(g, p, 2, "", false) {
         return Ok(false);
     }
-    crate::engine::mana::pay(g, p, 2, "", false)?;
+    if !crate::engine::mana::pay(g, p, 2, "", false)? {
+        return Ok(false);
+    }
     crate::glog!(g, "  {} swampcycles Canyon Crawler", g.player(p).name);
     discard_cards(g, p, &[c])?;
     if let Some(s) = g.player(p).library.iter().rev().copied().find(|&x| name_of(g, x) == "Swamp") {
@@ -610,7 +612,9 @@ fn apex_cycle(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !can_pay(g, p, 2, "", false) {
         return Ok(false);
     }
-    pay(g, p, 2, "", false)?;
+    if !pay(g, p, 2, "", false)? {
+        return Ok(false);
+    }
     crate::glog!(g, "  {} basic landcycles Apex Witchstalker", pname(g, p));
     discard_cards(g, p, &[c])?;
     land_to_hand(g, p)?;
@@ -755,7 +759,9 @@ fn reveler_drain(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !on_bf(g, m) || !flipped(g, m) || !can_pay(g, p, 4, "B", false) {
         return Ok(false);
     }
-    pay(g, p, 4, "B", false)?;
+    if !pay(g, p, 4, "B", false)? {
+        return Ok(false);
+    }
     ability_run(g, p, Some(m), None, "each opponent loses 2 life and you gain 2", Some(3.0), None, |g| {
         let opps: Vec<PlayerId> = g.opps(p).collect();
         for q in opps {
@@ -771,7 +777,9 @@ pub(crate) fn blood_rummage(g: &mut Game, p: PlayerId, _arg: i64) -> Res<bool> {
     if g.player(p).bloods == 0 || g.player(p).hand.is_empty() || !can_pay(g, p, cost, "", false) {
         return Ok(false);
     }
-    pay(g, p, cost, "", false)?;
+    if !pay(g, p, cost, "", false)? {
+        return Ok(false);
+    }
     discard_worst(g, p, 1)?;
     sac_blood(g, p, 1)?;
     draw(g, p, 1, false)?;
@@ -1114,7 +1122,9 @@ pub(crate) fn warp_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, 1, "B", false) {
         return Ok(false);
     }
-    pay_spell(g, p, c, 1, "B", false)?;
+    if !pay_spell(g, p, c, 1, "B", false)? {
+        return Ok(false);
+    }
     cast_card(g, p, c, "hand", Ctx::default())?;
     let found = g.player(p).perms.iter().copied().find(|&m| g.perm(m).on_bf && g.perm(m).cd == Some(c));
     if let Some(m) = found {
@@ -1173,7 +1183,9 @@ fn spray_cycle(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !can_pay(g, p, 0, "B", false) {
         return Ok(false);
     }
-    pay(g, p, 0, "B", false)?;
+    if !pay(g, p, 0, "B", false)? {
+        return Ok(false);
+    }
     crate::glog!(g, "  {} cycles Locust Spray", pname(g, p));
     discard_cards(g, p, &[c])?;
     draw(g, p, 1, false)?;
@@ -1311,7 +1323,9 @@ fn tome_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     {
         return Ok(false);
     }
-    pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 1, 0), "", false)?;
+    if !pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 1, 0), "", false)? {
+        return Ok(false);
+    }
     g.perm_mut(src).tapped = true;
     add_pages(g, src, -1);
     ability_run(g, p, Some(src), None, "draw a card", Some(2.0), None, |g| draw(g, p, 1, false))?;
@@ -1353,7 +1367,9 @@ fn diary_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !on_bf(g, src) || g.perm(src).tapped || !can_pay(g, p, cost, "", false) {
         return Ok(false);
     }
-    pay(g, p, cost, "", false)?;
+    if !pay(g, p, cost, "", false)? {
+        return Ok(false);
+    }
     g.perm_mut(src).tapped = true;
     ability_run(g, p, Some(src), None, "draw a card", Some(2.0), None, |g| draw(g, p, 1, false))?;
     Ok(true)
@@ -1398,7 +1414,9 @@ fn leech_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !g.perm(src).data.truthy(DataKey::Prepared) || !can_pay(g, p, 0, "B", false) {
         return Ok(false);
     }
-    pay(g, p, 0, "B", false)?;
+    if !pay(g, p, 0, "B", false)? {
+        return Ok(false);
+    }
     g.perm_mut(src).data.set(DataKey::Prepared, Val::Bool(false));
     crate::impls::mine::cast_copy_with(g, p, None, None, false, 3.0, &mut |g| {
         crate::glog!(g, "  {} casts a copy of Bloodletting", g.player(p).name);
@@ -1845,7 +1863,7 @@ fn pact_max_x(g: &Game, p: PlayerId, c: CardId) -> i32 {
     let total = total_mana_spell(g, p, c, false) as i32;
     let payable = |x: i32| {
         let (gn, pips) = cost_of_x(g, p, c, x);
-        can_pay_spell(g, p, c, gn, &pips, false)
+        can_pay_price(g, p, c, gn, &pips, false)
     };
     if !payable(1) {
         return 0;
@@ -1954,16 +1972,12 @@ fn pact_plan(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     let (gn, pips) = cost_of_x(g, p, c, x);
-    if !can_pay_spell(g, p, c, gn, &pips, false) {
+    if !crate::engine::mana::can_pay_price(g, p, c, gn, &pips, false) {
         return Ok(false);
     }
-    let life = phyrexian_life(g, p, c, &pips);
-    if !crate::engine::mana::pay_spell_with_life(g, p, c, gn, &pips, false, life)? {
+    // K'rrik: each {B} it left out of the mana is paid with 2 life
+    if !crate::engine::mana::pay_price(g, p, c, gn, &pips, false)? {
         return Ok(false);
-    }
-    // K'rrik: each {B} it left out of the mana is paid with 2 life (as `do_cast_with` does)
-    if life > 0 {
-        lose_life(g, p, life, Some(p), "life", None)?;
     }
     cast_card(g, p, c, "hand", Ctx { face: Some(face), x, ..Ctx::default() })?;
     Ok(true)

@@ -16,7 +16,8 @@ use crate::engine::combat::{attack_restrictions, blocked, has_haste, kw};
 use crate::engine::hooks::fire_trigger;
 use crate::engine::life::{check_state, lose_life, prevents_damage};
 use crate::engine::mana::{
-    Source, Unit, can_pay, can_pay_spell, cost_of, pay, pay_spell, restr_ok, total_mana, total_mana_spell,
+    Source, Unit, can_pay, can_pay_price, can_pay_spell, cost_of, pay, pay_price, pay_spell, restr_ok, total_mana,
+    total_mana_spell,
 };
 use crate::engine::pool::Kind;
 use crate::engine::pool::Restr;
@@ -714,7 +715,10 @@ fn insight_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     remove_card(&mut g.player_mut(p).hand, c);
-    pay_spell(g, p, c, gn + 1, "B", false)?;
+    if !pay_spell(g, p, c, gn + 1, "B", false)? {
+        g.player_mut(p).hand.push(c); // unpaid: the card stays in hand
+        return Ok(false);
+    }
     g.player_mut(p).spells_this_turn += 1;
     on_cast(g, p, c)?;
     let opps: Vec<PlayerId> = g.opps(p).collect();
@@ -772,11 +776,15 @@ fn harnfel_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
     let Some(h) = g.db.id(HARNFEL) else { return Ok(false) };
     let (gn, pips) = cost_of(g, p, h);
-    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, gn, &pips, false) || !castable(g, p, h, "hand") {
+    // Harnfel, the back face, is the spell paid for
+    if !g.player(p).hand.contains(&c) || !can_pay_price(g, p, h, gn, &pips, false) || !castable(g, p, h, "hand") {
         return Ok(false);
     }
     remove_card(&mut g.player_mut(p).hand, c);
-    pay_spell(g, p, c, gn, &pips, false)?;
+    if !pay_price(g, p, h, gn, &pips, false)? {
+        g.player_mut(p).hand.push(c); // unpaid: the card stays in hand
+        return Ok(false);
+    }
     g.player_mut(p).spells_this_turn += 1;
     crate::glog!(g, "  {} casts {HARNFEL} (the back face of Birgi)", g.player(p).name);
     on_cast(g, p, h)?;
@@ -945,7 +953,9 @@ pub(crate) fn kefka_ruin_do(g: &mut Game, src: PermId, p: PlayerId) -> Res<bool>
     if !g.perm(src).on_bf || g.perm(src).owner != p || !can_pay(g, p, 8, "", false) {
         return Ok(false);
     }
-    pay(g, p, 8, "", false)?;
+    if !pay(g, p, 8, "", false)? {
+        return Ok(false);
+    }
     ability_run(g, p, Some(src), None, "{8}: each opponent sacrifices a permanent", Some(7.0), None, |g| {
         for q in g.opps(p).collect::<Vec<_>>() {
             if crate::human::is_human(g, q) {
@@ -1129,10 +1139,12 @@ fn breach_escape(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false); // Drannith Magistrate, Rule of Law ...
     }
     let (cg, cp) = cost_of(g, p, c);
-    if !can_pay_spell(g, p, c, cg, &cp, false) {
+    if !can_pay_price(g, p, c, cg, &cp, false) {
         return Ok(false);
     }
-    pay_spell(g, p, c, cg, &cp, false)?;
+    if !pay_price(g, p, c, cg, &cp, false)? {
+        return Ok(false);
+    }
     let mut others: Vec<(f64, CardId)> = g
         .player(p)
         .gy
@@ -1225,7 +1237,9 @@ fn mirror_imprint(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     {
         return Ok(false);
     }
-    pay(g, p, cmc, "", false)?;
+    if !pay(g, p, cmc, "", false)? {
+        return Ok(false);
+    }
     g.perm_mut(m).tapped = true;
     let pl = g.player_mut(p);
     remove_card(&mut pl.hand, c);
@@ -1809,7 +1823,9 @@ fn nim_return(g: &mut Game, src: Src, m: PermId) -> Res {
     if pval(g, m) < 3.0 && etb_value(g, p, m) < 2.5 {
         return Ok(());
     }
-    pay(g, p, 4, "", false)?;
+    if !pay(g, p, 4, "", false)? {
+        return Ok(());
+    }
     if !g.player(p).gy.contains(&cd) {
         // left the graveyard while paying (a Treasure's sacrifice set off a sweep): no return
         crate::glog!(g, "    {} pays 4, but {name} has left the graveyard", g.player(p).name);
@@ -2027,7 +2043,10 @@ fn necro_flash_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     remove_card(&mut g.player_mut(p).hand, c);
-    pay_spell(g, p, c, 2, "B", false)?;
+    if !pay_spell(g, p, c, 2, "B", false)? {
+        g.player_mut(p).hand.push(c); // unpaid: the card stays in hand
+        return Ok(false);
+    }
     let pl = g.player_mut(p);
     pl.spells_this_turn += 1;
     pl.cast_names.insert(c);
@@ -2294,7 +2313,7 @@ fn muldrotha(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec
             continue;
         }
         let (gn, pips) = cost_of(g, p, c);
-        if !can_pay_spell(g, p, c, gn, &pips, false) {
+        if !can_pay_price(g, p, c, gn, &pips, false) {
             continue;
         }
         let v = crate::ai::decks::deck_prio(g, p, c) as f64 / 10.0 + 0.3 * card_worth(g, p, c, true) / 10.0;
@@ -2314,10 +2333,12 @@ fn muldrotha(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec
 fn muldrotha_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let (c, t) = (CardId(arg as u16), MULD_TYPES[(arg >> 32) as usize].0);
     let (gn, pips) = cost_of(g, p, c);
-    if !g.player(p).gy.contains(&c) || !muld_types(g, p, c).contains(&t) || !can_pay_spell(g, p, c, gn, &pips, false) {
+    if !g.player(p).gy.contains(&c) || !muld_types(g, p, c).contains(&t) || !can_pay_price(g, p, c, gn, &pips, false) {
         return Ok(false);
     }
-    pay_spell(g, p, c, gn, &pips, false)?;
+    if !pay_price(g, p, c, gn, &pips, false)? {
+        return Ok(false);
+    }
     muld_mark(g, p, t);
     crate::glog!(g, "  {} casts {} from the graveyard (Muldrotha)", g.player(p).name, g.db.get(c).name);
     cast_card(g, p, c, "mgy", Ctx::default())?;
@@ -2463,7 +2484,7 @@ fn ral(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>>
         .filter(|&&c| {
             let d = g.db.get(c);
             let (gn, pips) = cost_of(g, p, c);
-            (d.instant || d.sorcery) && can_pay_spell(g, p, c, gn, &pips, false)
+            (d.instant || d.sorcery) && can_pay_price(g, p, c, gn, &pips, false)
         })
         .map(|&c| spell_copy_value(g, p, c))
         .fold(0.0, f64::max);
@@ -2608,7 +2629,9 @@ fn prepared_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.perm(src).data.truthy(DataKey::Prepared) || !can_pay(g, p, gn, pips, false) {
         return Ok(false);
     }
-    pay(g, p, gn, pips, false)?;
+    if !pay(g, p, gn, pips, false)? {
+        return Ok(false);
+    }
     g.perm_mut(src).data.set(DataKey::Prepared, Val::Bool(false));
     cast_copy(g, p, Some(arg as u8), Some(spell), instant, 4.0)?;
     Ok(true)
@@ -2911,7 +2934,10 @@ pub(crate) fn rtf_copy(g: &mut Game, c: CardId, p: PlayerId, spell: CardId) -> R
 
 fn rtf_copy_go(g: &mut Game, c: CardId, p: PlayerId, spell: CardId) -> Res {
     remove_card(&mut g.player_mut(p).hand, c);
-    pay_spell(g, p, c, 1, "RR", false)?;
+    if !pay_spell(g, p, c, 1, "RR", false)? {
+        g.player_mut(p).hand.push(c); // unpaid: the card stays in hand
+        return Ok(());
+    }
     let pl = g.player_mut(p);
     pl.spells_this_turn += 1;
     pl.cast_names.insert(c);
@@ -2935,7 +2961,9 @@ fn cast_response(g: &mut Game, owner: PlayerId, c: CardId, gn: u32, pips: &str) 
         if !can_pay_spell(g, owner, c, gn, pips, false) {
             return Ok(false);
         }
-        pay_spell(g, owner, c, gn, pips, false)?;
+        if !pay_spell(g, owner, c, gn, pips, false)? {
+            return Ok(false);
+        }
     }
     let pl = g.player_mut(owner);
     remove_card(&mut pl.hand, c);
@@ -3062,7 +3090,10 @@ fn recon_cycle_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     remove_card(&mut g.player_mut(p).hand, c);
-    pay(g, p, 2, "", false)?;
+    if !pay(g, p, 2, "", false)? {
+        g.player_mut(p).hand.push(c); // unpaid: the card stays in hand
+        return Ok(false);
+    }
     g.player_mut(p).gy.push(c);
     draw(g, p, 1, false)?;
     Ok(true)
@@ -3442,7 +3473,7 @@ fn twinflame_best(g: &Game, p: PlayerId, c: CardId, post: bool) -> Option<(f64, 
         // n targets: {1}{R} + {2}{R} per extra one, and what the cost pipeline adds (a spell tax)
         let (cgn, cpips) = twinflame_cost(g, p, c, n);
         let cost = cgn as i64 + cpips.chars().count() as i64;
-        if !can_pay_spell(g, p, c, cgn, &cpips, false) {
+        if !can_pay_price(g, p, c, cgn, &cpips, false) {
             break;
         }
         let (mut left, mut spells) = (mana - cost, 0usize);
@@ -3481,7 +3512,7 @@ pub(crate) fn twinflame(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>
     let Some(post) = post else { return Ok(vec![]) };
     if g.active != Some(p) || !g.player(p).hand.contains(&c) || {
         let (gn, pips) = twinflame_cost(g, p, c, 1);
-        !can_pay_spell(g, p, c, gn, &pips, false)
+        !can_pay_price(g, p, c, gn, &pips, false)
     } {
         return Ok(vec![]);
     }
@@ -3914,11 +3945,14 @@ fn twinflame_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     let (gn, pips) = twinflame_cost(g, p, c, targets.len());
-    if !can_pay_spell(g, p, c, gn, &pips, false) {
+    if !can_pay_price(g, p, c, gn, &pips, false) {
         return Ok(false);
     }
     remove_card(&mut g.player_mut(p).hand, c);
-    pay_spell(g, p, c, gn, &pips, false)?;
+    if !pay_price(g, p, c, gn, &pips, false)? {
+        g.player_mut(p).hand.push(c); // unpaid: the card stays in hand
+        return Ok(false);
+    }
     let pl = g.player_mut(p);
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
@@ -4473,7 +4507,10 @@ pub fn ephemerate_cast(g: &mut Game, p: PlayerId, m: PermId, why: &str) -> Res<b
         return Ok(false);
     }
     remove_card(&mut g.player_mut(p).hand, c);
-    pay_spell(g, p, c, 0, "W", false)?;
+    if !pay_spell(g, p, c, 0, "W", false)? {
+        g.player_mut(p).hand.push(c); // unpaid: the card stays in hand
+        return Ok(false);
+    }
     let pl = g.player_mut(p);
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
@@ -4564,7 +4601,14 @@ pub fn momentary_blink_cast(g: &mut Game, p: PlayerId, m: PermId, why: &str) -> 
     } else {
         remove_card(&mut g.player_mut(p).gy, c);
     }
-    pay_spell(g, p, c, gn, pips, false)?;
+    if !pay_spell(g, p, c, gn, pips, false)? {
+        if from_hand {
+            g.player_mut(p).hand.push(c);
+        } else {
+            g.player_mut(p).gy.push(c);
+        }
+        return Ok(false);
+    }
     let pl = g.player_mut(p);
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
@@ -4709,7 +4753,7 @@ fn sneak_candidates(g: &Game, p: PlayerId) -> Vec<CardId> {
         .filter(|&c| {
             let d = g.db.get(c);
             let (gn, pips) = cost_of(g, p, c);
-            d.creature && d.tgh > 0 && !can_pay_spell(g, p, c, gn, &pips, false)
+            d.creature && d.tgh > 0 && !can_pay_price(g, p, c, gn, &pips, false)
         })
         .collect()
 }
@@ -4745,7 +4789,9 @@ fn sneak_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.perm(src).on_bf || g.perm(src).phased || !can_pay(g, p, 0, "R", false) {
         return Ok(false);
     }
-    pay(g, p, 0, "R", false)?;
+    if !pay(g, p, 0, "R", false)? {
+        return Ok(false);
+    }
     ability_run(
         g,
         p,

@@ -587,7 +587,9 @@ fn vilis_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     {
         return Ok(false);
     }
-    pay(g, p, 0, "B", false)?;
+    if !pay(g, p, 0, "B", false)? {
+        return Ok(false);
+    }
     lose_life(g, p, 2, Some(p), "life", Some(false))?;
     if ability_window(g, p, Some(src), "target creature gets -1/-1", None, Some(t))? && live(g, t) {
         let x = g.perm_mut(t);
@@ -709,7 +711,9 @@ fn belief_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !can_pay(g, p, 1, "W", false) {
         return Ok(false);
     }
-    pay(g, p, 1, "W", false)?;
+    if !pay(g, p, 1, "W", false)? {
+        return Ok(false);
+    }
     let pl = g.player_mut(p);
     remove_card(&mut pl.hand, c);
     pl.exile.push(c);
@@ -733,7 +737,9 @@ fn weaver_cast(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
     if crate::cardcode::ability_locked(g, src, o) {
         return Ok(());
     }
-    pay(g, o, 0, "G", false)?;
+    if !pay(g, o, 0, "G", false)? {
+        return Ok(());
+    }
     g.perm_mut(src).tapped = true;
     if ability_window(g, o, Some(src), "copy an enchantment's draw trigger", None, None)? {
         crate::glog!(g, "    Weaver of Harmony copies the draw trigger");

@@ -13,7 +13,9 @@ use crate::ai::plans::DRAIN_PAYOFFS;
 use crate::cards::CardDb;
 use crate::engine::cast::castable;
 use crate::engine::life::lose_life;
-use crate::engine::mana::{can_pay, can_pay_with_rituals, cost_of, cost_of_x, pay, seq_cost_x}; // --- ai-fix: C
+use crate::engine::mana::{
+    can_pay, can_pay_price, can_pay_with_rituals, cost_of, cost_of_x, pay, pay_price, seq_cost_x,
+}; // --- ai-fix: C
 use crate::engine::mana::{can_pay_spell, pay_spell};
 use crate::engine::removal::legal_targets;
 use crate::engine::repl;
@@ -412,7 +414,7 @@ pub(crate) fn mana_sink(g: &Game, p: PlayerId) -> bool {
 
 fn can_pay_cost(g: &Game, p: PlayerId, c: CardId) -> bool {
     let (gn, pips) = cost_of(g, p, c);
-    can_pay_spell(g, p, c, gn, &pips, false)
+    can_pay_price(g, p, c, gn, &pips, false)
 }
 
 /// combos.mana_need: the loop's own mana plus the pieces still to cast, in order, at what the engine will charge for them
@@ -652,7 +654,7 @@ fn attempt_run(g: &mut Game, p: PlayerId, i: i64) -> Res<bool> {
         // (a piece with an X is priced at it: the check and the payment are one price, as `mana_need` counted it)
         let x = cmb.x_for(name_of(g, c));
         let (gn, pips) = if x > 0 { cost_of_x(g, p, c, x as i32) } else { cost_of(g, p, c) };
-        if !g.player(p).hand.contains(&c) || !castable(g, p, c, "hand") || !can_pay_spell(g, p, c, gn, &pips, false) {
+        if !g.player(p).hand.contains(&c) || !castable(g, p, c, "hand") || !can_pay_price(g, p, c, gn, &pips, false) {
             if i > 0 {
                 crate::glog!(g, "    ...{} fizzles ({} is gone)", cmb.name, name_of(g, c));
                 g.player_mut(p).stat("combo_stopped", 1);
@@ -664,7 +666,7 @@ fn attempt_run(g: &mut Game, p: PlayerId, i: i64) -> Res<bool> {
             g.last_x = x as i32;
         }
         g.combo_spell = true;
-        let pay = |h: &mut Game| pay_spell(h, p, c, gn, &pips, false);
+        let pay = |h: &mut Game| pay_price(h, p, c, gn, &pips, false);
         let r = crate::engine::cast::cast_held(g, p, c, "hand", "hand", Ctx::default(), pay);
         g.combo_spell = false;
         let r = r?;
@@ -681,7 +683,9 @@ fn attempt_run(g: &mut Game, p: PlayerId, i: i64) -> Res<bool> {
     }
     let (gn, pips) = cmb.mana;
     if gn > 0 || !pips.is_empty() {
-        pay(g, p, gn, pips, false)?;
+        if !pay(g, p, gn, pips, false)? {
+            return Ok(false);
+        }
     }
     // the Power Artifact route is read again once the table has had its window: the Aura still on that Monolith, the
     // Monolith still p's and not locked (the Rings route is not)
@@ -714,7 +718,9 @@ fn attempt_run(g: &mut Game, p: PlayerId, i: i64) -> Res<bool> {
 pub fn run_steps(g: &mut Game, p: PlayerId, cmb: &Combo) -> Res<bool> {
     let (gn, pips) = cmb.mana;
     if gn > 0 || !pips.is_empty() {
-        pay(g, p, gn, pips, false)?;
+        if !pay(g, p, gn, pips, false)? {
+            return Ok(false);
+        }
     }
     let mut earlier: Option<CardId> = None; // --- t6-stops: the last answer an earlier step met
     for (n, st) in cmb.steps.iter().enumerate() {
@@ -728,7 +734,9 @@ pub fn run_steps(g: &mut Game, p: PlayerId, cmb: &Combo) -> Res<bool> {
                     false
                 } else {
                     if cg > 0 || !cp.is_empty() {
-                        pay(g, p, cg, cp, false)?;
+                        if !pay(g, p, cg, cp, false)? {
+                            return Ok(false);
+                        }
                     }
                     let src = (st.src)(g, p);
                     if st.kind == StepKind::Equip {
@@ -811,7 +819,7 @@ pub(crate) fn interrupted(g: &mut Game, p: PlayerId, keys: &[PermId]) -> Res<boo
             }
             let (gn, pips) = cost_of(g, q, c);
             let ctx = Ctx { target: Some(tg[0]), ..Ctx::default() };
-            let pay = |h: &mut Game| pay_spell(h, q, c, gn, &pips, false);
+            let pay = |h: &mut Game| pay_price(h, q, c, gn, &pips, false);
             if !crate::engine::cast::cast_held(g, q, c, "hand", "hand", ctx, pay)?.was_cast() {
                 continue;
             }
@@ -828,7 +836,9 @@ pub(crate) fn interrupted(g: &mut Game, p: PlayerId, keys: &[PermId]) -> Res<boo
                 && can_pay_spell(g, q, c, 2, "U", false)
                 && castable(g, q, c, "hand")
             {
-                pay_spell(g, q, c, 2, "U", false)?;
+                if !pay_spell(g, q, c, 2, "U", false)? {
+                    return Ok(false);
+                }
                 let hand = &mut g.player_mut(q).hand;
                 if let Some(i) = hand.iter().position(|&x| x == c) {
                     hand.remove(i);
@@ -1641,7 +1651,7 @@ fn public_piece(g: &Game, q: PlayerId, grp: &[&str]) -> bool {
             || pl.commanders().any(|c| {
                 pl.cmd_zone_of(c) && name_of(g, c) == *n && {
                     let (gn, pips) = cost_of(g, q, c);
-                    can_pay_spell(g, q, c, gn, &pips, false) // (`cost_of` has the commander's tax)
+                    can_pay_price(g, q, c, gn, &pips, false) // (`cost_of` has the commander's tax)
                 }
             })
     })

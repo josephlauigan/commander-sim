@@ -263,7 +263,9 @@ pub fn attack_limits(g: &mut Game, p: PlayerId, d: PlayerId, atk: Vec<PermId>) -
         atk = worth[..k].to_vec();
         if !atk.is_empty() {
             let total = tax * atk.len() as i32;
-            pay(g, p, total as u32, "", false)?;
+            if !pay(g, p, total as u32, "", false)? {
+                return Ok(vec![]); // the tax unpaid: no attack
+            }
             crate::glog!(g, "  {} pays {} to attack {} with {}", g.player(p).name, total, g.player(d).name, atk.len());
             g.player_mut(p).stat("attack_tax_paid", total as i64);
         }
@@ -1996,8 +1998,7 @@ pub fn combat(g: &mut Game, p: PlayerId) -> Res {
             }
             if let Some(l) = passage {
                 g.perm_mut(l).tapped = true;
-                if can_pay(g, p, 4, "", false) {
-                    pay(g, p, 4, "", false)?;
+                if can_pay(g, p, 4, "", false) && pay(g, p, 4, "", false)? {
                     unbl.push(a);
                 } else {
                     g.perm_mut(l).tapped = false;

@@ -179,7 +179,9 @@ fn cryptbreaker_token_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> R
         return Ok(false);
     }
     let Some(cs) = spare_cards(g, p, 1, CRYPTBREAKER_COST) else { return Ok(false) };
-    pay(g, p, 1, "B", false)?;
+    if !pay(g, p, 1, "B", false)? {
+        return Ok(false);
+    }
     g.perm_mut(src).tapped = true;
     super::t0_captain::became_tapped(g, src);
     zombie_ability(g, src, p, &cs)

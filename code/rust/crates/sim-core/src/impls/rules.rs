@@ -17,7 +17,7 @@ use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::discard_worst;
 use crate::engine::cast::{castable, on_cast};
 use crate::engine::life::{check_state, gain, lose_life};
-use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell, restr_ok};
+use crate::engine::mana::{can_pay, can_pay_price, can_pay_spell, pay, pay_price, pay_spell, restr_ok};
 use crate::engine::pool::Restr;
 use crate::engine::removal::apply_removal;
 use crate::engine::stack::{counter_window, trigger_window};
@@ -114,11 +114,11 @@ pub fn veil_respond(g: &mut Game, q: PlayerId, top_id: u32) -> Res<bool> {
         return Ok(false);
     };
     let (gn, pips) = crate::engine::mana::cost_of(g, q, v);
-    if !castable(g, q, v, "hand") || !can_pay_spell(g, q, v, gn, &pips, false) {
+    if !castable(g, q, v, "hand") || !can_pay_price(g, q, v, gn, &pips, false) {
         return Ok(false);
     }
     let pay = |h: &mut Game| {
-        let paid = pay_spell(h, q, v, gn, &pips, false)?;
+        let paid = pay_price(h, q, v, gn, &pips, false)?;
         if paid {
             crate::glog!(h, "    {} responds with Veil of Summer", pname(h, q));
         }
@@ -463,7 +463,10 @@ fn boros_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     remove_card(&mut g.player_mut(p).hand, c);
-    pay_spell(g, p, c, 0, "RW", false)?;
+    if !pay_spell(g, p, c, 0, "RW", false)? {
+        g.player_mut(p).hand.push(c); // unpaid: the card stays in hand
+        return Ok(false);
+    }
     on_cast(g, p, c)?;
     if counter_window(g, p, c, 6.0, vec![])? {
         lose_life(g, q, 4, Some(p), "burn", Some(true))?;
@@ -738,7 +741,9 @@ pub fn ezuri_regen(g: &mut Game, m: PermId) -> Res<bool> {
     if pval(g, m) < 3.0 || !can_pay(g, p, 0, "G", false) {
         return Ok(false);
     }
-    pay(g, p, 0, "G", false)?;
+    if !pay(g, p, 0, "G", false)? {
+        return Ok(false);
+    }
     g.perm_mut(m).tapped = true;
     crate::glog!(g, "    Ezuri regenerates {}", g.perm(m).name);
     Ok(true)
@@ -857,8 +862,7 @@ fn remora(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
         if choices::pay_tax(g, caster, 4, "Mystic Remora (or its owner draws a card)")? {
             return Ok(());
         }
-    } else if crate::cardcode::spare_after(g, caster, 4) {
-        pay(g, caster, 4, "", false)?;
+    } else if crate::cardcode::spare_after(g, caster, 4) && pay(g, caster, 4, "", false)? {
         crate::t6stats::flow_tax(g, o, "Mystic Remora", true); // --- ai-flow
         return Ok(());
     }
@@ -883,9 +887,7 @@ pub fn remora_age(g: &mut Game, src: Src, p: PlayerId) -> Res {
         to_zone_card(g, src, Zone::Gy);
         return Ok(());
     }
-    if age <= 3 && can_pay(g, p, age as u32, "", false) {
-        pay(g, p, age as u32, "", false)?;
-    } else {
+    if !(age <= 3 && can_pay(g, p, age as u32, "", false) && pay(g, p, age as u32, "", false)?) {
         crate::glog!(g, "    {} sacrifices Mystic Remora (cumulative upkeep {})", pname(g, p), age);
         leave(g, src)?;
         to_zone_card(g, src, Zone::Gy);

@@ -214,7 +214,9 @@ fn guildmage_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !controls(g, p, src) || !g.perm(t).on_bf || g.perm(t).tapped || !can_pay(g, p, 2, "W", false) {
         return Ok(false);
     }
-    pay(g, p, 2, "W", false)?;
+    if !pay(g, p, 2, "W", false)? {
+        return Ok(false);
+    }
     crate::glog!(g, "  {} activates Azorius Guildmage: tap {}", pname(g, p), g.perm(t).name);
     let name = format!("tap {}", g.perm(t).name);
     if ability_window(g, p, Some(src), &name, None, Some(t))? && crate::engine::ward::pay_ward(g, p, t)? {

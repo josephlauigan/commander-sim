@@ -400,7 +400,9 @@ pub fn assault_again(g: &mut Game, p: PlayerId, ncomb: u32, conn: &[PermId]) -> 
     if !sword_hit && (ncomb > 2 || power < 6) {
         return Ok(false);
     }
-    pay(g, p, 3, "RR", false)?;
+    if !pay(g, p, 3, "RR", false)? {
+        return Ok(false);
+    }
     crate::glog!(g, "  {} activates {ASSAULT}: untap, an additional combat", g.player(p).name);
     ability_window(g, p, Some(a), "untap, an additional combat", Some(7.0), None)
 }

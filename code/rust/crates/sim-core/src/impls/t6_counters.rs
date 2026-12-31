@@ -14,7 +14,7 @@
 
 use crate::cards::{CardDb, Colors};
 use crate::engine::cast::{cast_card, castable, casts_this_turn, on_cast, spell_targets};
-use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell};
+use crate::engine::mana::{can_pay, can_pay_price, cost_of, pay, pay_price};
 use crate::engine::removal::apply_removal;
 use crate::engine::stack::counter_window;
 use crate::engine::tutors::card_worth;
@@ -392,7 +392,7 @@ fn dizzy_defend(
         return Ok(());
     }
     let (gn, pips) = cost_of(g, d, c);
-    if !can_pay_spell(g, d, c, gn, &pips, false) {
+    if !can_pay_price(g, d, c, gn, &pips, false) {
         return Ok(());
     }
     let open: Vec<PermId> = atk
@@ -408,7 +408,9 @@ fn dizzy_defend(
     if !worth {
         return Ok(());
     }
-    pay_spell(g, d, c, gn, &pips, false)?;
+    if !pay_price(g, d, c, gn, &pips, false)? {
+        return Ok(());
+    }
     remove_card(&mut g.player_mut(d).hand, c);
     crate::glog!(g, "  {} casts Dizzy Spell: {} gets -3/-0", pname(g, d), g.perm(big).name);
     on_cast(g, d, c)?;
@@ -440,7 +442,9 @@ fn dizzy_transmute_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !can_pay(g, p, 1, "UU", false) {
         return Ok(false);
     }
-    pay(g, p, 1, "UU", false)?;
+    if !pay(g, p, 1, "UU", false)? {
+        return Ok(false);
+    }
     let pl = g.player_mut(p);
     remove_card(&mut pl.hand, c);
     pl.gy.push(c);
@@ -509,8 +513,10 @@ pub(crate) fn pay_response(g: &mut Game, q: PlayerId, card: CardId, spell: CardI
         return Ok(false);
     }
     let (gn, pips) = cost_of(g, q, card);
-    if can_pay_spell(g, q, card, gn, &pips, false) {
-        pay_spell(g, q, card, gn, &pips, false)?;
+    if can_pay_price(g, q, card, gn, &pips, false) {
+        if !pay_price(g, q, card, gn, &pips, false)? {
+            return Ok(false);
+        }
     } else if !(alt_ok && crate::engine::altcost::pay_alt(g, q, card, Some(spell))?) {
         return Ok(false);
     }
@@ -561,7 +567,7 @@ pub fn stack_response(g: &mut Game, q: PlayerId, id: u32) -> Res<bool> {
     {
         let (gn, pips) = cost_of(g, q, mis);
         let affordable =
-            can_pay_spell(g, q, mis, gn, &pips, false) || crate::engine::altcost::available(g, q, mis, Some(spell));
+            can_pay_price(g, q, mis, gn, &pips, false) || crate::engine::altcost::available(g, q, mis, Some(spell));
         if affordable && pay_response(g, q, mis, spell, true)? {
             return misdirect(g, q, id);
         }
@@ -577,7 +583,7 @@ pub fn stack_response(g: &mut Game, q: PlayerId, id: u32) -> Res<bool> {
     }
     if let Some(com) = com {
         let (gn, pips) = cost_of(g, q, com);
-        let mana = can_pay_spell(g, q, com, gn, &pips, false);
+        let mana = can_pay_price(g, q, com, gn, &pips, false);
         if (mana || it.imp >= 6.0 || value >= 4.0 || aimed_at_us) && pay_response(g, q, com, spell, true)? {
             return commandeer(g, q, id);
         }
@@ -651,10 +657,10 @@ pub fn louisoix_answer(g: &mut Game, q: PlayerId, item: u32) -> Res<bool> {
     }
     let (gn, pips) = cost_of(g, q, c);
     let (tn, tp) = crate::engine::cast::price_with(g, q, c, 2, ""); // or pay {2} more: in the one total
-    let with_mana = can_pay_spell(g, q, c, tn, &tp, false);
+    let with_mana = can_pay_price(g, q, c, tn, &tp, false);
     let sac = if with_mana {
         None
-    } else if can_pay_spell(g, q, c, gn, &pips, false) {
+    } else if can_pay_price(g, q, c, gn, &pips, false) {
         let legends: Vec<PermId> = g
             .player(q)
             .perms
@@ -673,12 +679,12 @@ pub fn louisoix_answer(g: &mut Game, q: PlayerId, item: u32) -> Res<bool> {
         return Ok(false);
     };
     if let Some(m) = sac {
-        crate::glog!(g, "    {} sacrifices {} to Louisoix's Sacrifice", pname(g, q), g.perm(m).name);
-        die(g, m, "sac")?;
-        if !pay_spell(g, q, c, gn, &pips, false)? {
+        if !pay_price(g, q, c, gn, &pips, false)? {
             return Ok(false);
         }
-    } else if !pay_spell(g, q, c, tn, &tp, false)? {
+        crate::glog!(g, "    {} sacrifices {} to Louisoix's Sacrifice", pname(g, q), g.perm(m).name);
+        die(g, m, "sac")?;
+    } else if !pay_price(g, q, c, tn, &tp, false)? {
         return Ok(false);
     }
     remove_card(&mut g.player_mut(q).hand, c);

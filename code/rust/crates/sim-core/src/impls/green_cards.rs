@@ -20,7 +20,7 @@
 //!   prepared (**Studious First-Year**): see their sections.
 
 use crate::cards::CardDb;
-use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay};
+use crate::engine::mana::{can_pay, can_pay_price, can_pay_spell, cost_of, pay};
 use crate::engine::removal::apply_removal;
 use crate::engine::repl::{self, Ctr, On, Path};
 use crate::engine::stack::{counter_window, may_window, trigger_window};
@@ -640,7 +640,7 @@ fn spider_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> R
         return Ok(vec![]);
     }
     let (gn, pips) = crate::engine::mana::cost_of(g, p, c);
-    if can_pay_spell(g, p, c, gn, &pips, false) {
+    if can_pay_price(g, p, c, gn, &pips, false) {
         return Ok(vec![]); // cast it for its mana cost
     }
     let Some((m, lose)) = web_victim(g, p) else { return Ok(vec![]) };
@@ -1015,7 +1015,9 @@ fn adept_cycle(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !can_pay(g, p, 2, "", false) {
         return Ok(false);
     }
-    pay(g, p, 2, "", false)?;
+    if !pay(g, p, 2, "", false)? {
+        return Ok(false);
+    }
     crate::glog!(g, "  {} basic landcycles Vinelasher Adept", pname(g, p));
     discard_cards(g, p, &[c])?;
     land_to_hand(g, p)?;

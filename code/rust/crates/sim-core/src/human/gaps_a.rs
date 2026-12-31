@@ -242,7 +242,9 @@ fn garth_resolve(g: &mut Game, p: PlayerId, m: PermId) -> Res {
         let left = legal::tap_way(g, p, c, gn, &pips, 0).unwrap_or_else(|| pips.clone());
         let gn = crate::engine::mana::symbol_generic(g, p, c, gn, &pips, &left);
         let pips = left;
-        mana::tap_to_pay(g, p, gn, &pips)?;
+        if !mana::tap_to_pay(g, p, gn, &pips)? {
+            return Ok(());
+        }
     }
     if !garth::cast_copy_at(g, p, c, target, face, x)? {
         crate::glog!(

@@ -23,7 +23,7 @@
 use super::partials::remove_card;
 use crate::cards::{CardDb, Colors};
 use crate::engine::cast::discard_worst;
-use crate::engine::mana::{can_pay, pay};
+use crate::engine::mana::{can_pay, can_pay_price, pay, pay_price};
 use crate::engine::stack::{ability_run_w, trigger_window};
 use crate::engine::values::hand_count;
 use crate::engine::zones::{Tokens, discard_random, draw, make_tokens};
@@ -259,17 +259,21 @@ fn lantern_options(g: &mut Game, c: crate::ids::CardId, p: PlayerId, post: Optio
 
 fn lantern_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     use crate::engine::cast::{castable, on_cast};
-    use crate::engine::mana::{can_pay_spell, cost_of, pay_spell};
+    use crate::engine::mana::cost_of;
     use crate::engine::stack::counter_window;
     use crate::engine::zones::{Enter, enter};
     let c = crate::ids::CardId(arg as u16);
     let Some(l) = g.db.id(LANTERN) else { return Ok(false) };
     let (gn, pips) = cost_of(g, p, l);
-    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, gn, &pips, false) || !castable(g, p, l, "hand") {
+    // the back face is the spell paid for: its price and its symbol life
+    if !g.player(p).hand.contains(&c) || !can_pay_price(g, p, l, gn, &pips, false) || !castable(g, p, l, "hand") {
         return Ok(false);
     }
     remove_card(&mut g.player_mut(p).hand, c);
-    pay_spell(g, p, c, gn, &pips, false)?;
+    if !pay_price(g, p, l, gn, &pips, false)? {
+        g.player_mut(p).hand.push(c); // unpaid: the card stays in hand
+        return Ok(false);
+    }
     g.player_mut(p).spells_this_turn += 1;
     crate::glog!(g, "  {} casts {LANTERN} (the back face of Tergrid)", g.player(p).name);
     on_cast(g, p, l)?;

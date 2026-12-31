@@ -3221,7 +3221,9 @@ pub fn equip(g: &mut Game, p: PlayerId, src: PermId, target: PermId, n: u32) -> 
     if !can_pay(g, p, n, "", false) || !g.perm(target).on_bf || g.perm(target).owner != p {
         return Ok(false);
     }
-    pay(g, p, n, "", false)?;
+    if !pay(g, p, n, "", false)? {
+        return Ok(false);
+    }
     crate::impls::cloud::note_equip(g, p); // Forge Anew: the first equip of the turn is spent
     crate::glog!(g, "  {} equips {} to {}", g.player(p).name, g.perm(src).name, g.perm(target).name);
     if crate::impls::t6_copies::image_targeted(g, target)? && !g.perm(target).on_bf {

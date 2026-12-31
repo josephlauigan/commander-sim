@@ -45,7 +45,7 @@ use crate::cards::{CardDb, Types};
 use crate::engine::cast::{cast_card, castable};
 use crate::engine::hooks::trigger_controller;
 use crate::engine::life::gain;
-use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell, total_mana};
+use crate::engine::mana::{can_pay, can_pay_price, can_pay_spell, cost_of, pay, pay_spell, total_mana};
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
 use crate::engine::stack::trigger_window;
@@ -201,7 +201,7 @@ fn intervention_targets(g: &Game, p: PlayerId) -> Vec<PermId> {
 /// the most X p can pay for the spell now
 fn intervention_max_x(g: &Game, p: PlayerId, c: CardId) -> i32 {
     let (gn, pips) = cost_of(g, p, c);
-    if !can_pay_spell(g, p, c, gn, &pips, false) {
+    if !can_pay_price(g, p, c, gn, &pips, false) {
         return -1;
     }
     crate::ai::brain::max_x(g, p, c, 1, false) // `cost_of_x`: a reducer applies to the generic part with X
@@ -449,7 +449,9 @@ fn cleric_level_up(g: &mut Game, src: PermId, p: PlayerId, level: i64) -> Res<bo
     if !live(g, src) || owner(g, src) != p || class_level(g, src) != level - 1 || !can_pay(g, p, generic, "W", false) {
         return Ok(false);
     }
-    pay(g, p, generic, "W", false)?;
+    if !pay(g, p, generic, "W", false)? {
+        return Ok(false);
+    }
     g.perm_mut(src).data.set(DataKey::Level, Val::Int(level));
     crate::glog!(g, "  {} levels up Cleric Class to {}", pname(g, p), level);
     if level == 3 {
@@ -680,7 +682,7 @@ fn haliya_hand(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<
         return Ok(vec![]);
     }
     let (cg, cp) = cost_of(g, p, c);
-    let full = can_pay_spell(g, p, c, cg, &cp, false);
+    let full = can_pay_price(g, p, c, cg, &cp, false);
     let enters = haliya_warp_enters(g, p, c);
     if !(enters >= 3 || (!full && enters >= 2)) {
         return Ok(vec![]);

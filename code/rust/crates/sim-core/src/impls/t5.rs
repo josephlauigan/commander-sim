@@ -123,7 +123,9 @@ fn urza_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !can_pay(g, p, 5, "", false) {
         return Ok(false);
     }
-    pay(g, p, 5, "", false)?;
+    if !pay(g, p, 5, "", false)? {
+        return Ok(false);
+    }
     urza_top(g, src, p)?;
     Ok(true)
 }
@@ -387,7 +389,9 @@ fn kinnan_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !can_pay(g, p, 5, "GU", false) {
         return Ok(false);
     }
-    pay(g, p, 5, "GU", false)?;
+    if !pay(g, p, 5, "GU", false)? {
+        return Ok(false);
+    }
     if !ability_window(g, p, Some(src), "look at the top five", None, None)? {
         return Ok(true);
     }
@@ -945,7 +949,9 @@ fn yawg_prol(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !can_pay(g, p, 0, "BB", false) || g.player(p).hand.is_empty() {
         return Ok(false);
     }
-    pay(g, p, 0, "BB", false)?;
+    if !pay(g, p, 0, "BB", false)? {
+        return Ok(false);
+    }
     discard_worst(g, p, 1)?;
     if ability_window(g, p, Some(src), "proliferate", None, None)? {
         crate::impls::common::proliferate(g, p, 1)?;
@@ -1007,8 +1013,10 @@ pub fn yawg_defend(g: &mut Game, src: Src, d: PlayerId, p: PlayerId, atk: &[Perm
 /// shadow; returns for B when another creature of yours dies
 fn traitor(g: &mut Game, c: CardId, p: PlayerId, _m: PermId) -> Res {
     if g.player(p).gy.contains(&c) && can_pay(g, p, 0, "B", false) {
+        if !pay(g, p, 0, "B", false)? {
+            return Ok(()); // it stays in the graveyard
+        }
         remove_card(&mut g.player_mut(p).gy, c);
-        pay(g, p, 0, "B", false)?;
         enter(g, p, c, Enter::default())?;
     }
     Ok(())
@@ -1037,7 +1045,9 @@ fn wishclaw_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if g.perm(src).tapped || !can_pay(g, p, 1, "", false) {
         return Ok(false);
     }
-    pay(g, p, 1, "", false)?;
+    if !pay(g, p, 1, "", false)? {
+        return Ok(false);
+    }
     g.perm_mut(src).tapped = true;
     if !ability_window(g, p, Some(src), "search for a card", Some(7.0), None)? {
         return Ok(true);

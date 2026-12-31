@@ -26,7 +26,7 @@ use crate::ai::act;
 use crate::cardcode::ability_locked;
 use crate::cards::CardDb;
 use crate::engine::cast::castable;
-use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay};
+use crate::engine::mana::{can_pay, can_pay_price, cost_of, pay};
 use crate::engine::stack::{ability_run, trigger_window};
 use crate::engine::values::{hand_proper, stopped};
 use crate::engine::zones::draw;
@@ -168,7 +168,7 @@ fn tune_down(g: &mut Game, p: PlayerId) -> Vec<Opt> {
             continue;
         }
         let (gn, pips) = cost_of(g, p, c);
-        if !can_pay_spell(g, p, c, gn, &pips, false) || !castable(g, p, c, "hand") {
+        if !can_pay_price(g, p, c, gn, &pips, false) || !castable(g, p, c, "hand") {
             continue;
         }
         let u = TUNE_UTILITY - 0.01 * d.cmc as f64;

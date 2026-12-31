@@ -1051,6 +1051,31 @@ pub fn pay_spell_with_life(
     result
 }
 
+/// The life a price the pipeline quoted from c's own mana cost (`cost_of`, `cost_of_x`, `price_with`, `counter_cost`)
+/// leaves unpaid in mana: the symbols it dropped for 2 life each (Phyrexian, K'rrik, Defiler). A person's quote keeps
+/// every symbol, and they choose the life in their own menu.
+pub fn price_life(g: &Game, p: PlayerId, c: CardId, pips: &str) -> i32 {
+    if crate::human::is_human(g, p) { 0 } else { phyrexian_life(g, p, c, pips) }
+}
+
+/// Can p pay such a price, mana and life together?
+pub fn can_pay_price(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str, convoke: bool) -> bool {
+    can_pay_spell_with_life(g, p, c, generic, pips, convoke, price_life(g, p, c, pips))
+}
+
+/// Pay such a price: the mana, then the life. False, nothing paid, if either can't be paid. Every executor that pays a
+/// quoted price goes through here (or reserves the life with `pay_spell_with_life` and charges it itself).
+pub fn pay_price(g: &mut Game, p: PlayerId, c: CardId, generic: u32, pips: &str, convoke: bool) -> Res<bool> {
+    let life = price_life(g, p, c, pips);
+    if !pay_spell_with_life(g, p, c, generic, pips, convoke, life)? {
+        return Ok(false);
+    }
+    if life > 0 {
+        lose_life(g, p, life, Some(p), "life", None)?;
+    }
+    Ok(true)
+}
+
 /// Mana usable for this spell, for X and other cast-affordability estimates.
 pub fn total_mana_spell(g: &Game, p: PlayerId, c: CardId, convoke: bool) -> u32 {
     let _peek = peek(c);
@@ -1389,6 +1414,7 @@ pub fn total_mana(g: &Game, p: PlayerId, convoke: bool) -> u32 {
 pub fn phyrexian_life(g: &Game, p: PlayerId, c: CardId, pips: &str) -> i32 {
     let d = g.db.get(c);
     if (g.player(p).emblems.contains(&"tamiyo") && g.player(p).hand.contains(&c))
+        || (g.player(p).miracle.is_some() && crate::impls::partials::miracle_free(g, p, c))
         || crate::impls::t45_urdragon::free_dragon(g, p, c)
     {
         return 0;
@@ -1401,13 +1427,12 @@ pub fn phyrexian_life_with(g: &Game, p: PlayerId, c: CardId, base: &str, paid: &
     let mut full = base.to_string();
     crate::impls::t45_urdragon::morophon_pips(g, p, c, &mut full);
     let phys = crate::impls::krrik::life_pips_for(g, p, c, &full);
-    "WUBRG"
+    let missing: usize = "WUBRG"
         .chars()
-        .map(|col| {
-            2 * phys.matches(col).count().min(full.matches(col).count().saturating_sub(paid.matches(col).count()))
-                as i32
-        })
-        .sum()
+        .map(|col| phys.matches(col).count().min(full.matches(col).count().saturating_sub(paid.matches(col).count())))
+        .sum();
+    // a hybrid symbol paid with its other colour is missing from one colour but not from the cost
+    2 * missing.min(full.len().saturating_sub(paid.len())) as i32
 }
 
 /// A complete candidate for paying a spell. Life choices are independent by colour; identical symbols
@@ -1632,7 +1657,7 @@ pub fn cost_of_base_probed(g: &Game, p: PlayerId, c: CardId, x: i32, pips: &str,
         *g.hybrid_paid.borrow_mut() = kept;
         old
     });
-    let new = cost_of_pipeline(g, p, c, x, pips, None, false);
+    let new = cost_of_pipeline(g, p, c, x, pips, None, false, None);
     if let Some(old) = old
         && old != new
     {
@@ -1647,14 +1672,14 @@ pub fn cost_of_base_probed(g: &Game, p: PlayerId, c: CardId, x: i32, pips: &str,
 /// and the rest apply as to any cost. Only for a card cast from the hand under Tamiyo's emblem (the caller checks); it prices
 /// the emblem's {0} base whatever the card's own cost is.
 pub fn cost_of_free_with_extra(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> (u32, String) {
-    cost_of_pipeline(g, p, c, 0, "", Some((generic as i64, pips)), false)
+    cost_of_pipeline(g, p, c, 0, "", Some((generic as i64, pips)), false, None)
 }
 
 /// what a spell cast for an alternative cost of `generic` and `pips` costs p (601.2f): that cost is the base, then every
 /// increase and reduction applies (Jet Medallion takes {1} off madness {1}{B}) with the Trinisphere minimum and the
 /// rest. The card may be in any zone (a madness card in exile). X is 0; the card's own mana cost is not looked at.
 pub fn cost_of_alt(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> (u32, String) {
-    cost_of_pipeline(g, p, c, 0, "", Some((generic as i64, pips)), true)
+    cost_of_pipeline(g, p, c, 0, "", Some((generic as i64, pips)), true, None)
 }
 
 /// An alternative cost's complete price, including its actual life substitutions.
@@ -1693,7 +1718,13 @@ pub fn pay_alternative(g: &mut Game, p: PlayerId, c: CardId, generic: u32, base:
 /// The card may be in any zone (a card Cosmic Cube cast from the library). X is 0; no additional cost is counted. Only the
 /// Cosmic Cube's code calls it (`impls::t45_urdragon::cube_attack`): every other free cast pays nothing, as before
 pub fn cost_of_free(g: &Game, p: PlayerId, c: CardId) -> (u32, String) {
-    cost_of_pipeline(g, p, c, 0, "", None, true)
+    cost_of_pipeline(g, p, c, 0, "", None, true, None)
+}
+
+/// `cost_of` for a card without {X} with the AI's choice between mana and life made by the caller (the Doomsday pile's
+/// Gitaxian Probe): `by_life` takes the payable way with the most life, else the one with the least.
+pub fn cost_of_choosing(g: &Game, p: PlayerId, c: CardId, by_life: bool) -> (u32, String) {
+    cost_of_pipeline(g, p, c, 0, &g.db.get(c).pips, None, false, Some(by_life))
 }
 
 /// `PRICE_SHADOW=1` (read once): compare `cost_of_base` with `cost_of_base_legacy`. Temporary, see `cost_of_base`.
@@ -1738,6 +1769,7 @@ fn cost_of_pipeline(
     pips: &str,
     extra: Option<(i64, &str)>,
     free: bool,
+    by_life: Option<bool>,
 ) -> (u32, String) {
     let d = g.db.get(c);
     let pl = g.player(p);
@@ -1812,26 +1844,37 @@ fn cost_of_pipeline(
     if !crate::human::is_human(g, p) && !phy.is_empty() {
         let mut ways = symbol_payments(g, p, c, to_u32(gn), &full, &phy, 0);
         let defiler = crate::impls::blue_cards::defiler_discount(g, p, c);
+        let probe = &*d.name == "Gitaxian Probe";
+        // the {U} a Defiler removed: a {U} of the cost left out beyond its printed {U/P} symbols
+        let by_defiler = |left: &str| {
+            let gone = full.matches('U').count().saturating_sub(left.matches('U').count());
+            gone.saturating_sub(d.phyrexian.matches('U').count())
+        };
         ways.retain(|w| {
             let black = if crate::impls::krrik::out(g, p) {
                 full.matches('B').count().saturating_sub(w.pips.matches('B').count())
             } else {
                 0
             };
-            let blue = if defiler { full.matches('U').count().saturating_sub(w.pips.matches('U').count()) } else { 0 };
             (black == 0 || pl.life - w.life >= crate::impls::krrik::LIFE_FLOOR)
-                && (blue == 0 || defiler)
-                && (w.life == 0 || pl.life - w.life + 2 > PHYREXIAN_LIFE_FLOOR)
+                && (by_defiler(&w.pips) == 0 || defiler)
+                // the Probe has no floor (it is a card for 2 life); it never takes the last life
+                && (w.life == 0 || (probe && pl.life > w.life) || pl.life - w.life + 2 > PHYREXIAN_LIFE_FLOOR)
         });
-        ways.sort_by_key(|w| {
-            let blue = if defiler { full.matches('U').count().saturating_sub(w.pips.matches('U').count()) } else { 0 };
-            (std::cmp::Reverse(blue), w.life)
+        ways.sort_by_key(|w| (std::cmp::Reverse(by_defiler(&w.pips)), w.life));
+        let payable =
+            |w: &&SymbolPayment| can_pay_spell_with_life(g, p, c, w.generic, &w.pips, d.tag(Tag::Convoke), w.life);
+        // between ways that can both be paid: the AI keeps its blue mana for Mental Misstep, and for the Probe unless
+        // three mana is up
+        let by_life = by_life.unwrap_or_else(|| {
+            t.has(Tag::Misstep)
+                || (probe
+                    && !ways.iter().any(|w| {
+                        w.life == 0 && payable(&w) && total_mana_spell(g, p, c, false) >= w.generic.saturating_add(3)
+                    }))
         });
-        if let Some(w) = ways
-            .iter()
-            .find(|w| can_pay_spell_with_life(g, p, c, w.generic, &w.pips, d.tag(Tag::Convoke), w.life))
-            .or_else(|| if defiler { ways.first() } else { ways.last() })
-        {
+        let found = if by_life { ways.iter().rev().find(payable) } else { ways.iter().find(payable) };
+        if let Some(w) = found.or_else(|| if defiler { ways.first() } else { ways.last() }) {
             gn = w.generic as i64;
             pips = w.pips.clone();
         } else {

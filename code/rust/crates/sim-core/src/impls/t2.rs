@@ -10,7 +10,9 @@ use crate::engine::cast::{castable, on_cast};
 use crate::engine::choice::{self, Slot, Spec, Tgt, TrigChoice};
 use crate::engine::hooks::fire_trigger;
 use crate::engine::life::{gain, lose_life, prevents_damage};
-use crate::engine::mana::{can_pay, can_pay_phyrexian, can_pay_spell, cost_of, pay, pay_phyrexian, pay_spell};
+use crate::engine::mana::{
+    can_pay, can_pay_phyrexian, can_pay_price, can_pay_spell, cost_of, pay, pay_phyrexian, pay_spell,
+};
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
 use crate::engine::stack::{ability_window, trigger_window};
@@ -632,7 +634,9 @@ fn blink_option_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool
     if !on(g, p, t) || !can_pay(g, p, cg, cp, false) {
         return Ok(false);
     }
-    pay(g, p, cg, cp, false)?;
+    if !pay(g, p, cg, cp, false)? {
+        return Ok(false);
+    }
     let label = format!("blink {}", g.perm(t).name);
     if ability_window(g, p, Some(src), &label, None, Some(t))? && on(g, p, t) {
         blink(g, p, t)?;
@@ -1309,10 +1313,7 @@ fn mulch_prio(_g: &Game, _p: PlayerId, _c: CardId) -> i32 {
 
 /// kicked when {2} more is available
 fn grow(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
-    let n = if can_pay(g, p, 2, "", false) { 2 } else { 1 };
-    if n == 2 {
-        pay(g, p, 2, "", false)?;
-    }
+    let n = if can_pay(g, p, 2, "", false) && pay(g, p, 2, "", false)? { 2 } else { 1 };
     land_ramp(g, p, n, false)?;
     Ok("gy")
 }
@@ -1402,7 +1403,7 @@ pub fn evoke_options(g: &mut Game, p: PlayerId, post: Option<bool>) -> Res<Vec<O
             continue;
         }
         let (fg, fp) = cost_of(g, p, c);
-        if can_pay_spell(g, p, c, fg, &fp, false) || !can_pay_spell(g, p, c, gen_, pips, false) {
+        if can_pay_price(g, p, c, fg, &fp, false) || !can_pay_spell(g, p, c, gen_, pips, false) {
             continue;
         }
         let u = if name == "Shriekmaw" {
@@ -1431,7 +1432,10 @@ fn evoke_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     remove_card(&mut g.player_mut(p).hand, c);
-    pay_spell(g, p, c, gen_, pips, false)?;
+    if !pay_spell(g, p, c, gen_, pips, false)? {
+        g.player_mut(p).hand.push(c); // unpaid: the card stays in hand
+        return Ok(false);
+    }
     g.player_mut(p).spells_this_turn += 1;
     on_cast(g, p, c)?;
     crate::glog!(g, "  {} evokes {}", pname(g, p), g.db.get(c).name);
@@ -1477,7 +1481,9 @@ fn survival_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&d) || !can_pay(g, p, 0, "G", false) {
         return Ok(false);
     }
-    pay(g, p, 0, "G", false)?;
+    if !pay(g, p, 0, "G", false)? {
+        return Ok(false);
+    }
     discard_cards(g, p, &[d])?;
     if !ability_window(g, p, Some(src), "search for a creature", None, None)? {
         return Ok(true);
@@ -1615,7 +1621,9 @@ fn leap_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !on(g, p, m) || !can_pay(g, p, 0, "G", false) {
         return Ok(false);
     }
-    pay(g, p, 0, "G", false)?;
+    if !pay(g, p, 0, "G", false)? {
+        return Ok(false);
+    }
     die(g, m, "sac")?;
     if !ability_window(g, p, Some(src), "reveal until a creature", None, None)? {
         return Ok(true);
@@ -1826,7 +1834,10 @@ fn value_blink_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     remove_card(&mut g.player_mut(p).hand, c);
-    pay_spell(g, p, c, gen_, pips, false)?;
+    if !pay_spell(g, p, c, gen_, pips, false)? {
+        g.player_mut(p).hand.push(c); // unpaid: the card stays in hand
+        return Ok(false);
+    }
     let pl = g.player_mut(p);
     pl.spells_this_turn += 1;
     pl.cast_names.insert(c);

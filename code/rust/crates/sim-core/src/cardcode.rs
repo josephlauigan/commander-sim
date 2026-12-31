@@ -181,7 +181,9 @@ fn tithe_unpaid_inner(g: &mut Game, p: PlayerId) -> Res<bool> {
         return Ok(!paid);
     }
     if spare_after(g, p, 2) {
-        crate::engine::mana::pay(g, p, 2, "", false)?;
+        if !crate::engine::mana::pay(g, p, 2, "", false)? {
+            return Ok(false);
+        }
         return Ok(false);
     }
     Ok(true)
@@ -201,7 +203,9 @@ fn rhystic_unpaid_inner(g: &mut Game, p: PlayerId) -> Res<bool> {
         return Ok(!paid);
     }
     if spare_after(g, p, 1) {
-        crate::engine::mana::pay(g, p, 1, "", false)?;
+        if !crate::engine::mana::pay(g, p, 1, "", false)? {
+            return Ok(false);
+        }
         return Ok(false);
     }
     Ok(true)
@@ -968,9 +972,7 @@ pub fn turn_start(g: &mut Game, p: PlayerId) -> Res {
     use crate::engine::mana::{can_pay, pay};
     let pacts = std::mem::take(&mut g.player_mut(p).pacts);
     for _ in 0..pacts {
-        if can_pay(g, p, 3, "UU", false) {
-            pay(g, p, 3, "UU", false)?;
-        } else {
+        if !(can_pay(g, p, 3, "UU", false) && pay(g, p, 3, "UU", false)?) {
             crate::glog!(g, "  {} can't pay for Pact of Negation and loses", g.player(p).name);
             lose_to_pact(g, p)?;
             break;
@@ -978,9 +980,7 @@ pub fn turn_start(g: &mut Game, p: PlayerId) -> Res {
     }
     let debts = std::mem::take(&mut g.player_mut(p).pact_debts);
     for (generic, pips) in debts {
-        if can_pay(g, p, generic, &pips, false) {
-            pay(g, p, generic, &pips, false)?;
-        } else {
+        if !(can_pay(g, p, generic, &pips, false) && pay(g, p, generic, &pips, false)?) {
             crate::glog!(g, "  {} can't pay for a pact and loses", g.player(p).name);
             lose_to_pact(g, p)?;
             break;

@@ -334,11 +334,11 @@ fn mandate_defend(
         return Ok(());
     }
     let (gn, pips) = crate::engine::mana::cost_of(g, d, c);
-    if !crate::engine::mana::can_pay_spell(g, d, c, gn, &pips, false) {
+    if !crate::engine::mana::can_pay_price(g, d, c, gn, &pips, false) {
         return Ok(());
     }
     let pay = |h: &mut Game| {
-        let paid = crate::engine::mana::pay_spell(h, d, c, gn, &pips, false)?;
+        let paid = crate::engine::mana::pay_price(h, d, c, gn, &pips, false)?;
         if paid {
             crate::glog!(h, "  {} casts {MANDATE} ({unblocked} damage coming)", h.player(d).name);
         }
@@ -429,7 +429,9 @@ fn innkeeper_level_up(g: &mut Game, src: PermId, p: PlayerId, level: i64) -> Res
     {
         return Ok(false);
     }
-    crate::engine::mana::pay(g, p, generic, "G", false)?;
+    if !crate::engine::mana::pay(g, p, generic, "G", false)? {
+        return Ok(false);
+    }
     if crate::engine::stack::ability_window(g, p, Some(src), &format!("level {level}"), None, None)? && live(g, src) {
         g.perm_mut(src).data.set(DataKey::Level, Val::Int(level));
         crate::glog!(g, "  {} levels {INNKEEPER} to {level}", g.player(p).name);

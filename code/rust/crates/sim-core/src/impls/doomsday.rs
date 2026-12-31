@@ -49,7 +49,9 @@
 use super::combos::{Combo, Ready, Step, StepKind, no_keys, no_src};
 use crate::engine::cast::{castable, grants_flash};
 use crate::engine::life::lose_life;
-use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay_spell, rituals_in_hand};
+use crate::engine::mana::{
+    can_pay, can_pay_price, can_pay_spell, cost_of, cost_of_choosing, pay_price, rituals_in_hand,
+};
 use crate::engine::tutors::card_worth;
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry};
@@ -1165,12 +1167,13 @@ fn oracle_pile(g: &Game, p: PlayerId) -> bool {
     active(g, p) && !g.player(p).novel_outlets
 }
 
-/// Gitaxian Probe's payment while the pile is played: Some(true) pay the 2 life, Some(false) pay {U}
+/// Gitaxian Probe's payment while the pile is played, asked as it is cast: Some(true) pay the 2 life, Some(false) pay {U}
 pub fn pile_probe_life(g: &Game, p: PlayerId) -> Option<bool> {
     if !oracle_pile(g, p) {
         return None;
     }
-    let s = state_now(g, p, None);
+    // (the Probe being cast is not one of the line's cards)
+    let s = state_now(g, p, g.db.id("Gitaxian Probe"));
     let e = env_now(g, p, &s);
     let mut u = s.clone();
     u.u = 1;
@@ -1290,11 +1293,15 @@ fn cast_one(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !castable(g, p, c, "hand") {
         return Ok(false);
     }
-    let (gn, pips) = cost_of(g, p, c);
-    if !can_pay_spell(g, p, c, gn, &pips, false) {
+    // the pile chooses how Gitaxian Probe is paid, as it casts it
+    let (gn, pips) = match pile_probe_life(g, p).filter(|_| &*g.db.get(c).name == "Gitaxian Probe") {
+        Some(by_life) => cost_of_choosing(g, p, c, by_life),
+        None => cost_of(g, p, c),
+    };
+    if !can_pay_price(g, p, c, gn, &pips, false) {
         return Ok(false);
     }
-    let pay = |h: &mut Game| pay_spell(h, p, c, gn, &pips, false);
+    let pay = |h: &mut Game| pay_price(h, p, c, gn, &pips, false);
     Ok(crate::engine::cast::cast_held(g, p, c, "hand", "hand", Ctx::default(), pay)?.resolved())
 }
 
@@ -1407,7 +1414,7 @@ fn doomsday_cost(g: &Game, p: PlayerId, c: CardId, extra: Option<CardId>) -> Opt
         gn += eg;
         pips.push_str(&ep);
     }
-    if can_pay_spell(g, p, c, gn, &pips, false) {
+    if can_pay_price(g, p, c, gn, &pips, false) {
         return Some(3);
     }
     let rituals = rituals_in_hand(g, p, &[]);
@@ -1556,7 +1563,7 @@ fn plan_mode(
         }
         if let Some(e) = en {
             let (eg, ep) = cost_of(g, p, e);
-            if !can_pay_spell(g, p, e, eg, &ep, false) {
+            if !can_pay_price(g, p, e, eg, &ep, false) {
                 return Err("Lion's Eye Diamond: the enabler can't be paid");
             }
         }
@@ -1744,7 +1751,7 @@ pub fn go_doomsday(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
             return Ok(true);
         }
     }
-    while !can_pay_spell(g, p, c, gn, &pips, false) {
+    while !can_pay_price(g, p, c, gn, &pips, false) {
         let Some(&r) = rituals_in_hand(g, p, &[]).first() else { return Ok(true) };
         if !crate::ai::brain::do_cast(g, p, r, None)? {
             return Ok(true);
@@ -1933,7 +1940,7 @@ fn pile_size(g: &Game, p: PlayerId) -> usize {
 fn after_doomsday(g: &Game, p: PlayerId, c: CardId) -> Option<Game> {
     let mut copy = super::near_death::copy_of(g);
     let (gn, pips) = cost_of(&copy, p, c);
-    if !can_pay_spell(&copy, p, c, gn, &pips, false) || !pay_spell(&mut copy, p, c, gn, &pips, false).ok()? {
+    if !can_pay_price(&copy, p, c, gn, &pips, false) || !pay_price(&mut copy, p, c, gn, &pips, false).ok()? {
         return None;
     }
     copy.player_mut(p).hand.retain(|&h| h != c);
@@ -2226,7 +2233,7 @@ fn novel_go(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
     }
     let gifts = named_in_hand(g, p, GIFTS);
     let (gn, pips) = cost_of(g, p, c);
-    while !can_pay_spell(g, p, c, gn, &pips, false) {
+    while !can_pay_price(g, p, c, gn, &pips, false) {
         let Some(&r) = rituals_in_hand(g, p, &[]).first() else { return Ok(true) };
         if !crate::ai::brain::do_cast(g, p, r, None)? {
             return Ok(true);

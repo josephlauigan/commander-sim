@@ -205,8 +205,8 @@ fn weartear_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym>
         .collect();
     if let Some(b) = max_by(&other, |m| pval(g, m)).filter(|&b| pval(g, b) >= 2.0)
         && can_pay_spell(g, p, c, 0, "W", false)
+        && pay_spell(g, p, c, 0, "W", false)?
     {
-        pay_spell(g, p, c, 0, "W", false)?;
         crate::glog!(g, "    {} fuses Wear // Tear: {} too", pname(g, p), g.perm(b).name);
         apply_removal(g, Some(p), b, "destroy", Some(c))?;
     }
@@ -455,7 +455,9 @@ fn fighter_level_up(g: &mut Game, src: PermId, p: PlayerId, level: i64) -> Res<b
     if !live(g, src) || owner(g, src) != p || class_level(g, src) != level - 1 || !can_pay(g, p, generic, "RW", false) {
         return Ok(false);
     }
-    pay(g, p, generic, "RW", false)?;
+    if !pay(g, p, generic, "RW", false)? {
+        return Ok(false);
+    }
     if ability_window(g, p, Some(src), &format!("level {level}"), None, None)? && live(g, src) {
         g.perm_mut(src).data.set(DataKey::Level, Val::Int(level));
         crate::glog!(g, "  {} levels Fighter Class to {level}", pname(g, p));
@@ -712,7 +714,9 @@ fn sunforger_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !live(g, src) || g.perm(src).attached.is_none() || !can_pay(g, p, 0, "RW", false) {
         return Ok(false);
     }
-    pay(g, p, 0, "RW", false)?;
+    if !pay(g, p, 0, "RW", false)? {
+        return Ok(false);
+    }
     g.perm_mut(src).attached = None; // the unattach is a cost
     if !ability_window(g, p, Some(src), "search for an instant and cast it", None, None)? {
         return Ok(true);

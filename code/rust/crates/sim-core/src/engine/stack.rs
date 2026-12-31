@@ -2307,7 +2307,7 @@ pub fn ai_respond(g: &mut Game, q: PlayerId) -> Res {
     if let Some(pk) = pk {
         // Force of Will pitched (no mana for it): two cards for one
         let (cg, cp) = counter_cost(g, pk, Some(c), Some(q));
-        if g.db.get(pk).tag(Tag::Free) && !crate::engine::mana::can_pay_spell(g, q, pk, cg, &cp, false) {
+        if g.db.get(pk).tag(Tag::Free) && !crate::engine::mana::can_pay_price(g, q, pk, cg, &cp, false) {
             thr += 1.5;
         } else if altcost::use_alt(g, q, pk, Some(c), cg, &cp) {
             thr += 1.5 * altcost::lost(g, q, pk, Some(c)); // cards given up for the alternative cost
@@ -2635,7 +2635,7 @@ fn pick_for(g: &Game, q: PlayerId, c: CardId, it: Option<&StackItem>, only: Opti
             && !t.has(Tag::Ctr)
         {
             let (cg, cp) = counter_cost(g, ctr, Some(c), Some(q));
-            if crate::engine::mana::can_pay_spell(g, q, ctr, cg, &cp, false)
+            if crate::engine::mana::can_pay_price(g, q, ctr, cg, &cp, false)
                 && castable(g, q, ctr, zone)
                 && cheaper(best, ctr)
             {
@@ -2654,7 +2654,7 @@ fn pick_for(g: &Game, q: PlayerId, c: CardId, it: Option<&StackItem>, only: Opti
         if gp.is_some_and(gycast::counter_mana_only) {
             // a flashback mark: the mana cost only, no alternative cost
             let (cg, cp) = counter_cost(g, ctr, Some(c), Some(q));
-            if crate::engine::mana::can_pay_spell(g, q, ctr, cg, &cp, false) && (cheaper(best, ctr) || loose) {
+            if crate::engine::mana::can_pay_price(g, q, ctr, cg, &cp, false) && (cheaper(best, ctr) || loose) {
                 best = Some(ctr);
                 loose = false;
             }
@@ -2669,6 +2669,14 @@ fn pick_for(g: &Game, q: PlayerId, c: CardId, it: Option<&StackItem>, only: Opti
         if t.has(Tag::Pact) && crate::impls::t6_plans::is_t6(g, q) {
             continue; // Tier 6: a Pact whose upkeep can't be paid is not cast (the {0} cost fell through to `can_pay` below)
         }
+        if t.has(Tag::Misstep) {
+            let (cg, cp) = counter_cost(g, ctr, Some(c), Some(q));
+            if crate::engine::mana::price_life(g, q, ctr, &cp) > 0
+                && crate::engine::mana::can_pay_price(g, q, ctr, cg, &cp, false)
+            {
+                return Some(ctr); // Mental Misstep: its mana paid with 2 life
+            }
+        }
         if t.has(Tag::Fon) && g.active != Some(q) && !blue_in_hand(g, q, ctr).is_empty() && taxed_ok {
             return Some(ctr); // Force of Negation: free on others' turns
         }
@@ -2676,7 +2684,7 @@ fn pick_for(g: &Game, q: PlayerId, c: CardId, it: Option<&StackItem>, only: Opti
         if t.has(Tag::Free) {
             // the alternative cost takes 1 life
             let pitch = !blue_in_hand(g, q, ctr).is_empty() && may_pay_life(g, q, 1);
-            if (pitch && taxed_ok || crate::engine::mana::can_pay_spell(g, q, ctr, cg, &cp, false)) && best.is_none() {
+            if (pitch && taxed_ok || crate::engine::mana::can_pay_price(g, q, ctr, cg, &cp, false)) && best.is_none() {
                 best = Some(ctr);
                 loose = true;
             }
@@ -2694,7 +2702,7 @@ fn pick_for(g: &Game, q: PlayerId, c: CardId, it: Option<&StackItem>, only: Opti
             }
             continue;
         }
-        if crate::engine::mana::can_pay_spell(g, q, ctr, cg, &cp, false) && (cheaper(best, ctr) || loose) {
+        if crate::engine::mana::can_pay_price(g, q, ctr, cg, &cp, false) && (cheaper(best, ctr) || loose) {
             best = Some(ctr);
             loose = false;
         }
@@ -2813,14 +2821,7 @@ fn pay_counter_inner(g: &mut Game, q: PlayerId, ctr: CardId, spell: Option<CardI
         // the mana cost through the pipeline; a Phyrexian symbol it left out because the mana was missing (Mental Misstep's
         // {U/P}: not a second alternative cost, CR 107.4f) is paid with 2 life, after the mana
         let (cg, cp) = counter_cost(g, ctr, spell, Some(q));
-        let life = crate::engine::mana::phyrexian_life(g, q, ctr, &cp);
-        if !crate::engine::mana::pay_spell_with_life(g, q, ctr, cg, &cp, false, life)? {
-            return Ok(false);
-        }
-        if life > 0 {
-            lose_life(g, q, life, Some(q), "other", None)?;
-        }
-        return Ok(true);
+        return crate::engine::mana::pay_price(g, q, ctr, cg, &cp, false);
     }
     let t = g.db.get(ctr).tags.clone();
     // a cast without paying the mana cost still pays the cost increases (Defense Grid): `altcost::tax`
@@ -2857,7 +2858,7 @@ fn pay_counter_inner(g: &mut Game, q: PlayerId, ctr: CardId, spell: Option<CardI
         return Ok(true);
     }
     let (cg, cp) = counter_cost(g, ctr, spell, Some(q));
-    if t.has(Tag::Free) && !crate::engine::mana::can_pay_spell(g, q, ctr, cg, &cp, false) {
+    if t.has(Tag::Free) && !crate::engine::mana::can_pay_price(g, q, ctr, cg, &cp, false) {
         let blues = blue_in_hand(g, q, ctr);
         if blues.is_empty() || !may_pay_life(g, q, 1) || !altcost::pay_tax(g, q, ctr)? {
             return Ok(false);
@@ -2869,14 +2870,7 @@ fn pay_counter_inner(g: &mut Game, q: PlayerId, ctr: CardId, spell: Option<CardI
     if altcost::use_alt(g, q, ctr, spell, cg, &cp) {
         return altcost::pay_alt(g, q, ctr, spell); // Daze, Flare of Denial, Disrupting Shoal, Mindbreak Trap
     }
-    let life = crate::engine::mana::phyrexian_life(g, q, ctr, &cp);
-    if !crate::engine::mana::pay_spell_with_life(g, q, ctr, cg, &cp, false, life)? {
-        return Ok(false);
-    }
-    if life > 0 {
-        lose_life(g, q, life, Some(q), "life", Some(false))?;
-    }
-    Ok(true)
+    crate::engine::mana::pay_price(g, q, ctr, cg, &cp, false)
 }
 
 /// may q pay `n` life for a cost? A person may pay any life they have (CR 119.4); the AI never its last
@@ -3110,8 +3104,7 @@ fn resolve_counter_with(
         let paid = if crate::human::is_human(g, p) {
             crate::human::choices::pay_tax(g, p, soft as u32, &ctr_name)?
         } else {
-            pay(g, p, soft as u32, "", false)?;
-            true
+            pay(g, p, soft as u32, "", false)?
         };
         if paid {
             crate::glog!(g, "    {} pays {}", g.player(p).name, soft);

@@ -3189,7 +3189,9 @@ pub fn embrace_person(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let hand = g.player(p).hand.clone();
     let labels: Vec<String> = hand.iter().map(|&x| choices::card_label(g, x)).collect();
     let Some(k) = pick(g, p, "choose", prompt, &labels)? else { return Ok(true) };
-    crate::engine::mana::pay_spell(g, p, c, 1, "BB", false)?;
+    if !crate::engine::mana::pay_spell(g, p, c, 1, "BB", false)? {
+        return Ok(false);
+    }
     crate::engine::life::lose_life(g, p, 3, Some(p), "life", None)?;
     crate::engine::zones::discard_cards(g, p, &[hand[k]])?;
     crate::engine::cast::cast_card(g, p, c, "escape", crate::state::Ctx::default())?;

@@ -6,7 +6,7 @@ use crate::cardcode;
 use crate::cards::Types;
 use crate::engine::hooks::{self, fire_trigger};
 use crate::engine::life::{check_state, gain, lose_life, lose_life_dealt};
-use crate::engine::mana::{can_pay, can_pay_spell, pay_spell, total_mana};
+use crate::engine::mana::{can_pay, total_mana};
 use crate::engine::pool::Kind;
 use crate::engine::removal::{apply_removal, apply_wipe, copy_legal_targets};
 use crate::engine::repl;
@@ -435,7 +435,7 @@ fn ai_cast_countered(g: &Game, p: PlayerId, c: CardId) -> bool {
     // a {C} pip is paid with colourless mana only (E3a): it is no coloured mana, a coloured pip is
     let mut colored = pips.chars().any(|ch| ch != 'C')
         || (gn > 0 && "WUBRG".chars().any(|ch| crate::engine::mana::can_pay_spell(g, p, c, 0, &ch.to_string(), false)));
-    if crate::engine::altcost::slot(g, c).is_some() && !crate::engine::mana::can_pay_spell(g, p, c, gn, &pips, false) {
+    if crate::engine::altcost::slot(g, c).is_some() && !crate::engine::mana::can_pay_price(g, p, c, gn, &pips, false) {
         (spent, colored) = (0, false);
     }
     hooks::would_be_cast_countered(g, p, c, spent, colored)
@@ -1325,8 +1325,8 @@ pub fn flashback_grant(g: &mut Game, p: PlayerId) -> Res {
                 && castable(g, p, x, "gy")
                 && {
                     // the card's mana cost as the base of the pipeline (601.2f: taxes, Emet-Selch's reduction)
-                    let (gn, pips) = crate::engine::mana::cost_of_alt(g, p, x, d.generic, &d.pips);
-                    can_pay_spell(g, p, x, gn, &pips, false)
+                    let w = crate::engine::mana::alternative_payment(g, p, x, d.generic, &d.pips);
+                    crate::engine::mana::can_pay_spell_with_life(g, p, x, w.generic, &w.pips, false, w.life)
                 }
         })
         .collect();
@@ -1337,10 +1337,12 @@ pub fn flashback_grant(g: &mut Game, p: PlayerId) -> Res {
         return Ok(());
     };
     let d = g.db.get(x);
-    let (gn, pips) = crate::engine::mana::cost_of_alt(g, p, x, d.generic, &d.pips);
+    let (gn, pips) = (d.generic, d.pips.to_string());
     let mut ctx = Ctx::default();
     let paid = |h: &mut Game| {
-        pay_spell(h, p, x, gn, &pips, false)?;
+        if !crate::engine::mana::pay_alternative(h, p, x, gn, &pips, 0)? {
+            return Ok(false);
+        }
         cast_card(h, p, x, "gy", Ctx::default())
     };
     // nothing is paid for a card that is then not cast
@@ -1349,7 +1351,9 @@ pub fn flashback_grant(g: &mut Game, p: PlayerId) -> Res {
     {
         return Ok(());
     }
-    pay_spell(g, p, x, gn, &pips, false)?;
+    if !crate::engine::mana::pay_alternative(g, p, x, gn, &pips, 0)? {
+        return Ok(());
+    }
     cast_card(g, p, x, "gy", ctx)?;
     Ok(())
 }

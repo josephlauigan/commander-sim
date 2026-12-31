@@ -34,7 +34,7 @@ use crate::cards::{CardDb, Types};
 use crate::engine::cast::{cast_card, castable};
 use crate::engine::chars::card_types;
 use crate::engine::hooks::{fire_trigger, fire_trigger_where, trigger_controller};
-use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell, total_mana};
+use crate::engine::mana::{can_pay, can_pay_price, cost_of, pay, pay_price, total_mana};
 use crate::engine::repl;
 use crate::engine::stack::{ability_run_w, trigger_window};
 use crate::engine::tutors::shuffle_library;
@@ -353,7 +353,7 @@ fn stairwell_pending(g: &Game, p: PlayerId) -> bool {
         || g.player(p).hand.iter().any(|&c| {
             name_is(g, c, STAIRWELL) && g.registry.get(c).and_then(|i| i.prio).is_some_and(|f| f(g, p, c) > 0) && {
                 let (gn, pips) = cost_of(g, p, c);
-                can_pay_spell(g, p, c, gn, &pips, false)
+                can_pay_price(g, p, c, gn, &pips, false)
             }
         })
 }
@@ -564,7 +564,7 @@ fn unmarked_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) ->
         return Ok(vec![]);
     }
     let (gn, cp) = cost_of(g, p, c);
-    if !can_pay_spell(g, p, c, gn, &cp, false) || !castable(g, p, c, "hand") || !unmarked_wanted(g, p, c) {
+    if !can_pay_price(g, p, c, gn, &cp, false) || !castable(g, p, c, "hand") || !unmarked_wanted(g, p, c) {
         return Ok(vec![]);
     }
     let Some((pick, _)) = unmarked_pick(g, p) else { return Ok(vec![]) };
@@ -574,10 +574,10 @@ fn unmarked_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) ->
 fn unmarked_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
     let (gn, cp) = cost_of(g, p, c);
-    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, gn, &cp, false) {
+    if !g.player(p).hand.contains(&c) || !can_pay_price(g, p, c, gn, &cp, false) {
         return Ok(false);
     }
-    if !pay_spell(g, p, c, gn, &cp, false)? {
+    if !pay_price(g, p, c, gn, &cp, false)? {
         return Ok(false);
     }
     cast_card(g, p, c, intern("hand"), Ctx::default())?;

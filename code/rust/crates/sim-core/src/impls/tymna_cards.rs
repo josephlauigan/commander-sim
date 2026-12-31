@@ -14,7 +14,7 @@ use super::partials::eot_kw;
 use crate::ai::hand_key; // --- phase4-hand-off
 use crate::cards::{CardDb, Colors};
 use crate::engine::cast::{castable, casts_this_turn};
-use crate::engine::mana::{Source, Unit, can_pay, can_pay_spell, pay, pay_spell};
+use crate::engine::mana::{Source, Unit, can_pay, can_pay_price, can_pay_spell, pay, pay_spell};
 use crate::engine::pool::Kind;
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
@@ -134,7 +134,9 @@ fn thrasios_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
         let when = if g.active == Some(p) { "own" } else { "eot" };
         g.player_mut(p).stat(crate::sym::intern(&format!("mn|dig|{when}")), 1);
     }
-    pay(g, p, cost, "", false)?;
+    if !pay(g, p, cost, "", false)? {
+        return Ok(false);
+    }
     if !ability_window(g, p, Some(src), "scry 1, then a land or a card", None, None)? {
         return Ok(true);
     }
@@ -488,7 +490,9 @@ fn lynx_regen(g: &mut Game, m: PermId) -> Res<bool> {
     if !can_pay(g, p, 0, "B", false) {
         return Ok(false);
     }
-    pay(g, p, 0, "B", false)?;
+    if !pay(g, p, 0, "B", false)? {
+        return Ok(false);
+    }
     g.perm_mut(m).tapped = true;
     crate::glog!(g, "    {} regenerates", g.perm(m).name);
     Ok(true)
@@ -815,7 +819,7 @@ fn charm_modes(g: &Game, p: PlayerId) -> Vec<(f64, i64, Option<PermId>)> {
 
 fn charm_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     let (cg, cp) = crate::engine::mana::cost_of(g, p, c);
-    if !can_pay_spell(g, p, c, cg, &cp, false) || !crate::engine::cast::castable(g, p, c, "hand") {
+    if !can_pay_price(g, p, c, cg, &cp, false) || !crate::engine::cast::castable(g, p, c, "hand") {
         return Ok(vec![]);
     }
     let label = |m: i64| match m {
@@ -931,7 +935,7 @@ fn witherbloom_modes(g: &Game, p: PlayerId) -> Vec<(f64, i64, Option<PermId>)> {
 
 fn witherbloom_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     let (cg, cp) = crate::engine::mana::cost_of(g, p, c);
-    if !can_pay_spell(g, p, c, cg, &cp, false) || !crate::engine::cast::castable(g, p, c, "hand") {
+    if !can_pay_price(g, p, c, cg, &cp, false) || !crate::engine::cast::castable(g, p, c, "hand") {
         return Ok(vec![]);
     }
     let label = |m: i64| match m {
@@ -1623,7 +1627,9 @@ fn farmland_cycle(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !can_pay(g, p, 2, "", false) {
         return Ok(false);
     }
-    pay(g, p, 2, "", false)?;
+    if !pay(g, p, 2, "", false)? {
+        return Ok(false);
+    }
     crate::glog!(g, "  {} cycles Irrigated Farmland", g.player(p).name);
     crate::engine::zones::discard_cards(g, p, &[c])?;
     draw(g, p, 1, false)?;
@@ -1698,9 +1704,13 @@ fn blessing_protect(
     }
     crate::ai::decks::remove_from_hand(g, owner_p, c);
     if by_mana {
-        pay_spell(g, owner_p, c, 1, "W", false)?;
+        if !pay_spell(g, owner_p, c, 1, "W", false)? {
+            return Ok(false);
+        }
     } else {
-        pay_spell(g, owner_p, c, 1, "", false)?;
+        if !pay_spell(g, owner_p, c, 1, "", false)? {
+            return Ok(false);
+        }
         crate::engine::life::lose_life(g, owner_p, 2, Some(owner_p), "life", None)?;
     }
     let pl = g.player_mut(owner_p);
@@ -2039,7 +2049,7 @@ fn skrelv_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
 /// creature, a token that attacks, anything pval 0.9 or more, which an elf is) at any time it has the mana, and otherwise holds it.
 fn gut_shot_options(g: &mut Game, c: CardId, p: PlayerId, _post: Option<bool>) -> Res<Vec<Opt>> {
     let (gn, pips) = crate::engine::mana::cost_of(g, p, c);
-    if !can_pay_spell(g, p, c, gn, &pips, false) {
+    if !can_pay_price(g, p, c, gn, &pips, false) {
         return Ok(vec![]);
     }
     let tg: Vec<PermId> = crate::engine::removal::legal_targets(g, p, "dmg1", "c", false, Some(c))
@@ -2233,7 +2243,9 @@ pub fn cast_endurance(g: &mut Game, owner_p: PlayerId, c: CardId, m: PermId) -> 
         return Ok(false);
     }
     crate::ai::decks::remove_from_hand(g, owner_p, c);
-    pay_spell(g, owner_p, c, 1, "B", false)?;
+    if !pay_spell(g, owner_p, c, 1, "B", false)? {
+        return Ok(false);
+    }
     let pl = g.player_mut(owner_p);
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);

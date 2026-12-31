@@ -30,7 +30,7 @@
 use crate::cards::{CardDb, Colors};
 use crate::engine::cast::{cast_card, castable, on_cast};
 use crate::engine::life::lose_life;
-use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell};
+use crate::engine::mana::{can_pay, can_pay_price, can_pay_spell, cost_of, pay, pay_price, pay_spell};
 use crate::engine::pool::Kind;
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
@@ -136,7 +136,7 @@ fn footsteps_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -
     }
     let spell = super::faces::face(g, "Fertile Footsteps");
     let (gn, pips) = cost_of(g, p, spell);
-    if !can_pay_spell(g, p, spell, gn, &pips, false) || can_pay_spell(g, p, c, 6, "G", false) {
+    if !can_pay_price(g, p, spell, gn, &pips, false) || can_pay_spell(g, p, c, 6, "G", false) {
         return Ok(vec![]);
     }
     let basic = pl.library.iter().any(|&x| g.db.get(x).basic && g.db.get(x).land);
@@ -155,7 +155,7 @@ fn footsteps_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
     let spell = super::faces::face(g, "Fertile Footsteps");
     let (gn, pips) = cost_of(g, p, spell);
-    if !g.player(p).hand.contains(&c) || !pay_spell(g, p, spell, gn, &pips, false)? {
+    if !g.player(p).hand.contains(&c) || !pay_price(g, p, spell, gn, &pips, false)? {
         return Ok(false);
     }
     cast_card(g, p, c, "hand", Ctx { mode: Some("adventure"), ..Ctx::default() })

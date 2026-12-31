@@ -114,17 +114,23 @@ pub fn redirect_removal(
             "Redirect Lightning" => {
                 let Some(life) = redirect_lightning_life(g, owner) else { continue };
                 if life {
-                    pay_spell(g, owner, c, 0, "R", false)?;
+                    if !pay_spell(g, owner, c, 0, "R", false)? {
+                        return Ok(false);
+                    }
                     lose_life(g, owner, 5, Some(owner), "other", None)?;
                 } else {
-                    pay_spell(g, owner, c, 2, "R", false)?;
+                    if !pay_spell(g, owner, c, 2, "R", false)? {
+                        return Ok(false);
+                    }
                 }
             }
             "Untimely Malfunction" => {
                 if !can_pay_spell(g, owner, c, 1, "R", false) {
                     continue;
                 }
-                pay_spell(g, owner, c, 1, "R", false)?;
+                if !pay_spell(g, owner, c, 1, "R", false)? {
+                    return Ok(false);
+                }
             }
             _ => {
                 // Ricochet Trap: change the target of a spell; {R} if an opponent cast a blue spell this turn
@@ -132,7 +138,9 @@ pub fn redirect_removal(
                 if !can_pay_spell(g, owner, c, gn, pips, false) {
                     continue;
                 }
-                pay_spell(g, owner, c, gn, pips, false)?;
+                if !pay_spell(g, owner, c, gn, pips, false)? {
+                    return Ok(false);
+                }
             }
         }
         cast_from_hand(g, owner, c)?;
@@ -169,10 +177,14 @@ fn cast_redirect(g: &mut Game, q: PlayerId, c: CardId, id: u32) -> Res<bool> {
         return Ok(false);
     }
     if life {
-        pay_spell(g, q, c, 0, "R", false)?;
+        if !pay_spell(g, q, c, 0, "R", false)? {
+            return Ok(false);
+        }
         lose_life(g, q, 5, Some(q), "other", None)?;
     } else {
-        pay_spell(g, q, c, 2, "R", false)?;
+        if !pay_spell(g, q, c, 2, "R", false)? {
+            return Ok(false);
+        }
     }
     remove_card(&mut g.player_mut(q).hand, c);
     let pl = g.player_mut(q);
@@ -727,7 +739,9 @@ fn splendor_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.perm(src).on_bf || !g.player(q).alive || !can_pay(g, p, 2, "W", false) {
         return Ok(false);
     }
-    pay(g, p, 2, "W", false)?;
+    if !pay(g, p, 2, "W", false)? {
+        return Ok(false);
+    }
     if !crate::engine::stack::ability_window(g, p, Some(src), "two target players each draw a card", Some(3.0), None)? {
         return Ok(true);
     }

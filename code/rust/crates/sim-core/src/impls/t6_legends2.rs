@@ -9,7 +9,7 @@ use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::discard_worst;
 use crate::engine::cast::{castable, on_cast};
 use crate::engine::life::gain;
-use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell};
+use crate::engine::mana::{can_pay, can_pay_price, cost_of, pay, pay_price};
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
 use crate::engine::stack::{ability_window, ability_window_card, counter_window, trigger_window};
@@ -408,10 +408,10 @@ pub fn ertai_answer(g: &mut Game, q: PlayerId, item: u32) -> Res<bool> {
     }
     let Some(c) = g.player(q).hand.iter().copied().find(|&x| &*g.db.get(x).name == ERTAI) else { return Ok(false) };
     let (gn, pips) = cost_of(g, q, c);
-    if g.humans.get(q).is_some() || !castable(g, q, c, "hand") || !can_pay_spell(g, q, c, gn, &pips, false) {
+    if g.humans.get(q).is_some() || !castable(g, q, c, "hand") || !can_pay_price(g, q, c, gn, &pips, false) {
         return Ok(false);
     }
-    if !pay_spell(g, q, c, gn, &pips, false)? {
+    if !pay_price(g, q, c, gn, &pips, false)? {
         return Ok(false);
     }
     remove_card(&mut g.player_mut(q).hand, c);
@@ -476,7 +476,7 @@ pub fn legolas_cast(g: &mut Game, who: PlayerId, c: CardId, t: PermId) -> Res<bo
         return Ok(false);
     }
     let (gn, pips) = cost_of(g, who, c);
-    if !can_pay_spell(g, who, c, gn, &pips, false) || !pay_spell(g, who, c, gn, &pips, false)? {
+    if !can_pay_price(g, who, c, gn, &pips, false) || !pay_price(g, who, c, gn, &pips, false)? {
         return Ok(false);
     }
     remove_card(&mut g.player_mut(who).hand, c);

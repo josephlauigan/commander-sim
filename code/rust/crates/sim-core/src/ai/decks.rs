@@ -6,7 +6,7 @@ use crate::ai::hand_key; // --- phase4-hand-off
 use crate::cards::Types;
 use crate::engine::cast::on_cast;
 use crate::engine::combat::blocked;
-use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell};
+use crate::engine::mana::{can_pay, can_pay_price, can_pay_spell, cost_of, pay, pay_spell};
 use crate::engine::removal::legal_targets;
 use crate::engine::stack::counter_window;
 use crate::engine::tutors::card_worth;
@@ -128,7 +128,7 @@ pub fn breach_candidates(g: &Game, p: PlayerId, need_mana: bool) -> Vec<(f64, Ca
         }
         if need_mana {
             let (cg, cp) = cost_of(g, p, c);
-            if !can_pay_spell(g, p, c, cg, &cp, false) {
+            if !can_pay_price(g, p, c, cg, &cp, false) {
                 continue;
             }
         }
@@ -181,7 +181,9 @@ pub(crate) fn untap_monolith(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     {
         return Ok(false);
     }
-    pay(g, p, crate::impls::t45_urza_yawgmoth::act_cost(g, p, m, 4, 0), "", false)?;
+    if !pay(g, p, crate::impls::t45_urza_yawgmoth::act_cost(g, p, m, 4, 0), "", false)? {
+        return Ok(false);
+    }
     g.perm_mut(m).tapped = false;
     crate::glog!(g, "  {} untaps Grim Monolith", g.player(p).name);
     Ok(true)
@@ -803,7 +805,9 @@ pub fn pay_card(g: &mut Game, p: PlayerId, c: CardId, kicked: u32) -> Res<bool> 
         return Ok(false);
     }
     remove_from_hand(g, p, c);
-    pay_spell(g, p, c, gn, &pips, false)?;
+    if !pay_spell(g, p, c, gn, &pips, false)? {
+        return Ok(false);
+    }
     let pl = g.player_mut(p);
     pl.gy.push(c);
     pl.spells_this_turn += 1;

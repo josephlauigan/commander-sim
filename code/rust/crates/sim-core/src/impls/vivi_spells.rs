@@ -16,7 +16,7 @@ use crate::cards::{CardDb, Colors, Types};
 use crate::engine::altcost;
 use crate::engine::cast::{cast_card, castable};
 use crate::engine::chars::{colors, land_types};
-use crate::engine::mana::{can_pay_spell, cost_of, pay_spell};
+use crate::engine::mana::{can_pay_price, can_pay_spell, cost_of, pay_price, pay_spell};
 use crate::engine::stack::settle_stack;
 use crate::engine::turn;
 use crate::engine::values::{
@@ -200,7 +200,7 @@ fn cave_value(g: &Game, p: PlayerId, c: CardId) -> Option<f64> {
 fn cave_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     let Some(utility) = cave_value(g, p, c) else { return Ok(vec![]) };
     let (gn, pips) = cost_of(g, p, c);
-    let payable = altcost::available(g, p, c, None) || can_pay_spell(g, p, c, gn, &pips, false);
+    let payable = altcost::available(g, p, c, None) || can_pay_price(g, p, c, gn, &pips, false);
     if post.is_none() || g.active != Some(p) || !payable || !castable(g, p, c, "hand") {
         return Ok(vec![]);
     }
@@ -216,7 +216,7 @@ fn cave_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let paid = if altcost::use_alt(g, p, c, None, gn, &pips) {
         altcost::pay_alt(g, p, c, None)?
     } else {
-        pay_spell(g, p, c, gn, &pips, false)?
+        pay_price(g, p, c, gn, &pips, false)?
     };
     if !paid {
         return Ok(false);
@@ -340,7 +340,7 @@ fn shoal_blocks(g: &mut Game, c: CardId, p: PlayerId, atk: &[PermId], d: PlayerI
         }
         None => {
             let (gn, pips) = crate::engine::mana::cost_of_x(h, p, c, need); // {X}{R}{R}: X is in the total (601.2f)
-            pay_spell(h, p, c, gn, &pips, false)
+            pay_price(h, p, c, gn, &pips, false)
         }
     })?;
     Ok(())
@@ -376,7 +376,7 @@ fn convoke_one(g: &Game, m: PermId, generic: &mut u32, red_left: &mut u32) -> bo
 /// how the AI would pay {R} (and taxes): the creatures it taps (none when its mana pays) and the mana left to pay
 fn favor_plan(g: &mut Game, p: PlayerId, c: CardId, keep: &[PermId]) -> Option<(Vec<PermId>, u32, String)> {
     let (gn, pips) = cost_of(g, p, c);
-    if can_pay_spell(g, p, c, gn, &pips, false) {
+    if can_pay_price(g, p, c, gn, &pips, false) {
         return Some((vec![], gn, pips));
     }
     // all that can convoke; if that leaves the rest unpayable, hold back one creature at a time (a mana creature that
@@ -392,7 +392,7 @@ fn favor_plan(g: &mut Game, p: PlayerId, c: CardId, keep: &[PermId]) -> Option<(
         }
         let rest = "R".repeat(red_left as usize);
         set_tapped(g, &tapped, true);
-        let ok = can_pay_spell(g, p, c, gen_left, &rest, false);
+        let ok = can_pay_price(g, p, c, gen_left, &rest, false);
         set_tapped(g, &tapped, false);
         if ok {
             return Some((tapped, gen_left, rest));
@@ -417,7 +417,7 @@ fn favor_blocks(g: &mut Game, c: CardId, p: PlayerId, atk: &[PermId], _d: Player
     let ctx = Ctx { target: Some(t), ..Ctx::default() };
     let _ = crate::engine::cast::cast_held(g, p, c, "hand", "hand", ctx, |h| {
         set_tapped(h, &tap, true); // convoke
-        let paid = pay_spell(h, p, c, gn, &pips, false)?;
+        let paid = pay_price(h, p, c, gn, &pips, false)?;
         if !paid {
             set_tapped(h, &tap, false);
         }
@@ -521,7 +521,7 @@ fn identity_blocks(g: &mut Game, c: CardId, p: PlayerId, atk: &[PermId], d: Play
     let Some((t, _)) = pick else { return Ok(()) };
     let (gn, pips) = cost_of(g, p, c);
     let ctx = Ctx { target: Some(t), mode: Some("reveal"), ..Ctx::default() };
-    let pay = |h: &mut Game| pay_spell(h, p, c, gn, &pips, false);
+    let pay = |h: &mut Game| pay_price(h, p, c, gn, &pips, false);
     let _ = crate::engine::cast::cast_held(g, p, c, "hand", "hand", ctx, pay)?;
     Ok(())
 }
@@ -570,7 +570,7 @@ fn ride_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res
     }
     let (gn, pips) = cost_of(g, p, c);
     let Some((_, utility)) = ride_pick(g, p, c) else { return Ok(vec![]) };
-    if !can_pay_spell(g, p, c, gn, &pips, false) {
+    if !can_pay_price(g, p, c, gn, &pips, false) {
         return Ok(vec![]);
     }
     Ok(vec![action(utility, RIDE, ride_go, c)])
@@ -580,7 +580,7 @@ fn ride_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
     let (gn, pips) = cost_of(g, p, c);
     let Some((t, _)) = ride_pick(g, p, c) else { return Ok(false) };
-    if !g.player(p).hand.contains(&c) || !pay_spell(g, p, c, gn, &pips, false)? {
+    if !g.player(p).hand.contains(&c) || !pay_price(g, p, c, gn, &pips, false)? {
         return Ok(false);
     }
     cast_card(g, p, c, "hand", Ctx { target: Some(t), ..Ctx::default() })
@@ -833,7 +833,7 @@ fn oath_wins(g: &Game, p: PlayerId, c: CardId, free: bool) -> bool {
     }
     if !free {
         let (gn, pips) = cost_of(g, p, c);
-        if !can_pay_spell(g, p, c, gn, &pips, false) {
+        if !can_pay_price(g, p, c, gn, &pips, false) {
             return false;
         }
     }

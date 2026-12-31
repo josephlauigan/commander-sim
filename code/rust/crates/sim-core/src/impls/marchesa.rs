@@ -239,7 +239,9 @@ fn thief_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, 2, "UB", false) {
         return Ok(false);
     }
-    pay_spell(g, p, c, 2, "UB", false)?;
+    if !pay_spell(g, p, c, 2, "UB", false)? {
+        return Ok(false);
+    }
     cast_card(g, p, c, "hand", Ctx::default())?;
     Ok(true)
 }
@@ -504,7 +506,9 @@ fn stairwell_ai_pays(g: &mut Game, src: PermId, p: PlayerId, age: i64) -> Res<bo
     if !stair_live(g, src) || !can_pay(g, p, n, &pips, false) {
         return Ok(false);
     }
-    pay(g, p, n, &pips, false)?;
+    if !pay(g, p, n, &pips, false)? {
+        return Ok(false);
+    }
     crate::glog!(g, "    {} pays {{{}}}{} for Tombstone Stairwell", g.player(p).name, n, pips.replace('B', "{B}"));
     Ok(true)
 }

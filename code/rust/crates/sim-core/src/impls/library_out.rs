@@ -4,7 +4,7 @@ use super::combos::{self, Combo, Ready, Step as ComboStep, StepKind};
 use crate::ai::{self, t6_table};
 use crate::cards::CardDb;
 use crate::engine::cast::castable;
-use crate::engine::mana::{self, can_pay_spell, cost_of, pay_spell};
+use crate::engine::mana::{self, can_pay_price, cost_of, pay_price};
 use crate::engine::values::{chasm, epow, hand_proper, shielded, stopped};
 use crate::engine::{combat, life, repl, stack, zones};
 use crate::flow::Res;
@@ -130,7 +130,7 @@ pub fn emptier(g: &Game, p: PlayerId, doom: bool) -> Option<Emptier> {
     necro(g, p).or_else(|| {
         exile_spells(g, p, doom).into_iter().find_map(|c| {
             let (gn, pips) = cost_of(g, p, c);
-            can_pay_spell(g, p, c, gn, &pips, false).then_some(if &*g.db.get(c).name == CONSULT {
+            can_pay_price(g, p, c, gn, &pips, false).then_some(if &*g.db.get(c).name == CONSULT {
                 Emptier::Consult(c)
             } else {
                 Emptier::Pact(c)
@@ -166,7 +166,7 @@ fn doom_exile_ready(g: &Game, p: PlayerId) -> Ready {
         && let Some(d) = doom_for_line(g, p)
         && let Some(c) = exile_spells(g, p, true).into_iter().find(|&c| {
             let (gn, pips) = cost_of(g, p, c);
-            can_pay_spell(g, p, c, gn, &pips, false)
+            can_pay_price(g, p, c, gn, &pips, false)
         })
     {
         return (true, vec![d], vec![c]);
@@ -196,7 +196,7 @@ fn exile_step(g: &mut Game, p: PlayerId) -> Res<bool> {
     combos::interrupted(g, p, &[d])?;
     let Some(c) = exile_spells(g, p, true).into_iter().find(|&c| {
         let (gn, pips) = cost_of(g, p, c);
-        can_pay_spell(g, p, c, gn, &pips, false)
+        can_pay_price(g, p, c, gn, &pips, false)
     }) else {
         return Ok(false);
     };
@@ -400,14 +400,14 @@ fn cast_spell(g: &mut Game, p: PlayerId, c: CardId, keep: &[PermId]) -> Res<bool
         return Ok(false);
     }
     let (gn, pips) = cost_of(g, p, c);
-    if !can_pay_spell(g, p, c, gn, &pips, false) {
+    if !can_pay_price(g, p, c, gn, &pips, false) {
         return Ok(false);
     }
     let pay = |h: &mut Game| {
         for &m in keep {
             h.perm_mut(m).tapped = true; // out of reach of the payment
         }
-        let paid = pay_spell(h, p, c, gn, &pips, false);
+        let paid = pay_price(h, p, c, gn, &pips, false);
         for &m in keep {
             h.perm_mut(m).tapped = false;
         }
@@ -448,7 +448,7 @@ fn price_cast(g: &mut Game, p: PlayerId, c: CardId, keep: &[PermId]) -> bool {
     for &m in keep {
         g.perm_mut(m).tapped = true;
     }
-    let paid = can_pay_spell(g, p, c, gn, &pips, false) && pay_spell(g, p, c, gn, &pips, false).unwrap_or(false);
+    let paid = can_pay_price(g, p, c, gn, &pips, false) && pay_price(g, p, c, gn, &pips, false).unwrap_or(false);
     for &m in keep {
         g.perm_mut(m).tapped = false;
     }
@@ -577,7 +577,7 @@ pub fn keep_payable(g: &mut Game, p: PlayerId, cost: (u32, String), opts: Vec<Op
                             || mana::can_pay(&copy, p, cost.0, &cost.1, false),
                             |c| {
                                 let (gn, pips) = cost_of(&copy, p, c);
-                                can_pay_spell(&copy, p, c, gn, &pips, false)
+                                can_pay_price(&copy, p, c, gn, &pips, false)
                             },
                         )))
         })

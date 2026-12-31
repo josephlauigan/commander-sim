@@ -3,7 +3,7 @@
 
 use super::brain;
 use crate::engine::cast::cast_card;
-use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell};
+use crate::engine::mana::{can_pay, can_pay_price, pay, pay_price};
 use crate::engine::zones::draw;
 use crate::flow::Res;
 use crate::hooks::{Action, Call, Event, Sacrificed};
@@ -40,7 +40,7 @@ pub fn perform(g: &mut Game, p: PlayerId, a: &Action) -> Res<bool> {
 fn face(g: &mut Game, p: PlayerId, c: CardId, q: crate::ids::PlayerId, kick: u32) -> Res<bool> {
     let d = g.db.get(c);
     let (gn, pips) = crate::engine::cast::price_with(g, p, c, kick, "");
-    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, gn, &pips, false) {
+    if !g.player(p).hand.contains(&c) || !can_pay_price(g, p, c, gn, &pips, false) {
         return Ok(false);
     }
     let mut ctx = Ctx { face: Some(q), ..Ctx::default() };
@@ -51,7 +51,9 @@ fn face(g: &mut Game, p: PlayerId, c: CardId, q: crate::ids::PlayerId, kick: u32
     if crate::ai::guards::kills_caster(g, p, c, |h| face(h, p, c, q, kick)) {
         return Ok(false);
     }
-    pay_spell(g, p, c, gn, &pips, false)?;
+    if !pay_price(g, p, c, gn, &pips, false)? {
+        return Ok(false);
+    }
     g.cleared = Some(c);
     cast_card(g, p, c, "hand", ctx)?;
     Ok(true)
@@ -72,7 +74,9 @@ fn clue(g: &mut Game, p: PlayerId) -> Res<bool> {
     if g.player(p).clues == 0 || !can_pay(g, p, cost, "", false) {
         return Ok(false);
     }
-    pay(g, p, cost, "", false)?;
+    if !pay(g, p, cost, "", false)? {
+        return Ok(false);
+    }
     g.player_mut(p).clues -= 1;
     draw(g, p, 1, false)?;
     if !g.hooks.is_empty() {

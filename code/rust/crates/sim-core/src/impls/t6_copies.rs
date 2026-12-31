@@ -16,7 +16,7 @@ use super::mine::{etb_value, is_legendary, spell_copy_value};
 use crate::cards::{CardDb, Types};
 use crate::engine::cast::{cast_card, copy_spell, on_cast};
 use crate::engine::life::check_state;
-use crate::engine::mana::{can_pay, can_pay_spell, cost_of_x, pay, pay_spell};
+use crate::engine::mana::{can_pay, can_pay_price, can_pay_spell, cost_of_x, pay, pay_spell};
 use crate::engine::stack::counter_window;
 use crate::engine::values::{epow, pval, untargetable};
 use crate::engine::zones::{die, enter_token_copy_with, max_by};
@@ -189,7 +189,7 @@ fn mockingbird_plan(g: &Game, p: PlayerId, c: CardId) -> Option<(u32, PermId, f6
     // priced by `cost_of_x`: a reducer applies to the generic part that includes X, a tax after it
     let payable = |x: u32| {
         let (gn, pips) = cost_of_x(g, p, c, x as i32);
-        can_pay_spell(g, p, c, gn, &pips, false)
+        can_pay_price(g, p, c, gn, &pips, false)
     };
     if !payable(0) {
         return None;
@@ -399,9 +399,13 @@ fn copier_go(g: &mut Game, c: CardId, p: PlayerId, spell: CardId, flare: bool, s
         crate::glog!(g, "  {} sacrifices {} to cast {}", g.player(p).name, g.perm(m).name, name_of(g, c));
         die(g, m, "sac")?;
     } else if flare {
-        pay_spell(g, p, c, 1, "RR", false)?;
+        if !pay_spell(g, p, c, 1, "RR", false)? {
+            return Ok(());
+        }
     } else {
-        pay_spell(g, p, c, 0, "UU", false)?;
+        if !pay_spell(g, p, c, 0, "UU", false)? {
+            return Ok(());
+        }
     }
     let pl = g.player_mut(p);
     let Some(i) = pl.hand.iter().position(|&x| x == c) else { return Ok(()) };
@@ -456,7 +460,9 @@ pub fn camera_copy(g: &mut Game, q: PlayerId, item: u32) -> Res<bool> {
     if it.controller != q || it.countered || !crate::engine::stack::copyable(&it) || !can_pay(g, q, 2, "", false) {
         return Ok(false);
     }
-    pay(g, q, 2, "", false)?;
+    if !pay(g, q, 2, "", false)? {
+        return Ok(false);
+    }
     g.perm_mut(cam).tapped = true;
     let n = g.perm(cam).data.int(DataKey::Counters);
     g.perm_mut(cam).data.set(DataKey::Counters, Val::Int(n - 1));

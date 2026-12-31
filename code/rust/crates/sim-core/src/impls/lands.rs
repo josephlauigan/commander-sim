@@ -117,7 +117,7 @@ pub fn land_upkeep(g: &mut Game, p: PlayerId) -> Res {
 pub fn pay_without(g: &mut Game, p: PlayerId, l: PermId, generic: u32, pips: &str) -> Res<bool> {
     let Some(i) = g.player(p).lands.iter().position(|&x| x == l) else { return Ok(false) };
     g.player_mut(p).lands.remove(i);
-    let r = if can_pay(g, p, generic, pips, false) { pay(g, p, generic, pips, false).map(|_| true) } else { Ok(false) };
+    let r = if can_pay(g, p, generic, pips, false) { pay(g, p, generic, pips, false) } else { Ok(false) };
     let lands = &mut g.player_mut(p).lands;
     lands.insert(i.min(lands.len()), l);
     r
@@ -401,7 +401,9 @@ fn boseiju_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !hand_proper(g, p).contains(&c) || !g.perm(t).on_bf || !can_pay(g, p, 1, "G", false) {
         return Ok(false);
     }
-    pay(g, p, 1, "G", false)?;
+    if !pay(g, p, 1, "G", false)? {
+        return Ok(false);
+    }
     channel_discard(g, p, c)?; // a discard: one event, before the ability
     crate::glog!(g, "  {} channels Boseiju", g.player(p).name);
     if g.perm(t).on_bf {
@@ -434,7 +436,9 @@ fn sokenzan_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !hand_proper(g, p).contains(&c) || !can_pay(g, p, cost, "R", false) {
         return Ok(false);
     }
-    pay(g, p, cost, "R", false)?;
+    if !pay(g, p, cost, "R", false)? {
+        return Ok(false);
+    }
     channel_discard(g, p, c)?; // a discard: one event, before the ability
     crate::glog!(g, "  {} channels Sokenzan", g.player(p).name);
     crate::engine::stack::ability_run_w(g, p, None, Some(c), "two 1/1 Spirits", None, None, 0.0, |g, _| {
@@ -1126,7 +1130,10 @@ fn tolaria_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     remove_first(&mut g.player_mut(p).hand, c);
-    pay(g, p, 1, "UU", false)?;
+    if !pay(g, p, 1, "UU", false)? {
+        g.player_mut(p).hand.push(c); // unpaid: the card stays in hand
+        return Ok(false);
+    }
     g.player_mut(p).gy.push(c);
     remove_first(&mut g.player_mut(p).library, t);
     g.player_mut(p).hand.push(t);

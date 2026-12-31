@@ -20,7 +20,7 @@ use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::cast_card;
 use crate::engine::control::{Duration, GoadFor, gain_control, goad};
 use crate::engine::life::gain;
-use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell};
+use crate::engine::mana::{can_pay, can_pay_price, can_pay_spell, cost_of, pay, pay_spell};
 use crate::engine::removal::apply_removal;
 use crate::engine::stack::{ability_window, trigger_window};
 use crate::engine::tutors::shuffle_library;
@@ -81,7 +81,7 @@ fn stalker_hand(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res
     }
     // warp pays when the full cost can't be paid this turn
     let (cg, cp) = cost_of(g, p, c);
-    if can_pay_spell(g, p, c, cg, &cp, false) {
+    if can_pay_price(g, p, c, cg, &cp, false) {
         return Ok(vec![]);
     }
     Ok(vec![Opt {
@@ -96,7 +96,9 @@ fn stalker_warp(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, 1, "W", false) {
         return Ok(false);
     }
-    pay_spell(g, p, c, 1, "W", false)?;
+    if !pay_spell(g, p, c, 1, "W", false)? {
+        return Ok(false);
+    }
     cast_card(g, p, c, "hand", Ctx::default())?;
     let found = g.player(p).perms.iter().copied().find(|&m| g.perm(m).on_bf && g.perm(m).cd == Some(c));
     if let Some(m) = found {
@@ -154,7 +156,9 @@ pub fn touch_channel(g: &mut Game, p: PlayerId, c: CardId, target: PermId) -> Re
     if !x.on_bf || x.phased || !is_art_or_creature(g, target) || untargetable(g, target) {
         return Ok(false);
     }
-    pay(g, p, 1, "W", false)?;
+    if !pay(g, p, 1, "W", false)? {
+        return Ok(false);
+    }
     discard_cards(g, p, &[c])?;
     crate::glog!(g, "    {} channels Touch the Spirit Realm on {}", g.player(p).name, g.perm(target).name);
     let (cd, orig, tok) = (g.perm(target).phys.or(g.perm(target).cd), g.perm(target).orig, g.perm(target).token);
@@ -254,7 +258,9 @@ pub fn solar_discard(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !can_pay(g, p, 0, "W", false) {
         return Ok(false);
     }
-    pay(g, p, 0, "W", false)?;
+    if !pay(g, p, 0, "W", false)? {
+        return Ok(false);
+    }
     discard_cards(g, p, &[c])?;
     venture(g, p)?;
     gain(g, p, 3)?;
@@ -363,7 +369,9 @@ pub fn preston_exile(g: &mut Game, src: PermId, p: PlayerId, target: PermId) -> 
     if !g.perm(src).on_bf || ills.len() < 5 || !tgt_ok || !can_pay(g, p, 1, "W", false) {
         return Ok(false);
     }
-    pay(g, p, 1, "W", false)?;
+    if !pay(g, p, 1, "W", false)? {
+        return Ok(false);
+    }
     // sacrifice the least valuable five
     let mut ills = ills;
     ills.sort_by(|&a, &b| pval(g, a).partial_cmp(&pval(g, b)).unwrap_or(std::cmp::Ordering::Equal));
@@ -677,7 +685,9 @@ fn paladin_level_up(g: &mut Game, src: PermId, p: PlayerId, level: i64) -> Res<b
     {
         return Ok(false);
     }
-    pay(g, p, generic, "W", false)?;
+    if !pay(g, p, generic, "W", false)? {
+        return Ok(false);
+    }
     if ability_window(g, p, Some(src), &format!("level {level}"), None, None)? && g.perm(src).on_bf {
         g.perm_mut(src).data.set(DataKey::Level, Val::Int(level));
         g.selfpt = true; // the Level 2 anthem (paladin_pt)

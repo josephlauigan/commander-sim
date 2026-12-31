@@ -21,7 +21,7 @@
 
 use crate::cards::{CardDb, Types};
 use crate::engine::cast::cast_card;
-use crate::engine::mana::{can_pay_spell, cost_of, pay_spell};
+use crate::engine::mana::{can_pay_price, can_pay_spell, cost_of, pay_spell};
 use crate::engine::repl;
 use crate::engine::stack::trigger_window;
 use crate::engine::values::{card_name, epow, etgh, pval};
@@ -668,7 +668,7 @@ fn warp_hand(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Ve
         return Ok(vec![]);
     }
     let (cg, cp) = cost_of(g, p, c);
-    let full = can_pay_spell(g, p, c, cg, &cp, false);
+    let full = can_pay_price(g, p, c, cg, &cp, false);
     let second = elrond_of(g, p).is_some_and(|e| resolved_now(g, e) == 1);
     if !((!full && !post) || second) {
         return Ok(vec![]);
@@ -686,7 +686,9 @@ fn warp_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, wg, wp, false) {
         return Ok(false);
     }
-    pay_spell(g, p, c, wg, wp, false)?;
+    if !pay_spell(g, p, c, wg, wp, false)? {
+        return Ok(false);
+    }
     let st = g.turn_stamp();
     g.player_mut(p).flag_turn.insert(intern("elrond_warp_cast"), st);
     let r = cast_card(g, p, c, "hand", Ctx::default());

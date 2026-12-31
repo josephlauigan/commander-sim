@@ -19,7 +19,9 @@ use super::yshtola::take_card;
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::{cast_card, copy_spell};
 use crate::engine::life::{check_state, gain, lose_life};
-use crate::engine::mana::{can_pay, can_pay_spell, cost_of_x, pay, pay_spell, phyrexian_life, total_mana};
+use crate::engine::mana::{
+    can_pay, can_pay_price, can_pay_spell, cost_of_x, pay, pay_spell, phyrexian_life, total_mana,
+};
 use crate::engine::pool::Kind;
 use crate::engine::removal::{apply_removal, legal_targets};
 use crate::engine::repl;
@@ -474,7 +476,9 @@ fn slick_cycle(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !can_pay(g, p, 2, "", false) {
         return Ok(false);
     }
-    pay(g, p, 2, "", false)?;
+    if !pay(g, p, 2, "", false)? {
+        return Ok(false);
+    }
     crate::glog!(g, "  {} cycles Ichor Slick", pname(g, p));
     discard_cards(g, p, &[c])?;
     draw(g, p, 1, false)?;
@@ -540,7 +544,9 @@ fn grab_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let hand: Vec<CardId> = g.player(p).hand.iter().copied().filter(|&x| x != c).collect();
     let Some(d) = discard_choice(g, p, &hand, 0) else { return Ok(false) };
     let nonland = !g.db.get(d).land;
-    pay_spell(g, p, c, 1, "R", false)?;
+    if !pay_spell(g, p, c, 1, "R", false)? {
+        return Ok(false);
+    }
     discard_cards(g, p, &[d])?;
     cast_card(g, p, c, "hand", Ctx { x: nonland as i32, ..Ctx::default() })?;
     Ok(true)
@@ -594,7 +600,9 @@ fn twinned_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         let Some(d) = discard_choice(g, p, &hand, 0) else { return Ok(false) };
         d
     };
-    pay_spell(g, p, c, gn, &pips, false)?;
+    if !pay_spell(g, p, c, gn, &pips, false)? {
+        return Ok(false);
+    }
     discard_cards(g, p, &[d])?;
     cast_card(g, p, c, "gy", Ctx { x: 1, ..Ctx::default() })?;
     gy_left(g, p, 1)?;
@@ -872,7 +880,9 @@ fn embrace_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     }
     let hand = g.player(p).hand.clone();
     let Some(d) = discard_choice(g, p, &hand, 0) else { return Ok(false) };
-    pay_spell(g, p, c, 1, "BB", false)?;
+    if !pay_spell(g, p, c, 1, "BB", false)? {
+        return Ok(false);
+    }
     lose_life(g, p, 3, Some(p), "life", None)?;
     discard_cards(g, p, &[d])?;
     cast_card(g, p, c, "escape", Ctx::default())?;
@@ -938,7 +948,9 @@ pub(crate) fn mayhem_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !can_pay_spell(g, p, c, gn, pip, false) {
         return Ok(false);
     }
-    pay_spell(g, p, c, gn, pip, false)?;
+    if !pay_spell(g, p, c, gn, pip, false)? {
+        return Ok(false);
+    }
     crate::glog!(g, "  {} casts {} from the graveyard (mayhem)", pname(g, p), cname(g, c));
     cast_card(g, p, c, "escape", Ctx::default())?;
     gy_left(g, p, 1)?;
@@ -997,7 +1009,9 @@ fn professor_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).gy.contains(&c) || !can_pay_spell(g, p, c, 1, "B", false) {
         return Ok(false);
     }
-    pay_spell(g, p, c, 1, "B", false)?;
+    if !pay_spell(g, p, c, 1, "B", false)? {
+        return Ok(false);
+    }
     remove_card(&mut g.player_mut(p).gy, f);
     g.player_mut(p).exile.push(f);
     crate::glog!(g, "  {} exiles {} to return Postmortem Professor", pname(g, p), cname(g, f));
@@ -1237,7 +1251,7 @@ fn voidborn_hand(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Re
     }
     // warp pays when the full cost can't be paid this turn, or there is more to cast than mana
     let (cg, cp) = crate::engine::mana::cost_of(g, p, c);
-    if can_pay_spell(g, p, c, cg, &cp, false) {
+    if can_pay_price(g, p, c, cg, &cp, false) {
         return Ok(vec![]);
     }
     let _ = c;
@@ -1253,7 +1267,9 @@ pub(crate) fn voidborn_warp(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, 0, "B", false) {
         return Ok(false);
     }
-    pay_spell(g, p, c, 0, "B", false)?;
+    if !pay_spell(g, p, c, 0, "B", false)? {
+        return Ok(false);
+    }
     cast_card(g, p, c, "hand", Ctx::default())?;
     let found = g.player(p).perms.iter().copied().find(|&m| g.perm(m).on_bf && g.perm(m).cd == Some(c));
     if let Some(m) = found {

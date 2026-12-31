@@ -15,7 +15,7 @@ use super::common::{AURA, AuraSpec, WalkerAb, aura, eot, walker};
 use super::galadriel::blink_value;
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::{cast_card, cast_spell_copy, castable, discard_worst, on_cast};
-use crate::engine::mana::{can_pay_spell, cost_of, pay_spell};
+use crate::engine::mana::{can_pay_price, can_pay_spell, cost_of, pay_price, pay_spell};
 use crate::engine::removal::{apply_removal, legal_targets};
 use crate::engine::repl;
 use crate::engine::stack::{counter_window, trigger_window};
@@ -193,10 +193,10 @@ fn cast_paid(g: &mut Game, p: PlayerId, c: CardId, extra: u32, extra_pips: &str,
         return Ok(false);
     }
     let (gn, pips) = crate::engine::cast::price_with(g, p, c, extra, extra_pips);
-    if !can_pay_spell(g, p, c, gn, &pips, false) {
+    if !can_pay_price(g, p, c, gn, &pips, false) {
         return Ok(false);
     }
-    let pay = |h: &mut Game| pay_spell(h, p, c, gn, &pips, false);
+    let pay = |h: &mut Game| pay_price(h, p, c, gn, &pips, false);
     Ok(crate::engine::cast::cast_held(g, p, c, "hand", "hand", ctx, pay)?.was_cast())
 }
 
@@ -260,7 +260,9 @@ pub fn spree_extra(g: &mut Game, q: PlayerId, ctr: CardId) -> Res<bool> {
     if &*g.db.get(ctr).name != "Phantom Interference" || !can_pay_spell(g, q, ctr, 3, "", false) {
         return Ok(false);
     }
-    pay_spell(g, q, ctr, 3, "", false)?;
+    if !pay_spell(g, q, ctr, 3, "", false)? {
+        return Ok(false);
+    }
     crate::glog!(g, "    {} also chooses the Spirit mode", pname(g, q));
     Ok(true)
 }
@@ -453,7 +455,7 @@ fn phantom_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym
 /// Elrond's trigger when another entered)
 fn phantom_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     let (gn, pips) = crate::engine::cast::price_with(g, p, c, 3, ""); // spree: the Spirit mode's {3}
-    if post.is_some() || !can_pay_spell(g, p, c, gn, &pips, false) {
+    if post.is_some() || !can_pay_price(g, p, c, gn, &pips, false) {
         return Ok(vec![]);
     }
     Ok(vec![plan(2.6, "Phantom Interference (Spirit)".into(), phantom_go, pack(c, None))])
@@ -478,7 +480,7 @@ fn whoosh_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
 /// the mana for the kicked spell (kicker {1}{U}: in the one total, `cast::price_with`)
 fn whoosh_kickable(g: &Game, p: PlayerId, c: CardId) -> bool {
     let (gn, pips) = crate::engine::cast::price_with(g, p, c, 1, "U");
-    can_pay_spell(g, p, c, gn, &pips, false)
+    can_pay_price(g, p, c, gn, &pips, false)
 }
 
 /// Whoosh!'s own plays: at the end of an opponent's turn, bounce our creature with the best enter trigger (and draw if
@@ -487,7 +489,7 @@ fn whoosh_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> R
     let (gn, pips) = cost_of(g, p, c);
     let mut out = vec![];
     let kick_ok = whoosh_kickable(g, p, c);
-    if post.is_none() && g.active != Some(p) && can_pay_spell(g, p, c, gn, &pips, false) {
+    if post.is_none() && g.active != Some(p) && can_pay_price(g, p, c, gn, &pips, false) {
         let mine: Vec<PermId> = g
             .player(p)
             .perms
@@ -503,7 +505,7 @@ fn whoosh_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> R
         }
     }
     if post == Some(true)
-        && can_pay_spell(g, p, c, gn, &pips, false)
+        && can_pay_price(g, p, c, gn, &pips, false)
         && let Some(m) = super::garland::own_turn_recrown(g, p, gn + pips.len() as u32)
     {
         // Garland's crown has stalled: bounce him after combat and cast him again (no kicker: the mana is for Garland)
@@ -554,7 +556,7 @@ fn acrobatics_attack(g: &mut Game, c: CardId, p: PlayerId, atk: &[PermId], d: Pl
         return Ok(());
     }
     let (gn, pips) = cost_of(g, p, c);
-    if !can_pay_spell(g, p, c, gn, &pips, false) {
+    if !can_pay_price(g, p, c, gn, &pips, false) {
         return Ok(());
     }
     let power: i32 = atk.iter().filter(|&&a| on_bf(g, a)).map(|&a| epow(g, a)).ssum();
@@ -569,7 +571,9 @@ fn acrobatics_attack(g: &mut Game, c: CardId, p: PlayerId, atk: &[PermId], d: Pl
     if blockers.is_empty() || (!lethal && (power < 8 || blockers.len() < 2)) {
         return Ok(());
     }
-    pay_spell(g, p, c, gn, &pips, false)?;
+    if !pay_price(g, p, c, gn, &pips, false)? {
+        return Ok(());
+    }
     remove_card(&mut g.player_mut(p).hand, c);
     crate::glog!(g, "  {} casts Amazing Acrobatics: taps blockers", pname(g, p));
     on_cast(g, p, c)?;
@@ -602,7 +606,7 @@ fn icy_defend(
         return Ok(());
     }
     let (gn, pips) = cost_of(g, d, c);
-    if !can_pay_spell(g, d, c, gn, &pips, false) {
+    if !can_pay_price(g, d, c, gn, &pips, false) {
         return Ok(());
     }
     let open: Vec<PermId> = atk
@@ -618,7 +622,9 @@ fn icy_defend(
     if !worth {
         return Ok(());
     }
-    pay_spell(g, d, c, gn, &pips, false)?;
+    if !pay_price(g, d, c, gn, &pips, false)? {
+        return Ok(());
+    }
     remove_card(&mut g.player_mut(d).hand, c);
     crate::glog!(g, "  {} casts Icy Reception: {} gets -5/-0", pname(g, d), g.perm(big).name);
     on_cast(g, d, c)?;

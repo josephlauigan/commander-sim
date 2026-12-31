@@ -47,7 +47,7 @@
 use crate::cards::{CardDb, Colors};
 use crate::engine::cast::{cast_card, castable};
 use crate::engine::life::lose_life;
-use crate::engine::mana::{can_pay_spell, cost_of, pay_spell};
+use crate::engine::mana::{can_pay_price, can_pay_spell, cost_of, pay_price, pay_spell};
 use crate::engine::stack::{ability_window_card, trigger_window};
 use crate::engine::tutors::{card_worth, tutor_to_top};
 use crate::engine::values::{epow, has_type, pval, threat, untargetable};
@@ -535,7 +535,9 @@ fn mastery_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, 1, "U", false) {
         return Ok(false);
     }
-    pay_spell(g, p, c, 1, "U", false)?;
+    if !pay_spell(g, p, c, 1, "U", false)? {
+        return Ok(false);
+    }
     g.player_mut(p).miracle = None;
     crate::glog!(g, "  {} casts Temporal Mastery for its miracle cost", pname(g, p));
     cast_card(g, p, c, "hand", Ctx::default())?;
@@ -689,11 +691,11 @@ pub fn specimen_response(g: &mut Game, q: PlayerId, id: u32) -> Res<bool> {
         return Ok(false);
     }
     let (gn, pips) = cost_of(g, q, c);
-    if !can_pay_spell(g, q, c, gn, &pips, false) {
+    if !can_pay_price(g, q, c, gn, &pips, false) {
         return Ok(false);
     }
     // cast like any spell (it can be countered); its enters trigger takes the removal (`vivi_lands`)
-    let pay = |h: &mut Game| pay_spell(h, q, c, gn, &pips, false);
+    let pay = |h: &mut Game| pay_price(h, q, c, gn, &pips, false);
     Ok(crate::engine::cast::cast_held(g, q, c, "hand", "hand", Ctx::default(), pay)?.was_cast())
 }
 
