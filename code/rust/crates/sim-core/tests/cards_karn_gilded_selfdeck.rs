@@ -136,7 +136,7 @@ fn jace_pact_brainstorm_when_the_plus_one_is_spent() {
     let mut g = setup(JACE, &[PACT, BRAINSTORM], 1, 2);
     let jace = perms_named(&g, P0, JACE)[0];
     g.perm_mut(jace).loyalty = Some(5);
-    g.perm_mut(jace).loyalty_used = Some(TurnStamp { round: g.round, active: Some(P0) });
+    g.perm_mut(jace).loyalty_used = Some(TurnStamp { round: g.round, active: Some(P0), extra: 0 });
     assert_eq!(line(&mut g).as_deref(), Some("self-deck win: Tainted Pact"));
     assert!(go(&mut g));
     assert!(won(&g), "{:?}", g.log);

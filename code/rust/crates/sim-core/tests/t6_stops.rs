@@ -38,11 +38,12 @@ fn a_void_winnower_makes_an_even_oracle_unplayable_so_the_line_is_not_ready() {
     let mut g = tbl();
     oracle_hand(&mut g);
     perm(&mut g, P1, "Void Winnower"); // opponents can't cast spells with an even mana value; the Oracle is 2
-    t6_stops::force(Some(true));
-    assert!(combos::ready(&g, P0, idx(ORACLE)), "the pieces and the mana are there");
-    assert!(!combos::ready_to_go(&g, P0, idx(ORACLE)), "but the Oracle cannot be cast");
-    t6_stops::force(Some(false));
-    assert!(combos::ready_to_go(&g, P0, idx(ORACLE)), "AI_T6STOPS=0: the old test calls it ready");
+    // the line itself asks whether its spells can be cast, for every player and with `AI_T6STOPS` either way
+    for on in [true, false] {
+        t6_stops::force(Some(on));
+        assert!(!combos::ready(&g, P0, idx(ORACLE)), "switch {on}: the Oracle cannot be cast");
+        assert!(!combos::ready_to_go(&g, P0, idx(ORACLE)), "switch {on}");
+    }
     t6_stops::force(None);
 }
 
@@ -52,10 +53,10 @@ fn rule_of_law_stops_the_second_spell_of_the_line_so_the_line_is_not_ready() {
     let mut g = tbl();
     oracle_hand(&mut g);
     perm(&mut g, P1, "Rule of Law"); // one spell each turn
-    t6_stops::force(Some(true));
-    assert!(!combos::ready_to_go(&g, P0, idx(ORACLE)), "the Oracle is the one spell; Consultation is the second");
-    t6_stops::force(Some(false));
-    assert!(combos::ready_to_go(&g, P0, idx(ORACLE)));
+    for on in [true, false] {
+        t6_stops::force(Some(on));
+        assert!(!combos::ready_to_go(&g, P0, idx(ORACLE)), "the Oracle is the one spell; Consultation is the second");
+    }
     t6_stops::force(None);
 }
 
@@ -101,6 +102,7 @@ fn two_steps() -> combos::Combo {
         finish: None,
         xcost: &[],
         steps: st,
+        takes: None,
     }
 }
 

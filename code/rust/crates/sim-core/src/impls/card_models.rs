@@ -225,6 +225,7 @@ fn buster_hit(g: &mut Game, src: Src, p: PlayerId, a: PermId, _d: PlayerId, dmg:
     if g.db.get(x).perm {
         g.last_x = 0;
         crate::glog!(g, "    {} casts {} free (Buster Sword)", g.player(p).name, g.db.get(x).name);
+        crate::engine::cast::clear_mana_record(g);
         crate::engine::cast::cast_card(g, p, x, "lib", Ctx::default())?;
     } else {
         crate::impls::t0_stella::free_cast(g, p, x, false)?;
@@ -319,7 +320,7 @@ fn tinder_blocks(g: &mut Game, src: Src, _p: PlayerId, _atk: &[PermId], d: Playe
     g.player_mut(d).stat("jr_tinder_wall", 1);
     if ability_window(g, d, None, "Tinder Wall: 2 damage to the creature it blocks", None, Some(a))? && g.perm(a).on_bf
     {
-        crate::engine::removal::apply_removal(g, Some(d), a, "dmg2", cd)?;
+        crate::engine::life::removal_damage(g, d, Some(src), a, 2, cd)?;
     }
     Ok(())
 }

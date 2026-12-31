@@ -277,12 +277,27 @@ fn sac_phrase(t: &str) -> Option<String> {
 fn lock_in_force(g: &Game, l: &CastLock) -> bool {
     match l.end {
         LockEnd::Turn(st) => st == g.turn_stamp(),
-        LockEnd::TurnOf(q, t) => g.player(q).alive && g.player(q).turns == t,
+        LockEnd::TurnOf(q, t) => {
+            if g.player(q).alive {
+                g.player(q).turns == t
+            } else {
+                before_departed_turn(g, q)
+            }
+        }
         // --- Tiers 1/2 (lightpaws): Single Combat
         LockEnd::ThroughNextTurn(q, t) => {
-            g.player(q).alive && (g.player(q).turns == t || (g.player(q).turns == t + 1 && g.active == Some(q)))
+            if g.player(q).alive {
+                g.player(q).turns == t || (g.player(q).turns == t + 1 && g.active == Some(q))
+            } else {
+                before_departed_turn(g, q)
+            }
         }
     }
+}
+
+fn before_departed_turn(g: &Game, q: PlayerId) -> bool {
+    let next = g.player(q).begun_round.unwrap_or(0).saturating_add(1);
+    g.turn_round < next || (g.turn_round == next && g.active.is_none_or(|a| a.0 < q.0))
 }
 
 /// Put a cast lock on player p (Silence: every opponent, `AllSpells` until the end of the turn ...). Expired locks of
@@ -467,14 +482,12 @@ pub fn on_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
         tc => *tc = Some((st, vec![c])),
     }
     for q in g.opps(p).collect::<Vec<_>>() {
-        if has(g, q, Tag::Sauron) {
-            let src = find(g, q, Tag::Sauron)[0];
+        for src in sources(g, q, Tag::Sauron) {
             if trigger_window(g, q, Some(src), "amass 1", None)? {
                 amass(g, q, 1)?;
             }
         }
-        if has(g, q, Tag::Rhystic) {
-            let src = find(g, q, Tag::Rhystic)[0];
+        for src in sources(g, q, Tag::Rhystic) {
             if crate::engine::stack::may_window(g, q, Some(src), "draw unless they pay {1}", None)? {
                 // --- ai-flow: the tax decision, counted (stats only)
                 let unpaid = cardcode::rhystic_unpaid(g, p)?;
@@ -484,10 +497,9 @@ pub fn on_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
                 }
             }
         }
-        if has(g, q, Tag::Kaervek) && cmc > 0 {
-            let src = find(g, q, Tag::Kaervek)[0];
-            if trigger_window(g, q, Some(src), "damage", None)? {
-                cardcode::kaervek(g, q, p, c)?;
+        for src in sources(g, q, Tag::Kaervek) {
+            if cmc > 0 && trigger_window(g, q, Some(src), "damage", None)? {
+                cardcode::kaervek(g, q, p, c, src)?;
             }
         }
     }
@@ -495,6 +507,7 @@ pub fn on_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
         count_is_cast(g, p);
         magecraft(g, p, Some(c), false)?;
     }
+    reservoir(g, p, instant_or_sorcery)?;
     if g.dsl_on {
         crate::dsl::fire(g, "cast", crate::dsl::Fired { caster: Some(p), spell: Some(c), ..Default::default() })?;
     }
@@ -509,19 +522,22 @@ pub fn on_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
     if !g.hooks.is_empty() {
         fire_trigger(g, Event::Cast, Call::Cast { caster: p, c })?;
     }
+    crate::impls::lands::sanctum_cast(g, p, c)?;
     crate::impls::t45_urza_yawgmoth::spell_crime(g, p, c)?; // --- Tiers 4/5 (urza-yawgmoth): Forsaken Miner
     crate::impls::t45_edgar::eminence(g, p, c)?; // --- Tiers 4/5 (edgar): Edgar Markov, from the command zone too
-    if has(g, p, Tag::Jin) && (artifact || instant_or_sorcery) && once_per_turn(g, p, "jincopy") {
-        let src = find(g, p, Tag::Jin)[0];
+    if has(g, p, Tag::Jin) && (artifact || instant_or_sorcery) {
         let name = format!("copy {}", g.db.get(c).name);
-        if trigger_window(g, p, Some(src), &name, Some(5.0))? {
-            // a person's copy starts from the original's targets (and X), so "keep the same target" is offered; the AI's
-            // copy picks its own (it was never given the original's ctx)
-            let orig = match &g.cur_cast {
-                Some((cc, cx, _)) if *cc == c && crate::human::is_human(g, p) => Some(cx.clone()),
-                _ => None,
-            };
-            copy_spell(g, p, c, orig.as_ref(), false)?; // Jin-Gitaxias copies your first artifact/instant/sorcery each turn
+        for src in sources(g, p, Tag::Jin) {
+            // each Jin-Gitaxias has its own once-each-turn trigger
+            if once_for(g, src, DataKey::Once) && trigger_window(g, p, Some(src), &name, Some(5.0))? {
+                // a person's copy starts from the original's targets (and X), so "keep the same target" is offered; the
+                // AI's copy picks its own (it was never given the original's ctx)
+                let orig = match &g.cur_cast {
+                    Some((cc, cx, _)) if *cc == c && crate::human::is_human(g, p) => Some(cx.clone()),
+                    _ => None,
+                };
+                copy_spell(g, p, c, orig.as_ref(), false)?; // Jin-Gitaxias copies your first artifact/instant/sorcery each turn
+            }
         }
     }
     if instant_or_sorcery && &*g.db.get(c).name != "Galvanic Iteration" && g.player(p).galvanic == Some(st) {
@@ -560,34 +576,20 @@ pub fn on_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
             g.perm_mut(x).data.set(DataKey::Prepared, Val::Bool(true));
         }
     }
-    if has(g, p, Tag::Eris) && g.player(p).spells_this_turn == 2 {
-        let src = find(g, p, Tag::Eris)[0];
-        if trigger_window(g, p, Some(src), "a 4/4 Dragon", None)? {
-            let n = if has(g, p, Tag::Veyran) && instant_or_sorcery { 2 } else { 1 };
+    let second = g.player(p).spells_this_turn == 2;
+    for src in sources(g, p, Tag::Eris) {
+        if second && trigger_window(g, p, Some(src), "a 4/4 Dragon", None)? {
+            let n = 1 + if instant_or_sorcery { sources(g, p, Tag::Veyran).len() as u32 } else { 0 };
             for x in make_tokens(g, p, Tokens { fly: true, ..Tokens::new(n, 4) })? {
                 g.perm_mut(x).data.set(DataKey::Prowess, Val::Bool(true)); // Eris: a 4/4 flying Dragon with prowess
             }
         }
     }
-    if has(g, p, Tag::Prolifall) && creature {
-        let src = find(g, p, Tag::Prolifall)[0];
-        if trigger_window(g, p, Some(src), "counters on your Army", None)?
-            && let Some(a) = army_of(g, p)
-        {
-            repl::put_plus(g, a, find(g, p, Tag::Prolifall).len() as i32);
-        }
-    }
-    if has(g, p, Tag::Birgi) {
+    let birgis = sources(g, p, Tag::Birgi).len();
+    if birgis > 0 {
         // Birgi: add R whenever you cast a spell; an instant/sorcery trigger is doubled by Veyran
-        let extra = if has(g, p, Tag::Veyran) && instant_or_sorcery { 1 } else { 0 };
-        g.player_mut(p).mana.add_kept(Kind::R, 1 + extra); // "you don't lose this mana as steps and phases end"
-    }
-    if !creature && let Some(a) = army_of(g, p) {
-        for x in find(g, p, Tag::Prolif) {
-            if trigger_window(g, p, Some(x), "a counter on your Army", None)? && g.perm(a).on_bf {
-                repl::put_plus(g, a, 1);
-            }
-        }
+        let times = 1 + if instant_or_sorcery { sources(g, p, Tag::Veyran).len() } else { 0 };
+        g.player_mut(p).mana.add_kept(Kind::R, (birgis * times) as _); // "you don't lose this mana as steps and phases end"
     }
     check_state(g)
 }
@@ -615,10 +617,9 @@ pub const MAGECRAFT_TAGS: [Tag; 7] =
 /// Wizard. copy: a copied spell (only "cast or copy" abilities trigger).
 pub fn magecraft(g: &mut Game, p: PlayerId, c: Option<CardId>, copy: bool) -> Res {
     crate::impls::t0_stella::magecraft_extra(g, p, copy)?; // Octavia, Living Thesis
-    let vey = has(g, p, Tag::Veyran) as u32;
-    let prod = has(g, p, Tag::Prodigy) as u32;
+    let vey = sources(g, p, Tag::Veyran).len() as u32;
+    let prod = sources(g, p, Tag::Prodigy).len() as u32;
     let base_mult = 1 + vey;
-    let thor = has(g, p, Tag::Thor) as i32;
     let opps: Vec<PlayerId> = g.opps(p).collect();
     if opps.is_empty() {
         return Ok(());
@@ -643,18 +644,27 @@ pub fn magecraft(g: &mut Game, p: PlayerId, c: Option<CardId>, copy: bool) -> Re
             if t.has(Tag::Opus3) && c.is_some_and(|c| g.db.get(c).cmc >= 5) {
                 base = 3; // Thunderdrum Soloist, 5+ mana spell
             }
-            let dmg = (base + thor) * mult as i32;
-            if t.has(Tag::Ral) {
-                if crate::human::is_human(g, p) {
-                    let mname = g.perm(m).name.to_string();
-                    crate::human::choices::deal_damage(g, p, dmg, &mname, "burn")?;
+            // one trigger, one damage event
+            for _ in 0..mult {
+                if t.has(Tag::Ral) {
+                    if crate::human::is_human(g, p) {
+                        let mname = g.perm(m).name.to_string();
+                        let by = crate::human::choices::by(g, Some(m));
+                        crate::human::choices::deal_damage_by(g, p, base, &mname, "burn", by)?;
+                    } else {
+                        let legal = crate::engine::choice::target_opps(g, p);
+                        if let Some(tgt) = max_by(&legal, |o| threat(g, p, o)) {
+                            let prev = g.damage_src.replace(m);
+                            lose_life(g, tgt, base, Some(p), "burn", None)?;
+                            g.damage_src = prev;
+                        }
+                    }
                 } else {
-                    let tgt = max_by(&opps, |o| threat(g, p, o)).unwrap();
-                    lose_life(g, tgt, dmg, Some(p), "burn", None)?;
-                }
-            } else {
-                for &q in &opps {
-                    lose_life(g, q, dmg, Some(p), "burn", None)?;
+                    let prev = g.damage_src.replace(m);
+                    for &q in &opps {
+                        lose_life(g, q, base, Some(p), "burn", None)?;
+                    }
+                    g.damage_src = prev;
                 }
             }
         }
@@ -710,9 +720,20 @@ pub fn magecraft(g: &mut Game, p: PlayerId, c: Option<CardId>, copy: bool) -> Re
             add_treasure(g, p, 1)?;
         }
     }
-    if has(g, p, Tag::Aether) && !copy {
-        let n = g.player(p).spells_this_turn * base_mult;
-        gain(g, p, n as i32)?;
+    Ok(())
+}
+
+/// Aetherflux Reservoir: "Whenever you cast a spell, you gain 1 life for each spell you've cast this turn" (every spell,
+/// not only those magecraft sees; Veyran doubles what an instant or sorcery triggers)
+pub(crate) fn reservoir(g: &mut Game, p: PlayerId, instant_or_sorcery: bool) -> Res {
+    let out = sources(g, p, Tag::Aether).len();
+    if out > 0 {
+        let times = 1 + if instant_or_sorcery { sources(g, p, Tag::Veyran).len() } else { 0 };
+        // each trigger gains on its own
+        let n = g.player(p).spells_this_turn;
+        for _ in 0..out * times {
+            gain(g, p, n as i32)?;
+        }
     }
     Ok(())
 }
@@ -772,18 +793,26 @@ fn worst_discard(g: &Game, p: PlayerId, hand: &[CardId], keep: &[CardId]) -> Car
 
 /// burn: kill a worthwhile creature if possible, otherwise go face on the weakest opponent
 pub fn bolt_something(g: &mut Game, p: PlayerId, dmg: i32) -> Res {
-    let eff = dmg;
+    bolt_something_from(g, p, dmg, None)
+}
+
+/// `bolt_something` for damage a permanent deals
+pub fn bolt_something_from(g: &mut Game, p: PlayerId, dmg: i32, from: Option<PermId>) -> Res {
+    let eff = |g: &Game, q: PlayerId| crate::engine::damage::amount(g, Some(p), from, q, dmg);
     let tg: Vec<PermId> = g
         .opps(p)
         .flat_map(|q| g.player(q).perms.iter().copied())
-        .filter(|&m| g.is_creature(m) && !untargetable(g, m) && etgh(g, m) <= eff)
+        .filter(|&m| g.is_creature(m) && !untargetable(g, m) && etgh(g, m) <= eff(g, g.perm(m).owner))
         .collect();
     let best = max_by(&tg, |m| pval(g, m));
-    let opps: Vec<PlayerId> = g.opps(p).collect();
+    let opps = crate::engine::choice::target_opps(g, p);
     if let Some(b) = best.filter(|&b| pval(g, b) >= 3.0) {
-        apply_removal(g, Some(p), b, &format!("dmg{dmg}"), None)
-    } else if let Some(q) = min_by(&opps, |o| g.player(o).life as f64) {
-        lose_life(g, q, dmg, Some(p), "burn", None)
+        crate::engine::life::removal_damage(g, p, from, b, dmg, None).map(|_| ())
+    } else if let Some(q) = crate::engine::life::lowest_face(g, &opps) {
+        let prev = std::mem::replace(&mut g.damage_src, from);
+        let r = lose_life(g, q, dmg, Some(p), "burn", None);
+        g.damage_src = prev;
+        r
     } else {
         Ok(())
     }
@@ -1025,12 +1054,13 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
         let (imp, aff) = spell_imp(g, p, c, &ctx);
         let d = g.db.get(c);
         let jin_kind = d.types.has(Types::ARTIFACT) || d.instant || d.sorcery;
-        let jin: Vec<PlayerId> = g.opps(p).filter(|&q| has(g, q, Tag::Jin)).collect();
-        if jin_kind && !jin.is_empty() && once_per_turn(g, jin[0], "jincounter") {
-            crate::glog!(g, "    Jin-Gitaxias counters {}", g.db.get(c).name);
-            // where it goes (its owner's graveyard, exile after flashback, the command zone): below, as for any
-            // countered spell. Moving it here too put a second copy in the graveyard.
-            return Ok(Some((false, None, ctx.clone())));
+        let mut jin = false; // every opponent's Jin-Gitaxias that has not triggered this turn does now
+        if jin_kind {
+            for q in g.opps(p).collect::<Vec<_>>() {
+                for src in sources(g, q, Tag::Jin) {
+                    jin |= once_for(g, src, DataKey::Once2);
+                }
+            }
         }
         g.last_counter = None;
         let id = g.stack_pushes + 1;
@@ -1049,6 +1079,12 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
             countered: false,
             countered_by: None,
         };
+        if jin && counterable(g, &item) {
+            crate::glog!(g, "    Jin-Gitaxias counters {}", g.db.get(c).name);
+            // where it goes (its owner's graveyard, exile after flashback, the command zone): below, as for any
+            // countered spell. Moving it here too put a second copy in the graveyard.
+            return Ok(Some((false, None, ctx.clone())));
+        }
         // a permanent that counters a spell as it is cast (Vexing Bauble, Chalice of the Void, Void Mirror): the cast
         // and its triggers happened; the spell goes to its owner's graveyard like any countered spell
         if crate::engine::hooks::cast_countered(g, p, c, &ctx) && counterable(g, &item) {
@@ -1099,12 +1135,22 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
     Ok(true)
 }
 
+/// Forget what the last payment spent: mana paid for an ability is not mana spent on a spell cast by it (a free cast
+/// that follows spent nothing)
+pub fn clear_mana_record(g: &mut Game) {
+    g.mana_spent = 0;
+    g.mana_colored = Default::default();
+}
+
 /// Where a countered spell goes (cast from `zone` with `ctx`, countered by `by`, `p` its caster): its owner's graveyard, unless
 /// it was cast from a graveyard or exiles itself (flashback), or the counter sends it elsewhere (exile, the library, the hand,
 /// Desertion's controller), or the spell was cast under a permission that exiles it instead of reaching the graveyard (`gy_exile`,
 /// which gives way to the counter's own destination). `cast_card` and card code that puts its own spell on the stack through
 /// `stack::counter_window_by` both end a countered spell here.
 pub fn countered_to_zone(g: &mut Game, p: PlayerId, c: CardId, zone: &str, ctx: &Ctx, by: Option<CardId>) -> Res {
+    if zone == "copy" {
+        return crate::engine::stack::flush_gy_shuffles(g); // a countered copy ceases to exist
+    }
     let lt = by.map(|x| g.db.get(x));
     let land = g.db.get(c).land;
     let o = gy_of(ctx, p); // its owner: a card cast from another player's deck goes back to their zones
@@ -1154,13 +1200,11 @@ pub fn flashback_grant(g: &mut Game, p: PlayerId) -> Res {
         .copied()
         .filter(|&x| {
             let d = g.db.get(x);
-            (d.instant || d.sorcery)
-                && ![Tag::Ctr, Tag::Fbgrant, Tag::Rem, Tag::Wipe].iter().any(|&k| d.tag(k))
-                && {
-                    // the card's mana cost as the base of the pipeline (601.2f: taxes, Emet-Selch's reduction)
-                    let (gn, pips) = crate::engine::mana::cost_of_alt(g, p, x, d.generic, &d.pips);
-                    can_pay_spell(g, p, x, gn, &pips, false)
-                }
+            (d.instant || d.sorcery) && ![Tag::Ctr, Tag::Fbgrant, Tag::Rem, Tag::Wipe].iter().any(|&k| d.tag(k)) && {
+                // the card's mana cost as the base of the pipeline (601.2f: taxes, Emet-Selch's reduction)
+                let (gn, pips) = crate::engine::mana::cost_of_alt(g, p, x, d.generic, &d.pips);
+                can_pay_spell(g, p, x, gn, &pips, false)
+            }
         })
         .collect();
     let Some(x) = max_by(&cs, |c| {
@@ -1198,7 +1242,23 @@ pub fn resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, zone: Sym) -> Re
     g.resolving += 1;
     let flow_prev = g.player(p).flow_src; // --- ai-flow: the spell's draws are its own
     crate::t6stats::flow_source(g, p, Some(c));
-    let r = resolve_inner(g, p, c, ctx, zone);
+    // A permanent's enter trigger targets independently of the spell that made it. Only an Aura
+    // (including a bestow host) targets as a permanent spell; its unpaid ward counters that spell.
+    let d = g.db.get(c);
+    let mut targets = vec![];
+    if !d.perm || d.has_subtype("aura") || ctx.host.is_some() {
+        targets.extend(ctx.perms.iter().copied());
+        targets.extend(ctx.target);
+        targets.extend(ctx.host);
+    }
+    let mut countered = true;
+    let r = crate::engine::damage::targeted(g, p, &targets, |g| {
+        countered = false;
+        resolve_inner(g, p, c, ctx, zone)
+    });
+    if countered && r.is_ok() {
+        to_gy_or_exile(g, p, c, ctx, zone, false);
+    }
     crate::t6stats::flow_source(g, p, flow_prev);
     g.resolving -= 1;
     r?;
@@ -1260,6 +1320,18 @@ fn resolve_inner(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, zone: Sym) -> 
         to_gy_or_exile(g, p, c, ctx, zone, false);
         return Ok(());
     }
+    // a person's Aetherize, Constant Mists, Razorgrass Ambush ... (the AI plays them through hooks of their own)
+    if !g.db.get(c).perm
+        && crate::human::is_human(g, p)
+        && let Some(back) = crate::human::defense::resolve_spell(g, p, c, ctx)?
+    {
+        if back && zone != "copy" {
+            g.player_mut(p).hand.push(c); // bought back
+        } else {
+            to_gy_or_exile(g, p, c, ctx, zone, false);
+        }
+        return Ok(());
+    }
     // a person's Akroma's Will / Winds of Abandon / Galadriel's Dismissal: the modes and targets they chose as they cast
     if !g.db.get(c).perm && crate::human::is_human(g, p) && crate::human::cloud::resolve_spell(g, p, c, ctx)? {
         to_gy_or_exile(g, p, c, ctx, zone, false);
@@ -1271,7 +1343,14 @@ fn resolve_inner(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, zone: Sym) -> 
     if !perm && let Some(f) = g.registry.get(c).and_then(|i| i.resolve) {
         // hand-written spell (returns where it goes)
         let dest = f(g, p, c, ctx)?;
-        if dest != "handled" && zone != "copy" {
+        // "shuffle it into its owner's library" (Green Sun's Zenith), unless it was to be exiled instead (cast from a
+        // graveyard)
+        let shuffles = dest == "shuffle" && zone != "gy" && !ctx.exile_after && !ctx.gy_exile;
+        if shuffles && zone != "copy" && !crate::impls::t0_stella::foundry_exiles(g, p, c) {
+            let o = gy_of(ctx, p);
+            g.player_mut(o).library.push(c);
+            crate::engine::tutors::shuffle_only(g, o);
+        } else if dest != "handled" && zone != "copy" {
             to_gy_or_exile(g, p, c, ctx, zone, dest == "exile");
         }
         return Ok(());
@@ -1345,7 +1424,7 @@ fn resolve_inner(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, zone: Sym) -> 
             let ps: Vec<PlayerId> = g
                 .players
                 .iter()
-                .filter(|q| q.alive && (q.id == p || crate::human::legal::player_targetable(g, q.id)))
+                .filter(|q| crate::engine::values::may_target_player(g, p, q.id, g.db.get(c).colors))
                 .map(|q| q.id)
                 .collect();
             let labels: Vec<String> = ps
@@ -1368,10 +1447,7 @@ fn resolve_inner(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, zone: Sym) -> 
         add_treasure(g, p, n)?;
     }
     if let Some(n) = t.int(Tag::Lr) {
-        land_ramp(g, p, n.max(0) as u32, t.has(Tag::Lrt))?;
-        if t.has(Tag::Lh) {
-            land_to_hand(g, p)?;
-        }
+        land_ramp_and_hand(g, p, n.max(0) as u32, t.has(Tag::Lrt), u32::from(t.has(Tag::Lh)))?;
     }
     if t.has(Tag::Ringtempt) {
         cardcode::ring_tempt(g, p)?; // Ringsight: the Ring tempts you first
@@ -1423,6 +1499,7 @@ fn resolve_inner(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, zone: Sym) -> 
             })
             .collect();
         if let Some(x) = max_by(&free, |x| g.db.get(x).cmc as f64 * 1000.0 + card_worth(g, p, x, false)) {
+            clear_mana_record(g);
             cast_card(g, p, x, "hand", Ctx::default())?;
         }
     }
@@ -1453,10 +1530,10 @@ fn resolve_inner(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, zone: Sym) -> 
     }
     let rem = ctx.rem_kind.or_else(|| t.str(Tag::Rem).map(intern));
     if let Some(face) = ctx.face {
-        if !player_hexproof_from(g, face, g.db.get(c).colors) {
+        if crate::engine::values::may_target_player(g, p, face, g.db.get(c).colors) {
             // Shalai: the burn has no legal target
             let n: i32 = rem.and_then(|k| k.strip_prefix("dmg")).and_then(|x| x.parse().ok()).unwrap_or(0);
-            lose_life(g, face, n + has(g, p, Tag::Thor) as i32, Some(p), "burn", None)?;
+            lose_life(g, face, n, Some(p), "burn", None)?;
         }
     } else if let (Some(kind), Some(tg)) = (rem, ctx.target) {
         apply_removal(g, Some(p), tg, kind, Some(c))?;
@@ -1474,8 +1551,8 @@ fn resolve_inner(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, zone: Sym) -> 
         ai::seph_rean_resolve(g, p, c, ctx)?;
     }
     if t.has(Tag::Burn) {
-        let opps: Vec<PlayerId> = g.opps(p).collect();
-        if let Some(q) = min_by(&opps, |o| g.player(o).life as f64) {
+        let opps = crate::engine::choice::target_opps(g, p);
+        if let Some(q) = crate::engine::life::lowest_face(g, &opps) {
             let n = 5 + total_mana(g, p, false) as i32;
             lose_life(g, q, n, Some(p), "burn", None)?;
         }
@@ -1526,32 +1603,47 @@ fn resolve_inner(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx, zone: Sym) -> 
             Face(PlayerId),
             Perm(PermId),
         }
+        let red = crate::cards::Colors::from_letters("R");
         let mut cands: Vec<(f64, Tgt)> = vec![];
-        for q in g.opps(p).collect::<Vec<_>>() {
+        for q in crate::engine::choice::target_opps(g, p) {
             let life = g.player(q).life;
-            let v = if life <= eff { 100.0 + (60 - life) as f64 } else { 0.4 * dmg as f64 };
+            let v = if crate::engine::life::damage_kills(g, Some(p), None, q, eff) {
+                100.0 + (60 - life) as f64
+            } else {
+                0.4 * dmg as f64
+            };
             cands.push((v, Tgt::Face(q)));
         }
         for q in g.opps(p).collect::<Vec<_>>() {
             for &m in &g.player(q).perms {
                 if g.is_creature(m)
-                    && !g.perm(m).phased
                     && etgh(g, m) <= eff
                     && pval(g, m) >= 3.0
-                    && !untargetable(g, m)
+                    && crate::impls::common::may_target_colors(g, p, red, m)
                 {
                     cands.push((1.5 * pval(g, m), Tgt::Perm(m)));
                 }
             }
         }
         cands.sort_by(|a, b| b.0.total_cmp(&a.0)); // stable, highest first
-        for (_, tgt) in cands.into_iter().take(x as usize) {
-            match tgt {
-                Tgt::Face(q) => lose_life(g, q, dmg, Some(p), "burn", None)?,
-                Tgt::Perm(m) if g.perm(m).on_bf => apply_removal(g, Some(p), m, &format!("dmg{dmg}"), Some(c))?,
-                _ => {}
+        // one spell: only the permanents whose wards it can pay together, all settled before any damage
+        let perms: Vec<PermId> =
+            cands.iter().filter_map(|c| if let Tgt::Perm(m) = c.1 { Some(m) } else { None }).collect();
+        let paid = crate::engine::ward::pick_n(g, p, &perms, x as usize);
+        cands.retain(|c| !matches!(c.1, Tgt::Perm(m) if !paid.contains(&m)));
+        cands.truncate(x as usize);
+        let targets: Vec<PermId> =
+            cands.iter().filter_map(|c| if let Tgt::Perm(m) = c.1 { Some(m) } else { None }).collect();
+        crate::engine::damage::with_targets(g, p, &targets, |g| {
+            for (_, tgt) in cands {
+                match tgt {
+                    Tgt::Face(q) => lose_life(g, q, dmg, Some(p), "burn", None)?,
+                    Tgt::Perm(m) if g.perm(m).on_bf => apply_removal(g, Some(p), m, &format!("dmg{dmg}"), Some(c))?,
+                    _ => {}
+                }
             }
-        }
+            Ok(())
+        })?;
     }
     if t.has(Tag::Drawcre) {
         // Shamanic Revelation
@@ -1655,6 +1747,12 @@ pub fn spell_targets(g: &Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>) -> Ctx
     let old = ctx.target;
     ctx.target = None;
     ctx.face = None;
+    if &*g.db.get(c).name == "Overture" {
+        ctx.face = crate::engine::values::target_opponents(g, p, g.db.get(c).colors)
+            .into_iter()
+            .max_by_key(|&q| g.player(q).library.len());
+        return ctx;
+    }
     if let Some(spec) = crate::impls::common::cast_target_spec(g, c) {
         // an Aura whose host is a target (Power Artifact): the copy keeps its target while it is legal, else one of p's own
         ctx.target = old
@@ -1668,13 +1766,13 @@ pub fn spell_targets(g: &Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>) -> Ctx
             .filter(|&m| g.perm(m).owner != p)
             .collect();
         let best = max_by(&tg, |m| pval(g, m));
-        let opps: Vec<PlayerId> = g.opps(p).filter(|&q| !player_hexproof_from(g, q, g.db.get(c).colors)).collect();
+        let opps = crate::engine::values::target_opponents(g, p, g.db.get(c).colors);
         if let Some(b) = best
             && !(t.has(Tag::Face) && pval(g, b) < 3.0 && !opps.is_empty())
         {
             ctx.target = Some(b);
         } else if t.has(Tag::Face) && !opps.is_empty() {
-            ctx.face = min_by(&opps, |o| g.player(o).life as f64);
+            ctx.face = crate::engine::life::lowest_face(g, &opps);
         }
     }
     ctx

@@ -507,23 +507,22 @@ fn fighter_blocks(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], d: Player
 }
 
 // ================================================================== Gisela, Blade of Goldnight
+/// does `victim` control a Gisela that halves damage to them and theirs?
+pub fn has_gisela(g: &Game, victim: PlayerId) -> bool {
+    !g.hooks.is_empty()
+        && g.db.id(GISELA).is_some_and(|gc| {
+            g.player(victim)
+                .perms
+                .iter()
+                .any(|&m| live(g, m) && crate::engine::chars::abilities_on(g, m) && g.perm(m).cd == Some(gc))
+        })
+}
+
 /// damage n about to be dealt to player `victim` or a permanent they control, after every Gisela: doubled once per
 /// Gisela an opponent of theirs controls, half prevented (rounded up) once per Gisela they control. The affected
 /// player orders the replacements: halves first, then doubles.
 pub fn gisela_scale(g: &Game, victim: PlayerId, n: i32) -> i32 {
-    if n <= 0 || g.hooks.is_empty() {
-        return n;
-    }
-    let Some(gc) = g.db.id(GISELA) else { return n };
-    let (mut halve, mut double) = (0u32, 0u32);
-    for q in g.players.iter().filter(|q| q.alive) {
-        let k = q.perms.iter().filter(|&&m| live(g, m) && g.perm(m).cd == Some(gc)).count() as u32;
-        if q.id == victim {
-            halve += k;
-        } else {
-            double += k;
-        }
-    }
+    let (halve, double) = gisela_effects(g, victim);
     let mut n = n;
     if !g.unpreventable() {
         for _ in 0..halve {
@@ -531,6 +530,28 @@ pub fn gisela_scale(g: &Game, victim: PlayerId, n: i32) -> i32 {
         }
     }
     n.saturating_mul(1 << double.min(20))
+}
+
+/// Each independently applicable Gisela effect (CR 616.1).
+pub(crate) fn gisela_effects(g: &Game, victim: PlayerId) -> (u32, u32) {
+    if g.hooks.is_empty() {
+        return (0, 0);
+    }
+    let Some(gc) = g.db.id(GISELA) else { return (0, 0) };
+    let (mut halve, mut double) = (0u32, 0u32);
+    for q in g.players.iter().filter(|q| q.alive) {
+        let k = q
+            .perms
+            .iter()
+            .filter(|&&m| live(g, m) && crate::engine::chars::abilities_on(g, m) && g.perm(m).cd == Some(gc))
+            .count() as u32;
+        if q.id == victim {
+            halve += k;
+        } else {
+            double += k;
+        }
+    }
+    (halve, double)
 }
 
 // ================================================================== Iroas, God of Victory
@@ -717,13 +738,15 @@ fn sunforger_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !ability_window(g, p, Some(src), "search for an instant and cast it", None, None)? {
         return Ok(true);
     }
-    let pl = g.player_mut(p);
-    let Some(i) = pl.library.iter().position(|&x| x == c) else { return Ok(true) };
-    pl.library.remove(i);
+    let found = crate::engine::zones::take_found(g, p, c);
     shuffle_library(g, p);
+    if !found {
+        return Ok(true);
+    }
     g.last_x = 0;
     let ctx = spell_targets(g, p, c, None);
     crate::glog!(g, "    {} casts {} without paying its mana cost (Sunforger)", pname(g, p), cname(g, c));
+    crate::engine::cast::clear_mana_record(g);
     cast_card(g, p, c, "lib", ctx)?;
     Ok(true)
 }

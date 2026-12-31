@@ -83,7 +83,7 @@ fn emet_lose(g: &mut Game, src: Src, q: PlayerId, n: i32) -> Res {
     {
         return Ok(()); // another opponent losing life in the same event
     }
-    queue_triggers(g, vec![Trigger::new(o, Some(src), TrigAct::Hook { event: Event::LoseLife, call: Call::Life { p: o, n: 0 } })])?;
+    queue_triggers(g, vec![Trigger::new(o, Some(src), TrigAct::Hook { event: Event::LoseLife, call: Call::Life { p: o, n: 0, first: false } })])?;
     // (the key as the queueing left it, as Ob Nixilis records it: a flush moves the counters, so the next event differs)
     let (w, s) = crate::engine::life::loss_event_key(g);
     g.perm_mut(src).data.set(DataKey::EmetBatch, Val::List(vec![Val::Int(w), Val::Int(s)]));

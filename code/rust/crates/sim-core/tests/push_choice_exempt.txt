@@ -152,3 +152,5 @@ Vision, Synthezoid Avenger | pending 2a-5: ["whenever a player casts a spell"]
 Volatile Stormdrake | pending 2a-5: ["when this creature enters"]
 Winter Soldier, Reborn Avenger | pending 2a-5: ["whenever winter soldier attacks"]
 Zealous Conscripts | pending 2a-5: ["when this creature enters"]
+
+Ulamog, the Defiler | not a choice on push: its cast trigger is self_cast and chooses through target_window_card; its queued Attack hook is annihilator, which has no target

@@ -43,7 +43,7 @@ use crate::engine::life::{check_state, gain, lose_life};
 use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell};
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
-use crate::engine::stack::{ability_window, ability_window_card, may_window_ask, target_window, trigger_window};
+use crate::engine::stack::{ability_window, may_window_ask, target_window, trigger_window};
 use crate::engine::values::{epow, etgh, has, indestructible, no_sac, pval, untargetable};
 use crate::engine::zones::{
     Enter, Tokens, add_treasure, die, discard_cards, discard_index, draw, edict, enter, enter_token_copy,
@@ -267,18 +267,18 @@ fn pilferer_encore(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     g.player_mut(p).gy.remove(i);
     g.player_mut(p).exile.push(c);
     crate::glog!(g, "  {} encores {}", pname(g, p), PILFERER);
-    if !ability_window_card(g, p, c, "encore", None, None)? {
-        return Ok(true);
-    }
-    let now = Val::Stamp(g.turn_stamp());
-    for _ in 0..g.opps(p).count() {
-        if let Some(t) = enter_token_copy(g, p, c)? {
-            let x = g.perm_mut(t);
-            x.sick = false;
-            x.data.set(DataKey::MustAttack, now.clone());
-            x.data.set(DataKey::EotSac, Val::Bool(true));
+    crate::engine::stack::ability_run(g, p, None, Some(c), "encore", None, None, |g| {
+        let now = Val::Stamp(g.turn_stamp());
+        for _ in 0..g.opps(p).count() {
+            if let Some(t) = enter_token_copy(g, p, c)? {
+                let x = g.perm_mut(t);
+                x.sick = false;
+                x.data.set(DataKey::MustAttack, now.clone());
+                x.data.set(DataKey::EotSac, Val::Bool(true));
+            }
         }
-    }
+        Ok(())
+    })?;
     Ok(true)
 }
 
@@ -329,8 +329,13 @@ fn juri_dies(g: &mut Game, src: Src, m: PermId, _cause: Sym) -> Res {
         return crate::human::choices::apply_damage_by(g, o, t, n, "Damage", "triggers", None).map(|_| ());
     }
     match ch.slot(0).next() {
-        Some(Tgt::Perm(x)) => crate::engine::removal::apply_removal(g, Some(o), x, &format!("dmg{n}"), None),
-        Some(Tgt::Player(q)) => lose_life(g, q, n, Some(o), "triggers", None),
+        Some(Tgt::Perm(x)) => crate::engine::life::removal_damage(g, o, Some(src), x, n, None).map(|_| ()),
+        Some(Tgt::Player(q)) => {
+            let prev = g.damage_src.replace(src);
+            let r = lose_life(g, q, n, Some(o), "triggers", None);
+            g.damage_src = prev;
+            r
+        }
         _ => Ok(()),
     }
 }
@@ -353,7 +358,7 @@ fn apprentice_drain(g: &mut Game, src: Src) -> Res {
     let o = owner(g, src);
     if trigger_window(g, o, Some(src), "each opponent loses 1 life", None)? {
         for q in g.opps(o).collect::<Vec<_>>() {
-            lose_life(g, q, 1, Some(o), "triggers", None)?;
+            lose_life(g, q, 1, Some(o), "triggers", Some(false))?; // life loss
         }
     }
     Ok(())
@@ -413,13 +418,21 @@ fn techno_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         return Ok(());
     }
     let o = owner(g, src);
-    if techno_fodder(g, o, src).is_none() {
+    let person = crate::human::is_human(g, o);
+    if !person && techno_fodder(g, o, src).is_none() {
         return Ok(()); // the AI says no
     }
     if !trigger_window(g, o, Some(src), "sacrifice a creature for Treasures", None)? {
         return Ok(());
     }
-    let Some(f) = techno_fodder(g, o, src) else { return Ok(()) };
+    let fod = if person {
+        let mine: Vec<PermId> = creatures_of(g, o).into_iter().filter(|&x| x != src && !no_sac(g, x)).collect();
+        let ask = "Ruthless Technomancer: sacrifice which other creature for Treasures?";
+        crate::human::cards::pick_perm(g, o, "choose", ask, &mine, Some("none"))?
+    } else {
+        techno_fodder(g, o, src)
+    };
+    let Some(f) = fod else { return Ok(()) };
     let n = epow(g, f);
     crate::glog!(g, "    {} sacrifices {} for {n} Treasures", pname(g, o), g.perm(f).name);
     die(g, f, "sac")?;

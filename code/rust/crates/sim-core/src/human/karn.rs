@@ -154,7 +154,7 @@ fn art_perm(g: &Game, m: PermId) -> bool {
 }
 
 fn assembly_worker(g: &Game, m: PermId) -> bool {
-    live(g, m) && g.is_creature(m) && g.perm(m).ttypes.contains(&"assembly-worker")
+    live(g, m) && g.is_creature(m) && crate::engine::chars::has_subtype(g, m, "assembly-worker")
 }
 
 // ------------------------------------------------------------------ permanents

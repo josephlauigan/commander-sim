@@ -4,24 +4,25 @@
 //!
 //! - Sagas: one shared frame (`saga_enter`, `saga_main1`, `run_chapter`) with a chapter function per Saga.
 
-use super::common::{oring_exile, oring_return};
+use super::common::{ExileText, oring_exile, oring_return};
 use super::partials::remove_card;
-use crate::cards::{CardDb, Colors};
+use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::discard_worst;
 use crate::engine::life::{gain, lose_life};
 use crate::engine::repl;
 use crate::engine::stack::ability_window;
 use crate::engine::stack::trigger_window;
+use crate::engine::tutors::shuffle_only;
 use crate::engine::tutors::{card_worth, shuffle_library};
 use crate::engine::values::{epow, pval};
 use crate::engine::zones::{
-    Enter, Tokens, die, draw, enter, enter_token_copy, landfall, make_artifact_tokens, make_tokens, max_by, mill,
-    min_by, sac_worth,
+    Enter, Tokens, die, draw, enter, enter_token_copy, make_artifact_tokens, make_tokens, max_by, mill, min_by,
+    sac_worth,
 };
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
-use crate::state::{DataKey, Game, Val};
+use crate::state::{CopyExc, DataKey, Game, Val};
 use crate::sym::intern;
 
 // ------------------------------------------------------------------ helpers
@@ -52,7 +53,7 @@ fn is_saga(g: &Game, c: CardId) -> bool {
 
 /// the opponent the AI feels least threatened by (lowest life): who it shares symmetric draws with
 fn weakest_opp(g: &Game, p: PlayerId) -> Option<PlayerId> {
-    let qs: Vec<PlayerId> = g.opps(p).collect();
+    let qs: Vec<PlayerId> = crate::engine::choice::target_opps(g, p).into_iter().collect();
     qs.into_iter().min_by_key(|&q| g.player(q).life)
 }
 
@@ -65,6 +66,7 @@ pub const BRETAGARD: &str = "Battle for Bretagard";
 pub const OLD_GODS: &str = "Binding the Old Gods";
 pub const LOVE_SONG: &str = "Love Song of Night and Day";
 pub const NARCI: &str = "Narci, Fable Singer";
+pub const RESTORATION: &str = "The Restoration of Eiganjo // Architect of Restoration";
 
 fn lore(g: &Game, m: PermId) -> Option<i64> {
     g.perm(m).data.get(DataKey::Lore).map(Val::int)
@@ -91,6 +93,9 @@ fn chapter_text(name: &str, n: i64) -> (&'static str, f64) {
         (OLD_GODS, _) => ("creatures gain deathtouch", 3.0),
         (LOVE_SONG, 1) => ("you and an opponent each draw two", 4.0),
         (LOVE_SONG, 2) => ("create a 1/1 Bird", 2.0),
+        (RESTORATION, 1) => ("search for a basic Plains card", 3.0),
+        (RESTORATION, 2) => ("discard a card, then return a permanent card of mana value 2 or less", 4.0),
+        (RESTORATION, _) => ("exile it and return it as Architect of Restoration", 6.0),
         _ => ("+1/+1 counters on up to two creatures", 3.0),
     }
 }
@@ -99,8 +104,8 @@ fn chapter_text(name: &str, n: i64) -> (&'static str, f64) {
 /// read ahead: the AI starts it at chapter II (a Bird now, counters next turn) unless it is already wide enough for
 /// III to be worth the whole card, or III alone has no use and I draws.
 fn saga_enter(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
-    if m != src {
-        return Ok(());
+    if m != src || is_architect(g, src) {
+        return Ok(()); // (The Restoration of Eiganjo's back face is no Saga)
     }
     let o = owner(g, src);
     let start = if cname(g, src) == LOVE_SONG { if creatures(g, o).len() >= 3 { 3 } else { 2 } } else { 1 };
@@ -148,6 +153,9 @@ fn run_chapter(g: &mut Game, p: PlayerId, src: PermId, n: i64) -> Res {
 fn chapter(g: &mut Game, p: PlayerId, src: PermId, n: i64) -> Res {
     g.player_mut(p).stat(intern("t0a_chapters"), 1);
     match (cname(g, src).to_string().as_str(), n) {
+        (RESTORATION, 1) => restoration_plains(g, p),
+        (RESTORATION, 2) => restoration_return(g, p),
+        (RESTORATION, _) => restoration_transform(g, src),
         (HELVAULT, 1 | 2) => helvault_exile(g, p, src),
         (HELVAULT, _) => {
             let spec = Tokens {
@@ -209,14 +217,13 @@ fn chapter(g: &mut Game, p: PlayerId, src: PermId, n: i64) -> Res {
         }
         (MENDING, _) => {
             let ls: Vec<CardId> = g.player(p).gy.iter().copied().filter(|&c| g.db.get(c).land).collect();
-            for c in ls {
+            for &c in &ls {
                 remove_card(&mut g.player_mut(p).gy, c);
-                g.add_land(p, c, false);
-                landfall(g, p)?;
             }
+            crate::engine::turn::lands_put_in(g, p, &ls, Default::default())?;
             let gy = std::mem::take(&mut g.player_mut(p).gy);
             g.player_mut(p).library.extend(gy);
-            shuffle_library(g, p);
+            shuffle_only(g, p);
             Ok(())
         }
         (BRETAGARD, 1) => {
@@ -264,12 +271,11 @@ fn chapter(g: &mut Game, p: PlayerId, src: PermId, n: i64) -> Res {
             let pick = max_by(&forests, |c| {
                 g.db.get(c).pips.len() as f64 + if g.db.get(c).tag(crate::tag::Tag::F) { 0.0 } else { 0.0 }
             });
-            if let Some(c) = pick {
-                remove_card(&mut g.player_mut(p).library, c);
-                g.add_land(p, c, true);
-                landfall(g, p)?;
+            let found = pick.filter(|&c| crate::engine::zones::take_found(g, p, c));
+            shuffle_library(g, p); // before the land's arrival sets anything off
+            if let Some(c) = found {
+                crate::engine::turn::land_put_in(g, p, c, crate::engine::turn::PutIn::TAPPED)?;
             }
-            shuffle_library(g, p);
             Ok(())
         }
         (OLD_GODS, _) => {
@@ -321,7 +327,7 @@ fn saga_final(g: &mut Game, p: PlayerId, saga: PermId) -> Res {
         }
         if x > 0 && trigger_window(g, p, Some(n), "each opponent loses X life, you gain X", Some(5.0))? {
             for q in g.opps(p).collect::<Vec<_>>() {
-                lose_life(g, q, x, Some(p), "triggers", None)?;
+                lose_life(g, q, x, Some(p), "triggers", Some(false))?;
             }
             gain(g, p, x)?;
         }
@@ -343,6 +349,7 @@ fn helvault_exile(g: &mut Game, p: PlayerId, src: PermId) -> Res {
         },
         true,
         false,
+        ExileText::UP_TO_ANY, // "for each player, exile up to one": a person's own count
     )
 }
 
@@ -531,8 +538,7 @@ fn composer(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     }
     remove_card(&mut g.player_mut(o).hand, c);
     if g.db.get(c).land {
-        g.add_land(o, c, true);
-        landfall(g, o)?;
+        crate::engine::turn::land_put_in(g, o, c, crate::engine::turn::PutIn::TAPPED)?;
     } else {
         let n = enter(g, o, c, Enter::default())?;
         g.perm_mut(n).tapped = true;
@@ -574,18 +580,8 @@ fn doomwake(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     if !trigger_window(g, o, Some(src), "opponents' creatures get -1/-1", Some(5.0))? {
         return Ok(());
     }
-    for q in g.opps(o).collect::<Vec<_>>() {
-        for x in g.player(q).perms.clone() {
-            if !g.is_creature(x) || g.perm(x).phased {
-                continue;
-            }
-            super::common::eot(g, x, -1, -1);
-            if crate::engine::values::etgh(g, x) <= 0 {
-                die(g, x, "sba")?;
-            }
-        }
-    }
-    Ok(())
+    let hits: Vec<(PermId, i32)> = g.opps(o).flat_map(|q| g.player(q).perms.clone()).map(|x| (x, 1)).collect();
+    crate::engine::life::shrink_creatures(g, &hits, false)
 }
 
 /// **Ondu Spiritdancer**: whenever an enchantment you control enters, you may create a token copy of it; only once
@@ -953,6 +949,152 @@ fn anikthea_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: Play
     Ok(vec![])
 }
 
+// ------------------------------------------------------------------ The Restoration of Eiganjo
+/// chapter I: "Search your library for a basic Plains card, reveal it, put it into your hand, then shuffle."
+fn restoration_plains(g: &mut Game, p: PlayerId) -> Res {
+    let cands: Vec<CardId> = crate::engine::zones::searchable(g, p)
+        .into_iter()
+        .filter(|&c| g.db.get(c).basic && g.db.get(c).land_types.has('W'))
+        .collect();
+    let prompt = "Search for a basic Plains card to put into your hand";
+    if let Some(c) = crate::engine::zones::pick_land(g, p, cands, prompt)?
+        && crate::engine::zones::take_found(g, p, c)
+    {
+        g.player_mut(p).hand.push(c);
+        crate::glog!(g, "    {} reveals {} and puts it into their hand", g.player(p).name, g.db.get(c).name);
+    }
+    shuffle_library(g, p);
+    Ok(())
+}
+
+/// chapter II: "You may discard a card. When you do, return target permanent card with mana value 2 or less from your
+/// graveyard to the battlefield tapped." The AI does it when the card it gets back is worth more than the one it throws
+/// away, or is that card
+fn restoration_return(g: &mut Game, p: PlayerId) -> Res {
+    let small = |g: &Game, c: CardId| {
+        let d = g.db.get(c);
+        (d.perm || d.land) && d.cmc <= 2
+    };
+    let hand = crate::engine::values::hand_proper(g, p);
+    if hand.is_empty() {
+        return Ok(());
+    }
+    let person = crate::human::is_human(g, p);
+    let thrown = if person {
+        let labels: Vec<String> = hand.iter().map(|&c| g.db.get(c).name.to_string()).collect();
+        let prompt = "The Restoration of Eiganjo II: discard a card to return one from your graveyard?";
+        let k = crate::human::choices::choose(g, p, "choose", prompt, &labels, Some("don't discard"), None)?;
+        let Some(k) = k else { return Ok(()) };
+        hand[k]
+    } else {
+        let worst = hand
+            .iter()
+            .copied()
+            .fold(hand[0], |a, b| if card_worth(g, p, b, false) < card_worth(g, p, a, false) { b } else { a });
+        let back: Vec<CardId> = g.player(p).gy.iter().copied().chain([worst]).filter(|&c| small(g, c)).collect();
+        let Some(best) = max_by(&back, |c| card_worth(g, p, c, false)) else { return Ok(()) };
+        if best != worst && card_worth(g, p, best, false) <= card_worth(g, p, worst, false) {
+            return Ok(());
+        }
+        worst
+    };
+    crate::engine::zones::discard_cards(g, p, &[thrown])?;
+    let targets: Vec<CardId> = g.player(p).gy.iter().copied().filter(|&c| small(g, c)).collect();
+    if targets.is_empty() {
+        return Ok(());
+    }
+    let c = if person {
+        let labels: Vec<String> = targets.iter().map(|&c| g.db.get(c).name.to_string()).collect();
+        let prompt = "Return which permanent card to the battlefield tapped?";
+        match crate::human::choices::choose(g, p, "target", prompt, &labels, None, None)? {
+            Some(k) => targets[k],
+            None => return Ok(()),
+        }
+    } else {
+        max_by(&targets, |c| card_worth(g, p, c, false)).unwrap_or(targets[0])
+    };
+    if !ability_window(g, p, None, "return a permanent card", Some(4.0), None)? || !g.player(p).gy.contains(&c) {
+        return Ok(());
+    }
+    remove_card(&mut g.player_mut(p).gy, c);
+    if g.db.get(c).land {
+        crate::engine::turn::land_put_in(g, p, c, crate::engine::turn::PutIn::TAPPED)?;
+    } else {
+        let m = enter(g, p, c, Enter::default())?;
+        if g.perm(m).on_bf {
+            g.perm_mut(m).tapped = true;
+        }
+    }
+    Ok(())
+}
+
+/// chapter III: "Exile this Saga, then return it to the battlefield transformed under your control."
+fn restoration_transform(g: &mut Game, src: PermId) -> Res {
+    let (p, token) = (owner(g, src), g.perm(src).token);
+    let Some(cd) = g.perm(src).cd else { return Ok(()) };
+    crate::engine::zones::exile_perm(g, src)?;
+    if token {
+        return Ok(()); // a token copy does not come back
+    }
+    let Some(q) = g.players.iter().position(|q| q.exile.contains(&cd)) else { return Ok(()) };
+    g.players[q].exile.take(cd);
+    let q = PlayerId(q as u8);
+    let exc = CopyExc {
+        add_types: Types::CREATURE,
+        add_subtype: Some(intern("monk")),
+        pt: Some((3, 4)),
+        ..CopyExc::default()
+    };
+    crate::glog!(g, "    it returns transformed: Architect of Restoration");
+    enter(g, p, cd, Enter { exc: Some(exc), orig: (q != p).then_some(q), ..Enter::default() })?;
+    Ok(())
+}
+
+fn restoration_as_enters(g: &mut Game, _p: PlayerId, m: PermId) -> Res {
+    if is_architect(g, m) {
+        let x = g.perm_mut(m);
+        x.name = intern("Architect of Restoration");
+        x.ttypes = vec![intern("fox"), intern("monk")];
+        x.vig = true;
+    }
+    Ok(())
+}
+
+fn is_architect(g: &Game, m: PermId) -> bool {
+    g.perm(m).exc.pt == Some((3, 4)) && cname(g, m) == RESTORATION
+}
+
+/// Architect of Restoration: "Whenever this creature attacks or blocks, create a 1/1 colorless Spirit creature token."
+fn architect_spirit(g: &mut Game, src: PermId) -> Res {
+    let p = owner(g, src);
+    if trigger_window(g, p, Some(src), "create a 1/1 Spirit", Some(2.0))? {
+        let spec = Tokens { color: Some(Colors::NONE), types: vec!["spirit"], sick: true, ..Tokens::new(1, 1) };
+        make_tokens(g, p, spec)?;
+    }
+    Ok(())
+}
+
+fn architect_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId) -> Res<Vec<PermId>> {
+    if p == owner(g, src) && atk.contains(&src) && is_architect(g, src) {
+        architect_spirit(g, src)?;
+    }
+    Ok(vec![])
+}
+
+fn architect_blocks(
+    g: &mut Game,
+    src: Src,
+    _p: PlayerId,
+    _atk: &[PermId],
+    _d: PlayerId,
+    assign: &mut crate::hooks::Assign,
+) -> Res {
+    if assign.iter().any(|x| x.1 == src) && is_architect(g, src) {
+        architect_spirit(g, src)?;
+    }
+    Ok(())
+}
+
 // ------------------------------------------------------------------ Abundance
 /// **Abundance**: if you would draw a card, you may instead choose land or nonland and reveal cards from the top of
 /// your library until you reveal a card of the chosen kind; put it into your hand and the rest on the bottom (their
@@ -1045,7 +1187,11 @@ fn cacophony_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 }
 
 pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
-    for name in [HELVAULT, TITANS, ELDEST, MENDING, BRETAGARD, OLD_GODS, LOVE_SONG] {
+    let c = r.card(db, RESTORATION)?;
+    c.as_enters = Some(restoration_as_enters);
+    c.attack = Some(architect_attack);
+    c.blocks = Some(architect_blocks);
+    for name in [HELVAULT, TITANS, ELDEST, MENDING, BRETAGARD, OLD_GODS, LOVE_SONG, RESTORATION] {
         let c = r.card(db, name)?;
         c.etb = Some(saga_enter);
         *c = c.enter_setup(crate::hooks::Event::Etb); // a Saga: its lore counter is put as it enters (CR 714.3a)
@@ -1295,14 +1441,13 @@ const CALIX: &str = "Calix, Destiny's Hand";
 
 /// the enchantments p controls that return what they exiled when they leave (they have a `leaves` hook, which all
 /// the deck's enchantments get in `register`, and share `DataKey::Oring` with the O-Ring family)
+fn calix_links(g: &Game, p: PlayerId) -> Vec<PermId> {
+    let ench = |m: PermId| on_bf(g, m) && g.perm(m).cd.is_some_and(|c| is_ench(g, c) && !is_saga(g, c));
+    g.player(p).perms.iter().copied().filter(|&m| ench(m)).collect()
+}
+
 fn calix_link(g: &Game, p: PlayerId) -> Option<PermId> {
-    let cands: Vec<PermId> = g
-        .player(p)
-        .perms
-        .iter()
-        .copied()
-        .filter(|&m| on_bf(g, m) && g.perm(m).cd.is_some_and(|c| is_ench(g, c) && !is_saga(g, c)))
-        .collect();
+    let cands = calix_links(g, p);
     // the one least likely to leave: the cheapest, not an Aura or a God that can die
     max_by(&cands, |m| {
         10.0 - g.perm(m).cd.map_or(0.0, |c| g.db.get(c).cmc as f64) - g.is_creature(m) as i32 as f64 * 3.0
@@ -1340,18 +1485,30 @@ fn calix_plus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
     Ok(())
 }
 
-fn calix_minus3_val(g: &Game, p: PlayerId, _src: PermId) -> Option<f64> {
+fn calix_minus3_val(g: &Game, p: PlayerId, src: PermId) -> Option<f64> {
     calix_link(g, p)?;
-    let t = super::common::best_opp_nonland(g, p, |m| calix_target_ok(g, m))?;
+    let t = super::common::best_opp_nonland(g, p, |m| {
+        calix_target_ok(g, m)
+            && super::common::may_be_targeted(g, p, src, m)
+            && crate::engine::ward::pays_all(g, p, &[m])
+    })?;
     let v = pval(g, t);
     (v >= 3.0).then_some(4.0 + v.min(6.0))
 }
 
 /// -3: exile the best opposing creature or enchantment until the linked enchantment you control leaves
-fn calix_minus3(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
-    let Some(link) = calix_link(g, p) else { return Ok(()) };
+fn calix_minus3(g: &mut Game, p: PlayerId, src: PermId) -> Res {
+    let link = if crate::human::is_human(g, p) {
+        let cands = calix_links(g, p);
+        let prompt = "Calix: until which enchantment you control leaves the battlefield?";
+        crate::human::cards::pick_perm(g, p, "target", prompt, &cands, None)?
+    } else {
+        calix_link(g, p)
+    };
+    let Some(link) = link else { return Ok(()) };
     g.perm_mut(link).data.set(DataKey::CalixLink, Val::Int(1));
-    oring_exile(g, link, p, |g, m| calix_target_ok(g, m), false, false)
+    let text = ExileText { optional: false, own: false, nonland: false };
+    super::common::oring_exile_by(g, src, link, p, calix_target_ok, false, false, text)
 }
 
 fn calix_ult_val(g: &Game, p: PlayerId, _src: PermId) -> Option<f64> {

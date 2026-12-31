@@ -309,7 +309,7 @@ fn rakdos_end(g: &mut Game, src: Src, p: PlayerId) -> Res {
         return Ok(());
     }
     let cols = crate::engine::values::colors_of(g, src);
-    let opps: Vec<PlayerId> = g.opps(o).filter(|&q| !crate::engine::values::player_hexproof_from(g, q, cols)).collect();
+    let opps = crate::engine::values::target_opponents(g, o, cols);
     let Some(q) = max_by(&opps, |q| threat(g, o, q)) else { return Ok(()) };
     if !trigger_window(g, o, Some(src), "target opponent sacrifices two permanents or you draw two", Some(3.0))? {
         return Ok(());
@@ -384,13 +384,13 @@ pub fn evasion_blocked(g: &Game, b: PermId, a: PermId) -> bool {
 // ================================================================== Valgavoth, Terror Eater
 /// is m Valgavoth, Terror Eater ("Ward—Sacrifice three nonland permanents"): a pure check
 pub fn has_sac_ward(g: &Game, m: PermId) -> bool {
-    named(g, m, VALGAVOTH)
+    named(g, m, VALGAVOTH) && crate::engine::chars::abilities_on(g, m)
 }
 
 /// engine/removal.rs `legal_targets`: p can't pay Valgavoth's ward (fewer than three nonland permanents), so it
 /// doesn't aim removal at it
 pub fn ward_blocks(g: &Game, p: PlayerId, m: PermId) -> bool {
-    named(g, m, VALGAVOTH) && ward_fodder(g, p, m).len() < 3
+    has_sac_ward(g, m) && ward_fodder(g, p, m).len() < 3
 }
 
 /// actor's three least valuable nonland permanents (fewer if it has fewer)
@@ -410,7 +410,7 @@ fn ward_fodder(g: &Game, actor: PlayerId, m: PermId) -> Vec<PermId> {
 /// engine/removal.rs `apply_removal`: Ward—Sacrifice three nonland permanents. False: actor doesn't pay (or can't), and
 /// its spell is countered.
 pub fn sac_ward(g: &mut Game, actor: PlayerId, m: PermId) -> Res<bool> {
-    if !named(g, m, VALGAVOTH) || actor == owner(g, m) {
+    if !has_sac_ward(g, m) || actor == owner(g, m) {
         return Ok(true);
     }
     let fod = ward_fodder(g, actor, m);
@@ -521,6 +521,7 @@ fn valg_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     g.t12_pass.push((c, q)); // its controller controlled it: back to q's graveyard for good
     crate::glog!(g, "  {} casts {} with Valgavoth, paying {} life", pname(g, p), cname(g, c), mv);
     lose_life(g, p, mv, Some(p), "life", Some(false))?;
+    crate::engine::cast::clear_mana_record(g);
     cast_card(g, p, c, "lib", Ctx { owner: Some(q), ..Ctx::default() })?;
     Ok(true)
 }
@@ -706,13 +707,22 @@ fn weaver_cast(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
     if caster != o || !live(g, src) || x.tapped || x.sick || !g.db.get(c).types.has(Types::ENCHANTMENT) {
         return Ok(());
     }
-    if !DRAW_ENGINES.iter().any(|n| mine(g, o, n).is_some_and(|m| is_ench(g, m))) || !can_pay(g, o, 0, "G", false) {
+    let person = crate::human::is_human(g, o);
+    let can = if person { crate::human::defense::can_pay(g, o, 0, "G") } else { can_pay(g, o, 0, "G", false) };
+    if !DRAW_ENGINES.iter().any(|n| mine(g, o, n).is_some_and(|m| is_ench(g, m))) || !can {
         return Ok(());
     }
     if crate::cardcode::ability_locked(g, src, o) {
         return Ok(());
     }
-    pay(g, o, 0, "G", false)?;
+    if person {
+        let ask = "Weaver of Harmony: pay {G} and tap it to copy the draw trigger?";
+        if !crate::human::defense::may_pay(g, o, 0, "G", "Weaver of Harmony", ask)? {
+            return Ok(());
+        }
+    } else {
+        pay(g, o, 0, "G", false)?;
+    }
     g.perm_mut(src).tapped = true;
     if ability_window(g, o, Some(src), "copy an enchantment's draw trigger", None, None)? {
         crate::glog!(g, "    Weaver of Harmony copies the draw trigger");

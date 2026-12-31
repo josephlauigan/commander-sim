@@ -107,6 +107,7 @@ pub fn log_found(g: &mut Game, p: PlayerId, c: CardId, to: &str, by: &str) {
 /// the log when it reveals the card): the deck's AI picks
 pub fn tutor(g: &mut Game, p: PlayerId, kind: &str, by: &str) -> Res {
     if crate::human::is_human(g, p) {
+        let named = crate::ai::decks::tutor_ok_known(kind) != "any"; // "a card" with no quality named must be found
         let kind = kind.to_string();
         let found = crate::human::choices::search(
             g,
@@ -114,7 +115,7 @@ pub fn tutor(g: &mut Game, p: PlayerId, kind: &str, by: &str) -> Res {
             &|g: &Game, c: CardId| crate::ai::decks::tutor_ok(g, &kind, c),
             1,
             "Search your library",
-            true,
+            named,
         )?;
         for c in found {
             let pl = g.player_mut(p);
@@ -125,17 +126,14 @@ pub fn tutor(g: &mut Game, p: PlayerId, kind: &str, by: &str) -> Res {
         }
         return Ok(());
     }
-    let Some(name) = ai::tutor_pick(g, p, kind) else { return Ok(()) };
-    let Some(c) = searchable(g, p).into_iter().find(|&c| c == name) else { return Ok(()) };
-    let lib = &mut g.player_mut(p).library;
-    let i = lib.iter().position(|&x| x == c).unwrap();
-    lib.remove(i);
-    if let Some(a) = agent_for(g, p) {
-        agent_take(g, a, p, c);
-        let mut lib = std::mem::take(&mut g.player_mut(p).library);
-        g.rng.shuffle(&mut lib);
-        g.player_mut(p).library = lib;
-        g.player_mut(p).known_top.clear(); // --- ai-fix: B: a shuffle ends what p knew of its top cards
+    let wanted = g.loop_wants.iter().copied().find(|c| g.player(p).library.contains(c));
+    let name = wanted.or_else(|| ai::tutor_pick(g, p, kind));
+    let Some(c) = name.and_then(|name| searchable(g, p).into_iter().find(|&c| c == name)) else {
+        shuffle_library(g, p); // a search that finds nothing is still a search
+        return Ok(());
+    };
+    if !take_found(g, p, c) {
+        shuffle_library(g, p);
         return Ok(());
     }
     let pl = g.player_mut(p);
@@ -160,6 +158,11 @@ pub fn shuffle_only(g: &mut Game, p: PlayerId) {
 /// p shuffles their library after a search
 pub fn shuffle_library(g: &mut Game, p: PlayerId) {
     shuffle_only(g, p);
+    searched(g, p);
+}
+
+/// p searched their library (a search that ends without a shuffle, Doomsday's, comes here itself)
+pub fn searched(g: &mut Game, p: PlayerId) {
     crate::impls::t45_heliod_zur::searched(g, p); // --- Tiers 4/5 (heliod-zur): Archivist of Oghma
     crate::impls::t6_legends2::searched(g, p); // --- card-models-2: Wan Shi Tong, Librarian
 }
@@ -292,28 +295,33 @@ pub fn pile_tutor(g: &mut Game, p: PlayerId, n: usize, keep: usize) -> Res {
         return Ok(());
     }
     let opps: Vec<PlayerId> = g.opps(p).collect();
-    let mut opp = max_by(&opps, |q| threat(g, p, q));
+    // "target opponent": with none that can be targeted nothing happens
+    let colours = crate::cards::Colors::from_letters("U");
+    let legal = crate::engine::values::target_opponents(g, p, colours);
+    if legal.is_empty() && !opps.is_empty() {
+        return Ok(());
+    }
+    let mut opp = max_by(&legal, |q| threat(g, p, q));
     if opps.len() > 1 && crate::human::is_human(g, p) {
-        // "target opponent": with several, the person picks who splits the pile. One opponent who can be targeted is
-        // forced, however many are alive
-        let legal: Vec<PlayerId> =
-            opps.iter().copied().filter(|&q| crate::human::legal::player_targetable(g, q)).collect();
+        // with several, the person picks who splits the pile. One opponent who can be targeted is forced, however many
+        // are alive
         if let [only] = legal[..] {
             opp = Some(only);
         } else {
             let by = if n == 4 { "Gifts Ungiven" } else { "Intuition" };
-            opp = Some(crate::human::choices::target_opponent(g, p, by)?);
+            opp = crate::human::choices::target_opponent(g, p, by, colours)?;
         }
     }
     // the Doomsday line's Gifts takes four different names, whatever the pile holds (basic lands repeat a name)
     let names = gifts && g.gifts_intent.is_some_and(|(q, _)| q == p);
     let mut cs: Vec<CardId> = vec![];
-    for &c in &g.player(p).library {
+    for c in searchable(g, p) {
         if !cs.contains(&c) && !(names && cs.iter().any(|&x| g.db.get(x).name == g.db.get(c).name)) {
             cs.push(c);
         }
     }
     if cs.is_empty() {
+        shuffle_library(g, p);
         return Ok(());
     }
     if crate::human::is_human(g, p) {
@@ -321,7 +329,8 @@ pub fn pile_tutor(g: &mut Game, p: PlayerId, n: usize, keep: usize) -> Res {
         // with no person seated: the AI's scoring of a card can run its targeting, which asked the person (six stray
         // "choose a target" questions before the search)
         let prompt = format!("Search for up to {n} cards with different names");
-        let pile = crate::human::choices::search(g, p, &|_: &Game, _: CardId| true, n, &prompt, true)?;
+        // Gifts Ungiven says "up to"; Intuition's three cards have no quality to fail to find
+        let pile = crate::human::choices::search(g, p, &|_: &Game, _: CardId| true, n, &prompt, gifts)?;
         if pile.is_empty() {
             return Ok(());
         }
@@ -393,15 +402,8 @@ pub fn pile_tutor(g: &mut Game, p: PlayerId, n: usize, keep: usize) -> Res {
     {
         hand = h; // a person who is the opponent chooses the split themselves
     }
-    for &c in &pile {
-        let lib = &mut g.player_mut(p).library;
-        let i = lib.iter().position(|&x| x == c).unwrap();
-        lib.remove(i);
-    }
-    if let Some(a) = agent_for(g, p) {
-        for &c in &pile {
-            agent_take(g, a, p, c);
-        }
+    let pile: Vec<CardId> = pile.into_iter().filter(|&c| take_found(g, p, c)).collect();
+    if pile.is_empty() {
         shuffle_library(g, p);
         return Ok(());
     }
@@ -502,7 +504,9 @@ pub fn jeskas_will(g: &mut Game, p: PlayerId) -> Res {
     if crate::human::is_human(g, p) && crate::human::cards::jeskas_will(g, p)? {
         return Ok(());
     }
-    let most = g.opps(p).map(|q| crate::engine::values::hand_count(g, q)).max().unwrap_or(0) as u32;
+    let red = crate::cards::Colors::from_letters("R");
+    let targets = crate::engine::values::target_opponents(g, p, red);
+    let most = targets.iter().map(|&q| crate::engine::values::hand_count(g, q)).max().unwrap_or(0) as u32;
     let both = commander_out(g, p);
     let need: i64 =
         g.player(p).hand.iter().filter(|&&x| !g.db.get(x).land).map(|&x| g.db.get(x).cmc as i64).sum::<i64>()
@@ -532,10 +536,7 @@ pub fn jeskas_will(g: &mut Game, p: PlayerId) -> Res {
             let pl = g.player_mut(p);
             pl.hand.retain(|&c| c != l);
             pl.impulse.retain(|&c| c != l);
-            pl.land_turn = pl.turns as i32;
-            let tapped = crate::engine::turn::land_enters_tapped(g, p, l);
-            g.add_land(p, l, tapped);
-            landfall(g, p)?;
+            crate::engine::turn::play_land_card(g, p, l, "plays")?;
         }
     }
     Ok(())
@@ -583,6 +584,7 @@ pub fn chrome_imprint(g: &mut Game, p: PlayerId, m: PermId) -> Res {
 /// 2 life; Mystical Tutor: an instant or sorcery, no life)
 pub fn tutor_to_top(g: &mut Game, p: PlayerId, kind: &str, life: i32, by: &str) -> Res {
     if crate::human::is_human(g, p) {
+        let named = crate::ai::decks::tutor_ok_known(kind) != "any";
         let kind = kind.to_string();
         let prompt = "Search your library for a card to put on top";
         let got = crate::human::choices::search(
@@ -591,7 +593,7 @@ pub fn tutor_to_top(g: &mut Game, p: PlayerId, kind: &str, life: i32, by: &str) 
             &|g: &Game, c: CardId| crate::ai::decks::tutor_ok(g, &kind, c),
             1,
             prompt,
-            true,
+            named,
         )?;
         if life > 0 {
             lose_life(g, p, life, Some(p), "other", None)?;
@@ -610,13 +612,11 @@ pub fn tutor_to_top(g: &mut Game, p: PlayerId, kind: &str, life: i32, by: &str) 
     if life > 0 {
         lose_life(g, p, life, Some(p), "other", None)?;
     }
-    let Some(name) = name else { return Ok(()) };
-    let Some(c) = searchable(g, p).into_iter().find(|&c| c == name) else { return Ok(()) };
-    let lib = &mut g.player_mut(p).library;
-    let i = lib.iter().position(|&x| x == c).unwrap();
-    lib.remove(i);
-    if let Some(a) = agent_for(g, p) {
-        agent_take(g, a, p, c);
+    let Some(c) = name.and_then(|name| searchable(g, p).into_iter().find(|&c| c == name)) else {
+        shuffle_library(g, p);
+        return Ok(());
+    };
+    if !take_found(g, p, c) {
         shuffle_library(g, p);
         return Ok(());
     }

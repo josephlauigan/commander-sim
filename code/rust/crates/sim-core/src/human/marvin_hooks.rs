@@ -185,7 +185,7 @@ fn opponents(g: &Game, p: PlayerId) -> Vec<PlayerId> {
 
 /// the person picks a player to target (None: they cancel)
 fn pick_opp(g: &Game, p: PlayerId, prompt: &str) -> Res<Option<PlayerId>> {
-    let opps: Vec<PlayerId> = opponents(g, p).into_iter().filter(|&q| legal::player_targetable(g, q)).collect();
+    let opps = crate::engine::values::target_opponents(g, p, crate::cards::Colors::from_letters("W"));
     if opps.is_empty() {
         return Ok(None);
     }
@@ -457,7 +457,10 @@ fn cratermaker(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     }
     sacrifice(g, p, m)?;
     aimed(g, p, m, true, if k == 0 { "2 damage" } else { "destroy" }, t, cands, move |g, t| {
-        apply_removal(g, Some(p), t, if k == 0 { "dmg2" } else { "destroy" }, None)
+        if k == 0 {
+            return crate::engine::life::removal_damage(g, p, Some(m), t, 2, None).map(|_| ());
+        }
+        apply_removal(g, Some(p), t, "destroy", None)
     })
 }
 
@@ -580,9 +583,13 @@ fn hope(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     if !live(g, m) {
         return say("Hope of Ghirapur is not on the battlefield.");
     }
-    let hit = crate::impls::partials::hit_players(g, m);
+    let mut hit = crate::impls::partials::hit_players(g, m);
     if hit.is_empty() {
         return say("No player was dealt combat damage by it this turn.");
+    }
+    hit.retain(|&q| crate::engine::values::may_target_player(g, p, q, crate::cards::Colors::NONE));
+    if hit.is_empty() {
+        return say("That player can't be targeted.");
     }
     let labels: Vec<String> = hit.iter().map(|&q| g.player(q).name.to_string()).collect();
     let Some(k) = choices::choose(
@@ -625,7 +632,8 @@ fn archers(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     tap(g, m);
     aimed(g, p, m, false, "damage", t, cands, move |g, t| {
         let n = epow(g, m).max(0);
-        crate::human::choices::apply_damage(g, p, Target::Perm(t), n, "Jagged-Scar Archers", "burn")
+        let by = crate::human::choices::by(g, Some(m));
+        crate::human::choices::apply_damage_by(g, p, Target::Perm(t), n, "Jagged-Scar Archers", "burn", by).map(|_| ())
     })
 }
 
@@ -1012,7 +1020,7 @@ fn deathrite(g: &mut Game, p: PlayerId, m: PermId, pip: &str, spells: bool) -> R
         }
         if spells {
             for o in opponents(g, p) {
-                crate::engine::life::lose_life(g, o, 2, Some(p), "triggers", None)?;
+                crate::engine::life::lose_life(g, o, 2, Some(p), "triggers", Some(false))?;
             }
             Ok(())
         } else {
@@ -1601,8 +1609,7 @@ fn priest(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
         return say("You control fewer than two other creatures to sacrifice.");
     }
     // any number of target players
-    let mut left: Vec<PlayerId> =
-        g.players.iter().filter(|q| q.alive && legal::player_targetable(g, q.id)).map(|q| q.id).collect();
+    let mut left = crate::engine::values::target_players(g, p, crate::cards::Colors::from_letters("B"));
     let mut chosen: Vec<PlayerId> = vec![];
     while !left.is_empty() {
         let labels: Vec<String> = left.iter().map(|&q| g.player(q).name.to_string()).collect();

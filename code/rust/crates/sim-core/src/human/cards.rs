@@ -258,30 +258,29 @@ pub fn damage_by(g: &mut Game, p: PlayerId, x: Target, n: i32, source: &str, kin
     let name = g.perm(m).name;
     let creature = g.is_creature(m);
     let mut dealt = 0;
-    // a person's damage stays marked on the creature (Triskelion pinging itself): the lethal check counts it
-    let person = crate::human::is_human(g, p);
-    let prior = if person { super::combos::marked(g, m) } else { 0 };
-    if creature && crate::engine::values::etgh(g, m) <= n + prior {
-        dealt = life::removal_damage(g, p, src, m, n, None)?;
-    } else if creature {
-        if person {
-            super::combos::mark(g, m, n);
+    if creature {
+        dealt = life::aimed_damage(g, p, src, m, n, None)?;
+        if dealt > 0 && g.perm(m).on_bf {
+            crate::glog!(g, "    {} deals {} damage to {} (it survives)", source, dealt, name);
         }
-        crate::glog!(g, "    {} deals {} damage to {} (it survives)", source, n, name);
-        dealt = life::creature_damage(g, p, src, m, n);
     }
     let x = g.perm(m);
     let pw = x.cd.is_some_and(|c| g.db.get(c).types.has(crate::cards::Types::PLANESWALKER));
     if x.on_bf && pw && x.loyalty.is_some() {
-        let l = x.loyalty.unwrap() - n;
-        g.perm_mut(m).loyalty = Some(l);
-        if l <= 0 {
-            zones::leave(g, m)?;
-            zones::to_zone_card(g, m, zones::Zone::Gy);
+        // a planeswalker that is a creature too loses that much loyalty as well
+        let d = if creature { dealt } else { crate::engine::damage::planeswalker(g, p, src, m, n, None)? };
+        if creature && d > 0 {
+            crate::engine::damage::lose_loyalty(g, m, d);
+            if g.perm(m).loyalty.is_some_and(|l| l <= 0) && g.perm(m).on_bf {
+                zones::leave(g, m)?;
+                zones::to_zone_card(g, m, zones::Zone::Gy);
+            }
         }
-        if !creature {
-            dealt = n;
+        if d > 0 {
+            let l = g.perm(m).loyalty.unwrap_or(0).max(0);
+            crate::glog!(g, "    {} deals {} damage to {} (loyalty {})", source, d, name, l);
         }
+        dealt = d;
     }
     if let Some((s, ll)) = by {
         life::lifelink(g, s, ll, dealt)?;
@@ -333,9 +332,12 @@ pub fn prismari_charm(g: &mut Game, p: PlayerId, c: CardId) -> Res {
         if let Some(b) = b {
             hit.push(tg[b]);
         }
-        for x in hit {
-            damage(g, p, x, 1, "Prismari Charm", "burn")?;
-        }
+        crate::engine::damage::with_targets(g, p, &target_perms(&hit), |g| {
+            for x in hit {
+                damage(g, p, x, 1, "Prismari Charm", "burn")?;
+            }
+            Ok(())
+        })?;
         return Ok(());
     }
     let tg: Vec<PermId> = g
@@ -343,7 +345,10 @@ pub fn prismari_charm(g: &mut Game, p: PlayerId, c: CardId) -> Res {
         .iter()
         .filter(|q| q.alive)
         .flat_map(|q| q.perms.iter().copied())
-        .filter(|&m| !g.perm(m).phased && !(g.perm(m).owner != p && crate::engine::values::untargetable(g, m)))
+        .filter(|&m| {
+            crate::impls::common::may_target_colors(g, p, g.db.get(c).colors, m)
+                && !crate::impls::common::is_land_object(g, m)
+        })
         .collect();
     if tg.is_empty() {
         return Ok(());
@@ -358,6 +363,11 @@ pub fn prismari_charm(g: &mut Game, p: PlayerId, c: CardId) -> Res {
 /// a choice with the page's default 'cancel' (Python's `human.choose` default): the index, None if cancelled
 pub(super) fn pick(g: &Game, p: PlayerId, kind: &str, prompt: &str, labels: &[String]) -> Res<Option<usize>> {
     choices::choose(g, p, kind, prompt, labels, Some("cancel"), None)
+}
+
+/// the permanents among these targets (their wards are settled together)
+fn target_perms(tg: &[Target]) -> Vec<PermId> {
+    tg.iter().filter_map(|&t| if let Target::Perm(m) = t { Some(m) } else { None }).collect()
 }
 
 fn target_labels(g: &Game, p: PlayerId, tg: &[Target]) -> Vec<String> {
@@ -529,9 +539,12 @@ pub(super) fn walker_run(
 
 /// cards._any_player: any living player (you included), None if cancelled
 pub(super) fn any_player(g: &Game, p: PlayerId, prompt: &str) -> Res<Option<PlayerId>> {
-    let ps: Vec<PlayerId> = g.players.iter().filter(|q| q.alive).map(|q| q.id).collect();
+    let ps = crate::engine::values::target_players(g, p, crate::cards::Colors::NONE);
     let labels: Vec<String> =
         ps.iter().map(|&q| format!("{}{}", pname(g, q), if q == p { " (you)" } else { "" })).collect();
+    if ps.is_empty() {
+        return Ok(None);
+    }
     Ok(pick(g, p, "target", prompt, &labels)?.map(|k| ps[k]))
 }
 
@@ -583,7 +596,7 @@ fn ralz_plus1(_g: &mut Game, p: PlayerId, _m: PermId) -> Res<Ready> {
 
 fn ralz_minus1(_g: &mut Game, p: PlayerId, _m: PermId) -> Res<Ready> {
     go(move |g| {
-        for q in g.opps(p).collect::<Vec<_>>() {
+        for q in crate::engine::values::target_opponents(g, p, crate::cards::Colors::from_letters("B")) {
             if !g.player(q).hand.is_empty() {
                 crate::engine::cast::discard_worst(g, q, 1)?;
             }
@@ -613,7 +626,7 @@ fn ralz_minus2(g: &mut Game, p: PlayerId, _m: PermId) -> Res<Ready> {
 }
 
 fn ralz_minus7(g: &mut Game, p: PlayerId, _m: PermId) -> Res<Ready> {
-    let opps: Vec<PlayerId> = g.opps(p).collect();
+    let opps = crate::engine::values::target_opponents(g, p, crate::cards::Colors::from_letters("B"));
     if opps.is_empty() {
         return Ok(Ready::Why("There is no opponent to target.".into()));
     }
@@ -1641,6 +1654,10 @@ fn hand_ways(name: &str) -> Option<Vec<(&'static str, HandFn)>> {
             vec![("strive: token copies of creatures you control ({1}{R}, plus {2}{R} per extra target)", twinflame)]
         }
         "Ephemerate" => vec![("exile a creature you control, then return it (rebound)", ephemerate)],
+        "Boseiju, Who Endures" => vec![(
+            "channel ({1}{G}, {1} less with a legendary creature), discard it: destroy target artifact, enchantment or nonbasic land an opponent controls",
+            crate::impls::lands::boseiju_person,
+        )],
         "Sokenzan, Crucible of Defiance" => {
             vec![("channel ({3}{R}, {1} less per legendary creature): two 1/1 Spirits with haste", sokenzan)]
         }
@@ -1665,6 +1682,12 @@ fn hand_ways(name: &str) -> Option<Vec<(&'static str, HandFn)>> {
             ("cast it ({W}{W})", cast_normally),
             ("cast it face down as a 2/2 creature for {3} (morph)", morph_cast),
         ],
+        "Ash Barrens" => {
+            vec![("basic landcycling {1}: discard it and search for a basic land", crate::impls::lands::barrens_person)]
+        }
+        "Talon Gates of Madara" => {
+            vec![("put it onto the battlefield ({4}, at instant speed)", crate::impls::t6_lands::gates_person)]
+        }
         "Everflowing Chalice" => {
             vec![("cast it, kicked as many times as you choose (multikicker {2})", chalice_person)]
         }
@@ -1693,6 +1716,9 @@ pub fn cast_from_hand(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
         let labels: Vec<String> = ways.iter().map(|w| w.0.to_string()).collect();
         let Some(i) = pick(g, p, "choose", &format!("{}: which?", cname(g, c)), &labels)? else { return Ok(None) };
         k = i;
+    }
+    if let Some(why) = super::alt::hand_activation_problem(g, p, c, ways[k].0) {
+        return Ok(Some(why));
     }
     (ways[k].1)(g, p, c)
 }
@@ -2205,7 +2231,7 @@ pub fn jeskas_will(g: &mut Game, p: PlayerId) -> Res<bool> {
     );
     let k = choices::choose_one(g, p, "choose", &prompt, &opts)?;
     if k == 0 || k == 2 {
-        let opps: Vec<PlayerId> = g.opps(p).collect();
+        let opps = crate::engine::values::target_opponents(g, p, crate::cards::Colors::from_letters("R"));
         if !opps.is_empty() {
             let labels: Vec<String> = opps
                 .iter()
@@ -2247,9 +2273,12 @@ pub fn crackle(g: &mut Game, p: PlayerId, _c: CardId, ctx: &crate::state::Ctx) -
         let Some(k) = choices::choose(g, p, "target", &prompt, &labels, cancel, None)? else { break };
         picked.push(tg.remove(k));
     }
-    for t in picked {
-        damage(g, p, t, 5 * x, "Crackle with Power", "burn")?;
-    }
+    crate::engine::damage::with_targets(g, p, &target_perms(&picked), |g| {
+        for t in picked {
+            damage(g, p, t, 5 * x, "Crackle with Power", "burn")?;
+        }
+        Ok(())
+    })?;
     Ok(true)
 }
 
@@ -2667,11 +2696,7 @@ fn ballista(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
         }
         let tn = g.perm(t).name;
         if g.player(g.perm(t).owner).perms.contains(&t) {
-            if repl::no_damage(g, t) {
-                crate::glog!(g, "    the damage to {} is prevented", tn);
-            } else if crate::engine::values::etgh(g, t) <= x as i32 {
-                crate::engine::removal::apply_removal(g, Some(p), t, &format!("dmg{x}"), None)?;
-            } else {
+            if crate::engine::life::removal_damage(g, p, Some(m), t, x as i32, None)? > 0 && g.perm(t).on_bf {
                 crate::glog!(g, "    {} survives", tn);
             }
         }
@@ -2805,14 +2830,16 @@ fn theorist_minus2(g: &mut Game, p: PlayerId, m: PermId) -> Res<Ready> {
         }
     }
     go(move |g| {
-        let cols = crate::engine::values::colors_of(g, m);
-        for &t in &targets {
-            // only a target that is still legal as the ability resolves (CR 608.2b)
-            if crate::impls::common::theorist_legal(g, p, cols, t) {
-                crate::engine::removal::apply_removal(g, Some(p), t, "bounce", None)?;
+        crate::engine::damage::targeted(g, p, &targets, |g| {
+            let cols = crate::engine::values::colors_of(g, m);
+            for &t in &targets {
+                // only a target that is still legal as the ability resolves (CR 608.2b)
+                if crate::impls::common::theorist_legal(g, p, cols, t) {
+                    crate::engine::removal::apply_removal(g, Some(p), t, "bounce", None)?;
+                }
             }
-        }
-        Ok(())
+            Ok(())
+        })
     })
 }
 
@@ -2900,7 +2927,7 @@ fn inheritance(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     if let Some(why) = cost(g, p, 5, "B", "Ill-Gotten Inheritance") {
         return Ok(Some(why));
     }
-    let opps: Vec<PlayerId> = g.opps(p).collect();
+    let opps = crate::engine::values::target_opponents(g, p, crate::cards::Colors::from_letters("B"));
     if opps.is_empty() {
         return Ok(Some("There is no opponent to target.".into()));
     }

@@ -309,7 +309,10 @@ fn breya_kill(g: &Game, p: PlayerId, src: PermId) -> Option<PermId> {
 
 /// the opponent the 3 damage mode finishes (life 3 or less), the one with the least life
 fn breya_burn(g: &Game, p: PlayerId) -> Option<PlayerId> {
-    g.opps(p).filter(|&q| g.player(q).life <= 3).min_by_key(|&q| g.player(q).life)
+    crate::engine::values::target_opponents(g, p, crate::cards::Colors::from_letters("WUBR"))
+        .into_iter()
+        .filter(|&q| crate::engine::life::damage_kills(g, Some(p), None, q, 3))
+        .min_by_key(|&q| g.player(q).life)
 }
 
 /// what the AI does with the ability now: (mode, utility, target creature, target player). Modes: 0 = 3 damage to a
@@ -373,7 +376,10 @@ fn breya_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         let Some(mode) = ask(g, p, "Breya: choose one", &modes)? else { return Ok(false) };
         let (mut t, mut q) = (None, None);
         if mode == 0 {
-            let opps: Vec<PlayerId> = g.opps(p).collect();
+            let opps = crate::engine::values::target_opponents(g, p, crate::cards::Colors::from_letters("WUBR"));
+            if opps.is_empty() {
+                return Ok(false);
+            }
             let labels: Vec<String> = opps.iter().map(|&o| pname(g, o).to_string()).collect();
             let Some(i) = ask(g, p, "Breya: 3 damage to which player?", &labels)? else { return Ok(false) };
             q = Some(opps[i]);
@@ -453,7 +459,8 @@ pub fn thopteryx_ward(g: &Game, m: PermId) -> u32 {
         .perms
         .iter()
         .filter(|&&t| {
-            live(g, t) && !g.perm(t).neutered && g.perm(t).cd.is_some_and(|c| &*g.db.get(c).name == THOPTERYX)
+            crate::engine::chars::grants_after_loss(g, t, m)
+                && g.perm(t).cd.is_some_and(|c| &*g.db.get(c).name == THOPTERYX)
         })
         .count() as u32;
     2 * n
@@ -462,7 +469,8 @@ pub fn thopteryx_ward(g: &Game, m: PermId) -> u32 {
 // ================================================================== The Reaper, King No More
 const REAPER: &str = "The Reaper, King No More";
 
-/// the opposing creatures The Reaper's enter trigger shrinks: the two worth most that can be targeted
+/// the opposing creatures The Reaper's enter trigger shrinks: the two worth most that can be targeted and whose wards
+/// the AI pays, both settled together
 fn reaper_targets(g: &Game, p: PlayerId, src: PermId) -> Vec<PermId> {
     let mut cs: Vec<PermId> = g
         .opps(p)
@@ -470,13 +478,13 @@ fn reaper_targets(g: &Game, p: PlayerId, src: PermId) -> Vec<PermId> {
         .filter(|&m| m != src && live(g, m) && g.is_creature(m) && targetable_by(g, src, m) && repl::minus_ok(g, m))
         .collect();
     cs.sort_by(|&a, &b| pval(g, b).total_cmp(&pval(g, a)));
-    cs.truncate(2);
-    cs
+    let ranked: Vec<(PermId, usize)> = cs.into_iter().map(|m| (m, 0)).collect();
+    crate::engine::ward::ward_picks(g, p, &ranked, &[2])
 }
 
 /// "When The Reaper enters, put a -1/-1 counter on each of up to two target creatures." The AI shrinks the two opposing
 /// creatures worth most (a creature with a -1/-1 counter is what its second ability feeds on); a person chooses up to
-/// two creatures. An opposing creature's ward is paid or the creature is skipped.
+/// two creatures. It is one ability: an unpaid ward counters all of it (CR 702.21a).
 fn reaper_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     if m != src {
         return Ok(());
@@ -503,15 +511,16 @@ fn reaper_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         Some(ch)
     };
     let Some(ch) = target_window(g, o, Some(src), NAME, Some(5.0), &Spec::single(&slot), &ai)? else { return Ok(()) };
-    for t in ch.perms(0) {
-        if !live(g, t) || !targetable_by(g, src, t) || (owner(g, t) != o && !crate::engine::ward::pay_ward(g, o, t)?) {
-            continue;
+    let targets: Vec<PermId> = ch.perms(0).into_iter().filter(|&t| live(g, t) && targetable_by(g, src, t)).collect();
+    crate::engine::damage::targeted(g, o, &targets, |g| {
+        for &t in &targets {
+            if live(g, t) && repl::minus_ok(g, t) {
+                repl::put_counters(g, o, t, -1);
+                crate::glog!(g, "    The Reaper: a -1/-1 counter on {}", g.perm(t).name);
+            }
         }
-        if repl::minus_ok(g, t) {
-            repl::put_counters(g, o, t, -1);
-            crate::glog!(g, "    The Reaper: a -1/-1 counter on {}", g.perm(t).name);
-        }
-    }
+        Ok(())
+    })?;
     g.bf_ver += 1;
     check_state(g)
 }
@@ -595,7 +604,7 @@ fn tiller_targets(g: &Game, src: PermId) -> Vec<PermId> {
 
 /// would t come back as it dies, with a +1/+1 counter, so that the counter that kills it only makes it bigger: undying
 /// (`zones::die_rest`: a card of its owner's with the keyword and no +1/+1 counter now) or its owner's Mikaeus, the Unhallowed
-/// (a nonhuman creature card, not a commander, not Mikaeus; the AI's one that already came back does not again). The
+/// (a nonhuman creature card, not a commander, not Mikaeus). The
 /// cap on returns in one turn (`zones::returns_left`) is not looked at: it changes state
 fn tiller_returns(g: &Game, t: PermId) -> bool {
     let x = g.perm(t);
@@ -607,9 +616,8 @@ fn tiller_returns(g: &Game, t: PermId) -> bool {
     let d = g.db.get(cd);
     let mikaeus = crate::engine::values::has(g, p, Tag::Mikaeus)
         && d.creature
-        && !d.tag(Tag::Human)
-        && !d.tag(Tag::Mikaeus)
-        && (human(g, p) || !x.undying);
+        && !crate::engine::chars::is_human_creature(g, t)
+        && !d.tag(Tag::Mikaeus);
     mikaeus || d.has_kw("undying")
 }
 

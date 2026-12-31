@@ -15,11 +15,11 @@ use crate::engine::life::gain;
 use crate::engine::mana::{can_pay, pay};
 use crate::engine::removal::apply_removal;
 use crate::engine::stack::{ability_window, ability_window_card, trigger_window};
-use crate::engine::values::{epow, etgh, protected_from, pval, untargetable};
+use crate::engine::values::{epow, etgh, pval, untargetable};
 use crate::engine::zones::{Enter, Tokens, Zone, die, enter, leave, make_tokens, max_by, to_zone_card};
 use crate::flow::Res;
 use crate::hooks::{Action, Event, Opt, Registry, Src};
-use crate::human::{cards, human_of};
+use crate::human::human_of;
 use crate::ids::{PermId, PlayerId};
 use crate::impls::common::{AURA, AuraSpec};
 use crate::pysum::PySum;
@@ -136,6 +136,7 @@ pub fn lock_attach(g: &mut Game, a: PermId, host: PermId) -> Res<bool> {
         return Ok(false);
     }
     g.perm_mut(a).attached = Some(host);
+    crate::engine::chars::ability_timestamp(g, a);
     if !g.auras.contains(&a) {
         g.auras.push(a);
     }
@@ -471,46 +472,18 @@ fn prayer(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     }
     // "until this enchantment leaves the battlefield": if it left before the trigger resolved the duration is over and nothing is exiled
     if g.perm(src).on_bf && g.perm(src).owner == o {
-        use crate::impls::common::{is_land_object, oring_exile, oring_exile_min};
-        if human_of(g, o).is_some() {
-            let pips = crate::engine::values::colors_of(g, src); // Leyline of the Guildpact recolours the enchantment
-            let cands: Vec<PermId> = g
-                .opps(o)
-                .flat_map(|q| g.player(q).perms.iter().copied())
-                .filter(|&x| {
-                    !g.perm(x).phased
-                        && !untargetable(g, x)
-                        && !protected_from(g, x, pips)
-                        && !crate::impls::tymna_cards::hexproof_from(g, x, pips)
-                        && !is_land_object(g, x)
-                })
-                .collect();
-            let t = if cands.is_empty() {
-                None
-            } else {
-                cards::pick_perm(
-                    g,
-                    o,
-                    "target",
-                    "Prayer of Binding: exile which nonland permanent an opponent controls?",
-                    &cands,
-                    Some("no target"),
-                )?
-            };
-            if let Some(t) = t {
-                // a person's choice is exiled whatever the AI would think it is worth
-                oring_exile_min(g, src, o, |_, x| x == t, false, false, f64::NEG_INFINITY)?;
-            }
-        } else {
-            oring_exile(
-                g,
-                src,
-                o,
-                |g, x| !is_land_object(g, x) && (!g.perm(x).token || g.is_creature(x)),
-                false,
-                false,
-            )?;
-        }
+        use crate::impls::common::{ExileText, is_land_object, oring_exile};
+        // the AI leaves noncreature tokens alone; a person may take any nonland permanent
+        let person = human_of(g, o).is_some();
+        oring_exile(
+            g,
+            src,
+            o,
+            |g, x| !is_land_object(g, x) && (person || !g.perm(x).token || g.is_creature(x)),
+            false,
+            false,
+            ExileText::UP_TO_OPPONENTS,
+        )?;
     }
     gain(g, o, 2)
 }

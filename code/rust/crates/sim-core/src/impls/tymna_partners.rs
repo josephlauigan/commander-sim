@@ -174,7 +174,7 @@ pub fn register(r: &mut crate::hooks::Registry, db: &crate::cards::CardDb) -> Re
 }
 
 // ------------------------------------------------------------------ spreading the attack
-use crate::engine::combat::{attack_restrictions, can_block, double_strike, fiery, kw};
+use crate::engine::combat::{attack_restrictions, can_block, double_strike, kw};
 use crate::engine::values::{epow, pval, shielded};
 use crate::ids::PermId;
 
@@ -211,8 +211,10 @@ pub fn spread(
     if hand_key(g, p) != "kraum" || !hit_engine_out(g, p) {
         return groups;
     }
-    let hit =
-        |a: PermId| epow(g, a).saturating_mul(if double_strike(g, a) { 2 } else { 1 }).saturating_mul(fiery(g, p));
+    let hit = |q: PlayerId, a: PermId| {
+        let n = crate::engine::damage::amount(g, Some(p), Some(a), q, epow(g, a).max(0));
+        n.saturating_mul(if double_strike(g, a) { 2 } else { 1 })
+    };
     let mut groups = groups;
     let opps: Vec<PlayerId> =
         g.opps(p).filter(|&q| g.player(q).alive && !shielded(g, q) && attack_restrictions(g, p, q).0 == 0).collect();
@@ -220,7 +222,8 @@ pub fn spread(
     // lethal groups: the damage that can't be blocked reaches the life total
     let lethal = |gr: &[(PlayerId, Vec<PermId>)], i: usize| {
         let (q, xs) = &gr[i];
-        xs.iter().filter(|&&a| connects(g, *q, a)).map(|&a| hit(a)).ssum() >= g.player(*q).life
+        let total = xs.iter().filter(|&&a| connects(g, *q, a)).map(|&a| hit(*q, a)).ssum();
+        crate::engine::life::amount_kills(g, Some(p), *q, total)
     };
     let covered = |gr: &[(PlayerId, Vec<PermId>)], q: PlayerId| {
         gr.iter().any(|x| x.0 == q && x.1.iter().any(|&a| epow(g, a) > 0 && connects(g, q, a)))

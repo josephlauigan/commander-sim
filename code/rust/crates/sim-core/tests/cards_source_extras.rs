@@ -148,6 +148,7 @@ fn wrathful_throne_wipe_and_planner_count_six_chunks() {
     perm(&mut g, P0, "Wrathful Red Dragon");
     perm(&mut g, P0, "Goldspan Dragon");
     hand(&mut g, P0, &["Blasphemous Act"]);
+    lands(&mut g, P0, "Mountain", 9, false); // the line casts the Act: it must be paid for
     for q in [P1, PlayerId(2), PlayerId(3)] {
         g.player_mut(q).life = 26;
     }

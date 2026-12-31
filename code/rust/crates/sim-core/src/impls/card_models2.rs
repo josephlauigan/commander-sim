@@ -4,6 +4,7 @@
 use super::partials::at_once;
 use crate::cards::CardDb;
 use crate::engine::stack::{trigger_window, trigger_window_card};
+use crate::engine::values::{once_per_step, unfired_this_step};
 use crate::flow::Res;
 use crate::hooks::{Event, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
@@ -70,20 +71,17 @@ pub fn voidwing_return(g: &mut Game, p: PlayerId) -> Res {
 const DECREE: &str = "Norn's Decree";
 
 /// "Whenever one or more creatures an opponent controls deal combat damage to you, that opponent gets a poison
-/// counter." Once per combat damage step and opponent: the first of that opponent's creatures to connect this turn
-/// (a double strike's second step is the same combat).
+/// counter." Once per combat damage step and opponent.
 fn decree_damage(g: &mut Game, src: Src, p: PlayerId, _a: PermId, d: PlayerId, _dmg: i32) -> Res {
     let o = g.perm(src).owner;
     if !live(g, src) || d != o || p == o {
         return Ok(());
     }
-    let key = crate::sym::intern(&format!("norns_decree_{}", p.0));
-    let st = g.turn_stamp();
-    if g.player(o).flag_turn.get(key) == Some(&st) {
-        return Ok(());
-    }
-    g.player_mut(o).flag_turn.insert(key, st);
-    if trigger_window(g, o, Some(src), "that opponent gets a poison counter", None)? {
+    let key = crate::sym::intern(&format!("norns_decree_{}_{}", src.0, p.0));
+    if unfired_this_step(g, o, key)
+        && trigger_window(g, o, Some(src), "that opponent gets a poison counter", None)?
+        && once_per_step(g, o, key)
+    {
         crate::engine::repl::give_poison(g, o, p, 1, crate::engine::repl::Path::POISON);
         crate::engine::life::check_state(g)?;
     }

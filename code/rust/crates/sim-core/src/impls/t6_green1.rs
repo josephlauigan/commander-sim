@@ -424,7 +424,7 @@ fn vibrance_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         };
     }
     if mode == 1 && trigger_window(g, p, Some(src), "3 damage to any target", None)? {
-        super::t2::best_target_any(g, p, 3)?;
+        super::t2::best_target_any_by(g, p, 3, Some(src))?;
     }
     if mode == 2 && trigger_window(g, p, Some(src), "search for a land, gain 2 life", None)? {
         let want = vibrance_land_wanted(g, p);
@@ -474,7 +474,7 @@ fn vibrance_hand(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Re
             .filter(|&m| g.is_creature(m) && crate::engine::values::etgh(g, m) <= 3)
             .map(|m| crate::engine::values::pval(g, m))
             .fold(0.0, f64::max);
-        let lethal = g.opps(p).any(|q| g.player(q).life <= 3);
+        let lethal = g.opps(p).any(|q| crate::engine::life::damage_kills(g, Some(p), None, q, 3));
         if kill >= 3.0 || lethal {
             o.push(plan(if lethal { 6.0 } else { kill - 0.5 }, "evoke Vibrance ({R}{R}: 3 damage)", 1));
         }

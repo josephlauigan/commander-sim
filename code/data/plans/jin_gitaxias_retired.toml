@@ -24,15 +24,15 @@ caution = 0.6
 # Win lines, best first (the tutors want the first missing piece, 2026-12-20, data only, PROVISIONAL). Which rows RESOLVE (the engine
 # plays the line) and which only COUNT READINESS (`pieces` rows: the goldfish's "Ready turn" and "Crude best case" see them, no loop is
 # resolved and no kill is made from them):
-# - resolves: the two `combo` rows (catalogue names in impls/combos.rs); both end in a mana sink, and Walking Ballista is the one in
-#   this list (Rocket Launcher and Stroke of Genius are not in the catalogue's sink list);
+# - resolves: the two `combo` rows (catalogue names in impls/combos.rs); both end in a mana sink (in this list Walking Ballista,
+#   Rocket Launcher, Stroke of Genius or the Staff of Domination);
 # - readiness only: the two Metalworker rows and the draw row (not catalogue combos).
 # Left out on purpose: Voltaic Key / Galvanic Key + Rings + Everflowing Chalice (the Chalice needs 4 or 6 charge counters, so readiness
 # by pieces would overstate it); Blightsteel Colossus (a one-card finish, no line to count); the Staff of Domination draw (it only finds
-# a kill card); Rocket Launcher and Stroke of Genius as finishers (no catalogue sink).
+# a kill card); Rocket Launcher and Stroke of Genius as `pieces` rows (they are mana sinks of the two `combo` rows, impls/combos.rs).
 
-# Infinite colourless mana, then any mana sink. The catalogue's sinks are Walking Ballista, Urza, Kinnan and Thassa's Oracle: in this
-# list only Walking Ballista (in hand or on the battlefield). Rings of Brighthearth + Basalt Monolith is Spellbook 4131-4235, Power
+# Infinite colourless mana, then any mana sink. The sinks in this list are Walking Ballista, Rocket Launcher, Stroke of Genius and the
+# Staff of Domination (combos::mana_sink). Rings of Brighthearth + Basalt Monolith is Spellbook 4131-4235, Power
 # Artifact + a Monolith is the same catalogue row (Basalt Monolith or Grim Monolith).
 [[line]]
 name = "Power Artifact / Rings of Brighthearth + Monolith"

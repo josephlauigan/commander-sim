@@ -581,6 +581,7 @@ fn an_equip_step_can_be_copied_by_a_camera_and_responded_to() {
         finish: Some(|_, _| Ok(())),
         xcost: &[],
         steps: &STEPS,
+        takes: None,
     };
     assert!(combos::run_steps(&mut g, P0, &cmb).unwrap());
     assert!(stack_seen.load(std::sync::atomic::Ordering::SeqCst), "the person had priority with it on the stack");
@@ -640,6 +641,11 @@ const ASKS_IN_HOOK: &[&str] = &[
     "Liliana the Repentant",
     "Vohar, Vodalian Desecrator",
     "Dralnu, Lich Lord",
+    // --- engine audit 2026-12-22: Mondrak's hook asks which two artifacts and/or creatures to sacrifice (impls/fix_shared.rs);
+    // Stiltzkin's asks which permanent and which opponent, Varragoth's which player searches (impls/tymna_cards.rs)
+    "Mondrak, Glory Dominus",
+    "Stiltzkin, Moogle Merchant",
+    "Varragoth, Bloodsky Sire",
 ];
 
 #[test]

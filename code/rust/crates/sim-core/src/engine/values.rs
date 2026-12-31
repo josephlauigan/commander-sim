@@ -88,6 +88,13 @@ pub fn find(g: &Game, p: PlayerId, t: Tag) -> Vec<PermId> {
         .collect()
 }
 
+/// p's permanents with tag t whose abilities work: each one's trigger happens, so two copies trigger twice
+pub fn sources(g: &Game, p: PlayerId, t: Tag) -> Vec<PermId> {
+    let mut out = find(g, p, t);
+    out.retain(|&m| !g.perm(m).neutered);
+    out
+}
+
 pub fn opp_has(g: &Game, p: PlayerId, t: Tag) -> bool {
     g.opps(p).any(|q| has(g, q, t))
 }
@@ -245,9 +252,9 @@ pub fn untargetable_by_its_controller(g: &Game, m: PermId, source: Colors) -> bo
     crate::impls::zur::untargetable_by_you(g, m) || equipped(g, m, Tag::Cloak) || protected_from(g, m, source)
 }
 
-/// q can't be the target of opponents' spells and abilities (Shalai, Voice of Plenty)
+/// q can't be the target of opponents' spells and abilities (Shalai, Voice of Plenty; shroud stops them too)
 pub fn player_hexproof(g: &Game, q: PlayerId) -> bool {
-    crate::engine::hooks::any_player_hexproof(g, q)
+    crate::engine::hooks::any_player_hexproof(g, q) || crate::engine::hooks::any_player_shroud(g, q)
 }
 
 /// Veil of Summer has resolved for p this turn: p's spells can't be countered, and p has hexproof from blue and black
@@ -259,6 +266,28 @@ pub fn veil_shield(g: &Game, p: PlayerId) -> bool {
 /// hexproof from blue and from black this turn
 pub fn player_hexproof_from(g: &Game, q: PlayerId, source: Colors) -> bool {
     player_hexproof(g, q) || ((source.has('U') || source.has('B')) && veil_shield(g, q))
+}
+
+/// may p's spell or ability of these colours target player q (CR 702.11c, 702.16b, 702.18a)? Shroud (Solitary
+/// Confinement) and protection from everything (Teferi's Protection, The One Ring) stop q's own too; hexproof (Shalai,
+/// Leyline of Sanctity; from blue and black with Veil of Summer) stops opponents. A life total that can't change is no
+/// protection. Every "target player" and "target opponent" asks this, a person's and the AI's.
+pub fn may_target_player(g: &Game, p: PlayerId, q: PlayerId, source: Colors) -> bool {
+    let x = g.player(q);
+    x.alive
+        && !x.ring_prot
+        && !crate::engine::hooks::any_player_shroud(g, q)
+        && (p == q || !player_hexproof_from(g, q, source))
+}
+
+/// the players p's spell or ability of these colours may target, in seat order (p among them)
+pub fn target_players(g: &Game, p: PlayerId, source: Colors) -> Vec<PlayerId> {
+    g.players.iter().map(|q| q.id).filter(|&q| may_target_player(g, p, q, source)).collect()
+}
+
+/// the opponents among them
+pub fn target_opponents(g: &Game, p: PlayerId, source: Colors) -> Vec<PlayerId> {
+    g.opps(p).filter(|&q| may_target_player(g, p, q, source)).collect()
 }
 
 /// a permanent's colours: `chars::colors`
@@ -320,6 +349,23 @@ pub fn silenced(g: &Game, q: PlayerId) -> bool {
     })
 }
 
+/// has `key` not fired in this combat damage step?
+pub fn unfired_this_step(g: &Game, p: PlayerId, key: Sym) -> bool {
+    !g.step_fired.contains(&(p, key))
+}
+
+/// once for each combat damage step: "whenever one or more creatures deal combat damage" triggers once for all the
+/// damage a step deals at once (CR 510.2), and again for the next step's
+pub fn once_per_step(g: &mut Game, p: PlayerId, key: Sym) -> bool {
+    if !unfired_this_step(g, p, key) {
+        return false;
+    }
+    if !g.trig_probe {
+        g.step_fired.push((p, key));
+    }
+    true
+}
+
 /// true the first time p asks for `key` this turn (Python's `once_per_turn`). A trigger probe (`resolve_batch` asking
 /// which hooks really trigger, `g.trig_probe`) only reads the flag: setting it there used up the turn's one trigger
 /// before the real call (Tataru Taru made no Treasure whenever anyone, its owner too, held Ertai Resurrected)
@@ -332,6 +378,24 @@ pub fn once_per_turn(g: &mut Game, p: PlayerId, key: Sym) -> bool {
     }
     if !probe {
         pl.flag_turn.insert(key, stamp);
+    }
+    true
+}
+
+/// has the permanent `m` used its once-each-turn ability (`slot`) this turn?
+pub fn used_for(g: &Game, m: PermId, slot: DataKey) -> bool {
+    g.perm(m).data.get(slot) == Some(&Val::Stamp(g.turn_stamp()))
+}
+
+/// "This ability triggers only once each turn" belongs to the permanent that has the ability: true the first time this
+/// turn for `m` (and the use is recorded). A second copy, or `m` as a new object, has its own
+pub fn once_for(g: &mut Game, m: PermId, slot: DataKey) -> bool {
+    if used_for(g, m, slot) {
+        return false;
+    }
+    if !g.trig_probe {
+        let st = g.turn_stamp();
+        g.perm_mut(m).data.set(slot, Val::Stamp(st));
     }
     true
 }

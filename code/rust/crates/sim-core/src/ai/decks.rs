@@ -319,7 +319,7 @@ pub fn tut_kind(g: &Game, p: PlayerId, k: &str) -> String {
 }
 
 /// the kinds TUTOR_OK knows (any other kind finds anything)
-fn tutor_ok_known(kind: &str) -> &str {
+pub(crate) fn tutor_ok_known(kind: &str) -> &str {
     match kind {
         "is" | "art" | "perm" | "ubr" | "cre2" | "cre" | "ench" | "ae" | "legcol" => kind, // --- ai-fix: B: "ae"
         k if k.starts_with("col:") => k,
@@ -672,6 +672,11 @@ pub fn wipe_eval(g: &Game, p: PlayerId, kind: &str) -> (f64, f64, Option<PlayerI
         let bounced = |m: PermId| pval(g, m) * if g.perm(m).token || kind != "rift" { 1.0 } else { 0.5 };
         let vals: Vec<(PlayerId, f64)> = g
             .opps(p)
+            // River's Rebuke targets the player; Cyclonic Rift overloaded targets nothing
+            .filter(|&q| {
+                kind != "rebuke"
+                    || crate::engine::values::may_target_player(g, p, q, crate::cards::Colors::from_letters("U"))
+            })
             .map(|q| (q, g.player(q).perms.iter().filter(|&&m| !g.perm(m).phased).map(|&m| bounced(m)).sum()))
             .collect();
         if vals.is_empty() {

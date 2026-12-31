@@ -36,7 +36,7 @@ use crate::engine::values::{
     protected_from, pval, subtypes, untargetable,
 };
 use crate::engine::zones::{
-    Enter, Tokens, Zone, die, draw, enter, landfall, leave, make_tokens, max_by, searchable, to_zone_card,
+    Enter, Tokens, Zone, die, draw, enter, leave, make_tokens, max_by, searchable, to_zone_card,
 };
 use crate::flow::Res;
 use crate::hooks::{Action, Event, Opt, Registry, Src};
@@ -615,10 +615,14 @@ pub fn put_rebel(g: &mut Game, p: PlayerId, src: &str, cap: u32, from_gy: bool) 
         }
         return Ok(None);
     };
-    let pl = g.player_mut(p);
-    remove_first(if from_gy { &mut pl.gy } else { &mut pl.library }, c);
-    if !from_gy {
+    if from_gy {
+        remove_first(&mut g.player_mut(p).gy, c);
+    } else {
+        let found = crate::engine::zones::take_found(g, p, c);
         shuffle_library(g, p);
+        if !found {
+            return Ok(None);
+        }
     }
     crate::glog!(g, "    {} puts {} onto the battlefield", src, g.db.get(c).name);
     g.player_mut(p).stat("rebels_fetched", 1);
@@ -981,7 +985,7 @@ fn ballista_use(g: &mut Game, p: PlayerId, src: PermId, t: PermId, x: u32) -> Re
         && !repl::no_damage(g, t)
         && etgh(g, t) <= x as i32
     {
-        apply_removal(g, Some(p), t, &format!("dmg{x}"), None)?;
+        crate::engine::life::removal_damage(g, p, Some(src), t, x as i32, None)?;
     }
     Ok(true)
 }
@@ -1035,7 +1039,7 @@ fn nimbus_regen(g: &mut Game, m: PermId) -> Res<bool> {
             return Ok(false);
         }
     }
-    g.perm_mut(m).tapped = true;
+    crate::engine::zones::regenerated(g, m);
     add_kw(g, m, "regenerated");
     crate::glog!(g, "    Knight of the Holy Nimbus regenerates");
     Ok(true)
@@ -1252,9 +1256,13 @@ fn bribery(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
         return Ok("gy");
     }
     let (q, pick) = if human_of(g, p).is_some() {
-        let opps: Vec<PlayerId> = g.opps(p).filter(|&q| g.player(q).alive).collect();
+        let opps = crate::engine::values::target_opponents(g, p, crate::cards::Colors::from_letters("U"));
+        if opps.is_empty() {
+            return Ok("gy");
+        }
         let q = cards::pick_player(g, p, "target", "Bribery: search which opponent's library?", &opps)?;
-        let mut cs: Vec<CardId> = g.player(q).library.iter().copied().filter(|&x| g.db.get(x).creature).collect();
+        let mut cs: Vec<CardId> =
+            crate::engine::zones::searchable_in(g, p, q).into_iter().filter(|&x| g.db.get(x).creature).collect();
         cs.sort_by(|&a, &b| {
             let (da, db) = (g.db.get(a), g.db.get(b));
             db.cmc.cmp(&da.cmc).then_with(|| da.name.cmp(&db.name))
@@ -1277,17 +1285,20 @@ fn bribery(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
     if let Some(x) = pick {
         remove_first(&mut g.player_mut(q).library, x);
         crate::glog!(g, "    Bribery: {} takes {} from {}'s library", pname(g, p), g.db.get(x).name, pname(g, q));
+    }
+    crate::engine::tutors::shuffle_only(g, q); // p searched q's library, q did not
+    if let Some(x) = pick {
         enter(g, p, x, Enter { orig: Some(q), ..Enter::default() })?;
     }
-    shuffle_library(g, q);
     Ok("gy")
 }
 
 /// galadriel.bribery_pick: (the opponent, the creature card): bomb rating twice, mana value, and 3 for a flier
 pub fn bribery_pick(g: &Game, p: PlayerId) -> (Option<PlayerId>, Option<CardId>) {
     let mut best: (Option<PlayerId>, Option<CardId>, f64) = (None, None, -1.0);
-    for q in g.opps(p) {
-        for &x in &g.player(q).library {
+    let opps = crate::engine::values::target_opponents(g, p, crate::cards::Colors::from_letters("U"));
+    for &q in &opps {
+        for x in crate::engine::zones::searchable_in(g, p, q) {
             let d = g.db.get(x);
             if d.creature {
                 let v = (d.bomb * 2) as f64 + d.cmc as f64 + if d.tag(Tag::Fly) { 3.0 } else { 0.0 };
@@ -1297,7 +1308,7 @@ pub fn bribery_pick(g: &Game, p: PlayerId) -> (Option<PlayerId>, Option<CardId>)
             }
         }
     }
-    (best.0.or_else(|| g.opps(p).next()), best.1)
+    (best.0.or_else(|| opps.first().copied()), best.1)
 }
 
 /// galadriel.eerie_return: the cards come back at the beginning of the next end step
@@ -1496,12 +1507,10 @@ fn genesis(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
     }
     if let Some(l) = land {
         // not the land drop: onto the battlefield tapped
-        let lid = g.add_land(p, l, true);
-        if !crate::engine::mana::moon_land(g, lid) {
-            crate::cardcode::land_etb(g, p, lid)?; // its "When this land enters" trigger: an opponent's Elesh stops it
-        }
         crate::glog!(g, "    Planar Genesis: {} puts {} onto the battlefield tapped", pname(g, p), g.db.get(l).name);
-        landfall(g, p)?;
+        // (its "When this land enters" trigger runs too)
+        let how = crate::engine::turn::PutIn::TAPPED;
+        crate::engine::turn::land_put_in(g, p, l, how)?;
     }
     if let Some(t) = take {
         g.player_mut(p).hand.push(t);
@@ -1533,9 +1542,7 @@ fn genesis_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     pay_spell(g, p, c, 0, "GU", false)?;
-    remove_first(&mut g.player_mut(p).hand, c);
-    g.player_mut(p).spells_this_turn += 1;
-    cast_card(g, p, c, "hand", Ctx::default())?;
+    cast_card(g, p, c, "hand", Ctx::default())?; // it takes the card from the hand and counts the spell
     Ok(true)
 }
 
@@ -1543,14 +1550,31 @@ fn genesis_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 /// the second).
 fn dust(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
     let t = ctx.target;
-    if let Some(t) = t
-        && on_bf(g, t)
-        && !untargetable(g, t)
-    {
-        apply_removal(g, Some(p), t, "exile", Some(c))?;
-    }
+    // both targets are chosen before anything is exiled (CR 601.2c): the second one's unpaid ward counters all of it
+    let t2 = dust_second(g, p, t)?;
+    let targets: Vec<PermId> = t.iter().chain(t2.iter()).copied().collect();
+    crate::engine::damage::with_targets(g, p, &targets, |g| {
+        if let Some(t) = t
+            && on_bf(g, t)
+            && !untargetable(g, t)
+        {
+            apply_removal(g, Some(p), t, "exile", Some(c))?;
+        }
+        if let Some(t2) = t2
+            && on_bf(g, t2)
+        {
+            apply_removal(g, Some(p), t2, "exile", Some(c))?;
+        }
+        Ok(())
+    })?;
+    Ok("gy")
+}
+
+/// Return to Dust's second target, in your own main phase: a person's choice, the AI's best opposing one whose ward it
+/// can pay
+fn dust_second(g: &Game, p: PlayerId, t: Option<PermId>) -> Res<Option<PermId>> {
     if g.active != Some(p) || !in_main(g) {
-        return Ok("gy");
+        return Ok(None);
     }
     let mut cands = vec![];
     for q in g.players.iter().filter(|q| q.alive) {
@@ -1568,26 +1592,16 @@ fn dust(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
             }
         }
     }
-    let t2 = if human_of(g, p).is_some() {
+    if human_of(g, p).is_some() {
         if cands.is_empty() {
-            return Ok("gy");
+            return Ok(None);
         }
-        cards::pick_perm(
-            g,
-            p,
-            "target",
-            "Return to Dust (main phase): exile up to one other artifact or enchantment?",
-            &cands,
-            Some("no second target"),
-        )?
-    } else {
-        let theirs: Vec<PermId> = cands.into_iter().filter(|&m| g.perm(m).owner != p).collect();
-        max_by(&theirs, |m| pval(g, m)).filter(|&m| pval(g, m) >= 1.0)
-    };
-    if let Some(t2) = t2 {
-        apply_removal(g, Some(p), t2, "exile", Some(c))?;
+        let ask = "Return to Dust (main phase): exile up to one other artifact or enchantment?";
+        return cards::pick_perm(g, p, "target", ask, &cands, Some("no second target"));
     }
-    Ok("gy")
+    let mut theirs: Vec<PermId> = cands.into_iter().filter(|&m| g.perm(m).owner != p && pval(g, m) >= 1.0).collect();
+    theirs.sort_by(|&a, &b| pval(g, b).total_cmp(&pval(g, a)));
+    Ok(crate::engine::ward::pick_n(g, p, &theirs, 1).first().copied())
 }
 
 /// Unbreakable Formation: your creatures gain indestructible; cast in your main phase, also a +1/+1 counter and
@@ -1665,7 +1679,8 @@ fn drum_tap(g: &mut Game, p: PlayerId, _m: PermId, _used: u32) -> Res {
 /// galadriel.mirror: Mirror Entity: until end of turn your creatures have base power and toughness X/X and every
 /// creature type (practice mode's activation, play/cards.py: phase 9 calls it)
 pub fn mirror(g: &mut Game, p: PlayerId, x: i32) -> Res {
-    for m in g.player(p).perms.clone() {
+    let mine = g.player(p).perms.clone();
+    for &m in &mine {
         if !g.is_creature(m) || g.perm(m).phased {
             continue;
         }
@@ -1673,12 +1688,9 @@ pub fn mirror(g: &mut Game, p: PlayerId, x: i32) -> Res {
         let e = &mut g.perm_mut(m).eot_pt;
         *e = (e.0 + x - pw, e.1 + x - tg);
         add_kw(g, m, "all types");
-        if etgh(g, m) <= 0 {
-            die(g, m, "sba")?;
-        }
     }
     crate::glog!(g, "    {}'s creatures are {x}/{x} until end of turn", pname(g, p));
-    Ok(())
+    crate::engine::life::die_without_toughness(g, &mine)
 }
 
 /// galadriel.enter_face_down: morph: a face-down 2/2 creature with no name and no abilities (Whipcorder); turned face
@@ -1696,15 +1708,18 @@ pub fn enter_face_down(g: &mut Game, p: PlayerId, c: CardId) -> Res<PermId> {
 
 /// galadriel.turn_face_up (practice mode, phase 9)
 pub fn turn_face_up(g: &mut Game, p: PlayerId, m: PermId) {
-    let x = g.perm_mut(m);
+    let x = g.perm(m);
     let (pw, tg) = match x.data.get(DataKey::Facedown) {
         Some(Val::List(v)) if v.len() == 2 => (v[0].int() as i32, v[1].int() as i32),
         _ => (x.pow, x.tgh),
     };
-    x.pow = pw;
-    x.tgh = tg;
-    x.neutered = false;
-    x.data.remove(DataKey::Facedown);
+    // under an Aura that sets its base power and toughness, the printed ones are what the Aura gives back; an Oko's
+    // stay for good
+    if g.perm(m).lost_for_good == 0 && !crate::impls::rules::printed_under_aura(g, m, pw, tg) {
+        (g.perm_mut(m).pow, g.perm_mut(m).tgh) = (pw, tg);
+    }
+    g.perm_mut(m).data.remove(DataKey::Facedown);
+    crate::engine::chars::abilities_return(g, m, m);
     crate::glog!(g, "  {} turns {} face up", pname(g, p), name_of(g, m));
 }
 

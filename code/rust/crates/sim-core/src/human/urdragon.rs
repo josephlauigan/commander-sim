@@ -836,6 +836,7 @@ fn go_loop(g: &mut Game, p: PlayerId, part: &'static str) -> Res<Why> {
         finish: Some(finish[k]),
         xcost: cmb.xcost,
         steps: cmb.steps,
+        takes: cmb.takes,
     };
     crate::glog!(g, "  {} goes for the {part} loop", pname(g, p));
     let batch = choices::batch_begin(g, p); // Terror of the Peaks and the like: one question for all the tokens
@@ -858,7 +859,7 @@ fn mirror_finish<const R: usize>(g: &mut Game, p: PlayerId) -> Res {
     g.combo_spell = true; // the Dragons' own Project Image is the loop itself: no per-token prompt
     let r = (|| -> Res {
         while !g.over && triggers > 0 && (R == 0 || rounds < R) && ready_attackers(g, p, ASTRAL) < need(g) {
-            let per = crate::engine::repl::tokens(g, p, 2) as usize;
+            let per = crate::engine::repl::creature_tokens(g, p, 2) as usize;
             let mut made = 0;
             'round: for _ in 0..triggers {
                 for _ in 0..per {
@@ -905,7 +906,7 @@ fn garth_finish<const R: usize>(g: &mut Game, p: PlayerId) -> Res {
     let need = if R == 0 { attackers_needed(g, p, pow) } else { usize::MAX };
     while !g.over && (R == 0 || rounds < R) && ready_attackers(g, p, GARTH) < need {
         let targets = garths(g);
-        let per = crate::engine::repl::tokens(g, p, 1) as usize;
+        let per = crate::engine::repl::creature_tokens(g, p, 1) as usize;
         let mut made = 0;
         last.clear();
         'round: for &t in &targets {
@@ -1028,7 +1029,7 @@ fn garth_spare(g: &mut Game, p: PlayerId, batch: &[PermId]) -> Res {
 /// Miirym + Astral Dragon + Doubling Season: about `N` 3/3 flying Dragon tokens (0: up to the token cap), the catalogue's
 /// own finish with a number
 fn flood<const N: u32>(g: &mut Game, p: PlayerId) -> Res {
-    let mult = crate::engine::repl::tokens(g, p, 1).max(1);
+    let mult = crate::engine::repl::creature_tokens(g, p, 1).max(1);
     let n = if N == 0 { crate::engine::zones::TOKEN_CAP as u32 } else { N.div_ceil(mult) };
     crate::impls::t45_urdragon_combos::dragon_flood_n(g, p, n)?;
     crate::engine::life::check_state(g)

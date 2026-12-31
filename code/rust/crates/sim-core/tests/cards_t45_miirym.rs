@@ -181,6 +181,9 @@ fn the_wrathful_blasphemous_act_combo_is_ready_when_it_kills_the_table() {
     }
     assert!((cmb.ready)(&g, P0).0, "three Dragons, three chunks of 13: everyone at 13 dies");
     g.player_mut(PlayerId(3)).life = 14;
-    assert!(!(cmb.ready)(&g, P0).0, "a fourth chunk is needed");
+    // a fourth chunk would be needed for the last one: the line is a partial kill of the other two
+    let takes = cmb.takes.unwrap()(&g, P0);
+    assert!(!takes.full(&g, P0) && !takes.who.contains(&PlayerId(3)), "a fourth chunk is needed");
+    assert_eq!(takes.who.len(), 2);
     assert_eq!(m::chunks_kill(&mut [40, 40], 6, 13), 1);
 }

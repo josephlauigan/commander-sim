@@ -106,3 +106,21 @@ fn a_pool_deck_with_the_pieces_runs_it_too() {
     act::perform(&mut g, P0, opts[0].act.as_ref().unwrap()).unwrap();
     assert!(table_finished(&g));
 }
+
+/// one spell a turn (Rule of Law, or Deafening Silence for the noncreature spells the line is made of): the line casts
+/// several, so it is not offered
+#[test]
+fn no_line_under_a_one_spell_lock() {
+    for lock in ["Rule of Law", "Deafening Silence"] {
+        let mut g = position(
+            "aragorn",
+            &["Brain Freeze", "Grapeshot", "Seething Song", "Desperate Ritual", "Rite of Flame", "Lotus Petal"],
+            12,
+            4,
+            9,
+        );
+        perm(&mut g, PlayerId(1), lock);
+        let opts = breach_line::breach_options(&mut g, P0, false).unwrap();
+        assert!(opts.is_empty(), "{lock}");
+    }
+}

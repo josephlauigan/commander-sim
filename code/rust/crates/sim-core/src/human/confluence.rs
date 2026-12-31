@@ -23,8 +23,8 @@ pub fn modes(g: &Game, p: PlayerId, counter: bool) -> Res<Option<(u32, Vec<PermI
             .filter(|q| q.alive)
             .flat_map(|q| q.perms.iter().copied())
             .filter(|&m| {
-                let x = g.perm(m);
-                x.on_bf && !x.phased && g.is_creature(m) && (x.owner == p || !engine::values::untargetable(g, m))
+                g.is_creature(m)
+                    && crate::impls::common::may_target_colors(g, p, crate::cards::Colors::from_letters("U"), m)
             })
             .collect();
         let mut kinds: Vec<&str> = vec![];
@@ -57,6 +57,11 @@ pub fn modes(g: &Game, p: PlayerId, counter: bool) -> Res<Option<(u32, Vec<PermI
 
 /// the modes other than the counter, as it resolves: return the creatures still there, then draw
 pub fn resolve_rest(g: &mut Game, p: PlayerId, bounce: &[PermId], draws: u32) -> Res {
+    crate::engine::damage::targeted(g, p, bounce, |g| rest(g, p, bounce, draws))
+}
+
+/// `resolve_rest` once the wards are settled
+pub fn rest(g: &mut Game, p: PlayerId, bounce: &[PermId], draws: u32) -> Res {
     for &m in bounce {
         if g.perm(m).on_bf && !g.perm(m).phased {
             crate::glog!(g, "    {NAME} returns {} to its owner's hand", g.perm(m).name);

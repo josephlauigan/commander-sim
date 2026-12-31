@@ -25,9 +25,8 @@ use crate::engine::repl;
 use crate::engine::stack::{ability_window, counter_window, may_window, trigger_ability_window, trigger_window};
 use crate::engine::tutors::shuffle_library;
 use crate::engine::values::{card_name, epow, pval, untargetable};
-use crate::engine::zones::{
-    Enter, Tokens, bounce, draw, enter, exile_perm, landfall, leave, make_tokens, max_by, searchable,
-};
+use crate::engine::zones::take_found;
+use crate::engine::zones::{Enter, Tokens, bounce, draw, enter, exile_perm, leave, make_tokens, max_by, searchable};
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
@@ -155,7 +154,7 @@ pub(crate) fn is_face_down(g: &Game, m: PermId) -> bool {
 pub fn extra_ward(g: &Game, m: PermId) -> u32 {
     let x = g.perm(m);
     let mut w = 0;
-    if x.data.truthy(DataKey::Facedown) && x.cd.is_some_and(|c| g.db.get(c).has_kw("disguise")) {
+    if x.loss_time == 0 && x.data.truthy(DataKey::Facedown) && x.cd.is_some_and(|c| g.db.get(c).has_kw("disguise")) {
         w += 2;
     }
     if x.cd.is_some() || x.token {
@@ -163,7 +162,9 @@ pub fn extra_ward(g: &Game, m: PermId) -> u32 {
             .player(x.owner)
             .perms
             .iter()
-            .filter(|&&e| e != m && live(g, e) && !g.perm(e).neutered && card_name(g, e) == Some(GUARDIAN))
+            .filter(|&&e| {
+                e != m && crate::engine::chars::grants_after_loss(g, e, m) && card_name(g, e) == Some(GUARDIAN)
+            })
             .count() as u32;
         if others > 0 && is_artifact(g, m) {
             w += 2 * others;
@@ -303,7 +304,7 @@ pub(crate) fn face_up_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     super::galadriel::turn_face_up(g, p, m);
-    if let Some(cd) = g.perm(m).cd {
+    if let Some(cd) = g.perm(m).cd.filter(|_| !g.perm(m).neutered) {
         let t = g.db.get(cd).tags.clone();
         let x = g.perm_mut(m);
         (x.fly, x.dt, x.vig, x.lifelink) = (t.has(Tag::Fly), t.has(Tag::Dt), t.has(Tag::Vig), t.has(Tag::Lifelink));
@@ -1085,35 +1086,41 @@ fn lay_down_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym>
 }
 
 // ================================================================== Repel the Darkness
-/// the creatures Repel the Darkness taps: the opponents' most dangerous untapped ones (at most two)
-fn repel_targets(g: &Game, p: PlayerId) -> Vec<PermId> {
+/// the creatures Repel the Darkness taps: `first` (the chosen target) and the opponents' most dangerous untapped
+/// ones, at most two in all, whose wards can be paid; `first` alone when its own ward cannot be (it is chosen, so the
+/// spell is countered)
+fn repel_targets(g: &Game, p: PlayerId, c: CardId, first: Option<PermId>) -> Vec<PermId> {
+    let cols = g.db.get(c).colors;
     let mut cands: Vec<PermId> = g
         .opps(p)
         .flat_map(|q| g.player(q).perms.iter().copied().collect::<Vec<_>>())
-        .filter(|&m| live(g, m) && g.is_creature(m) && !g.perm(m).tapped && !untargetable(g, m))
+        .filter(|&m| crate::impls::common::may_target_colors(g, p, cols, m) && g.is_creature(m) && !g.perm(m).tapped)
         .collect();
     cands.sort_by(|&a, &b| epow(g, b).cmp(&epow(g, a)));
-    cands.truncate(2);
-    cands
+    if let Some(t) = first {
+        cands.retain(|&m| m != t);
+        cands.insert(0, t);
+    }
+    let picked = crate::engine::ward::pick_n(g, p, &cands, 2);
+    match first {
+        Some(t) if !picked.contains(&t) => vec![t],
+        _ => picked,
+    }
 }
 
 /// Tap up to two target creatures. Draw a card.
-fn repel_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
-    let tg: Vec<PermId> = match ctx.target {
-        Some(t) if live(g, t) => {
-            let mut v = vec![t];
-            v.extend(repel_targets(g, p).into_iter().filter(|&m| m != t).take(1));
-            v
+fn repel_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
+    let tg = repel_targets(g, p, c, ctx.target.filter(|&t| live(g, t)));
+    crate::engine::damage::with_targets(g, p, &tg, |g| {
+        for &m in &tg {
+            if live(g, m) && !untargetable(g, m) {
+                g.perm_mut(m).tapped = true;
+                crate::glog!(g, "    {} is tapped", g.perm(m).name);
+            }
         }
-        _ => repel_targets(g, p),
-    };
-    for m in tg {
-        if live(g, m) && !untargetable(g, m) && crate::engine::ward::pay_ward(g, p, m)? {
-            g.perm_mut(m).tapped = true;
-            crate::glog!(g, "    {} is tapped", g.perm(m).name);
-        }
-    }
-    draw(g, p, 1, false)?;
+        draw(g, p, 1, false)?;
+        Ok(())
+    })?;
     Ok(intern("gy"))
 }
 
@@ -1122,7 +1129,8 @@ fn repel_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Re
     if !can_pay_spell(g, p, c, cg, &cp, false) || !castable(g, p, c, "hand") {
         return Ok(vec![]);
     }
-    let blockers = repel_targets(g, p);
+    let paid = crate::engine::ward::once_paid(g, p, |g| crate::engine::ward::pay_printed(g, p, c));
+    let blockers = paid.map_or(vec![], |g| repel_targets(&g, p, c, None));
     let attackers =
         creatures(g, p).into_iter().filter(|&m| !g.perm(m).sick && !g.perm(m).tapped && epow(g, m) >= 2).count();
     let u = match post {
@@ -1182,27 +1190,33 @@ fn behind_on_lands(g: &Game, p: PlayerId) -> bool {
 /// Search p's library for up to `n` Plains cards (`basic`: only basic Plains), then shuffle. They go to the hand
 /// (revealed) or onto the battlefield, tapped. Returns how many were found.
 fn fetch_plains(g: &mut Game, p: PlayerId, n: u32, basic: bool, to_hand: bool) -> Res<u32> {
+    let plains = move |g: &Game, c: CardId| {
+        let d = g.db.get(c);
+        d.land && d.has_subtype("plains") && (!basic || d.basic)
+    };
     let mut found = 0;
-    for _ in 0..n {
-        let Some(c) = searchable(g, p).into_iter().find(|&c| {
-            let d = g.db.get(c);
-            d.land && d.has_subtype("plains") && (!basic || d.basic)
-        }) else {
-            break;
-        };
-        let lib = &mut g.player_mut(p).library;
-        let i = lib.iter().position(|&x| x == c).unwrap();
-        lib.remove(i);
-        found += 1;
-        if to_hand {
-            g.player_mut(p).hand.push(c);
-            g.player_mut(p).seen.insert(c);
+    // nothing the lands set off resolves before the shuffle
+    crate::engine::repl::resolving_with(g, |g| {
+        let got = if crate::human::is_human(g, p) {
+            let prompt = "Search your library for a Plains card";
+            crate::human::choices::search_cards(g, p, &plains, n as usize, prompt, true, false)?
         } else {
-            g.add_land_entering(p, c, true);
-            landfall(g, p)?;
+            let mut got: Vec<CardId> =
+                searchable(g, p).into_iter().filter(|&c| plains(g, c)).take(n as usize).collect();
+            got.retain(|&c| take_found(g, p, c));
+            shuffle_library(g, p);
+            got
+        };
+        found += got.len() as u32;
+        if to_hand {
+            for c in got {
+                g.player_mut(p).hand.push(c);
+                g.player_mut(p).seen.insert(c);
+            }
+            return Ok(());
         }
-    }
-    shuffle_library(g, p);
+        crate::engine::turn::lands_put_in(g, p, &got, crate::engine::turn::PutIn::TAPPED)
+    })?;
     Ok(found)
 }
 
@@ -1311,8 +1325,7 @@ fn map_landfall(g: &mut Game, src: Src, p: PlayerId) -> Res {
         let hand = &mut g.player_mut(o).hand;
         let i = hand.iter().position(|&x| x == c).unwrap();
         hand.remove(i);
-        g.add_land_entering(o, c, false);
-        landfall(g, o)?;
+        crate::engine::turn::land_put_in(g, o, c, Default::default())?;
     }
     Ok(())
 }

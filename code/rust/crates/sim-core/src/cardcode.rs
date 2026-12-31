@@ -344,8 +344,8 @@ pub fn kindred_enter(g: &mut Game, p: PlayerId, m: PermId) -> Res {
 }
 
 /// CI.kaervek (mine.kaervek): Kaervek the Merciless's damage, q's, for p's spell c
-pub fn kaervek(g: &mut Game, q: PlayerId, p: PlayerId, c: CardId) -> Res {
-    crate::impls::mine::kaervek(g, q, p, c)
+pub fn kaervek(g: &mut Game, q: PlayerId, p: PlayerId, c: CardId, src: PermId) -> Res {
+    crate::impls::mine::kaervek(g, q, p, c, src)
 }
 
 /// CI.ring_tempt (mine.ring_tempt): the Ring tempts p
@@ -660,7 +660,8 @@ pub fn blocks_hooks(g: &mut Game, p: PlayerId, atk: &[PermId], d: PlayerId, assi
 
 /// After blocks (ais.py): cards in the attacker's hand ('hand_blocks'); an outside
 /// defender's 'defend' hooks (Yawgmoth), hand answers ('hand_defend') and lands ('land_defend'); an outside attacker's
-/// ninjutsu.
+/// ninjutsu. These are the AI's plays: nothing a person holds is cast, activated or paid here. A person has the declare
+/// blockers step's priority for their own (`human::defense` for the cards that need it) and is asked about ninjutsu.
 pub fn defend_hooks(
     g: &mut Game,
     p: PlayerId,
@@ -668,12 +669,15 @@ pub fn defend_hooks(
     d: PlayerId,
     assign: &mut Vec<(PermId, PermId)>,
 ) -> Res {
-    for c in g.player(p).hand.clone() {
-        if let Some(f) = imp_of(g, c).and_then(|i| i.hand_blocks) {
-            f(g, c, p, atk, d, assign)?;
+    let (person_atk, person_def) = (crate::human::is_human(g, p), crate::human::is_human(g, d));
+    if !person_atk {
+        for c in g.player(p).hand.clone() {
+            if let Some(f) = imp_of(g, c).and_then(|i| i.hand_blocks) {
+                f(g, c, p, atk, d, assign)?;
+            }
         }
     }
-    if !crate::ai::is_main(hand_key(g, d)) {
+    if !person_def && !crate::ai::is_main(hand_key(g, d)) {
         if !g.hooks.is_empty() {
             for (src, imp) in hooks::hooked(g, Event::Defend) {
                 (imp.defend.unwrap())(g, src, d, p, atk, assign)?;
@@ -696,7 +700,7 @@ pub fn defend_hooks(
             }
         }
     }
-    if !crate::ai::is_main(hand_key(g, p)) {
+    if person_atk || !crate::ai::is_main(hand_key(g, p)) {
         ninjutsu(g, p, atk, d, assign)?;
     }
     Ok(())
@@ -776,6 +780,9 @@ pub fn ring_attack(g: &mut Game, p: PlayerId, atk: &[PermId]) -> Res {
 
 /// CI.hand_cards(p, 'hand_attack'): cards in p's hand as p attacks d
 pub fn hand_attack(g: &mut Game, p: PlayerId, atk: &[PermId], d: PlayerId) -> Res {
+    if crate::human::is_human(g, p) {
+        return Ok(()); // the AI's plays from hand: a person casts theirs with their own priority
+    }
     for c in g.player(p).hand.clone() {
         if let Some(f) = imp_of(g, c).and_then(|i| i.hand_attack) {
             f(g, c, p, atk, d)?;
@@ -817,11 +824,19 @@ pub fn land_etb(g: &mut Game, p: PlayerId, l: PermId) -> Res {
     if crate::engine::mana::moon_land(g, l) {
         return Ok(()); // Blood Moon: a plain Mountain has no enters ability
     }
+    crate::engine::turn::land_entry_triggers(g, p, l)?;
+    if !g.perm(l).on_bf {
+        return Ok(());
+    }
     let Some(i) = imp_of(g, g.perm(l).card()) else { return Ok(()) };
+    // (City of Traitors' "when you play another land" is the land play's: `turn::play_land_card_tapped`)
+    if crate::impls::t6_lands::is_default_land_etb(&i) {
+        return Ok(());
+    }
     let Some(f) = i.land_etb else { return Ok(()) };
     // "When this land enters": a triggered ability, which an opponent's Elesh Norn stops (`enter_trigger`). What a land
-    // does as it enters (a name or type chosen, a face, a lore counter, untapped) and City of Traitors' "when you play
-    // another land" happen anyway; a hook that mixes the two loops `enters_trigger_times` over its trigger part.
+    // does as it enters (a name or type chosen, a face, a lore counter, untapped) happens anyway; a hook that mixes the
+    // two loops `enters_trigger_times` over its trigger part.
     let times =
         if i.is_enter_trigger(Event::LandEtb) { hooks::enters_trigger_times(g, p, Some(l), Some(l)) } else { 1 };
     for _ in 0..times {

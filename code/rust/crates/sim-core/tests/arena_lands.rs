@@ -76,13 +76,16 @@ fn a_fetch_land_cracks_once_and_its_compiled_fetch_is_not_offered() {
     let mut g = game();
     let delta = card(&g, "Polluted Delta");
     take(&mut g, P0, "Polluted Delta");
+    hand(&mut g, P0, &["Brainstorm"]); // something the untapped land lets P0 cast
     let (life, lib) = (g.player(P0).life, g.player(P0).library.len());
     turn::play_land_card(&mut g, P0, delta, "plays").unwrap();
     let pl = g.player(P0);
     assert_eq!(pl.gy.iter().filter(|&&c| c == delta).count(), 1, "sacrificed once");
     assert_eq!(pl.lands.len(), 1, "one basic fetched");
     assert_eq!(pl.library.len(), lib - 1);
-    assert_eq!(pl.life, life - 1, "1 life, once");
+    // (the land fetched is a shock land, and the AI pays for it untapped: CR 614.1c applies however it enters)
+    assert!(!g.perm(pl.lands[0]).tapped);
+    assert_eq!(pl.life, life - 1 - 2, "1 life for the fetch, once, and 2 for the shock land");
     assert!(ability(&mut g, P0, "Polluted Delta ability").is_none());
 }
 
