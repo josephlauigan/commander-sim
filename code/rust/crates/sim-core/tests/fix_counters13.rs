@@ -1567,3 +1567,17 @@ fn a_persons_koma_shields_only_when_they_say() {
     stack::settle_stack(&mut g).unwrap();
     assert!(g.perm(koma).eot_kw.contains(&"indestructible"), "{}", log(&g));
 }
+
+/// the trigger is its own object: it resolves after the Cub has left (CR 113.7a)
+#[test]
+fn the_cub_earthbends_though_it_left_in_response() {
+    let mut g = game();
+    lands(&mut g, P1, "Forest", 1, false);
+    let forest = g.player(P1).lands[0];
+    answer_with(&mut g, "Swords to Plowshares", "Badgermole Cub");
+    let c = take(&mut g, P1, "Badgermole Cub");
+    let cub = zones::enter(&mut g, P1, c, zones::Enter::default()).unwrap();
+    stack::settle_stack(&mut g).unwrap();
+    assert!(!g.perm(cub).on_bf, "{}", log(&g));
+    assert!(g.perm(forest).data.truthy(DataKey::Earthbent), "{}", log(&g));
+}
