@@ -1705,10 +1705,12 @@ fn blessing_protect(
     crate::ai::decks::remove_from_hand(g, owner_p, c);
     if by_mana {
         if !pay_spell(g, owner_p, c, 1, "W", false)? {
+            g.player_mut(owner_p).hand.push(c); // unpaid: the card stays in hand
             return Ok(false);
         }
     } else {
         if !pay_spell(g, owner_p, c, 1, "", false)? {
+            g.player_mut(owner_p).hand.push(c); // unpaid: the card stays in hand
             return Ok(false);
         }
         crate::engine::life::lose_life(g, owner_p, 2, Some(owner_p), "life", None)?;
@@ -2244,6 +2246,7 @@ pub fn cast_endurance(g: &mut Game, owner_p: PlayerId, c: CardId, m: PermId) -> 
     }
     crate::ai::decks::remove_from_hand(g, owner_p, c);
     if !pay_spell(g, owner_p, c, 1, "B", false)? {
+        g.player_mut(owner_p).hand.push(c); // unpaid: the card stays in hand
         return Ok(false);
     }
     let pl = g.player_mut(owner_p);

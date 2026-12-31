@@ -971,6 +971,10 @@ fn dispute(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     if !pay_price(g, p, c, gn, &pips, false)? {
+        if tre {
+            g.player_mut(p).treasures += 1;
+            g.player_mut(p).tapped_treasures = saved;
+        }
         return Ok(false);
     }
     match fod.unwrap() {
@@ -1075,6 +1079,7 @@ fn wildspeaker_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
     }
     decks::remove_from_hand(g, p, c);
     if !pay_price(g, p, c, gn, &pips, false)? {
+        g.player_mut(p).hand.push(c); // unpaid: the card stays in hand
         return Ok(false);
     }
     g.player_mut(p).gy.push(c);

@@ -806,6 +806,7 @@ pub fn pay_card(g: &mut Game, p: PlayerId, c: CardId, kicked: u32) -> Res<bool> 
     }
     remove_from_hand(g, p, c);
     if !pay_spell(g, p, c, gn, &pips, false)? {
+        g.player_mut(p).hand.push(c); // unpaid: the card stays in hand
         return Ok(false);
     }
     let pl = g.player_mut(p);

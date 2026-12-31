@@ -547,6 +547,7 @@ fn vastlands_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     }
     crate::ai::decks::remove_from_hand(g, p, c);
     if !pay_spell(g, p, c, 3, "", false)? {
+        g.player_mut(p).hand.push(c); // unpaid: the card stays in hand
         return Ok(false);
     }
     let pl = g.player_mut(p);
