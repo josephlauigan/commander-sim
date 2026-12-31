@@ -905,7 +905,7 @@ Deck key `korvold`, `decklists/JD/korvold_treasure_hoard.md`. Tiers t4-t5 (place
 
 ### Changes
 
-- **2026-12-30 (new deck; JD; list only, not simulated).** Built from the broken-up Loot and Arzakon decks: Treasure makers feed Korvold, with Kiki-Jiki and Zealous Conscripts, Revel in Riches, Hellkite Tyrant and drains as finishes. Dockside Extortionist takes the slot planned for Jeska's Will (JD). Five Game Changers; three banned cards under JD's house rule (Dockside Extortionist, Mana Crypt, Yawgmoth's Bargain). 22 proxies.
+- **2026-12-30 (new deck; JD; list only, not simulated).** Built from the broken-up Loot and Arzakon decks: Treasure makers feed Korvold, with Kiki-Jiki and Zealous Conscripts, Revel in Riches, Hellkite Tyrant and drains as finishes. Dockside Extortionist takes the slot planned for Jeska's Will, and JD's own Big Score the one planned for Atsushi, the Blazing Sky (JD). Five Game Changers; three banned cards under JD's house rule (Dockside Extortionist, Mana Crypt, Yawgmoth's Bargain). 22 proxies.
 
 ## Vren, the Relentless — Gift and Switch (Bracket 3)
 

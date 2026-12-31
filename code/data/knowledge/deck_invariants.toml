@@ -495,7 +495,7 @@ source = "guide: Bracket and Rule 0"
 [[deck.korvold.invariant]]
 name = "Treasure makers"
 count = "cards"
-cards = ["Dockside Extortionist", "Ragavan, Nimble Pilferer", "Captain Lannery Storm", "Smaug the Magnificent", "Atsushi, the Blazing Sky", "Pitiless Plunderer", "Tireless Provisioner", "Professional Face-Breaker", "Goldspan Dragon", "Old Gnawbone", "Black Market Connections"]
+cards = ["Dockside Extortionist", "Ragavan, Nimble Pilferer", "Captain Lannery Storm", "Smaug the Magnificent", "Pitiless Plunderer", "Tireless Provisioner", "Professional Face-Breaker", "Goldspan Dragon", "Old Gnawbone", "Black Market Connections", "Big Score"]
 min = 9
 why = "Korvold draws from the Treasures they make."
 source = "guide: The packages (Treasure makers)"

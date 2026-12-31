@@ -833,21 +833,19 @@ missing = [
 ]
 
 [deck.korvold]
+# 2026-12-30 (JD, later; list change only, not simulated): Atsushi, the Blazing Sky (`missing`: JD traded the foil) out for Big Score (`have`: JD's copy, from the Loot deck, snc 102).
 # 2026-12-30 (JD; list only, not simulated): new deck, built from the broken-up Arzakon and Loot decks. `have`: JD's cards from those decks; `missing`: to buy (JD thinks a Woe Strider is in the bulk). Proxies 22. Not confirmed from a tagged list yet.
 have = [
-  { card = "Arcane Signet", copies = 4 },
+  "Big Score",
   "Birds of Paradise",
   "Bloom Tender",
   "Breeches, Brazen Plunderer",
   "Captain Lannery Storm",
   "Chaos Warp",
-  { card = "Chromatic Lantern", copies = 2 },
   "Cinder Glade",
-  { card = "Command Tower", copies = 5 },
   "Conqueror's Flail",
   "Dockside Extortionist",
   "Doubling Season",
-  { card = "Fellwar Stone", copies = 3 },
   "Gamble",
   "Game Trail",
   "Grenzo, Havoc Raiser",
@@ -871,6 +869,10 @@ have = [
   "Wood Elves",
   "Yawgmoth's Bargain",
   "Zealous Conscripts",
+  { card = "Arcane Signet", copies = 4 },
+  { card = "Chromatic Lantern", copies = 2 },
+  { card = "Command Tower", copies = 5 },
+  { card = "Fellwar Stone", copies = 3 },
 ]
 proxy = [
   "Academy Manufactor",
@@ -898,7 +900,6 @@ proxy = [
 ]
 missing = [
   "Assassin's Trophy",
-  "Atsushi, the Blazing Sky",
   "Beast Within",
   "Blasphemous Act",
   "Cultivate",
