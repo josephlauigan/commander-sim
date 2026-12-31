@@ -23,7 +23,7 @@ Not measured (no sim has run on this list). Nothing here is a finding yet.
 - **Jobs lost:** the hasty copy of a titan each combat; haste sources 3 => 2 (32% => 23%). Poison does not add to other damage.
 - **Counts:** proxies 23 => 21 (JD's own Basalt Monolith also replaces a proxy), have 72 => 74; Eldrazi, reducers, mana artifacts, tutors and every other recorded minimum unchanged. Game Changers 5.
 - **Rule 0:** Rings with Basalt Monolith is a new two-card infinite combo (4131-4235). **Spellbook:** refetched, included combinations 6 => 8, 39 near-misses.
-- **Engine facts (after the verdict):** Blightsteel Colossus, Rings of Brighthearth and Basalt Monolith are Full.
+- **Engine facts (after the verdict):** Blightsteel Colossus, Rings of Brighthearth and Basalt Monolith are Full. The engine's Rings and Basalt line needs one of its listed mana sinks, and this list has none, so the infinite mana is not played; open for JD (not accepted).
 - **KB:** `cardgen find --name NAME --full` for the cards in and out; `cardgen census --deck molecule_man` (data 2026-12-27, roles rules-only; `?` role tags unreviewed).
 
 ### 2026-12-30: Urza's Incubator printing (no list change)

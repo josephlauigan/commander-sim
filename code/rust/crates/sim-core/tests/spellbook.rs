@@ -51,6 +51,7 @@ const KNOWN_GAPS: &[(&str, &str)] = &[
     ("jin_gitaxias_retired", "4740-5089"), // Karn, the Great Creator + Aetherflux Reservoir (2026-11-27; documents/audit/retired/jin_gitaxias/FINDINGS.md)
     ("lurrus", "2292-2577-4871"), // [deferred] found 2026-12-11 (JD put it in the Mikaeus list): Gravecrawler + Pitiless Plunderer + Viscera Seer; no catalogue line for this loop; open for JD (not accepted).
     ("lurrus", "2438-2577-4871"), // [deferred] found 2026-12-11 (JD put it in the Mikaeus list): Gravecrawler + Pitiless Plunderer + Carrion Feeder; no catalogue line for this loop; open for JD (not accepted).
+    ("molecule_man", "4131-4235"), // [deferred] found 2026-12-30 (JD put Rings of Brighthearth in the Molecule Man list): Rings of Brighthearth + Basalt Monolith; the catalogue line also needs one of its MANA_SINKS, and none is in this list (Rocket Launcher is not one); open for JD (not accepted).
     ("vren", "513-5034--46"), // [deferred] found 2026-12-30 (JD put it in the Vren list): Hullbreaker Horror + Sol Ring + "Permanent Castable for {C}" (Retrofitter Foundry). Here the casts repeat but the mana only breaks even; no catalogue line for it; open for JD (not accepted).
 ];
 
