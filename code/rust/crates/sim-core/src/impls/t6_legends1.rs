@@ -6,7 +6,7 @@ use crate::engine::choice::{Slot, Spec, Tgt, TrigChoice};
 use crate::engine::mana::{can_pay, pay};
 use crate::engine::repl;
 use crate::engine::stack::may_target_window;
-use crate::engine::stack::{may_window_ask, trigger_window};
+use crate::engine::stack::may_window_ask;
 use crate::engine::values::colors_of;
 use crate::engine::values::{epow, pval, untargetable};
 use crate::engine::zones::{die, draw, max_by};
@@ -191,7 +191,7 @@ fn selvala_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     if all.iter().any(|&x| epow(g, x) >= pw) {
         return Ok(());
     }
-    if trigger_window(g, p, Some(src), "draw a card (greatest power)", None)? {
+    if crate::engine::stack::may_window(g, p, Some(src), "draw a card (greatest power)", None)? {
         draw(g, p, 1, false)?;
     }
     Ok(())

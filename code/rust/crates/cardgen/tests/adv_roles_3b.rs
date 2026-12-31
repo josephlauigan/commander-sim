@@ -86,11 +86,13 @@ fn crucible_courser_mining_and_creature_or_land_cheats_are_not_extra_land_ramp()
         "Aggressive Mining",
         "Territorial Dispute",
         "Worms of the Earth",
-        "Show and Tell",
-        "Braids, Conjurer Adept",
         "Tempting Wurm",
     ] {
         check(name, &[], &["ramp"]);
+    }
+    // 2026-12-22 standard: a creature-or-land (or permanent) card put into play is cheat and ramp.
+    for name in ["Show and Tell", "Braids, Conjurer Adept"] {
+        check(name, &["cheat", "ramp"], &[]);
     }
 }
 

@@ -406,7 +406,7 @@ fn devotion(g: &Game, p: PlayerId) -> i32 {
 /// it at once; otherwise it climbs with the drain it will make
 fn gray_merchant_prio(g: &Game, p: PlayerId) -> i32 {
     let dev = devotion(g, p);
-    if g.opps(p).any(|q| g.player(q).life <= dev) {
+    if g.opps(p).any(|q| crate::engine::life::would_die(g, q, dev)) {
         return 90;
     }
     (38 + 4 * dev).min(84)
@@ -531,12 +531,13 @@ fn dread_flashback_go(g: &mut Game, p: PlayerId, arg: i64) -> crate::flow::Res<b
     let (gn, pips) = crate::engine::mana::cost_of_alt(g, p, c, 0, "");
     if fod.len() < 3
         || !crate::engine::cast::castable(g, p, c, "gy")
-        || !crate::engine::mana::can_pay_spell(g, p, c, gn, &pips, false)
+        || !crate::engine::mana::can_pay_price(g, p, c, gn, &pips, false)
     {
         return Ok(false);
     }
-    if gn > 0 || !pips.is_empty() {
-        crate::engine::mana::pay_spell(g, p, c, gn, &pips, false)?;
+    // (refused: nothing is sacrificed)
+    if (gn > 0 || !pips.is_empty()) && !crate::engine::mana::pay_alternative(g, p, c, 0, "", 0)? {
+        return Ok(false);
     }
     // the sacrifice is the cost: paid before the spell can be answered
     for m in fod {

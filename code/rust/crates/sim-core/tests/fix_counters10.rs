@@ -10,7 +10,7 @@ use sim_core::tag::Tag;
 use std::sync::{Arc, Mutex};
 
 fn game() -> Game {
-    let mut g = table(&["tymna_esior", "seph", "zirda"]);
+    let mut g = table(&["tymna_esior", "seph", "loot_retired"]);
     g.active = Some(P1);
     g.step = Step::Main1;
     for p in [P0, P1, P2] {
@@ -395,7 +395,7 @@ fn a_redirected_karn_takes_a_card_from_the_new_player() {
             done |= go;
             return Answer::Action(if go { json!({"do":"cast","card":0}) } else { json!({"do":"pass"}) });
         }
-        choice(r, "Zirda").unwrap_or(Answer::Pick(0))
+        choice(r, "Loot").unwrap_or(Answer::Pick(0)) // (the retired Zirda deck's seat)
     });
     use_ability(&mut g, P1, karn, "exiles a card", &["Tymna"]);
     assert_eq!((g.player(P0).hand.len(), g.player(P2).hand.len()), (1, 0), "{}", log(&g));

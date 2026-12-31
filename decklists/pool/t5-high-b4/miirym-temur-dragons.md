@@ -4,8 +4,9 @@ Opponent pool deck — **Tier 5: High Bracket 4**. Axis: Dragon tribal ramp and 
 
 - **Commander:** Miirym, Sentinel Wyrm
 - **Color identity:** Blue, Red, Green
+- **Bracket:** 4 under Wizards' 2026-12-14 Brackets update: six Game Changers, the most Bracket 4 allows, none of them Permanent Fast Mana; it has a two-card combo (Astral Dragon with Cursed Mirror). The current Game Changers list counts 6: the line below uses the older list, without Mana Drain.
 - **Game Changers (5):** Cyclonic Rift, Fierce Guardianship, Jeska's Will, Rhystic Study, Worldly Tutor
-- **Combos:** Wrathful Red Dragon + Blasphemous Act (13 damage per Dragon, to players or non-Dragon creatures). No infinite loop: the deck wins with big, copied Dragons and the damage their entering and attacking deals (Terror of the Peaks, Scourge of Valkas, Twinflame Tyrant, Thrakkus the Butcher).
+- **Combos:** Wrathful Red Dragon + Blasphemous Act (13 damage per Dragon, to players or non-Dragon creatures). Astral Dragon + Cursed Mirror: the Mirror's token copies enter as Astral Dragon and copy again, for unbounded flying Dragon tokens. The deck mostly wins with big, copied Dragons and the damage their entering and attacking deals (Terror of the Peaks, Scourge of Valkas, Twinflame Tyrant, Thrakkus the Butcher).
 - **Lands:** 36 (23 nonbasic + 13 basic)
 
 ## Role in the pool

@@ -566,13 +566,16 @@ fn landfall_with_our_elesh_norn_is_doubled_like_a_played_land() {
 fn a_fetchland_from_the_hand_cracks_at_once() {
     let mut g = tbl();
     perm(&mut g, P1, ELVES);
-    hand(&mut g, P0, &["Wooded Foothills"]);
+    hand(&mut g, P0, &["Wooded Foothills", "Llanowar Elves"]); // something the untapped land lets P0 cast
     let life = g.player(P0).life;
     perm(&mut g, P0, TILLER);
     let names = land_names(&g, P0);
     assert_eq!(names.len(), 1, "{names:?}");
     assert_ne!(names[0], "Wooded Foothills", "the fetch was cracked: {names:?}");
-    assert_eq!(g.player(P0).life, life - 1);
+    // the fetch's 1 life, and 2 for the shock land it finds: the AI pays to have it untapped (CR 614.1c)
+    let l = g.player(P0).lands[0];
+    assert!(!g.perm(l).tapped, "{names:?}");
+    assert_eq!(g.player(P0).life, life - 1 - 2);
     assert!(g.player(P0).gy.contains(&card(&g, "Wooded Foothills")));
 }
 

@@ -8,7 +8,7 @@ use sim_core::sym::intern;
 use std::sync::{Arc, Mutex};
 
 fn game() -> Game {
-    let mut g = table(&["tymna_esior", "seph", "zirda"]);
+    let mut g = table(&["tymna_esior", "seph", "loot_retired"]);
     g.active = Some(P1);
     g.step = Step::Main1;
     for p in [P0, P1, P2] {
@@ -331,11 +331,13 @@ fn a_type_lock_and_a_counterspell_see_the_adventure_half() {
     let c = g.db.id("Beanstalk Giant // Fertile Footsteps").unwrap();
     let negate = g.db.id("Negate").unwrap();
     let as_creature = stack::spell_item(&mut g, P1, c, Default::default(), 3.0);
-    let ctx = sim_core::state::Ctx { adventure: true, ..Default::default() };
+    // (the merged engine marks an adventure cast by the spell's mode, `impls::faces`)
+    let adventure = Some(sim_core::sym::intern("adventure"));
+    let ctx = sim_core::state::Ctx { mode: adventure, ..Default::default() };
     let as_adventure = stack::spell_item(&mut g, P1, c, ctx, 3.0);
     assert!(!stack::counter_ok_item(&g, P0, negate, &as_creature));
     assert!(stack::counter_ok_item(&g, P0, negate, &as_adventure));
-    let half = sim_core::impls::common::adventure_half(&g, c).unwrap();
+    let half = sim_core::impls::faces::adventure_of(&g, c).unwrap();
     assert!(!g.db.get(half).creature && g.db.get(half).sorcery);
 }
 
@@ -779,7 +781,7 @@ fn the_ai_announces_the_target_of_a_card_code_spell() {
 /// -2 takes one artifact or creature of each opponent: a moved target may not become a second one of the same player
 #[test]
 fn a_theorists_moved_target_stays_one_per_opponent() {
-    let mut g = table(&["tymna_esior", "seph", "zirda"]);
+    let mut g = table(&["tymna_esior", "seph", "loot_retired"]);
     g.active = Some(P1);
     g.step = Step::Main1;
     let jace = perm(&mut g, P1, "The Theorist, Jace Beleren");
@@ -812,7 +814,7 @@ fn a_theorists_moved_target_stays_one_per_opponent() {
     // (both targets are on the item and each is asked about alone: a question offers one opponent's permanents)
     let offered = offered.lock().unwrap();
     assert!(offered.iter().any(|q| q.contains("Llanowar Elves")), "{offered:?}");
-    assert!(offered.iter().all(|q| !(q.contains("(you,") && q.contains("Zirda"))), "{offered:?}");
+    assert!(offered.iter().all(|q| !(q.contains("(you,") && q.contains("Loot"))), "{offered:?}");
 }
 
 // ------------------------------------------------------------------ 2. the walk: every card announces, moves, resolves
@@ -848,7 +850,7 @@ mod walk {
     }
 
     fn setup() -> Game {
-        let mut g = table(&["tymna_esior", "seph", "zirda"]);
+        let mut g = table(&["tymna_esior", "seph", "loot_retired"]);
         g.active = Some(P1);
         g.step = Step::Main1;
         for p in [P0, P1, P2] {
@@ -1154,6 +1156,10 @@ mod walk {
                     }
                     if r.prompt.contains("(convoke)") {
                         return Answer::Decline;
+                    }
+                    // (Lim-Dûl's Vault: a person is asked again for every five cards, as long as they have the life)
+                    if r.prompt.contains("and look again?") {
+                        return Answer::Pick(1);
                     }
                     if r.prompt.contains("which ability") {
                         let k = first.unwrap_or(0);
@@ -1462,6 +1468,8 @@ mod walk {
         ("OTHERS", "Hammer of Nazahn", "equip takes it off the creature that had it"),
         ("OTHERS", "Magitek Scythe", "equip takes it off the creature that had it"),
         ("OTHERS", "Squire's Lightblade", "equip takes it off the creature that had it"),
+        ("OTHERS", "Chaos Warp", "the card it reveals enters, and that card's own abilities act on others"),
+        ("MOVED", "Chaos Warp", "the two libraries hold different cards on top (one is Talon Gates, which phases out)"),
         ("UNANNOUNCED", "Cyclonic Rift", "the overloaded cast, which has no target"),
         ("UNANNOUNCED", "Dismantling Wave", "cycled: \"destroy all artifacts and enchantments\", which has no target"),
         ("UNANNOUNCED", "Vandalblast", "the overloaded cast, which has no target"),
@@ -1502,7 +1510,12 @@ mod walk {
     /// nothing in that use; the second is known open, on the coordinator's list (Heliod, Sun-Crowned is in the pool's t5
     /// Zur deck). A fixed one leaves this list
     const UNANNOUNCED: &[(&str, &str, &str)] = &[
-        ("Blightspeaker", "ai use 1", "the Rebel search"),
+        ("Chandra, Torch of Defiance", "ai use 0", "+1: the exiled card is cast, here Mikaeus, who pumps the others"),
+        (
+            "Chandra, Torch of Defiance",
+            "person use 0",
+            "+1: the exiled card is cast, here Mikaeus, who pumps the others",
+        ),
         ("Cankerbloom", "person use 0", "proliferate"),
         ("Contagion Engine", "ai use 0", "proliferate"),
         ("Contagion Engine", "person use 0", "proliferate"),
@@ -1548,6 +1561,7 @@ mod walk {
             "the loyalty ability targets nothing; its separate reflexive trigger is tested in fix_counters12",
         ),
         // known open
+        ("Tajic, Legion's Edge", "person use 0", "its own first strike"),
     ];
 
     #[test]

@@ -62,6 +62,9 @@ impl Inputs {
         // The Mightstone and Weakstone: left every list in the 2026-12-20 Jin-Gitaxias rebuild, but its card code and tests
         // (the artifact-only mana, tag `pstone`) stay, and tag edits apply only to a played card
         played.insert("The Mightstone and Weakstone".to_string());
+        // Academy Rector: played only by the retired arzakon seat since 2026-12-30; its dies trigger is card code, and its
+        // pool_remove_tags override (no tutor on entry) applies only to a played card
+        played.insert("Academy Rector".to_string());
         let mut extra: BTreeSet<String> = self.my.iter().map(|d| d.commander.clone()).collect();
         extra.extend(self.my.iter().filter_map(|d| d.commander2.clone()));
         extra.extend(self.pool.iter().map(|d| d.commander.clone()));
@@ -184,12 +187,13 @@ fn identity(cd: &Cd, cache: &Cache) -> J {
 
 /// one card's record in cards.json
 pub fn card_record(cd: &Cd, cache: &Cache, hooks: Option<&Hooks>) -> J {
+    let takes = cardinfo::takes(cache, cd);
     let land = cd.land();
     let (lt, basic) = if land { cardinfo::land_types(cache, &cd.name) } else { (vec![], false) };
     let hybrid = cardinfo::hybrid(cache, cd);
     let mut events: Vec<&String> = hooks.map(|h| h.events.iter().collect()).unwrap_or_default();
     events.sort();
-    J::Obj(obj! {
+    let mut out = obj! {
         "name" => cd.name.as_str(),
         "types" => cd.types.as_str(),
         "generic" => cd.generic,
@@ -218,7 +222,11 @@ pub fn card_record(cd: &Cd, cache: &Cache, hooks: Option<&Hooks>) -> J {
         "basic" => basic,
         "python_hooks" => J::Arr(events.into_iter().map(|s| J::from(s.as_str())).collect()),
         "spell_prio" => hooks.is_some_and(|h| h.prio),
-    })
+    };
+    if !takes.is_empty() {
+        out.0.push(("takes".to_string(), J::from(takes.as_str())));
+    }
+    J::Obj(out)
 }
 
 /// the colour identity in WUBRG order

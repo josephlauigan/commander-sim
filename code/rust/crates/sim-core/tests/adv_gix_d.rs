@@ -608,7 +608,8 @@ fn adv_drana_damage_does_not_depend_on_the_order_the_attackers_entered_and_count
     let (a, ga, da, oa) = drana_combat(true);
     let (b, gb_, db_, ob) = drana_combat(false);
     assert_eq!(a, b, "Drana first {a}, token first {b}: {:?} {:?}", ga.log, gb_.log);
-    assert_eq!(a, 5, "2 + 3, the counters arrive after this damage (L4)");
+    // (CR 510.4: Drana strikes first, her trigger resolves, then the other attacker deals its damage pumped)
+    assert_eq!(a, 6, "2 + 4");
     for (g, d, o) in [(&ga, da, oa), (&gb_, db_, ob)] {
         assert_eq!(values::epow(g, d), 3, "one counter on Drana, not two");
         assert_eq!(values::epow(g, o), 4, "one counter on the other attacker");
@@ -1276,7 +1277,8 @@ fn adv_the_engine_document_names_the_below_full_cards_and_the_two_full_auto_card
     assert!(!text.contains("Syr Konrad"), "Syr Konrad left the list on 2026-12-09");
     assert!(!text.contains("Drana"), "Drana is not in the list any more");
     assert!(text.contains("Grave Pact and Fleshbag Marauder"), "the two Full-auto cards are named");
-    let guide = std::fs::read_to_string(sim_core::layout::decklists(&code).join("pool/retired/gix_discard.md")).unwrap();
+    let guide =
+        std::fs::read_to_string(sim_core::layout::decklists(&code).join("pool/retired/gix_discard.md")).unwrap();
     assert!(!guide.contains("Approximate") && !guide.contains("Full-auto"), "the deck guide carries no engine status");
 }
 

@@ -57,13 +57,13 @@ fn report(failures: Vec<String>, allow: &BTreeSet<String>, used: &BTreeSet<Strin
 fn every_cheap_permanent_of_the_noctis_deck_has_a_lurrus_way_and_every_artifact_a_noctis_way() {
     let allow: BTreeSet<String> = allowed().into_iter().filter(|a| !a.starts_with("emet")).collect();
     let (mut failures, mut used) = (vec![], BTreeSet::new());
-    // the live Lurrus and Noctis decks and the retired old Noctis list (a test seat) are all checked
-    let seats: Vec<(&str, String)> = ["lurrus", "noctis", "noctis_retired"]
+    // the live Lurrus and Noctis decks and the retired old Lurrus and Noctis lists (test seats) are all checked
+    let seats: Vec<(&str, String)> = ["lurrus", "lurrus_edicts_retired", "noctis", "noctis_retired"]
         .into_iter()
         .flat_map(|k| deck(k).into_iter().map(move |n| (k, n)))
         .collect();
     for (key, name) in seats {
-        let mut g = table(&[key, "mikaeus"]);
+        let mut g = table(&[key, "mikaeus_retired"]);
         g.active = Some(P0);
         let Some(c) = g.db.id(&name) else { panic!("{name} is not in the card data") };
         let d = g.db.get(c).clone();
@@ -102,7 +102,7 @@ fn every_emet_selch_instant_and_sorcery_the_ai_casts_from_the_hand_is_cast_from_
     let seats: Vec<(&str, String)> =
         ["noctis", "emet_selch_retired"].into_iter().flat_map(|k| deck(k).into_iter().map(move |n| (k, n))).collect();
     for (key, name) in seats {
-        let mut g = table(&[key, "mikaeus", "molecule_man"]);
+        let mut g = table(&[key, "mikaeus_retired", "molecule_man"]);
         g.active = Some(P0);
         g.player_mut(P0).hand.clear();
         for (n, k) in [("Swamp", 9), ("Island", 9)] {

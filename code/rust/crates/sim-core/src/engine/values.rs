@@ -86,7 +86,7 @@ pub fn has(g: &Game, p: PlayerId, t: Tag) -> bool {
     })
 }
 
-/// p's permanents with tag t (not phased out): Python's `find`
+/// p's ability sources with tag t (not phased out, abilities on): Python's `find`
 pub fn find(g: &Game, p: PlayerId, t: Tag) -> Vec<PermId> {
     g.player(p)
         .perms
@@ -94,9 +94,16 @@ pub fn find(g: &Game, p: PlayerId, t: Tag) -> Vec<PermId> {
         .copied()
         .filter(|&m| {
             let x = g.perm(m);
-            !x.phased && x.cd.is_some_and(|c| g.db.get(c).tag(t))
+            !x.phased && !x.neutered && x.cd.is_some_and(|c| g.db.get(c).tag(t))
         })
         .collect()
+}
+
+/// p's permanents with tag t whose abilities work: each one's trigger happens, so two copies trigger twice
+pub fn sources(g: &Game, p: PlayerId, t: Tag) -> Vec<PermId> {
+    let mut out = find(g, p, t);
+    out.retain(|&m| !g.perm(m).neutered);
+    out
 }
 
 pub fn opp_has(g: &Game, p: PlayerId, t: Tag) -> bool {
@@ -254,7 +261,7 @@ pub fn ward_legends(g: &Game, p: PlayerId) -> Vec<PermId> {
 pub fn no_sac(g: &Game, m: PermId) -> bool {
     let x = g.perm(m);
     (x.orig != x.owner && g.is_creature(m) && has(g, x.owner, Tag::Garland))
-        || card_name(g, m) == Some("Alexios, Deimos of Kosmos") // --- Tiers 4/5 (winota): can't be sacrificed
+        || !x.neutered && card_name(g, m) == Some("Alexios, Deimos of Kosmos") // --- Tiers 4/5 (winota): can't be sacrificed
 }
 
 pub fn untargetable(g: &Game, m: PermId) -> bool {
@@ -301,9 +308,9 @@ pub fn may_target(g: &Game, caster: PlayerId, source: Colors, m: PermId) -> bool
     }
 }
 
-/// q can't be the target of opponents' spells and abilities (Shalai, Voice of Plenty)
+/// q can't be the target of opponents' spells and abilities (Shalai, Voice of Plenty; shroud stops them too)
 pub fn player_hexproof(g: &Game, q: PlayerId) -> bool {
-    crate::engine::hooks::any_player_hexproof(g, q)
+    crate::engine::hooks::any_player_hexproof(g, q) || crate::engine::hooks::any_player_shroud(g, q)
 }
 
 /// Veil of Summer has resolved for p this turn: p's spells can't be countered, and p has hexproof from blue and black
@@ -317,12 +324,16 @@ pub fn player_hexproof_from(g: &Game, q: PlayerId, source: Colors) -> bool {
     player_hexproof(g, q) || ((source.has('U') || source.has('B')) && veil_shield(g, q))
 }
 
-/// may p's spell or ability of these colours target player q (CR 702.11c, 702.16b)? Protection from everything
-/// (Teferi's Protection, The One Ring) stops q's own too; hexproof (Shalai, Leyline of Sanctity; from blue and black
-/// with Veil of Summer) stops opponents. A life total that can't change is no protection.
+/// may p's spell or ability of these colours target player q (CR 702.11c, 702.16b, 702.18a)? Shroud (Solitary
+/// Confinement) and protection from everything (Teferi's Protection, The One Ring) stop q's own too; hexproof (Shalai,
+/// Leyline of Sanctity; from blue and black with Veil of Summer) stops opponents. A life total that can't change is no
+/// protection. Every "target player" and "target opponent" asks this, a person's and the AI's.
 pub fn may_target_player(g: &Game, p: PlayerId, q: PlayerId, source: Colors) -> bool {
     let x = g.player(q);
-    x.alive && !x.ring_prot && (p == q || !player_hexproof_from(g, q, source))
+    x.alive
+        && !x.ring_prot
+        && !crate::engine::hooks::any_player_shroud(g, q)
+        && (p == q || !player_hexproof_from(g, q, source))
 }
 
 /// the players p's spell or ability of these colours may target, in seat order (p among them)
@@ -394,6 +405,23 @@ pub fn silenced(g: &Game, q: PlayerId) -> bool {
     })
 }
 
+/// has `key` not fired in this combat damage step?
+pub fn unfired_this_step(g: &Game, p: PlayerId, key: Sym) -> bool {
+    !g.step_fired.contains(&(p, key))
+}
+
+/// once for each combat damage step: "whenever one or more creatures deal combat damage" triggers once for all the
+/// damage a step deals at once (CR 510.2), and again for the next step's
+pub fn once_per_step(g: &mut Game, p: PlayerId, key: Sym) -> bool {
+    if !unfired_this_step(g, p, key) {
+        return false;
+    }
+    if !g.trig_probe {
+        g.step_fired.push((p, key));
+    }
+    true
+}
+
 /// true the first time p asks for `key` this turn (Python's `once_per_turn`). A trigger probe (`resolve_batch` asking
 /// which hooks really trigger, `g.trig_probe`) only reads the flag: setting it there used up the turn's one trigger
 /// before the real call (Tataru Taru made no Treasure whenever anyone, its owner too, held Ertai Resurrected)
@@ -406,6 +434,24 @@ pub fn once_per_turn(g: &mut Game, p: PlayerId, key: Sym) -> bool {
     }
     if !probe {
         pl.flag_turn.insert(key, stamp);
+    }
+    true
+}
+
+/// has the permanent `m` used its once-each-turn ability (`slot`) this turn?
+pub fn used_for(g: &Game, m: PermId, slot: DataKey) -> bool {
+    g.perm(m).data.get(slot) == Some(&Val::Stamp(g.turn_stamp()))
+}
+
+/// "This ability triggers only once each turn" belongs to the permanent that has the ability: true the first time this
+/// turn for `m` (and the use is recorded). A second copy, or `m` as a new object, has its own
+pub fn once_for(g: &mut Game, m: PermId, slot: DataKey) -> bool {
+    if used_for(g, m, slot) {
+        return false;
+    }
+    if !g.trig_probe {
+        let st = g.turn_stamp();
+        g.perm_mut(m).data.set(slot, Val::Stamp(st));
     }
     true
 }
@@ -434,7 +480,10 @@ pub fn add_cmd_dmg(g: &mut Game, d: PlayerId, p: PlayerId, a: PermId, dmg: i32) 
 
 /// Glacial Chasm
 pub fn chasm(g: &Game, p: PlayerId) -> bool {
-    g.player(p).lands.iter().any(|&l| g.db.get(g.perm(l).card()).tag(Tag::Chasm))
+    g.player(p)
+        .lands
+        .iter()
+        .any(|&l| !g.perm(l).phased && !g.perm(l).neutered && g.db.get(g.perm(l).card()).tag(Tag::Chasm))
 }
 
 /// damage to p from an opponent would be prevented (attack and burn AIs look elsewhere)

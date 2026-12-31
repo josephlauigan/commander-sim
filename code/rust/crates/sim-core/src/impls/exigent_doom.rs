@@ -28,7 +28,7 @@
 use super::t6_stax::needle_stops;
 use super::vondam_elspeth::may_target;
 use crate::cards::CardDb;
-use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, total_mana_spell};
+use crate::engine::mana::{can_pay, can_pay_price, cost_of, pay, total_mana_spell};
 use crate::engine::pool::Restr;
 use crate::engine::stack::{ability_run, trigger_window_card};
 use crate::engine::values::hand_proper;
@@ -87,7 +87,7 @@ fn self_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
 /// the cast priority: first in the turn once it can be paid (the untap makes the lands pay for the rest of the turn)
 fn prio(g: &Game, p: PlayerId, c: CardId) -> i32 {
     let (gn, pips) = cost_of(g, p, c);
-    if can_pay_spell(g, p, c, gn, &pips, false) { EXIGENT_PRIO } else { 0 }
+    if can_pay_price(g, p, c, gn, &pips, false) { EXIGENT_PRIO } else { 0 }
 }
 
 // ================================================================== the grant
@@ -194,7 +194,7 @@ fn competes(g: &Game, p: PlayerId, c: CardId, at_eot: bool) -> bool {
             return false;
         }
         let (gn, pips) = cost_of(g, p, x);
-        can_pay_spell(g, p, x, gn, &pips, d.tag(Tag::Convoke))
+        can_pay_price(g, p, x, gn, &pips, d.tag(Tag::Convoke))
             && (!g.cast_checks() || crate::engine::cast::castable(g, p, x, "hand"))
             && crate::ai::brain::card_utility(g, p, &s, x).is_some()
     })

@@ -4,12 +4,76 @@ The key seeds the shuffle, so seeded results of runs before the 2026-12-17 renam
 
 The deck's living list of strengths and weaknesses and what was tested.
 
-**List:** `decklists/JD/lurrus_sacrifice_lock.md` (`noctis_artifact_recursion.md` until 2026-12-17; the box was registered 2026-12-11 as the Thraximundar edicts list, `thraximundar_edicts.md`). Commander plus 99: Lurrus of the Dream-Den; 33 lands (16 nonbasic, 11 Swamp, 6 Plains: the basic split is PROVISIONAL); three Game Changers (Demonic Tutor, Orcish Bowmasters, Tergrid, God of Fright). Bracket 3. **Tiers:** t3 and t4 (`code/data/my_decks.toml`). **Ownership:** `code/data/ownership.toml` section `[deck.lurrus]`; the cards new to the list are `proxy`, PROVISIONAL (JD has not said which he owns).
+**List:** `decklists/JD/lurrus_aristocrats.md`. Commander plus 99: Lurrus of the Dream-Den; 33 lands (22 Swamp); eleven Game Changers (Demonic Tutor, Vampiric Tutor, Imperial Seal, Necropotence, Ad Nauseam, Mana Vault, Chrome Mox, Ancient Tomb, Bolas's Citadel, Orcish Bowmasters, Tergrid, God of Fright). Bracket 5. **Tiers:** t4 and t5 (`code/data/my_decks.toml`). **Ownership:** `code/data/ownership.toml` section `[deck.lurrus]`: 77 `have`, 1 `proxy`.
+
+**The deck changed on 2026-12-28.** Everything below dated before that day is about the old sacrifice-lock and edicts list (Bracket 3, t3-t4; now the test seat `lurrus_edicts_retired`, `decklists/pool/retired/lurrus_edicts_retired.md`). Findings on the combo plan before that day are in `documents/audit/retired/mikaeus/FINDINGS.md`.
 
 ## Plan (what the deck is meant to do)
-- **Engines:** edicts and forced sacrifice (Chainer's Edict, Diabolic Edict, Sheoldred's Edict, Liliana's Triumph, Innocent Blood, Fleshbag Marauder, Plaguecrafter, Liliana of the Veil, Accursed Marauder) and Lurrus in the command zone, who recasts one permanent of mana value 2 or less each turn: a free body for the lock.
-- **Wins:** the Grave Pact or Dictate of Erebos sacrifice lock with an outlet, the drains (Cruel Celebrant, Susurian Voidborn, Elas il-Kor, Syr Konrad, Massacre Wurm), reanimated finishers (Archon of Cruelty, Grave Titan, Butcher of Malakir), Lurrus's lifelink attacks and Rogue's Passage to get a finisher past blockers (Vrock and Torment of Hailfire left on 2026-12-18, Whip of Erebos on 2026-12-20, Indulging Patrician and Vault of the Archangel on 2026-12-21).
-- **Rule 0:** no infinite combo known; the Spellbook file `code/data/spellbook/lurrus.json` was refetched for the Lurrus list on 2026-12-17 (JD's yes): 0 included combos, 35 near-misses; the guide names the completing cards never to add.
+- **Engine:** cheap bodies and free outlets feed death and life-gain drains; Lurrus casts one permanent of mana value 2 or less from the graveyard each turn (20 targets).
+- **Wins:** the loops in the guide (Warren Soultrader with Gravecrawler; Mikaeus with Putrid Goblin, Plague Belcher or Yawgmoth; Nim Deathmantle with Ashnod's Altar; the life-gain pairs), Gray Merchant, Bolas's Citadel, combat.
+- **Rule 0:** 30 included Commander Spellbook combinations and 589 near-misses (fetched 2026-12-30).
+
+## 2026-12-30: Bontu the Glorified => Vengeful Bloodwitch (JD's choice; list change only, not simulated)
+- **Why:** Bontu was for trade.
+- **Job lost:** an indestructible outlet at {1}{B} a use that drained by itself; it was the drain of the old Loop 5.
+- **Job gained:** a fifth death drain, at two mana, that Lurrus recasts. It drains one opponent at a time.
+- **Counts:** outlets 11 => 10 (the free ones unchanged), death drains 4 => 5, Lurrus targets 19 => 20, Game Changers 11. Every recorded minimum holds with no number changed; Bloodwitch joins the lists "Death drains" and "Lurrus targets".
+- **Ownership:** Bloodwitch is `missing` (to buy); 76 have, 1 proxy, 1 missing. **Spellbook:** refetched; included 29 => 30 (Warren Soultrader, Gravecrawler and Bloodwitch, 2577-5670-6094), near-misses 577 => 589.
+- **KB:** `cardgen find --name NAME --full` for the cards in and out; `cardgen census --deck lurrus` on the new list (data 2026-12-27, roles rules-only; `?` role tags unreviewed).
+
+## 2026-12-29 (later): Infernal Tribute => Ad Nauseam (JD's choice; list change only, not simulated)
+- **Why:** Necrodominance takes Ad Nauseam's slot in Arzakon, which frees JD's copy; Lurrus has the lowest curve of the other black decks.
+- **Job lost:** a sacrifice outlet that costs {2} a use (outlets 12 => 11, the free ones unchanged), cards one at a time, and three black pips for Gray Merchant.
+- **Job gained:** one big refill at instant speed. Stopping at 10 life or less it takes about 16 cards from 40 life and 11 from 30 (20,000 random orders of the list, not a game simulation).
+- **Costs:** mana value 3 => 5, so this is a package change, not slot for slot. It leaves us near 10 life with no way to lock the life total, and competes for life with Necropotence and Bolas's Citadel.
+- **Verdict:** an upgrade in the same role: card engines stay at 5 (at least one in 12 of 99 cards: 48%).
+- **Counts:** Game Changers 10 => 11 (Bracket 5); instants 4 => 5; enchantments 9 => 8; average nonland mana value 2.89 => 2.92. All recorded minimums hold with no number changed.
+- **Ownership:** both `have`; Infernal Tribute is in no deck now and JD keeps it (Reserved List). 77 have, 1 proxy. **Spellbook:** refetched; 29 included as before, near-misses 567 => 577.
+- **Engine facts (after the verdict):** Ad Nauseam is Full, but the AI stops at about 25 life, so a sim undersells a deep pull. No sim.
+- **KB:** `cardgen find --name NAME --full` for both cards; `cardgen census --deck lurrus --swap "Infernal Tribute=>Ad Nauseam"` (data 2026-12-27, roles rules-only; `?` role tags unreviewed).
+
+## 2026-12-29: bracket label 4 => 5 (JD's bracket audit; no list change)
+- Bracket 5 (Unlimited) under Wizards' 2026-12-14 Brackets update: Bracket 4 stops at six Game Changers and the list has ten Game Changers (three Permanent Fast Mana). Tiers unchanged.
+
+## 2026-12-28 (minimums): the recorded minimums confirmed by JD (no list change, not simulated)
+- **Confirmed:** all of `[deck.lurrus]` in `code/data/knowledge/deck_invariants.toml`, so a swap that changes one of these counts is now a package.
+- **New minimum:** "Soultrader loop" (Warren Soultrader and Gravecrawler, both needed, 2 of 2). With Blood Artist, Zulaport Cutthroat or Bastion of Remembrance they win without Mikaeus, and the other minimums allowed either card to be cut.
+- **KB:** `cardgen find --name Gravecrawler --full`; `cardgen find --name "Warren Soultrader" --full`; `cardgen census --deck lurrus` (data 2026-12-27, roles rules-only).
+
+## 2026-12-28 (later): Reassembling Skeleton => Marauding Blight-Priest (JD's choice; list change only, not simulated)
+- **Why:** a third drain half for the life loop (with Exquisite Blood or Bloodthirsty Conqueror), the plan that graveyard hate does not stop. Winning pairs 4 => 6.
+- **Job gained:** each life gain drains every opponent for 1, so Blood Artist, Zulaport Cutthroat and Bastion of Remembrance drain more too. Mana value 2 => 3.
+- **Job lost:** all Skeleton loops, among them the only infinite loop with The Masamune, which now only doubles death triggers; an instant-speed body that needs no other Zombie; a Lurrus target.
+- **Roles (at least one in 12 of 99 cards seen):** life loop drain side 2 => 3 (23% => 32%); returning fodder 6 => 5 (min 4); Lurrus targets 20 => 19 (min 15). All recorded minimums hold with no number changed; they are still a draft JD has not confirmed.
+- **Spellbook:** refetched; included 35 => 29, near-misses 643 => 567.
+- **Ownership:** `have` for `have` (JD's second copy; the first is in Noctis); 66 have, 12 proxy.
+- **Engine facts (after the verdict):** both cards are Full.
+- **KB:** `cardgen find --name NAME --full` for both cards; `cardgen census --deck lurrus --swap "Reassembling Skeleton=>Marauding Blight-Priest"` (data 2026-12-27, roles rules-only; `?` role tags unreviewed).
+
+## 2026-12-28: the Mikaeus deck merged in, with Lurrus as commander (JD's choice; list change only, not simulated)
+- **Why:** JD wanted one deck of the two: Lurrus as commander with the Mikaeus deck's plan. Only cards JD owns came in, and nothing needs white mana.
+- **Swaps against the last Mikaeus list (13):** in: Lurrus of the Dream-Den, Animate Dead, Grave Pact, Grave Titan, Infernal Grasp, Liliana of the Veil, Orcish Bowmasters, Reanimate, Ritual of the Machine, Syr Konrad, the Grim, Tergrid, God of Fright, The Masamune, Warren Soultrader. Out: Bone Shards, Corpse Dance, Enduring Tenacity, Falkenrath Noble, Gix, Yawgmoth Praetor, Lash of the Balrog, Liliana, the Last Hope, Marauding Blight-Priest, Overkill, Phyrexian Arena, Priest of Yawgmoth, Ravenous Chupacabra, Sauron, the Necromancer.
+- **Commander change, what is lost:** Mikaeus is one card in the 99, not always available: 12% to be among 12 cards seen, or through seven tutors. The Mikaeus loops are less certain. Reanimate, Animate Dead and Nim Deathmantle are the ways back for him.
+- **Commander change, what is gained:** a three-mana commander who recasts an outlet, payoff, body or rock every turn, so a sweeper costs less.
+- **Jobs gained:** the cheapest loop (Warren Soultrader, Gravecrawler and a payoff that gains life; no Mikaeus), two Deathmantle loops (Grave Titan, Orcish Bowmasters), a Plunderer loop with The Masamune, reanimation 2 (Corpse Dance was the one before), and a board and hand squeeze (Grave Pact, Tergrid, Liliana of the Veil).
+- **Jobs lost:** two life-gain drain halves (Enduring Tenacity, Marauding Blight-Priest; Vito and Sanguine Bond stay), Falkenrath Noble's drain, Phyrexian Arena's and Gix's cards, and three removal cards that need a creature or hit only creatures.
+- **Role sizes (census, 12 of 99 cards seen):** drain family 18 (92%), removal 10 (74%), nonland mana 14 (86%), tutors 7 (61%), graveyard 6 (55%), draw 6 (55%). Draw is the thinnest of the plan's roles.
+- **Recorded minimums:** the Mikaeus deck's list, moved to `[deck.lurrus]` with the new cards counted and one new row, "Lurrus targets" (20, min 15). All hold. It is a draft: JD has not confirmed it.
+- **Checks:** every incoming card is Commander-legal and inside the W/B identity.
+- **Engine facts (after the verdict):** nine of 79 unique cards are below Full (`cardgen audit --mine`): Ritual of the Machine Unmodeled; Bontu, Lake of the Dead, Plague Belcher, Putrid Goblin and The Masamune Partial; Jadar, Syr Konrad and Tombstone Stairwell Approximate. Putrid Goblin's persist and Plague Belcher's enters trigger are not modelled, so a sim cannot show Loops 7 and 8. New limit LR-8: Konrad's damage does not read lifelink from Vito's ability (`documents/engine-limits.md`; proposed, not accepted). No plan file; no sim has run on this list.
+- **KB:** `cardgen find --name NAME --full` for the cards in and out; `cardgen census --deck lurrus`; `cardgen audit --mine` (data 2026-12-27, roles rules-only; `?` role tags unreviewed).
+
+## 2026-12-24: Tithing Blade => Liliana, Dreadhorde General, Conjurer's Closet => Volrath the Fallen (JD's choice; list change only, not simulated)
+- **Why:** JD owns both incoming cards and wants them in this deck. The Blade is a proxy (JD: cut proxies first); the Closet is JD's copy and moves to the Captain Sisay deck, where blink is part of the plan.
+- **Tithing Blade => Liliana:** edict for edict, mana value 2 => 6. Job lost: a cheap edict that Lurrus can recast, though the Blade rarely gets from the battlefield to the graveyard. Job gained: a card whenever a creature of ours dies, a 2/2 Zombie a turn, a double edict (-4). An upgrade in draw, slower as an edict.
+- **Conjurer's Closet => Volrath:** mana value 5 => 6, a package change. Job lost: the one repeatable blink (edict bodies, Phyrexian Delver, Archon of Cruelty). Job gained: a fifth reanimation target and a discard outlet for finishers in hand. A consistency gain; he does nothing on entering, so he is the last choice to reanimate.
+- **Roles (at least one in 12 cards, about turn 5; hypergeometric, 98-card library):** reanimation targets 4 => 5 (41% => 49%); edicts 10 => 10; Lurrus targets 22 => 21; blink 1 => 0.
+- **Counts:** lands 33, Game Changers (2) unchanged; creatures 29 => 30; planeswalkers 1 => 2; artifacts 10 => 8; mana value 6 or more 4 => 6; {B}{B}{B} cards 2 => 3.
+- **Checks:** both are Commander-legal, identity B, not Game Changers; both cuts were in the `lurrus` list on origin/main (59c188f9f). Commander Spellbook refetched 2026-12-24: 0 included combinations, 32 near-misses (35 on the list of 2026-12-17). Liliana is in two of them (Ashnod's Altar with Chivalric Alliance or Pegasus Refuge: infinite rummaging), Volrath in none.
+- **Plan file:** unchanged; Volrath is not added to the finisher row (he does nothing on entering).
+- **Ownership:** Liliana and Volrath `have` (printings fdn 176 and nem 75); Tithing Blade was `proxy`; the Closet's `have` record and printing move with it. Proxies 18 => 17.
+- **Engine facts (after the verdict):** Liliana is Full; Volrath is Partial (new record: a 6/4 body, his discard ability is not modelled). No engine sim has run on this change.
+- **KB:** `cardgen find --name NAME --full` for the four cards (data 2026-12-23, roles rules-only).
 
 ## 2026-12-21 (Courtyard kept): Shineshadow Snarl => Concealed Courtyard (JD's choice; list change only, not simulated by the engine)
 - **Why:** JD keeps Concealed Courtyard over Shineshadow Snarl. Net against origin/main, the Courtyard stays and Godless Shrine became Temple of Silence.

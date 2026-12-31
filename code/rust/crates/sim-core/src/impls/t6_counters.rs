@@ -14,7 +14,7 @@
 
 use crate::cards::{CardDb, Colors};
 use crate::engine::cast::{cast_card, castable, casts_this_turn, spell_targets};
-use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell};
+use crate::engine::mana::{can_pay, can_pay_price, cost_of, pay, pay_price};
 use crate::engine::removal::apply_removal;
 use crate::engine::stack::cast_window;
 use crate::engine::stack::{
@@ -26,7 +26,6 @@ use crate::engine::zones::{Tokens, die, draw, make_tokens, max_by, min_by, sac_w
 use crate::flow::Res;
 use crate::hooks::{Event, Opt, Registry, TrigAct, Trigger};
 use crate::ids::{CardId, PermId, PlayerId};
-use crate::satsum::SatSum;
 use crate::state::{Ctx, Game, StackItem, StackKind};
 use crate::sym::Sym;
 
@@ -548,7 +547,8 @@ pub fn bilbo_bounce(g: &mut Game, q: PlayerId, id: u32, gift: bool) -> Res<bool>
     it.countered = true;
     it.countered_by = None;
     if !copy {
-        g.player_mut(owner).hand.push(c); // (a copy just ceases to exist)
+        let card = crate::impls::faces::real(g, c);
+        g.player_mut(owner).hand.push(card); // (a copy just ceases to exist)
     }
     Ok(true)
 }
@@ -624,13 +624,16 @@ pub fn tibalt_after(g: &mut Game, q: PlayerId, p: PlayerId, spell: CardId) -> Re
                 let prompt = format!("Tibalt's Trickery: cast {} without paying its mana cost?", cname(g, h));
                 crate::human::choices::yes_no(g, p, &prompt)?
             });
-        if want && crate::engine::cast::will_cast(g, p, h, "lib", "exile", &mut Ctx::default())? {
+        let mut ctx = if !want {
+            Ctx::default()
+        } else if crate::human::is_human(g, p) {
+            crate::human::choices::copy_targets(g, p, h, &spell_targets(g, p, h, None))?
+        } else {
+            spell_targets(g, p, h, None)
+        };
+        if want && crate::engine::cast::will_cast(g, p, h, "lib", "exile", &mut ctx)? {
             crate::glog!(g, "    Tibalt's Trickery ({}): {} casts {} free", pname(g, q), pname(g, p), cname(g, h));
-            let ctx = if crate::human::is_human(g, p) {
-                crate::human::choices::copy_targets(g, p, h, &spell_targets(g, p, h, None))?
-            } else {
-                spell_targets(g, p, h, None)
-            };
+            crate::engine::cast::clear_mana_record(g);
             cast_card(g, p, h, "lib", ctx)?;
             cast = Some(h);
         } else {
@@ -666,7 +669,7 @@ fn dizzy_defend(
         return Ok(());
     }
     let (gn, pips) = cost_of(g, d, c);
-    if !can_pay_spell(g, d, c, gn, &pips, false) {
+    if !can_pay_price(g, d, c, gn, &pips, false) {
         return Ok(());
     }
     let open: Vec<PermId> = atk
@@ -674,15 +677,20 @@ fn dizzy_defend(
         .copied()
         .filter(|&a| g.perm(a).on_bf && g.perm(a).owner != d && !assign.iter().any(|x| x.0 == a))
         .collect();
-    let dmg: i32 = open.iter().map(|&a| epow(g, a).max(0)).ssum();
+    let dmg = crate::engine::combat::dealt_by(g, &open, d);
     let Some(big) = max_by(&open, |a| epow(g, a) as f64) else { return Ok(()) };
     let saved = epow(g, big).clamp(0, 3);
     let life = g.player(d).life;
-    let worth = (dmg >= life && dmg - saved < life) || (saved >= 3 && dmg * 3 >= life);
+    let by = g.perm(big).owner;
+    let kills = |n: i32| crate::engine::life::amount_kills(g, Some(by), d, n);
+    let stopped = crate::engine::damage::amount(g, Some(by), Some(big), d, saved);
+    let worth = (kills(dmg) && !kills(dmg.saturating_sub(stopped))) || (saved >= 3 && dmg.saturating_mul(3) >= life);
     if !worth {
         return Ok(());
     }
-    pay_spell(g, d, c, gn, &pips, false)?;
+    if !pay_price(g, d, c, gn, &pips, false)? {
+        return Ok(());
+    }
     remove_card(&mut g.player_mut(d).hand, c);
     crate::glog!(g, "  {} casts Dizzy Spell: {} gets -3/-0", pname(g, d), g.perm(big).name);
     let aimed = Ctx { target: Some(big), ..Ctx::default() };
@@ -719,7 +727,9 @@ fn dizzy_transmute_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !can_pay(g, p, 1, "UU", false) {
         return Ok(false);
     }
-    pay(g, p, 1, "UU", false)?;
+    if !pay(g, p, 1, "UU", false)? {
+        return Ok(false);
+    }
     let pl = g.player_mut(p);
     remove_card(&mut pl.hand, c);
     pl.gy.push(c);
@@ -742,7 +752,7 @@ fn maw_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
         let owner = g.perm(t).owner;
         let others: Vec<PlayerId> = g.opps(p).filter(|&o| o != owner).collect();
         let pool = if others.is_empty() { vec![owner] } else { others };
-        if let Some(o) = min_by(&pool, |o| g.player(o).life as f64) {
+        if let Some(o) = crate::engine::life::lowest_face(g, &pool) {
             let spec = Tokens { color: Some(Colors::from_letters("U")), types: vec!["fish"], ..Tokens::new(1, 1) };
             for f in make_tokens(g, o, spec)? {
                 g.perm_mut(f).tapped = true;
@@ -760,7 +770,7 @@ fn maw_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
 /// Abeyance: target player (the opponent with the most cards in hand) can't cast instants or sorceries or activate
 /// non-mana abilities this turn; draw a card
 fn abeyance_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
-    let opps: Vec<PlayerId> = g.opps(p).collect();
+    let opps = crate::engine::choice::target_opps(g, p);
     let target = match ctx.face {
         Some(f) => Some(f).filter(|&f| g.player(f).alive), // "target player": whoever it names
         None => max_by(&opps, |o| g.player(o).hand.len() as f64),
@@ -792,8 +802,10 @@ pub(crate) fn pay_response(g: &mut Game, q: PlayerId, card: CardId, spell: CardI
         return Ok(false);
     }
     let (gn, pips) = cost_of(g, q, card);
-    if can_pay_spell(g, q, card, gn, &pips, false) {
-        pay_spell(g, q, card, gn, &pips, false)?;
+    if can_pay_price(g, q, card, gn, &pips, false) {
+        if !pay_price(g, q, card, gn, &pips, false)? {
+            return Ok(false);
+        }
     } else if !(alt_ok && crate::engine::altcost::pay_alt(g, q, card, Some(spell))?) {
         return Ok(false);
     }
@@ -849,7 +861,7 @@ pub fn stack_response(g: &mut Game, q: PlayerId, id: u32) -> Res<bool> {
     {
         let (gn, pips) = cost_of(g, q, mis);
         let affordable =
-            can_pay_spell(g, q, mis, gn, &pips, false) || crate::engine::altcost::available(g, q, mis, Some(spell));
+            can_pay_price(g, q, mis, gn, &pips, false) || crate::engine::altcost::available(g, q, mis, Some(spell));
         if affordable && pay_response(g, q, mis, spell, true)? {
             return misdirect(g, q, id);
         }
@@ -865,7 +877,7 @@ pub fn stack_response(g: &mut Game, q: PlayerId, id: u32) -> Res<bool> {
     }
     if let Some(com) = com {
         let (gn, pips) = cost_of(g, q, com);
-        let mana = can_pay_spell(g, q, com, gn, &pips, false);
+        let mana = can_pay_price(g, q, com, gn, &pips, false);
         if (mana || it.imp >= 6.0 || value >= 4.0 || aimed_at_us) && pay_response(g, q, com, spell, true)? {
             return commandeer(g, q, id);
         }
@@ -940,7 +952,7 @@ pub fn louisoix_fodder(g: &Game, q: PlayerId, ctr: CardId, imp: f64) -> Option<P
     let payable = |m: PermId| {
         let mut without = g.clone();
         without.perm_mut(m).tapped = true;
-        can_pay_spell(&without, q, ctr, gn, &pips, false)
+        can_pay_price(&without, q, ctr, gn, &pips, false)
     };
     let cheap: Vec<PermId> = legends.into_iter().filter(|&m| sac_worth(g, m) < imp && payable(m)).collect();
     min_by(&cheap, |m| sac_worth(g, m))
@@ -963,10 +975,9 @@ pub fn louisoix_answer(g: &mut Game, q: PlayerId, item: u32) -> Res<bool> {
     if g.humans.get(q).is_some() || !castable(g, q, c, "hand") {
         return Ok(false);
     }
-    let d = g.db.get(c);
-    let (all, all_pips) = crate::engine::mana::cost_of_alt(g, q, c, d.generic + 2, &d.pips);
     let (gn, pips) = crate::engine::stack::sacrifice_cost(g, q, c);
-    let sac = if can_pay_spell(g, q, c, all, &all_pips, false) {
+    let (tn, tp) = crate::engine::cast::price_with(g, q, c, 2, ""); // or pay {2} more: in the one total
+    let sac = if can_pay_price(g, q, c, tn, &tp, false) {
         None
     } else {
         match louisoix_fodder(g, q, c, crate::engine::stack::value_seen_by(g, q, &it)) {
@@ -975,12 +986,12 @@ pub fn louisoix_answer(g: &mut Game, q: PlayerId, item: u32) -> Res<bool> {
         }
     };
     if let Some(m) = sac {
-        crate::glog!(g, "    {} sacrifices {} to Louisoix's Sacrifice", pname(g, q), g.perm(m).name);
-        die(g, m, "sac")?;
-        if !pay_spell(g, q, c, gn, &pips, false)? {
+        if !pay_price(g, q, c, gn, &pips, false)? {
             return Ok(false);
         }
-    } else if !pay_spell(g, q, c, all, &all_pips, false)? {
+        crate::glog!(g, "    {} sacrifices {} to Louisoix's Sacrifice", pname(g, q), g.perm(m).name);
+        die(g, m, "sac")?;
+    } else if !pay_price(g, q, c, tn, &tp, false)? {
         return Ok(false);
     }
     remove_card(&mut g.player_mut(q).hand, c);

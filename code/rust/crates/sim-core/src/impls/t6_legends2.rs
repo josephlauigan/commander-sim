@@ -10,7 +10,7 @@ use crate::engine::cast::{cast_card, castable};
 use crate::engine::choice::Tgt;
 use crate::engine::choice::{self, Slot, Spec, TrigChoice};
 use crate::engine::life::gain;
-use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell};
+use crate::engine::mana::{can_pay, can_pay_price, cost_of, pay, pay_price};
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
 use crate::engine::stack::cast_window;
@@ -21,10 +21,8 @@ use crate::engine::stack::{
 };
 use crate::engine::tutors::{card_worth, shuffle_library};
 use crate::engine::values::is_artifact_perm as is_artifact;
-use crate::engine::values::{card_name, once_per_turn, pval, threat, untargetable};
-use crate::engine::zones::{
-    Enter, Tokens, add_treasure, agent_for, agent_take, draw, enter, make_tokens, max_by, min_by, searchable,
-};
+use crate::engine::values::{card_name, once_per_turn, pval, threat};
+use crate::engine::zones::{Enter, Tokens, add_treasure, draw, enter, make_tokens, max_by, min_by, searchable};
 use crate::flow::Res;
 use crate::hooks::{Action, Call, Event, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
@@ -165,18 +163,13 @@ fn magda_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         }
     }
     crate::glog!(g, "  {} sacrifices five Treasures: Magda searches for {}", g.player(p).name, g.db.get(t).name);
-    if !ability_window(g, p, Some(src), &format!("search for {}", g.db.get(t).name), None, None)?
-        || !g.player(p).library.contains(&t)
-    {
+    if !ability_window(g, p, Some(src), &format!("search for {}", g.db.get(t).name), None, None)? {
         return Ok(true);
     }
-    remove_card(&mut g.player_mut(p).library, t);
+    let found = crate::engine::zones::take_found(g, p, t);
     shuffle_library(g, p);
-    match agent_for(g, p) {
-        Some(a) => agent_take(g, a, p, t),
-        None => {
-            enter(g, p, t, Enter::default())?;
-        }
+    if found {
+        enter(g, p, t, Enter::default())?;
     }
     Ok(true)
 }
@@ -233,7 +226,8 @@ fn tataru_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     let legal = |g: &Game, t: Tgt| cands(g).contains(&t);
     let slot = Slot::one("Tataru Taru: which opponent may draw a card?", &cands, &legal);
     let ai = |g: &Game| {
-        let opps: Vec<PlayerId> = g.opps(o).filter(|&q| !g.player(q).library.is_empty()).collect();
+        let mut opps = crate::engine::choice::target_opps(g, o);
+        opps.retain(|&q| !g.player(q).library.is_empty());
         min_by(&opps, |q| threat(g, o, q)).map(TrigChoice::of_player)
     };
     let what = "target opponent may draw a card";
@@ -270,15 +264,18 @@ enum Aim {
 fn aim_perm(
     g: &Game,
     p: PlayerId,
+    src: PermId,
+    tapping: &[PermId],
     pred: impl Fn(&Game, PermId) -> bool,
     worth: impl Fn(&Game, PermId) -> f64,
 ) -> Option<(Aim, f64)> {
-    let own: Vec<PermId> =
-        g.player(p).perms.iter().copied().filter(|&m| live(g, m) && g.perm(m).tapped && pred(g, m)).collect();
+    let may = |m: PermId| live(g, m) && pred(g, m) && crate::impls::common::may_be_targeted(g, p, src, m);
+    let own: Vec<PermId> = g.player(p).perms.iter().copied().filter(|&m| g.perm(m).tapped && may(m)).collect();
+    // one ability: an opposing target only when its ward is paid along with those already aimed at
     let opp: Vec<PermId> = g
         .opps(p)
         .flat_map(|q| g.player(q).perms.iter().copied().collect::<Vec<_>>())
-        .filter(|&m| live(g, m) && !g.perm(m).tapped && pred(g, m) && !untargetable(g, m))
+        .filter(|&m| !g.perm(m).tapped && may(m) && pays_with(g, p, tapping, m))
         .collect();
     let a = max_by(&own, |m| worth(g, m)).map(|m| (Aim::Untap(m), worth(g, m)));
     let b = max_by(&opp, |m| worth(g, m)).map(|m| (Aim::Tap(m), worth(g, m)));
@@ -288,30 +285,49 @@ fn aim_perm(
     }
 }
 
+fn pays_with(g: &Game, p: PlayerId, tapping: &[PermId], m: PermId) -> bool {
+    let all: Vec<PermId> = tapping.iter().copied().filter(|&x| x != m).chain([m]).collect();
+    crate::engine::ward::pays_all(g, p, &all)
+}
+
 fn rock_worth(g: &Game, m: PermId) -> f64 {
     let rock = g.perm(m).cd.is_some_and(|c| g.db.get(c).tags.str(Tag::Rock).is_some());
     if rock { 2.0 } else { 0.3 }
 }
 
+/// an aim at an artifact and at a creature, each with its worth, and a land (true: it is tapped, so it untaps)
+type TeferiAims = (Option<(Aim, f64)>, Option<(Aim, f64)>, Option<(PermId, bool)>);
+
 /// the three choices of +1 (an artifact, a creature, a land) with what each is worth to the AI
-fn teferi_aims(g: &Game, p: PlayerId) -> (Option<(Aim, f64)>, Option<(Aim, f64)>, Option<(PermId, bool)>) {
-    let art = aim_perm(g, p, |g, m| is_artifact(g, m), rock_worth);
-    let cre = aim_perm(g, p, |g, m| g.is_creature(m), |g, m| pval(g, m) / 3.0);
-    let own = g.player(p).lands.iter().copied().find(|&l| g.perm(l).on_bf && g.perm(l).tapped);
-    let opp = g.opps(p).flat_map(|q| g.player(q).lands.clone()).find(|&l| g.perm(l).on_bf && !g.perm(l).tapped);
+fn teferi_aims(g: &Game, p: PlayerId, src: PermId) -> TeferiAims {
+    let mut tapping: Vec<PermId> = vec![];
+    let art = aim_perm(g, p, src, &tapping, is_artifact, rock_worth);
+    if let Some((Aim::Tap(m), _)) = art {
+        tapping.push(m);
+    }
+    let cre = aim_perm(g, p, src, &tapping, |g, m| g.is_creature(m), |g, m| pval(g, m) / 3.0);
+    if let Some((Aim::Tap(m), _)) = cre {
+        tapping.push(m);
+    }
+    let may = |l: PermId| g.perm(l).on_bf && crate::impls::common::may_be_targeted(g, p, src, l);
+    let own = g.player(p).lands.iter().copied().find(|&l| g.perm(l).tapped && may(l));
+    let opp = g
+        .opps(p)
+        .flat_map(|q| g.player(q).lands.clone())
+        .find(|&l| !g.perm(l).tapped && may(l) && pays_with(g, p, &tapping, l));
     let land = own.map(|l| (l, true)).or(opp.map(|l| (l, false)));
     (art, cre, land)
 }
 
-fn teferi_plus_val(g: &Game, p: PlayerId, _src: PermId) -> Option<f64> {
-    let (a, c, l) = teferi_aims(g, p);
+fn teferi_plus_val(g: &Game, p: PlayerId, src: PermId) -> Option<f64> {
+    let (a, c, l) = teferi_aims(g, p, src);
     Some(1.0 + a.map_or(0.0, |x| x.1) + c.map_or(0.0, |x| x.1) + l.map_or(0.0, |(_, own)| if own { 1.0 } else { 0.3 }))
 }
 
 /// +1: choose up to one target artifact, creature and land; untap the chosen ones you control, tap the chosen ones you
 /// don't; you gain 2 life
-pub(crate) fn teferi_targets(g: &Game, p: PlayerId) -> Vec<Tgt> {
-    let (a, c, l) = teferi_aims(g, p);
+pub(crate) fn teferi_targets(g: &Game, p: PlayerId, src: PermId) -> Vec<Tgt> {
+    let (a, c, l) = teferi_aims(g, p, src);
     let perms = [a, c].into_iter().flatten().map(|x| match x.0 {
         Aim::Untap(m) | Aim::Tap(m) => m,
     });
@@ -319,33 +335,39 @@ pub(crate) fn teferi_targets(g: &Game, p: PlayerId) -> Vec<Tgt> {
 }
 
 /// which of the three each of `teferi_targets` is (0 artifact, 1 creature, 2 land), in order
-pub(crate) fn teferi_slots(g: &Game, p: PlayerId) -> Vec<i32> {
-    let (a, c, l) = teferi_aims(g, p);
+pub(crate) fn teferi_slots(g: &Game, p: PlayerId, src: PermId) -> Vec<i32> {
+    let (a, c, l) = teferi_aims(g, p, src);
     [a.map(|_| 0), c.map(|_| 1), l.map(|_| 2)].into_iter().flatten().collect()
 }
 
-fn teferi_plus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
+fn teferi_plus(g: &mut Game, p: PlayerId, src: PermId) -> Res {
     let aimed = g.walker_aim.as_ref().is_some_and(|a| !a.is_empty());
     let ts = super::common::aimed_perms(g, p, |g| {
-        teferi_targets(g, p).into_iter().filter_map(|t| if let Tgt::Perm(m) = t { Some(m) } else { None }).collect()
+        teferi_targets(g, p, src)
+            .into_iter()
+            .filter_map(|t| if let Tgt::Perm(m) = t { Some(m) } else { None })
+            .collect()
     });
     if aimed && ts.is_empty() {
         return Ok(()); // every target is gone: nothing, the life included
     }
-    // untap the chosen ones you control, tap the ones you don't
-    for m in ts {
-        // (one that is no longer what it was chosen as is no legal target, CR 608.2b)
-        if super::common::aim_number(g, m).is_some_and(|k| !super::common::teferi_slot_ok(g, k, m)) {
-            continue;
+    // (one that is no longer what it was chosen as is no legal target, CR 608.2b)
+    let ts: Vec<PermId> = ts
+        .into_iter()
+        .filter(|&m| super::common::aim_number(g, m).is_none_or(|k| super::common::teferi_slot_ok(g, k, m)))
+        .collect();
+    // every ward is settled, then: untap the chosen ones you control, tap the ones you don't
+    crate::engine::damage::targeted(g, p, &ts, |g| {
+        for &m in &ts {
+            g.perm_mut(m).tapped = g.perm(m).owner != p;
         }
-        g.perm_mut(m).tapped = g.perm(m).owner != p;
-    }
-    gain(g, p, 2)
+        gain(g, p, 2)
+    })
 }
 
 /// -2: look at the top three cards, one into your hand, the rest on the bottom (the one the deck wants most)
 fn teferi_minus_val(g: &Game, p: PlayerId, src: PermId) -> Option<f64> {
-    (g.perm(src).loyalty.unwrap_or(0) >= 4 && g.player(p).library.len() >= 3).then_some(2.2)
+    (g.perm(src).loyalty.unwrap_or(0) >= 4 && crate::ai::guards::may_draw_keeping(g, p, 1, 3)).then_some(2.2)
 }
 
 fn teferi_minus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
@@ -537,7 +559,7 @@ fn ertai_hand(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<V
         return Ok(vec![]);
     }
     let (gn, pips) = cost_of(g, p, c);
-    if !can_pay_spell(g, p, c, gn, &pips, false) {
+    if !can_pay_price(g, p, c, gn, &pips, false) {
         return Ok(vec![]);
     }
     let Some(t) = ertai_target(g, p).filter(|&t| pval(g, t) >= ERTAI_DESTROY) else { return Ok(vec![]) };
@@ -551,7 +573,7 @@ const ERTAI_DESTROY: f64 = 5.0;
 fn ertai_cast(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
     let (gn, pips) = cost_of(g, p, c);
-    if !g.player(p).hand.contains(&c) || !pay_spell(g, p, c, gn, &pips, false)? {
+    if !g.player(p).hand.contains(&c) || !pay_price(g, p, c, gn, &pips, false)? {
         return Ok(false);
     }
     cast_card(g, p, c, "hand", Ctx::default())?;
@@ -569,10 +591,10 @@ pub fn ertai_answer(g: &mut Game, q: PlayerId, item: u32) -> Res<bool> {
     }
     let Some(c) = g.player(q).hand.iter().copied().find(|&x| &*g.db.get(x).name == ERTAI) else { return Ok(false) };
     let (gn, pips) = cost_of(g, q, c);
-    if g.humans.get(q).is_some() || !castable(g, q, c, "hand") || !can_pay_spell(g, q, c, gn, &pips, false) {
+    if g.humans.get(q).is_some() || !castable(g, q, c, "hand") || !can_pay_price(g, q, c, gn, &pips, false) {
         return Ok(false);
     }
-    if !pay_spell(g, q, c, gn, &pips, false)? {
+    if !pay_price(g, q, c, gn, &pips, false)? {
         return Ok(false);
     }
     remove_card(&mut g.player_mut(q).hand, c);
@@ -631,7 +653,7 @@ pub fn legolas_cast(g: &mut Game, who: PlayerId, c: CardId, t: PermId) -> Res<bo
         return Ok(false);
     }
     let (gn, pips) = cost_of(g, who, c);
-    if !can_pay_spell(g, who, c, gn, &pips, false) || !pay_spell(g, who, c, gn, &pips, false)? {
+    if !can_pay_price(g, who, c, gn, &pips, false) || !pay_price(g, who, c, gn, &pips, false)? {
         return Ok(false);
     }
     remove_card(&mut g.player_mut(who).hand, c);

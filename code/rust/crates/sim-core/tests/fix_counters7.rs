@@ -10,7 +10,7 @@ use sim_core::state::{CastLock, Ctx, DataKey, LockEnd, LockKind, Step, Val};
 use std::sync::Arc;
 
 fn game() -> Game {
-    let mut g = table(&["tymna_esior", "seph", "zirda"]);
+    let mut g = table(&["tymna_esior", "seph", "loot_retired"]);
     g.active = Some(P1);
     g.step = Step::Main1;
     g

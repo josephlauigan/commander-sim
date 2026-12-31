@@ -7,11 +7,12 @@
 //! - **Specimen Freighter**: enter: return up to two non-Spacecraft creatures; station; 9+ a 4/7 flier that mills four.
 //! - **Tragic Lesson**, **Amphin Pathmage**, **Lazav, Wearer of Faces**.
 
+use super::common::{may_be_targeted, person_targets};
 use super::partials::eot_kw;
 use crate::cards::CardDb;
 use crate::engine::mana::{can_pay, pay};
 use crate::engine::stack::trigger_window;
-use crate::engine::values::{epow, pval, untargetable};
+use crate::engine::values::{epow, has_type, pval};
 use crate::engine::zones::{bounce, draw, max_by, mill};
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
@@ -104,7 +105,8 @@ fn aboard_target(g: &Game, p: PlayerId, src: PermId) -> Option<(PermId, f64)> {
                 && g.perm(m).owner == p
                 && g.perm(m).orig == p
                 && !g.perm(m).token
-                && g.perm(m).cd.is_some_and(|c| !g.db.get(c).has_subtype("pilot"))
+                && g.perm(m).cd.is_some()
+                && !crate::engine::chars::has_subtype(g, m, "pilot")
         })
         .collect();
     let best = max_by(&cands, |m| super::blue_cards::etb_score(g, p, m))?;
@@ -129,7 +131,11 @@ fn aboard_words(g: &Game, p: PlayerId, m: PermId) -> bool {
 }
 
 fn conductor_options(g: &mut Game, src: Src, p: PlayerId, _post: Option<bool>) -> Res<Vec<Opt>> {
-    if p != owner(g, src) || g.perm(src).phased || !g.perm(src).data.truthy(DataKey::Prepared) {
+    if p != owner(g, src)
+        || g.perm(src).phased
+        || !g.perm(src).data.truthy(DataKey::Prepared)
+        || !super::mine::copy_allowed(g, p, "All Aboard")
+    {
         return Ok(vec![]);
     }
     if aboard_targets(g, p, src).is_empty()
@@ -174,34 +180,56 @@ fn charge(g: &Game, m: PermId) -> i64 {
 
 /// **Specimen Freighter** ({5}{U} Spacecraft 4/7): when it enters, return up to two target non-Spacecraft creatures to
 /// their owners' hands: our creature with the best enter trigger (Garland most of all, to crown again) and the
-/// opposing creature worth most. Station: tap another creature of ours, one charge counter per power; at 9 it is a
-/// 4/7 flying artifact creature, and whenever it attacks the defending player mills four.
+/// opposing creature worth most whose ward it pays. Station: tap another creature of ours, one charge counter per
+/// power; at 9 it is a 4/7 flying artifact creature, and whenever it attacks the defending player mills four.
 fn freighter_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     if m != src || p != owner(g, src) {
         return Ok(());
     }
-    let mut picks: Vec<PermId> = vec![];
-    if let Some((t, s)) = super::blue_cards::best_own_etb(g, p, Some(src), false)
-        && s >= 2.0
-    {
-        picks.push(t);
-    }
-    if let Some(t) = super::common::best_opp_creature(g, p, |x| !picks.contains(&x))
-        && pval(g, t) >= 4.0
-    {
-        picks.push(t);
-    }
-    if picks.is_empty()
+    let person = crate::human::is_human(g, p);
+    // every creature it may target (a person's choice)
+    let all = |g: &Game| -> Vec<PermId> {
+        g.players
+            .iter()
+            .filter(|q| q.alive)
+            .flat_map(|q| q.perms.iter().copied())
+            .filter(|&x| x != src && g.is_creature(x) && !has_type(g, x, "spacecraft") && may_be_targeted(g, p, src, x))
+            .collect()
+    };
+    // the AI's: (candidate, group), our own first, then the opposing ones, best first
+    let ai = |g: &Game| -> Vec<(PermId, usize)> {
+        let mut picks: Vec<(PermId, usize)> = vec![];
+        if let Some((t, s)) = super::blue_cards::best_own_etb(g, p, Some(src), false)
+            && s >= 2.0
+        {
+            picks.push((t, 0));
+        }
+        let mut theirs: Vec<PermId> =
+            all(g).into_iter().filter(|&x| g.perm(x).owner != p && pval(g, x) >= 4.0).collect();
+        theirs.sort_by(|&a, &b| pval(g, b).total_cmp(&pval(g, a)));
+        picks.extend(theirs.into_iter().map(|x| (x, 1)));
+        picks
+    };
+    if (if person { all(g).is_empty() } else { ai(g).is_empty() })
         || !trigger_window(g, p, Some(src), "return up to two creatures to their owners' hands", Some(4.0))?
     {
         return Ok(());
     }
-    for t in picks {
-        if live(g, t) && (owner(g, t) == p || !untargetable(g, t)) {
-            bounce(g, t)?;
+    let targets = if person {
+        let prompt = "Specimen Freighter: return which creature to its owner's hand?";
+        person_targets(g, p, prompt, &all(g), 2, true)?
+    } else {
+        crate::engine::ward::ward_picks(g, p, &ai(g), &[1, 1])
+    };
+    // one ability: both wards are settled before either creature returns (CR 702.21a)
+    crate::engine::damage::targeted(g, p, &targets, |g| {
+        for &t in &targets {
+            if live(g, t) {
+                bounce(g, t)?;
+            }
         }
-    }
-    Ok(())
+        Ok(())
+    })
 }
 
 fn freighter_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {

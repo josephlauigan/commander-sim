@@ -64,10 +64,16 @@ fn target_count(c: &Ctx) -> usize {
     objects + distinct(c.rean_target, &c.cards) + distinct(c.counter, &c.also)
 }
 
+/// the spell an item is: an adventure or a split card's half as it was cast (`impls::faces`, CR 709.3a, 715.3b)
+fn spell_of_item(g: &Game, it: &StackItem) -> Option<CardId> {
+    it.card.map(|c| crate::impls::faces::cast_as(g, c, &it.ctx))
+}
+
 /// a permanent spell has no targets, an Aura's (and a bestowed card's) and an adventure's aside (CR 115.1, 303.4a):
 /// what one records is for its enters ability, which is not the spell's to change
 fn no_targets(g: &Game, it: &StackItem) -> bool {
-    let Some(c) = it.card.filter(|_| it.kind == crate::state::StackKind::Spell && !it.ctx.adventure) else {
+    let Some(c) = it.card.filter(|_| it.kind == crate::state::StackKind::Spell && it.ctx.mode != Some("adventure"))
+    else {
         return false;
     };
     let d = g.db.get(c);
@@ -228,7 +234,10 @@ fn new_targets_for(g: &Game, q: PlayerId, id: u32, misdirection: Option<CardId>,
         });
         return tg.map(|t| (legal::describe_target(g, q, t), New::Target(t))).collect();
     }
-    let (caster, Some(card)) = (it.controller, it.card) else { return vec![] };
+    // (an adventure or a split card's half is the spell whose targets these are, `impls::faces`)
+    let (caster, Some(card)) = (it.controller, it.card.map(|c| crate::impls::faces::cast_as(g, c, &it.ctx))) else {
+        return vec![];
+    };
     let now = old_targets(&it.ctx);
     if matches!(old, Old::Item(_)) {
         let mut out: Vec<(String, New)> = g
@@ -263,7 +272,8 @@ fn new_targets_for(g: &Game, q: PlayerId, id: u32, misdirection: Option<CardId>,
         let tg = crate::impls::slotted::may_take(g, caster, card, &it.ctx, i).into_iter();
         return tg.filter(|&t| t != old).map(|t| (legal::describe_target(g, q, t), New::Target(t))).collect();
     }
-    let mut all = legal::spell_targets(g, caster, card).unwrap_or_default();
+    // (at the spell's own X, and only what its chosen modes reach)
+    let mut all = legal::new_targets(g, caster, card, &it.ctx).unwrap_or_default();
     if let Some(spec) = crate::impls::common::cast_target_spec(g, card) {
         all = g
             .players
@@ -328,7 +338,7 @@ fn new_targets_for(g: &Game, q: PlayerId, id: u32, misdirection: Option<CardId>,
     all.into_iter()
         .filter(|&t| t != old && !taken(t))
         .filter(|&t| match t {
-            Target::Player(p) => p == caster || legal::player_targetable(g, p),
+            Target::Player(p) => crate::engine::values::may_target_player(g, caster, p, g.db.get(card).colors),
             Target::Perm(m) => g.perm(m).on_bf,
         })
         .map(|t| (legal::describe_target(g, q, t), New::Target(t)))
@@ -445,7 +455,7 @@ fn gy_choices(g: &Game, holder: PlayerId, c: CardId) -> Option<(usize, Vec<CardI
     if let Some((n, max_cmc, pw)) = super::specs::gy_spec(&name) {
         return Some((n, super::specs::gy_cands(g, holder, max_cmc, pw)));
     }
-    if name == super::cards::FAITH_AND_GRIEF {
+    if name == super::cards::FAITH_AND_GRIEF || name == "Faith & Grief" {
         let kinds = crate::cards::Types::union(crate::cards::Types::ARTIFACT, crate::cards::Types::ENCHANTMENT);
         let gy = g.player(holder).gy.iter().copied();
         return Some((2, gy.filter(|&x| g.db.get(x).types.has(kinds)).collect()));
@@ -496,7 +506,8 @@ pub fn own_gy_targets(g: &Game, q: PlayerId, holder: PlayerId, c: CardId, ctx: &
 pub(super) fn choose_new_targets(g: &mut Game, q: PlayerId, id: u32, what: &str, skip: Option<Old>) -> Res {
     let olds = item(g, id).map_or_else(Vec::new, |it| targets_of(g, it));
     // (cards in "your graveyard" are asked for together, below)
-    let card = item(g, id).and_then(|it| Some((it.controller, it.card?, it.ctx.clone())));
+    let card = item(g, id)
+        .and_then(|it| Some((it.controller, crate::impls::faces::cast_as(g, it.card?, &it.ctx), it.ctx.clone())));
     let own_gy = card.as_ref().is_some_and(|x| gy_choices(g, x.0, x.1).is_some());
     for old in olds.into_iter().filter(|&o| Some(o) != skip && !(own_gy && matches!(o, Old::Grave(_)))) {
         let news = new_targets_for(g, q, id, None, old);
@@ -595,7 +606,7 @@ pub fn specimen(g: &mut Game, p: PlayerId, m: PermId) -> Res {
         .iter()
         .rev()
         .filter(|it| it.kind == StackKind::Spell && !it.countered && single_target(g, it))
-        .filter(|it| it.card.is_some_and(|x| g.db.get(x).instant || g.db.get(x).sorcery))
+        .filter(|it| spell_of_item(g, it).is_some_and(|x| g.db.get(x).instant || g.db.get(x).sorcery))
         .map(|it| it.id)
         .filter(|&id| new_targets(g, p, id, None).iter().any(|n| n.1 == New::Target(Target::Perm(m))))
         .collect();
@@ -770,7 +781,7 @@ pub fn commandeer(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<String>> {
         .iter()
         .rev()
         .filter(|it| it.kind == StackKind::Spell && !it.countered)
-        .filter(|it| it.card.is_some_and(|x| !g.db.get(x).creature))
+        .filter(|it| spell_of_item(g, it).is_some_and(|x| !g.db.get(x).creature))
         .map(|it| it.id)
         .collect();
     if spells.is_empty() {

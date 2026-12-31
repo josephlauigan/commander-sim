@@ -600,6 +600,13 @@ fn kambal_gain_still_happens_when_opponent_loses_game() {
     let mut g = tbl();
     perm(&mut g, P0, "Kambal, Consul of Allocation");
     g.player_mut(P1).life = 1;
+    // (P1 is a person: the AI does not cast a spell that Kambal would take its last life for)
+    g.humans.add(
+        P1,
+        std::sync::Arc::new(ScriptHuman::from_fn(|r| {
+            if r.kind == "priority" { Answer::Action(json!({"do":"pass"})) } else { Answer::Decline }
+        })),
+    );
     let c = hand(&mut g, P1, &["Sol Ring"])[0];
     let _ = cast::cast_card(&mut g, P1, c, "hand", Ctx::default()).unwrap();
     assert!(!g.player(P1).alive);

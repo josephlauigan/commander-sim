@@ -467,7 +467,7 @@ fn scion_commander_seat_plays_seeded_games() {
     let db = db();
     let mut copies = 0;
     let mut acts = 0;
-    // (16 games: the copy comes up in under half of them, so a change to any card at the table moves which ones)
+    // (16 games: the copy comes up in under half of them)
     for seed in 1..=16u64 {
         let mut mine = seat_spec("scion_dragons_retired");
         mine.commander = db.id(SCION).unwrap();

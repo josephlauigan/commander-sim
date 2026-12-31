@@ -51,7 +51,6 @@ use crate::cards::{CardDb, Colors};
 use crate::engine::cast::{castable, casts_this_turn};
 use crate::engine::choice::Tgt;
 use crate::engine::control::{Duration, GoadFor, gain_control, goad};
-use crate::engine::life::prevents_damage;
 use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell};
 use crate::engine::repl;
 use crate::engine::stack::cast_window;
@@ -63,6 +62,7 @@ use crate::hooks::{Action, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::impls::combos::{Combo, Ready};
 use crate::impls::common::{AURA, AuraSpec, aura};
+use crate::impls::line_check::{self as check, Takes};
 use crate::impls::partials::eot_kw;
 use crate::state::{Ctx, DataKey, Game, Step, Val};
 use crate::sym::{Sym, intern};
@@ -91,7 +91,7 @@ fn owner(g: &Game, src: PermId) -> PlayerId {
 }
 
 fn live(g: &Game, m: PermId) -> bool {
-    g.perm(m).on_bf && !g.perm(m).phased
+    super::line_check::live(g, m)
 }
 
 fn pname(g: &Game, p: PlayerId) -> Sym {
@@ -278,7 +278,10 @@ pub fn flare_last_chance(g: &mut Game, q: PlayerId) -> Res<bool> {
             die(g, f, "sac")?;
         }
         None => {
-            pay_spell(g, q, c, 2, "WW", false)?;
+            if !pay_spell(g, q, c, 2, "WW", false)? {
+                g.player_mut(q).hand.push(c); // unpaid: the card stays in hand
+                return Ok(false);
+            }
         }
     }
     let pl = g.player_mut(q);
@@ -301,10 +304,7 @@ fn one_spell(g: &Game, _src: Src, caster: PlayerId, c: CardId, _zone: Sym) -> bo
 /// the 5 damage's worth: a player it kills (9), else the best creature it kills (its value less the enchantment's)
 fn noon_value(g: &Game, p: PlayerId) -> f64 {
     let n = 5i32.saturating_mul(crate::engine::combat::fiery(g, p));
-    let lethal = g.opps(p).any(|q| {
-        let x = g.player(q);
-        x.life <= n && !x.life_locked && !prevents_damage(g, q, Some(p))
-    });
+    let lethal = g.opps(p).any(|q| crate::engine::life::damage_kills(g, Some(p), None, q, 5));
     if lethal {
         return 9.0;
     }
@@ -356,7 +356,7 @@ fn noon_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
         };
         cs.get(k).copied().map(Tgt::from)
     } else {
-        crate::impls::t3::best_any_pick(g, p, 5)
+        crate::impls::t3::best_any_pick(g, p, 5, Some(src))
     };
     let Some(t) = target else { return Ok(false) };
     let target = match t {
@@ -364,7 +364,9 @@ fn noon_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
         Tgt::Player(q) => crate::human::Target::Player(q),
         _ => unreachable!(),
     };
-    pay(g, p, 4, "R", false)?;
+    if !pay(g, p, 4, "R", false)? {
+        return Ok(false);
+    }
     let cd = g.perm(src).card();
     crate::glog!(g, "  {} sacrifices {NOON}: 5 damage", pname(g, p));
     die(g, src, "sac")?;
@@ -386,7 +388,7 @@ fn noon_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
         rule,
         |g, ts, _| {
             for &t in ts {
-                crate::impls::t3::hit_any(g, p, Tgt::from(t), 5)?;
+                crate::impls::t3::hit_any(g, p, Tgt::from(t), 5, Some(src))?;
             }
             Ok(())
         },
@@ -775,6 +777,9 @@ fn rionya_ready(g: &Game, p: PlayerId) -> Ready {
         return no();
     }
     let Some(r) = on_bf(g, p, RIONYA) else { return no() };
+    if rionya_takes(g, p).is_empty() {
+        return no();
+    }
     let cel = g
         .player(p)
         .perms
@@ -787,6 +792,11 @@ fn rionya_ready(g: &Game, p: PlayerId) -> Ready {
     }
 }
 
+/// infinite combats
+fn rionya_takes(g: &Game, p: PlayerId) -> Takes {
+    check::attacked(g, p, false)
+}
+
 pub static COMBOS: [Combo; 1] = [Combo {
     name: "Rionya, Fire Dancer + Combat Celebrant",
     groups: &[&[RIONYA], &[CELEBRANT]],
@@ -794,6 +804,7 @@ pub static COMBOS: [Combo; 1] = [Combo {
     mana: (0, ""),
     finish: None,
     xcost: &[],
+    takes: Some(rionya_takes),
     steps: &[],
 }];
 

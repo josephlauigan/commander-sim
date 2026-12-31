@@ -13,7 +13,7 @@
 //!   Symposium) copy him when it is high.
 //! - Stats for `--analyze`: `gl_*` counters (steals, rounds held, crown changes, entries, damage by stolen creatures).
 
-use crate::engine::mana::{can_pay_spell, cost_of};
+use crate::engine::mana::{can_pay_price, cost_of};
 use crate::engine::values::{epow, pval, untargetable};
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry};
@@ -101,9 +101,9 @@ pub fn attack_targets(g: &Game, p: PlayerId, opps: Vec<PlayerId>) -> Vec<PlayerI
             let x = g.perm(m);
             g.is_creature(m) && !x.tapped && !x.noatk && !x.sick
         })
-        .map(|&m| epow(g, m))
+        .map(|&m| crate::engine::damage::amount(g, Some(p), Some(m), mon, epow(g, m).max(0)))
         .sum();
-    if power >= g.player(mon).life {
+    if crate::engine::life::amount_kills(g, Some(p), mon, power) {
         return opps;
     }
     opps.into_iter().filter(|&q| q != mon).collect()
@@ -165,7 +165,7 @@ pub fn unsummon_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>
     if g.active == Some(p) {
         // our own turn, after combat: a stalled crown is moved on
         let (gn, pips) = cost_of(g, p, c);
-        if post != Some(true) || !can_pay_spell(g, p, c, gn, &pips, false) {
+        if post != Some(true) || !can_pay_price(g, p, c, gn, &pips, false) {
             return Ok(vec![]);
         }
         let Some(_) = own_turn_recrown(g, p, gn + pips.len() as u32) else { return Ok(vec![]) };
@@ -183,7 +183,7 @@ pub fn unsummon_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>
     let v = recrown_value(g, p);
     let (gn, pips) = cost_of(g, p, c);
     // the mana for Unsummon and then Garland (4) must be there on our turn: untapped lands now are for Unsummon only
-    if v < 2.5 || !can_pay_spell(g, p, c, gn, &pips, false) || g.perm(m).token {
+    if v < 2.5 || !can_pay_price(g, p, c, gn, &pips, false) || g.perm(m).token {
         return Ok(vec![]);
     }
     Ok(vec![Opt {

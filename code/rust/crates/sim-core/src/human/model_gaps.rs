@@ -8,8 +8,8 @@
 
 use super::abilities::{LandAbility, Why, ability};
 use super::{choices, mana};
+use crate::engine;
 use crate::engine::stack::ability_run;
-use crate::engine::{self, zones};
 use crate::flow::Res;
 use crate::ids::{PermId, PlayerId};
 use crate::state::Game;
@@ -58,10 +58,6 @@ fn maelstrom(g: &mut Game, p: PlayerId, l: PermId) -> Res<Why> {
             crate::glog!(g, "    {} finds nothing", g.player(p).name);
             return Ok(());
         };
-        if let Some(a) = zones::agent_for(g, p) {
-            zones::agent_take(g, a, p, c); // Opposition Agent
-            return Ok(());
-        }
         let pl = g.player_mut(p);
         pl.hand.push(c);
         pl.seen.insert(c);

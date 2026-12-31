@@ -41,11 +41,12 @@
 //! paying for the first Twinflame (the mana must be open), the Regrowth copy's cast triggers.
 
 use super::combos::{Combo, Ready, Step, StepKind, done, no_keys, no_src};
+use super::line_check::{self as check, Takes};
 use super::t6_combos_godo::{affordable, bf, bf_last, cname, cost, in_hand, in_lib, live, nm, no, ok_ready};
 use crate::cards::Colors;
 use crate::engine::cast::castable;
 use crate::engine::life::check_state;
-use crate::engine::mana::{can_pay_spell, pay_spell};
+use crate::engine::mana::{can_pay_price, pay_price};
 use crate::engine::repl;
 use crate::engine::stack::cast_window;
 use crate::engine::zones::{TOKEN_CAP, Tokens, make_tokens};
@@ -230,11 +231,11 @@ fn cast_from_hand(g: &mut Game, p: PlayerId, name: &str) -> Res<bool> {
         return Ok(false);
     }
     let (gn, pips) = cost(g, p, c);
-    if !can_pay_spell(g, p, c, gn, &pips, false) {
+    if !can_pay_price(g, p, c, gn, &pips, false) {
         return Ok(false);
     }
     g.combo_spell = true;
-    let pay = |h: &mut Game| pay_spell(h, p, c, gn, &pips, false);
+    let pay = |h: &mut Game| pay_price(h, p, c, gn, &pips, false);
     let r = crate::engine::cast::cast_held(g, p, c, "hand", "hand", Ctx::default(), pay);
     g.combo_spell = false;
     Ok(r?.resolved())
@@ -247,15 +248,30 @@ fn astral_in_hand(g: &Game, p: PlayerId) -> bool {
     castable(g, p, c, "hand") && affordable(g, p, &[cost(g, p, c)])
 }
 
+/// unbounded hasty attackers, one attack with any number of them
+fn swarm_takes(g: &Game, p: PlayerId) -> Takes {
+    check::token_attack(g, p, true)
+}
+
 fn ready_mirror(g: &Game, p: PlayerId) -> Ready {
-    if !precombat(g, p) || mirror_artifact(g, p).is_none() || !astral_in_hand(g, p) {
+    // the copies are Astral Dragon's enters trigger
+    if !precombat(g, p)
+        || mirror_artifact(g, p).is_none()
+        || !astral_in_hand(g, p)
+        || !check::enters_work(g, p, true)
+        || swarm_takes(g, p).is_empty()
+    {
         return no();
     }
     ok_ready()
 }
 
 fn ready_miirym(g: &Game, p: PlayerId) -> Ready {
-    if bf(g, p, MIIRYM).is_none() || bf(g, p, SEASON).is_none() || !astral_in_hand(g, p) {
+    if bf(g, p, MIIRYM).is_none()
+        || bf(g, p, SEASON).is_none()
+        || !astral_in_hand(g, p)
+        || !check::enters_work(g, p, true)
+    {
         return no();
     }
     ok_ready()
@@ -264,7 +280,15 @@ fn ready_miirym(g: &Game, p: PlayerId) -> Ready {
 /// Twinflame ({1}{R}) and the Regrowth copy ({1}{G}) from open mana, plus the second Twinflame's strive ({2}{R}): the
 /// loop gains mana only once Twinflame copies two or more Garths (see the module comment)
 pub fn ready_garth(g: &Game, p: PlayerId) -> Ready {
-    if !precombat(g, p) || bf(g, p, SEASON).is_none() || plain_garth(g, p).is_none() || spark_garth(g, p).is_none() {
+    // the token Garths' abilities and Twinflame, returned and cast again
+    if !precombat(g, p)
+        || bf(g, p, SEASON).is_none()
+        || plain_garth(g, p).is_none()
+        || !spark_garth(g, p).is_some_and(|m| check::works(g, p, m))
+        || swarm_takes(g, p).is_empty()
+        || !check::graveyard_works(g, p) // Regrowth takes Twinflame back from it
+        || !in_hand(g, p, TWINFLAME).is_some_and(|c| check::recasts(g, p, c, "hand"))
+    {
         return no();
     }
     let (Some(t), Some(rg)) = (in_hand(g, p, TWINFLAME), g.db.id(REGROWTH)) else { return no() };
@@ -313,10 +337,12 @@ fn miirym_keys(g: &Game, p: PlayerId) -> Vec<PermId> {
 fn cast_twinflame(g: &mut Game, p: PlayerId) -> Res<bool> {
     let (Some(c), Some(target)) = (in_hand(g, p, TWINFLAME), spark_garth(g, p)) else { return Ok(false) };
     let (gn, pips) = cost(g, p, c);
-    if !castable(g, p, c, "hand") || !can_pay_spell(g, p, c, gn, &pips, false) {
+    if !castable(g, p, c, "hand") || !can_pay_price(g, p, c, gn, &pips, false) {
         return Ok(false);
     }
-    pay_spell(g, p, c, gn, &pips, false)?;
+    if !pay_price(g, p, c, gn, &pips, false)? {
+        return Ok(false);
+    }
     let hand = &mut g.player_mut(p).hand;
     if let Some(i) = hand.iter().position(|&x| x == c) {
         hand.remove(i);
@@ -335,7 +361,7 @@ fn cast_twinflame(g: &mut Game, p: PlayerId) -> Res<bool> {
     let mut made = 0;
     if live(g, target) {
         let exc = CopyExc { haste: true, not_legendary: true, ..CopyExc::default() };
-        for _ in 0..repl::tokens(g, who, 1).min(2) {
+        for _ in 0..repl::creature_tokens(g, who, 1).min(6) {
             if let Some(t) = crate::engine::zones::enter_copy_of(g, who, target, Some(exc))?
                 && g.perm(t).on_bf
             {
@@ -375,10 +401,12 @@ fn cast_regrowth_copy(g: &mut Game, p: PlayerId) -> Res<bool> {
         return Ok(false);
     }
     let (gn, pips) = cost(g, p, rg);
-    if !can_pay_spell(g, p, rg, gn, &pips, false) {
+    if !can_pay_price(g, p, rg, gn, &pips, false) {
         return Ok(false);
     }
-    pay_spell(g, p, rg, gn, &pips, false)?;
+    if !pay_price(g, p, rg, gn, &pips, false)? {
+        return Ok(false);
+    }
     crate::glog!(g, "  {} casts a copy of Regrowth", g.player(p).name);
     let Some((who, _)) = cast_window(g, p, rg, "copy", Ctx::default(), 6.0, vec![])? else { return Ok(false) };
     // taken: "a card in your graveyard" is the new controller's to choose
@@ -492,6 +520,7 @@ pub static COMBOS: [Combo; 3] = [
         finish: None,
         xcost: &[],
         steps: &MIRROR_STEPS,
+        takes: Some(swarm_takes),
     },
     Combo {
         name: "Miirym + Astral Dragon + Doubling Season",
@@ -501,6 +530,7 @@ pub static COMBOS: [Combo; 3] = [
         finish: Some(dragon_flood),
         xcost: &[],
         steps: &MIIRYM_STEPS,
+        takes: None,
     },
     Combo {
         name: "Garth One-Eye + Twinflame + Spark Double + Doubling Season",
@@ -510,5 +540,6 @@ pub static COMBOS: [Combo; 3] = [
         finish: None,
         xcost: &[],
         steps: &GARTH_STEPS,
+        takes: Some(swarm_takes),
     },
 ];

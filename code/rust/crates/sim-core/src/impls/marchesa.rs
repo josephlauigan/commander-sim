@@ -239,7 +239,9 @@ fn thief_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, 2, "UB", false) {
         return Ok(false);
     }
-    pay_spell(g, p, c, 2, "UB", false)?;
+    if !pay_spell(g, p, c, 2, "UB", false)? {
+        return Ok(false);
+    }
     cast_card(g, p, c, "hand", Ctx::default())?;
     Ok(true)
 }
@@ -504,7 +506,9 @@ fn stairwell_ai_pays(g: &mut Game, src: PermId, p: PlayerId, age: i64) -> Res<bo
     if !stair_live(g, src) || !can_pay(g, p, n, &pips, false) {
         return Ok(false);
     }
-    pay(g, p, n, &pips, false)?;
+    if !pay(g, p, n, &pips, false)? {
+        return Ok(false);
+    }
     crate::glog!(g, "    {} pays {{{}}}{} for Tombstone Stairwell", g.player(p).name, n, pips.replace('B', "{B}"));
     Ok(true)
 }
@@ -756,7 +760,10 @@ fn mon_tier(g: &Game, p: PlayerId, m: PermId) -> u8 {
             && x.orig == p
             && !g.player(p).is_commander(cd)
             && !repl::no_graveyard(g, p)
-            && ((has(g, p, Tag::Mikaeus) && d.creature && !d.tag(Tag::Human) && !d.tag(Tag::Mikaeus) && !x.undying)
+            && ((has(g, p, Tag::Mikaeus)
+                && d.creature
+                && !crate::engine::chars::is_human_creature(g, m)
+                && !d.tag(Tag::Mikaeus))
                 || d.has_kw("undying"));
         if back {
             return 1;

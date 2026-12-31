@@ -14,8 +14,10 @@ use crate::engine::removal::apply_removal;
 use crate::engine::repl;
 use crate::engine::stack::may_target_window;
 use crate::engine::stack::{ability_window, trigger_window};
+use crate::engine::tutors::shuffle_only;
 use crate::engine::tutors::{card_worth, shuffle_library, tutor, tutor_to_top};
 use crate::engine::values::{artifact_perms, epow, etgh, has_type, pval, threat, untargetable};
+use crate::engine::zones::take_found;
 use crate::engine::zones::{
     Enter, Tokens, die, discard_cards, draw, enter, make_tokens, max_by, mill, minus_counter, searchable,
 };
@@ -106,7 +108,7 @@ fn urza_mana(g: &Game, _src: Src, p: PlayerId, u: &[Unit]) -> Vec<Unit> {
 /// {5}: shuffle, then play the top card for free
 fn urza_five(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     let Some(post) = post else { return Ok(vec![]) };
-    if !can_pay(g, p, 5, "", false) || g.player(p).library.len() < 5 {
+    if !can_pay(g, p, 5, "", false) || !crate::ai::guards::may_draw_keeping(g, p, 1, 5) {
         return Ok(vec![]);
     }
     Ok(vec![ability(if post { 1.5 } else { 0.8 }, "Urza: free card".into(), src, urza_go, 0)])
@@ -116,7 +118,9 @@ fn urza_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !can_pay(g, p, 5, "", false) {
         return Ok(false);
     }
-    pay(g, p, 5, "", false)?;
+    if !pay(g, p, 5, "", false)? {
+        return Ok(false);
+    }
     urza_top(g, src, p)?;
     Ok(true)
 }
@@ -127,7 +131,7 @@ pub fn urza_top(g: &mut Game, src: PermId, p: PlayerId) -> Res {
         if g.player(p).library.is_empty() {
             return Ok(());
         }
-        shuffle_library(g, p);
+        shuffle_only(g, p); // not a search: nothing that watches searches sees it
         let c = g.player_mut(p).library.pop().unwrap();
         crate::glog!(g, "  Urza: {} off the top, free", g.db.get(c).name);
         if crate::human::is_human(g, p) {
@@ -144,12 +148,16 @@ pub fn urza_top(g: &mut Game, src: PermId, p: PlayerId) -> Res {
             } else {
                 g.player_mut(p).exile.push(c);
             }
-        } else if castable(g, p, c, "exile") && !d.tag(Tag::Ctr) {
+        } else if castable(g, p, c, "exile")
+            && !d.tag(Tag::Ctr)
+            && !crate::engine::hooks::would_be_cast_countered(g, p, c, 0, false)
+            && let Some(ctx) = crate::impls::vivi_cards::effect_ctx(g, p, c, None)?
+        {
             let lend = |h: &mut Game| {
                 h.player_mut(p).hand.push(c);
                 Ok(true)
             };
-            if !crate::engine::cast::cast_held(g, p, c, "hand", "exile", Ctx::default(), lend)?.was_cast() {
+            if !crate::engine::cast::cast_held(g, p, c, "hand", "exile", ctx, lend)?.was_cast() {
                 g.player_mut(p).exile.push(c);
             }
         } else {
@@ -224,9 +232,13 @@ fn tezz_minus(g: &mut Game, p: PlayerId, src: PermId) -> Res {
     if let Some(c) =
         first_max(&cs, |c| (pref.contains(&&*g.db.get(c).name), card_worth(g, p, c, false), g.db.get(c).cmc))
     {
-        remove_card(&mut g.player_mut(p).library, c);
+        let found = take_found(g, p, c);
         shuffle_library(g, p);
-        enter(g, p, c, Enter::default())?;
+        if found {
+            enter(g, p, c, Enter::default())?;
+        }
+    } else {
+        shuffle_library(g, p);
     }
     Ok(())
 }
@@ -316,9 +328,13 @@ fn whir(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
     if let Some(y) =
         first_max(&cs, |y| (IC_COMBO_ART.contains(&&*g.db.get(y).name), card_worth(g, p, y, false), g.db.get(y).cmc))
     {
-        remove_card(&mut g.player_mut(p).library, y);
+        let found = take_found(g, p, y);
         shuffle_library(g, p);
-        enter(g, p, y, Enter::default())?;
+        if found {
+            enter(g, p, y, Enter::default())?;
+        }
+    } else {
+        shuffle_library(g, p);
     }
     Ok("gy")
 }
@@ -378,7 +394,9 @@ fn kinnan_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !can_pay(g, p, 5, "GU", false) {
         return Ok(false);
     }
-    pay(g, p, 5, "GU", false)?;
+    if !pay(g, p, 5, "GU", false)? {
+        return Ok(false);
+    }
     if !ability_window(g, p, Some(src), "look at the top five", None, None)? {
         return Ok(true);
     }
@@ -513,25 +531,43 @@ pub(crate) fn kiki_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<b
     }
     g.perm_mut(src).tapped = true;
     let label = format!("copy {}", g.perm(t).name);
-    let mut t = t;
-    if !ability_window(
-        g,
-        p,
-        Some(src),
-        &label,
-        None,
-        crate::engine::stack::aim(&mut t, move |g: &Game, n| {
+    let rule = crate::state::AimRule {
+        ok: std::sync::Arc::new(move |g: &Game, n| {
             crate::engine::stack::rule::yours(p)(g, n) && !crate::cardcode::is_legendary(g, n)
         }),
-    )? || !on(g, p, t)
-    {
-        return Ok(true);
-    }
-    if let Some(c) = crate::engine::zones::enter_copy_of(g, p, t, None)? {
-        let x = g.perm_mut(c);
-        x.sick = false;
-        x.temp = true;
-    }
+        more: false,
+        each: false,
+        any: false,
+        numbered: None,
+    };
+    let aimed = [crate::human::Target::Perm(t)];
+    crate::engine::stack::ability_run_at(g, p, Some(src), None, &label, None, &aimed, rule, |g, ts, is_copy| {
+        let Some(&crate::human::Target::Perm(mut t)) = ts.first() else { return Ok(()) };
+        // a copy of the ability may take a new target: the person's choice
+        if is_copy && crate::human::is_human(g, p) {
+            let cs: Vec<PermId> = g
+                .player(p)
+                .perms
+                .iter()
+                .copied()
+                .filter(|&c| g.is_creature(c) && !crate::cardcode::is_legendary(g, c))
+                .collect();
+            let prompt = "The copy of Kiki-Jiki's ability: copy which creature?";
+            if let Some(x) = crate::human::cards::pick_perm(g, p, "target", prompt, &cs, Some("keep the target"))? {
+                t = x;
+            }
+        }
+        if !on(g, p, t) {
+            return Ok(());
+        }
+        if let Some(c) = crate::engine::zones::enter_copy_of(g, p, t, None)? {
+            let x = g.perm_mut(c);
+            x.sick = false;
+            x.temp = true;
+        }
+        Ok(())
+    })?;
+
     Ok(true)
 }
 
@@ -781,10 +817,14 @@ fn zur(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId) -> Res
         let name = &*g.db.get(c).name;
         (ZUR_PREF.iter().position(|&n| n == name).unwrap_or(99), -card_worth(g, p, c, false))
     }) else {
+        shuffle_library(g, p);
         return Ok(vec![]);
     };
-    remove_card(&mut g.player_mut(p).library, c);
+    let found = take_found(g, p, c);
     shuffle_library(g, p);
+    if !found {
+        return Ok(vec![]);
+    }
     let host = zur_host(g, p, src, c).flatten();
     g.attach_to = host;
     // a lock Aura (Arrest ...) has no enter hook of its own that honours `attach_to`: its removal code picks a target
@@ -808,6 +848,11 @@ fn conf_dmg(g: &Game, src: Src, p: PlayerId) -> bool {
     p == owner(g, src)
 }
 
+/// you have shroud
+fn conf_shroud(g: &Game, src: Src, p: PlayerId) -> bool {
+    p == owner(g, src)
+}
+
 /// skip your draw step
 fn conf_draw(g: &Game, src: Src, p: PlayerId) -> i32 {
     (p == owner(g, src)) as i32
@@ -821,7 +866,10 @@ fn conf_up(g: &mut Game, src: Src, p: PlayerId) -> Res {
     if !trigger_window(g, p, Some(src), "sacrifice unless you discard", None)? || !on(g, p, src) {
         return Ok(());
     }
-    if !g.player(p).hand.is_empty() { discard_worst(g, p, 1) } else { die(g, src, "sac") }
+    let discards = !g.player(p).hand.is_empty()
+        && (!crate::human::is_human(g, p)
+            || crate::human::choices::yes_no(g, p, &format!("Discard a card to keep {}?", g.perm(src).name))?);
+    if discards { discard_worst(g, p, 1) } else { die(g, src, "sac") }
 }
 
 /// opponents' extra draws become yours
@@ -848,7 +896,7 @@ fn copy_ench(g: &mut Game, _p: PlayerId, _c: CardId) -> Option<CopyOf> {
 
 /// +1: mill two (the opponent with the most cards), draw
 fn jace_plus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
-    let opps: Vec<PlayerId> = g.opps(p).collect();
+    let opps = crate::engine::choice::target_opps(g, p);
     let q = if opps.is_empty() { p } else { max_by(&opps, |q| g.player(q).library.len() as f64).unwrap() };
     mill(g, q, 2)?;
     draw(g, p, 1, false)
@@ -951,7 +999,9 @@ fn yawg_prol(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !can_pay(g, p, 0, "BB", false) || g.player(p).hand.is_empty() {
         return Ok(false);
     }
-    pay(g, p, 0, "BB", false)?;
+    if !pay(g, p, 0, "BB", false)? {
+        return Ok(false);
+    }
     discard_worst(g, p, 1)?;
     if ability_window(g, p, Some(src), "proliferate", None, None)? {
         crate::impls::common::proliferate(g, p, 1)?;
@@ -1013,8 +1063,10 @@ pub fn yawg_defend(g: &mut Game, src: Src, d: PlayerId, p: PlayerId, atk: &[Perm
 /// shadow; returns for B when another creature of yours dies
 fn traitor(g: &mut Game, c: CardId, p: PlayerId, _m: PermId) -> Res {
     if g.player(p).gy.contains(&c) && can_pay(g, p, 0, "B", false) {
+        if !pay(g, p, 0, "B", false)? {
+            return Ok(()); // it stays in the graveyard
+        }
         remove_card(&mut g.player_mut(p).gy, c);
-        pay(g, p, 0, "B", false)?;
         enter(g, p, c, Enter::default())?;
     }
     Ok(())
@@ -1043,7 +1095,9 @@ fn wishclaw_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if g.perm(src).tapped || !can_pay(g, p, 1, "", false) {
         return Ok(false);
     }
-    pay(g, p, 1, "", false)?;
+    if !pay(g, p, 1, "", false)? {
+        return Ok(false);
+    }
     g.perm_mut(src).tapped = true;
     if !ability_window(g, p, Some(src), "search for a card", Some(7.0), None)? {
         return Ok(true);
@@ -1120,6 +1174,7 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     r.card(db, "Zur the Enchanter")?.attack = Some(zur);
     let c = r.card(db, "Solitary Confinement")?;
     c.prevent_damage = Some(conf_dmg);
+    c.player_shroud = Some(conf_shroud);
     c.skip_draw = Some(conf_draw);
     c.upkeep = Some(conf_up);
     r.card(db, "Notion Thief")?.steal_draw = Some(thief);

@@ -29,7 +29,7 @@ fn priority(r: &Request) -> bool {
     r.kind == "priority" || r.kind == "respond"
 }
 fn game() -> Game {
-    let mut g = table(&["tymna_esior", "seph", "zirda"]);
+    let mut g = table(&["tymna_esior", "seph", "loot_retired"]);
     g.active = Some(P1);
     g.step = Step::Main1;
     for p in [P0, P1, P2] {

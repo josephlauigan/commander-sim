@@ -295,6 +295,10 @@ pub struct CardDef {
     pub hybrid: Box<str>,
     /// how many {X} symbols its printed cost has (practice mode asks the person for X when it is not 0)
     pub xcount: u32,
+    /// it can draw (or mill, or exile from) its controller's library with nothing to choose (`RawCard::takes`)
+    pub takes_own: bool,
+    /// ... another player's library
+    pub takes_others: bool,
     /// the condition a land enters untapped under, if its text has one
     pub enters_rule: Option<EnterRule>,
     /// a land's basic land types, as colours (Plains W ... Forest G)
@@ -347,8 +351,16 @@ impl CardDef {
         }
         // The legacy hand-tagged record includes the kicker in the mana cost. Keep the printed cost here;
         // casting code pays the optional {2}{B} separately when the target needs it.
-        let (generic, pips, cmc) =
-            if r.name == "Bloodchief's Thirst" { (0, "B", 1) } else { (r.generic, r.pips.as_str(), d.cmc) };
+        let (generic, pips, cmc) = match r.name.as_str() {
+            "Bloodchief's Thirst" => (0, "B", 1),
+            // a split card's mana value and colours are both halves' anywhere but the stack (CR 202.3d, 709.4): its
+            // casts pay one half's cost, and the spell on the stack is that half (`impls/faces.rs`)
+            "Invert // Invent" => (r.generic, r.pips.as_str(), 7),
+            "Wear // Tear" => (r.generic, r.pips.as_str(), 3),
+            "Spite // Malice" => (r.generic, r.pips.as_str(), 8),
+            "Expansion // Explosion" => (r.generic, r.pips.as_str(), 6),
+            _ => (r.generic, r.pips.as_str(), d.cmc),
+        };
         let start_loyalty = match &r.start_loyalty {
             None => None,
             Some(s) => Some(s.parse::<i32>().map_err(|_| at(format!("starting loyalty {s:?}")))?),
@@ -383,7 +395,14 @@ impl CardDef {
             } else if r.kws.iter().any(|k| k == "devoid") {
                 Colors::NONE // devoid (CR 702.114a): colourless in every zone, whatever the cost shows (identity is unchanged)
             } else {
-                Colors::from_letters(&r.pips).union(Colors::from_letters(&r.hybrid.concat()))
+                let other_half = match r.name.as_str() {
+                    "Wear // Tear" => "W",
+                    "Spite // Malice" => "B",
+                    _ => "",
+                };
+                Colors::from_letters(&r.pips)
+                    .union(Colors::from_letters(&r.hybrid.concat()))
+                    .union(Colors::from_letters(other_half))
             },
             identity: r.identity.as_deref().map(Colors::from_letters),
             counters_mult: repl::counters_mult_of(&abilities),
@@ -398,6 +417,11 @@ impl CardDef {
             phyrexian: r.phyrexian.as_str().into(),
             hybrid: r.hybrid.concat().into(),
             xcount: r.xcount,
+            // (and the tags the upkeep takes a card for, whatever the card's text says: an engine's draw, Panoptic
+            // Mirror's copy of a draw spell)
+            takes_own: r.takes.contains('s')
+                || ["eng", "bolas", "spider", "panoptic"].iter().any(|t| r.tags.contains_key(*t)),
+            takes_others: r.takes.contains('o'),
             enters_rule: match &r.enters_rule {
                 Some(v) => Some(EnterRule::from_json(v).map_err(at)?),
                 None => None,
@@ -447,6 +471,7 @@ pub fn engine_made() -> Vec<RawCard> {
         phyrexian: String::new(),
         hybrid: vec![],
         xcount: 0,
+        takes: String::new(),
         enters_rule: None,
         land_types: vec![],
         basic: false,
@@ -494,35 +519,53 @@ pub fn engine_made() -> Vec<RawCard> {
         b.derived = b.compute_derived();
         out.push(b);
     }
-    // the other prepared cards' back faces, at their printed costs: the locks and the counterspells read them
-    for (name, types, generic, pips) in
-        [("All Aboard", "I", 0, "U"), ("Heroic Stanza", "S", 1, "W"), ("Bloodletting", "S", 0, "B")]
-    {
-        let mut b = r.clone();
-        b.name = name.into();
-        b.types = types.into();
-        b.generic = generic;
-        b.pips = pips.into();
-        b.tags = indexmap::IndexMap::new();
-        b.derived = b.compute_derived();
-        out.push(b);
+    // the halves of split cards and the spells of adventure cards (`impls/faces.rs`), with their printed costs
+    // name, types, generic, pips, hybrid pips, tags
+    type Face<'a> = (&'a str, &'a str, u32, &'a str, &'a str, &'a [(&'a str, &'a str)]);
+    let faces: [Face; 15] = [
+        ("Embereth Blaze", "I", 1, "R", "", &[]),
+        ("Petty Theft", "I", 1, "U", "", &[]),
+        ("Fertile Footsteps", "S", 2, "G", "", &[]),
+        ("Faith & Grief", "S", 3, "WW", "", &[]),
+        ("Invert", "I", 0, "U", "UR", &[]),
+        ("Invent", "I", 4, "UR", "", &[]),
+        ("Wear", "I", 1, "R", "", &[("rem", "destroy"), ("tgt", "a")]),
+        ("Tear", "I", 0, "W", "", &[("rem", "destroy"), ("tgt", "e")]),
+        ("Spite", "I", 3, "U", "", &[("ctr", "nc")]),
+        ("Malice", "I", 3, "B", "", &[("rem", "destroy"), ("noregen", ""), ("nonblack", "")]),
+        ("Expansion", "I", 0, "UU", "URUR", &[]),
+        ("Explosion", "I", 0, "UURR", "", &[]),
+        // the back faces of prepared cards that a lock is asked about (`mine::copy_allowed`)
+        ("All Aboard", "I", 0, "U", "", &[]),
+        ("Heroic Stanza", "S", 1, "", "WB", &[]),
+        ("Bloodletting", "S", 0, "B", "", &[]),
+    ];
+    for (name, types, generic, pips, hybrid, tags) in faces {
+        let mut f = r.clone();
+        f.name = name.into();
+        f.types = types.into();
+        f.generic = generic;
+        f.pips = pips.into();
+        f.hybrid = if hybrid.is_empty() { vec![] } else { vec![hybrid.into()] };
+        f.xcount = u32::from(name == "Explosion"); // {X}{U}{U}{R}{R}
+        f.tags = tags
+            .iter()
+            .map(|&(k, v)| {
+                (k.to_string(), if v.is_empty() { TagValue::Flag(true) } else { TagValue::Value(v.to_string()) })
+            })
+            .collect();
+        f.derived = f.compute_derived();
+        out.push(f);
     }
-    // the adventure halves (`impls::common::adventure_half`): the locks and the counterspells read them
-    for (name, types, generic, pips) in [
-        ("Petty Theft", "I", 1, "U"),
-        ("Fertile Footsteps", "S", 2, "G"),
-        ("Overture", "S", 4, "UU"),
-        ("Faith & Grief", "S", 3, "WW"),
-    ] {
-        let mut b = r.clone();
-        b.name = name.into();
-        b.types = types.into();
-        b.generic = generic;
-        b.pips = pips.into();
-        b.tags = indexmap::IndexMap::new();
-        b.derived = b.compute_derived();
-        out.push(b);
-    }
+    let mut overture = r.clone();
+    overture.name = "Overture".into();
+    overture.types = "S".into();
+    overture.generic = 4;
+    overture.pips = "UU".into();
+    overture.tags.clear();
+    overture.subtypes = vec!["adventure".into()];
+    overture.derived = overture.compute_derived();
+    out.push(overture);
     out
 }
 

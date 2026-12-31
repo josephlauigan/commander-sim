@@ -52,7 +52,9 @@
 
 use crate::cards::{CardDb, Colors};
 use crate::engine::cast::{additional_cost, cast_card, castable, spell_targets};
-use crate::engine::mana::{can_pay, can_pay_spell, cost_of, cost_of_free, pay, pay_spell, restr_ok, total_mana};
+use crate::engine::mana::{
+    can_pay, can_pay_price, can_pay_spell, cost_of, cost_of_free, pay, pay_price, pay_spell, restr_ok, total_mana,
+};
 use crate::engine::pool::Kind;
 use crate::engine::pool::Restr;
 use crate::engine::repl;
@@ -178,17 +180,17 @@ pub fn eminence(g: &Game, p: PlayerId, c: CardId) -> i32 {
     }
     let pl = g.player(p);
     let zone = pl.commanders().any(|x| pl.cmd_zone_of(x) && cname(g, x) == UR_DRAGON) as i32;
-    -(zone + named(g, p, UR_DRAGON).len() as i32)
+    -(zone + named(g, p, UR_DRAGON).into_iter().filter(|&m| !g.perm(m).neutered).count() as i32)
 }
 
 /// Dracogenesis: you may cast Dragon spells without paying their mana costs
 pub fn free_dragon(g: &Game, p: PlayerId, c: CardId) -> bool {
-    dragon_card(g, c) && !named(g, p, DRACOGENESIS).is_empty()
+    dragon_card(g, c) && named(g, p, DRACOGENESIS).iter().any(|&m| !g.perm(m).neutered)
 }
 
 /// Morophon: spells of the chosen type cost {W}{U}{B}{R}{G} less (only coloured mana), once per Morophon
 pub fn morophon_pips(g: &Game, p: PlayerId, c: CardId, pips: &mut String) {
-    for m in named(g, p, MOROPHON) {
+    for m in named(g, p, MOROPHON).into_iter().filter(|&m| !g.perm(m).neutered) {
         if chosen(g, m).is_some_and(|t| of_type(g, c, t)) {
             for col in ['W', 'U', 'B', 'R', 'G'] {
                 if let Some(i) = pips.find(col) {
@@ -295,8 +297,7 @@ fn ur_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId) 
         crate::glog!(g, "    {} puts {} onto the battlefield (The Ur-Dragon)", pname(g, p), cname(g, c));
         if g.db.get(c).land {
             // a land put onto the battlefield is not a land drop: its enters effect, landfall, a fetch land
-            let tapped = crate::engine::turn::land_enters_tapped(g, p, c);
-            crate::impls::t12_windgrace::land_onto_bf(g, p, c, tapped)?;
+            crate::impls::t12_windgrace::land_onto_bf(g, p, c, false)?;
         } else {
             enter(g, p, c, Enter::default())?;
         }
@@ -802,7 +803,7 @@ fn lathliss_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> 
     }
     let castable = g.player(p).hand.iter().any(|&c| {
         let (gn, pips) = cost_of(g, p, c);
-        !g.db.get(c).land && can_pay_spell(g, p, c, gn, &pips, false)
+        !g.db.get(c).land && can_pay_price(g, p, c, gn, &pips, false)
     });
     let power: i32 = ds.iter().map(|&m| epow(g, m)).ssum();
     if castable || !crate::impls::lands::open_attack(g, p, power + k * ds.len() as i32, true) {
@@ -828,7 +829,9 @@ fn lathliss_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !live(g, src) || !can_pay(g, p, k, &pips, false) {
         return Ok(false);
     }
-    pay(g, p, k, &pips, false)?;
+    if !pay(g, p, k, &pips, false)? {
+        return Ok(false);
+    }
     crate::engine::stack::ability_run(g, p, Some(src), None, &format!("Dragons get +{k}/+0"), None, None, |g| {
         for m in dragons_of(g, p) {
             crate::impls::common::eot(g, m, k as i32, 0);
@@ -857,7 +860,10 @@ pub fn rith_ward(g: &Game, m: PermId) -> u32 {
     if !g.is_creature(m) || !has_type(g, m, "dragon") {
         return 0;
     }
-    2 * named(g, g.perm(m).owner, RITH).into_iter().filter(|&r| r != m).count() as u32
+    2 * named(g, g.perm(m).owner, RITH)
+        .into_iter()
+        .filter(|&r| r != m && crate::engine::chars::grants_after_loss(g, r, m))
+        .count() as u32
 }
 
 /// your end step, if an opponent's creature died this turn (the engine's stand-in for "was dealt excess damage"):
@@ -933,7 +939,7 @@ fn rivaz_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
         }
         let (gn, pips) = cost_of(g, p, c);
         g.pay_for = Some(c);
-        let can = can_pay_spell(g, p, c, gn, &pips, false);
+        let can = can_pay_price(g, p, c, gn, &pips, false);
         g.pay_for = None;
         if can && crate::engine::cast::castable(g, p, c, "mgy") {
             ok.push(c);
@@ -961,7 +967,7 @@ fn rivaz_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     let (gn, pips) = cost_of(g, p, c);
-    let paid = can_pay_spell(g, p, c, gn, &pips, false) && pay_spell(g, p, c, gn, &pips, false)?;
+    let paid = can_pay_price(g, p, c, gn, &pips, false) && pay_price(g, p, c, gn, &pips, false)?;
     if !paid {
         return Ok(false);
     }
@@ -1052,23 +1058,24 @@ fn scion_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !live(g, src) || !can_pay(g, p, 2, "", false) {
         return Ok(false);
     }
-    pay(g, p, 2, "", false)?;
+    if !pay(g, p, 2, "", false)? {
+        return Ok(false);
+    }
     if !ability_window(g, p, Some(src), "a Dragon into the graveyard", None, None)? {
         return Ok(true);
     }
-    let cs: Vec<CardId> = g.player(p).library.iter().copied().filter(|&c| dragon_creature_card(g, c)).collect();
-    if let Some(c) = crate::engine::zones::max_by(&cs, |c| body_worth(g, p, c)) {
-        let lib = &mut g.player_mut(p).library;
-        if let Some(i) = lib.iter().position(|&x| x == c) {
-            lib.remove(i);
-            g.player_mut(p).gy.push(c);
-            crate::glog!(g, "    {} puts {} into the graveyard (Scion of the Ur-Dragon)", pname(g, p), cname(g, c));
-            if live(g, src) {
-                crate::impls::t6_scion::become_copy(g, src, c); // "Scion becomes a copy of that card until end of turn"
-            }
+    let cs: Vec<CardId> =
+        crate::engine::zones::searchable(g, p).into_iter().filter(|&c| dragon_creature_card(g, c)).collect();
+    let found = crate::engine::zones::max_by(&cs, |c| body_worth(g, p, c))
+        .filter(|&c| crate::engine::zones::take_found(g, p, c));
+    shuffle_library(g, p);
+    if let Some(c) = found {
+        g.player_mut(p).gy.push(c);
+        crate::glog!(g, "    {} puts {} into the graveyard (Scion of the Ur-Dragon)", pname(g, p), cname(g, c));
+        if live(g, src) {
+            crate::impls::t6_scion::become_copy(g, src, c); // "Scion becomes a copy of that card until end of turn"
         }
     }
-    shuffle_library(g, p);
     Ok(true)
 }
 
@@ -1097,8 +1104,10 @@ fn tiamat_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
         }
         return Ok(());
     }
-    let mut cs: Vec<CardId> =
-        g.player(p).library.iter().copied().filter(|&c| dragon_card(g, c) && cname(g, c) != TIAMAT).collect();
+    let mut cs: Vec<CardId> = crate::engine::zones::searchable(g, p)
+        .into_iter()
+        .filter(|&c| dragon_card(g, c) && cname(g, c) != TIAMAT)
+        .collect();
     cs.sort_by(|&a, &b| body_worth(g, p, b).total_cmp(&body_worth(g, p, a)));
     let mut got: Vec<CardId> = vec![];
     for c in cs {
@@ -1106,13 +1115,10 @@ fn tiamat_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
             got.push(c);
         }
     }
+    got.retain(|&c| crate::engine::zones::take_found(g, p, c));
     for &c in &got {
-        let lib = &mut g.player_mut(p).library;
-        if let Some(i) = lib.iter().position(|&x| x == c) {
-            lib.remove(i);
-            g.player_mut(p).hand.push(c);
-            crate::engine::tutors::log_found(g, p, c, "hand", "Tiamat");
-        }
+        g.player_mut(p).hand.push(c);
+        crate::engine::tutors::log_found(g, p, c, "hand", "Tiamat");
     }
     let names: Vec<&str> = got.iter().map(|&c| cname(g, c)).collect();
     crate::glog!(g, "    Tiamat finds {}", names.join(", "));
@@ -1314,13 +1320,21 @@ fn cube_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId
         }
     } else if let Some(c) = cube_ai_pick(g, o, &top, cap)? {
         let (k, pips) = cost_of_free(g, o, c);
-        if (k == 0 && pips.is_empty()) || pay_spell(g, o, c, k, &pips, false)? {
-            let ctx = if g.db.get(c).perm { Ctx::default() } else { spell_targets(g, o, c, None) };
+        let ctx = if g.db.get(c).perm { Ctx::default() } else { spell_targets(g, o, c, None) };
+        // (asked before anything is paid: a tax on it would otherwise be lost)
+        if !crate::ai::guards::kills_caster(g, o, c, |h| cast_card(h, o, c, "lib", ctx.clone()))
+            && ((k == 0 && pips.is_empty()) || pay_spell(g, o, c, k, &pips, false)?)
+        {
             chosen = Some((c, ctx, None));
         }
     }
-    if chosen.as_ref().is_some_and(|x| !castable(g, o, x.0, "lib")) {
-        chosen = None; // a lock came up while it was paid for: cast_card would drop the card, so it goes to the bottom
+    // a lock that came up while it was paid for, or a cast that would kill: it goes to the bottom with the others
+    let refused = |g: &Game, x: &(CardId, Ctx, Option<crate::human::specs::Costs>)| {
+        !castable(g, o, x.0, "lib")
+            || crate::ai::guards::kills_caster(g, o, x.0, |h| cast_card(h, o, x.0, "lib", x.1.clone()))
+    };
+    if chosen.as_ref().is_some_and(|x| refused(g, x)) {
+        chosen = None;
     }
     // the six leave the library; the rest go to the bottom in a random order, then the spell is cast
     let mut rest = crate::impls::t0_captain::pop_top(g, o, n);
@@ -1342,6 +1356,7 @@ fn cube_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId
     crate::glog!(g, "    {} casts {} free (Cosmic Cube, up to mana value {})", pname(g, o), cname(g, c), cap);
     g.player_mut(o).stat("jr_cube_cast", 1);
     g.player_mut(o).stat("jr_cube_mv", mv);
+    crate::engine::cast::clear_mana_record(g);
     cast_card(g, o, c, "lib", ctx)?;
     Ok(vec![])
 }

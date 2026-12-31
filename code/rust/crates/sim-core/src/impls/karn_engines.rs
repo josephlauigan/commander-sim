@@ -12,7 +12,7 @@
 use crate::cards::{CardDb, Types};
 use crate::engine::cast::discard_worst;
 use crate::engine::life::{gain, lose_life};
-use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, total_mana};
+use crate::engine::mana::{can_pay, can_pay_price, cost_of, pay, total_mana};
 use crate::engine::stack::{ability_run, ability_run_w, ability_window, trigger_window};
 use crate::engine::tutors::card_worth;
 use crate::engine::values::{epow, pval};
@@ -234,7 +234,7 @@ fn urzas_tome_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -
     if owner(g, src) != p || !live(g, src) || g.perm(src).tapped || locked(g, src, p) {
         return Ok(out);
     }
-    if g.player(p).library.len() <= 8 || !can_pay(g, p, 3, "", false) {
+    if !crate::ai::guards::may_draw_keeping(g, p, 1, 9) || !can_pay(g, p, 3, "", false) {
         return Ok(out);
     }
     let hand = g.player(p).hand.len() as f64;
@@ -365,9 +365,10 @@ fn mirror_land(g: &mut Game, src: Src, p: PlayerId, c: CardId) -> Res {
         return Ok(());
     }
     crate::glog!(g, "    Mirrorworks copies {}", g.db.get(c).name);
-    let tapped = crate::engine::turn::land_enters_tapped(g, o, c);
+    let tapped = crate::engine::turn::entering_tapped(g, o, c)?;
     let t = g.add_land(o, c, tapped);
     g.perm_mut(t).token = true;
+    crate::cardcode::land_etb(g, o, t)?; // the copy's own "enters" ability
     crate::engine::zones::landfall(g, o)
 }
 
@@ -409,7 +410,7 @@ fn forge_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
         if let Some(u) = crate::ai::brain::card_utility(g, p, &s, top) {
             let (cg, cp) = cost_of(g, p, top);
             g.pay_for = Some(top);
-            let ok = can_pay_spell(g, p, top, cg, &cp, false)
+            let ok = can_pay_price(g, p, top, cg, &cp, false)
                 && (!g.cast_checks() || crate::engine::cast::castable(g, p, top, "lib"));
             g.pay_for = None;
             if ok {
@@ -424,7 +425,7 @@ fn forge_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
         && !g.perm(src).tapped
         && !locked(g, src, p)
         && g.player(p).life > 8
-        && g.player(p).library.len() > 12
+        && crate::ai::guards::may_draw_keeping(g, p, 1, 13)
     {
         let pl = g.player(p);
         let in_hand = pl.hand.iter().filter(|&&c| g.db.get(c).land).count();
@@ -451,7 +452,14 @@ fn forge_cast(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 }
 
 pub(crate) fn forge_exile(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
-    if !live(g, src) || g.perm(src).tapped || g.player(p).library.is_empty() || g.player(p).life <= 1 {
+    // (the AI keeps its last life; a person may pay it)
+    let spare = crate::human::is_human(g, p) || g.player(p).life > 1;
+    if !live(g, src)
+        || g.perm(src).tapped
+        || g.player(p).library.is_empty()
+        || !spare
+        || !crate::engine::mana::can_pay_life(g, p, 1)
+    {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;
@@ -480,7 +488,8 @@ fn blueprints_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
     }
     let total = total_mana(g, p, false);
     let hand = g.player(p).hand.len();
-    let pays = can_pay(g, p, 6, "", false) && g.player(p).library.len() > 12 && (total >= 9 || hand <= 2);
+    let pays =
+        can_pay(g, p, 6, "", false) && crate::ai::guards::may_draw_keeping(g, p, 1, 13) && (total >= 9 || hand <= 2);
     g.perm_mut(src).data.set(DataKey::Echo, Val::Str("done"));
     if pays && pay(g, p, 6, "", false)? {
         crate::glog!(g, "    {} pays {{6}} for Urza's Blueprints' echo", pname(g, p));
@@ -596,7 +605,16 @@ fn tron_land_want(g: &Game, p: PlayerId, c: CardId) -> f64 {
 /// search p's library for a land card (any land, not only a basic) and put it onto the battlefield (tapped or not) or
 /// into the hand, then shuffle; the AI takes the one it wants most (`land_want`). The card, if one was found.
 pub fn fetch_land(g: &mut Game, p: PlayerId, to_hand: bool, tapped: bool) -> Res<Option<CardId>> {
-    let c = if crate::human::is_human(g, p) {
+    let human = crate::human::is_human(g, p);
+    // (a person's `search` has been seen already: what follows only shuffles again)
+    let shuffle = |g: &mut Game| {
+        if human {
+            crate::engine::tutors::shuffle_only(g, p);
+        } else {
+            crate::engine::tutors::shuffle_library(g, p);
+        }
+    };
+    let c = if human {
         let got = crate::human::choices::search(
             g,
             p,
@@ -609,30 +627,20 @@ pub fn fetch_land(g: &mut Game, p: PlayerId, to_hand: bool, tapped: bool) -> Res
     } else {
         let cands: Vec<CardId> =
             crate::engine::zones::searchable(g, p).into_iter().filter(|&c| g.db.get(c).land).collect();
-        let pick = max_by(&cands, |c| land_want(g, p, c));
-        if let Some(c) = pick {
-            let lib = &mut g.player_mut(p).library;
-            if let Some(i) = lib.iter().position(|&x| x == c) {
-                lib.remove(i);
-            }
-        }
-        pick
+        max_by(&cands, |c| land_want(g, p, c)).filter(|&c| crate::engine::zones::take_found(g, p, c))
     };
+    shuffle(g); // before the land's arrival sets anything off
     let Some(c) = c else {
-        crate::engine::tutors::shuffle_library(g, p);
         return Ok(None);
     };
-    if let Some(a) = crate::engine::zones::agent_for(g, p) {
-        crate::engine::zones::agent_take(g, a, p, c); // Opposition Agent
-    } else if to_hand {
+    if to_hand {
         let pl = g.player_mut(p);
         pl.hand.push(c);
         pl.seen.insert(c);
     } else {
-        g.add_land_entering(p, c, tapped);
-        crate::engine::zones::landfall(g, p)?;
+        let how = crate::engine::turn::PutIn { tapped, ..Default::default() };
+        crate::engine::turn::land_put_in(g, p, c, how)?;
     }
-    crate::engine::tutors::shuffle_library(g, p);
     crate::glog!(g, "    {} searches for {}", pname(g, p), g.db.get(c).name);
     Ok(Some(c))
 }
@@ -831,7 +839,7 @@ fn atlas_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
         return Ok(vec![]);
     }
     if !can_pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 2, 0), "", false)
-        || g.player(p).library.len() <= 8
+        || !crate::ai::guards::may_draw_keeping(g, p, 1, 9)
     {
         return Ok(vec![]);
     }
@@ -1086,8 +1094,17 @@ pub fn infinite_mana(g: &Game, p: PlayerId) -> bool {
 /// win need no further draws.
 pub const SAFE_LIBRARY: usize = 3;
 
+/// The margin is a choice of play: it is kept only where an empty library loses (`guards::library_reserve`), and is
+/// never less than what the draws before p's next main phase take
+fn staff_floor(g: &Game, p: PlayerId) -> usize {
+    match crate::ai::guards::library_reserve(g, p) {
+        0 => 0,
+        n => n.max(SAFE_LIBRARY),
+    }
+}
+
 /// Draw cards with Staff of Domination's loop until a Walking Ballista (the win) is in the hand or on the battlefield,
-/// or only `SAFE_LIBRARY` cards remain. The cards drawn.
+/// or only `staff_floor` cards remain. The cards drawn.
 pub fn staff_draw_down(g: &mut Game, p: PlayerId) -> Res<u32> {
     let mut n = 0;
     let have_ballista = |g: &Game| {
@@ -1099,7 +1116,8 @@ pub fn staff_draw_down(g: &mut Game, p: PlayerId) -> Res<u32> {
                 .any(|&m| live(g, m) && g.perm(m).cd.is_some_and(|c| &*g.db.get(c).name == "Walking Ballista"))
     };
     let cap = g.player(p).library.len() as u32; // never more draws than cards
-    while g.player(p).library.len() > SAFE_LIBRARY && !have_ballista(g) && !g.over && n < cap {
+    let floor = staff_floor(g, p);
+    while g.player(p).library.len() > floor && !have_ballista(g) && !g.over && n < cap {
         let before = g.player(p).library.len();
         draw(g, p, 1, false)?;
         crate::engine::life::check_state(g)?; // between two activations (a draw's trigger may end it)
@@ -1115,7 +1133,7 @@ fn staff_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
     if post.is_none() || owner(g, src) != p || !live(g, src) || locked(g, src, p) {
         return Ok(vec![]);
     }
-    if !infinite_mana(g, p) || g.player(p).library.len() <= SAFE_LIBRARY {
+    if !infinite_mana(g, p) || g.player(p).library.len() <= staff_floor(g, p) {
         return Ok(vec![]);
     }
     Ok(vec![ability(12.0, "Staff of Domination: draw with infinite mana".into(), src, staff_go, 0)])

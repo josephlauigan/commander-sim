@@ -48,7 +48,9 @@ impl Sandbox {
             std::fs::create_dir_all(s.p(p)).unwrap();
         }
         s.write("clone/data/decks.json", r#"{"mine":[],"pool":[]}"#);
-        std::fs::copy(repo().join("data/knowledge/roles.toml"), s.p("out/roles.toml")).unwrap();
+        // one role with the model on, so the script's merge and LLM stage run whatever the tracked file says
+        let roles = std::fs::read_to_string(repo().join("data/knowledge/roles.toml")).unwrap();
+        s.write("out/roles.toml", &roles.replacen("\nllm_add = false", "\nllm_add = true", 1));
         s.stub("git", "exit 97"); // fail closed: no network or destructive real git calls
         for name in ["curl", "ss", "systemctl", "notify-send"] {
             s.stub(name, "printf '%s\\n' \"$0 $*\" >> \"$TEST_ROOT/calls\"; exit 97");
@@ -256,6 +258,41 @@ fn defect_whitespace_only_oracle_difference_is_not_errata() {
     s.write("clone/data/scryfall_cache.json", &cache.to_string());
     let t = s.report(&[]).unwrap().text;
     assert!(!section(&t, "Action needed").contains("Sky Counter: oracle_text"), "{t}");
+}
+
+#[test]
+fn a_value_the_cache_lacks_is_a_gap_and_a_changed_value_is_errata() {
+    let s = Sandbox::new();
+    s.fixture();
+    let mut now: Value = serde_json::from_str(&s.read("out/oracle.json")).unwrap();
+    let c = now["cards"].as_array_mut().unwrap().iter_mut().find(|c| c["name"] == "Sky Counter").unwrap();
+    c["type_line"] = json!("Creature - Bird");
+    c["power"] = json!("9");
+    c["toughness"] = json!("8");
+    let mut cached = c.clone();
+    s.write("out/oracle.json", &now.to_string());
+    let mut action = |edit: &dyn Fn(&mut Value)| {
+        edit(&mut cached);
+        let mut cache: Value = serde_json::from_str(&s.read("clone/data/scryfall_cache.json")).unwrap();
+        cache["sky counter"] = cached.clone();
+        s.write("clone/data/scryfall_cache.json", &cache.to_string());
+        section(&s.report(&[]).unwrap().text, "Action needed").to_string()
+    };
+    // both values there and equal: nothing
+    assert!(!action(&|_| ()).contains("Sky Counter"));
+    // a changed power is errata
+    let a = action(&|c| c["power"] = json!("7"));
+    assert!(a.contains("Sky Counter: power: \"[7 -> 9]\"") && !a.contains("not errata"), "{a}");
+    // no power and no toughness: a gap with the real values, not errata
+    let a = action(&|c| {
+        c.as_object_mut().unwrap().remove("power");
+        c.as_object_mut().unwrap().remove("toughness");
+    });
+    assert!(a.contains("Sky Counter: power 9; toughness 8") && a.contains("not errata"), "{a}");
+    assert!(!a.contains("Sky Counter: power:"), "{a}");
+    // a card that became a creature did change: errata
+    let a = action(&|c| c["type_line"] = json!("Artifact"));
+    assert!(a.contains("Sky Counter: type_line:") && a.contains("power:") && !a.contains("not errata"), "{a}");
 }
 
 #[test]

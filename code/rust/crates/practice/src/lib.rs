@@ -127,3 +127,26 @@ pub extern "C" fn practice_set_lan(lan: bool) -> u16 {
         0
     })
 }
+
+#[cfg(test)]
+extern crate self as practice;
+
+#[cfg(test)]
+#[path = "../tests/session_common/mod.rs"]
+pub(crate) mod test_sessions;
+
+#[cfg(test)]
+#[derive(Default)]
+pub(crate) struct TestHook(Mutex<Option<Box<dyn FnOnce() + Send>>>);
+#[cfg(test)]
+impl TestHook {
+    pub(crate) fn set(&self, f: impl FnOnce() + Send + 'static) {
+        *self.0.lock().unwrap() = Some(Box::new(f));
+    }
+    pub(crate) fn run(&self) {
+        let f = self.0.lock().unwrap().take();
+        if let Some(f) = f {
+            f();
+        }
+    }
+}

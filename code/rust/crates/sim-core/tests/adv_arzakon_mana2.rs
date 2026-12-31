@@ -35,7 +35,8 @@ fn every_printed_multimana_land_keeps_its_native_payments() {
         db().iter().filter(|d| d.land && d.tags.int(Tag::Amt).unwrap_or(1) >= 2).map(|d| d.name.to_string()).collect();
     // 22: Eldrazi Temple and Shrine of the Forsaken Gods lost their unrestricted `amt` tag (E3a: their {C}{C} is a second,
     // restricted ability, `Source::RestrLand`, tests/cards_colourless_mana.rs)
-    assert_eq!(names.len(), 22);
+    // 23: Saprazzan Skerry (the Vivi Ornitier list, 2026-12-23) adds {U}{U}
+    assert_eq!(names.len(), 23);
     for name in names {
         let mut g = game();
         let l = lands(&mut g, P0, &name, 1, false)[0];
@@ -260,9 +261,9 @@ fn moon_controls_only_the_two_named_ignored_limits() {
     let mut g = game();
     lands(&mut g, P0, "Mana Confluence", 2, false);
     g.player_mut(P0).life = 2;
-    assert!(mana::can_pay(&g, P0, 0, "WU", false)); // accepted combined-life limit
-    assert!(mana::pay(&mut g, P0, 0, "WU", false).unwrap());
-    assert_eq!(g.player(P0).life, 0);
+    assert!(!mana::can_pay(&g, P0, 0, "WU", false)); // the AI does not spend its last life across two lands
+    assert!(!mana::pay(&mut g, P0, 0, "WU", false).unwrap());
+    assert_eq!(g.player(P0).life, 2);
 }
 
 #[test]
@@ -455,7 +456,7 @@ fn actual_lantern_deck_land_boards_keep_total_mana_and_identity_colours() {
         .chain(decks.pool.iter())
         .filter(|d| d.cards.iter().any(|n| n == "Chromatic Lantern" || n == "The World Tree"))
         .collect();
-    assert_eq!(affected.iter().map(|d| d.key.as_str()).collect::<Vec<_>>(), ["arzakon", "tymna_esior", "atraxa-infect"]);
+    assert_eq!(affected.iter().map(|d| d.key.as_str()).collect::<Vec<_>>(), ["korvold", "tymna_esior", "atraxa-infect"]);
     for d in affected {
         // the real list on purpose (not the frozen fixture): this test is about the actual decks
         let mut g = sim_core::testkit::table(&[&d.key, "karn_gilded"]);

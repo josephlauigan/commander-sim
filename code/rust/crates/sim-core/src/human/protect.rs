@@ -115,6 +115,9 @@ pub fn deflecting_swat(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<Strin
     if !many.unwrap_or(!news.is_empty()) {
         return Ok(Some(format!("{} has no other legal target.", cname(g, spell))));
     }
+    if !engine::cast::castable(g, q, c, "hand") {
+        return Ok(Some("Something on the battlefield stops you casting that right now.".into()));
+    }
     let free = engine::values::commander_out(g, q);
     let (gn, pips) = if free { (engine::altcost::tax(g, q, c), "") } else { (2, "R") };
     if let Some(why) = mana::card_cost_problem(g, q, c, gn, pips) {

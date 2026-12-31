@@ -1,6 +1,7 @@
 //! Spells carried out by card code that have one target: what it may be, and the AI's choice. The target is taken as
 //! the spell is cast (CR 601.2c), so it can be responded to and changed; the card's code reads it as it resolves.
 
+use crate::cards::Colors;
 use crate::cards::Types;
 use crate::engine::values::{may_target, ptypes, pval, untargetable};
 use crate::engine::zones::max_by;
@@ -26,7 +27,7 @@ pub(crate) fn candidates(g: &Game, p: PlayerId, c: CardId) -> Option<Vec<Target>
         g.players
             .iter()
             .filter(|q| q.alive && (own || q.id != p))
-            .filter(|q| q.id == p || crate::human::legal::player_targetable(g, q.id))
+            .filter(|q| crate::engine::values::may_target_player(g, p, q.id, cols))
             .map(|q| Target::Player(q.id))
             .collect::<Vec<_>>()
     };
@@ -42,6 +43,12 @@ pub(crate) fn candidates(g: &Game, p: PlayerId, c: CardId) -> Option<Vec<Target>
         "Echocasting Symposium" => perms(&|m| g.is_creature(m) && g.player(p).perms.contains(&m)),
         "Rapier Wit" | "Drown in Ichor" => perms(&|m| g.is_creature(m)),
         "Flicker" => perms(&|m| !g.perm(m).token),
+        // (the adventure faces carry no tags: their resolvers name what they take, `impls::faces`, `vivi_cards`)
+        "Petty Theft" => crate::engine::removal::legal_targets(g, p, "bounce", "nl", false, Some(c))
+            .into_iter()
+            .map(Target::Perm)
+            .collect(),
+        "Embereth Blaze" => crate::human::choices::damage_targets(g, p, cols),
         "Sundering Eruption // Volcanic Fissure" => perms(&|m| ptypes(g, m).has(Types::LAND)),
         "Worldsoul's Rage" => {
             let mut t = perms(&|m| g.is_creature(m) || ptypes(g, m).has(Types::PLANESWALKER));
@@ -72,12 +79,15 @@ pub(crate) fn ai_pick(g: &Game, p: PlayerId, c: CardId, x: i32) -> Pick {
     match &*g.db.get(c).name {
         "Bribery" => player(crate::impls::galadriel::bribery_pick(g, p).0),
         "Invoke Despair" | "Cornered by Black Mages" | "Gitaxian Probe" => player(threat()),
-        "End of the Hunt" => player(crate::impls::sheoldred::hunt_pick(g, p).map(|x| x.0)),
+        "End of the Hunt" => {
+            let among = crate::engine::values::target_opponents(g, p, Colors::from_letters("B"));
+            player(crate::impls::sheoldred::hunt_pick(g, &among).map(|x| x.0))
+        }
         "Rapier Wit" => perm(crate::impls::blue_cards::stun_target(g, p)),
         "Drown in Ichor" => perm(crate::impls::t3_atraxa::ichor_target(g, p)),
         "Flicker" => perm(crate::impls::galadriel::flicker_target(g, p)),
         "Sundering Eruption // Volcanic Fissure" => perm(crate::impls::t45_winota::eruption_target(g, p).map(|x| x.1)),
-        "Worldsoul's Rage" => match crate::impls::t3::best_any_pick(g, p, x) {
+        "Worldsoul's Rage" => match crate::impls::t3::best_any_pick(g, p, x, None) {
             _ if x <= 0 => (None, None),
             Some(crate::engine::choice::Tgt::Perm(m)) => perm(Some(m)),
             Some(crate::engine::choice::Tgt::Player(q)) => player(Some(q)),

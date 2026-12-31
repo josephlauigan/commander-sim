@@ -39,6 +39,7 @@ pub enum Event {
     Cost,
     CreatureToGy,
     Crew,
+    DamageOpp,
     Defend,
     Dies,
     Discard,
@@ -91,6 +92,7 @@ pub enum Event {
     NonlandManaBonus,
     Options,
     PlayerHexproof,
+    PlayerShroud,
     PreventDamage,
     ProliferateExtra,
     Proliferated,
@@ -112,7 +114,7 @@ pub enum Event {
     Upkeep,
 }
 
-pub const EVENTS: [(Event, &str); 87] = [
+pub const EVENTS: [(Event, &str); 89] = [
     (Event::AllArtifacts, "all_artifacts"),
     (Event::Attack, "attack"),
     (Event::AttackCap, "attack_cap"),
@@ -129,6 +131,7 @@ pub const EVENTS: [(Event, &str); 87] = [
     (Event::Cost, "cost"),
     (Event::CreatureToGy, "creature_to_gy"),
     (Event::Crew, "crew"),
+    (Event::DamageOpp, "damage_opp"),
     (Event::Defend, "defend"),
     (Event::Dies, "dies"),
     (Event::Discard, "discard"),
@@ -181,6 +184,7 @@ pub const EVENTS: [(Event, &str); 87] = [
     (Event::NonlandManaBonus, "nonland_mana_bonus"),
     (Event::Options, "options"),
     (Event::PlayerHexproof, "player_hexproof"),
+    (Event::PlayerShroud, "player_shroud"),
     (Event::PreventDamage, "prevent_damage"),
     (Event::ProliferateExtra, "proliferate_extra"),
     (Event::Proliferated, "proliferated"),
@@ -203,7 +207,7 @@ pub const EVENTS: [(Event, &str); 87] = [
 ];
 
 /// Python's `engine.TRIGGER_EVENTS`
-pub const TRIGGER_EVENTS: [Event; 28] = [
+pub const TRIGGER_EVENTS: [Event; 29] = [
     Event::Attack,
     Event::Blocks,
     Event::CardsToGy,
@@ -212,6 +216,7 @@ pub const TRIGGER_EVENTS: [Event; 28] = [
     Event::CombatStart,
     Event::Copycast,
     Event::CreatureToGy,
+    Event::DamageOpp,
     Event::Dies,
     Event::Discard,
     Event::DiscardBatch,
@@ -271,6 +276,25 @@ pub type AttackFn = fn(&mut Game, Src, PlayerId, &[PermId], PlayerId) -> Res<Vec
 pub type AttackCountsFn = fn(&Game, Src, PlayerId, PermId) -> bool;
 /// tokens_enter(g, src, p, toks): these tokens entered under p's control (Plumecreed Mentor; run at once)
 pub type TokensFn = fn(&mut Game, Src, PlayerId, &[PermId]) -> Res;
+/// noncombat damage dealt to one player (`impls::noncombat_damage`)
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Damage {
+    /// who controls the source of the damage
+    pub actor: Option<PlayerId>,
+    /// the permanent that dealt it (None: a spell)
+    pub source: Option<PermId>,
+    pub d: PlayerId,
+    pub n: i32,
+}
+/// A "deals noncombat damage to an opponent" ability: `sees` is its trigger condition, read as the damage is dealt;
+/// `run` is the triggered ability.
+#[derive(Debug, Clone, Copy)]
+pub struct DamageWatch {
+    /// its condition counts combat damage too ("whenever this creature deals damage to an opponent")
+    pub combat: bool,
+    pub sees: fn(&Game, Src, &Damage) -> bool,
+    pub run: fn(&mut Game, Src, Damage) -> Res,
+}
 /// combat_damage(g, src, p, a, d, dmg): attacker a dealt dmg combat damage to player d
 pub type CombatDamageFn = fn(&mut Game, Src, PlayerId, PermId, PlayerId, i32) -> Res;
 /// options(g, src, p, post): activated abilities the AI may use (post: None at the end-of-turn window)
@@ -285,7 +309,7 @@ pub type CastCounterFn = fn(&Game, Src, PlayerId, CardId, &Ctx) -> bool;
 pub type AttackLimitFn = fn(&Game, Src, PlayerId, PlayerId) -> Option<i32>;
 /// grant_kw(g, src, m, kw): a static keyword grant
 pub type GrantKwFn = fn(&Game, Src, PermId, Sym) -> bool;
-/// prevent_damage, no_lifegain, player_hexproof (g, src, p): a static that applies to player p
+/// prevent_damage, no_lifegain, player_hexproof, player_shroud (g, src, p): a static that applies to player p
 pub type PlayerStaticFn = fn(&Game, Src, PlayerId) -> bool;
 /// enters_tapped(g, src, p, m): does a permanent entering under p's control enter tapped (a replacement effect: Blind Obedience,
 /// Thalia, Heretic Cathar). m is the permanent (already created, not yet entered); None is an artifact token that is a
@@ -434,7 +458,7 @@ pub enum SlotClass {
 /// Every `CardImpl` slot's class, in field order: the one place a slot is classed. `at_once` is not a slot (it marks
 /// how other slots run). `options` / `gy_options` / `hand_options` / `land_options` build the plays the AI may pick;
 /// `prio`, `spell_imp` and `pval` are numbers it ranks by.
-pub const SLOT_CLASS: [(&str, SlotClass); 108] = [
+pub const SLOT_CLASS: [(&str, SlotClass); 110] = [
     ("etb", SlotClass::Rule),
     ("enter_copy", SlotClass::Rule),
     ("leaves", SlotClass::Rule),
@@ -451,6 +475,7 @@ pub const SLOT_CLASS: [(&str, SlotClass); 108] = [
     ("attack", SlotClass::Rule),
     ("attack_counts", SlotClass::Rule),
     ("combat_damage", SlotClass::Rule),
+    ("damage_opp", SlotClass::Rule),
     ("options", SlotClass::Ai),
     ("alt_cost", SlotClass::Rule),
     ("cost", SlotClass::Rule),
@@ -463,6 +488,7 @@ pub const SLOT_CLASS: [(&str, SlotClass); 108] = [
     ("no_lifegain", SlotClass::Rule),
     ("enters_tapped", SlotClass::Rule),
     ("player_hexproof", SlotClass::Rule),
+    ("player_shroud", SlotClass::Rule),
     ("lose_life", SlotClass::Rule),
     ("gain_life", SlotClass::Rule),
     ("sba", SlotClass::Rule),
@@ -576,6 +602,7 @@ pub struct CardImpl {
     /// card that leaves it empty gets every declared attacker, read at resolution as before
     pub attack_counts: Option<AttackCountsFn>,
     pub combat_damage: Option<CombatDamageFn>,
+    pub damage_opp: Option<DamageWatch>,
     pub options: Option<OptionsFn>,
     /// the card's alternative cost for a spell cast from hand (engine/altcost.rs): Daze, pitch spells
     pub alt_cost: Option<AltCost>,
@@ -590,8 +617,11 @@ pub struct CardImpl {
     pub no_lifegain: Option<PlayerStaticFn>,
     pub enters_tapped: Option<EntersTappedFn>,
     pub player_hexproof: Option<PlayerStaticFn>,
+    pub player_shroud: Option<PlayerStaticFn>,
     pub lose_life: Option<LifeFn>,
     pub gain_life: Option<LifeFn>,
+    /// the `gain_life` hook reads "whenever you gain life for the first time each turn": it triggers on no later gain
+    pub first_gain_only: bool,
     pub sba: Option<SbaFn>,
     pub min_cost: Option<CostFn>,
     pub mana_lock: Option<PlayerCountFn>,
@@ -754,7 +784,7 @@ pub struct CardImpl {
 impl CardImpl {
     /// Every slot by name, and whether it is filled. Destructuring the struct makes a new field a compile error here
     /// until it is listed, and the test `every_slot_has_a_class` then needs its class in `SLOT_CLASS`.
-    pub fn slot_fill(&self) -> [(&'static str, bool); 108] {
+    pub fn slot_fill(&self) -> [(&'static str, bool); 110] {
         let CardImpl {
             etb,
             enter_copy,
@@ -772,6 +802,7 @@ impl CardImpl {
             attack,
             attack_counts,
             combat_damage,
+            damage_opp,
             options,
             alt_cost,
             cost,
@@ -784,6 +815,7 @@ impl CardImpl {
             no_lifegain,
             enters_tapped,
             player_hexproof,
+            player_shroud,
             lose_life,
             gain_life,
             sba,
@@ -865,6 +897,7 @@ impl CardImpl {
             aura,
             walker,
             at_once: _,
+            first_gain_only: _,
             enter_trigger: _,
             enter_queues: _,
             enter_setup: _,
@@ -890,6 +923,7 @@ impl CardImpl {
             ("attack", attack.is_some()),
             ("attack_counts", attack_counts.is_some()),
             ("combat_damage", combat_damage.is_some()),
+            ("damage_opp", damage_opp.is_some()),
             ("options", options.is_some()),
             ("alt_cost", alt_cost.is_some()),
             ("cost", cost.is_some()),
@@ -902,6 +936,7 @@ impl CardImpl {
             ("no_lifegain", no_lifegain.is_some()),
             ("enters_tapped", enters_tapped.is_some()),
             ("player_hexproof", player_hexproof.is_some()),
+            ("player_shroud", player_shroud.is_some()),
             ("lose_life", lose_life.is_some()),
             ("gain_life", gain_life.is_some()),
             ("sba", sba.is_some()),
@@ -1098,6 +1133,7 @@ impl CardImpl {
             Event::Cast => self.cast.is_some(),
             Event::Attack => self.attack.is_some(),
             Event::CombatDamage => self.combat_damage.is_some(),
+            Event::DamageOpp => self.damage_opp.is_some(),
             Event::Options => self.options.is_some(),
             Event::Cost => self.cost.is_some(),
             Event::CanCast => self.can_cast.is_some(),
@@ -1109,6 +1145,7 @@ impl CardImpl {
             Event::NoLifegain => self.no_lifegain.is_some(),
             Event::EntersTapped => self.enters_tapped.is_some(),
             Event::PlayerHexproof => self.player_hexproof.is_some(),
+            Event::PlayerShroud => self.player_shroud.is_some(),
             Event::LoseLife => self.lose_life.is_some(),
             Event::GainLife => self.gain_life.is_some(),
             Event::Sba => self.sba.is_some(),
@@ -1247,6 +1284,8 @@ pub enum Call {
     Life {
         p: PlayerId,
         n: i32,
+        /// a gain that is p's first this turn
+        first: bool,
     },
     Sacrifice {
         p: PlayerId,
@@ -1291,6 +1330,7 @@ pub enum Call {
         d: PlayerId,
         dmg: i32,
     },
+    DamageOpp(Damage),
     /// copycast: p cast a copy whose effect is the card code's number `effect`
     Copycast {
         p: PlayerId,
@@ -1332,6 +1372,9 @@ pub struct Trigger {
     /// it (CR 707.10). None: nothing was chosen at push (a hook that does not choose on push, or the no-response path's
     /// first trigger, which chooses at its own slot).
     pub choice: Option<Box<crate::engine::choice::TrigChoice>>,
+    /// triggered too deep in a chain of triggers to nest further: it waits for the outermost loop, so the chain unwinds
+    /// and state-based actions are checked
+    pub deferred: bool,
 }
 
 impl Trigger {
@@ -1349,6 +1392,7 @@ impl Trigger {
             repeat: false,
             abs: 0,
             choice: None,
+            deferred: false,
         }
     }
 }
@@ -1358,6 +1402,11 @@ impl Trigger {
 pub enum TrigAct {
     /// Grist's reflexive "when you do" after its -2 sacrifices a creature (CR 603.12).
     Grist { p: PlayerId, src: PermId },
+    /// Granted combat-damage abilities and emblems, queued before state-based actions.
+    CombatCards { p: PlayerId, a: PermId, d: PlayerId, dmg: i32 },
+    /// The dies draw granted to a token by Jaxis, independent of its creator.
+    JaxisDraw { p: PlayerId },
+
     /// A dies-exile ability granted to a spell by Rivaz.
     RivazExile { m: PermId },
     /// a warped permanent's delayed exile (`generic_paths::warp_exile`), put on the stack with the other

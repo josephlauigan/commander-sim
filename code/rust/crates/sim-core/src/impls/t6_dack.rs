@@ -21,11 +21,11 @@ use crate::engine::cast::cast_card;
 use crate::engine::choice::{Slot, Spec, Tgt, TrigChoice};
 use crate::engine::control::{Duration, GoadFor, gain_control, goad};
 use crate::engine::life::gain;
-use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell};
+use crate::engine::mana::{can_pay, can_pay_price, can_pay_spell, cost_of, pay, pay_spell};
 use crate::engine::removal::apply_removal;
 use crate::engine::stack::target_window;
 use crate::engine::stack::{ability_window, trigger_window};
-use crate::engine::tutors::shuffle_library;
+use crate::engine::tutors::shuffle_only;
 use crate::engine::values::{epow, once_per_turn, pval, threat, untargetable};
 use crate::engine::zones::{Enter, die, discard_cards, enter, exile_perm, max_by};
 use crate::flow::Res;
@@ -66,7 +66,7 @@ fn pname(g: &Game, p: PlayerId) -> crate::sym::Sym {
 }
 
 fn has_sub(g: &Game, m: PermId, s: &str) -> bool {
-    g.perm(m).cd.is_some_and(|c| g.db.get(c).has_subtype(s))
+    crate::engine::chars::has_subtype(g, m, s)
 }
 
 /// the ETB: exile up to one target non-Assassin creature until Stalker leaves the battlefield
@@ -94,7 +94,7 @@ fn stalker_hand(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res
     }
     // warp pays when the full cost can't be paid this turn
     let (cg, cp) = cost_of(g, p, c);
-    if can_pay_spell(g, p, c, cg, &cp, false) {
+    if can_pay_price(g, p, c, cg, &cp, false) {
         return Ok(vec![]);
     }
     Ok(vec![Opt {
@@ -109,7 +109,9 @@ fn stalker_warp(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, 1, "W", false) {
         return Ok(false);
     }
-    pay_spell(g, p, c, 1, "W", false)?;
+    if !pay_spell(g, p, c, 1, "W", false)? {
+        return Ok(false);
+    }
     cast_card(g, p, c, "hand", Ctx::default())?;
     let found = g.player(p).perms.iter().copied().find(|&m| g.perm(m).on_bf && g.perm(m).cd == Some(c));
     if let Some(m) = found {
@@ -167,7 +169,9 @@ pub fn touch_channel(g: &mut Game, p: PlayerId, c: CardId, target: PermId) -> Re
     if !x.on_bf || x.phased || !is_art_or_creature(g, target) || untargetable(g, target) {
         return Ok(false);
     }
-    pay(g, p, 1, "W", false)?;
+    if !pay(g, p, 1, "W", false)? {
+        return Ok(false);
+    }
     discard_cards(g, p, &[c])?;
     crate::glog!(g, "    {} channels Touch the Spirit Realm on {}", g.player(p).name, g.perm(target).name);
     let (cd, orig, tok) = (g.perm(target).phys.or(g.perm(target).cd), g.perm(target).orig, g.perm(target).token);
@@ -267,7 +271,9 @@ pub fn solar_discard(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !can_pay(g, p, 0, "W", false) {
         return Ok(false);
     }
-    pay(g, p, 0, "W", false)?;
+    if !pay(g, p, 0, "W", false)? {
+        return Ok(false);
+    }
     discard_cards(g, p, &[c])?;
     venture(g, p)?;
     gain(g, p, 3)?;
@@ -332,7 +338,8 @@ fn preston_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     }
     // stopgap: an infinite loop (Preston + an uncast Felidar Guardian) would overflow the stack; cap the copies per turn
     let (cap_round, cap_n) = (intern("preston_cap_round"), intern("preston_cap_n"));
-    let stamp = (g.round as f64) * 8.0 + g.active.map_or(0.0, |a| a.0 as f64);
+    let st = g.turn_stamp();
+    let stamp = f64::from(st.extra) * 65536.0 + f64::from(st.round) * 8.0 + st.active.map_or(0.0, |a| f64::from(a.0));
     if g.player(p).grudge.get(&cap_round).copied() != Some(stamp) {
         g.player_mut(p).grudge.insert(cap_round, stamp);
         g.player_mut(p).grudge.insert(cap_n, 0.0);
@@ -376,7 +383,9 @@ pub fn preston_exile(g: &mut Game, src: PermId, p: PlayerId, target: PermId) -> 
     if !g.perm(src).on_bf || ills.len() < 5 || !tgt_ok || !can_pay(g, p, 1, "W", false) {
         return Ok(false);
     }
-    pay(g, p, 1, "W", false)?;
+    if !pay(g, p, 1, "W", false)? {
+        return Ok(false);
+    }
     // sacrifice the least valuable five
     let mut ills = ills;
     ills.sort_by(|&a, &b| pval(g, a).partial_cmp(&pval(g, b)).unwrap_or(std::cmp::Ordering::Equal));
@@ -480,7 +489,7 @@ fn flip_and_donate_inner(g: &mut Game, p: PlayerId) -> Res<Vec<PermId>> {
     for c in found {
         pile.push(enter(g, p, c, Enter::default())?);
     }
-    shuffle_library(g, p);
+    shuffle_only(g, p);
     record_first_flip(g, p, &flipped);
     // the most valuable creature goes to the least threatening opponent; each opponent gets at most one
     let mut order: Vec<PermId> = pile.iter().copied().filter(|&m| g.perm(m).on_bf).collect();
@@ -529,7 +538,8 @@ fn seven_index(g: &Game, c: CardId) -> Option<usize> {
 /// next flip would leave in the library (the top three creature cards of the shuffled library are the next flip; the
 /// fourth is left). Only when the library holds the other four, the case the traces cover. `t6_combos_t6` decides from it.
 fn record_first_flip(g: &mut Game, p: PlayerId, found: &[CardId]) {
-    let stamp = (g.round as f64) * 8.0 + g.active.map_or(0.0, |a| a.0 as f64);
+    let st = g.turn_stamp();
+    let stamp = f64::from(st.extra) * 65536.0 + f64::from(st.round) * 8.0 + st.active.map_or(0.0, |a| f64::from(a.0));
     let (kf, ks) = (intern(FLIP_KEY), intern(FLIP_STAMP_KEY));
     if g.player(p).grudge.get(&ks).copied() == Some(stamp) || found.len() != 3 {
         return;
@@ -690,7 +700,9 @@ fn paladin_level_up(g: &mut Game, src: PermId, p: PlayerId, level: i64) -> Res<b
     {
         return Ok(false);
     }
-    pay(g, p, generic, "W", false)?;
+    if !pay(g, p, generic, "W", false)? {
+        return Ok(false);
+    }
     if ability_window(g, p, Some(src), &format!("level {level}"), None, None)? && g.perm(src).on_bf {
         g.perm_mut(src).data.set(DataKey::Level, Val::Int(level));
         g.selfpt = true; // the Level 2 anthem (paladin_pt)
@@ -724,7 +736,7 @@ fn paladin_pt(g: &Game, m: PermId) -> (i32, i32) {
 /// creature and gains double strike. Once per combat; the AI picks the attacker with the most power.
 fn paladin_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId) -> Res<Vec<PermId>> {
     if g.perm(src).owner != p || paladin_level(g, src) < 3 || atk.is_empty() {
-        return Ok(atk.to_vec());
+        return Ok(vec![]);
     }
     let attackers = atk.to_vec();
     let cands = |g: &Game| -> Vec<Tgt> {
@@ -748,7 +760,7 @@ fn paladin_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: Playe
         }
         crate::glog!(g, "    Paladin Class: {} gets +{n}/+{n} and double strike", g.perm(t).name);
     }
-    Ok(atk.to_vec())
+    Ok(vec![])
 }
 
 // ================================================================== registration
@@ -771,7 +783,12 @@ fn staff_target(g: &Game, p: PlayerId) -> Option<PermId> {
 
 fn staff_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     let s = g.perm(src);
-    if post.is_none() || s.tapped || s.owner != p || g.player(p).life <= 5 {
+    if post.is_none()
+        || s.tapped
+        || s.owner != p
+        || g.player(p).life <= 5
+        || !crate::engine::mana::can_pay_life(g, p, 1)
+    {
         return Ok(vec![]);
     }
     let Some(t) = staff_target(g, p) else { return Ok(vec![]) };
@@ -788,6 +805,9 @@ fn staff_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
 
 fn staff_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     let Some(t) = staff_target(g, p) else { return Ok(false) };
+    if !crate::engine::mana::can_pay_life(g, p, 1) {
+        return Ok(false); // a total that can't change pays nothing (CR 119.8)
+    }
     g.perm_mut(src).tapped = true;
     crate::engine::life::lose_life(g, p, 1, Some(p), intern("pay"), None)?;
     let mut t = t;

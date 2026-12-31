@@ -11,7 +11,7 @@ use sim_core::state::{CastLock, Ctx, DataKey, LockEnd, LockKind, StackKind, Step
 use std::sync::{Arc, Mutex};
 
 fn game() -> Game {
-    let mut g = table(&["tymna_esior", "seph", "zirda"]);
+    let mut g = table(&["tymna_esior", "seph", "loot_retired"]);
     g.active = Some(P1);
     g.step = Step::Main1;
     g
@@ -703,8 +703,17 @@ fn channel_cost_is_paid_once_and_the_card_is_discarded_before_priority() {
     }
 }
 
-const OWNED: [&str; 9] =
-    ["arzakon", "captain_sisay", "jin_gitaxias", "lurrus", "mikaeus", "molecule_man", "noctis", "tymna_esior", "zirda"];
+const OWNED: [&str; 9] = [
+    "arzakon_retired",
+    "captain_sisay",
+    "jin_gitaxias_retired",
+    "lurrus",
+    "mikaeus_retired",
+    "molecule_man",
+    "noctis",
+    "tymna_esior",
+    "loot_retired",
+];
 
 /// Same decks/seeds, with the already reported trigger-path difference normalized on both sides. The person is
 /// seated at an eliminated seat: they take no turns or actions, so every actual play is still the same AI's.
@@ -762,7 +771,9 @@ fn zones_of(g: &Game, c: CardId) -> Vec<String> {
 /// every nonland card of the nine owned decks and the cEDH decks
 fn deck_spells() -> Vec<CardId> {
     let mut v: Vec<CardId> = vec![];
-    for d in decks().iter().filter(|d| OWNED.contains(&&*d.key) || d.tier.as_deref() == Some("t6")) {
+    // (Vren and Korvold replaced Loot and Arzakon among the owned decks: their cards count too)
+    let now = |key: &str| matches!(key, "vren" | "korvold");
+    for d in decks().iter().filter(|d| OWNED.contains(&&*d.key) || now(&d.key) || d.tier.as_deref() == Some("t6")) {
         v.extend(d.cards.iter().map(|n| &**n).chain([&*d.commander]).filter_map(|n| db().id(n)));
     }
     v.sort();

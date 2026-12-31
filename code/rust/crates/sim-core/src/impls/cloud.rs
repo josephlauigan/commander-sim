@@ -18,7 +18,7 @@
 //! (`documents/audit/phase4/hand-off-design.md`, "Deleted, part 2").
 
 use crate::cards::{CardDb, Types};
-use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell};
+use crate::engine::mana::{can_pay, can_pay_price, can_pay_spell, pay, pay_price, pay_spell};
 use crate::engine::repl;
 use crate::engine::stack::{ability_window, may_window, may_window_card, trigger_window};
 use crate::engine::values::{colors_of, epow, etgh, has_type, protected_from, pval};
@@ -140,6 +140,7 @@ pub fn attach(g: &mut Game, e: PermId, m: PermId) -> bool {
     }
     crate::glog!(g, "    {} attaches to {}", g.perm(e).name, g.perm(m).name);
     g.perm_mut(e).attached = Some(m);
+    crate::engine::chars::ability_timestamp(g, e);
     true
 }
 
@@ -756,7 +757,9 @@ fn cid_regrow(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !can_pay(g, p, 2, "", false) || g.perm(src).tapped {
         return Ok(false);
     }
-    pay(g, p, 2, "", false)?;
+    if !pay(g, p, 2, "", false)? {
+        return Ok(false);
+    }
     g.perm_mut(src).tapped = true;
     if ability_window(g, p, Some(src), "return an Equipment", None, None)?
         && let Some(i) = g.player(p).gy.iter().position(|&x| x == c)
@@ -856,9 +859,8 @@ fn scope_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerI
     let Some(&top) = g.player(p).library.last() else { return Ok(vec![]) };
     if g.db.get(top).land {
         g.player_mut(p).library.pop();
-        g.add_land_entering(p, top, true);
         crate::glog!(g, "    Explorer's Scope puts {} onto the battlefield tapped", card_name(g, top));
-        crate::engine::zones::landfall(g, p)?;
+        crate::engine::turn::land_put_in(g, p, top, crate::engine::turn::PutIn::TAPPED)?;
     }
     Ok(vec![])
 }
@@ -958,7 +960,9 @@ pub fn zack_sacrifice_with(g: &mut Game, src: PermId, p: PlayerId, target: i64, 
     {
         return Ok(false);
     }
-    pay(g, p, 1, "", false)?;
+    if !pay(g, p, 1, "", false)? {
+        return Ok(false);
+    }
     let counters = g.perm(src).plus.max(0);
     // "attach an Equipment that was attached to Zack Fair": one, the most valuable
     let all = equipment_on(g, src);
@@ -1401,10 +1405,10 @@ pub fn cast_judgment(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
         return Ok(false);
     }
     let (gn, pips) = crate::engine::mana::cost_of(g, p, c);
-    if !can_pay_spell(g, p, c, gn, &pips, false) {
+    if !can_pay_price(g, p, c, gn, &pips, false) {
         return Ok(false);
     }
-    let pay = |h: &mut Game| pay_spell(h, p, c, gn, &pips, false);
+    let pay = |h: &mut Game| pay_price(h, p, c, gn, &pips, false);
     Ok(crate::engine::cast::cast_held(g, p, c, "hand", "hand", crate::state::Ctx::default(), pay)?.resolved())
 }
 
@@ -1427,10 +1431,7 @@ fn judgment_defend(
     }
     let hits: Vec<PermId> =
         atk.iter().copied().filter(|&a| live(g, a) && owner(g, a) == p && !assign.iter().any(|x| x.0 == a)).collect();
-    let dmg: i32 = hits
-        .iter()
-        .map(|&a| epow(g, a).saturating_mul(if crate::engine::combat::double_strike(g, a) { 2 } else { 1 }))
-        .ssum();
+    let dmg = crate::engine::combat::dealt_by(g, &hits, d);
     if dmg <= 0 {
         return Ok(());
     }
@@ -1440,7 +1441,7 @@ fn judgment_defend(
         hits.iter().any(|&a| g.perm(a).is_cmd && crate::engine::values::cmd_dmg_by(g, d, p, a) + epow(g, a) >= 21);
     let killed: f64 =
         if cmd_pow > 0 { hits.iter().filter(|&&a| etgh(g, a) <= cmd_pow).map(|&a| pval(g, a)).sum() } else { 0.0 };
-    let lethal = dmg >= life || cmd_dmg_lethal;
+    let lethal = crate::engine::life::amount_kills(g, Some(p), d, dmg) || cmd_dmg_lethal;
     let heavy = dmg as f64 >= (6.0f64).max(life as f64 * 0.4);
     if lethal || heavy || (killed >= 5.0 && dmg >= 3) {
         cast_judgment(g, d, c)?;
@@ -1455,10 +1456,11 @@ pub fn judgment_respond(g: &mut Game, q: PlayerId, top: &crate::state::StackItem
     }
     let Some(c) = judgment_in_hand(g, q) else { return Ok(false) };
     let Some(spell) = top.card else { return Ok(false) };
-    let rem = top.ctx.rem_kind.or_else(|| g.db.get(spell).tags.str(crate::tag::Tag::Rem).map(intern));
+    let rem = top.ctx.rem_kind.or_else(|| crate::engine::removal::rem_now(g, top.controller, spell));
     let n: i32 = rem.and_then(|k| k.strip_prefix("dmg")).and_then(|x| x.parse().ok()).unwrap_or(0);
     let life = g.player(q).life;
-    if n >= life || n >= 6 || (n >= 4 && n * 2 >= life) {
+    let kills = crate::engine::life::damage_kills(g, Some(top.controller), None, q, n);
+    if kills || n >= 6 || (n >= 4 && n * 2 >= life) {
         return cast_judgment(g, q, c);
     }
     Ok(false)
@@ -1479,13 +1481,20 @@ pub fn judgment_strike(g: &mut Game, q: PlayerId, hit: &[PermId]) -> Res {
         if !trigger_window(g, q, Some(cmds[0]), "commanders deal damage to the creature", Some(5.0))? {
             continue;
         }
-        let n: i32 = cmd_creatures(g, q).iter().map(|&m| epow(g, m).max(0)).ssum();
+        // each commander is the source of its own damage (deathtouch, infect, lifelink), all of it at once
+        let hits: Vec<(Option<PermId>, PermId, i32)> =
+            cmd_creatures(g, q).iter().map(|&m| (Some(m), a, epow(g, m).max(0))).collect();
+        let n: i32 = hits.iter().map(|x| x.2).ssum();
         if n > 0 && live(g, a) {
             crate::glog!(g, "    Judgment of Alexander: {} takes {} from the commanders", g.perm(a).name, n);
-        }
-        // (damage is not kept marked in this engine: it kills at the toughness, as `partials::deal_noncombat`)
-        if n > 0 && live(g, a) && etgh(g, a) <= n {
-            crate::engine::removal::apply_removal(g, Some(q), a, &format!("dmg{n}"), None)?;
+            let lifelink: Vec<bool> =
+                hits.iter().map(|x| x.0.is_some_and(|c| crate::engine::life::has_lifelink(g, c))).collect();
+            let dealt = crate::engine::life::damage_by_sources(g, q, &hits)?;
+            for ((hit, ll), d) in hits.iter().zip(lifelink).zip(dealt) {
+                if let Some(c) = hit.0 {
+                    crate::engine::life::lifelink(g, c, ll, d)?;
+                }
+            }
         }
     }
     Ok(())

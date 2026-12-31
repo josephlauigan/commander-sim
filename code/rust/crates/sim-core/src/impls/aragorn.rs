@@ -42,20 +42,17 @@ fn aragorn_cast(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
         return Ok(());
     }
     let cols = g.db.get(c).colors;
-    let n = trigger_count(g, caster, c);
-    for _ in 0..n {
-        if cols.has('W') && !g.over && trigger_window(g, caster, Some(src), "a 1/1 Human Soldier", None)? {
-            soldier(g, caster)?;
-        }
-        if cols.has('U') && !g.over && trigger_window(g, caster, Some(src), "scry 2", None)? {
-            crate::cardcode::scry(g, caster, 2, false)?;
-        }
-        if cols.has('R') && !g.over && trigger_window(g, caster, Some(src), "3 damage to target opponent", None)? {
-            burn(g, caster)?;
-        }
-        if cols.has('G') && !g.over && trigger_window(g, caster, Some(src), "target creature gets +4/+4", None)? {
-            pump(g, caster)?;
-        }
+    if cols.has('W') && !g.over && trigger_window(g, caster, Some(src), "a 1/1 Human Soldier", None)? {
+        soldier(g, caster)?;
+    }
+    if cols.has('U') && !g.over && trigger_window(g, caster, Some(src), "scry 2", None)? {
+        crate::cardcode::scry(g, caster, 2, false)?;
+    }
+    if cols.has('R') && !g.over && trigger_window(g, caster, Some(src), "3 damage to target opponent", None)? {
+        burn(g, caster)?;
+    }
+    if cols.has('G') && !g.over && trigger_window(g, caster, Some(src), "target creature gets +4/+4", None)? {
+        pump(g, caster)?;
     }
     Ok(())
 }
@@ -75,7 +72,7 @@ fn soldier(g: &mut Game, p: PlayerId) -> Res {
 /// "Aragorn deals 3 damage to target opponent": the person picks the opponent; the AI hits the opponent it can bring
 /// lowest (a kill first), as Kaervek's face damage does
 fn burn(g: &mut Game, p: PlayerId) -> Res {
-    let opps: Vec<PlayerId> = g.opps(p).collect();
+    let opps = crate::engine::choice::target_opps(g, p);
     if opps.is_empty() {
         return Ok(());
     }
@@ -86,9 +83,12 @@ fn burn(g: &mut Game, p: PlayerId) -> Res {
         opps[i.min(opps.len() - 1)]
     } else {
         // an opponent the damage kills (the lowest such life), else the most threatening board (the combo player)
-        let dmg = 3 * crate::engine::combat::fiery(g, p);
         let live: Vec<PlayerId> = opps.iter().copied().filter(|&q| g.player(q).life > 0).collect();
-        let killable = live.iter().copied().filter(|&q| g.player(q).life <= dmg).min_by_key(|&q| g.player(q).life);
+        let killable = live
+            .iter()
+            .copied()
+            .filter(|&q| crate::engine::life::damage_kills(g, Some(p), None, q, 3))
+            .min_by_key(|&q| g.player(q).life);
         killable.unwrap_or_else(|| {
             *live
                 .iter()

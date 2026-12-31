@@ -96,7 +96,11 @@ fn plus_plan(g: &Game, p: PlayerId, src: PermId) -> Option<(Tgt, f64)> {
     let opp_players: Vec<PlayerId> =
         legal.iter().filter_map(|&t| if let Tgt::Player(q) = t { Some(q) } else { None }).filter(|&q| q != p).collect();
     // an opponent the 3 damage kills
-    if let Some(&q) = opp_players.iter().filter(|&&q| g.player(q).life <= DAMAGE).min_by_key(|&&q| g.player(q).life) {
+    if let Some(&q) = opp_players
+        .iter()
+        .filter(|&&q| crate::engine::life::damage_kills(g, Some(p), None, q, DAMAGE))
+        .min_by_key(|&&q| g.player(q).life)
+    {
         return Some((Tgt::Player(q), 20.0 - 0.5));
     }
     let mut best: Option<(Tgt, f64)> = None;
@@ -125,7 +129,7 @@ fn plus_plan(g: &Game, p: PlayerId, src: PermId) -> Option<(Tgt, f64)> {
     if let Some((t, score)) = best.filter(|b| b.1 >= 3.0) {
         return Some((t, score - 0.5));
     }
-    let face = opp_players.iter().copied().min_by_key(|&q| g.player(q).life)?;
+    let face = crate::engine::life::lowest_face(g, &opp_players)?;
     Some((Tgt::Player(face), if g.player(face).life <= 9 { 3.0 } else { 2.5 }))
 }
 

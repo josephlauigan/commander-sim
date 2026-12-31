@@ -146,7 +146,7 @@ fn pact_self_draw_triggers_each_of_three_gain_drains_once_per_card() {
     pact(&mut g, P0, 3);
     assert_eq!(g.player(P0).life, 43);
     assert_eq!(g.player(P1).life + g.player(P2).life, 80 - 3 * 2 * 3);
-    assert_eq!(g.bond_depth, 0);
+    assert_eq!(g.resolving, 0); // the loop holds nothing back
 }
 
 #[test]
@@ -462,7 +462,7 @@ fn tenacity_two_copies_drain_independently_without_recursion_leaks() {
     life::gain(&mut g, P0, 3).unwrap();
     assert_eq!(g.player(P0).life, 43);
     assert_eq!(g.player(P1).life + g.player(P2).life, 74);
-    assert_eq!(g.bond_depth, 0);
+    assert_eq!(g.resolving, 0); // the loop holds nothing back
 }
 
 #[test]
@@ -566,7 +566,7 @@ fn tenacity_enchantment_drains_the_total_exsanguinate_gain_once() {
     cast::cast_card(&mut g, P0, c, "hand", Ctx { x: 3, ..Ctx::default() }).unwrap();
     assert_eq!(g.player(P0).life, 46);
     assert_eq!(g.player(P1).life + g.player(P2).life, 80 - 6 - 6);
-    assert_eq!(g.bond_depth, 0);
+    assert_eq!(g.resolving, 0); // the loop holds nothing back
 }
 
 #[test]
@@ -575,12 +575,14 @@ fn tenacity_returned_enchantment_exquisite_blood_combo_finishes_instead_of_stall
         let mut g = table(keys);
         returned(&mut g);
         perm(&mut g, P0, "Exquisite Blood");
+        perm(&mut g, P0, "Blood Artist"); // what starts the loop: a creature to sacrifice for a drain
+        perm(&mut g, P0, "Viscera Seer");
         let i = combos::combo_index("Bloodthirsty Conqueror").unwrap();
         assert!(combos::ready_to_go(&g, P0, i));
         assert!(combos::attempt(&mut g, P0, i as i64).unwrap());
         assert!(g.over);
         assert_eq!(g.winner, Some(P0));
-        assert_eq!(g.bond_depth, 0);
+        assert_eq!(g.resolving, 0); // the loop holds nothing back
     }
 }
 

@@ -11,7 +11,7 @@ use std::sync::Arc;
 
 /// P1's main phase; P0 is Tymna/Esior (white, blue, black)
 fn game() -> Game {
-    let mut g = table(&["tymna_esior", "seph", "zirda"]);
+    let mut g = table(&["tymna_esior", "seph", "loot_retired"]);
     g.active = Some(P1);
     g.step = Step::Main1;
     g

@@ -63,6 +63,7 @@ Braids's Frightful Return | Etb | N |  | chapter I triggers on the lore counter 
 Branchloft Pathway // Boulderloft Pathway | LandEtb | S |  | a face choice as it enters
 Breath of Fury | Etb | S
 Breya, Etherium Shaper | Etb | T | | a triggered ability on the stack: two blue Thopter artifact creature tokens
+Brokers Hideout | LandEtb | T |  | "When this land enters, sacrifice it": a trigger
 Bronze Guardian | Etb | S |  | a state registration (size rule)
 Burglar Rat | Etb | T
 Cacophony Unleashed | Etb | T
@@ -315,6 +316,7 @@ Ogre Battledriver | Etb | T
 Omnath, Locus of Rage | Landfall | T
 On Serra's Wings | Etb | S
 Ondu Spiritdancer | Etb | T
+Ophidian Eye | Etb | S
 Oreskos Explorer | Etb | T
 Palace Jailer | Etb | T
 Paradox Surveyor | Etb | T
@@ -363,6 +365,7 @@ Righteous Valkyrie | Etb | T
 Righteous Valkyrie | TokensEnter | T |  | a trigger that runs at once (marked enter_trigger)
 Riptide Gearhulk | Etb | T
 Rishkar, Peema Renegade | Etb | T
+Riveteers Overlook | LandEtb | T |  | "When this land enters, sacrifice it": a trigger
 Roil Elemental | Landfall | T
 Rooftop Assassin | Etb | T
 Rousing Read | Etb | M | opponent_elesh_blanks_rousing_read_draw | attaching is setup; its "When this Aura enters" payload runs `enters_trigger_times` times
@@ -430,6 +433,8 @@ Sunpearl Kirin | Etb | T
 Sylvan Messenger | Etb | T
 Tainted Observer | Etb | T
 Talon Gates of Madara | LandEtb | M | an_opponents_elesh_blanks_talon_gates_phasing | City of Traitors' check is setup; the phasing is a trigger
+Tandem Lookout | Etb | T
+Tandem Lookout | TokensEnter | T
 Tannuk, Memorial Ensign | Landfall | T
 Tataru Taru | Etb | T
 Tenured Concocter | Etb | S |  | a state registration (size rule)
@@ -447,6 +452,7 @@ The Mightstone and Weakstone | Etb | T
 The Mind Stone | Etb | S |  | indestructible, a static
 The One Ring | Etb | T
 The Reaper, King No More | Etb | T | | a triggered ability on the stack: a -1/-1 counter on each of up to two target creatures
+The Restoration of Eiganjo // Architect of Restoration | Etb | N |  | chapter I triggers on the lore counter (CR 714.2b), a triggered ability the entering did not cause: source doublers apply
 The Seriema | Etb | T
 The Soul Stone | Etb | S |  | indestructible, a static
 The Wasp, Winsome Avenger | Etb | T

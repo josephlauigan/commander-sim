@@ -28,6 +28,8 @@ pub struct Filter {
     pub subtype: Option<String>,
     pub min_mv: Option<u32>,
     pub max_mv: Option<u32>,
+    /// "with mana value X or less": the X paid (read by a search)
+    pub max_mv_x: Option<bool>,
     pub legendary: Option<bool>,
     pub nonlegendary: Option<bool>,
     pub max_pow: Option<i32>,

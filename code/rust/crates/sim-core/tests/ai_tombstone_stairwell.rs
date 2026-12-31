@@ -366,19 +366,23 @@ fn ai_skullclamp_goes_on_a_doomed_tombspawn_in_the_second_main_phase() {
     assert_eq!(toks.len(), 2);
     let s = sim_core::ai::brain::Situation::new(&g, P0);
     let o = sim_core::ai::pool::special_options(&mut g, P0, &s, Some(false)).unwrap();
-    assert!(!o.iter().any(|x| x.label == "Skullclamp"), "not before combat (first main phase)");
+    assert!(o.iter().any(|x| x.label == "Skullclamp"), "equipping is legal before combat too (+1/-1)");
     let o = sim_core::ai::pool::special_options(&mut g, P0, &s, Some(true)).unwrap();
     let opt = o.into_iter().find(|x| x.label == "Skullclamp").expect("the clamp is offered on a doomed token");
     let hand = g.player(P0).hand.len();
     assert!(perform(&mut g, P0, opt.act.as_ref().unwrap()).unwrap());
+    assert_eq!(g.player(P0).hand.len(), hand, "nothing drawn yet: a 3/1 until the end step destroys it");
+    assert_eq!(tombspawn(&g, P0, st).len(), 2);
+    end_step(&mut g, P1);
     assert_eq!(g.player(P0).hand.len(), hand + 2, "two cards");
-    assert_eq!(tombspawn(&g, P0, st).len(), 1);
+    assert_eq!(tombspawn(&g, P0, st).len(), 0);
 }
 
 // ------------------------------------------------------------------ T-AI8
 #[test]
 fn ai8_three_rounds_on_the_deck_table() {
-    let keys = ["emet_selch_retired", "korvold-jund-sacrifice", "krenko-mono-red-goblins", "edgar-markov-mardu-vampires"];
+    let keys =
+        ["emet_selch_retired", "korvold-jund-sacrifice", "krenko-mono-red-goblins", "edgar-markov-mardu-vampires"];
     let mut g = table_with(&keys, 7, 40);
     g.log = Some(vec![]);
     gy_creatures(&mut g, P0, 0, 5);
@@ -452,21 +456,7 @@ fn skullclamp_does_not_feed_grave_pact_the_opponents_doomed_token() {
         real.iter().filter(|&&m| !g.perm(m).on_bf).count()
     }
     assert_eq!(run(false), 3, "control: the simultaneous batch makes P1 sacrifice all three real creatures");
-    assert_eq!(run(true), 3, "with the clamp offered (and not used) the result is the same");
-    // the option is not offered at all in that position
-    let mut g = two();
-    let st = perm(&mut g, P0, STAIR);
-    perm(&mut g, P0, "Grave Pact");
-    perm(&mut g, P0, "Skullclamp");
-    lands(&mut g, P0, "Swamp", 2, false);
-    gy_creatures(&mut g, P0, 0, 3);
-    gy_creatures(&mut g, P1, 3, 1);
-    perm(&mut g, P1, "Guttersnipe");
-    upkeep(&mut g, P1);
-    assert_eq!(tombspawn(&g, P1, st).len(), 1);
-    let s = sim_core::ai::brain::Situation::new(&g, P0);
-    let o = sim_core::ai::pool::special_options(&mut g, P0, &s, Some(true)).unwrap();
-    assert!(!o.iter().any(|x| x.label == "Skullclamp"));
+    assert_eq!(run(true), 3, "the clamped token dies with the others at the end step: the same result");
 }
 
 /// F2: a marked token whose Stairwell has left (it survived: indestructible) is an ordinary token and goes through the
@@ -541,9 +531,9 @@ fn skullclamp_on_doomed_tombspawn_is_once_per_skullclamp_per_turn() {
             performed += 1;
         }
     }
-    assert_eq!(performed, 1, "offered once");
+    assert_eq!(performed, 1, "offered once: it stays on the token that is about to die");
+    end_step(&mut g, P1);
     assert_eq!(g.player(P0).hand.len(), hand + 2, "two cards, not six");
-    assert_eq!(tombspawn(&g, P0, st).len(), 2, "one token gone");
 }
 
 #[test]

@@ -40,7 +40,7 @@ use crate::engine::repl;
 use crate::engine::stack::{ability_window, trigger_window};
 use crate::engine::tutors::card_worth;
 use crate::engine::values::{epow, etgh, has_type, no_sac, pval, untargetable};
-use crate::engine::zones::{Enter, die, draw, enter, exile_perm, landfall, max_by, min_by, minus_counter, sac_worth};
+use crate::engine::zones::{Enter, die, draw, enter, exile_perm, max_by, min_by, minus_counter, sac_worth};
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
@@ -156,19 +156,29 @@ fn main_type(g: &Game, p: PlayerId) -> Option<(Sym, i32)> {
 }
 
 // ================================================================== blight (the ability language's "blight N")
-/// q blights n: q puts n -1/-1 counters on a creature it controls, the one it loses least by (a creature that
-/// survives them, else its least valuable). Called by the ability language ("each opponent blights 1": High Perfect
-/// Morcant).
-pub fn blight(g: &mut Game, q: PlayerId, n: i32) -> Res {
-    if n <= 0 || !g.player(q).alive {
+/// each player of `qs` blights n: each puts n -1/-1 counters on a creature they control, the one they lose least by (a
+/// creature that survives them, else their least valuable). All choose, then the counters are put at once and the
+/// creatures left with no toughness die together. Called by the ability language ("each opponent blights 1": High
+/// Perfect Morcant).
+pub fn blight(g: &mut Game, qs: &[PlayerId], n: i32) -> Res {
+    if n <= 0 {
         return Ok(());
     }
-    let cs = creatures_of(g, q);
-    let loss = |m: PermId| if etgh(g, m) > n { 0.4 * n as f64 + 0.1 * pval(g, m) } else { pval(g, m) };
-    let Some(m) = min_by(&cs, loss) else { return Ok(()) };
-    if minus_counter(g, m, n) {
-        crate::glog!(g, "    {} blights {n}: -1/-1 counters on {}", pname(g, q), g.perm(m).name);
+    let mut picks = vec![];
+    for &q in qs.iter().filter(|&&q| g.player(q).alive) {
+        let cs = creatures_of(g, q);
+        let loss = |m: PermId| if etgh(g, m) > n { 0.4 * n as f64 + 0.1 * pval(g, m) } else { pval(g, m) };
+        if let Some(m) = min_by(&cs, loss) {
+            picks.push((q, m));
+        }
     }
+    for &(q, m) in &picks {
+        if minus_counter(g, m, n) {
+            crate::glog!(g, "    {} blights {n}: -1/-1 counters on {}", pname(g, q), g.perm(m).name);
+        }
+    }
+    let ms: Vec<PermId> = picks.iter().map(|x| x.1).collect();
+    crate::engine::life::die_without_toughness(g, &ms)?;
     check_state(g)
 }
 
@@ -221,7 +231,7 @@ fn banner_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 
 // ================================================================== Bounty of Skemfar
 fn bounty_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
-    if g.player(p).library.len() >= 6 { 52 } else { 0 }
+    if crate::ai::guards::may_draw_keeping(g, p, 2, 6) { 52 } else { 0 }
 }
 
 fn bounty(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
@@ -246,8 +256,7 @@ fn bounty(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
     }
     if let Some(l) = land {
         crate::glog!(g, "    {} enters tapped", g.db.get(l).name);
-        g.add_land_entering(p, l, true);
-        landfall(g, p)?;
+        crate::engine::turn::land_put_in(g, p, l, crate::engine::turn::PutIn::TAPPED)?;
     }
     Ok(intern("gy"))
 }
@@ -283,18 +292,22 @@ fn crown_gy(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec
     Ok(vec![opt])
 }
 
-fn crown_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
+pub(crate) fn crown_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
     if !g.player(p).gy.contains(&c) || !can_pay(g, p, 2, "G", false) {
         return Ok(false);
     }
-    pay(g, p, 2, "G", false)?;
-    let gy = &mut g.player_mut(p).gy;
-    if let Some(i) = gy.iter().position(|&x| x == c) {
-        gy.remove(i);
+    if !pay(g, p, 2, "G", false)? {
+        return Ok(false);
     }
-    g.player_mut(p).hand.push(c);
-    crate::glog!(g, "  {} returns Crown of Skemfar to their hand", pname(g, p));
+    crate::engine::stack::ability_run(g, p, None, Some(c), "return it to hand", None, None, |g| {
+        let gy = &mut g.player_mut(p).gy;
+        let Some(i) = gy.iter().position(|&x| x == c) else { return Ok(()) };
+        gy.remove(i);
+        g.player_mut(p).hand.push(c);
+        crate::glog!(g, "  {} returns Crown of Skemfar to their hand", pname(g, p));
+        Ok(())
+    })?;
     Ok(true)
 }
 
@@ -303,11 +316,11 @@ fn crown_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 /// spare)
 fn pact_plan(g: &Game, p: PlayerId) -> Option<(PlayerId, Sym, i32)> {
     for q in g.opps(p) {
-        if crate::engine::values::player_hexproof_from(g, q, crate::cards::Colors::from_letters("B")) {
+        if !crate::engine::values::may_target_player(g, p, q, crate::cards::Colors::from_letters("B")) {
             continue;
         }
         if let Some((t, n)) = main_type(g, q)
-            && n >= g.player(q).life
+            && crate::engine::life::would_die(g, q, n)
         {
             return Some((q, t, n));
         }
@@ -496,11 +509,20 @@ fn morcant_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
 
 // ================================================================== Miara, Thorn of the Glade
 fn miara_draw(g: &mut Game, src: Src, me: PlayerId) -> Res {
-    if g.player(me).life <= 6 || !can_pay(g, me, 1, "", false) || g.player(me).library.is_empty() {
+    let human = crate::human::is_human(g, me); // a person decides for themselves, and is asked
+    if !can_pay(g, me, 1, "", false)
+        || !crate::engine::mana::can_pay_life(g, me, 1)
+        || !human && (g.player(me).life <= 6 || g.player(me).library.is_empty())
+    {
         return Ok(());
     }
-    if trigger_window(g, me, Some(src), "pay {1} and 1 life: draw a card", None)? && can_pay(g, me, 1, "", false) {
-        pay(g, me, 1, "", false)?;
+    if trigger_window(g, me, Some(src), "pay {1} and 1 life: draw a card", None)?
+        && can_pay(g, me, 1, "", false)
+        && (!human || crate::human::choices::yes_no(g, me, "Miara: pay {1} and 1 life to draw a card?")?)
+    {
+        if !pay(g, me, 1, "", false)? {
+            return Ok(());
+        }
         lose_life(g, me, 1, Some(me), "other", None)?;
         draw(g, me, 1, false)?;
     }
@@ -597,16 +619,34 @@ fn tide(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
 /// {B}, sacrifice another Elf (the least valuable, worth less than Rhys): regenerate
 fn rhys_regen(g: &mut Game, m: PermId) -> Res<bool> {
     let p = owner(g, m);
-    if !can_pay(g, p, 0, "B", false) {
-        return Ok(false);
-    }
+    let person = crate::human::is_human(g, p);
     let fod: Vec<PermId> =
-        elves_of(g, p).into_iter().filter(|&x| x != m && !no_sac(g, x) && !g.perm(x).is_cmd).collect();
-    let Some(f) = min_by(&fod, |x| sac_worth(g, x)) else { return Ok(false) };
-    if pval(g, f) >= pval(g, m) {
-        return Ok(false);
-    }
-    pay(g, p, 0, "B", false)?;
+        elves_of(g, p).into_iter().filter(|&x| x != m && !no_sac(g, x) && (person || !g.perm(x).is_cmd)).collect();
+    let f = if person {
+        if fod.is_empty() || !crate::human::defense::can_pay(g, p, 0, "B") {
+            return Ok(false);
+        }
+        let ask = "Rhys the Exiled would be destroyed: sacrifice which Elf to regenerate him ({B})?";
+        let Some(f) = crate::human::cards::pick_perm(g, p, "choose", ask, &fod, Some("let him die"))? else {
+            return Ok(false);
+        };
+        if !crate::human::mana::pay_cost_ask(g, p, 0, "B", "regeneration", None)? {
+            return Ok(false);
+        }
+        f
+    } else {
+        if !can_pay(g, p, 0, "B", false) {
+            return Ok(false);
+        }
+        let Some(f) = min_by(&fod, |x| sac_worth(g, x)) else { return Ok(false) };
+        if pval(g, f) >= pval(g, m) {
+            return Ok(false);
+        }
+        if !pay(g, p, 0, "B", false)? {
+            return Ok(false);
+        }
+        f
+    };
     crate::glog!(g, "    {} pays {{B}} and sacrifices {} to regenerate Rhys", pname(g, p), g.perm(f).name);
     die(g, f, "sac")?;
     let mut itself = m;
@@ -621,7 +661,7 @@ fn rhys_regen(g: &mut Game, m: PermId) -> Res<bool> {
     {
         return Ok(false);
     }
-    g.perm_mut(m).tapped = true;
+    crate::engine::zones::regenerated(g, m);
     crate::glog!(g, "    Rhys the Exiled regenerates");
     Ok(true)
 }

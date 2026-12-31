@@ -495,6 +495,15 @@ fn force_at_one_life_does_not_resolve_after_caster_dies() {
     let mut g = table(&["tymna_esior", "seph", "lurrus"]);
     let c = hand(&mut g, P0, &["Force of Will", "Brainstorm"])[0];
     g.player_mut(P0).life = 1;
+    // (a person: the AI never pays its last life, `guards::can_pay_away`; a person may, CR 119.4)
+    g.humans.add(
+        P0,
+        std::sync::Arc::new(ScriptHuman::from_fn(|r| match r.kind.as_ref() {
+            "priority" => Answer::Action(json!({"do": "pass"})),
+            _ if r.choices.is_empty() => Answer::Yes,
+            _ => Answer::Pick(0),
+        })),
+    );
     let (id, _) = push(&mut g, P1, "Demonic Tutor", Ctx::default());
     stack::cast_counter_spell(&mut g, P0, c, id).unwrap();
     assert!(!g.player(P0).alive);

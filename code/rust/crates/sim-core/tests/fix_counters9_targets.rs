@@ -402,7 +402,7 @@ struct Answering {
 }
 
 fn run(c: &Case, who: Who, answer: Answering) -> Ran {
-    let mut g = table(&["tymna_esior", "seph", "zirda"]);
+    let mut g = table(&["tymna_esior", "seph", "loot_retired"]);
     g.active = Some(P1);
     g.step = Step::Main1;
     for p in [P0, P1, P2] {
@@ -656,7 +656,8 @@ fn the_creature_that_deals_the_damage_can_be_changed() {
                 let swat = moved.then_some(("Grave Titan", "Shivan Dragon"));
                 let ran = run(&c, who, Answering { swat, ..Default::default() });
                 let gone = ["Grave Titan", "Shivan Dragon", "Baneslayer Angel"].map(|n| ran.shows(n, Fx::Gone));
-                if gone != [false, !moved, true] {
+                // (Baneslayer Angel has protection from Dragons: the Dragon's damage to it is prevented, CR 702.16e)
+                if gone != [false, !moved, !moved] {
                     bad.push(format!("{card} [{who:?}, moved {moved}]: gone {gone:?}\n{}", ran.log()));
                 }
             }
@@ -705,7 +706,7 @@ fn a_card_returned_from_the_graveyard_is_a_target() {
     for name in ["Regrowth", "Unnatural Restoration", "Raise Dead", "Argivian Find"] {
         for who in [Who::Ai, Who::Person] {
             for case in ["plain", "moved", "gone"] {
-                let mut g = table(&["tymna_esior", "seph", "zirda"]);
+                let mut g = table(&["tymna_esior", "seph", "loot_retired"]);
                 g.active = Some(P1);
                 g.step = Step::Main1;
                 for p in [P0, P1, P2] {

@@ -357,6 +357,9 @@ fn peregrine_drake_and_deadeye_navigator_is_a_combo_with_agent_of_treachery() {
     perm(&mut g, P0, "Deadeye Navigator");
     assert!(!combo_ready(&g, P0, part), "unbounded mana alone does not win");
     perm(&mut g, P0, "Agent of Treachery");
+    // (with no lands to untap the Drake makes no mana: nothing pays for the blinks)
+    assert!(!combo_ready(&g, P0, part));
+    lands(&mut g, P0, "Island", 3, false);
     assert!(combo_ready(&g, P0, part));
 }
 

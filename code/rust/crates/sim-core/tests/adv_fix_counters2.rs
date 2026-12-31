@@ -398,6 +398,8 @@ fn an_ai_louisoix_does_not_sacrifice_the_mana_it_needs() {
 fn opposition_agent_misstep_is_not_charged_twice() {
     let mut g = table(&["seph", "tymna_esior"]);
     let c = hand(&mut g, P0, &["Mental Misstep"])[0];
+    // (with its blue mana open: an AI's quote is the way it would pay, and with none that is the 2 life)
+    lands(&mut g, P0, "Island", 2, false);
     let (_, s) = push(&mut g, P1, "Brainstorm", Ctx::default());
     assert_eq!(stack::counter_cost(&g, c, Some(s), Some(P0)), (0, "U".into()));
     g.player_mut(P0).agent_ids.push(c);
@@ -411,6 +413,8 @@ fn hand_counter_prices_follow_taxes_and_floors() {
     g.active = Some(P1);
     let cs =
         hand(&mut g, P0, &["Counterspell", "Mental Misstep", "Wizard's Retort", "Pact of Negation", "Mystic Snake"]);
+    // (mana for Misstep's {U}: an AI's quote is the way it would pay, and with none that is the 2 life)
+    lands(&mut g, P0, "Island", 6, false);
     let (_, s) = push(&mut g, P1, "Brainstorm", Ctx::default());
     let cost = |g: &Game, i: usize| stack::counter_cost(g, cs[i], Some(s), Some(P0));
     assert_eq!(cost(&g, 0), (0, "UU".into()));
@@ -440,7 +444,8 @@ fn a_persons_misstep_under_trinisphere_costs_three_and_two_life() {
         let c = hand(&mut g, P0, &["Mental Misstep"])[0];
         pool(&mut g, P0, &[('C', mana)]);
         let (id, _) = push(&mut g, P1, "Brainstorm", Ctx::default());
-        seat(&mut g, P0, vec![]);
+        // (a person with no blue floating confirms the 2 life; with too little for Trinisphere they are not asked)
+        seat(&mut g, P0, vec![pick(0)]);
         let why = human::cast_counterspell(&mut g, P0, c).unwrap();
         assert_eq!((g.player(P0).life, pool_total(&g, P0), countered(&g, id)), want, "{why:?}");
     }

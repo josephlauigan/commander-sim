@@ -153,7 +153,8 @@ fn a_spell_gains_nothing_with_sorin_out() {
     perm(&mut g, P0, SORIN);
     let axe = take(&mut g, P0, "Lava Axe");
     let (theirs, mine) = (g.player(P1).life + g.player(P2).life, g.player(P0).life);
-    sim_core::dsl::resolve_spell(&mut g, P0, axe, &sim_core::state::Ctx::default()).unwrap();
+    let at = sim_core::state::Ctx { face: Some(P1), ..Default::default() }; // (named as Lava Axe is cast)
+    sim_core::engine::cast::resolve(&mut g, P0, axe, &at, "hand").unwrap();
     assert_eq!(g.player(P1).life + g.player(P2).life, theirs - 5, "Lava Axe: 5 damage");
     assert_eq!(g.player(P0).life, mine, "a spell has no lifelink, Sorin or not");
 }

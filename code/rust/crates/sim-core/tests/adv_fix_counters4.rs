@@ -13,12 +13,21 @@ use sim_core::state::{Ctx, StackKind, Step};
 use sim_core::tag::Tag;
 use std::sync::Arc;
 
-const OWNED: [&str; 9] =
-    ["arzakon", "captain_sisay", "jin_gitaxias", "lurrus", "mikaeus", "molecule_man", "noctis", "tymna_esior", "zirda"];
+const OWNED: [&str; 9] = [
+    "arzakon_retired",
+    "captain_sisay",
+    "jin_gitaxias_retired",
+    "lurrus",
+    "mikaeus_retired",
+    "molecule_man",
+    "noctis",
+    "tymna_esior",
+    "loot_retired",
+];
 
 /// P1's main phase; P0 is Tymna/Esior (white, blue, black), P1 and P2 are AIs
 fn game() -> Game {
-    let mut g = table(&["tymna_esior", "seph", "zirda"]);
+    let mut g = table(&["tymna_esior", "seph", "loot_retired"]);
     g.active = Some(P1);
     g.step = Step::Main1;
     g
@@ -818,6 +827,8 @@ fn a_taken_consultation_leaves_its_casters_library_alone() {
     person(&mut g, P0, "respond", cast_first(), "", "");
     let (theirs, mine) = (g.player(P1).library.len(), g.player(P0).library.len());
     // the Thassa's Oracle line's second step: the exile spell with Oracle's trigger on the stack
+    // (the step casts the exile spell only once the Oracle is out)
+    perm(&mut g, P1, "Thassa's Oracle");
     (t6_combos_extra::ORACLE_STEPS[1].run)(&mut g, P1).unwrap();
     assert!(g.player(P1).gy.contains(&c) && g.player(P0).hand.is_empty(), "cast, and taken");
     assert!(g.player(P0).library.len() < mine, "it resolved for P0");

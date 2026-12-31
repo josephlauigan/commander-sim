@@ -20,7 +20,7 @@
 //!   prepared (**Studious First-Year**): see their sections.
 
 use crate::cards::CardDb;
-use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay};
+use crate::engine::mana::{can_pay, can_pay_price, can_pay_spell, cost_of, pay};
 use crate::engine::removal::apply_removal;
 use crate::engine::repl::{self, Ctr, On, Path};
 use crate::engine::stack::{may_window, trigger_window};
@@ -173,8 +173,8 @@ fn damage_through(g: &Game, p: PlayerId, q: PlayerId, doubled: bool) -> i32 {
 fn lethal_victim(g: &Game, p: PlayerId) -> Option<PlayerId> {
     g.opps(p)
         .filter(|&q| {
-            let life = g.player(q).life;
-            damage_through(g, p, q, false) < life && damage_through(g, p, q, true) >= life
+            let kills = |x| crate::engine::life::amount_kills(g, Some(p), q, x);
+            !kills(damage_through(g, p, q, false)) && kills(damage_through(g, p, q, true))
         })
         .min_by_key(|&q| g.player(q).life)
 }
@@ -222,7 +222,8 @@ pub fn becomes_target(g: &mut Game, m: PermId, _by: PlayerId) -> Res {
         return Ok(());
     }
     let o = g.perm(m).owner;
-    if (g.player(o).library.len() > 2 || (crate::human::is_human(g, o) && !g.player(o).library.is_empty()))
+    if !g.player(o).library.is_empty()
+        && crate::ai::guards::may_draw_keeping(g, o, 1, 3)
         && may_window(g, o, Some(m), "you may draw a card", Some(3.0))?
     {
         draw(g, o, 1, false)?;
@@ -242,7 +243,19 @@ pub fn unblockable_by(g: &Game, b: PermId, a: PermId) -> bool {
 
 /// Venomous Brutalizer: when it enters, you may pay {1}{G}; if you do, proliferate
 fn brutalizer_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
-    if m != src || !can_pay(g, p, 1, "G", false) {
+    if m != src {
+        return Ok(());
+    }
+    if crate::human::is_human(g, p) {
+        if crate::human::defense::can_pay(g, p, 1, "G")
+            && trigger_window(g, p, Some(src), "pay {1}{G}: proliferate", None)?
+            && crate::human::defense::may_pay(g, p, 1, "G", "Venomous Brutalizer", "Pay {1}{G} to proliferate?")?
+        {
+            super::common::proliferate(g, p, 1)?;
+        }
+        return Ok(());
+    }
+    if !can_pay(g, p, 1, "G", false) {
         return Ok(());
     }
     let (total, _) = doubling_gain(g, p);
@@ -346,7 +359,13 @@ pub fn enters_with(g: &Game, p: PlayerId, cd: CardId, was_cast: bool, x: i32) ->
 // ================================================================== Royal Treatment
 /// the Royal Role on m (`DataKey::Role` holding "royal"; a Monster Role is `Bool(true)`): ward {1}
 fn role_ward(g: &Game, m: PermId) -> u32 {
-    if g.perm(m).data.get(DataKey::Role) == Some(&Val::Str(intern("royal"))) { 1 } else { 0 }
+    if g.perm(m).data.get(DataKey::Role) == Some(&Val::Str(intern("royal")))
+        && (!g.perm(m).neutered || g.perm(m).role_time > g.perm(m).loss_time)
+    {
+        1
+    } else {
+        0
+    }
 }
 
 /// Royal Treatment ({G}, instant): the creature gains hexproof until end of turn and gets a Royal Role (+1/+1 and
@@ -354,6 +373,8 @@ fn role_ward(g: &Game, m: PermId) -> u32 {
 /// saving (`protect`), and otherwise to protect a creature in response to nothing it can see: never.
 pub fn royal_apply(g: &mut Game, m: PermId) {
     super::partials::eot_kw(g, m, "hexproof");
+    g.bf_ver += 1;
+    g.perm_mut(m).role_time = g.bf_ver as i64;
     g.perm_mut(m).data.set(DataKey::Role, Val::Str(intern("royal")));
 }
 
@@ -652,7 +673,7 @@ fn spider_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> R
         return Ok(vec![]);
     }
     let (gn, pips) = crate::engine::mana::cost_of(g, p, c);
-    if can_pay_spell(g, p, c, gn, &pips, false) {
+    if can_pay_price(g, p, c, gn, &pips, false) {
         return Ok(vec![]); // cast it for its mana cost
     }
     let Some((m, lose)) = web_victim(g, p) else { return Ok(vec![]) };
@@ -813,6 +834,7 @@ fn firstyear_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) ->
         || !can_pay(g, p, 1, "G", false)
         || !crate::impls::mine::copy_allowed(g, p, "Rampant Growth")
         || g.player(p).library.is_empty()
+        || !super::mine::copy_allowed(g, p, "Rampant Growth")
     {
         return Ok(vec![]);
     }
@@ -1038,7 +1060,9 @@ fn adept_cycle(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !can_pay(g, p, 2, "", false) {
         return Ok(false);
     }
-    pay(g, p, 2, "", false)?;
+    if !pay(g, p, 2, "", false)? {
+        return Ok(false);
+    }
     crate::glog!(g, "  {} basic landcycles Vinelasher Adept", pname(g, p));
     discard_cards(g, p, &[c])?;
     land_to_hand(g, p)?;
@@ -1077,15 +1101,18 @@ fn kura_dies(g: &mut Game, _src: Src, m: PermId, _cause: Sym) -> Res {
     if lands_mode {
         // nonbasic lands first (they are the deck's best), then basics
         let mut found = 0;
+        let mut seen = crate::engine::zones::searchable(g, p); // one search: what it saw as it began
         for basic in [false, true] {
             while found < 3 {
-                let pick = g.player(p).library.iter().position(|&c| {
+                let pick = seen.iter().position(|&c| {
                     let d = g.db.get(c);
                     d.land && is_basic_name(&d.name) == basic
                 });
                 let Some(i) = pick else { break };
-                let c = g.player_mut(p).library.remove(i);
-                g.player_mut(p).hand.push(c);
+                let c = seen.remove(i);
+                if crate::engine::zones::take_found(g, p, c) {
+                    g.player_mut(p).hand.push(c);
+                }
                 found += 1;
             }
         }

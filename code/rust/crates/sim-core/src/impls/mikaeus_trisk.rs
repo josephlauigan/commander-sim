@@ -27,11 +27,12 @@
 
 use crate::ai::plans::DRAIN_PAYOFFS;
 use crate::engine::cast::castable;
-use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay_spell};
+use crate::engine::mana::{can_pay, can_pay_price, cost_of, pay_price};
 use crate::engine::values::no_sac;
 use crate::flow::Res;
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::impls::combos::{Combo, Ready, Step, StepKind, done, loop_payoff, no_keys, no_src};
+use crate::impls::line_check::{self as check, Takes};
 use crate::impls::mikaeus_recursion::{NIGHTMARE, nightmare_activate, nightmare_can_activate, nightmare_fodder};
 use crate::state::{Ctx, Game};
 use crate::tag::Tag;
@@ -63,10 +64,24 @@ fn mikaeus_trisk(g: &Game, p: PlayerId) -> Ready {
     let Some((_, keys, kills)) = super::mine::loops_now(g, p).into_iter().find(|x| x.0 == 0) else {
         return NOT_READY();
     };
-    if !(kills || payoff(g, p).is_some()) {
+    if !(kills || payoff(g, p).is_some()) || mikaeus_takes(g, p).is_empty() {
         return NOT_READY();
     }
     (true, keys, vec![])
+}
+
+fn mikaeus_takes(g: &Game, p: PlayerId) -> Takes {
+    super::mine::loop_takes(g, p, 0)
+}
+
+/// the death drains take whom they can; Gray Merchant's enters drain takes each opponent
+fn nightmare_takes(g: &Game, p: PlayerId) -> Takes {
+    let mut takes = check::death_takes(g, p, false);
+    let merchant = on_bf(g, p, GRAY_MERCHANT).is_some() || g.player(p).gy.iter().any(|&c| name_is(g, c, GRAY_MERCHANT));
+    if merchant && check::enters_work(g, p, true) {
+        takes = takes.and(check::drained(g, p, true));
+    }
+    takes
 }
 
 // ------------------------------------------------------------------ Recurring Nightmare + Priest of Gix + Pawn + Altar
@@ -176,7 +191,10 @@ fn nightmare_loop_ready(g: &Game, p: PlayerId) -> Ready {
     // (the last test: a Rule of Law style lock allows one spell a turn, so no second recast)
     if !nightmare_can_activate(g, p, nm)
         || g.perm(nm).orig != p
-        || crate::cardcode::ability_locked(g, altar, p)
+        || !check::mana_works(g, p, altar)
+        // Priest of Gix's mana is its enters trigger
+        || !check::enters_work(g, p, true)
+        || nightmare_takes(g, p).is_empty()
         || !loop_pays_for_itself(g, p, nm)
         || crate::impls::common::spell_count_limited(g, g.perm(nm).card())
     {
@@ -207,10 +225,10 @@ fn nightmare_loop_recast(g: &mut Game, p: PlayerId) -> Res<bool> {
     let (Some(altar), Some(spawn)) = (on_bf(g, p, ALTAR), spawn_of(g, p)) else { return Ok(false) };
     crate::impls::common::sac_through(g, p, altar, spawn)?;
     let (gn, pips) = cost_of(g, p, c);
-    if !castable(g, p, c, "hand") || !can_pay_spell(g, p, c, gn, &pips, false) {
+    if !castable(g, p, c, "hand") || !can_pay_price(g, p, c, gn, &pips, false) {
         return Ok(false);
     }
-    let pay = |h: &mut Game| pay_spell(h, p, c, gn, &pips, false);
+    let pay = |h: &mut Game| pay_price(h, p, c, gn, &pips, false);
     Ok(crate::engine::cast::cast_held(g, p, c, "hand", "hand", Ctx::default(), pay)?.resolved())
 }
 
@@ -263,6 +281,7 @@ pub static COMBOS: [Combo; 2] = [
         finish: None,
         xcost: &[],
         steps: &[],
+        takes: Some(mikaeus_takes),
     },
     Combo {
         name: "Recurring Nightmare + Priest of Gix + Pawn of Ulamog + Ashnod's Altar",
@@ -272,5 +291,6 @@ pub static COMBOS: [Combo; 2] = [
         finish: None,
         xcost: &[],
         steps: &NIGHTMARE_LOOP_STEPS,
+        takes: Some(nightmare_takes),
     },
 ];

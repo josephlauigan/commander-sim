@@ -98,6 +98,8 @@ fn vito_and_blood_on_the_battlefield_cast_silence() {
     lands(&mut g, P0, "Plains", 1, false);
     perm(&mut g, P0, "Vito, Thorn of the Dusk Rose");
     perm(&mut g, P0, "Exquisite Blood");
+    perm(&mut g, P0, "Blood Artist"); // what starts the loop: a creature to sacrifice for a drain
+    perm(&mut g, P0, "Viscera Seer");
     hand(&mut g, P0, &["Silence"]);
     arm(&mut g, 2);
     let i = line("Vito / Enduring Tenacity");
@@ -114,6 +116,8 @@ fn vito_with_blood_in_hand_casts_silence_then_blood() {
     lands(&mut g, P0, "Plains", 2, false);
     lands(&mut g, P0, "Swamp", 4, false);
     perm(&mut g, P0, "Vito, Thorn of the Dusk Rose");
+    perm(&mut g, P0, "Blood Artist"); // what starts the loop: a creature to sacrifice for a drain
+    perm(&mut g, P0, "Viscera Seer");
     hand(&mut g, P0, &["Exquisite Blood", "Silence"]);
     arm(&mut g, 2);
     let i = line("Vito / Enduring Tenacity");

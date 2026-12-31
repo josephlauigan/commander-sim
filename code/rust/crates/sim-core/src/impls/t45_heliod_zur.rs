@@ -45,18 +45,20 @@ use crate::cards::{CardDb, Types};
 use crate::engine::cast::{cast_card, castable};
 use crate::engine::hooks::trigger_controller;
 use crate::engine::life::gain;
-use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell, total_mana};
+use crate::engine::mana::{can_pay, can_pay_price, can_pay_spell, cost_of, pay, pay_spell, total_mana};
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
 use crate::engine::stack::trigger_window;
 use crate::engine::tutors::card_worth;
-use crate::engine::values::{epow, pval, untargetable};
+use crate::engine::values::{epow, pval};
 use crate::engine::zones::{Enter, Tokens, draw, enter, enter_token_copy, exile_perm, make_tokens, max_by};
 use crate::flow::Res;
 use crate::hooks::{Action, Event, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
+use crate::impls::combos::{casts_in_a_row, stopped_once_out};
 use crate::impls::common::{AURA, AuraSpec, WalkerAb, aura, walker};
 use crate::impls::lands::{can_pay_without, pay_without, sac_land};
+use crate::impls::line_check::{self as check, Takes};
 use crate::state::{CopyExc, CopyOf, Ctx, DataKey, Game, Step, Val};
 use crate::sym::{Sym, intern};
 
@@ -186,12 +188,13 @@ fn well_gain(g: &mut Game, src: Src, p: PlayerId, n: i32) -> Res {
 
 // ================================================================== Heliod's Intervention
 /// the opposing artifacts and enchantments worth destroying, best first
-fn intervention_targets(g: &Game, p: PlayerId) -> Vec<PermId> {
+fn intervention_targets(g: &Game, p: PlayerId, c: CardId) -> Vec<PermId> {
+    let cols = g.db.get(c).colors;
     let mut ts: Vec<PermId> = g
         .opps(p)
         .flat_map(|q| g.player(q).perms.iter().copied())
-        .filter(|&m| live(g, m) && (is_artifact(g, m) || card_has(g, m, Types::ENCHANTMENT)) && !untargetable(g, m))
-        .filter(|&m| pval(g, m) >= 1.5)
+        .filter(|&m| crate::engine::values::may_target(g, p, cols, m))
+        .filter(|&m| (is_artifact(g, m) || card_has(g, m, Types::ENCHANTMENT)) && pval(g, m) >= 1.5)
         .collect();
     ts.sort_by(|&a, &b| pval(g, b).total_cmp(&pval(g, a)));
     ts
@@ -200,7 +203,7 @@ fn intervention_targets(g: &Game, p: PlayerId) -> Vec<PermId> {
 /// the most X p can pay for the spell now
 fn intervention_max_x(g: &Game, p: PlayerId, c: CardId) -> i32 {
     let (gn, pips) = cost_of(g, p, c);
-    if !can_pay_spell(g, p, c, gn, &pips, false) {
+    if !can_pay_price(g, p, c, gn, &pips, false) {
         return -1;
     }
     crate::ai::brain::max_x(g, p, c, 1, false) // `cost_of_x`: a reducer applies to the generic part with X
@@ -217,10 +220,18 @@ fn intervention_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>
         return Ok(vec![]);
     }
     let mut out = vec![];
-    let ts = intervention_targets(g, p);
-    let x = (ts.len() as i32).min(max_x);
+    let cands = intervention_targets(g, p, c);
+    // the most targets (X) whose wards can be paid as well
+    let (x, ts) = (1..=(cands.len() as i32).min(max_x))
+        .rev()
+        .find_map(|x| {
+            let paid = crate::engine::ward::once_paid(g, p, |g| crate::ai::brain::pay_x(g, p, c, x, 1, false))?;
+            let got = crate::engine::ward::pick_n(&paid, p, &cands, x as usize);
+            (got.len() == x as usize).then_some((x, got))
+        })
+        .unwrap_or_default();
     if x >= 2 || (x == 1 && pval(g, ts[0]) >= 4.0) {
-        let worth: f64 = ts.iter().take(x as usize).map(|&m| pval(g, m)).sum();
+        let worth: f64 = ts.iter().map(|&m| pval(g, m)).sum();
         out.push(Opt {
             utility: 0.8 + 0.45 * worth,
             label: format!("{INTERVENTION}: destroy {x}"),
@@ -259,12 +270,13 @@ fn intervention_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 pub(crate) fn intervention_picks(
     g: &Game,
     p: PlayerId,
-    _c: CardId,
+    c: CardId,
     ctx: &Ctx,
 ) -> (Vec<usize>, Vec<crate::impls::slotted::Pick>) {
     if ctx.rem_kind == Some("destroy") {
-        let ts = intervention_targets(g, p).into_iter().take(ctx.x.max(0) as usize);
-        (vec![0], ts.map(|m| (Some(m), None)).collect())
+        let cands = intervention_targets(g, p, c);
+        let ts = crate::engine::ward::pick_n(g, p, &cands, ctx.x.max(0) as usize);
+        (vec![0], ts.into_iter().map(|m| (Some(m), None)).collect())
     } else {
         (vec![1], vec![(None, Some(p))])
     }
@@ -272,11 +284,16 @@ pub(crate) fn intervention_picks(
 
 fn intervention_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
     if ctx.modes.as_deref() == Some(&[0]) {
-        for m in ctx.slots.iter().filter_map(|x| x.0).collect::<Vec<_>>() {
-            if live(g, m) {
-                apply_removal(g, Some(p), m, "destroy", Some(c))?;
+        let targets: Vec<PermId> = ctx.slots.iter().filter_map(|x| x.0).collect();
+        // every ward is settled before the first thing is destroyed
+        crate::engine::damage::with_targets(g, p, &targets, |g| {
+            for &m in &targets {
+                if live(g, m) {
+                    apply_removal(g, Some(p), m, "destroy", Some(c))?;
+                }
             }
-        }
+            Ok(())
+        })?;
     } else if let Some(q) = ctx.slots.iter().find_map(|x| x.1) {
         gain(g, q, 2 * ctx.x.max(0))?;
     }
@@ -463,7 +480,9 @@ fn cleric_level_up(g: &mut Game, src: PermId, p: PlayerId, level: i64) -> Res<bo
     if !live(g, src) || owner(g, src) != p || class_level(g, src) != level - 1 || !can_pay(g, p, generic, "W", false) {
         return Ok(false);
     }
-    pay(g, p, generic, "W", false)?;
+    if !pay(g, p, generic, "W", false)? {
+        return Ok(false);
+    }
     g.perm_mut(src).data.set(DataKey::Level, Val::Int(level));
     crate::glog!(g, "  {} levels up Cleric Class to {}", pname(g, p), level);
     if level == 3 {
@@ -694,7 +713,7 @@ fn haliya_hand(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<
         return Ok(vec![]);
     }
     let (cg, cp) = cost_of(g, p, c);
-    let full = can_pay_spell(g, p, c, cg, &cp, false);
+    let full = can_pay_price(g, p, c, cg, &cp, false);
     let enters = haliya_warp_enters(g, p, c);
     if !(enters >= 3 || (!full && enters >= 2)) {
         return Ok(vec![]);
@@ -923,18 +942,31 @@ pub fn prodigy_extra(g: &Game, src: PermId) -> usize {
 /// Heliod gives Triskelion lifelink ({1}{W}); each counter it removes pings for 1, the life gained puts a counter
 /// back (Heliod): unlimited damage
 fn heliod_triskelion(g: &Game, p: PlayerId) -> crate::impls::combos::Ready {
+    let on = |n: &str| named(g, p, n).into_iter().next();
+    let Some(h) = on("Heliod, Sun-Crowned").filter(|&h| check::works(g, p, h)) else {
+        return (false, vec![], vec![]);
+    };
     if repl::solemnity(g) {
         return (false, vec![], vec![]); // no counters: no loop
     }
-    let on = |n: &str| named(g, p, n).into_iter().next();
-    let Some(h) = on("Heliod, Sun-Crowned") else { return (false, vec![], vec![]) };
-    if let Some(t) = named(g, p, "Triskelion").into_iter().find(|&m| g.perm(m).plus > 0) {
-        return (true, vec![h, t], vec![]);
+    // each ping's life is what puts the counter back
+    if !check::can_gain(g, p) || trisk_takes(g, p).is_empty() {
+        return (false, vec![], vec![]);
     }
-    if let Some(c) = g.player(p).hand.iter().copied().find(|&c| cname(g, c) == "Triskelion") {
+    if let Some(t) = named(g, p, "Triskelion").into_iter().find(|&m| g.perm(m).plus > 0) {
+        return if check::works(g, p, t) { (true, vec![h, t], vec![]) } else { (false, vec![], vec![]) };
+    }
+    if let Some(c) = g.player(p).hand.iter().copied().find(|&c| cname(g, c) == "Triskelion")
+        && !stopped_once_out(g, p, "Triskelion", true)
+        && casts_in_a_row(g, p, &[(c, "hand")])
+    {
         return (true, vec![h], vec![c]);
     }
     (false, vec![], vec![])
+}
+
+fn trisk_takes(g: &Game, p: PlayerId) -> Takes {
+    check::pinged(g, p)
 }
 
 pub static COMBOS: [crate::impls::combos::Combo; 1] = [crate::impls::combos::Combo {
@@ -945,6 +977,7 @@ pub static COMBOS: [crate::impls::combos::Combo; 1] = [crate::impls::combos::Com
     finish: None,
     xcost: &[],
     steps: &[],
+    takes: Some(trisk_takes),
 }];
 
 // ================================================================== registration

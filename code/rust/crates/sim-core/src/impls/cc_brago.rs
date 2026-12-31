@@ -16,11 +16,14 @@
 //! Agent. The line has three answer windows: the flicker spell that starts it (counters), the Agent's cast (counters,
 //! when it is cast), and each opponent's one try at instant-speed removal on a piece.
 
+use crate::cards::Colors;
 use crate::engine::cast::{cast_card, castable};
-use crate::engine::mana::{can_pay_spell, cost_of, pay_spell};
+use crate::engine::mana::{Source, can_pay_price, cost_of, mana_units, pay_price};
+use crate::engine::pool::Kind;
 use crate::flow::Res;
 use crate::ids::{CardId, PermId, PlayerId};
-use crate::impls::combos::{Combo, Ready, Step, StepKind, no_src};
+use crate::impls::combos::{Combo, Ready, Step, StepKind, draws_freely, no_src};
+use crate::impls::line_check::{self as check};
 use crate::state::{Ctx, Game};
 
 const AGENT: &str = "Agent of Treachery";
@@ -43,7 +46,7 @@ fn named(g: &Game, c: CardId, name: &str) -> bool {
 fn mine(g: &Game, p: PlayerId, name: &str) -> Option<PermId> {
     g.player(p).perms.iter().copied().find(|&m| {
         let x = g.perm(m);
-        x.on_bf && !x.phased && x.orig == p && x.cd.is_some_and(|c| named(g, c, name))
+        check::live(g, m) && x.owner == p && x.orig == p && x.cd.is_some_and(|c| named(g, c, name))
     })
 }
 
@@ -75,8 +78,9 @@ fn finish(g: &Game, p: PlayerId) -> Option<Finish> {
         return castable(g, p, c, "hand").then_some(Finish::Hand(c));
     }
     let c = g.player(p).library.iter().copied().find(|&c| named(g, c, AGENT))?;
-    let d = DRAWERS.iter().find_map(|n| mine(g, p, n))?;
-    Some(Finish::Library(c, d))
+    // the Agent is drawn to: by an ability of the drawer's, into p's own hand
+    let d = DRAWERS.iter().find_map(|n| mine(g, p, n)).filter(|&d| check::works(g, p, d))?;
+    draws_freely(g, p).then_some(Finish::Library(c, d))
 }
 
 fn finish_keys(f: &Finish) -> Vec<PermId> {
@@ -90,11 +94,11 @@ fn finish_keys(f: &Finish) -> Vec<PermId> {
 /// the spell that starts the line: paid for and cast as any spell (it can be countered); true if it resolved
 fn cast_start(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
     let (gn, pips) = cost_of(g, p, c);
-    if !g.player(p).hand.contains(&c) || !castable(g, p, c, "hand") || !can_pay_spell(g, p, c, gn, &pips, false) {
+    if !g.player(p).hand.contains(&c) || !castable(g, p, c, "hand") || !can_pay_price(g, p, c, gn, &pips, false) {
         return Ok(false);
     }
     g.combo_spell = true;
-    let pay = |h: &mut Game| pay_spell(h, p, c, gn, &pips, false);
+    let pay = |h: &mut Game| pay_price(h, p, c, gn, &pips, false);
     let r = crate::engine::cast::cast_held(g, p, c, "hand", "hand", Ctx::default(), pay);
     g.combo_spell = false;
     Ok(r?.resolved())
@@ -143,8 +147,12 @@ const AGENT_STEP: Step = Step {
 /// Ghostly Flicker castable in hand, and a way to Agent of Treachery
 pub fn flicker_ready(g: &Game, p: PlayerId) -> Ready {
     let (Some(d), Some(a)) = (mine(g, p, DRAKE), mine(g, p, ARCH)) else { return (false, vec![], vec![]) };
-    let Some(f) = castable_held(g, p, FLICKER) else { return (false, vec![], vec![]) };
-    if lands(g, p) < 4 {
+    let Some(f) = castable_held(g, p, FLICKER).filter(|_| !crate::engine::repl::contained(g)) else {
+        return (false, vec![], vec![]);
+    };
+    // Archaeomancer's trigger returns the Flicker, cast again and again
+    let again = check::graveyard_works(g, p) && check::recasts(g, p, f, "hand");
+    if lands(g, p) < 4 || !again || !check::enters_work(g, p, true) {
         return (false, vec![], vec![]);
     }
     let Some(fin) = finish(g, p) else { return (false, vec![], vec![]) };
@@ -207,7 +215,13 @@ fn kitten_pick(g: &Game, p: PlayerId) -> Option<(PermId, CardId)> {
 
 fn kitten_ready(g: &Game, p: PlayerId) -> Ready {
     let (Some(k), Some(a)) = (mine(g, p, KITTEN), mine(g, p, ARCH)) else { return (false, vec![], vec![]) };
-    let Some((m, c)) = kitten_pick(g, p) else { return (false, vec![], vec![]) };
+    let Some((m, c)) = kitten_pick(g, p).filter(|_| !crate::engine::repl::contained(g)) else {
+        return (false, vec![], vec![]);
+    };
+    // (Archaeomancer takes the flicker spell back from the graveyard)
+    if !check::graveyard_works(g, p) || !check::recasts(g, p, c, "hand") || !check::enters_work(g, p, true) {
+        return (false, vec![], vec![]);
+    }
     let Some(fin) = finish(g, p) else { return (false, vec![], vec![]) };
     let mut keys = finish_keys(&fin);
     keys.extend([k, a, m]);
@@ -243,12 +257,106 @@ const KITTEN_STEPS: &[Step] = &[
     },
 ];
 
+/// the mana a loop that untaps p's lands again and again adds: far more than any turn can use
+const LOOP_MANA: u32 = 60;
+
+/// Treasures, Food, Clues and Blood are kept as counts, but they are permanents: the Agent takes them like any other (not
+/// those of a player whose permanents are phased out: Teferi's Protection)
+fn take_token_artifacts(g: &mut Game, p: PlayerId, opps: &[PlayerId]) {
+    for &q in opps {
+        let x = g.player(q);
+        let got = (x.treasures, x.tapped_treasures, x.clues, x.foods, x.bloods);
+        if (x.ring_prot && x.life_locked) || got == (0, 0, 0, 0, 0) {
+            continue;
+        }
+        crate::engine::control::steal_token_artifacts(g, p, q);
+        crate::glog!(
+            g,
+            "    {} takes {}'s Treasures ({}), Clues ({}), Food ({}) and Blood ({})",
+            g.player(p).name,
+            g.player(q).name,
+            got.0,
+            got.2,
+            got.3,
+            got.4
+        );
+    }
+}
+
+/// The loop blinks Agent of Treachery again and again: p takes every opposing permanent the Agent can legally target and,
+/// since the mana creature untaps the lands each time, has any amount of the mana they make. Nobody is out of the game for
+/// it: the game goes on.
+pub(crate) fn steal_finish(g: &mut Game, p: PlayerId) -> Res {
+    let Some(agent) = mine(g, p, AGENT) else { return Ok(()) };
+    let opps: Vec<PlayerId> = g.opps(p).collect();
+    // a shortcut: each opponent may answer it first (Teferi's Protection phases their permanents out)
+    for &q in &opps {
+        if !crate::engine::zones::loop_window(g, p, q)? {
+            return Ok(());
+        }
+    }
+    if !check::live(g, agent) || g.perm(agent).owner != p {
+        return Ok(()); // answered in the window
+    }
+    let lands = g.player(p).lands.clone();
+    for &l in &lands {
+        g.perm_mut(l).tapped = false;
+    }
+    let colours = mana_units(g, p, false)
+        .iter()
+        .filter(|u| matches!(u.src, Source::Land(_)))
+        .fold(Colors::NONE, |c, u| c.union(u.cols));
+    for (colour, kind) in [('W', Kind::W), ('U', Kind::U), ('B', Kind::B), ('R', Kind::R), ('G', Kind::G)] {
+        if colours.has(colour) {
+            g.player_mut(p).mana.add(kind, LOOP_MANA);
+        }
+    }
+    g.player_mut(p).mana.add(Kind::C, LOOP_MANA);
+    crate::glog!(g, "    {} has unlimited mana", g.player(p).name);
+    take_token_artifacts(g, p, &opps);
+    // each blink is a new enters trigger with its own target (ward is paid from the loop's mana). A permanent that
+    // makes others harder to take (the ward or hexproof it gives them) is taken first
+    let mut tried: Vec<PermId> = vec![];
+    while check::enters_work(g, p, true) {
+        let left: Vec<PermId> = opps
+            .iter()
+            .flat_map(|&q| g.player(q).perms.iter().chain(&g.player(q).lands).copied())
+            .filter(|m| !tried.contains(m) && !g.player(p).perms.contains(m) && !g.player(p).lands.contains(m))
+            .collect();
+        let legal = |g: &Game, m: PermId| crate::engine::choice::perm_legal(g, p, Some(agent), m, &|_, _| true);
+        let cands: Vec<PermId> = left.iter().copied().filter(|&m| legal(g, m)).collect();
+        let Some(&first) = cands.first() else { break };
+        let hard: Vec<PermId> =
+            left.iter().copied().filter(|&m| !legal(g, m) || crate::engine::ward::has_ward(g, m)).collect();
+        let mut best = (0, first);
+        if !hard.is_empty() {
+            for &c in &cands {
+                let was = g.perm(c).phased;
+                g.perm_mut(c).phased = true; // the board without it
+                let eases =
+                    hard.iter().filter(|&&m| m != c && legal(g, m) && !crate::engine::ward::has_ward(g, m)).count();
+                g.perm_mut(c).phased = was;
+                if eases > best.0 {
+                    best = (eases, c);
+                }
+            }
+        }
+        tried.push(best.1);
+        crate::engine::control::steal(g, p, best.1, crate::engine::control::Duration::Permanent)?;
+        if g.over {
+            return Ok(());
+        }
+    }
+    crate::engine::life::check_state(g)
+}
+
 pub static COMBOS: [Combo; 1] = [Combo {
     name: "Displacer Kitten + Archaeomancer + Peregrine Drake or Cloud of Faeries + a flicker spell (+ Agent of Treachery)",
     groups: &[&[KITTEN], &[ARCH], &[DRAKE, FAERIES], &[CLOUDSHIFT, BLINK, FLICKER], &[AGENT]],
     ready: kitten_ready,
     mana: (0, ""),
-    finish: None,
+    finish: Some(steal_finish),
     xcost: &[],
     steps: KITTEN_STEPS,
+    takes: None,
 }];

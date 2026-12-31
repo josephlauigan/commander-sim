@@ -15,7 +15,9 @@
 
 use crate::cards::CardDb;
 use crate::engine::cast::cast_card;
-use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell, total_mana_spell};
+use crate::engine::mana::{
+    can_pay, can_pay_price, can_pay_spell, cost_of, pay, pay_price, pay_spell, total_mana_spell,
+};
 use crate::engine::stack::trigger_window;
 use crate::engine::values::has;
 use crate::engine::zones::{discard_cards, draw, exile_perm};
@@ -75,7 +77,9 @@ fn archivist_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> 
     if x.owner != p || !x.on_bf || x.tapped || x.sick || !archivist_worth(g, p) || !can_pay(g, p, 0, "U", false) {
         return Ok(false);
     }
-    pay(g, p, 0, "U", false)?;
+    if !pay(g, p, 0, "U", false)? {
+        return Ok(false);
+    }
     g.perm_mut(src).tapped = true;
     let t = g.player(p).turns;
     g.player_mut(p).arch_t = Some(t);
@@ -168,7 +172,9 @@ fn will_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&w) || will_value(g, p).is_none() {
         return Ok(false);
     }
-    pay_spell(g, p, w, 2, "B", false)?;
+    if !pay_spell(g, p, w, 2, "B", false)? {
+        return Ok(false);
+    }
     cast_card(g, p, w, "hand", Ctx::default())?;
     Ok(true)
 }
@@ -191,7 +197,7 @@ pub fn exile_options(g: &mut Game, p: PlayerId, post: Option<bool>) -> Res<Vec<O
         let Some(c) = g.player(p).exile.iter().copied().find(|&c| &*g.db.get(c).name == name) else { continue };
         let (cg, cp) = cost_of(g, p, c);
         // (cast from exile is a cast from the "lib" zone to the can_cast hooks: Drannith Magistrate stops it)
-        if !crate::engine::cast::castable(g, p, c, "exile") || !can_pay_spell(g, p, c, cg, &cp, false) {
+        if !crate::engine::cast::castable(g, p, c, "exile") || !can_pay_price(g, p, c, cg, &cp, false) {
             continue;
         }
         out.push(Opt {
@@ -219,7 +225,7 @@ fn may_cast_options(g: &Game, p: PlayerId) -> Res<Vec<Opt>> {
             continue; // (an instant or sorcery would be cast at its own time: nothing here needs it yet)
         }
         let (cg, cp) = cost_of(g, p, c);
-        if !crate::engine::cast::castable(g, p, c, "exile") || !can_pay_spell(g, p, c, cg, &cp, false) {
+        if !crate::engine::cast::castable(g, p, c, "exile") || !can_pay_price(g, p, c, cg, &cp, false) {
             continue;
         }
         let Some(u) = crate::ai::brain::card_utility(g, p, &s, c) else { continue };
@@ -313,13 +319,22 @@ fn warped_from_exile(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let (cg, cp) = cost_of(g, p, c);
     if !g.player(p).exile.contains(&c)
         || !crate::engine::cast::castable(g, p, c, "exile")
-        || !can_pay_spell(g, p, c, cg, &cp, false)
+        || !can_pay_price(g, p, c, cg, &cp, false)
     {
         return Ok(false);
     }
-    pay_spell(g, p, c, cg, &cp, false)?;
+    let mut ctx = Ctx::default();
+    if !crate::impls::vivi_cards::free_choices(g, p, c, "lib", &mut ctx)?
+        || crate::ai::guards::kills_caster(g, p, c, |h| warped_from_exile(h, p, arg))
+    {
+        return Ok(false); // not cast: nothing is paid and it stays in exile, still warped
+    }
+    if !pay_price(g, p, c, cg, &cp, false)? {
+        return Ok(false);
+    }
     warp_leaves_exile(g, p, c);
-    cast_card(g, p, c, "lib", Ctx::default())?;
+    g.cleared = Some(c);
+    cast_card(g, p, c, "lib", ctx)?;
     Ok(true)
 }
 

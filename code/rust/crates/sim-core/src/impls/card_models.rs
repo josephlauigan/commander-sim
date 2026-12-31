@@ -256,7 +256,9 @@ pub fn bolas_flip(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool
         return Ok(false);
     }
     let Some(back) = g.db.id(ARISEN) else { return Ok(false) };
-    pay(g, p, 4, "UBR", false)?;
+    if !pay(g, p, 4, "UBR", false)? {
+        return Ok(false);
+    }
     g.player_mut(p).stat("jr_bolas_flip", 1);
     crate::glog!(g, "  {} activates Nicol Bolas: exile him, return him transformed", g.player(p).name);
     // (a copy by a person's Rings of Brighthearth / Peter Parker's Camera does it first; the ability itself then finds
@@ -310,7 +312,9 @@ fn tinder_blocks(g: &mut Game, src: Src, _p: PlayerId, _atk: &[PermId], d: Playe
     if !go {
         return Ok(());
     }
-    pay(g, d, 0, "R", false)?;
+    if !pay(g, d, 0, "R", false)? {
+        return Ok(());
+    }
     let cd = g.perm(src).cd;
     crate::engine::zones::die(g, src, "sac")?;
     g.player_mut(d).stat("jr_tinder_wall", 1);
@@ -324,7 +328,7 @@ fn tinder_blocks(g: &mut Game, src: Src, _p: PlayerId, _atk: &[PermId], d: Playe
         crate::engine::stack::aim(&mut blocked, crate::engine::stack::rule::among(&[a])),
     )? && g.perm(a).on_bf
     {
-        crate::engine::removal::apply_removal(g, Some(d), a, "dmg2", cd)?;
+        crate::engine::life::removal_damage(g, d, Some(src), a, 2, cd)?;
     }
     Ok(())
 }

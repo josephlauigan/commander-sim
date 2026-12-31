@@ -55,18 +55,21 @@ use crate::engine::control::Duration;
 use crate::engine::life::{gain, lose_life};
 use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell, restr_ok};
 use crate::engine::pool::Restr;
-use crate::engine::removal::{apply_removal, apply_wipe};
+use crate::engine::removal::apply_wipe;
 use crate::engine::repl;
 use crate::engine::stack::{ability_window, target_window, trigger_window};
 use crate::engine::tutors::{card_worth, shuffle_library, tutor};
 use crate::engine::values::{epow, etgh, has_type, indestructible, pval, threat, untargetable};
+use crate::engine::zones::take_found;
 use crate::engine::zones::{Enter, Tokens, die, draw, enter, make_tokens, max_by, min_by, searchable};
 use crate::flow::Res;
 use crate::hooks::{Action, Event, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
-use crate::impls::combos::{Combo, Ready};
+use crate::impls::combos::loop_takes;
+use crate::impls::combos::{Combo, Ready, bond_start, with_starter};
 use crate::impls::common::{WalkerAb, walker};
 use crate::impls::lands::{can_pay_without, pay_without};
+use crate::impls::line_check::Takes;
 use crate::impls::partials::{at_once, eot_kw, remove_card};
 use crate::state::{Ctx, DataKey, Game, Val};
 use crate::sym::{Sym, intern};
@@ -92,7 +95,6 @@ const SOCIALITE: &str = "Vampire Socialite";
 const ESTATE: &str = "Voldaren Estate";
 const BOND: &str = "Sanguine Bond";
 const BLOOD: &str = "Exquisite Blood";
-const PRIEST: &str = "Marauding Blight-Priest";
 
 // ------------------------------------------------------------------ helpers
 fn owner(g: &Game, m: PermId) -> PlayerId {
@@ -113,7 +115,7 @@ fn cname(g: &Game, c: CardId) -> &str {
 
 /// p's live permanent with this name
 fn mine(g: &Game, p: PlayerId, name: &str) -> Option<PermId> {
-    g.player(p).perms.iter().copied().find(|&m| live(g, m) && named(g, m, name))
+    g.player(p).perms.iter().copied().find(|&m| super::line_check::live(g, m) && named(g, m, name))
 }
 
 fn held(g: &Game, p: PlayerId, name: &str) -> Option<CardId> {
@@ -278,18 +280,11 @@ pub fn bloodletter(g: &Game, p: PlayerId, n: i32) -> i32 {
 }
 
 // ------------------------------------------------------------------ Bloodthirsty Conqueror, Vito
-/// "Whenever an opponent loses life, you gain that much life." (Exquisite Blood's loop guard: three deep)
+/// "Whenever an opponent loses life, you gain that much life." (`t4::feed`: the loop with a drain on life gain)
 fn conqueror(g: &mut Game, src: Src, p: PlayerId, n: i32) -> Res {
     let o = owner(g, src);
-    if p != o
-        && live(g, src)
-        && g.bond_depth < 3
-        && trigger_window(g, o, Some(src), &format!("gain {n} life"), Some(4.0))?
-    {
-        g.bond_depth += 1;
-        let r = gain(g, o, n);
-        g.bond_depth -= 1;
-        r?;
+    if p != o && live(g, src) && trigger_window(g, o, Some(src), &format!("gain {n} life"), Some(4.0))? {
+        crate::impls::t4::feed(g, o, n)?;
     }
     Ok(())
 }
@@ -306,8 +301,8 @@ fn tenacity(g: &mut Game, src: Src, p: PlayerId, n: i32) -> Res {
 
 fn gain_drain(g: &mut Game, src: Src, p: PlayerId, n: i32, card: &str) -> Res {
     let o = crate::engine::hooks::trigger_controller(g, src);
-    // the ability on the stack exists without its source (CR 113.7a): only the event, the controller and the depth are read
-    if p == o && g.opps(p).next().is_some() && g.bond_depth < 3 {
+    // the ability on the stack exists without its source (CR 113.7a): only the event and the controller are read
+    if p == o && g.opps(p).next().is_some() {
         crate::impls::t4::bond_drain(g, o, src, n, card, &format!("target opponent loses {n} life"))?;
     }
     Ok(())
@@ -573,9 +568,15 @@ fn forerunner_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
         return Ok(());
     }
     let lib: Vec<CardId> = searchable(g, p).into_iter().filter(|&c| vampire_card(g, c)).collect();
-    let Some(c) = max_by(&lib, |c| card_worth(g, p, c, false)) else { return Ok(()) };
-    remove_card(&mut g.player_mut(p).library, c);
+    let Some(c) = max_by(&lib, |c| card_worth(g, p, c, false)) else {
+        shuffle_library(g, p);
+        return Ok(());
+    };
+    let found = take_found(g, p, c);
     shuffle_library(g, p);
+    if !found {
+        return Ok(());
+    }
     g.player_mut(p).library.push(c); // the end of the list is the top
     crate::glog!(g, "    Forerunner of the Legion puts a Vampire card on top");
     Ok(())
@@ -681,31 +682,16 @@ fn wrath_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> 
     if x == 0 {
         return Ok("gy");
     }
-    g.batch += 1; // they die together
-    let prev = g.cur_batch.replace(g.batch);
-    let victims: Vec<PermId> = g
+    let hits: Vec<(PermId, i32)> = g
         .players
         .iter()
         .filter(|q| q.alive)
         .flat_map(|q| q.perms.iter().copied())
         .filter(|&m| live(g, m) && g.is_creature(m) && !vampire(g, m))
+        .map(|m| (m, x))
         .collect();
-    let mut r = Ok(());
-    for v in victims {
-        if !g.perm(v).on_bf {
-            continue;
-        }
-        let y = g.perm_mut(v);
-        y.eot_pt = (y.eot_pt.0 - x, y.eot_pt.1 - x);
-        if etgh(g, v) <= 0 {
-            r = die(g, v, intern("sba"));
-            if r.is_err() {
-                break;
-            }
-        }
-    }
-    g.cur_batch = prev;
-    r.map(|_| "gy")
+    crate::engine::life::shrink_creatures(g, &hits, false)?;
+    Ok("gy")
 }
 
 // ------------------------------------------------------------------ Sorin, Imperious Bloodlord
@@ -745,7 +731,10 @@ enum Hit {
 }
 
 fn sorin_hit(g: &Game, p: PlayerId) -> Option<(Hit, f64)> {
-    if let Some(q) = g.opps(p).find(|&q| g.player(q).life <= 3 && !g.player(q).life_locked) {
+    if let Some(q) = crate::engine::choice::target_opps(g, p)
+        .into_iter()
+        .find(|&q| crate::engine::life::damage_kills(g, Some(p), None, q, 3))
+    {
         return Some((Hit::Face(q), 9.0));
     }
     let cs: Vec<PermId> = g
@@ -756,7 +745,7 @@ fn sorin_hit(g: &Game, p: PlayerId) -> Option<(Hit, f64)> {
     if let Some(m) = max_by(&cs, |m| pval(g, m)) {
         return Some((Hit::Creature(m), pval(g, m)));
     }
-    let os: Vec<PlayerId> = g.opps(p).collect();
+    let os = crate::engine::choice::target_opps(g, p);
     max_by(&os, |q| threat(g, p, q)).map(|q| (Hit::Face(q), 0.8))
 }
 
@@ -796,9 +785,10 @@ fn sorin_sac(g: &mut Game, p: PlayerId, src: PermId) -> Res {
     match t {
         Tgt::Perm(m) if person => {
             let t = crate::human::Target::Perm(m);
-            crate::human::choices::apply_damage(g, p, t, 3, "Sorin, Imperious Bloodlord", "burn")?
+            let by = crate::human::choices::by(g, Some(src));
+            crate::human::choices::apply_damage_by(g, p, t, 3, "Sorin, Imperious Bloodlord", "burn", by)?;
         }
-        Tgt::Perm(m) => apply_removal(g, Some(p), m, "dmg3", None)?,
+        Tgt::Perm(m) => drop(crate::engine::life::removal_damage(g, p, Some(src), m, 3, None)?),
         Tgt::Player(q) => lose_life(g, q, 3, Some(p), "burn", Some(true))?,
         _ => return Ok(()),
     }
@@ -916,7 +906,8 @@ fn paying_vampire(g: &Game) -> bool {
 
 /// {C}, or (paying 1 life) any colour, spent only on a Vampire spell
 fn estate_cols(g: &Game, p: PlayerId, _l: PermId) -> Colors {
-    if restr_ok(g, p, Restr::Subtype("vampire")) { g.player(p).ident } else { Colors::NONE }
+    let paying = restr_ok(g, p, Restr::Subtype("vampire")) && crate::impls::lands::may_pay(g, p, 1);
+    if paying { g.player(p).ident } else { Colors::NONE }
 }
 
 fn estate_tap(g: &mut Game, p: PlayerId, _l: PermId, _n: u32) -> Res {
@@ -969,34 +960,31 @@ fn estate_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 }
 
 // ------------------------------------------------------------------ combos
-const GAIN_DRAINS: [&str; 4] = [BOND, VITO, TENACITY, PRIEST];
-const LOSS_GAINS: [&str; 2] = [BLOOD, CONQUEROR];
+const GAIN_DRAINS: [&str; 6] = crate::impls::t4::DRAINERS;
+const LOSS_GAINS: [&str; 2] = crate::impls::t4::FEEDERS;
 
 /// a life-gain drain and a life-loss gain: any life change loops (the plain Sanguine Bond + Exquisite Blood pair is
-/// combos.rs's own entry). Both out, or one out and the other in hand to cast.
+/// combos.rs's own entry). Both out, or one out and the other in hand to cast, and something that starts the loop.
+/// Every pair is tried, those already on the battlefield first: one that can't be started (or cast) doesn't hide another.
 fn drain_loop_ready(g: &Game, p: PlayerId) -> Ready {
-    for a in GAIN_DRAINS {
-        for b in LOSS_GAINS {
-            if a == BOND && b == BLOOD {
-                continue;
-            }
-            match (mine(g, p, a), mine(g, p, b)) {
-                (Some(x), Some(y)) => return (true, vec![x, y], vec![]),
-                (Some(x), None) => {
-                    if let Some(c) = held(g, p, b) {
-                        return (true, vec![x], vec![c]);
-                    }
-                }
-                (None, Some(y)) => {
-                    if let Some(c) = held(g, p, a) {
-                        return (true, vec![y], vec![c]);
-                    }
-                }
-                (None, None) => {}
-            }
-        }
-    }
-    (false, vec![], vec![])
+    let pairs = || {
+        GAIN_DRAINS
+            .iter()
+            .flat_map(|&a| LOSS_GAINS.iter().map(move |&b| (a, b)))
+            .filter(|&(a, b)| !(a == BOND && b == BLOOD))
+    };
+    let out = pairs().filter_map(|(a, b)| Some((true, vec![mine(g, p, a)?, mine(g, p, b)?], vec![])));
+    let one_held = pairs().filter_map(|(a, b)| match (mine(g, p, a), mine(g, p, b)) {
+        (Some(x), None) => Some((true, vec![x], vec![held(g, p, b)?])),
+        (None, Some(y)) => Some((true, vec![y], vec![held(g, p, a)?])),
+        _ => None,
+    });
+    out.chain(one_held).map(|pair| with_starter(g, p, pair)).find(|r| r.0).unwrap_or((false, vec![], vec![]))
+}
+
+fn drain_loop_takes(g: &Game, p: PlayerId) -> Takes {
+    let (ok, _, casts) = drain_loop_ready(g, p);
+    if ok { loop_takes(g, p, &casts) } else { Takes::none() }
 }
 
 pub static COMBOS: [Combo; 1] = [Combo {
@@ -1004,8 +992,9 @@ pub static COMBOS: [Combo; 1] = [Combo {
     groups: &[&GAIN_DRAINS, &LOSS_GAINS],
     ready: drain_loop_ready,
     mana: (0, ""),
-    finish: None,
+    finish: Some(bond_start),
     xcost: &[],
+    takes: Some(drain_loop_takes),
     steps: &[],
 }];
 

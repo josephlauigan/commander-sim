@@ -10,7 +10,9 @@
 //! raise the counter threshold by 1.5 per card (`stack::ai_respond`), removal and wipes lower their utility by 1.5.
 
 use crate::engine::cast::castable;
-use crate::engine::mana::{can_pay_spell, cost_of_alt, pay_spell};
+use crate::engine::mana::{
+    alternative_payment, can_pay_spell, can_pay_spell_with_life, cost_of_alt, pay_alternative, pay_spell,
+};
 use crate::flow::Res;
 use crate::hooks::AltCost;
 use crate::ids::{CardId, PlayerId};
@@ -49,10 +51,12 @@ pub fn price(g: &Game, p: PlayerId, c: CardId) -> (u32, String) {
     }
 }
 
-/// can p pay `price` now
+/// can p pay `price` now (an alternative cost's own mana as `mana::alternative_payment` would pay it)
 fn price_payable(g: &Game, p: PlayerId, c: CardId) -> bool {
-    let (generic, pips) = price(g, p, c);
-    (generic == 0 && pips.is_empty()) || can_pay_spell(g, p, c, generic, &pips, false)
+    let Some((generic, pips)) = slot(g, c).and_then(|a| a.mana) else { return tax_payable(g, p, c) };
+    let w = alternative_payment(g, p, c, generic, pips);
+    (w.generic == 0 && w.pips.is_empty() && w.life == 0)
+        || can_pay_spell_with_life(g, p, c, w.generic, &w.pips, false, w.life)
 }
 
 /// pay the tax of a free cast; false (nothing paid) if p can't
@@ -78,7 +82,10 @@ pub fn open(g: &Game, p: PlayerId, c: CardId, spell: Option<CardId>) -> bool {
     let zone = if g.player(p).hand.contains(&c) {
         "hand"
     } else {
-        match crate::engine::gycast::counter_permission(g, p, c) {
+        use crate::engine::gycast::{counter_permission, gyp};
+        // a counter's graveyard permission, else any other (Yawgmoth's Will lets an alternative cost be paid; escape
+        // and flashback are alternative costs themselves, CR 118.9a)
+        match counter_permission(g, p, c).or_else(|| gyp(g, p, c)) {
             Some(gp) if !crate::engine::gycast::counter_mana_only(&gp) => crate::engine::gycast::gyp_zone(&gp),
             _ => return false,
         }
@@ -103,12 +110,15 @@ pub fn pay_alt(g: &mut Game, p: PlayerId, c: CardId, spell: Option<CardId>) -> R
         return Ok(false);
     }
     let a = slot(g, c).unwrap();
-    let (generic, pips) = price(g, p, c);
     g.mana_spent = 0;
     g.mana_colored = false;
     g.spent_keep = true;
     let r = (|| -> Res<bool> {
-        if (generic > 0 || !pips.is_empty()) && !pay_spell(g, p, c, generic, &pips, false)? {
+        let paid = match a.mana {
+            Some((generic, pips)) => pay_alternative(g, p, c, generic, pips, 0)?,
+            None => pay_tax(g, p, c)?,
+        };
+        if !paid {
             return Ok(false);
         }
         (a.pay)(g, p, c, spell)

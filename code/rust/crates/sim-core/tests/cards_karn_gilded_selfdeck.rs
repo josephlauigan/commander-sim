@@ -136,7 +136,7 @@ fn jace_pact_brainstorm_when_the_plus_one_is_spent() {
     let mut g = setup(JACE, &[PACT, BRAINSTORM], 1, 2);
     let jace = perms_named(&g, P0, JACE)[0];
     g.perm_mut(jace).loyalty = Some(5);
-    g.perm_mut(jace).loyalty_used = Some(TurnStamp { round: g.round, active: Some(P0) });
+    g.perm_mut(jace).loyalty_used = Some(TurnStamp { round: g.round, active: Some(P0), extra: 0 });
     assert_eq!(line(&mut g).as_deref(), Some("self-deck win: Tainted Pact"));
     assert!(go(&mut g));
     assert!(won(&g), "{:?}", g.log);
@@ -1045,7 +1045,7 @@ fn a_live_outlet_lifts_the_dont_draw_yourself_out_rule_in_karn_gilded_only() {
     let o = perm(&mut g, P0, MANIAC);
     g.perm_mut(o).phased = true;
     assert_eq!(util(&mut g), None, "a phased-out outlet is none");
-    // another deck (a pool deck with its own Laboratory Maniac): unchanged, whatever its outlet
+    // another deck (a pool deck with its own Laboratory Maniac): its draw from an empty library wins too
     let mut g = table(&["chulane-bant-value-combo", "sheoldred"]);
     g.active = Some(P0);
     g.step = Step::Main1;
@@ -1054,7 +1054,7 @@ fn a_live_outlet_lifts_the_dont_draw_yourself_out_rule_in_karn_gilded_only() {
     hand(&mut g, P0, &[VISIONS]);
     lands(&mut g, P0, "Island", 1, false);
     library_of(&mut g, 3);
-    assert_eq!(util(&mut g), None, "another deck: the rule is as it was");
+    assert!(util(&mut g).is_some(), "another deck: an empty library is no loss there either");
 }
 
 /// the whole thing in the engine: Karn enters with an outlet and a small library, and the draws win; without it the AI loses

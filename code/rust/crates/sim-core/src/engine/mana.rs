@@ -403,7 +403,7 @@ fn units(g: &Game, p: PlayerId, convoke: bool, manual: bool, pay_for: Option<Car
         let t = &d.tags;
         if t.has(Tag::Chromemox) {
             // Chrome Mox: one mana of the imprinted card's colours (none if nothing imprinted)
-            if !x.colors.is_empty() {
+            if !no_art_mana && !x.colors.is_empty() {
                 u.push(Unit::free(Source::Perm(m), x.colors, 1));
             }
             continue;
@@ -790,7 +790,83 @@ fn fits_shape(w: &Unit, col: &str, c: char) -> bool {
     }
 }
 
+/// Life charged by a land's selected mana ability, separate from damage and granted free abilities.
+fn land_payment_life(g: &Game, w: Unit, n: u32, col: &str) -> i32 {
+    let Source::Land(l) = w.src else { return 0 };
+    if n == 0 || moon_land(g, l) || granted_use(g, l, w, n, col) {
+        return 0;
+    }
+    let p = g.perm(l).owner;
+    if lands_any_colour(g, p) || crate::engine::chars::leyline(g, p) || crate::cardcode::dryad_colors(g, p) {
+        return 0;
+    }
+    let basic = crate::engine::chars::lands_are(g, 'B') || crate::engine::chars::lands_are(g, 'G');
+    if basic
+        && col.chars().all(|c| {
+            (c == 'B' && crate::engine::chars::lands_are(g, 'B'))
+                || (c == 'G' && crate::engine::chars::lands_are(g, 'G'))
+        })
+    {
+        return 0;
+    }
+    match &*g.db.get(g.perm(l).card()).name {
+        "Hall of the Bandit Lord" => 3,
+        "Boseiju, Who Shelters All" => 2,
+        "Mana Confluence" | "Mount Doom" | "Horizon Canopy" | "Silent Clearing" | "Sunbaked Canyon"
+        | "Waterlogged Grove" | "Fiery Islet" => 1,
+        "Spire of Industry" | "Starting Town" | "Voldaren Estate" if !col.is_empty() => 1,
+        _ => 0,
+    }
+}
+
+fn life_land(g: &Game, l: PermId) -> bool {
+    matches!(
+        &*g.db.get(g.perm(l).card()).name,
+        "Hall of the Bandit Lord"
+            | "Boseiju, Who Shelters All"
+            | "Mana Confluence"
+            | "Mount Doom"
+            | "Horizon Canopy"
+            | "Silent Clearing"
+            | "Sunbaked Canyon"
+            | "Waterlogged Grove"
+            | "Fiery Islet"
+            | "Spire of Industry"
+            | "Starting Town"
+            | "Voldaren Estate"
+    )
+}
+
 pub fn plan_pay(g: &Game, u: &[Unit], generic: u32, pips: &str) -> Option<(Vec<u32>, Vec<String>)> {
+    plan_pay_reserved(g, u, generic, pips, 0)
+}
+
+fn plan_pay_reserved(g: &Game, u: &[Unit], generic: u32, pips: &str, reserved: i32) -> Option<(Vec<u32>, Vec<String>)> {
+    let costed: Vec<_> =
+        u.iter().enumerate().filter(|(_, w)| matches!(w.src, Source::Land(l) if life_land(g, l))).collect();
+    let budget_ok = |used: &[u32], col: &[String], i: usize, more: u32, pip: Option<char>| {
+        let life: i32 = costed
+            .iter()
+            .copied()
+            .map(|(j, w)| {
+                let mut cols = col[j].clone();
+                if j == i {
+                    if let Some(c) = pip {
+                        cols.push(c);
+                    }
+                }
+                land_payment_life(g, *w, used[j] + if j == i { more } else { 0 }, &cols)
+            })
+            .sum();
+        if life == 0 {
+            return true;
+        }
+        let payer = u.iter().find_map(|w| match w.src {
+            Source::Land(l) => Some(g.perm(l).owner),
+            _ => None,
+        });
+        payer.is_none_or(|p| crate::impls::lands::may_pay(g, p, life.saturating_add(reserved)))
+    };
     let mut rem: Vec<u32> = u.iter().map(|w| w.amt).collect();
     let mut used = vec![0u32; u.len()];
     let mut col = vec![String::new(); u.len()];
@@ -813,7 +889,11 @@ pub fn plan_pay(g: &Game, u: &[Unit], generic: u32, pips: &str) -> Option<(Vec<u
         for (i, w) in u.iter().enumerate() {
             // a unit of several mana pays only the colours it can make together (`Shape`): one colour for a Lotus, one
             // of each for a Karoo; the plain case (the common one) is just `fits`
-            if rem[i] > 0 && fits(w, c) && (w.shape == Shape::Free || fits_shape(w, &col[i], c)) {
+            if rem[i] > 0
+                && fits(w, c)
+                && (w.shape == Shape::Free || fits_shape(w, &col[i], c))
+                && budget_ok(&used, &col, i, 1, Some(c))
+            {
                 // a Lotus already paying a colour is that colour only
                 let colours = if w.shape == Shape::One && !col[i].is_empty() { 1 } else { w.cols.count() };
                 // on a tie, a land's Leyline ability (one mana, the land's own is lost) goes after a plain source
@@ -846,7 +926,7 @@ pub fn plan_pay(g: &Game, u: &[Unit], generic: u32, pips: &str) -> Option<(Vec<u
         type Key = (bool, bool, bool, bool, u32, u32, i64); // Karn's mana first, Treasure last, pain late, rocks after lands (Emrakul), waste, colours, scarcity
         let mut best: Option<(usize, Key)> = None;
         for (i, w) in u.iter().enumerate() {
-            if rem[i] == 0 {
+            if rem[i] == 0 || !budget_ok(&used, &col, i, rem[i].min(need), None) {
                 continue;
             }
             // an untouched Alt land with a colourless own ability pays one generic mana with Leyline's ability: no waste, no damage
@@ -878,19 +958,68 @@ pub fn plan_pay(g: &Game, u: &[Unit], generic: u32, pips: &str) -> Option<(Vec<u
     Some((used, col))
 }
 
-pub fn can_pay(g: &Game, p: PlayerId, generic: u32, pips: &str, convoke: bool) -> bool {
+fn can_pay_mana(g: &Game, p: PlayerId, generic: u32, pips: &str, convoke: bool) -> bool {
     if crate::human::is_human(g, p) {
         if g.reach == Some(p) {
             return crate::human::mana::could_pay(g, p, generic, pips);
         }
         return crate::human::mana::pool_can_pay(g, p, generic, pips); // practice mode: from the person's pool
     }
-    let u = mana_units(g, p, convoke);
-    plan_pay(g, &u, generic, pips).is_some()
+    plan_pay(g, &mana_units(g, p, convoke), generic, pips).is_some()
+}
+
+/// All K'rrik substitutions for a non-spell cost, with any other life cost checked in the same sum.
+pub fn ability_payments(
+    g: &Game,
+    p: PlayerId,
+    generic: u32,
+    pips: &str,
+    besides: i32,
+    convoke: bool,
+) -> Vec<(i32, String)> {
+    let phy: String =
+        if crate::impls::krrik::out(g, p) { pips.chars().filter(|&c| c == 'B').collect() } else { String::new() };
+    symbol_choices(pips, &phy)
+        .into_iter()
+        .filter(|(life, left)| {
+            can_pay_life(g, p, life.saturating_add(besides))
+                && (crate::human::is_human(g, p)
+                    || *life == 0
+                    || g.player(p).life - life >= crate::impls::krrik::LIFE_FLOOR)
+                && if crate::human::is_human(g, p) {
+                    can_pay_mana(g, p, generic, left, convoke)
+                } else {
+                    plan_pay_reserved(g, &mana_units(g, p, convoke), generic, left, life.saturating_add(besides))
+                        .is_some()
+                }
+        })
+        .collect()
+}
+
+pub fn can_pay(g: &Game, p: PlayerId, generic: u32, pips: &str, convoke: bool) -> bool {
+    if paying(g).is_none() && pips.contains('B') && crate::impls::krrik::out(g, p) {
+        return !ability_payments(g, p, generic, pips, 0, convoke).is_empty();
+    }
+    can_pay_mana(g, p, generic, pips, convoke)
 }
 
 /// Affordability for a spell, including sources restricted to casting it and the colours its mana hooks give for it.
 pub fn can_pay_spell(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str, convoke: bool) -> bool {
+    can_pay_spell_with_life(g, p, c, generic, pips, convoke, 0)
+}
+
+pub fn can_pay_spell_with_life(
+    g: &Game,
+    p: PlayerId,
+    c: CardId,
+    generic: u32,
+    pips: &str,
+    convoke: bool,
+    life: i32,
+) -> bool {
+    if !can_pay_life(g, p, life) {
+        return false;
+    }
     if crate::human::is_human(g, p) {
         if g.reach == Some(p) {
             return crate::human::mana::could_pay_card(g, p, c, generic, pips);
@@ -898,17 +1027,57 @@ pub fn can_pay_spell(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str,
         return crate::human::mana::card_cost_problem(g, p, c, generic, pips).is_none();
     }
     let _peek = peek(c);
-    plan_pay(g, &units(g, p, convoke, false, Some(c)), generic, pips).is_some()
+    plan_pay_reserved(g, &units(g, p, convoke, false, Some(c)), generic, pips, life).is_some()
 }
 
 /// Pay a spell's cost, restoring both payment contexts even if payment is interrupted.
 pub fn pay_spell(g: &mut Game, p: PlayerId, c: CardId, generic: u32, pips: &str, convoke: bool) -> Res<bool> {
+    pay_spell_with_life(g, p, c, generic, pips, convoke, 0)
+}
+
+pub fn pay_spell_with_life(
+    g: &mut Game,
+    p: PlayerId,
+    c: CardId,
+    generic: u32,
+    pips: &str,
+    convoke: bool,
+    life: i32,
+) -> Res<bool> {
+    if !can_pay_life(g, p, life) {
+        return Ok(false);
+    }
     let prev = g.pay_for.replace(c);
     let spending = g.player_mut(p).pool.spending.replace(crate::human::mana::Spending::Card(c));
-    let result = pay(g, p, generic, pips, convoke);
+    let result = pay_mana(g, p, generic, pips, convoke, life);
     g.player_mut(p).pool.spending = spending;
     g.pay_for = prev;
     result
+}
+
+/// The life a price the pipeline quoted from c's own mana cost (`cost_of`, `cost_of_x`, `price_with`, `counter_cost`)
+/// leaves unpaid in mana: the symbols it dropped for 2 life each (Phyrexian, K'rrik, Defiler). A person's quote keeps
+/// every symbol, and they choose the life in their own menu.
+pub fn price_life(g: &Game, p: PlayerId, c: CardId, pips: &str) -> i32 {
+    if crate::human::is_human(g, p) { 0 } else { phyrexian_life(g, p, c, pips) }
+}
+
+/// Can p pay such a price, mana and life together?
+pub fn can_pay_price(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str, convoke: bool) -> bool {
+    can_pay_spell_with_life(g, p, c, generic, pips, convoke, price_life(g, p, c, pips))
+}
+
+/// Pay such a price: the mana, then the life. False, nothing paid, if either can't be paid. Every executor that pays a
+/// quoted price goes through here (or reserves the life with `pay_spell_with_life` and charges it itself).
+pub fn pay_price(g: &mut Game, p: PlayerId, c: CardId, generic: u32, pips: &str, convoke: bool) -> Res<bool> {
+    let life = price_life(g, p, c, pips);
+    if !pay_spell_with_life(g, p, c, generic, pips, convoke, life)? {
+        return Ok(false);
+    }
+    if life > 0 {
+        lose_life(g, p, life, Some(p), "life", None)?;
+    }
+    Ok(true)
 }
 
 /// Mana usable for this spell, for X and other cast-affordability estimates.
@@ -919,6 +1088,38 @@ pub fn total_mana_spell(g: &Game, p: PlayerId, c: CardId, convoke: bool) -> u32 
 
 /// p pays the cost; false (nothing paid) if it can't
 pub fn pay(g: &mut Game, p: PlayerId, generic: u32, pips: &str, convoke: bool) -> Res<bool> {
+    if paying(g).is_none() && pips.contains('B') && crate::impls::krrik::out(g, p) {
+        return pay_ability(g, p, generic, pips, 0, convoke);
+    }
+    pay_mana(g, p, generic, pips, convoke, 0)
+}
+
+/// Pay an ability's mana and K'rrik substitutions; other life is reserved, and paid by the caller.
+pub fn pay_ability(g: &mut Game, p: PlayerId, generic: u32, pips: &str, besides: i32, convoke: bool) -> Res<bool> {
+    let ways = ability_payments(g, p, generic, pips, besides, convoke);
+    if ways.is_empty() {
+        return Ok(false);
+    }
+    let k = if crate::human::is_human(g, p) {
+        let phy: String = pips.chars().filter(|&c| c == 'B').collect();
+        let Some(k) = crate::human::mana::ask_way(g, p, "K'rrik: ability cost", &phy, pips, &ways)? else {
+            return Ok(false);
+        };
+        k
+    } else {
+        0
+    };
+    let (life, left) = &ways[k];
+    if !pay_mana(g, p, generic, left, convoke, life.saturating_add(besides))? {
+        return Ok(false);
+    }
+    if *life > 0 {
+        lose_life(g, p, *life, Some(p), "life", Some(false))?;
+    }
+    Ok(true)
+}
+
+fn pay_mana(g: &mut Game, p: PlayerId, generic: u32, pips: &str, convoke: bool, reserved: i32) -> Res<bool> {
     if crate::human::is_human(g, p) {
         let ok = crate::human::mana::pay_from_pool(g, p, generic, pips).is_none();
         if ok {
@@ -944,7 +1145,7 @@ pub fn pay(g: &mut Game, p: PlayerId, generic: u32, pips: &str, convoke: bool) -
         g.priced_x = Some((c, x.max(0)));
     }
     let u = mana_units(g, p, convoke);
-    let Some((used, col)) = plan_pay(g, &u, generic, pips) else { return Ok(false) };
+    let Some((used, col)) = plan_pay_reserved(g, &u, generic, pips, reserved) else { return Ok(false) };
     for (i, w) in u.iter().enumerate() {
         if used[i] > 0 {
             spend_unit(g, p, *w, used[i], &col[i])?;
@@ -1166,9 +1367,16 @@ pub fn spend_unit(g: &mut Game, p: PlayerId, w: Unit, n: u32, col: &str) -> Res 
             if !granted {
                 mana_rider(g, w.src, w);
             }
+            let life = land_payment_life(g, w, n, col);
+            if life > 0 {
+                lose_life(g, p, life, Some(p), "life", Some(false))?;
+            }
             g.perm_mut(l).tapped = true;
             g.tap_cols = Colors::from_letters(col);
-            if !moon_land(g, l) && (!granted || TAP_TRIGGER_LANDS.contains(&&*g.db.get(g.perm(l).card()).name)) {
+            if !life_land(g, l)
+                && !moon_land(g, l)
+                && (!granted || TAP_TRIGGER_LANDS.contains(&&*g.db.get(g.perm(l).card()).name))
+            {
                 cardcode::on_tap_land(g, p, l, n)?;
             }
             // a land that is a creature (Dryad Arbor, an earthbent land) is a creature tapped for mana
@@ -1181,8 +1389,10 @@ pub fn spend_unit(g: &mut Game, p: PlayerId, w: Unit, n: u32, col: &str) -> Res 
             let plain = moon_land(g, l); // Blood Moon: no Tomb damage, no pain
             // Leyline's one mana of any colour from Ancient Tomb deals no damage (`Shape::Alt`)
             let own = !matches!(w.shape, Shape::Alt(a) if !alt_uses_own(a, n, col));
-            let (tomb, pain) =
-                (!plain && own && t.has(Tag::Tomb) && !exigent_grant(g, l), !plain && t.has(Tag::Pain) && !granted);
+            let (tomb, pain) = (
+                !plain && own && t.has(Tag::Tomb) && !exigent_grant(g, l),
+                !plain && t.has(Tag::Pain) && !granted && !life_land(g, l),
+            );
             if tomb {
                 lose_life(g, p, 2, Some(p), "other", Some(true))?; // Ancient Tomb deals 2 damage to you
             }
@@ -1220,20 +1430,90 @@ pub fn total_mana(g: &Game, p: PlayerId, convoke: bool) -> u32 {
 /// life a cast of c paid for Phyrexian symbols, given the pips it paid with mana (cost_of)
 pub fn phyrexian_life(g: &Game, p: PlayerId, c: CardId, pips: &str) -> i32 {
     let d = g.db.get(c);
-    let mut seen = vec![];
-    let mut life = 0;
-    let phys = crate::impls::krrik::life_pips(g, p, c); // K'rrik: every {B} of a black spell too
-    for col in phys.chars() {
-        if seen.contains(&col) {
-            continue;
-        }
-        seen.push(col);
-        let phy = phys.chars().filter(|&x| x == col).count() as i32;
-        let printed = d.pips.chars().filter(|&x| x == col).count() as i32;
-        let paid = pips.chars().filter(|&x| x == col).count() as i32;
-        life += 2 * phy.min((printed - paid).max(0));
+    if (g.player(p).emblems.contains(&"tamiyo") && g.player(p).hand.contains(&c))
+        || (g.player(p).miracle.is_some() && crate::impls::partials::miracle_free(g, p, c))
+        || crate::impls::t45_urdragon::free_dragon(g, p, c)
+    {
+        return 0;
     }
-    life
+    phyrexian_life_with(g, p, c, &d.pips, pips)
+}
+
+/// Charge only actual substitutions, never a coloured reducer's removed symbol.
+pub fn phyrexian_life_with(g: &Game, p: PlayerId, c: CardId, base: &str, paid: &str) -> i32 {
+    let mut full = base.to_string();
+    crate::impls::t45_urdragon::morophon_pips(g, p, c, &mut full);
+    let phys = crate::impls::krrik::life_pips_for(g, p, c, &full);
+    let missing: usize = "WUBRG"
+        .chars()
+        .map(|col| phys.matches(col).count().min(full.matches(col).count().saturating_sub(paid.matches(col).count())))
+        .sum();
+    // a hybrid symbol paid with its other colour is missing from one colour but not from the cost
+    2 * missing.min(full.len().saturating_sub(paid.len())) as i32
+}
+
+/// A complete candidate for paying a spell. Life choices are independent by colour; identical symbols
+/// are counted rather than expanded into exponentially many identical subsets.
+#[derive(Clone, Debug)]
+pub struct SymbolPayment {
+    pub generic: u32,
+    pub pips: String,
+    pub life: i32,
+}
+
+pub fn symbol_choices(pips: &str, phy: &str) -> Vec<(i32, String)> {
+    let mut ways = vec![(0, pips.to_string())];
+    for col in "WUBRG".chars() {
+        let n = pips.matches(col).count().min(phy.matches(col).count());
+        let mut more = vec![];
+        for (life, left) in &ways {
+            let mut left = left.clone();
+            for k in 1..=n {
+                left = left.replacen(col, "", 1);
+                more.push((life + 2 * k as i32, left.clone()));
+            }
+        }
+        ways.extend(more);
+    }
+    ways.sort_by_key(|w| w.0);
+    ways
+}
+
+/// Apply the minimum to the chosen mana cost; K'rrik's black symbols are paid later (601.2h).
+/// `generic` may already include the minimum for the full quote: retaining it gives the same total.
+pub fn symbol_generic(g: &Game, p: PlayerId, c: CardId, generic: u32, full: &str, left: &str) -> u32 {
+    if full == left {
+        return generic;
+    } // the fixed quote already includes the minimum and payment methods such as delve
+    let floor = if g.hooks.is_empty() { 0 } else { hooks::max_min_cost(g, p, c) };
+    let black = if crate::impls::krrik::out(g, p) {
+        full.matches('B').count().saturating_sub(left.matches('B').count())
+    } else {
+        0
+    };
+    generic.max(to_u32(floor as i64 - left.chars().count() as i64 - black as i64))
+}
+
+/// All choices, before testing mana availability. Every life cost is checked as one sum.
+pub fn symbol_payments(
+    g: &Game,
+    p: PlayerId,
+    c: CardId,
+    generic: u32,
+    full: &str,
+    phy: &str,
+    besides: i32,
+) -> Vec<SymbolPayment> {
+    symbol_choices(full, phy)
+        .into_iter()
+        .filter_map(|(life, pips)| {
+            can_pay_life(g, p, life.saturating_add(besides)).then(|| SymbolPayment {
+                generic: symbol_generic(g, p, c, generic, full, &pips),
+                pips,
+                life,
+            })
+        })
+        .collect()
 }
 
 /// The AI pays 2 life for a Phyrexian symbol only while its life is above this total before that payment, so at 11 it
@@ -1337,7 +1617,8 @@ pub fn x_free(g: &Game, p: PlayerId, c: CardId) -> bool {
 /// reduction, tax, floor and minimum `cost_of` applies, in the same order (a generic reducer such as Jet Medallion
 /// takes its {1} off the generic part that includes X, and off a tax; every increase and reduction is summed and the
 /// generic cost floored at 0 once, see `cost_of_base`). The Trinisphere minimum comes after every reduction and tax and counts every symbol (rule 601.2f); delve, a way of
-/// paying, and the choices to pay life for a Phyrexian or K'rrik {B} come after it. `cost_of` is this at x = 0 (for a
+/// paying, comes after it. Phyrexian/Defiler life choices change each candidate before the minimum;
+/// K'rrik substitutes for its black symbols during payment. `cost_of` is this at x = 0 (for a
 /// card whose own code picks X, see there). Never reads `CardImpl::auto_x`: it is the price at the X it is given.
 /// K'rrik's life payment stays with `phyrexian_life`.
 ///
@@ -1393,7 +1674,7 @@ pub fn cost_of_base_probed(g: &Game, p: PlayerId, c: CardId, x: i32, pips: &str,
         *g.hybrid_paid.borrow_mut() = kept;
         old
     });
-    let new = cost_of_pipeline(g, p, c, x, pips, None, false);
+    let new = cost_of_pipeline(g, p, c, x, pips, None, false, None);
     if let Some(old) = old
         && old != new
     {
@@ -1408,14 +1689,50 @@ pub fn cost_of_base_probed(g: &Game, p: PlayerId, c: CardId, x: i32, pips: &str,
 /// and the rest apply as to any cost. Only for a card cast from the hand under Tamiyo's emblem (the caller checks); it prices
 /// the emblem's {0} base whatever the card's own cost is.
 pub fn cost_of_free_with_extra(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> (u32, String) {
-    cost_of_pipeline(g, p, c, 0, "", Some((generic as i64, pips)), false)
+    cost_of_pipeline(g, p, c, 0, "", Some((generic as i64, pips)), false, None)
 }
 
 /// what a spell cast for an alternative cost of `generic` and `pips` costs p (601.2f): that cost is the base, then every
 /// increase and reduction applies (Jet Medallion takes {1} off madness {1}{B}) with the Trinisphere minimum and the
 /// rest. The card may be in any zone (a madness card in exile). X is 0; the card's own mana cost is not looked at.
 pub fn cost_of_alt(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> (u32, String) {
-    cost_of_pipeline(g, p, c, 0, "", Some((generic as i64, pips)), true)
+    cost_of_pipeline(g, p, c, 0, "", Some((generic as i64, pips)), true, None)
+}
+
+/// `cost_of_alt` for the AI paying now with the most life it can rather than the mana (Mental Misstep cast as a counter:
+/// it keeps its blue mana).
+pub fn cost_of_alt_by_life(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> (u32, String) {
+    cost_of_pipeline(g, p, c, 0, "", Some((generic as i64, pips)), true, Some(true))
+}
+
+/// An alternative cost's complete price, including its actual life substitutions.
+pub fn alternative_payment(g: &Game, p: PlayerId, c: CardId, generic: u32, base: &str) -> SymbolPayment {
+    let (generic, pips) = cost_of_alt(g, p, c, generic, base);
+    let life = if crate::human::is_human(g, p) { 0 } else { phyrexian_life_with(g, p, c, base, &pips) };
+    SymbolPayment { generic, pips, life }
+}
+
+/// Pay a chosen alternative cost. `besides` is other life the caller reserves and pays separately.
+pub fn pay_alternative(g: &mut Game, p: PlayerId, c: CardId, generic: u32, base: &str, besides: i32) -> Res<bool> {
+    let mut w = alternative_payment(g, p, c, generic, base);
+    if crate::human::is_human(g, p) {
+        let ways = crate::human::legal::payment_ways(g, p, c, w.generic, &w.pips, besides);
+        if ways.is_empty() {
+            return Ok(false);
+        }
+        let phy = crate::human::legal::life_symbols(g, p, c, &w.pips);
+        let name = g.db.get(c).name.to_string();
+        let Some(k) = crate::human::mana::ask_way(g, p, &name, &phy, &w.pips, &ways)? else { return Ok(false) };
+        w.generic = symbol_generic(g, p, c, w.generic, &w.pips, &ways[k].1);
+        (w.life, w.pips) = ways[k].clone();
+    }
+    if !pay_spell_with_life(g, p, c, w.generic, &w.pips, false, w.life.saturating_add(besides))? {
+        return Ok(false);
+    }
+    if w.life > 0 {
+        lose_life(g, p, w.life, Some(p), "life", Some(false))?;
+    }
+    Ok(true)
 }
 
 /// what a spell cast without paying its mana cost still costs p (rule 118.9c, 601.2f): the {0} base with every increase and
@@ -1424,7 +1741,13 @@ pub fn cost_of_alt(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -
 /// The card may be in any zone (a card Cosmic Cube cast from the library). X is 0; no additional cost is counted. Only the
 /// Cosmic Cube's code calls it (`impls::t45_urdragon::cube_attack`): every other free cast pays nothing, as before
 pub fn cost_of_free(g: &Game, p: PlayerId, c: CardId) -> (u32, String) {
-    cost_of_pipeline(g, p, c, 0, "", None, true)
+    cost_of_pipeline(g, p, c, 0, "", None, true, None)
+}
+
+/// `cost_of` for a card without {X} with the AI's choice between mana and life made by the caller (the Doomsday pile's
+/// Gitaxian Probe): `by_life` takes the payable way with the most life, else the one with the least.
+pub fn cost_of_choosing(g: &Game, p: PlayerId, c: CardId, by_life: bool) -> (u32, String) {
+    cost_of_pipeline(g, p, c, 0, &g.db.get(c).pips, None, false, Some(by_life))
 }
 
 /// `PRICE_SHADOW=1` (read once): compare `cost_of_base` with `cost_of_base_legacy`. Temporary, see `cost_of_base`.
@@ -1469,6 +1792,7 @@ fn cost_of_pipeline(
     pips: &str,
     extra: Option<(i64, &str)>,
     free: bool,
+    by_life: Option<bool>,
 ) -> (u32, String) {
     let d = g.db.get(c);
     let pl = g.player(p);
@@ -1519,9 +1843,6 @@ fn cost_of_pipeline(
     delta += crate::impls::t0_stella::kaza_delta(g, p, c) as i64; // Kaza, Roil Chaser
     if !g.hooks.is_empty() {
         delta += hooks::total_cost(g, p, c) as i64;
-        if crate::impls::blue_cards::defiler_discount(g, p, c) {
-            pips = pips.replacen('U', "", 1); // Defiler of Dreams: pay 2 life for {U} less
-        }
     }
     // a card's own reduction (Draco's domain, Emry's affinity, Shadow of Mortality...); delve is a way of paying the total,
     // not a reduction of it (702.66a), so it comes after the minimum
@@ -1537,23 +1858,55 @@ fn cost_of_pipeline(
     }
     // 3. the one floor
     gn = (gn + delta).max(0);
-    // 4. after the floor: Trinisphere's minimum, delve, Phyrexian life, K'rrik, Opposition Agent, hybrid (as before)
-    if !g.hooks.is_empty() {
-        // Trinisphere: the minimum applies to the total cost, every symbol counted (the pips a player may later pay with
-        // life are part of it), after every reduction and tax (601.2f)
-        let floor = hooks::max_min_cost(g, p, c);
-        gn = gn.max(floor as i64 - pips.chars().count() as i64);
+    // Choices of life for printed Phyrexian symbols and Defiler change the mana total before the minimum.
+    // K'rrik instead substitutes at payment, so its black symbols still count toward that minimum.
+    let full = pips.clone();
+    let floor = if g.hooks.is_empty() { 0 } else { hooks::max_min_cost(g, p, c) };
+    gn = gn.max(floor as i64 - full.chars().count() as i64);
+    let phy = crate::impls::krrik::life_pips_for(g, p, c, &full);
+    if !crate::human::is_human(g, p) && !phy.is_empty() {
+        let mut ways = symbol_payments(g, p, c, to_u32(gn), &full, &phy, 0);
+        let defiler = crate::impls::blue_cards::defiler_discount(g, p, c);
+        let probe = &*d.name == "Gitaxian Probe";
+        // the {U} a Defiler removed: a {U} of the cost left out beyond its printed {U/P} symbols
+        let by_defiler = |left: &str| {
+            let gone = full.matches('U').count().saturating_sub(left.matches('U').count());
+            gone.saturating_sub(d.phyrexian.matches('U').count())
+        };
+        ways.retain(|w| {
+            let black = if crate::impls::krrik::out(g, p) {
+                full.matches('B').count().saturating_sub(w.pips.matches('B').count())
+            } else {
+                0
+            };
+            (black == 0 || pl.life - w.life >= crate::impls::krrik::LIFE_FLOOR)
+                && (by_defiler(&w.pips) == 0 || defiler)
+                // the Probe has no floor (it is a card for 2 life); it never takes the last life
+                && (w.life == 0 || (probe && pl.life > w.life) || pl.life - w.life + 2 > PHYREXIAN_LIFE_FLOOR)
+        });
+        ways.sort_by_key(|w| (std::cmp::Reverse(by_defiler(&w.pips)), w.life));
+        let payable =
+            |w: &&SymbolPayment| can_pay_spell_with_life(g, p, c, w.generic, &w.pips, d.tag(Tag::Convoke), w.life);
+        // between ways that can both be paid: the mana, but for Gitaxian Probe only when three mana is up (else the AI
+        // keeps its blue mana). A caller that has already chosen says which (`cost_of_choosing`, `cost_of_alt_by_life`)
+        let by_life = by_life.unwrap_or_else(|| {
+            probe
+                && !ways.iter().any(|w| {
+                    w.life == 0 && payable(&w) && total_mana_spell(g, p, c, false) >= w.generic.saturating_add(3)
+                })
+        });
+        let found = if by_life { ways.iter().rev().find(payable) } else { ways.iter().find(payable) };
+        if let Some(w) = found.or_else(|| if defiler { ways.first() } else { ways.last() }) {
+            gn = w.generic as i64;
+            pips = w.pips.clone();
+        } else {
+            gn = gn.max(floor as i64 - full.chars().count() as i64);
+        }
+    } else {
+        gn = gn.max(floor as i64 - full.chars().count() as i64);
     }
     if delve {
         gn = (gn + cardcode::self_cost(g, p, c) as i64).max(0);
-    }
-    // Paying life for a coloured pip is decided against the generic cost as it now stands, after every reduction and tax
-    // above (a reducer such as Jet Medallion may make the mana enough, so no life is paid) and before Opposition Agent
-    phyrexian_split(g, p, to_u32(gn), &mut pips, &d.phyrexian, |gn, pips| can_pay_spell(g, p, c, gn, pips, false));
-    // K'rrik: 2 life for a {B}. Not for an alternative cost (`cost_of_alt`: flashback, escape, madness): `phyrexian_life` counts
-    // K'rrik's life against the card's printed mana-cost pips, so a pip dropped from another cost would be paid for nothing
-    if !(free && extra.is_some()) {
-        crate::impls::krrik::drop_black(g, p, c, gn.clamp(i32::MIN as i64, i32::MAX as i64) as i32, &mut pips);
     }
     if pl.agent_ids.contains(&c) {
         // Opposition Agent: spend mana as though it were mana of any type (a pip turned into generic keeps the total

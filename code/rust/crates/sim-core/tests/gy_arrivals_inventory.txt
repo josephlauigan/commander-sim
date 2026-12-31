@@ -36,12 +36,10 @@ human/protect.rs | deflecting_swat | 1 | ticket |
 human/redirect.rs | bend | 1 | resolved-spell |
 human/redirect.rs | cast_at | 2 | resolved-spell |
 impls/alela.rs | fatehold_go | 1 | ticket | 
-impls/alela.rs | malice_go | 1 | ticket | 
 impls/alela.rs | ray_go | 1 | ticket | 
 impls/alela.rs | transmute_go | 1 | ticket | 
 impls/bulk_blue.rs | acrobatics_attack | 1 | ticket | 
 impls/bulk_blue.rs | icy_defend | 1 | ticket | 
-impls/common.rs | adventure_go | 1 | own-card | Brazen Borrower moves itself (its target gone): a card with neither rule
 impls/common.rs | aura_etb | 1 | ticket | 
 impls/common.rs | ephemerate_rebound | 1 | ticket | 
 impls/common.rs | fof | 1 | ticket | 
@@ -56,7 +54,7 @@ impls/mine.rs | ephemerate_cast | 1 | own-card | Ephemerate moves itself (taken,
 impls/mine.rs | insight_go | 1 | ticket | 
 impls/mine.rs | led_go | 1 | ticket | 
 impls/mine.rs | led_wheel_go | 1 | ticket | 
-impls/mine.rs | momentary_blink_cast | 1 | ticket | 
+impls/mine.rs | momentary_blink_cast | 2 | ticket | one of them puts the card back when its payment is refused
 impls/mine.rs | necro_flash_go | 2 | own-card | Necromancy moves itself (taken, fizzled or resolved; countered, `cast::countered_to_zone` moves it): a card with neither rule
 impls/mine.rs | recon_cycle_go | 1 | ticket | 
 impls/mine.rs | rtf_copy_go | 1 | ticket | 
@@ -75,12 +73,14 @@ impls/t0_captain.rs | sac_defend | 1 | ticket |
 impls/t0_captain.rs | wave_go | 1 | ticket | 
 impls/t0_giada.rs | ruins_cycle_go | 1 | ticket | 
 impls/t0_stella.rs | experiment_resolve | 1 | ticket | 
+impls/t1.rs | uro_escape_go | 1 | ticket | it puts the card back when its payment is refused
 impls/t12_brago_meren.rs | buried_resolve | 1 | ticket | 
 impls/t12_tatyova_teysa.rs | wrenn_plus | 1 | ticket | 
 impls/t12_windgrace.rs | mists_defend | 1 | ticket | 
 impls/t12_windgrace.rs | realms_resolve | 1 | ticket | 
 impls/t2.rs | mulch | 1 | ticket | 
 impls/t2.rs | value_blink_go | 1 | own-card | Ephemerate moves itself (taken: no rebound): a card with neither rule
+impls/t3.rs | gravecrawler_go | 1 | ticket | it puts the card back when its payment is refused
 impls/t3.rs | war_rebound | 1 | ticket | 
 impls/t3_marwyn.rs | wave_resolve | 1 | ticket | 
 impls/t45_chulane_kinnan.rs | vastlands_go | 1 | ticket | 

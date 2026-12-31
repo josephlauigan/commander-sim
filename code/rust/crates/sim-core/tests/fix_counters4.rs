@@ -13,7 +13,7 @@ use sim_core::state::{Ctx, Step};
 
 /// P1's main phase; P0 is a person, P1 and P2 are AIs
 fn game() -> Game {
-    let mut g = table(&["tymna_esior", "seph", "zirda"]);
+    let mut g = table(&["tymna_esior", "seph", "loot_retired"]);
     g.active = Some(P1);
     g.step = Step::Main1;
     g

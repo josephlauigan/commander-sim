@@ -390,7 +390,6 @@ fn real_draw_step_then_response_draw_has_one_second_card_trigger() {
 }
 
 #[test]
-#[ignore = "BUG: consecutive extra turns reuse turn_stamp and retain the previous turn's draw_n"]
 fn consecutive_extra_turns_start_a_new_draw_count() {
     let mut counts = vec![];
     for mode in 0..3 {

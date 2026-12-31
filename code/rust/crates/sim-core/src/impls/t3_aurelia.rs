@@ -495,7 +495,9 @@ fn fighter_level_up(g: &mut Game, src: PermId, p: PlayerId, level: i64) -> Res<b
     if !live(g, src) || owner(g, src) != p || class_level(g, src) != level - 1 || !can_pay(g, p, generic, "RW", false) {
         return Ok(false);
     }
-    pay(g, p, generic, "RW", false)?;
+    if !pay(g, p, generic, "RW", false)? {
+        return Ok(false);
+    }
     if ability_window(g, p, Some(src), &format!("level {level}"), None, None)? && live(g, src) {
         g.perm_mut(src).data.set(DataKey::Level, Val::Int(level));
         crate::glog!(g, "  {} levels Fighter Class to {level}", pname(g, p));
@@ -524,11 +526,11 @@ fn fighter_blocks(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], d: Player
                     && !forced.contains(&b)
                     && !untargetable(g, b)
                     && can_block(g, b, a)
-                    && (epow(g, a) >= etgh(g, b) || g.perm(a).dt)
+                    && (epow(g, a) >= etgh(g, b) || crate::engine::combat::deathtouch_bites(g, a))
                     && !indestructible(g, b)
                     && (indestructible(g, a)
                         || (first_strike(g, a) && !first_strike(g, b))
-                        || (epow(g, b) < etgh(g, a) && !g.perm(b).dt))
+                        || (epow(g, b) < etgh(g, a) && !crate::engine::combat::deathtouch_bites(g, b)))
             })
             .collect();
         let Some(b) = max_by(&cands, |b| pval(g, b)) else { continue };
@@ -547,23 +549,22 @@ fn fighter_blocks(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], d: Player
 }
 
 // ================================================================== Gisela, Blade of Goldnight
+/// does `victim` control a Gisela that halves damage to them and theirs?
+pub fn has_gisela(g: &Game, victim: PlayerId) -> bool {
+    !g.hooks.is_empty()
+        && g.db.id(GISELA).is_some_and(|gc| {
+            g.player(victim)
+                .perms
+                .iter()
+                .any(|&m| live(g, m) && crate::engine::chars::abilities_on(g, m) && g.perm(m).cd == Some(gc))
+        })
+}
+
 /// damage n about to be dealt to player `victim` or a permanent they control, after every Gisela: doubled once per
 /// Gisela an opponent of theirs controls, half prevented (rounded up) once per Gisela they control. The affected
 /// player orders the replacements: halves first, then doubles.
 pub fn gisela_scale(g: &Game, victim: PlayerId, n: i32) -> i32 {
-    if n <= 0 || g.hooks.is_empty() {
-        return n;
-    }
-    let Some(gc) = g.db.id(GISELA) else { return n };
-    let (mut halve, mut double) = (0u32, 0u32);
-    for q in g.players.iter().filter(|q| q.alive) {
-        let k = q.perms.iter().filter(|&&m| live(g, m) && g.perm(m).cd == Some(gc)).count() as u32;
-        if q.id == victim {
-            halve += k;
-        } else {
-            double += k;
-        }
-    }
+    let (halve, double) = gisela_effects(g, victim);
     let mut n = n;
     if !g.unpreventable() {
         for _ in 0..halve {
@@ -571,6 +572,28 @@ pub fn gisela_scale(g: &Game, victim: PlayerId, n: i32) -> i32 {
         }
     }
     n.saturating_mul(1 << double.min(20))
+}
+
+/// Each independently applicable Gisela effect (CR 616.1).
+pub(crate) fn gisela_effects(g: &Game, victim: PlayerId) -> (u32, u32) {
+    if g.hooks.is_empty() {
+        return (0, 0);
+    }
+    let Some(gc) = g.db.id(GISELA) else { return (0, 0) };
+    let (mut halve, mut double) = (0u32, 0u32);
+    for q in g.players.iter().filter(|q| q.alive) {
+        let k = q
+            .perms
+            .iter()
+            .filter(|&&m| live(g, m) && crate::engine::chars::abilities_on(g, m) && g.perm(m).cd == Some(gc))
+            .count() as u32;
+        if q.id == victim {
+            halve += k;
+        } else {
+            double += k;
+        }
+    }
+    (halve, double)
 }
 
 // ================================================================== Iroas, God of Victory
@@ -770,7 +793,9 @@ fn sunforger_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !live(g, src) || g.perm(src).attached.is_none() || !can_pay(g, p, 0, "RW", false) {
         return Ok(false);
     }
-    pay(g, p, 0, "RW", false)?;
+    if !pay(g, p, 0, "RW", false)? {
+        return Ok(false);
+    }
     g.perm_mut(src).attached = None; // the unattach is a cost
     if !ability_window(g, p, Some(src), "search for an instant and cast it", None, None)? {
         return Ok(true);
@@ -783,11 +808,14 @@ fn sunforger_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         shuffle_library(g, p); // not cast: it stays in the library
         return Ok(true);
     }
-    let pl = g.player_mut(p);
-    let Some(i) = pl.library.iter().position(|&x| x == c) else { return Ok(true) };
-    pl.library.remove(i);
+    let found = crate::engine::zones::take_found(g, p, c);
     shuffle_library(g, p);
+    if !found {
+        return Ok(true);
+    }
+
     crate::glog!(g, "    {} casts {} without paying its mana cost (Sunforger)", pname(g, p), cname(g, c));
+    crate::engine::cast::clear_mana_record(g);
     cast_card(g, p, c, "lib", ctx)?;
     Ok(true)
 }
@@ -800,7 +828,9 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     c.attack = Some(trouble_attack);
     c.draw = Some(trouble_draw);
     c.cast = Some(trouble_cast);
-    r.card(db, "Wear // Tear")?.resolve = Some(weartear_resolve);
+    for name in ["Wear // Tear", "Wear", "Tear"] {
+        r.card(db, name)?.resolve = Some(weartear_resolve);
+    }
     r.card(db, "Angelic Skirmisher")?.each_combat = Some(skirmisher_combat);
     let c = r.card(db, "Odric, Lunarch Marshal")?;
     c.each_combat = Some(odric_combat);

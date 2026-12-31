@@ -172,6 +172,38 @@ pub const NONCREATURE_TYPES: [&str; 9] =
 /// m's subtypes (lower case): printed for Scryfall-built cards, set on tokens by their maker (Python's `subtypes`)
 pub fn subtypes(g: &Game, m: PermId) -> Vec<Sym> {
     let x = g.perm(m);
+    if let Some(s) = x.eot_type {
+        // "becomes a Hero" until end of turn: its creature types are replaced, its other subtypes stay (CR 205.1a)
+        let mut kept = printed_subtypes(g, m);
+        kept.retain(|t| NONCREATURE_TYPES.contains(t) || LAND_TYPES.contains(t));
+        kept.push(s);
+        return kept;
+    }
+    printed_subtypes(g, m)
+}
+
+pub const LAND_TYPES: [&str; 11] =
+    ["plains", "island", "swamp", "mountain", "forest", "cave", "desert", "gate", "lair", "locus", "sphere"];
+
+fn printed_subtypes(g: &Game, m: PermId) -> Vec<Sym> {
+    let x = g.perm(m);
+    if x.data.truthy(DataKey::Facedown) {
+        return vec![]; // a face-down permanent is a creature with no creature types (CR 708.2)
+    }
+    if let Some(Val::Str(s)) = x.data.get(DataKey::NewType) {
+        // an Elk, an Insect, a Coward: that type, and what it became "in addition" since
+        let s: Sym = s;
+        let mut all = vec![s];
+        all.extend(x.ttypes.iter().copied().filter(|t| *t != s));
+        return all;
+    }
+    // The transformed Saga retains its physical card id for its hooks and zone changes; its copiable back face
+    // has Fox and Monk, and no Saga subtype. `as_enters` sets these for copies too.
+    if x.exc.pt == Some((3, 4))
+        && x.cd.is_some_and(|c| &*g.db.get(c).name == "The Restoration of Eiganjo // Architect of Restoration")
+    {
+        return x.ttypes.clone();
+    }
     if let Some(s) = x.exc.only_subtype {
         return vec![s]; // a copy that has only this creature type (Preston's Illusions)
     }
@@ -217,6 +249,12 @@ pub fn has_subtype(g: &Game, m: PermId, t: &str) -> bool {
         return true;
     }
     is_creature(g, m) && !NONCREATURE_TYPES.contains(&t) && all_creature_types(g, m)
+}
+
+/// m is a Human: its creature types as they are now (`subtypes`: printed, changeling, a token's, the hand tag of a card
+/// built without types; none face down, one after a transforming Aura), or every type (Maskwood Nexus)
+pub fn is_human_creature(g: &Game, m: PermId) -> bool {
+    has_subtype(g, m, "human")
 }
 
 // ================================================================== layer 5: colour
@@ -265,8 +303,64 @@ pub fn abilities_on(g: &Game, m: PermId) -> bool {
     !g.perm(m).neutered
 }
 
+/// Refresh the timestamp of a static ability source when it enters or becomes attached (CR 613.7).
+/// The existing monotone battlefield generation also invalidates characteristic caches.
+pub fn ability_timestamp(g: &mut Game, m: PermId) {
+    g.bf_ver += 1;
+    g.perm_mut(m).ability_time = g.bf_ver as i64;
+}
+
+/// Record when a resolving effect removed the permanent's abilities.
+pub fn remove_abilities(g: &mut Game, m: PermId) {
+    g.bf_ver += 1;
+    let at = g.bf_ver as i64;
+    g.perm_mut(m).neutered = true;
+    g.perm_mut(m).loss_time = at;
+}
+
+/// An effect that had taken m's abilities ended (`ended`: the Aura or Tidebinder that leaves; m itself when it turns
+/// face up). They are back unless something still takes them away: m is face down (a face-down creature has none of its
+/// card's abilities), another source of removal is still there, or one that nothing ends was applied to it.
+pub fn abilities_return(g: &mut Game, m: PermId, ended: PermId) {
+    let mut at = g.perm(m).lost_for_good;
+    for &a in &g.auras {
+        let x = g.perm(a);
+        if a != ended && x.on_bf && x.attached == Some(m) && crate::impls::rules::removes_abilities(g, a) {
+            at = at.max(x.ability_time);
+        }
+    }
+    for &b in g.players.iter().flat_map(|q| &q.perms) {
+        if b != ended
+            && g.perm(b).on_bf
+            && let Some((bound, t)) = crate::impls::partials::binding(g, b)
+            && bound == m
+        {
+            at = at.max(t);
+        }
+    }
+    let x = g.perm_mut(m);
+    x.neutered = x.data.truthy(DataKey::Facedown) || at > 0;
+    x.loss_time = at;
+    g.bf_ver += 1;
+}
+
+/// Does this source grant an ability after the recipient's last ability-removing effect in layer 6?
+pub fn grants_after_loss(g: &Game, src: PermId, m: PermId) -> bool {
+    let x = g.perm(src);
+    x.on_bf && !x.phased && !x.neutered && (!g.perm(m).neutered || x.ability_time > g.perm(m).loss_time)
+}
+
 /// Does m have keyword kw (lower case)? Python's `dsl.has_kw`.
 pub fn has_keyword(g: &Game, m: PermId, kw: &str) -> bool {
+    keyword_from(g, m, kw, true)
+}
+
+/// does something give m the keyword `kw` (a card's own printed text aside)?
+pub fn granted_keyword(g: &Game, m: PermId, kw: &str) -> bool {
+    keyword_from(g, m, kw, false)
+}
+
+fn keyword_from(g: &Game, m: PermId, kw: &str, printed: bool) -> bool {
     let x = g.perm(m);
     if loses_keyword(g, m, kw) {
         return false; // Colossus Hammer
@@ -302,7 +396,7 @@ pub fn has_keyword(g: &Game, m: PermId, kw: &str) -> bool {
             }
         }
         Some(c) => {
-            if !x.neutered && g.db.get(c).has_kw(kw) {
+            if printed && !x.neutered && g.db.get(c).has_kw(kw) {
                 return true;
             }
         }
@@ -363,10 +457,22 @@ pub const POWER_CAP: i32 = 1 << 20;
 
 /// m's power now (Python's `epow`)
 pub fn power(g: &Game, m: PermId) -> i32 {
+    // layer 7d: a switched creature's power is what its toughness would be
+    let v = if g.perm(m).eot_switch { unswitched_toughness(g, m) } else { unswitched_power(g, m) };
+    v.clamp(0, POWER_CAP)
+}
+
+/// m's toughness now (Python's `etgh`)
+pub fn toughness(g: &Game, m: PermId) -> i32 {
+    let v = if g.perm(m).eot_switch { unswitched_power(g, m) } else { unswitched_toughness(g, m) };
+    v.clamp(-POWER_CAP, POWER_CAP)
+}
+
+fn unswitched_power(g: &Game, m: PermId) -> i32 {
     let x = g.perm(m);
     let p = x.owner;
     let mut v = x.pow + x.plus + static_bonus(g, m);
-    if card_tag(g, m, Tag::Adeline) && equipped_base(g, m).is_none() {
+    if card_tag(g, m, Tag::Adeline) && x.eot_base.is_none() && equipped_base(g, m).is_none() {
         // 7a (Adeline's power) is overridden by a 7b base from an Equipment (Wrecking Ball Arm)
         let n = g.player(p).perms.iter().filter(|&&o| is_creature(g, o) && !g.perm(o).phased).count() as i32;
         v = n + x.plus + static_bonus(g, m);
@@ -388,11 +494,10 @@ pub fn power(g: &Game, m: PermId) -> i32 {
     if cre {
         v = v.saturating_add(pl.pumpadd);
     }
-    v.clamp(0, POWER_CAP)
+    v
 }
 
-/// m's toughness now (Python's `etgh`)
-pub fn toughness(g: &Game, m: PermId) -> i32 {
+fn unswitched_toughness(g: &Game, m: PermId) -> i32 {
     let x = g.perm(m);
     let mut v = x.tgh + x.plus + static_bonus(g, m);
     v = v.saturating_add(pt_changes(g, m).1);
@@ -403,7 +508,7 @@ pub fn toughness(g: &Game, m: PermId) -> i32 {
     if norn_vs(g, x.owner) {
         v -= 2;
     }
-    v.clamp(-POWER_CAP, POWER_CAP)
+    v
 }
 
 /// anthems and equipment that change a creature's size (the tagged ones: card code's and auto-tagged)
@@ -421,7 +526,7 @@ pub fn static_bonus(g: &Game, m: PermId) -> i32 {
     if has(g, p, Tag::Anthem2) && !tagged(Tag::Anthem2) {
         b += 2; // Elesh Norn, Grand Cenobite
     }
-    if has(g, p, Tag::Anthemnh) && !tagged(Tag::Anthemnh) && !tagged(Tag::Human) {
+    if has(g, p, Tag::Anthemnh) && !tagged(Tag::Anthemnh) && !is_human_creature(g, m) {
         b += 1; // Mikaeus
     }
     if has(g, p, Tag::Warleader) {
@@ -471,6 +576,10 @@ pub fn pt_changes(g: &Game, m: PermId) -> (i32, i32) {
         dp += a;
         dt += b;
     }
+    if let Some((bp, bt)) = x.eot_base {
+        dp += bp - x.pow; // "base power and toughness N/M until end of turn"
+        dt += bt - x.tgh;
+    }
     if !dsl::active(g) {
         return (dp, dt);
     }
@@ -517,7 +626,7 @@ pub fn pt_changes(g: &Game, m: PermId) -> (i32, i32) {
             }
         }
     }
-    if let Some((bp, bt)) = equipped_base(g, m) {
+    if let Some((bp, bt)) = equipped_base(g, m).filter(|_| x.eot_base.is_none()) {
         dp += bp - x.pow; // Wrecking Ball Arm, Hulkbuster Armor: base power and toughness
         dt += bt - x.tgh;
     }
@@ -525,9 +634,14 @@ pub fn pt_changes(g: &Game, m: PermId) -> (i32, i32) {
     dp += shaped;
     dt += shaped;
     if let Some(cd) = x.cd.filter(|_| !x.neutered) {
+        // "*/*" is a characteristic-defining ability (layer 7a): a base set in 7b (Secret Identity, Hulkbuster Armor)
+        // replaces it. "+1/+1 for each ..." (7c) still applies on top
+        let base_set = x.eot_base.is_some() || equipped_base(g, m).is_some();
+        let defines = |base0: &Option<bool>| *base0 == Some(true) || g.db.get(cd).tags.int(Tag::Pow) == Some(0);
         for a in g.db.get(cd).abilities.iter() {
             if let Ability::Static { kind, per, pow, tgh, base0, .. } = a
                 && kind == "self_scaling"
+                && !(base_set && defines(base0))
             {
                 let k = dsl::num(g, x.owner, per.as_ref(), &DslCtx::base(), Some(m));
                 dp += pow.unwrap_or(1) * k;

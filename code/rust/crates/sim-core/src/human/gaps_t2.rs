@@ -3,30 +3,22 @@
 //! `crate::human::is_human(g, p)` branch, so the AI's path is untouched.
 
 use super::{Target, choices, legal};
-use crate::engine::values::player_hexproof;
+use crate::cards::Colors;
+use crate::engine::values::{target_opponents, target_players};
 use crate::flow::Res;
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::state::Game;
 
 /// The person's target opponent for `source`'s trigger ("target opponent loses 1 life ..."). Opponents that can't be
-/// targeted are left out (all of them when none can be); with one candidate there is nothing to ask.
-pub fn pick_opponent(g: &Game, p: PlayerId, source: &str) -> Res<Option<PlayerId>> {
-    let all: Vec<PlayerId> = g.opps(p).collect();
-    let ok: Vec<PlayerId> =
-        all.iter().copied().filter(|&q| legal::player_targetable(g, q) && !player_hexproof(g, q)).collect();
-    let cands = if ok.is_empty() { all } else { ok };
-    pick_from(g, p, source, &cands, "target opponent")
+/// targeted are left out (none can be: nothing happens); with one candidate there is nothing to ask.
+pub fn pick_opponent(g: &Game, p: PlayerId, source: &str, colours: Colors) -> Res<Option<PlayerId>> {
+    pick_from(g, p, source, &target_opponents(g, p, colours), "target opponent")
 }
 
 /// The person's target player for `source`'s trigger (Blood Artist: "target player loses 1 life"): any player in the
 /// game, themselves included.
-pub fn pick_player(g: &Game, p: PlayerId, source: &str) -> Res<Option<PlayerId>> {
-    let all: Vec<PlayerId> = g.players.iter().filter(|q| q.alive).map(|q| q.id).collect();
-    let ok: Vec<PlayerId> =
-        all.iter().copied().filter(|&q| q == p || (legal::player_targetable(g, q) && !player_hexproof(g, q))).collect();
-    let cands = if ok.is_empty() { all } else { ok };
-    // you are always a candidate, so there are two or more whenever anyone else is alive
-    pick_from(g, p, source, &cands, "target player")
+pub fn pick_player(g: &Game, p: PlayerId, source: &str, colours: Colors) -> Res<Option<PlayerId>> {
+    pick_from(g, p, source, &target_players(g, p, colours), "target player")
 }
 
 fn pick_from(g: &Game, p: PlayerId, source: &str, cands: &[PlayerId], what: &str) -> Res<Option<PlayerId>> {

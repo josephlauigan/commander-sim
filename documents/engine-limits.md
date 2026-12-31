@@ -1,12 +1,16 @@
 # Engine limits ledger
 
-One bullet for each known engine limit, ticket and practice gap that reaches one of JD's eight decks (scion (zirda since 2026-12-19), molecule_man,
+One bullet for each known engine limit, ticket and practice gap that reaches one of JD's eight decks (scion (zirda from 2026-12-19, loot since 2026-12-27), molecule_man,
 captain_sisay (emiel until 2026-12-20), tymna_esior, lurrus, jin_gitaxias, bontu, noctis), or is listed in the last section because it reaches
 none of them. Built from origin/main at 05dc666f on 2026-12-06, the probe lists and ignored tests in
 `code/rust/crates/sim-core/tests`, each deck's `documents/audit/<deck>/FINDINGS.md`, `documents/engine-support.md`, and the unmerged branches
 named below. This file is the place to add or change a line the day a limit is accepted, proposed or fixed (during a batch of engine PRs, in the docs-sync PR: see "Engine PRs leave the shared docs to one docs sync" in `CLAUDE.md` and `AGENTS.md`).
 
-**2026-12-20 key rename.** The key `emiel` became `captain_sisay` (Captain Sisay is the commander, Emiel the Blessed is in the 99); the deck's findings are under `documents/audit/captain_sisay/` and its guide is `decklists/JD/captain_sisay_tokens.md`. In the entries below a deck written "Emiel" or `emiel` names this deck.
+**2026-12-28 Mikaeus and Lurrus merge.** The key `mikaeus` left `my_decks.toml` (the list is the test seat `mikaeus_retired`; its FINDINGS are in `documents/audit/retired/mikaeus/`), and `lurrus` now names that deck's combo list with Lurrus of the Dream-Den as commander, tiers t4-t5. The sacrifice-lock list that was `lurrus` is the test seat `lurrus_edicts_retired`. In the entries below, written before this date, `mikaeus` and `bontu` name the retired Mikaeus list, most of which is now in `lurrus`, and `lurrus` names the sacrifice-lock list. The entries have not been re-keyed one by one.
+
+**2026-12-27 Jin-Gitaxias retirement.** The key `jin_gitaxias` left `my_decks.toml` (the list is the test seat `jin_gitaxias_retired`; its FINDINGS are in `documents/audit/retired/jin_gitaxias/`) and no deck took its slot. In the entries below `jin_gitaxias` still names the retired list. Its cards that moved to live decks bring their entries with them: the list of who took what is in `decklists/CHANGELOG.md`, 2026-12-27. The entries have not been re-keyed one by one.
+
+**2026-12-20 key rename.** The key `emiel` became `captain_sisay` (Captain Sisay is the commander, Emiel the Blessed is in the 99); the deck's findings are under `documents/audit/captain_sisay/` and its guide is `decklists/JD/captain_sisay_legends.md`. In the entries below a deck written "Emiel" or `emiel` names this deck.
 
 **2026-12-21 key rename.** The key `karn_reforged` became `jin_gitaxias` (the commander is Jin-Gitaxias, Progress Tyrant since 2026-12-20; no card changes); the deck's findings are under `documents/audit/jin_gitaxias/` and its guide is `decklists/JD/jin_gitaxias_artifacts.md`. In the entries below a deck written `jin_gitaxias` was `karn_reforged` when the entry was written, and `--deck karn_reforged` is now refused.
 
@@ -16,7 +20,7 @@ named below. This file is the place to add or change a line the day a limit is a
 
 Reach rule (used for every "Decks:" entry): a limit reaches a deck if the card or rule is in that deck's own list, or in a pool deck
 (`code/data/decks.json` `pool`) that the deck plays against at one of its own tiers (`code/data/my_decks.toml`; noctis and
-lurrus t3-t4, captain_sisay t3-t4 (key `emiel`; t4-t5 until 2026-12-19), jin_gitaxias, molecule_man and mikaeus t4-t5, tymna_esior t5-t6, scion t5 (zirda t4-t5 since 2026-12-19)). A pool deck's card reaches by the
+lurrus t3-t4, captain_sisay t3-t4 (key `emiel`; t4-t5 until 2026-12-19), jin_gitaxias, molecule_man and mikaeus t4-t5, tymna_esior t5-t6, scion t5 (zirda t4-t5 from 2026-12-19, loot since 2026-12-27)). A pool deck's card reaches by the
 second route is written "as an opponent at tN". A limit is in the last section only if neither route reaches any of the eight.
 The 2026-12-06 audit of the entries that moved decks recorded the moved decks and, where it checked, the opponent routes; an "as an opponent" note on such an entry is not a complete list of the decks that route reaches.
 
@@ -454,7 +458,7 @@ Combat:
 - KR-jitte - Umezawa's Jitte: no trigger for Pariah-redirected damage, Gisela's halving not applied, and the counters are added at once
   instead of by a stack trigger (the opponent gets no priority, lifelink comes after). Decks: jin_gitaxias. Status: open (the
   ignored tests say accepted limit; the findings say JD to accept; no date). Source: `adv_kr_model.rs:225,288,627,646`;
-  documents/audit/jin_gitaxias/FINDINGS.md:59.
+  documents/audit/retired/jin_gitaxias/FINDINGS.md:59.
 - GIX-L1 - vehicles crew only on their controller's turn, before combat, to attack: Smuggler's Copter never loots when it blocks and
   Cryptcaller Chariot never blocks. Decks: gix (Smuggler's Copter left the deck 2026-12-06; the Chariot stays). Status: accepted by JD 2026-12-02. Source: documents/audit/gix/FINDINGS.md:43-44.
 - GIX-L4 - Drana's first-strike counters arrive after this combat's regular damage (combat damage is one step). Decks: as an opponent at t4 (Drana, Liberator of Malakir in edgar-markov-mardu-vampires): sheoldred, emet_selch, trostani, karn_gilded, jin_gitaxias, gix. Left gix 2026-12-06.
@@ -532,9 +536,9 @@ Karn Gilded and Karn Reforged engine facts:
   findings say JD-accepted or open, no dates). Source: documents/audit/karn_gilded/FINDINGS.md:30-40.
 - KR-weaponry - Thran Weaponry and Galvanic Key named limits (Swat-style untap redirect, untap and re-tap in one resolution, ward as the
   ability resolves, Mycosynth Lattice, the AI's lethal sum, the loop gate L1-L5, `hand_key_locked` drift). Decks: jin_gitaxias.
-  Status: accepted by JD 2026-11-29 (#412). Source: documents/audit/jin_gitaxias/FINDINGS.md:175-176; memory ledger.
+  Status: accepted by JD 2026-11-29 (#412). Source: documents/audit/retired/jin_gitaxias/FINDINGS.md:175-176; memory ledger.
 - KR-kozilek-cmd - Kozilek's Command pays its {C}{C} with any two mana (the card data has no {C} pips); the AI spends all spare mana
-  on X. Decks: jin_gitaxias. Status: open (named in the findings, no acceptance). Source: documents/audit/jin_gitaxias/FINDINGS.md:121;
+  on X. Decks: jin_gitaxias. Status: open (named in the findings, no acceptance). Source: documents/audit/retired/jin_gitaxias/FINDINGS.md:121;
   documents/engine-support.md.
 - KR-misc - Karn's mana is modelled to cast only artifact spells and pay ability costs; no infinite line ends the game; Sword of the
   Animist fetches only Wastes; Buster Sword's free cast needs combat damage to a player. Decks: jin_gitaxias. Status: open (the
@@ -664,7 +668,7 @@ scion (3), jin_gitaxias (8), gix (6):
 - CM-ulamog-d - Ulamog, the Defiler (Partial): body only (the exile-half cast trigger, annihilator). Decks: jin_gitaxias. Status: open;
   ELD. Source: `cardgen audit --mine`.
 - CM-ulamog-g - Ulamog, the Infinite Gyre (Partial): body only (destroy cast trigger, annihilator 4, graveyard shuffle). Decks:
-  jin_gitaxias. Status: open; ELD. Source: `cardgen audit --mine`; documents/audit/jin_gitaxias/FINDINGS.md:299.
+  jin_gitaxias. Status: open; ELD. Source: `cardgen audit --mine`; documents/audit/retired/jin_gitaxias/FINDINGS.md:299.
 - CM-zhulodok - Zhulodok, Void Gorger (Partial): body only (the colourless cost reduction). Decks: jin_gitaxias. Status: open; ELD.
   Source: `cardgen audit --mine`.
 - CM-stage - Thespian's Stage (Approximate): a hand-written copy of Dark Depths only (PA-stage). Decks: jin_gitaxias. Status: open;
@@ -732,7 +736,7 @@ These change what the AI opponents and the AI seats do, not what a person is off
 - AI-karn-r - the AI loops Thran Weaponry only when it kills the last opponent, with Unwinding Clock out, or with one Key held back;
   the AI uses Nevinyrral's Disk when the opponents lose clearly more, and spends Jitte counters only after blocks and in its own main
   phase. Decks: jin_gitaxias. Status: Weaponry accepted by JD 2026-11-29; the Disk and Jitte AI rules open. Source:
-  documents/audit/jin_gitaxias/FINDINGS.md:59,121,175; documents/engine-support.md.
+  documents/audit/retired/jin_gitaxias/FINDINGS.md:59,121,175; documents/engine-support.md.
 - AI-mikaeus - the AI cannot undie a commander a second time after its counter is removed; the AI declines the Emet-Selch counter
   while its own Mikaeus is out. Decks: gix (Mikaeus, the Unhallowed, moved from emet_selch 2026-12-06; the Emet-Selch counter half needs Emet-Selch and Mikaeus in one list, and no deck of the eight has both). Status: accepted by JD 2026-12-02 (named for Thraximundar). Source:
   documents/audit/noctis/FINDINGS.md:257-259.
@@ -811,7 +815,7 @@ list, and not in a pool deck it plays against at its tiers, or only on a path no
   `cardgen audit --mine`.
 - SPELLBOOK-GAPS - two Commander Spellbook combos have no engine line (Walking Ballista + Mikaeus; Priest of Gix + Nim Deathmantle +
   Phyrexian Altar) and Karn the Great Creator + Aetherflux Reservoir. Decks: none (left every deck 2026-12-06; it was emet_selch and jin_gitaxias, as a missing AI line, not a rules defect: Walking Ballista is in jin_gitaxias and tymna_esior, Mikaeus, Priest of Gix and Phyrexian Altar in gix, Karn the Great Creator in jin_gitaxias, Aetherflux Reservoir in trostani and Nim Deathmantle in no list, so no list holds both cards of any of the three combos). Status: open (listed in `KNOWN_GAPS` in
-  `spellbook.rs`). Source: documents/audit/noctis/FINDINGS.md:492; documents/audit/jin_gitaxias/FINDINGS.md:64.
+  `spellbook.rs`). Source: documents/audit/noctis/FINDINGS.md:492; documents/audit/retired/jin_gitaxias/FINDINGS.md:64.
 
 ## Emiel engine PR (engine-emiel-cards-2026-12-07): proposed, none accepted
 
@@ -867,10 +871,11 @@ Found by the probe and census tests when the Lurrus deck (the old Noctis list) t
 - LR-1 - Cartel Aristocrat: the person is offered no activation (the sacrifice ability) in the driven moments of the ability probe. Decks: lurrus. Status: proposed, none accepted. Source: `practice_ability_probe.rs` (TO_FIX row `lurrus: Cartel Aristocrat`).
 - LR-2 - Silent Clearing: the person is offered no activation (the sacrifice-for-a-card ability) in the ability probe. Decks: none since 2026-12-21 (Silent Clearing => Vivid Meadow in Lurrus). Status: closed with the card's removal (never accepted); the TO_FIX row is gone. Source: `practice_ability_probe.rs` (formerly TO_FIX row `lurrus: Silent Clearing`).
 - LR-3 - Vault of the Archangel: the person is offered no activation (deathtouch and lifelink for creatures) in the ability probe. Decks: none since 2026-12-21 (Vault of the Archangel => Rogue's Passage in Lurrus). Status: closed with the card's removal (never accepted); the TO_FIX row is gone. Source: `practice_ability_probe.rs` (formerly TO_FIX row `lurrus: Vault of the Archangel`).
-- LR-4 - Archon of Cruelty: under an own entry doubler the additional instance of its enter trigger changes none of the census metrics 12, 13, 15 and 19, though the first instance does; the cause is not investigated. Decks: lurrus. Status: proposed, none accepted (deferred). Source: `enters_census_double_allow.txt:11`.
+- LR-4 - Archon of Cruelty: under an own entry doubler the additional instance of its enter trigger changes none of the census metrics 12, 13, 15 and 19, though the first instance does; the cause is not investigated. Decks: none since 2026-12-28 (it left with the old Lurrus list). Status: closed with the card (never accepted); the cause is still not investigated.
 - LR-5 - Kitesail Freebooter (Partial, body only): its enter trigger resolves without asking the person, and the census sees no difference under an opposing Elesh Norn or a doubler; in sims it takes nothing from a hand. Decks: lurrus. Status: proposed, none accepted (deferred). Source: `practice_choice_probe.rs` (row `lurrus: Kitesail Freebooter`), `enters_census_allow.txt:64`, `enters_census_double_allow.txt:63`.
 - LR-6 - Midnight Reaper with Vault of the Archangel: the Reaper's damage site does not read the lifelink the Vault grants. Decks: none since 2026-12-21 (Vault left Lurrus). Status: closed with the pair (never accepted); the site itself is unchanged, so the pair returns if a deck plays both again. Source: `cards_lifelink.rs` (formerly KNOWN_OPEN).
 - LR-7 - Syr Konrad, the Grim with Vault of the Archangel: Konrad's damage site does not read the granted lifelink. Decks: none since 2026-12-21 (Vault left Lurrus). Status: closed with the pair (never accepted); the site itself is unchanged, so the pair returns if a deck plays both again. Source: `cards_lifelink.rs` (formerly KNOWN_OPEN).
+- LR-8 - Syr Konrad, the Grim with Vito, Thorn of the Dusk Rose: Vito's {3}{B}{B} gives creatures you control lifelink until end of turn, but Konrad's damage site does not read it, so his pings gain no life. Decks: lurrus (since 2026-12-28). Status: proposed, not accepted (JD). Source: `cards_lifelink.rs` (KNOWN_OPEN).
 
 ## Test tickets
 

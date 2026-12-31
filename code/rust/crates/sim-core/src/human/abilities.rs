@@ -55,15 +55,18 @@ fn land_tap_ok(g: &Game, l: PermId) -> Why {
     }
 }
 
-fn pay(g: &mut Game, p: PlayerId, gn: u32, pips: &str, what: &str) -> Why {
-    mana::pay_from_pool(g, p, gn, pips).map(|why| format!("Can't activate {what}. {why}"))
+fn pay(g: &mut Game, p: PlayerId, gn: u32, pips: &str, what: &str) -> Res<Why> {
+    Ok(mana::pay_ability_from_pool(g, p, gn, pips)?.map(|why| format!("Can't activate {what}. {why}")))
 }
 
 // ------------------------------------------------------------------ permanents
 /// abilities.archivist: Jace's Archivist: {U}, {T}: each player discards their hand, then draws as many as the most
 /// discarded
 pub fn archivist(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
-    if let Some(why) = tap_ok(g, m, true).or_else(|| pay(g, p, 0, "U", "Jace's Archivist")) {
+    if let Some(why) = tap_ok(g, m, true) {
+        return Ok(Some(why));
+    }
+    if let Some(why) = pay(g, p, 0, "U", "Jace's Archivist")? {
         return Ok(Some(why));
     }
     g.perm_mut(m).tapped = true;
@@ -94,7 +97,7 @@ pub fn assault(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     if let Some(why) = legal::sorcery_timing(g, p) {
         return Ok(Some(why.replace("do that", "activate Aggravated Assault")));
     }
-    if let Some(why) = pay(g, p, 3, "RR", "Aggravated Assault") {
+    if let Some(why) = pay(g, p, 3, "RR", "Aggravated Assault")? {
         return Ok(Some(why));
     }
     stack::ability_run(g, p, Some(m), None, "untap, an additional combat", Some(7.0), None, |g| {
@@ -129,7 +132,7 @@ pub fn tortured(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     if fodder.is_empty() {
         return Ok(Some("You have no creature card in hand to discard.".into()));
     }
-    if let Some(why) = mana::cost_problem(g, p, 0, "B") {
+    if let Some(why) = mana::ability_cost_problem(g, p, 0, "B") {
         return Ok(Some(format!("Can't activate Tortured Existence. {why}")));
     }
     let labels: Vec<String> = tg.iter().map(|&c| choices::card_label(g, c)).collect();
@@ -145,7 +148,9 @@ pub fn tortured(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     else {
         return Ok(None); // targets first, then the costs
     };
-    mana::pay_from_pool(g, p, 0, "B");
+    if let Some(why) = super::mana::pay_ability_from_pool(g, p, 0, "B")? {
+        return Ok(Some(why));
+    }
     let d = choices::pick_cards(g, p, &fodder, 1, "Tortured Existence: discard a creature card", "choose")?[0];
     zones::discard_cards(g, p, &[d])?;
     let c = tg[k];
@@ -318,12 +323,13 @@ pub fn birthing_pod(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
                 && let Some(k) = choices::choose(g, p, "search", &prompt, &labels, Some("find nothing"), None)?
             {
                 let c = cands[k];
-                let lib = &mut g.player_mut(p).library;
-                if let Some(at) = lib.iter().position(|&x| x == c) {
-                    lib.remove(at);
+                let found = zones::take_found(g, p, c);
+                engine::tutors::shuffle_library(g, p); // before the creature's arrival sets anything off
+                if found {
                     crate::glog!(g, "    {} finds {}", g.player(p).name, name(g, c));
                     zones::enter(g, p, c, zones::Enter::default())?;
                 }
+                return Ok(());
             }
             engine::tutors::shuffle_library(g, p);
             Ok(())
@@ -626,7 +632,7 @@ fn weaponry(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     if let Some(why) = tap_ok(g, m, true) {
         return Ok(Some(why));
     }
-    if let Some(why) = pay(g, p, crate::impls::kr_weaponry::weaponry_cost(g, p, m), "", "Thran Weaponry") {
+    if let Some(why) = pay(g, p, crate::impls::kr_weaponry::weaponry_cost(g, p, m), "", "Thran Weaponry")? {
         return Ok(Some(why));
     }
     g.perm_mut(m).tapped = true; // the cost
@@ -674,7 +680,7 @@ fn untap_key(g: &mut Game, p: PlayerId, m: PermId, what: &str, cost: u32) -> Res
         return Ok(None);
     };
     g.perm_mut(m).tapped = true;
-    if let Some(why) = pay(g, p, cost, "", what) {
+    if let Some(why) = pay(g, p, cost, "", what)? {
         g.perm_mut(m).tapped = false;
         return Ok(Some(why));
     }
@@ -721,14 +727,9 @@ fn untap_key(g: &mut Game, p: PlayerId, m: PermId, what: &str, cost: u32) -> Res
     Ok(None)
 }
 
-/// the players p can target with Gleaming Splendor: p themselves and every other living player without hexproof
+/// the players p can target with Gleaming Splendor
 fn splendor_targets(g: &Game, p: PlayerId) -> Vec<PlayerId> {
-    g.players
-        .iter()
-        .filter(|q| q.alive)
-        .map(|q| q.id)
-        .filter(|&q| q == p || (legal::player_targetable(g, q) && !engine::values::player_hexproof(g, q)))
-        .collect()
+    engine::values::target_players(g, p, crate::cards::Colors::from_letters("W"))
 }
 
 /// Gleaming Splendor: {2}{W}: two target players each draw a card. The person picks the two players (themselves
@@ -773,7 +774,7 @@ fn splendor(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
         };
         (cands[a], rest[b])
     };
-    if let Some(why) = pay(g, p, 2, "W", "Gleaming Splendor") {
+    if let Some(why) = pay(g, p, 2, "W", "Gleaming Splendor")? {
         return Ok(Some(why));
     }
     let who = |g: &Game, q: PlayerId| g.player(q).name.to_string();
@@ -971,7 +972,7 @@ fn copy_own_spell(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
         return Ok(None);
     };
     if cost > 0
-        && let Some(why) = pay(g, p, cost, "", &what)
+        && let Some(why) = pay(g, p, cost, "", &what)?
     {
         return Ok(Some(why));
     }
@@ -1035,11 +1036,11 @@ fn spellskite(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     };
     let (id, old) = found[k];
     let pay_life = vec!["pay {U}".to_string(), "pay 2 life".to_string()];
-    let can_life = g.player(p).life >= 2 && !g.player(p).life_locked;
+    let can_life = crate::engine::mana::can_pay_life(g, p, 2);
     let how = if can_life { choices::choose_one(g, p, "choose", "Spellskite: how do you pay?", &pay_life)? } else { 0 };
     if how == 1 {
         crate::engine::life::lose_life(g, p, 2, Some(p), "life", None)?;
-    } else if let Some(why) = pay(g, p, 0, "U", SPELLSKITE) {
+    } else if let Some(why) = pay(g, p, 0, "U", SPELLSKITE)? {
         return Ok(Some(why));
     }
     crate::glog!(g, "  {} activates Spellskite", g.player(p).name);
@@ -1057,6 +1058,43 @@ pub fn permanent_abilities(g: &Game, p: PlayerId, m: PermId) -> Vec<PermAbility>
     let Some(cd) = g.perm(m).cd else { return vec![] };
     let d = g.db.get(cd);
     let mut out = vec![];
+    // --- the abilities the AI takes through hooks (`human::defense`)
+    match &*d.name {
+        "Spore Frog" => {
+            out.push(ability("sacrifice it: prevent all combat damage this turn", super::defense::spore_frog))
+        }
+        "Cromat" => {
+            for (k, label) in [
+                "{W}{B}: destroy target creature blocking or blocked by it",
+                "{U}{R}: flying until end of turn",
+                "{R}{W}: +1/+1 until end of turn",
+                "{G}{U}: put it on top of its owner's library",
+            ]
+            .into_iter()
+            .enumerate()
+            {
+                out.push(ability(label, move |g: &mut Game, p: PlayerId, m: PermId| {
+                    super::defense::cromat(g, p, m, k)
+                }));
+            }
+        }
+        "Sisters of Stone Death" => {
+            out.push(ability("{B}{G}: exile target creature blocking or blocked by it", super::defense::sisters))
+        }
+        "Tajic, Legion's Edge" => out.push(ability("{R}{W}: first strike until end of turn", super::defense::tajic)),
+        "Sensei's Divining Top" => {
+            out.push(ability(
+                "{1}: look at the top three cards of your library and reorder them",
+                super::defense::top_look,
+            ));
+            out.push(ability("{T}: draw a card, then put it on top of your library", super::defense::top_draw));
+        }
+        "Scroll Rack" => out.push(ability(
+            "{1}, {T}: exchange cards in your hand with the top of your library",
+            super::defense::scroll_rack,
+        )),
+        _ => {}
+    }
     if d.tag(Tag::Archivist) {
         out.push(ability("{U}, {T}: each player discards their hand and draws that many", archivist));
     }
@@ -1212,7 +1250,7 @@ fn grounds(g: &mut Game, p: PlayerId, l: PermId) -> Res<Why> {
     }
     let deserts: Vec<PermId> =
         g.player(p).lands.iter().copied().filter(|&x| g.db.get(g.perm(x).card()).tag(Tag::Desert)).collect();
-    if let Some(why) = pay(g, p, 2, "", "Scavenger Grounds") {
+    if let Some(why) = pay(g, p, 2, "", "Scavenger Grounds")? {
         return Ok(Some(why));
     }
     g.perm_mut(l).tapped = true;
@@ -1239,6 +1277,12 @@ pub fn land_abilities(g: &Game, p: PlayerId, l: PermId) -> Vec<LandAbility> {
     out.extend(super::cloud::land_abilities(g, l));
     out.extend(super::model_gaps::land_abilities(g, l));
     let d = g.db.get(g.perm(l).card());
+    if &*d.name == "Kor Haven" && !engine::mana::moon_land(g, l) {
+        out.push(ability(
+            "{1}{W}, {T}: prevent the combat damage of target attacking creature",
+            super::defense::kor_haven,
+        ));
+    }
     if d.tag(Tag::Passage) {
         out.push(ability("{4}, {T}: target creature can't be blocked this turn", passage));
     }
@@ -1282,7 +1326,7 @@ fn stage(g: &mut Game, p: PlayerId, l: PermId) -> Res<Why> {
     let prompt = "Thespian's Stage: become a copy of which land?";
     let Some(k) = choices::choose(g, p, "target", prompt, &labels, Some("cancel"), None)? else { return Ok(None) };
     g.perm_mut(l).tapped = true;
-    if let Some(why) = pay(g, p, 2, "", "Thespian's Stage") {
+    if let Some(why) = pay(g, p, 2, "", "Thespian's Stage")? {
         g.perm_mut(l).tapped = false;
         return Ok(Some(why));
     }
@@ -1305,7 +1349,7 @@ fn stronghold(g: &mut Game, p: PlayerId, l: PermId) -> Res<Why> {
     if cands.is_empty() {
         return Ok(Some("You have no creature card in your graveyard.".into()));
     }
-    if let Some(why) = mana::cost_problem(g, p, 1, "B") {
+    if let Some(why) = mana::ability_cost_problem(g, p, 1, "B") {
         return Ok(Some(format!("Can't activate Volrath's Stronghold. {why}")));
     }
     let prompt = "Volrath's Stronghold: which creature card goes on top of your library?";
@@ -1336,7 +1380,7 @@ fn stronghold(g: &mut Game, p: PlayerId, l: PermId) -> Res<Why> {
             }
         }
     }
-    if let Some(why) = pay(g, p, 1, "B", "Volrath's Stronghold") {
+    if let Some(why) = pay(g, p, 1, "B", "Volrath's Stronghold")? {
         return Ok(Some(why));
     }
     g.perm_mut(l).tapped = true;
@@ -1363,7 +1407,7 @@ fn minas(g: &mut Game, p: PlayerId, l: PermId) -> Res<Why> {
     if !crate::impls::yoshimaru_cards::attacked_with_two(g, p) {
         return Ok(Some("Minas Tirith: activate only if you attacked with two or more creatures this turn.".into()));
     }
-    if let Some(why) = pay(g, p, 1, "W", "Minas Tirith") {
+    if let Some(why) = pay(g, p, 1, "W", "Minas Tirith")? {
         return Ok(Some(why));
     }
     g.perm_mut(l).tapped = true;
@@ -1380,7 +1424,7 @@ fn urza_five(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     if g.player(p).library.is_empty() {
         return Ok(Some("Your library is empty.".into()));
     }
-    if let Some(why) = pay(g, p, 5, "", "Urza") {
+    if let Some(why) = pay(g, p, 5, "", "Urza")? {
         return Ok(Some(why));
     }
     crate::glog!(g, "  {} activates Urza, Lord High Artificer", g.player(p).name);

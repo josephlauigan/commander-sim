@@ -23,7 +23,6 @@ use crate::engine::choice::{Slot, Spec, Tgt, TrigChoice};
 use crate::engine::life::gain;
 use crate::engine::mana::{can_pay, pay};
 use crate::engine::repl;
-use crate::engine::stack::ability_window;
 use crate::engine::stack::target_window;
 use crate::engine::values::{colors_of, has_type, pval, untargetable_by_its_controller};
 use crate::engine::zones::{draw, max_by};
@@ -174,17 +173,33 @@ fn mine_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
         return Ok(false);
     }
     crate::glog!(g, "  {} activates {}: Mine Vibranium", g.player(p).name, PANTHER);
-    let mut target = target;
-    if ability_window(
-        g,
-        p,
-        Some(src),
-        "move all +1/+1 counters from a land onto a creature",
-        None,
-        crate::engine::stack::aim(&mut target, crate::engine::stack::rule::creature),
-    )? {
-        mine_resolve(g, src, p, land, target)?;
-    }
+    let rule = crate::state::AimRule {
+        ok: std::sync::Arc::new(crate::engine::stack::rule::creature),
+        more: false,
+        each: false,
+        any: false,
+        numbered: None,
+    };
+    let name = "move all +1/+1 counters from a land onto a creature";
+    let aimed = [crate::human::Target::Perm(target)];
+    crate::engine::stack::ability_run_at(g, p, Some(src), None, name, None, &aimed, rule, |g, ts, is_copy| {
+        let Some(&crate::human::Target::Perm(target)) = ts.first() else { return Ok(()) };
+        let (mut l, mut t) = (land, target);
+        // a copy may take new targets: the person's choice
+        if is_copy && person {
+            let (from, to) = (lands(g, p, src), creature_targets(g, p, src));
+            let prompt = "The copy of Mine Vibranium: move the counters from which land?";
+            let keep = Some("keep the targets");
+            if let Some(x) = crate::human::cards::pick_perm(g, p, "target", prompt, &from, keep)? {
+                let prompt = "The copy of Mine Vibranium: move the counters onto which creature?";
+                if let Some(y) = crate::human::cards::pick_perm(g, p, "target", prompt, &to, keep)? {
+                    (l, t) = (x, y);
+                }
+            }
+        }
+        mine_resolve(g, src, p, l, t).map(drop)
+    })?;
+
     Ok(true)
 }
 

@@ -4,6 +4,7 @@ Opponent pool deck — **Tier 6: cEDH (Bracket 5)**. Axis: Taxing toolbox.
 
 - **Commander:** Sisay, Weatherlight Captain
 - **Color identity:** White, Blue, Black, Red, Green
+- **Bracket:** 5 under Wizards' 2026-12-14 Brackets update: 18 Game Changers, 7 of them Permanent Fast Mana; Bracket 4 stops at six, three of them Permanent Fast Mana. A cEDH list. The current Game Changers list counts 18: the line below uses the older list, without Gemstone Caverns, Mox Amber.
 - **Game Changers (16):** Ancient Tomb, Chrome Mox, Crop Rotation, Cyclonic Rift, Demonic Tutor, Enlightened Tutor, Fierce Guardianship, Force of Will, Gaea's Cradle, Mana Vault, Mox Diamond, Orcish Bowmasters, Rhystic Study, Smothering Tithe, Vampiric Tutor, Worldly Tutor
 - **Combos:** written in Stage 2 from the deck's primer.
 - **Lands:** 28 (28 nonbasic + 0 basic)

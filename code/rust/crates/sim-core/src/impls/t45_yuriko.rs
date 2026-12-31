@@ -47,7 +47,7 @@
 use crate::cards::{CardDb, Colors};
 use crate::engine::cast::{cast_card, castable};
 use crate::engine::life::lose_life;
-use crate::engine::mana::{can_pay_spell, cost_of, pay_spell};
+use crate::engine::mana::{can_pay_price, can_pay_spell, cost_of, pay_price, pay_spell};
 use crate::engine::stack::{ability_window_card, trigger_window};
 use crate::engine::tutors::{card_worth, tutor_to_top};
 use crate::engine::values::{epow, has_type, pval, threat, untargetable};
@@ -269,7 +269,7 @@ fn nashi(g: &mut Game, src: Src, p: PlayerId, a: PermId, _d: PlayerId, _dmg: i32
     }
     let mv = g.db.get(c).cmc as i32;
     let own = if q == p { None } else { Some(q) };
-    let ctx = Ctx { owner: own, ..Ctx::default() };
+    let Some(ctx) = crate::impls::vivi_cards::effect_ctx(g, p, c, own)? else { return Ok(()) };
     let _ = crate::engine::cast::cast_held(g, p, c, "hand", "exile", ctx, |h| {
         crate::glog!(h, "    {} casts {} with Nashi for {} life", pname(h, p), cname(h, c), mv);
         h.player_mut(q).exile.take(c);
@@ -546,7 +546,9 @@ fn mastery_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, 1, "U", false) {
         return Ok(false);
     }
-    pay_spell(g, p, c, 1, "U", false)?;
+    if !pay_spell(g, p, c, 1, "U", false)? {
+        return Ok(false);
+    }
     g.player_mut(p).miracle = None;
     crate::glog!(g, "  {} casts Temporal Mastery for its miracle cost", pname(g, p));
     cast_card(g, p, c, "hand", Ctx::default())?;
@@ -555,13 +557,17 @@ fn mastery_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 
 // ======================================================== Scheming Symmetry
 /// you and the opponent who threatens least each put a card from the library on top
-fn symmetry(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
-    let opps: Vec<PlayerId> = g.opps(p).collect();
+fn symmetry(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
+    // "choose two target players"
+    let colours = g.db.get(c).colors;
+    let opps = crate::engine::values::target_opponents(g, p, colours);
     let other = opps
         .iter()
         .copied()
         .min_by(|&a, &b| threat(g, p, a).partial_cmp(&threat(g, p, b)).unwrap_or(std::cmp::Ordering::Equal));
-    tutor_to_top(g, p, "any", 0, "Scheming Symmetry")?;
+    if crate::engine::values::may_target_player(g, p, p, colours) {
+        tutor_to_top(g, p, "any", 0, "Scheming Symmetry")?;
+    }
     if let Some(q) = other {
         crate::glog!(g, "    {} also searches (Scheming Symmetry)", pname(g, q));
         tutor_to_top(g, q, "any", 0, "Scheming Symmetry")?;
@@ -692,44 +698,20 @@ pub fn specimen_response(g: &mut Game, q: PlayerId, id: u32) -> Res<bool> {
         return Ok(false);
     }
     let harmful = d.tags.str(Tag::Rem).is_some();
-    let creature_ok = d.tags.str(Tag::Tgt).is_none_or(|s| s.contains('c') || s == "nl");
-    if !harmful || !creature_ok || !g.perm(t).on_bf || owner(g, t) != q || !(pval(g, t) >= 4.0 || g.perm(t).is_cmd) {
+    if !harmful || !g.perm(t).on_bf || owner(g, t) != q || !(pval(g, t) >= 4.0 || g.perm(t).is_cmd) {
         return Ok(false);
     }
     let Some(c) = g.player(q).hand.iter().copied().find(|&x| cname(g, x) == SPECIMEN) else { return Ok(false) };
-    if !castable(g, q, c, "hand") {
+    if !crate::human::legal::could_target(g, it.controller, spell, c) || !castable(g, q, c, "hand") {
         return Ok(false);
     }
     let (gn, pips) = cost_of(g, q, c);
-    if !can_pay_spell(g, q, c, gn, &pips, false) || !pay_spell(g, q, c, gn, &pips, false)? {
+    if !can_pay_price(g, q, c, gn, &pips, false) {
         return Ok(false);
     }
-    remove_first(&mut g.player_mut(q).hand, c);
-    let pl = g.player_mut(q);
-    pl.spells_this_turn += 1;
-    pl.cast_names.insert(c);
-    pl.stat("spells_cast", 1);
-    let Some((who, _)) = crate::engine::stack::cast_window(g, q, c, "hand", Ctx::default(), 4.0, vec![])? else {
-        return Ok(true);
-    };
-    let m = enter(g, who, c, Enter { was_cast: true, orig: (who != q).then_some(q), ..Enter::default() })?;
-    g.stack_pushes += 1;
-    if who != q {
-        return Ok(true); // taken: its new controller's creature, and the spell's target is left alone
-    }
-    if g.stack.iter().any(|x| x.id == id) && g.perm(m).on_bf {
-        crate::human::redirect::move_single(g, id, crate::human::Target::Perm(m));
-        crate::glog!(g, "    Hydroelectric Specimen: {} now targets the Specimen", cname(g, spell));
-    }
-    Ok(true)
-}
-
-/// a person's Specimen chooses as it enters (the AI's redirects through `specimen_respond`)
-fn specimen_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
-    if m == src && crate::human::is_human(g, p) {
-        crate::human::redirect::specimen(g, p, m)?;
-    }
-    Ok(())
+    // cast like any spell (it can be countered); its enters trigger takes the removal (`vivi_lands`)
+    let pay = |h: &mut Game| pay_price(h, q, c, gn, &pips, false);
+    Ok(crate::engine::cast::cast_held(g, q, c, "hand", "hand", Ctx::default(), pay)?.was_cast())
 }
 
 // ======================================================== Clearwater Pathway // Murkwater Pathway
@@ -747,7 +729,6 @@ fn pathway_face(g: &Game, p: PlayerId, l: PermId) -> &'static str {
 }
 
 fn pathway_etb(g: &mut Game, p: PlayerId, l: PermId) -> Res {
-    crate::impls::t6_lands::traitors_check(g, p, l)?;
     let face = pathway_face(g, p, l);
     g.perm_mut(l).data.set(DataKey::ChosenColor, Val::Str(face));
     crate::glog!(
@@ -821,7 +802,6 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     c.resolve = Some(sea_gate_resolve);
     c.prio = Some(sea_gate_prio);
     let c = r.card(db, SPECIMEN)?;
-    c.etb = Some(specimen_etb);
     c.land_cols = Some(mdfc_cols);
     c.hand_options = Some(land_face_options);
     let c = r.card(db, PATHWAY)?;

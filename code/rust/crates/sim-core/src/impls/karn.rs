@@ -307,7 +307,7 @@ fn pump_source(g: &Game, q: PlayerId, s: PermId) -> Option<(i32, u32, bool)> {
 }
 
 fn is_worker(g: &Game, w: PermId) -> bool {
-    live(g, w) && g.is_creature(w) && g.perm(w).ttypes.contains(&"assembly-worker")
+    live(g, w) && g.is_creature(w) && crate::engine::chars::has_subtype(g, w, "assembly-worker")
 }
 
 /// what `by` more power and toughness is worth to worker w in its combat with o: it survives a fight it lost (its
@@ -315,9 +315,9 @@ fn is_worker(g: &Game, w: PermId) -> bool {
 /// worked through.
 fn pump_gain(g: &Game, w: PermId, o: PermId, by: i32) -> f64 {
     let (pw, tw, po, to) = (epow(g, w), etgh(g, w), epow(g, o), etgh(g, o));
-    let (dtw, dto) = (g.perm(w).dt, g.perm(o).dt);
-    let dies = |t: i32| po >= t || dto;
-    let kills = |p: i32| p >= to || dtw;
+    let (dtw, dto) = (crate::engine::combat::deathtouch(g, w), crate::engine::combat::deathtouch(g, o));
+    let dies = |t: i32| po >= t || dto && po > 0;
+    let kills = |p: i32| p >= to || dtw && p > 0;
     let mut v = 0.0;
     if dies(tw) && !dies(tw + by) {
         v += pval(g, w).max(2.0);

@@ -22,6 +22,7 @@ const PLAYS: &[(&str, &str)] = &[
     ("Arcane Omens (hand)", "cast"),
     ("Archfiend of Ifnir (hand)", "Ability"),
     ("Archfiend of Sorrows (gy)", "SorceryAbility"),
+    ("Ash Barrens (hand)", "Ability"),
     ("Astral Cornucopia (hand)", "cast"),
     ("Barren Moor (hand)", "Ability"),
     ("Beanstalk Giant // Fertile Footsteps (hand)", "cast"),
@@ -36,6 +37,7 @@ const PLAYS: &[(&str, &str)] = &[
     ("Buried Alive (hand)", "cast"),
     ("Call a Surprise Witness (hand)", "cast"),
     ("Canyon Crawler (hand)", "Ability"),
+    ("Cave-In (hand)", "cast"),
     ("Chelonian Tackle (hand)", "cast"),
     ("Cityscape Leveler (gy)", "SorceryAbility"),
     ("Cloud of Faeries (hand)", "Ability"),
@@ -101,8 +103,10 @@ const PLAYS: &[(&str, &str)] = &[
     ("Ichor Slick (hand)", "Ability"),
     ("Impulsive Pilferer (gy)", "SorceryAbility"),
     ("Indebted Spirit (hand)", "cast"),
+    ("Invert // Invent (hand)", "cast"),
     ("Irrigated Farmland (hand)", "Ability"),
     ("Jaxis, the Troublemaker (hand)", "cast"),
+    ("Jidoor, Aristocratic Capital // Overture (hand)", "cast"),
     ("Joraga Warcaller (hand)", "cast"),
     ("Kaervek's Purge (hand)", "cast"),
     ("Knockout Maneuver (hand)", "cast"),
@@ -126,6 +130,7 @@ const PLAYS: &[(&str, &str)] = &[
     ("Painful Lesson (hand)", "cast"),
     ("Peer into the Abyss (hand)", "cast"),
     ("Phantom Interference (hand)", "cast"),
+    ("Pinnacle Monk // Mystic Peak (hand)", "cast Land"),
     ("Planar Genesis (hand)", "cast"),
     ("Polluted Mire (hand)", "Ability"),
     ("Postmortem Professor (gy)", "Ability"),
@@ -178,6 +183,7 @@ const PLAYS: &[(&str, &str)] = &[
     ("Tumbleweed Rising (hand)", "cast Plot"),
     ("Twinflame (hand)", "cast"),
     ("Twinned Vision (gy)", "cast"),
+    ("Twisted Image (hand)", "cast"),
     ("Ultimate Magic: Holy (hand)", "Foretell"),
     ("Unearth (hand)", "Ability"),
     ("Unmarked Grave (hand)", "cast"),
@@ -187,6 +193,7 @@ const PLAYS: &[(&str, &str)] = &[
     ("Vibrance (hand)", "cast"),
     ("Village Bell-Ringer (hand)", "cast"),
     ("Vinelasher Adept (hand)", "Ability"),
+    ("Virtue of Courage // Embereth Blaze (hand)", "cast"),
     ("Wan Shi Tong, Librarian (hand)", "cast"),
     ("Wandering Archaic // Explore the Vastlands (hand)", "cast"),
     ("Weftstalker Ardent (hand)", "cast"),
@@ -194,6 +201,8 @@ const PLAYS: &[(&str, &str)] = &[
     ("White Sun's Twilight (hand)", "cast"),
     ("Whoosh! (hand)", "cast"),
     ("Wild Hypothesis (hand)", "cast"),
+    ("Wild Ride (gy)", "cast"),
+    ("Wild Ride (hand)", "cast"),
     ("Witch Enchanter // Witch-Blessed Meadow (hand)", "cast Land"),
     ("Witherbloom Charm (hand)", "cast"),
     ("Woe Strider (gy)", "cast"),
@@ -212,14 +221,14 @@ fn deck_of(name: &str) -> &'static str {
     let d = decks().iter().find(|d| d.cards.iter().any(|n| &**n == name) || &*d.commander == name);
     match d {
         Some(d) => &d.key,
-        None => "arzakon",
+        None => "arzakon_retired",
     }
 }
 
 /// one board among several, so that every card's code finds something to do on one of them
 fn board(c: CardId, zone: &str, deck: &str, v: u32) -> Game {
     let bit = |b: u32| v & (1 << b) != 0;
-    let mut g = table(&["tymna_esior", deck, "zirda"]);
+    let mut g = table(&["tymna_esior", deck, "loot_retired"]);
     g.active = Some(if bit(0) { P2 } else { P1 });
     g.step = if bit(1) { Step::Main2 } else { Step::Main1 };
     g.player_mut(P1).turns = 9;

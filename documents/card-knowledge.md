@@ -44,7 +44,7 @@ say which digest and data date the answer used, as the closing `KB:` line (Claud
 | `cardgen find ...` | any slice of the catalog, with engine status, deck usage and FINDINGS hits | nothing |
 
 Keeping it fresh is the weekly job ([The weekly job](#the-weekly-job-phase-6): `bulk-sync`, `roles --rules`, `roles
---merge`, the LLM stage, `map`, `digest`, a report), which JD installs by hand; by hand it is the same commands. A recommendation
+--merge`, the LLM stage, `map`, `digest`, a report), which JD has installed; by hand it is the same commands. A recommendation
 session never runs `bulk-sync`, `roles` or `export`; a refresh is its own step that JD approves.
 `map` and `digest` write only their gitignored views.
 
@@ -60,6 +60,7 @@ back to the main checkout's). Generated data is gitignored except what cannot be
 | `sync.lock` | no | Which bulk file `oracle.json` was built from: `bulk_updated_at`, `count` and `fnv1a64` (FNV-1a-64 of the `cards` array text). A cross-check: the bulk `updated_at` is also in `oracle.json`'s meta, and a missing lock is rebuilt from the file |
 | `roles.toml` | yes | Role taxonomy: the shared rules block, cross-role conventions, and per role an id, a one-line definition, role-specific clauses and a guard regex (the prompt text is built from all but the guard), `keep_rule` |
 | `roles_overrides.toml` | yes | Hand role sets, highest precedence |
+| `deck_invariants.toml` | yes | The counts each deck's plan relies on, read by `cardgen census` ([Slot rule](#slot-rule)) |
 | `roles_gold.toml` | yes | About 150 hand-labelled cards, the precision standard |
 | `llm_roles.jsonl` | yes | Local-LLM classification cache: the only non-reproducible input |
 | `llm_roles.pending.jsonl` | no | Rows from the scheduled job not yet reviewed; `roles --merge` ignores them unless given `--pending` |
@@ -89,9 +90,8 @@ search string, a role bitset). Every query is a linear scan, milliseconds for 30
 is `flate2` (already in the lockfile through `ureq`), because Scryfall serves the bulk file as a plain gzip file, not
 with a `Content-Encoding` header; `ureq` and `fancy-regex` were already in `cardgen`.
 
-**Roles.** Twenty-six roles (ramp, fixing, draw, selection, tutor, removal, wipe, counter, protection, stax, discard,
-gy-hate, recursion, reanimate, self-mill, tokens, anthem, sac-outlet, drain, lifegain, counters, blink, copy,
-extra-phase, finisher, evasion), defined in `roles.toml`, separate from the engine's tag vocabulary in `sim-core`.
+**Roles.** Thirty-two roles, some with sub-tags ([Role ids and sub-tags](#role-ids-and-sub-tags-2026-12-22)), defined
+in `roles.toml`, separate from the engine's tag vocabulary in `sim-core`.
 A card gets a role only for a main or repeatable effect, at most four, ordered by prominence. Rust rules over Oracle
 text decide most roles. The local LLM proposes roles only for cards the rules cannot fully read, and each role it
 proposes must cite an Oracle line and pass a textual guard for that role. Precedence: hand override, then rule-certain
@@ -116,7 +116,7 @@ card text, the taxonomy version, the prompt version and the model id, so reruns 
 script that builds from a separate clone of origin/main, syncs the bulk file only if `updated_at` changed, refreshes
 roles, runs the LLM stage, regenerates the map and digests, and writes a report. It starts the dense Qwen3.6-27B server
 only if none answers on port 8080 and the GPU is free, and stops it only if it started it. It never commits, pushes, edits a
-tracked file, runs a sim, proposes a swap or merges pending LLM rows. JD installs the timer by hand. Details:
+tracked file, runs a sim, proposes a swap or merges pending LLM rows. JD installed the timer by hand. Details:
 [The weekly job](#the-weekly-job-phase-6).
 
 ## Acceptance
@@ -194,8 +194,8 @@ hidden temp file in the target directory, and a kill during that copy leaves it 
 |---|---|---|
 | 1 | `fetch-build` | fetches into a separate clone (`~/.cache/commander-sim-knowledge/repo`), resets it to `$KNOWLEDGE_REF` (default `origin/main`), builds `cardgen` there under the memory cap; the clone is `--root`, so decks, the engine cache and FINDINGS come from it. A failed fetch or build keeps the previous build in use |
 | 2 | `bulk-sync` | the Oracle Cards bulk file, only if its `updated_at` changed (else `skip`, "up to date"); fewer than 25,000 cards is refused; the previous catalog stays as `oracle.prev.json` |
-| 3 | `roles` | `roles --rules`, then `roles --merge --no-think --model Qwen3.6-27B-Q5_K_M.gguf` when the tracked `llm_roles.jsonl` has rows (add-only; pending rows stay out; with `llm_add` off for every role the merge uses nothing from the LLM); the table from before the run goes to the report |
-| 4 | `llm` | cards the rules could not read (route `NoRole` or `UnknownLine`) that miss the cache: `roles --llm --routes NoRole,UnknownLine --only-routed --batch 10 --no-think --pending` with `CARDGEN_LLM_VARIANT=think`, new rows to `llm_roles.pending.jsonl` only. A dry run first counts the cards to do; none means `skip` and the GPU is not woken |
+| 3 | `roles` | `roles --rules`, then `roles --merge --no-think --model Qwen3.6-27B-Q5_K_M.gguf` when the tracked `llm_roles.jsonl` has rows (add-only; pending rows stay out). No merge when every role in `roles.toml` has `llm_add = false` and `keep_rule = true`, as today: the model can change no role. The table from before the run goes to the report |
+| 4 | `llm` | skipped, before any GPU or server decision, when the model can change no role (as in stage 3). Else: cards the rules could not read (route `NoRole` or `UnknownLine`) that miss the cache: `roles --llm --routes NoRole,UnknownLine --only-routed --batch 10 --no-think --pending` with `CARDGEN_LLM_VARIANT=think`, new rows to `llm_roles.pending.jsonl` only. A dry run first counts the cards to do; none means `skip` and the GPU is not woken |
 | 5 | `map-digest` | `map.md` and one digest per deck of `mine` |
 | 6 | `report` | `reports/YYYY-MM-DD.md` by `cardgen weekly-report`, built whole in staging and then renamed into place; an earlier report of the day stays as `DATE.N.md` (N counts up, compared as a number) and the newest 12 stay; if `cardgen` cannot run, a short report goes through the same publication. If the state directory is unusable (read-only, full) the failure is still reported. The exit code is non-zero only if no report could be written |
 
@@ -259,7 +259,8 @@ Commander-legal now, every run ("became X (was Y)" when this run's comparison ho
 shown as information for JD's decks; a deck card the catalog does not know; Oracle errata against
 `code/data/scryfall_cache.json`, meaning the engine's model may be stale: the Oracle text is compared as the role classifier
 reads it (reminder text stripped, the card's own name as `~`, whitespace collapsed), so those alone are no erratum, and
-the other fields are compared with whitespace collapsed; any failed stage). A deck's card names are resolved as `find`
+the other fields are compared with whitespace collapsed; a power, toughness or loyalty that file lacks, listed apart as
+a gap and not as errata, because the engine may then play the card with the wrong stats; any failed stage). A deck's card names are resolved as `find`
 resolves them (an exact full name before a face name, the Commander-legal card of a shared name). Names, keys, sets and
 notes in the report are flattened to one line and Markdown-escaped, so no card name can make a heading, link or table cell · Run · New cards (by set, then inside
 each of JD's identities with their roles) · Bans/unbans and Game Changer changes · Role changes and LLM stats. On a failure
@@ -302,8 +303,128 @@ start knowledge-weekly.service` for a real one, or `code/scripts/knowledge-weekl
 `--updated-at`), `tests/weekly_script.rs` (a full offline run on a fixture bulk file, a failed stage, no binary, a failed
 fetch, a busy cargo lock, two runs at once, an interrupted run, the night window on a stubbed clock, `gpu_state` on fake
 `/proc` trees, and the LLM decisions against stubs of `curl`, `ss` and `systemctl`: server already running, another model,
-GPU busy, quiet week, smoke failure, spent budget, a killed job), and
+GPU busy, quiet week, smoke failure, spent budget, a killed job; the skips when no role has the model on), and
 `systemd-analyze --user verify code/scripts/systemd/*`.
+
+## Role ids and sub-tags (2026-12-22)
+
+The 32 role ids, in `roles.toml` order: `ramp`, `fixing`, `draw`, `wheel`, `selection`, `tutor`, `removal`, `theft`,
+`wipe`, `counter`, `protection`, `stax`, `goad`, `discard`, `gy-hate`, `recursion`, `reanimate`, `cheat`, `mill`,
+`graveyard-fill`, `tokens`, `anthem`, `sac-outlet`, `drain`, `lifegain`, `counters`, `blink`, `copy`, `untap`,
+`extra-phase`, `finisher`, `evasion`. The old `self-mill` is gone: it became `mill` (milling, any player's library) and
+`graveyard-fill` (your own cards into your graveyard without milling).
+
+**Sub-tags.** A sub-tag narrows a role and never replaces it: `removal:shrink`, `theft:temporary`, `counters:minus`,
+`mill:self`, `mill:opponent`. `find` and `digest` take `--role ROLE` (every card with the role) or `--role ROLE:SUB`
+(only those with the sub-tag); an unknown sub-tag is an error that lists the valid ones. `find --full` and the digest rows
+print `role:sub`, and `find --json` adds a `sub_tags` list beside `roles`, which stays plain ids. For example, black's
+toughness-lowering removal:
+
+```
+code/scripts/cardgen find --role removal:shrink --ident B
+```
+
+The rules assign every new role and all five sub-tags. A sub-tag needs its own evidence, so a card with a
+rare wording can lack one it should have.
+
+**The new roles and sub-tags** (JD approved the table 2026-12-22):
+
+| Role or sub-tag | Meaning | Not included |
+|---|---|---|
+| `theft` | gain control of a permanent or spell you do not control (for good, while a permanent stays, by exchange, or for a turn: `theft:temporary`); no longer `removal` | giving control away; playing an opponent's cards (`draw`); their creature card from a graveyard (`reanimate`) |
+| `removal:shrink` | removal by lowering toughness: -X/-X, +3/-3, -N/-N Auras, -1/-1 counters, for a turn or for good | lowering power only |
+| `counters:minus` | puts -1/-1 counters on things (also `removal` if it can hit an opponent's creature) | counters on your own creature only as a cost or drawback (no role) |
+| `mill` | cards from the top of a library into the graveyard; `mill:self` if you can be milled, `mill:opponent` if an opponent can | searches, choices and discards that fill your graveyard |
+| `graveyard-fill` | your own cards into your graveyard without milling: a search or choice, looked-at leftovers, a free repeatable discard outlet | surveil (`selection`); an outlet that also taps or costs mana |
+| `wheel` | a player discards or shuffles away a hand and draws a new one; also `draw`, not `discard` | looting; a wheel only opponents get is `wheel` without `draw` |
+| `cheat` | a nonland permanent card from your hand or library onto the battlefield without casting it (also `tutor` if it searches) | lands (`ramp`), from a graveyard (`reanimate`), blink, tokens, free casting, manifest, cloak |
+| `untap` | untaps permanents other than only itself, lands included | a creature you just stole; the untap of an extra combat; vigilance |
+| `goad` | goads, or forces creatures you do not control to attack | your own creatures having to attack; "must be blocked"; an Aura whose main effect is a boost |
+
+**Other decisions.** The standard is otherwise unchanged (a main or repeatable effect, at most four roles). The calls on
+fabricate, discover and one-turn locks came with JD's table; the finer points (exclusions and edge cases, in the table
+too) are the coordinator's readings, open to JD's veto.
+- Changed calls: fabricate is `tokens`, not `counters`; discover is `draw`, once or repeated; a lock on opponents for
+  this turn only (Silence) is `protection`, while a standing one or "until your next turn" stays `stax`, and a one-turn
+  lock that only rides on a counterspell or bounce spell gives no role.
+- Theft: taking a card from an opponent's library or hand onto your battlefield is `theft` and `cheat`; regaining your
+  own permanent is not theft; control ending at a next end step or at the end of your next turn is `theft:temporary`.
+- Mill: milling only as a cost gives no `mill`, nor does a single milled card beside another effect; dredge and rad
+  counters are `mill`; "mill N, take one" is also `selection`.
+- Mass -1/-1 counters are `wipe` and `counters:minus`, not `removal`; a mass +N/-M is `wipe`; granting wither or infect
+  is not `counters:minus`.
+- Cheat: "a permanent card" or "a creature or land card" put into play is `cheat` and `ramp`; a land only is `ramp`.
+- Untapping lands is `untap`; whether such a card also has `ramp` is left to the existing rules.
+
+**JD's rulings (2026-12-23)**, after a blind audit of the table; they apply over anything above that differs.
+1. A card that returns only itself to hand (Rancor) is not `recursion`.
+2. A card that returns only itself to the battlefield (Reassembling Skeleton) is not `reanimate` or `recursion`.
+3. An outlet that sacrifices only Treasures, Foods, Clues or Blood is not `sac-outlet`; "sacrifice an artifact, a token or
+   another permanent" still is.
+4. Living weapon gives no `tokens`.
+5. Endure, once or repeatedly, is `tokens`, not `counters` (as fabricate).
+6. Firebending is `ramp` only when it adds 2 or more (X counts, and granting it counts); firebending 1 is nothing.
+7. Spending mana as though it were any colour or type is `fixing` when it covers all your mana, not only certain spells.
+8. Every opponent or each player sacrifices: one permanent each is `removal`, also when repeatable; two or more, X,
+   "all" or "the rest" is `wipe` and not `removal`.
+9. A keyword for only your creatures with counters (flying, trample, menace, double strike) is `anthem`; protection
+   keywords only are `protection`, lifelink only is `lifegain`.
+10. Stopping permanents from untapping once is not `stax`; repeatable or standing locks, and stun counters, are.
+11. A spell that draws no more than it discards plus one (itself) is `selection`, not `draw`. Wheels keep `draw`; a
+    permanent is judged on its ability alone.
+12. Shuffling your whole graveyard into your library is `recursion` as a main effect, not as a safety trigger on dying
+    or being put into a graveyard, nor as part of a wheel.
+13. Getting a card from outside the game is not `tutor`, and neither is a companion.
+14. A huge creature is not a `finisher` for its size: it must win the game, make opponents lose, or be a team pump or
+    extra damage meant to kill.
+15. Hand patches: Mirri, Weatherlight Duelist is also `evasion`, Unbreakable Formation `anthem`, Beluna Grandsquall
+    `draw`, Boiling Rock Rioter `recursion`.
+16. A lasting "if it would die or go to a graveyard, exile it instead" over opponents' or everyone's cards is `gy-hate`
+    (Kalitas, Anafenza). Not: the card's own death, only your own cards, a one-turn rider on a spell, or only creatures
+    the card damaged.
+17. Containment Priest is `stax`, not `removal`. The one-turn versions (Hallowed Moonlight, Mistcaller) are neither.
+18. A repeatable one-turn freeze of a permanent an opponent can control is `stax` (Frost Titan); this narrows ruling 10.
+    Repeatable is an activated ability that does not use the card up, or a trigger that can happen again. A spell, a
+    trigger only on entering or dying, and a drawback on the card or your own permanents are not.
+19. A land that gains 2 or more life, or a variable amount, is `lifegain`. Lands that gain 1 as they enter stay without.
+20. A card that puts only itself back into the library is not `recursion` (Gate Colossus), as rulings 1 and 2.
+21. A repeatable freeze that lasts for as long as something holds is `stax` too, as well as `removal` (Amber Prison, Rust
+    Tick). A freeze that happens once, on entering, and an Aura on one creature stay `removal` only (JD, 2026-12-24).
+22. When a card earns more than four roles, a passive exile line (ruling 16) ranks after its active roles, so Garruk,
+    Veiled Butcher keeps `discard`. Printed lifelink still ranks last (JD, 2026-12-24).
+
+**Measured** on the 32-role taxonomy (before the 2026-12-23 audit fixes):
+- Tuning gold (`roles_gold.toml`, 207 cards): 253 role assignments right, 0 wrong, 0 missed. Regression gold (932 cards):
+  1,185 right, 59 wrong, 49 missed (precision 0.953, recall 0.960); nearly all of these are in roles this round did not add.
+- The 244 new regression cards were labelled from Oracle text before any rule existed. The first rule drafts, whose writers
+  never saw the labels, missed 3 of the labelled new-role assignments and gave no wrong one. The final rules were fixed
+  against the labels (0 wrong, 0 missed for the seven new roles), so that score is not blind. Clear cards are
+  over-represented in the labels.
+- An independent review then read 20 to 95 random cards per new role or sub-tag: one doubtful `mill`, two wrong
+  `removal:shrink` of 40, no other wrong tag. It also found 46 cards with missed or wrong tags by searching for unusual
+  wordings; those are fixed and tested (`tests/adv_roles_nr2.rs`). Other rare wordings may still be missed.
+- Cards per role on the 2026-12-11 catalog (35,014 cards): `theft` 347, `mill` 634, `graveyard-fill` 266, `wheel` 132,
+  `cheat` 447, `untap` 358, `goad` 155. Sub-tags: `removal:shrink` 434, `theft:temporary` 131, `counters:minus` 86,
+  `mill:self` 534, `mill:opponent` 314. 2,478 cards changed roles, `self-mill` renames included.
+
+The audit fixes and rulings of 2026-12-23 are tested in `tests/roles_audit.rs`, and the three reviews of them in
+`tests/adv_roles_audit.rs`, `adv_roles_audit_2.rs` and `adv_roles_audit_3.rs`. On a blind sample of 620 cards the rule
+authors never saw, cards with a clear mistake fell from 70 (11.3%) to 55 (8.9%), none newly wrong. On the 2026-12-22
+catalog they change the roles of about 1,250 cards; on the regression gold they give 1,197 right, 50 wrong, 37 missed
+(before: 1,185, 59, 49). The tuning gold stays at 253 right. Its hand-tag `draw` recall is 13 of 15: the check leaves
+out Big Score, which `data/cards.json` tags `draw` and ruling 11 calls `selection`. Rulings 15 to 20 came later that day
+(`tests/roles_rulings_2.rs`): on the 2026-12-23 catalog they change the roles of 84 more cards, and the regression gold
+gives 1,198 right, 50 wrong, 36 missed, with no gold label changed.
+Their review is `tests/adv_roles_rulings_2.rs`. Rulings 21 and 22 (`tests/roles_rulings_3.rs`) change 23 more cards,
+among them five misses that review found: Planar Void and Niv-Mizzet's Diary are `gy-hate`; Tsabo's Web, Temporal
+Distortion and Merchant Raiders are `stax`.
+Their review, `tests/adv_roles_rulings_3.rs`, found seven more older misses, fixed the same day: Shipbreaker Kraken, Merchant
+Raiders, Ty Lee, Chi Blocker and Spider-Woman, Secret Agent are `removal` (Merchant Raiders `stax` too); Giant Oyster,
+Mindbender Spores and Freyalise's Winds are `stax`. Giant Oyster's gold label gained `stax` for ruling 21.
+
+A one-turn `protection` that rides on a +1/+1 counter, or that the permanent gives when it enters (unless it covers your
+whole team), ranks after the lasting effects, both for the primary role and at the four-role cap (The One Ring is `draw`
+first, Snakeskin Veil `counters` first).
 
 ## Roles: the rule stage (phase 3)
 
@@ -312,8 +433,9 @@ from deterministic rules over its Oracle lines, with the evidence line for each 
 (`NoRole`, `UnknownLine`, `RejectedHit`, `RiskyRole`, `SameLine`, `Overflow`, `RegexError`). Every role the rules are
 less than sure of, and every roleless card with a substantive line, routes to the LLM stage; a card the rules decide
 alone keeps its rule roles. `roles --validate`, `--lint`, `--audit`, `--show` and `--stats` measure and inspect it, and
-`find --role R` filters by role. The written standard is the header of `code/data/knowledge/roles_gold.toml`: the 26 role
-definitions, 21 conventions and clauses C1-C18, every one ruled on by JD.
+`find --role R` filters by role. The written standard is the header of `code/data/knowledge/roles_gold.toml` (role
+definitions, 21 conventions and clauses C1-C18, every one ruled on by JD) as amended by the taxonomy of 2026-12-22
+([Role ids and sub-tags](#role-ids-and-sub-tags-2026-12-22)).
 
 How it was measured, honestly:
 
@@ -389,6 +511,12 @@ merged under. The merge code is otherwise unchanged and tested; a role is switch
 finds rows in the cache but none under the current prompt is an error (`--model <id>`, the same `--no-think` flag and
 `CARDGEN_LLM_VARIANT` as the run), not a silent rules-only table.
 
+**Since the 2026-12-22 taxonomy** all 32 roles are frozen the same way, and the new role texts changed the prompt, so no
+cached row matches it: `roles --merge` by hand fails with the error above. While no role has the model on, the weekly job
+skips both the merge and the LLM stage, so its table and digest headers read `rules-only`. Switching any role on brings
+both stages back, and then needs a new LLM run over the routed cards first (stage 3 fails until the cache has rows for
+the current prompt).
+
 ### Follow-ups (not in this PR)
 
 - A prompt or batching round to reach at least 97% identical role sets at batch 5 (measured 74.0%; below 93% means
@@ -404,7 +532,7 @@ finds rows in the cache but none under the current prompt is an error (`--model 
   of GPU, so it comes after the audit.
 - ~~The ramp and fixing rule gaps (Gaea's Cradle, Cabal Coffers, the Verge lands)~~: closed by the colour-neutral rule
   fixes below.
-- Installing the weekly job (JD, by hand, after the knowledge branches are merged into main).
+- ~~Installing the weekly job~~: done (JD, by hand); the timer is enabled.
 - The phase status table rows below: the LLM stage is run, with additions off.
 
 ### Colour-neutral rule fixes (2026-12-19 to 2026-12-22)
@@ -452,10 +580,11 @@ against the 2026-12-12 agent labels fell only where a ruling changed the answer 
 fixing: chosen-colour lands). Each PR had a Sol adversarial pass (`tests/adv_roles_3a.rs`, `tests/adv_roles_3b.rs`,
 `tests/adv_roles_3c.rs`).
 
-Known gaps left for later: explore is not read as `counters`; the ramp accept's `contains("less")` also matches
+Known gaps left for later: the ramp accept's `contains("less")` also matches
 "unless" (Rhystic Cave keeps its patch); one -1/-1 counter on a target still gives `counters` and `removal`; discover is not read as `draw`; the
 families that need a ruling first (steal and exchange, temporary +N/-M, fabricate, goad, "target player mills", wheels,
-polymorph with compensation, stax restrictions on opponents).
+polymorph with compensation, stax restrictions on opponents). Several of these were ruled on later that day
+([Role ids and sub-tags](#role-ids-and-sub-tags-2026-12-22)).
 
 ## Packages and slots
 
@@ -500,15 +629,19 @@ FINDINGS can name cards that have since left a list: check `code/data/decks.json
 A single swap is allowed on its own only when both cards sit in the same slot. Slot rule v2 (JD, 2026-11-22):
 
 - **Lands match lands only**, judged by colour sources: state the deck's sources of each colour before
-  and after (a floor comes with the planned census).
+  and after (`cardgen census` counts them; it sets no floor).
 - **Nonlands need role-family overlap.** Families: mana = ramp + fixing; answer = removal + wipe + counter; cards = draw +
   selection; find = tutor; graveyard = recursion + reanimate; drain = drain + lifegain; every other role is its own
   family.
 - **Mana value in is at most mana value out plus one** (cheaper is always fine).
 - **Type is shown, not gating.**
 - **No deck invariant may move.** Invariants are counts the plan relies on (trigger spells, Zur targets, a Game Changer
-  cap). Until the planned `[invariants]` table in `code/data/plans/<deck>.toml` exists (the census reads it),
-  take them from the deck's guide and plan file.
+  cap). They are recorded per deck in `code/data/knowledge/deck_invariants.toml` (not in `code/data/plans`: the sim's plan
+  loader rejects unknown keys, and some decks have no plan file), each with a floor, a cap or both, and
+  `cardgen census` checks them: a pair that on its own changes a confirmed count is a package. A list is a draft until
+  JD confirms it, and a draft is shown but does not decide. For a deck with no list, take the counts from the deck's
+  guide and plan file. A list is changed with JD's confirmation, and a swap PR that changes a count updates the file in
+  the same PR.
 
 Scored by a one-off script on the 14 pairs the records call same-slot or a true upgrade (labels not yet confirmed by
 JD), v1 (same primary role, same type, mana value within one)
@@ -521,7 +654,7 @@ Double is cross-slot, declared inside A2 as one ramp card fewer.
 ### Ownership
 
 Standing rule (JD, 2026-11-06): take cards from proxies or cards not owned first; take an owned card only for a true
-upgrade. The record will be `code/data/ownership.toml` (tracked; planned, not in the repo yet), a full inventory in this format:
+upgrade. The record is `code/data/ownership.toml` (tracked), a full inventory in this format:
 
 - Each deck in `code/data/my_decks.toml` lists every card of its current list, commanders included, in exactly one of
   `have`, `proxy`, `missing`. Basic lands are not listed; a basic land cut is judged by the land rule, not ownership.
@@ -534,21 +667,31 @@ upgrade. The record will be `code/data/ownership.toml` (tracked; planned, not in
 - Cut order: `missing` or `proxy` first, then `have` (only for a true upgrade). Incoming cards come from another
   deck (`d:` in the digest) or a buy. A card taken from another of JD's decks is a cut in that deck: name it there,
   with its replacement, in the same proposal. After a package is adopted, propose the file edit as a diff.
-- Checks (planned: `cardgen ownership --check`): each deck's three lists equal its list in `code/data/decks.json`, every name
+- Checks (`cardgen ownership --check`): each deck's three lists equal its list in `code/data/decks.json`, every name
   resolves in the catalog, no card has two statuses in a deck, and a `have` card in two decks is a warning until JD records the confirmed copies
-  (how is defined with the tool).
+  (`copies = N` in each of the N decks).
 
 The file is JD's record. Anything seeded from past records is not true until JD confirms the deck.
 
+### The census
+
+`cardgen census --deck KEY [--swap "A=>B" ...]` (`code/rust/crates/cardgen/README.md`, "Census") counts a deck, and a
+package before and after: roles and role families with the odds of seeing one, the tutors that could find one, curve and
+types, lands, colour sources and pips, Commander legality, identity and Game Changers, the deck's recorded invariants,
+the slot rule per pair, ownership and the engine status of the incoming cards. It gives counts and flags, never a
+verdict or a recommendation. It does not set a mana floor, see effects that change other lands, or run a sim; a deck
+with no invariant list is not checked for invariants (read them from the deck's guide), and its role counts are only as
+good as the role tags. A tutor is counted when its search, read from Oracle text, can find one of the cards: a variable
+mana value limit is taken as one that can be met, a tutor that fills the graveyard is marked, and a search the reader is
+not sure of is listed as not read instead of counted.
+
 ### Planned tools
 
-In this order, each built on its own branch and reviewed: `cardgen ownership --check`; `cardgen census --deck KEY
-[--swap "A=>B" ...]` (the `[invariants]` table in each `code/data/plans/<deck>.toml` comes with it; role-family and type counts, curve, lands and rocks, colour sources and pips, Game Changers,
-invariants, model status; before, after and delta for a package); `find --like CARD [--deck KEY]` (same role family,
+Each built on its own branch and reviewed: `find --like CARD [--deck KEY]` (same role family,
 mana-value ceiling, inside the identity, legal, not in the deck, by EDHREC rank); a Commander Spellbook near-miss view
 for combo packages; exact-type tags (equipment, aura, saga, vehicle, treasure, food, clue, blood). Mechanic "matters"
 and "needs" tags and an automatic package proposer are built only if JD asks after using these. Until then the agent
-works with `find --role`, `--text`, `--status`, the digest sections and the records above.
+works with `census`, `find --role`, `--text`, `--status`, the digest sections and the records above.
 
 ### Limits of the package rule
 
@@ -574,11 +717,11 @@ works with `find --role`, `--text`, `--status`, the digest sections and the reco
 | 1 `bulk-sync` | `knowledge-bulk-sync` | done, merged into `knowledge-base` |
 | 2 `find` | `knowledge-find` | done, merged into `knowledge-base` |
 | 3 Roles, rule stage | `knowledge-roles`; `kb-roles-rules-a`, `kb-roles-rules-b`, `kb-roles-rules-c` | done, merged into `knowledge-base`; colour-neutral rule fixes 3a, 3b and 3c built and reviewed 2026-12-22 ([Colour-neutral rule fixes](#colour-neutral-rule-fixes-2026-12-19-to-2026-12-22)) |
-| 3L Roles, local LLM stage | `knowledge-llm`, `knowledge-final` | built and measured against the real model (dense Qwen3.6-27B); the targeted production run is done (12,288 of 12,520 cards classified, cache committed) and `llm_add` is off for all 26 roles until the additions are audited ([LLM results](#llm-results-2026-11-22)) |
+| 3L Roles, local LLM stage | `knowledge-llm`, `knowledge-final` | built and measured against the real model (dense Qwen3.6-27B); the targeted production run is done (12,288 of 12,520 cards classified, cache committed) and `llm_add` is off for every role until the additions are audited ([LLM results](#llm-results-2026-11-22)) |
 | 3b `map` and `digest` | `knowledge-digest` | done, merged into `knowledge-base` |
 | 4 Status, decks and findings join | `knowledge-status` | done, merged into `knowledge-base` (adversarial tests, Opus review; no-record cards print `m:N`, Full-auto counts as below Full) |
 | 5 Workflow in the rule files | `knowledge-workflow-doc` | section written and Opus-reviewed, merged into `knowledge-base`; JD signs off the wording before the final PR; linked from `cards.md` |
-| 6 Weekly timer and report | `knowledge-weekly` | code, units, tests and this section written; the timer is JD's to install (`sync.lock` untracked, LLM rows go to pending by default, 27B decisions of 2026-11-22) |
+| 6 Weekly timer and report | `knowledge-weekly` | done and merged; the timer is installed and enabled (Sundays 04:00), and the last run, 2026-12-23, had no failed stage (`sync.lock` untracked, LLM rows go to pending by default, 27B decisions of 2026-11-22; the LLM stage is skipped while every role has `llm_add = false`) |
 
 Branching: `knowledge-base` is the integration branch off origin/main. Each phase is built on its own branch
 (`knowledge-<phase>`), and merged into `knowledge-base` only after its review chain passes: built by Sonnet,

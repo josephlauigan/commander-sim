@@ -314,8 +314,9 @@ fn slot_accounting_lists_and_classifies_the_new_rule_exactly_once() {
     let (g, _) = setup();
     let imp = g.registry.get(card(&g, UR)).unwrap();
     let filled = imp.slot_fill();
-    assert_eq!(filled.len(), 108); // (108: all_artifacts, Mycosynth Lattice)
-    assert_eq!(SLOT_CLASS.len(), 108);
+    // 110: with `all_artifacts` (Mycosynth Lattice), `damage_opp` and `player_shroud`, class Rule
+    assert_eq!(filled.len(), 110);
+    assert_eq!(SLOT_CLASS.len(), 110);
     assert_eq!(filled.map(|(n, _)| n), SLOT_CLASS.map(|(n, _)| n));
     assert_eq!(filled.iter().filter(|&&(n, yes)| n == "attack_counts" && yes).count(), 1);
     assert!(imp.slots_of(SlotClass::Rule).contains(&"attack_counts"));

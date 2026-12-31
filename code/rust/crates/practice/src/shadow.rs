@@ -23,7 +23,7 @@ use std::collections::HashSet;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Condvar, Mutex};
 use std::thread::JoinHandle;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 /// options scoring within this of each other count as the same choice (no difference shown)
 pub const SAME: f64 = 0.1;
@@ -188,6 +188,7 @@ impl Entry {
 }
 
 struct Slot {
+    serial: u64,
     e: Entry,
     job: Option<Job>,
     running: bool,
@@ -202,6 +203,7 @@ impl Slot {
 #[derive(Default)]
 struct Inner {
     slots: Vec<Slot>,
+    next_serial: u64,
 }
 
 /// One person's comparison log, with its worker threads.
@@ -255,7 +257,7 @@ impl Shadow {
     // -------------------------------------------------------------- recording (game thread, before your answer applies)
     /// decision n: request req answered with ans. Copies the game if the decision is one to compare.
     pub fn record(self: &Arc<Self>, g: &Game, p: PlayerId, req: &Request, ans: &Answer, n: usize) {
-        let slot = match &*req.kind {
+        let mut slot = match &*req.kind {
             "priority" => {
                 let Answer::Action(a) = ans else { return };
                 let stack_empty = req.data.get("stack").and_then(Value::as_array).is_none_or(|s| s.is_empty());
@@ -283,12 +285,12 @@ impl Shadow {
                 match label {
                     None => {
                         e.note = "not compared: the AI weighs spells and passing here, not this".into();
-                        Slot { e, job: None, running: false }
+                        Slot { serial: 0, e, job: None, running: false }
                     }
                     Some(l) => {
                         e.yours_key = Some(l.clone());
                         let job = Job::Main { snap: snapshot(g, p), sp: p, post: g.step == Step::Main2, label: l };
-                        Slot { e, job: Some(job), running: false }
+                        Slot { serial: 0, e, job: Some(job), running: false }
                     }
                 }
             }
@@ -305,7 +307,7 @@ impl Shadow {
                     ..Default::default()
                 };
                 e.yours_key = None;
-                Slot { e, job: Some(Job::Attack { snap: snapshot(g, p), sp: p, label }), running: false }
+                Slot { serial: 0, e, job: Some(Job::Attack { snap: snapshot(g, p), sp: p, label }), running: false }
             }
             "mulligan" => {
                 let (ai_keeps, why) = crate::advisor::mulligan::verdict(g, p, &req.prompt);
@@ -327,11 +329,16 @@ impl Shadow {
                     hand,
                     ..Default::default()
                 };
-                Slot { e, job: None, running: false }
+                Slot { serial: 0, e, job: None, running: false }
             }
             _ => return,
         };
-        self.inner.lock().unwrap().slots.push(slot);
+        {
+            let mut g = self.inner.lock().unwrap();
+            g.next_serial = g.next_serial.checked_add(1).expect("comparison serial exhausted");
+            slot.serial = g.next_serial;
+            g.slots.push(slot);
+        }
         self.spawn_workers();
         self.cv.notify_all();
     }
@@ -356,7 +363,8 @@ impl Shadow {
     }
 
     pub fn load(&self, entries: Vec<Entry>) {
-        self.inner.lock().unwrap().slots = entries.into_iter().map(|e| Slot { e, job: None, running: false }).collect();
+        self.inner.lock().unwrap().slots =
+            entries.into_iter().map(|e| Slot { serial: 0, e, job: None, running: false }).collect();
     }
 
     pub fn pending(&self) -> usize {
@@ -386,7 +394,7 @@ impl Shadow {
 
     fn work(&self) {
         loop {
-            let (n, job) = {
+            let (n, serial, job) = {
                 let mut g = self.inner.lock().unwrap();
                 loop {
                     if self.stop.load(Ordering::Relaxed) {
@@ -394,7 +402,7 @@ impl Shadow {
                     }
                     if let Some(s) = g.slots.iter_mut().find(|s| s.job.is_some()) {
                         s.running = true;
-                        break (s.e.n, s.job.take().unwrap());
+                        break (s.e.n, s.serial, s.job.take().unwrap());
                     }
                     g = self.cv.wait_timeout(g, Duration::from_millis(200)).unwrap().0;
                 }
@@ -403,7 +411,7 @@ impl Shadow {
                 Done { note: Some("not compared: the comparison failed".into()), ..Done::default() }
             });
             let mut g = self.inner.lock().unwrap();
-            if let Some(s) = g.slots.iter_mut().find(|s| s.e.n == n && s.running) {
+            if let Some(s) = g.slots.iter_mut().find(|s| s.e.n == n && s.serial == serial && s.running) {
                 out.apply(&mut s.e);
                 s.running = false;
             }
@@ -433,18 +441,34 @@ impl Shadow {
         }
     }
 
-    /// stop and join the worker threads (nothing is left running)
+    /// Stop workers and wait up to 30 seconds; unfinished handles stay visible for another close.
     pub fn shutdown(&self) {
+        self.shutdown_until(Instant::now() + Duration::from_secs(30));
+    }
+
+    pub(crate) fn shutdown_until(&self, end: Instant) {
         self.stop.store(true, Ordering::Relaxed);
         self.cv.notify_all();
-        let hs: Vec<_> = self.workers.lock().unwrap().drain(..).collect();
-        for h in hs {
-            let _ = h.join();
+        loop {
+            let mut w = self.workers.lock().unwrap_or_else(|e| e.into_inner());
+            let mut i = 0;
+            while i < w.len() {
+                if w[i].is_finished() {
+                    let _ = w.swap_remove(i).join();
+                } else {
+                    i += 1;
+                }
+            }
+            if w.is_empty() || Instant::now() >= end {
+                return;
+            }
+            drop(w);
+            std::thread::sleep(Duration::from_millis(5));
         }
     }
 
     pub fn workers_running(&self) -> usize {
-        self.workers.lock().unwrap().iter().filter(|h| !h.is_finished()).count()
+        self.workers.lock().unwrap_or_else(|e| e.into_inner()).iter().filter(|h| !h.is_finished()).count()
     }
 }
 

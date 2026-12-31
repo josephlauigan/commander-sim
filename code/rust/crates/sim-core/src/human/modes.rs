@@ -275,7 +275,7 @@ pub(super) fn usable_in_response(g: &Game, p: PlayerId, c: CardId) -> bool {
             let theirs = super::human::counter_cands(g, p, c).iter().any(|it| {
                 it.kind == StackKind::Spell
                     && it.controller != p
-                    && it.card.is_some_and(|s| legal::counter_barred(g, p, c, s).is_none())
+                    && it.card.is_some_and(|s| legal::counter_barred(g, p, c, s, Some(it)).is_none())
             });
             theirs && way_paid(g, p, c, w.0)
         }

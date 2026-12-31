@@ -17,12 +17,12 @@
 use super::partials::eot_kw;
 use crate::cards::CardDb;
 use crate::engine::cast::{castable, is_casts};
-use crate::engine::mana::{can_pay_spell, cost_of};
-use crate::engine::removal::{apply_removal, legal_targets};
+use crate::engine::mana::{can_pay_price, cost_of};
+use crate::engine::removal::legal_targets;
 use crate::engine::repl;
 use crate::engine::stack::{may_window, trigger_window};
 use crate::engine::values::{epow, etgh, once_per_turn, pval};
-use crate::engine::zones::{Zone, die, draw, leave, max_by, to_zone_card};
+use crate::engine::zones::{draw, max_by};
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
@@ -52,7 +52,7 @@ fn live_creature(g: &Game, m: PermId) -> bool {
 }
 
 fn deathtouch(g: &Game, m: PermId) -> bool {
-    g.perm(m).dt || crate::engine::combat::kw(g, m, "deathtouch")
+    crate::engine::combat::deathtouch(g, m)
 }
 
 fn is_walker(g: &Game, m: PermId) -> bool {
@@ -66,7 +66,7 @@ pub fn gained_life(g: &Game, p: PlayerId) -> bool {
 
 fn affordable(g: &Game, p: PlayerId, c: CardId) -> bool {
     let (cg, cp) = cost_of(g, p, c);
-    can_pay_spell(g, p, c, cg, &cp, false) && castable(g, p, c, "hand")
+    can_pay_price(g, p, c, cg, &cp, false) && castable(g, p, c, "hand")
 }
 
 fn zero_prio(_g: &Game, _p: PlayerId, _c: CardId) -> i32 {
@@ -189,37 +189,23 @@ fn untargetable_by_me(_g: &Game, _m: PermId) -> bool {
 }
 
 /// `src` deals `amount` damage to t (a creature or planeswalker)
-fn deal(
-    g: &mut Game,
-    p: PlayerId,
-    src: PermId,
-    t: PermId,
-    amount: i32,
-    spell: Option<CardId>,
-    walker_src: bool,
-) -> Res {
+fn deal(g: &mut Game, p: PlayerId, src: PermId, t: PermId, amount: i32, spell: Option<CardId>) -> Res {
     if !live(g, t) || amount <= 0 {
         return Ok(());
     }
     if is_walker(g, t) {
-        let l = g.perm(t).loyalty.unwrap_or(0) - amount;
-        g.perm_mut(t).loyalty = Some(l);
-        crate::glog!(g, "    {} deals {} to {} (loyalty {})", g.perm(src).name, amount, g.perm(t).name, l);
-        if l <= 0 {
-            let o = owner(g, t);
-            leave(g, t)?;
-            to_zone_card(g, t, Zone::Gy);
-            let nm = g.perm(t).name;
-            *g.player_mut(o).lost_names.entry(nm).or_insert(0) += 1;
+        let ll = crate::engine::life::has_lifelink(g, src);
+        let dealt = crate::engine::damage::planeswalker(g, p, Some(src), t, amount, spell)?;
+        if dealt > 0 {
+            let l = g.perm(t).loyalty.unwrap_or(0);
+            crate::glog!(g, "    {} deals {} to {} (loyalty {})", g.perm(src).name, dealt, g.perm(t).name, l);
         }
-        return Ok(());
+        return crate::engine::life::lifelink(g, src, ll, dealt);
     }
     g.mark_damaged(t);
-    if kills(g, src, amount, t, walker_src) {
-        let n = if deathtouch(g, src) && !walker_src { 100_000 } else { amount };
-        apply_removal(g, Some(p), t, &format!("dmg{n}"), spell)?;
-    }
-    Ok(())
+    let ll = crate::engine::life::has_lifelink(g, src);
+    let dealt = crate::engine::life::aimed_damage(g, p, Some(src), t, amount, spell)?;
+    crate::engine::life::lifelink(g, src, ll, dealt)
 }
 
 /// The AI's targets as it casts a bite or a fight: the biter and the victim (`impls::slotted`). A caller that aimed
@@ -255,29 +241,38 @@ fn bite_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
     let slot = |i: usize| ctx.slots.get(i).and_then(|x| x.0);
     let (src, tgt) = (slot(0), slot(1));
     let Some(s) = src.filter(|&s| live(g, s) && owner(g, s) == p) else { return Ok("gy") };
-    // the spell's effect on the creature
-    match name.as_str() {
-        "Diplomatic Relations" => {
-            pump(g, s, 1, 0);
-            eot_kw(g, s, "vigilance");
+    // one damage event, the spell's: ward is settled once, before anything happens (a countered spell pumps nothing
+    // and neither creature deals damage)
+    crate::engine::removal::at_once(g, |g| {
+        if let Some(t) = tgt.filter(|&t| live(g, t) && owner(g, t) != p)
+            && !crate::engine::damage::ward(g, p, t)?
+        {
+            return Ok(());
         }
-        "Burrog Barrage" if is_casts(g, p) >= 2 => pump(g, s, 1, 0),
-        "Knockout Maneuver" => plus_counter(g, s, 1),
-        "Chelonian Tackle" => pump(g, s, 0, 10),
-        _ => {}
-    }
-    let Some(t) = tgt.filter(|&t| live(g, t)) else { return Ok("gy") };
-    let amount = bite_power(g, s, 0, walker_src);
-    if fight {
-        let back = epow(g, t);
-        let kill_back = back > 0 && (deathtouch(g, t) || back >= etgh(g, s));
-        deal(g, p, s, t, amount, Some(c), false)?;
-        if kill_back && live(g, s) {
-            die(g, s, "destroy")?;
+        // the spell's effect on the creature
+        match name.as_str() {
+            "Diplomatic Relations" => {
+                pump(g, s, 1, 0);
+                eot_kw(g, s, "vigilance");
+            }
+            "Burrog Barrage" if is_casts(g, p) >= 2 => pump(g, s, 1, 0),
+            "Knockout Maneuver" => plus_counter(g, s, 1),
+            "Chelonian Tackle" => pump(g, s, 0, 10),
+            _ => {}
         }
-    } else {
-        deal(g, p, s, t, amount, Some(c), walker_src)?;
-    }
+        let Some(t) = tgt.filter(|&t| live(g, t)) else { return Ok(()) };
+        let amount = bite_power(g, s, 0, walker_src);
+        if !fight {
+            return deal(g, p, s, t, amount, Some(c));
+        }
+        // both deal their damage at once (CR 701.14): their power and keywords are read before either has died
+        let back = epow(g, t).max(0);
+        let q = owner(g, t);
+        let ll = crate::engine::life::has_lifelink(g, t);
+        let dealt = crate::engine::life::damage_creatures(g, q, Some(t), &[(s, back)])?;
+        deal(g, p, s, t, amount, Some(c))?;
+        crate::engine::life::lifelink(g, t, ll, dealt)
+    })?;
     Ok("gy")
 }
 
@@ -357,7 +352,7 @@ fn track_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> 
 }
 
 fn track_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
-    if g.player(p).library.len() < 8 { 0 } else { 32 }
+    if crate::ai::guards::may_draw_keeping(g, p, 1, 8) { 32 } else { 0 }
 }
 
 // ------------------------------------------------------------------ cost reductions
@@ -399,7 +394,8 @@ pub fn becomes_target(g: &mut Game, m: PermId, _by: PlayerId) -> Res {
         return Ok(());
     }
     let o = owner(g, m);
-    if (g.player(o).library.len() > 2 || (crate::human::is_human(g, o) && !g.player(o).library.is_empty()))
+    if !g.player(o).library.is_empty()
+        && crate::ai::guards::may_draw_keeping(g, o, 1, 3)
         && may_window(g, o, Some(m), "you may draw a card", Some(3.0))?
     {
         draw(g, o, 1, false)?;

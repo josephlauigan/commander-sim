@@ -125,7 +125,11 @@ fn cryptbreaker_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>)
         return Ok(o);
     }
     let pl = g.player(p);
-    if post != Some(false) && zombies(g, p).len() >= 3 && pl.life > 10 && pl.library.len() > 5 {
+    if post != Some(false)
+        && zombies(g, p).len() >= 3
+        && pl.life > 10
+        && crate::ai::guards::may_draw_keeping(g, p, 1, 6)
+    {
         let utility = if post.is_none() { 2.0 } else { 0.8 };
         o.push(ability(utility, "Cryptbreaker (tap three Zombies: draw a card)".into(), src, cryptbreaker_go, 0));
     }
@@ -175,7 +179,9 @@ fn cryptbreaker_token_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> R
         return Ok(false);
     }
     let Some(cs) = spare_cards(g, p, 1, CRYPTBREAKER_COST) else { return Ok(false) };
-    pay(g, p, 1, "B", false)?;
+    if !pay(g, p, 1, "B", false)? {
+        return Ok(false);
+    }
     g.perm_mut(src).tapped = true;
     super::t0_captain::became_tapped(g, src);
     zombie_ability(g, src, p, &cs)
@@ -266,7 +272,7 @@ fn copter_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: Player
     if !atk.contains(&src) || g.perm(src).owner != p {
         return Ok(vec![]);
     }
-    if !crate::human::is_human(g, p) && g.player(p).library.len() <= 5 {
+    if !crate::ai::guards::may_draw_keeping(g, p, 1, 6) {
         return Ok(vec![]);
     }
     let prompt = "Smuggler's Copter: draw a card, then discard a card?";

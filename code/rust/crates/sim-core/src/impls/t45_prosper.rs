@@ -45,17 +45,18 @@
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::{cast_card, castable};
 use crate::engine::life::{gain, lose_life};
-use crate::engine::mana::{can_pay, can_pay_spell, land_colors_now, pay, pay_spell};
+use crate::engine::mana::{can_pay, can_pay_price, can_pay_spell, land_colors_now, pay, pay_spell};
 use crate::engine::pool::Kind;
 use crate::engine::repl;
 use crate::engine::stack::trigger_window;
 use crate::engine::tutors::card_worth;
 use crate::engine::values::{epow, etgh, indestructible, pval, threat};
-use crate::engine::zones::{Tokens, add_treasure, die, draw, make_tokens};
+use crate::engine::zones::{Tokens, add_treasure, draw, make_tokens};
 use crate::flow::Res;
 use crate::hooks::{Action, Call, Event, Opt, Registry, Sacrificed, Src, TrigAct, Trigger};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::impls::combos::{Combo, Ready};
+use crate::impls::line_check::{self as check, Takes};
 use crate::impls::partials::at_once;
 use crate::state::{Ctx, DataKey, Game, Step, Val};
 use crate::sym::{Sym, intern};
@@ -66,9 +67,7 @@ fn owner(g: &Game, src: PermId) -> PlayerId {
     g.perm(src).owner
 }
 
-fn live(g: &Game, m: PermId) -> bool {
-    g.perm(m).on_bf && !g.perm(m).phased
-}
+use super::line_check::live;
 
 fn cname(g: &Game, c: CardId) -> &str {
     &g.db.get(c).name
@@ -87,14 +86,16 @@ fn is_artifact(g: &Game, m: PermId) -> bool {
     crate::engine::values::ptypes(g, m).has(Types::ARTIFACT)
 }
 
-fn on_bf(g: &Game, p: PlayerId, name: &str) -> Option<PermId> {
-    g.player(p).perms.iter().copied().find(|&m| live(g, m) && g.perm(m).cd.is_some_and(|c| cname(g, c) == name))
-}
+use super::line_check::bf as on_bf;
 
 /// the opponent a "target opponent" damage or life loss of n goes to: one it puts out, else the most threatening
 fn pick_opp(g: &Game, p: PlayerId, n: i32) -> Option<PlayerId> {
-    let qs = opps(g, p);
-    if let Some(&q) = qs.iter().filter(|&&q| g.player(q).life <= n).min_by_key(|&&q| g.player(q).life) {
+    let qs = crate::engine::choice::target_opps(g, p);
+    if let Some(&q) = qs
+        .iter()
+        .filter(|&&q| crate::engine::life::damage_kills(g, Some(p), None, q, n))
+        .min_by_key(|&&q| g.player(q).life)
+    {
         return Some(q);
     }
     qs.into_iter().max_by(|&a, &b| threat(g, p, a).total_cmp(&threat(g, p, b)))
@@ -180,7 +181,7 @@ fn fireball_value(g: &Game, p: PlayerId, n: i32) -> f64 {
     let mut v = 0.0;
     for q in opps(g, p) {
         v += 0.25 * n.min(g.player(q).life) as f64;
-        if g.player(q).life <= n {
+        if crate::engine::life::damage_kills(g, Some(p), None, q, n) {
             v += 20.0;
         }
         for &m in &g.player(q).perms {
@@ -218,16 +219,20 @@ fn fireball_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sy
     let n = if flag_now(g, p, FIREBALL_EXILE) { 5 } else { 2 };
     clear_flag(g, p, FIREBALL_EXILE);
     crate::glog!(g, "    {FIREBALL}: {n} damage to each opponent and each creature they control");
-    for q in opps(g, p) {
-        for m in g.player(q).perms.clone() {
-            if live(g, m) && g.is_creature(m) && etgh(g, m) <= n && !indestructible(g, m) && !repl::no_damage(g, m) {
-                die(g, m, "destroy")?;
-            }
+    let cols = g.db.get(_c).colors;
+    let hits: Vec<(PermId, i32)> = opps(g, p)
+        .into_iter()
+        .flat_map(|q| g.player(q).perms.clone())
+        .filter(|&m| live(g, m) && g.is_creature(m) && !crate::engine::values::protected_from(g, m, cols))
+        .map(|m| (m, n))
+        .collect();
+    crate::engine::removal::at_once(g, |g| {
+        crate::engine::life::damage_creatures(g, p, None, &hits)?;
+        for q in opps(g, p) {
+            lose_life(g, q, n, Some(p), "burn", None)?;
         }
-    }
-    for q in opps(g, p) {
-        lose_life(g, q, n, Some(p), "burn", None)?;
-    }
+        Ok(())
+    })?;
     Ok("gy")
 }
 
@@ -472,8 +477,26 @@ fn etali_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerI
         }
     }
     got.sort_by(|a, b| card_worth(g, o, b.0, false).total_cmp(&card_worth(g, o, a.0, false)));
+    let person = crate::human::is_human(g, o);
     for (c, q) in got {
-        if g.over || !g.player(o).alive || !etali_wants(g, c) || !castable(g, o, c, "exile") {
+        if g.over || !g.player(o).alive || g.db.get(c).land || !castable(g, o, c, "exile") {
+            continue;
+        }
+        if person {
+            // "you may cast any number of them": each is asked
+            let ask = format!("Etali: cast {} without paying its mana cost?", cname(g, c));
+            if !crate::human::choices::yes_no(g, o, &ask)? {
+                continue;
+            }
+            let Some(i) = g.player(q).exile.iter().position(|&x| x == c) else { continue };
+            g.player_mut(q).exile.remove(i);
+            mark_exile_cast(g, o, c);
+            if !crate::human::defense::cast_free(g, o, c, (q != o).then_some(q))? {
+                g.player_mut(q).exile.push(c);
+            }
+            continue;
+        }
+        if !etali_wants(g, c) {
             continue;
         }
         let Some(i) = g.player(q).exile.iter().position(|&x| x == c) else { continue };
@@ -481,6 +504,7 @@ fn etali_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerI
         mark_exile_cast(g, o, c);
         crate::glog!(g, "    {} casts {} free (Etali)", pname(g, o), cname(g, c));
         let ctx = Ctx { owner: (q != o).then_some(q), ..crate::engine::cast::spell_targets(g, o, c, None) };
+        crate::engine::cast::clear_mana_record(g);
         cast_card(g, o, c, "lib", ctx)?;
     }
     Ok(vec![])
@@ -671,7 +695,7 @@ fn ob_lose(g: &mut Game, src: Src, q: PlayerId, n: i32) -> Res {
         g.perm_mut(src).data.set(DataKey::ObBatch, Val::List(nv));
         return Ok(());
     }
-    let act = TrigAct::Hook { event: Event::LoseLife, call: Call::Life { p: o, n: 0 } };
+    let act = TrigAct::Hook { event: Event::LoseLife, call: Call::Life { p: o, n: 0, first: false } };
     crate::engine::stack::queue_triggers(g, vec![Trigger::new(o, Some(src), act)])?;
     let (w, s) = crate::engine::life::loss_event_key(g);
     g.perm_mut(src).data.set(DataKey::ObBatch, Val::List(vec![Val::Int(w), Val::Int(s), Val::Player(q)]));
@@ -761,7 +785,7 @@ fn ardent_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> R
     let payoff = ["Prosper, Tome-Bound", "Passionate Archaeologist", "Wild-Magic Sorcerer"]
         .iter()
         .any(|n| on_bf(g, p, n).is_some());
-    if can_pay_spell(g, p, c, cg, &cp, false) && !payoff {
+    if can_pay_price(g, p, c, cg, &cp, false) && !payoff {
         return Ok(vec![]);
     }
     Ok(vec![plan(2.5, format!("{ARDENT} (warp)"), ardent_warp, c.0 as i64)])
@@ -831,16 +855,35 @@ fn citadel_ready(g: &Game, p: PlayerId) -> Ready {
         return no();
     }
     let (Some(c), Some(r)) = (on_bf(g, p, CITADEL), on_bf(g, p, RESERVOIR)) else { return no() };
-    let top_up = on_bf(g, p, TOP).filter(|&t| !g.perm(t).tapped);
+    // the Reservoir's life each cast pays for the next, and its "pay 50 life" is the kill
+    if !check::works(g, p, r) || !check::can_gain(g, p) || citadel_takes(g, p).is_empty() {
+        return no();
+    }
+    // the Top is cast off the library again and again, for life and so for no mana
+    let top = g.db.id(TOP);
+    if !top.is_some_and(|t| check::recasts(g, p, t, "lib") && check::free_cast_ok(g, p, t, "lib")) {
+        return no();
+    }
+    // each Top cast again taps to draw
+    if crate::engine::repl::would_enter_tapped(g, p, true) {
+        return no();
+    }
+    let top_up = on_bf(g, p, TOP).filter(|&t| !g.perm(t).tapped && check::works(g, p, t));
     let top_on_top = g.player(p).library.last().is_some_and(|&x| cname(g, x) == TOP);
-    if g.player(p).library.len() < 15 {
+    // the loop plays from the top: a margin, kept only where an empty library loses
+    if g.player(p).library.len() < 15 && crate::ai::guards::library_reserve(g, p) > 0 {
         return no();
     }
     match top_up {
         Some(t) => (true, vec![c, t, r], vec![]),
-        None if top_on_top => (true, vec![c, r], vec![]),
+        None if top_on_top && !super::combos::stopped_once_out(g, p, TOP, false) => (true, vec![c, r], vec![]),
         None => no(),
     }
+}
+
+/// Aetherflux Reservoir's 50 damage, at one player at a time
+fn citadel_takes(g: &Game, p: PlayerId) -> Takes {
+    check::pinged(g, p)
 }
 
 pub static COMBOS: [Combo; 1] = [Combo {
@@ -850,6 +893,7 @@ pub static COMBOS: [Combo; 1] = [Combo {
     mana: (0, ""),
     finish: None,
     xcost: &[],
+    takes: Some(citadel_takes),
     steps: &[],
 }];
 

@@ -481,7 +481,7 @@ fn cycle_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Re
         return Ok(vec![Opt { utility: 0.0, label: format!("Cycling {cost}: discard it, draw a card"), act }]);
     }
     let pl = g.player(p);
-    if pl.library.len() < 8 {
+    if !crate::ai::guards::may_draw_keeping(g, p, 1, 8) {
         return Ok(vec![]);
     }
     let name = g.db.get(c).name.clone();

@@ -13,11 +13,11 @@
 //!   (`human::legal::equip_cost`) both find it.
 //! - *Counters*: `DataKey::Charge` on the Jitte itself, so they stay when it moves or its creature dies, and proliferate
 //!   adds to them.
-//! - *The trigger*: `jitte_pair` (a creature and its blocker, both sides), `jitte_hits` (damage to a player, a planeswalker or
-//!   a battle) are called from `engine::combat::resolve_blocks` where the damage is dealt. It triggers once for each damage
-//!   step in which the creature dealt combat damage (a double striker: twice), once even if the damage goes to several
-//!   creatures or to a creature and the player (trample), never for noncombat damage, and Cloud's doubler adds a time
-//!   (`stack::extra_for`, as for the Swords).
+//! - *The trigger*: `jitte_hits`, called from the combat damage steps (`engine::combat`) where the damage is dealt, to
+//!   a creature, a player, a planeswalker or a battle. It triggers once for each damage step in which the creature dealt
+//!   combat damage (a double striker: twice), once even if the damage goes to several creatures or to a creature and
+//!   the player (trample), never for noncombat damage, and Cloud's doubler adds a time (`stack::extra_for`, as for the
+//!   Swords).
 //! - *The abilities*: `jitte_options` (the hook: the AI's kills and life gain, a person's three modes), `jitte_combat` (the
 //!   AI pumping or shrinking in a fight once blocks are declared, and pushing lethal damage through). Each activation pays
 //!   its counter first, then goes through `ability_run_w`.
@@ -25,7 +25,6 @@
 use crate::cards::CardDb;
 use crate::engine::combat::{double_strike, first_strike};
 use crate::engine::life::{check_state, gain};
-use crate::engine::repl;
 use crate::engine::stack::ability_run_w;
 use crate::engine::values::{
     colors_of, epow, etgh, indestructible, protected_from, pval, threat, untargetable, untargetable_by_its_controller,
@@ -220,89 +219,6 @@ pub fn jitte_hits(g: &mut Game, c: PermId, steps: u8) -> Res {
     Ok(())
 }
 
-/// In which of the two combat damage steps (first strike, regular) each creature of a blocked pair deals combat
-/// damage to the other: (a's steps, b's steps). `*_hits`: its damage is more than 0 and not prevented; `*_kills`: it
-/// destroys the other (lethal damage or deathtouch, not indestructible); `*_fs`, `*_ds`: first strike (a double striker
-/// has it too) and double strike. A creature that dies in the first step deals nothing in the second; a creature whose
-/// foe died in the first step has nothing left to damage.
-pub fn pair_step_flags(
-    (a_hits, a_kills, a_fs, a_ds): (bool, bool, bool, bool),
-    (b_hits, b_kills, b_fs, b_ds): (bool, bool, bool, bool),
-) -> ([bool; 2], [bool; 2]) {
-    let a_alive = !(b_fs && b_hits && b_kills);
-    let b_alive = !(a_fs && a_hits && a_kills);
-    let second = |hits: bool, fs: bool, ds: bool| hits && (!fs || ds) && a_alive && b_alive;
-    ([a_hits && a_fs, second(a_hits, a_fs, a_ds)], [b_hits && b_fs, second(b_hits, b_fs, b_ds)])
-}
-
-/// `pair_step_flags` as counts: in how many damage steps each creature of the pair deals damage
-pub fn pair_steps(a: (bool, bool, bool, bool), b: (bool, bool, bool, bool)) -> (u8, u8) {
-    let (fa, fb) = pair_step_flags(a, b);
-    (fa.iter().filter(|&&x| x).count() as u8, fb.iter().filter(|&&x| x).count() as u8)
-}
-
-/// the damage steps (0 = first strike, 1 = regular) in which `a` deals its damage to one recipient: both for a double
-/// striker whose damage is dealt twice (`twice`), the first-strike step for a first striker, else the regular step
-pub fn damage_steps(g: &Game, a: PermId, twice: bool) -> Vec<usize> {
-    if twice && double_strike(g, a) {
-        vec![0, 1]
-    } else if first_strike(g, a) && !double_strike(g, a) {
-        vec![0]
-    } else {
-        vec![1]
-    }
-}
-
-/// Jitte triggers of creature `c` for the damage steps `steps` that the damage steps already counted in `cover` do not
-/// include (one damage step is one trigger, however many recipients it has); marks them counted
-pub fn jitte_steps(g: &mut Game, c: PermId, cover: &mut [bool; 2], steps: &[usize]) -> Res {
-    for &s in steps {
-        if !cover[s] {
-            cover[s] = true;
-            jitte_hits(g, c, 1)?;
-        }
-    }
-    Ok(())
-}
-
-/// Attacker `a` and its blocker `b` deal combat damage to each other: Umezawa's Jitte on either
-/// triggers once for each damage step in which its creature dealt damage. Called before either creature dies, so a
-/// creature that dies in the damage still counts. Returns the damage steps `a` dealt damage to `b` in (the caller counts
-/// `a`'s trample damage to the player, a planeswalker or a battle only in the other steps: one damage step is one
-/// trigger).
-pub fn jitte_pair(g: &mut Game, a: PermId, b: PermId) -> Res<[bool; 2]> {
-    if jittes_on(g, a).is_empty() && jittes_on(g, b).is_empty() {
-        return Ok([false; 2]);
-    }
-    let t0 = crate::impls::t0_giada::combat_proof;
-    let fogged = g.fog == Some(g.turn_stamp()) && !g.unpreventable();
-    let (pa, pb) = (epow(g, a), epow(g, b));
-    let a_hits = pa > 0
-        && !fogged
-        && !repl::source_prevented(g, a)
-        && !repl::dovin(g, a)
-        && !repl::no_damage(g, b)
-        && !t0(g, b)
-        && !protected_from(g, b, colors_of(g, a))
-        && !crate::cardcode::prot_vs(g, b, a);
-    let b_hits = pb > 0
-        && !fogged
-        && !repl::source_prevented(g, b)
-        && !repl::no_damage(g, a)
-        && !t0(g, a)
-        && !protected_from(g, a, colors_of(g, b))
-        && !crate::cardcode::prot_vs(g, a, b);
-    let a_kills = a_hits && (pa >= etgh(g, b) || g.perm(a).dt) && !indestructible(g, b);
-    let b_kills = b_hits && (pb >= etgh(g, a) || g.perm(b).dt) && !indestructible(g, a);
-    let (fa, fb) = pair_step_flags(
-        (a_hits, a_kills, first_strike(g, a), double_strike(g, a)),
-        (b_hits, b_kills, first_strike(g, b), double_strike(g, b)),
-    );
-    jitte_hits(g, a, fa.iter().filter(|&&x| x).count() as u8)?;
-    jitte_hits(g, b, fb.iter().filter(|&&x| x).count() as u8)?;
-    Ok(fa)
-}
-
 /// is creature `t` a legal target of Jitte `src`'s -1/-1 (a creature on the battlefield that its controller's
 /// hexproof, shroud or protection does not stop)
 fn targetable_by(g: &Game, src: PermId, t: PermId) -> bool {
@@ -489,8 +405,9 @@ fn fight_value(g: &Game, mine: PermId, theirs: PermId, x: i32, y: i32) -> f64 {
         return pval(g, theirs); // it dies to the -1/-1s before damage
     }
     let (mfs, tfs) = (first_strike(g, mine), first_strike(g, theirs));
-    let mut i_kill = (mp >= tt || (g.perm(mine).dt && mp > 0)) && !indestructible(g, theirs);
-    let mut they_kill = (tp >= mt || (g.perm(theirs).dt && tp > 0)) && !indestructible(g, mine);
+    let mut i_kill = (mp >= tt || (crate::engine::combat::deathtouch(g, mine) && mp > 0)) && !indestructible(g, theirs);
+    let mut they_kill =
+        (tp >= mt || (crate::engine::combat::deathtouch(g, theirs) && tp > 0)) && !indestructible(g, mine);
     if mfs && !tfs && i_kill {
         they_kill = false;
     } else if tfs && !mfs && they_kill {
@@ -543,10 +460,9 @@ pub fn jitte_combat(g: &mut Game, p: PlayerId, atk: &[PermId], d: PlayerId, assi
     }
     let blocked: Vec<PermId> = assign.iter().map(|x| x.0).collect();
     let free: Vec<PermId> = atk.iter().copied().filter(|&a| live(g, a) && !blocked.contains(&a)).collect();
-    let dmg = |g: &Game, a: PermId| epow(g, a).max(0) * if double_strike(g, a) { 2 } else { 1 };
-    let total: i32 = free.iter().map(|&a| dmg(g, a)).sum();
+    let total = crate::engine::combat::dealt_by(g, &free, d);
     let life = g.player(d).life;
-    if total >= life {
+    if crate::engine::life::amount_kills(g, Some(p), d, total) {
         return Ok(());
     }
     for &a in &free {

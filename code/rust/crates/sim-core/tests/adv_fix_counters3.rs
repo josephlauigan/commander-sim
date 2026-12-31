@@ -18,7 +18,7 @@ const TAKE: Option<&str> = Some("Commandeer");
 
 /// P1's main phase; P0 is Tymna/Esior (white, blue, black), P1 and P2 are AIs
 fn game() -> Game {
-    let mut g = table(&["tymna_esior", "seph", "zirda"]);
+    let mut g = table(&["tymna_esior", "seph", "loot_retired"]);
     g.active = Some(P1);
     g.step = Step::Main1;
     g
@@ -532,10 +532,28 @@ fn a_caster_who_dies_to_a_cast_trigger_leaves_nothing_on_the_stack() {
         lands(&mut g, P1, "Plateau", 4, false);
         let titan = perm(&mut g, P1, "Grave Titan");
         let c = hand(&mut g, P1, &[name])[0];
+        // (the Tutor is cast as a person: the AI's cast guard, `guards::kills_caster`, would hold the card, and a
+        // person may cast it and die)
+        let person = |g: &mut Game| {
+            g.humans.add(
+                P1,
+                Arc::new(ScriptHuman::from_fn(|r| match r.kind.as_ref() {
+                    "priority" => Answer::Action(json!({"do": "pass"})),
+                    _ if r.choices.is_empty() => Answer::Yes,
+                    _ => Answer::Pick(0),
+                })),
+            )
+        };
+        if name == "Demonic Tutor" {
+            person(&mut g);
+        }
         match name {
             "Ephemerate" => drop(mine::ephemerate_cast(&mut g, P1, titan, "value").unwrap()),
             "Boros Charm" => {
                 let o = coded_play(&mut g, P1, c, "hand").expect("lethal on P2");
+                // (the AI's play, then paid from a pool and seen through as a person for the same reason)
+                person(&mut g);
+                pool(&mut g, P1, &[('R', 1), ('W', 1)]);
                 perform(&mut g, P1, &o);
             }
             _ => drop(cast::cast_card(&mut g, P1, c, "hand", Ctx::default()).unwrap()),

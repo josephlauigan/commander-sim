@@ -15,7 +15,7 @@ use std::sync::Arc;
 const MM: &str = "Molecule Man";
 
 fn game() -> Game {
-    let mut g = table(&["jin_gitaxias", "seph", "cloud"]);
+    let mut g = table(&["jin_gitaxias_retired", "seph", "cloud"]);
     Arc::make_mut(&mut g.settings).profile = Profile::Loose;
     g
 }
@@ -179,7 +179,6 @@ fn decking_during_multidraw_loses_before_miracle_can_resolve() {
 }
 
 #[test]
-#[ignore = "existing Aetherflux Reservoir defect, ticket: engine/cast.rs dispatches it for instants and sorceries only (fails for an ordinary paid cast too)"]
 fn artifact_cast_triggers_reservoir_and_preserves_karns_artifact_mana() {
     let mut g = game();
     perm(&mut g, P0, MM);
@@ -402,7 +401,7 @@ fn missed_window_clears_even_if_revealed_card_left_hand() {
 
 #[test]
 fn ordinary_topdeck_order_and_yuriko_high_mv_mode_are_preserved() {
-    for (key, highest) in [("jin_gitaxias", false), ("yuriko-dimir-ninjas", true)] {
+    for (key, highest) in [("jin_gitaxias_retired", false), ("yuriko-dimir-ninjas", true)] {
         let mut g = table(&[key, "seph"]);
         let land = take(&mut g, P0, "Island");
         let bomb = take(&mut g, P0, "Blightsteel Colossus");
@@ -415,7 +414,7 @@ fn ordinary_topdeck_order_and_yuriko_high_mv_mode_are_preserved() {
 #[test]
 fn karn_is_cast_before_forge_when_both_are_affordable() {
     let mut g = game();
-    set_commander(&mut g, P0, "Karn, Legacy Reforged"); // the jin_gitaxias deck's commander is Jin-Gitaxias since 2026-12-20
+    set_commander(&mut g, P0, "Karn, Legacy Reforged"); // 2026-12-20: the Jin deck's commander became Jin-Gitaxias
     Arc::make_mut(&mut g.settings).temp_scale = 0.0;
     g.player_mut(P0).turns = 4; // the generic commander policy intentionally waits until turn two
     g.round = 4;

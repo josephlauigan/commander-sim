@@ -25,7 +25,7 @@ fn priority(r: &Request) -> bool {
     r.kind == "priority" || r.kind == "respond"
 }
 fn game() -> Game {
-    let mut g = table(&["tymna_esior", "seph", "zirda"]);
+    let mut g = table(&["tymna_esior", "seph", "loot_retired"]);
     g.active = Some(P1);
     g.step = Step::Main1;
     for p in [P0, P1, P2] {
@@ -761,12 +761,12 @@ fn same_seed_review_games() {
         "molecule_man",
         "noctis",
         "tymna_esior",
-        "zirda",
+        "loot_retired",
         "lurrus",
-        "jin_gitaxias",
+        "jin_gitaxias_retired",
         "captain_sisay",
-        "arzakon",
-        "mikaeus",
+        "arzakon_retired",
+        "mikaeus_retired",
         "dack-fayden-white-stax",
         "kinnan-bonder-mana-combo",
         "kraum-tymna-blue-breach-midrange",

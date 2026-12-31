@@ -35,7 +35,7 @@ fn blank(mut g: Game) -> Game {
     g
 }
 fn game() -> Game {
-    blank(table(&["tymna_esior", "seph", "zirda"]))
+    blank(table(&["tymna_esior", "seph", "loot_retired"]))
 }
 fn log(g: &Game) -> String {
     g.log.as_ref().unwrap().join("\n")
@@ -297,7 +297,7 @@ fn void_winnower_stops_bolt_bend() {
 #[ignore = "engine audit: the AI casts Disrupting Shoal with an even X under Void Winnower (winnower_cast asks max_x, \
             counter_cost_base sets X to the spell's mana value)"]
 fn the_ais_shoal_cannot_have_an_even_mana_value() {
-    let mut g = blank(table_with(&["tymna_esior", "kinnan-bonder-mana-combo", "zirda"], 2, 40));
+    let mut g = blank(table_with(&["tymna_esior", "kinnan-bonder-mana-combo", "loot_retired"], 2, 40));
     g.active = Some(P0);
     lands(&mut g, P1, "Island", 3, false);
     hand(&mut g, P1, &["Disrupting Shoal", "Snapcaster Mage"]);

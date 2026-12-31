@@ -1,0 +1,3010 @@
+{
+  "key": "loot",
+  "name": "Loot",
+  "commander": "Loot, the Pathfinder",
+  "summary": "Temur Dragons, Treasure and blink. Reset Loot's exhaust abilities, multiply Dragon entries, and finish through combat, entry damage or Hellkite Tyrant.",
+  "jobs": [
+    {
+      "id": "land",
+      "name": "Lands",
+      "what": "Cover green, blue and red, then pay the high Dragon costs.",
+      "feeds": {
+        "mana": "Early lands cast the two-mana rocks and Birds of Paradise.",
+        "cheat": "Lands pay {3} for Belbe's Portal or {4} for Quicksilver Amulet."
+      }
+    },
+    {
+      "id": "mana",
+      "name": "Mana and discounts",
+      "what": "Make mana or discount spells; activated abilities still cost their printed amounts.",
+      "feeds": {
+        "cheat": "Extra mana casts and activates Belbe's Portal and Quicksilver Amulet.",
+        "copy": "Helm of the Host and The Fire Crystal need a lot of mana.",
+        "dragon": "The discounts make your Dragon spells cheaper.",
+        "blink": "Deadeye Navigator needs {1}{U} for each blink."
+      }
+    },
+    {
+      "id": "cheat",
+      "name": "Cheat pieces",
+      "what": "Put a Dragon out without paying its cost.",
+      "feeds": {
+        "dragon": "Belbe's Portal puts a Dragon onto the battlefield without casting it.",
+        "burn": "A Dragon you put in this way still sets off the entry damage."
+      }
+    },
+    {
+      "id": "copy",
+      "name": "Copies and token engines",
+      "what": "Make extra bodies by copying creatures, producing creature tokens or doubling tokens. A copy of Loot has unused exhaust abilities.",
+      "feeds": {
+        "dragon": "Helm of the Host copies a Dragon at each of your combats.",
+        "burn": "Each creature copy that enters sets off Terror of the Peaks.",
+        "combo": "Helm of the Host can make a hasty copy of Hellkite Tyrant."
+      }
+    },
+    {
+      "id": "blink",
+      "name": "Blink and reset",
+      "what": "Exile and return a nontoken permanent to repeat its entry or reset Loot's exhaust abilities.",
+      "feeds": {
+        "mana": "Blinking Loot resets the ability that makes three mana.",
+        "treasure": "Blinking Loot resets the ability that draws three cards.",
+        "burn": "Blinking a Dragon repeats its entry damage.",
+        "combo": "Blinking Loot again and again deals 2 each time with Terror of the Peaks."
+      }
+    },
+    {
+      "id": "dragon",
+      "name": "Dragons and big bodies",
+      "what": "The threats you cheat in or copy.",
+      "feeds": {
+        "burn": "Each Dragon that enters sets off Dragon Tempest and Scourge of Valkas.",
+        "treasure": "Goldspan Dragon and Smaug the Magnificent make Treasure.",
+        "combo": "Seize the Day gives a big Dragon a second attack."
+      }
+    },
+    {
+      "id": "burn",
+      "name": "Damage without attacking",
+      "what": "Deal damage as Dragons or creatures enter, or from a planeswalker.",
+      "feeds": {}
+    },
+    {
+      "id": "treasure",
+      "name": "Treasure, cards and early bodies",
+      "what": "Make Treasure or supply cards and filtering to keep the engine running.",
+      "feeds": {
+        "mana": "Treasures are extra mana.",
+        "combo": "Each Treasure counts toward the twenty artifacts for Hellkite Tyrant."
+      }
+    },
+    {
+      "id": "combo",
+      "name": "Finishing lines",
+      "what": "Two or more pieces that end the game.",
+      "feeds": {}
+    },
+    {
+      "id": "tutor",
+      "name": "Tutors",
+      "what": "Find the piece that is missing.",
+      "feeds": {
+        "cheat": "The tutors find Belbe's Portal or Quicksilver Amulet.",
+        "copy": "The tutors find Helm of the Host.",
+        "combo": "The tutors find Hellkite Tyrant or Mycosynth Lattice.",
+        "blink": "The tutors find Deadeye Navigator."
+      }
+    },
+    {
+      "id": "answer",
+      "name": "Removal",
+      "what": "Take away the blocker or the permanent that stops you.",
+      "feeds": {
+        "dragon": "Removal clears the blocker in a Dragon's way.",
+        "combo": "With Mycosynth Lattice out, Abrade destroys any permanent."
+      }
+    },
+    {
+      "id": "protect",
+      "name": "Protection",
+      "what": "Protect a creature from targeted removal; this deck has no general shelter from board wipes.",
+      "feeds": {
+        "cheat": "Deflecting Swat can turn removal away from Belbe's Portal.",
+        "copy": "Deflecting Swat can turn removal away from the creature you copy.",
+        "combo": "Rhythm of the Wild stops Hellkite Tyrant from being countered.",
+        "blink": "Rhythm of the Wild stops Deadeye Navigator from being countered."
+      }
+    }
+  ],
+  "steps": [
+    {
+      "name": "Set up",
+      "what": "Make mana and Treasure, and cover all three colors.",
+      "jobs": [
+        "land",
+        "mana",
+        "treasure"
+      ]
+    },
+    {
+      "name": "Get a Dragon out",
+      "what": "Cast one at a discount, or put one in without paying its cost.",
+      "jobs": [
+        "tutor",
+        "cheat",
+        "dragon"
+      ]
+    },
+    {
+      "name": "Do it again",
+      "what": "Blink or copy it, so its entry happens again and Loot resets.",
+      "jobs": [
+        "blink",
+        "copy"
+      ]
+    },
+    {
+      "name": "Win",
+      "what": "Finish with entry damage, or with Hellkite Tyrant and extra combats.",
+      "jobs": [
+        "burn",
+        "combo"
+      ]
+    },
+    {
+      "name": "Along the way",
+      "what": "Protect the key piece and clear the way.",
+      "jobs": [
+        "protect",
+        "answer"
+      ],
+      "side": true
+    }
+  ],
+  "cards": [
+    {
+      "name": "Loot, the Pathfinder",
+      "job": "blink",
+      "also": [
+        "mana",
+        "treasure",
+        "answer",
+        "burn",
+        "combo"
+      ],
+      "quiz": false,
+      "role": "Pay {G} and tap for three mana of one colour, {U} and tap to draw three, or {R} and tap for 3 damage. Each exhaust is once per object; blink gives a fresh hasty Loot.",
+      "partners": [
+        "Deadeye Navigator",
+        "Conjurer's Closet",
+        "Helm of the Host"
+      ],
+      "bad": "Each ability also needs a tap. Casting Loot uses five mana; save a sixth coloured mana or another working source for the first exhaust.",
+      "without": "You lose the command-zone draw and mana engine and its Deadeye loop.",
+      "qty": 1,
+      "cost": "{2}{G}{U}{R}",
+      "mv": 5,
+      "type": "Legendary Creature — Beast Noble",
+      "text": "Double strike, vigilance, haste\nExhaust — {G}, {T}: Add three mana of any one color. (Activate each exhaust ability only once.)\nExhaust — {U}, {T}: Draw three cards.\nExhaust — {R}, {T}: Loot deals 3 damage to any target."
+    },
+    {
+      "name": "Coalition Relic",
+      "qty": 1,
+      "cost": "{3}",
+      "mv": 3,
+      "type": "Artifact",
+      "text": "{T}: Add one mana of any color.\n{T}: Put a charge counter on this artifact.\nAt the beginning of your first main phase, remove all charge counters from this artifact. Add one mana of any color for each charge counter removed this way.",
+      "job": "mana",
+      "also": [],
+      "quiz": true,
+      "role": "A rock for any colour that can save up mana for a bigger turn.",
+      "partners": [
+        "Loot, the Pathfinder",
+        "Planar Bridge",
+        "Deadeye Navigator"
+      ],
+      "bad": "At three mana it is slower than most of your rocks.",
+      "without": "One fewer rock that fixes colours."
+    },
+    {
+      "name": "Abrade",
+      "qty": 1,
+      "cost": "{1}{R}",
+      "mv": 2,
+      "type": "Instant",
+      "text": "Choose one —\n• Abrade deals 3 damage to target creature.\n• Destroy target artifact.",
+      "job": "answer",
+      "also": [],
+      "quiz": true,
+      "role": "3 damage to a creature or destroys an artifact, which is any permanent under the Lattice.",
+      "partners": [
+        "Mycosynth Lattice",
+        "Young Pyromancer",
+        "Manaform Hellkite"
+      ],
+      "bad": "Without the Lattice, 3 damage misses big creatures.",
+      "without": "One fewer flexible answer."
+    },
+    {
+      "name": "Arcane Signet",
+      "qty": 1,
+      "cost": "{2}",
+      "mv": 2,
+      "type": "Artifact",
+      "text": "{T}: Add one mana of any color in your commander's color identity.",
+      "job": "mana",
+      "also": [],
+      "quiz": true,
+      "role": "A two-mana rock for green, blue or red: any colour in Loot's identity.",
+      "partners": [
+        "Sol Ring"
+      ],
+      "bad": "It is plain ramp, so it is a weak late draw.",
+      "without": "One fewer cheap fixer for all three colours."
+    },
+    {
+      "name": "Atsushi, the Blazing Sky",
+      "qty": 1,
+      "cost": "{2}{R}{R}",
+      "mv": 4,
+      "type": "Legendary Creature — Dragon Spirit",
+      "text": "Flying, trample\nWhen Atsushi dies, choose one —\n• Exile the top two cards of your library. Until the end of your next turn, you may play those cards.\n• Create three Treasure tokens.",
+      "job": "dragon",
+      "also": [
+        "treasure",
+        "mana"
+      ],
+      "quiz": true,
+      "role": "When it dies, choose three Treasures or exile two cards to play until the end of your next turn.",
+      "partners": [
+        "Doubling Season",
+        "Draconic Visitor",
+        "Helm of the Host"
+      ],
+      "bad": "Exile does not trigger it. Reflection cannot copy the original legendary Atsushi, although a nonlegendary Helm copy is legal.",
+      "without": "One fewer Dragon that leaves mana or cards when it dies."
+    },
+    {
+      "name": "Beast of Burden",
+      "qty": 1,
+      "cost": "{6}",
+      "mv": 6,
+      "type": "Artifact Creature — Golem",
+      "text": "Beast of Burden's power and toughness are each equal to the number of creatures on the battlefield.",
+      "job": "dragon",
+      "also": [],
+      "quiz": true,
+      "role": "An artifact creature that grows with every creature on the battlefield.",
+      "partners": [
+        "Quicksilver Amulet",
+        "Young Pyromancer"
+      ],
+      "bad": "It has no flying, and it is small on an empty board.",
+      "without": "One fewer colourless body that grows with the number of creatures."
+    },
+    {
+      "name": "Belbe's Portal",
+      "qty": 1,
+      "cost": "{5}",
+      "mv": 5,
+      "type": "Artifact",
+      "text": "As this artifact enters, choose a creature type.\n{3}, {T}: You may put a creature card of the chosen type from your hand onto the battlefield.",
+      "job": "cheat",
+      "also": [],
+      "quiz": true,
+      "role": "Name Dragon as it enters; {3} and tap puts a Dragon creature card from hand onto the battlefield.",
+      "partners": [
+        "Summon: Bahamut",
+        "Thundermaw Hellkite",
+        "Scourge of Valkas"
+      ],
+      "bad": "It gives no haste and cannot put in Loot, Deadeye or other non-Dragons when set to Dragon.",
+      "without": "One fewer repeatable Dragon cheat."
+    },
+    {
+      "name": "Big Score",
+      "qty": 1,
+      "cost": "{3}{R}",
+      "mv": 4,
+      "type": "Instant",
+      "text": "As an additional cost to cast this spell, discard a card.\nDraw two cards and create two Treasure tokens. (They're artifacts with \"{T}, Sacrifice this token: Add one mana of any color.\")",
+      "job": "treasure",
+      "also": [
+        "mana"
+      ],
+      "quiz": true,
+      "role": "At instant speed: discard a card, draw two, make two Treasures.",
+      "partners": [
+        "Manaform Hellkite",
+        "Draconic Visitor",
+        "Atsushi, the Blazing Sky"
+      ],
+      "bad": "With no spare card to discard you cannot cast it.",
+      "without": "Fewer cards and less mana on the big turn."
+    },
+    {
+      "name": "Breeches, Brazen Plunderer",
+      "qty": 1,
+      "cost": "{3}{R}",
+      "mv": 4,
+      "type": "Legendary Creature — Goblin Pirate",
+      "text": "Menace\nWhenever one or more Pirates you control deal damage to your opponents, exile the top card of each of those opponents' libraries. You may play those cards this turn, and you may spend mana as though it were mana of any color to cast those spells.\nPartner (You can have two commanders if both have partner.)",
+      "job": "treasure",
+      "also": [],
+      "quiz": true,
+      "role": "When your Pirates connect, you may play cards from those opponents.",
+      "partners": [
+        "Ragavan, Nimble Pilferer",
+        "Captain Lannery Storm"
+      ],
+      "bad": "With few Pirates and four mana it is slow.",
+      "without": "One fewer source of extra cards."
+    },
+    {
+      "name": "Bygone Colossus",
+      "qty": 1,
+      "cost": "{9}",
+      "mv": 9,
+      "type": "Artifact Creature — Robot Giant",
+      "text": "Warp {3} (You may cast this card from your hand for its warp cost. Exile this creature at the beginning of the next end step, then you may cast it from exile on a later turn.)",
+      "job": "dragon",
+      "also": [],
+      "quiz": true,
+      "role": "A 9/9 you can warp for {3}, or put in as an artifact creature.",
+      "partners": [
+        "Quicksilver Amulet",
+        "Conjurer's Closet"
+      ],
+      "bad": "Not a Dragon: Portal set to Dragon cannot put it in and Dragon-entry engines ignore it. Blink the warped card before exile to keep it.",
+      "without": "One fewer early big attacker."
+    },
+    {
+      "name": "Captain Lannery Storm",
+      "qty": 1,
+      "cost": "{2}{R}",
+      "mv": 3,
+      "type": "Legendary Creature — Human Pirate",
+      "text": "Haste\nWhenever Captain Lannery Storm attacks, create a Treasure token. (It's an artifact with \"{T}, Sacrifice this token: Add one mana of any color.\")\nWhenever you sacrifice a Treasure, Captain Lannery Storm gets +1/+0 until end of turn.",
+      "job": "treasure",
+      "also": [
+        "mana"
+      ],
+      "quiz": true,
+      "role": "A hasty attacker that makes a Treasure each time it attacks.",
+      "partners": [
+        "Goldspan Dragon",
+        "Old Gnawbone",
+        "Draconic Visitor"
+      ],
+      "bad": "A small body does not attack well into big blockers.",
+      "without": "One fewer attack-triggered Treasure source."
+    },
+    {
+      "name": "Chaos Warp",
+      "qty": 1,
+      "cost": "{2}{R}",
+      "mv": 3,
+      "type": "Instant",
+      "text": "The owner of target permanent shuffles it into their library, then reveals the top card of their library. If it's a permanent card, they put it onto the battlefield.",
+      "job": "answer",
+      "also": [],
+      "quiz": true,
+      "role": "Shuffles away any permanent at instant speed.",
+      "partners": [
+        "Manaform Hellkite",
+        "Young Pyromancer",
+        "Loot, the Pathfinder"
+      ],
+      "bad": "If their top card is a permanent, it goes straight onto the battlefield.",
+      "without": "You lose your answer to enchantments at instant speed."
+    },
+    {
+      "name": "Command Tower",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "{T}: Add one mana of any color in your commander's color identity.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Untapped green, blue or red from turn one.",
+      "partners": [
+        "Loot, the Pathfinder",
+        "Gamble",
+        "Deadeye Navigator"
+      ],
+      "bad": "It has no basic land types for domain or the check lands.",
+      "without": "One fewer unconditional land that covers all three colours."
+    },
+    {
+      "name": "Deflecting Swat",
+      "qty": 1,
+      "cost": "{2}{R}",
+      "mv": 3,
+      "type": "Instant",
+      "text": "If you control a commander, you may cast this spell without paying its mana cost.\nYou may choose new targets for target spell or ability.",
+      "job": "protect",
+      "also": [],
+      "quiz": true,
+      "role": "Free while Loot is out: choose new targets for a spell or ability.",
+      "partners": [
+        "Loot, the Pathfinder",
+        "Deadeye Navigator",
+        "Terror of the Peaks"
+      ],
+      "bad": "It does nothing against wipes that do not target.",
+      "without": "You lose your only free answer while tapped out."
+    },
+    {
+      "name": "Draconic Visitor",
+      "qty": 1,
+      "cost": "{3}{R}{R}",
+      "mv": 5,
+      "type": "Creature — Dragon",
+      "text": "Flying\nIf one or more artifact tokens would be created under your control, that many 5/5 red Dragon creature tokens with flying are created instead.",
+      "job": "dragon",
+      "also": [
+        "copy"
+      ],
+      "quiz": true,
+      "role": "Replace each artifact token you would create with a 5/5 red flying Dragon instead; double them with Season and trigger Dragon-entry damage.",
+      "partners": [
+        "Big Score",
+        "Atsushi, the Blazing Sky",
+        "Scourge of Valkas"
+      ],
+      "bad": "Converted Treasures make no mana and do not count as artifacts for Tyrant unless Lattice is out. No retained card creates Treasure from Dragon entry, so there is no mandatory Visitor loop.",
+      "without": "Your Treasure makers no longer become an army."
+    },
+    {
+      "name": "Dragon Tempest",
+      "qty": 1,
+      "cost": "{1}{R}",
+      "mv": 2,
+      "type": "Enchantment",
+      "text": "Whenever a creature you control with flying enters, it gains haste until end of turn.\nWhenever a Dragon you control enters, it deals X damage to any target, where X is the number of Dragons you control.",
+      "job": "burn",
+      "also": [
+        "answer"
+      ],
+      "quiz": true,
+      "role": "An entering flyer gains haste; each entering Dragon deals damage equal to your current Dragon count to any target.",
+      "partners": [
+        "Summon: Bahamut",
+        "Draconic Visitor",
+        "Lathliss, Dragon Queen"
+      ],
+      "bad": "No further entering flyer or Dragon means no further triggers; an entering delirious Channeler can receive haste even though it is not a Dragon.",
+      "without": "You lose a haste source and Dragon-count damage. Other haste sources still work."
+    },
+    {
+      "name": "Dragon's Rage Channeler",
+      "qty": 1,
+      "cost": "{R}",
+      "mv": 1,
+      "type": "Creature — Human Shaman",
+      "text": "Whenever you cast a noncreature spell, surveil 1. (Look at the top card of your library. You may put that card into your graveyard.)\nDelirium — As long as there are four or more card types among cards in your graveyard, this creature gets +2/+2, has flying, and attacks each combat if able.",
+      "job": "treasure",
+      "also": [],
+      "quiz": true,
+      "role": "A one-drop that filters draws as you cast noncreature spells.",
+      "partners": [
+        "Sol Ring",
+        "Big Score",
+        "Gamble"
+      ],
+      "bad": "It rarely matters as an attacker early.",
+      "without": "Your draws are a little less filtered."
+    },
+    {
+      "name": "Dragonlord's Servant",
+      "qty": 1,
+      "cost": "{1}{R}",
+      "mv": 2,
+      "type": "Creature — Goblin Shaman",
+      "text": "Dragon spells you cast cost {1} less to cast.",
+      "job": "mana",
+      "also": [],
+      "quiz": true,
+      "role": "A cheap body that makes your Dragon spells cost {1} less.",
+      "partners": [
+        "Dragonspeaker Shaman",
+        "Urza's Incubator",
+        "Glorybringer"
+      ],
+      "bad": "Drawn late it saves very little.",
+      "without": "One fewer early Dragon discount."
+    },
+    {
+      "name": "Dragonspeaker Shaman",
+      "qty": 1,
+      "cost": "{1}{R}{R}",
+      "mv": 3,
+      "type": "Creature — Human Barbarian Shaman",
+      "text": "Dragon spells you cast cost {2} less to cast.",
+      "job": "mana",
+      "also": [],
+      "quiz": true,
+      "role": "A body that makes your Dragon spells cost {2} less.",
+      "partners": [
+        "Urza's Incubator",
+        "Glorybringer",
+        "Terror of the Peaks"
+      ],
+      "bad": "It dies easily and does nothing for your activations.",
+      "without": "One fewer two-mana Dragon discount."
+    },
+    {
+      "name": "Exotic Orchard",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "{T}: Add one mana of any color that a land an opponent controls could produce.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Makes a colour an opponent's land could make.",
+      "partners": [
+        "Fellwar Stone",
+        "Command Tower",
+        "Loot, the Pathfinder"
+      ],
+      "bad": "Green, blue and red access depends on the table; it is not a guaranteed Temur land.",
+      "without": "One fewer conditional fixer."
+    },
+    {
+      "name": "Fable of the Mirror-Breaker // Reflection of Kiki-Jiki",
+      "qty": 1,
+      "cost": "{2}{R}",
+      "mv": 3,
+      "type": "Enchantment — Saga // Enchantment Creature — Goblin Shaman",
+      "text": "(As this Saga enters and after your draw step, add a lore counter.)\nI — Create a 2/2 red Goblin Shaman creature token with \"Whenever this token attacks, create a Treasure token.\"\nII — You may discard up to two cards. If you do, draw that many cards.\nIII — Exile this Saga, then return it to the battlefield transformed under your control.\n//\n{1}, {T}: Create a token that's a copy of another target nonlegendary creature you control, except it has haste. Sacrifice it at the beginning of the next end step.",
+      "job": "copy",
+      "also": [
+        "treasure",
+        "mana"
+      ],
+      "quiz": true,
+      "role": "Chapter I makes a Treasure-producing Goblin, II rummages, III returns as Reflection. Reflection pays {1} and taps to copy another nonlegendary creature.",
+      "partners": [
+        "The Fire Crystal",
+        "Summon: Bahamut",
+        "Terror of the Peaks"
+      ],
+      "bad": "Reflection needs haste to tap immediately after transforming. It cannot copy the original Loot or legendary Dragons, but nonlegendary Helm copies are legal.",
+      "without": "One fewer card combining Treasure, filtering and temporary copies."
+    },
+    {
+      "name": "Fellwar Stone",
+      "qty": 1,
+      "cost": "{2}",
+      "mv": 2,
+      "type": "Artifact",
+      "text": "{T}: Add one mana of any color that a land an opponent controls could produce.",
+      "job": "mana",
+      "also": [],
+      "quiz": true,
+      "role": "A two-mana rock for colours an opponent's land could produce.",
+      "partners": [
+        "Loot, the Pathfinder",
+        "Quicksilver Amulet",
+        "Planar Bridge"
+      ],
+      "bad": "Check the table; no particular Temur colour is guaranteed.",
+      "without": "One fewer cheap conditional fixer."
+    },
+    {
+      "name": "Gamble",
+      "qty": 1,
+      "cost": "{R}",
+      "mv": 1,
+      "type": "Sorcery",
+      "text": "Search your library for a card, put that card into your hand, discard a card at random, then shuffle.",
+      "job": "tutor",
+      "also": [],
+      "quiz": true,
+      "role": "Find any card to hand, then discard a card at random; use a large hand to reduce the chance of losing the piece.",
+      "partners": [
+        "Deadeye Navigator",
+        "Doubling Season",
+        "Mycosynth Lattice"
+      ],
+      "bad": "With few cards you can discard the searched card or another combo piece. Do not treat it as a guaranteed finish.",
+      "without": "One fewer way to find any missing piece."
+    },
+    {
+      "name": "Glorybringer",
+      "qty": 1,
+      "cost": "{3}{R}{R}",
+      "mv": 5,
+      "type": "Creature — Dragon",
+      "text": "Flying, haste\nYou may exert this creature as it attacks. When you do, it deals 4 damage to target non-Dragon creature an opponent controls. (An exerted creature won't untap during your next untap step.)",
+      "job": "dragon",
+      "also": [
+        "answer"
+      ],
+      "quiz": true,
+      "role": "A hasty flyer that can deal 4 damage to a creature as it attacks.",
+      "partners": [
+        "Fable of the Mirror-Breaker // Reflection of Kiki-Jiki",
+        "The Fire Crystal",
+        "Seize the Day"
+      ],
+      "bad": "Exert keeps it tapped through your next untap, and it cannot hit Dragons.",
+      "without": "Fewer ways to remove a creature by attacking."
+    },
+    {
+      "name": "Goldspan Dragon",
+      "qty": 1,
+      "cost": "{3}{R}{R}",
+      "mv": 5,
+      "type": "Creature — Dragon",
+      "text": "Flying, haste\nWhenever this creature attacks or becomes the target of a spell, create a Treasure token.\nTreasures you control have \"{T}, Sacrifice this artifact: Add two mana of any one color.\"",
+      "job": "dragon",
+      "also": [
+        "treasure",
+        "mana"
+      ],
+      "quiz": true,
+      "role": "A hasty flyer; attacks or being targeted by a spell make a Treasure. Your Treasures have an ability making two mana of one colour.",
+      "partners": [
+        "Old Gnawbone",
+        "Ragavan, Nimble Pilferer",
+        "Helm of the Host"
+      ],
+      "bad": "Targeting it with a blink or copy ability is not a spell and makes no Treasure. With no Goldspan left, ordinary Treasures make one mana.",
+      "without": "One fewer Treasure maker and no Treasure doubling from this card."
+    },
+    {
+      "name": "Grenzo, Havoc Raiser",
+      "qty": 1,
+      "cost": "{R}{R}",
+      "mv": 2,
+      "type": "Legendary Creature — Goblin Rogue",
+      "text": "Whenever a creature you control deals combat damage to a player, choose one —\n• Goad target creature that player controls.\n• Exile the top card of that player's library. Until end of turn, you may cast that card and you may spend mana as though it were mana of any color to cast that spell.",
+      "job": "treasure",
+      "also": [
+        "answer"
+      ],
+      "quiz": true,
+      "role": "Each hit goads a creature or lets you take a card.",
+      "partners": [
+        "Ragavan, Nimble Pilferer",
+        "Captain Lannery Storm",
+        "Young Pyromancer"
+      ],
+      "bad": "It needs your creatures to connect.",
+      "without": "Fewer ways to turn small attackers into value."
+    },
+    {
+      "name": "Hellkite Tyrant",
+      "qty": 1,
+      "cost": "{4}{R}{R}",
+      "mv": 6,
+      "type": "Creature — Dragon",
+      "text": "Flying, trample\nWhenever this creature deals combat damage to a player, gain control of all artifacts that player controls.\nAt the beginning of your upkeep, if you control twenty or more artifacts, you win the game.",
+      "job": "combo",
+      "also": [
+        "dragon",
+        "answer"
+      ],
+      "quiz": true,
+      "role": "Combat damage to a player steals all their artifacts. At your upkeep, twenty artifacts wins; Lattice makes all permanents count.",
+      "partners": [
+        "Mycosynth Lattice",
+        "Old Gnawbone",
+        "Planar Bridge"
+      ],
+      "bad": "It needs to connect for theft; its win condition needs twenty artifacts at both trigger time and resolution.",
+      "without": "You lose artifact theft and the twenty-artifact win."
+    },
+    {
+      "name": "Helm of the Host",
+      "qty": 1,
+      "cost": "{4}",
+      "mv": 4,
+      "type": "Legendary Artifact — Equipment",
+      "text": "At the beginning of combat on your turn, create a token that's a copy of equipped creature, except the token isn't legendary. That token gains haste.\nEquip {5}",
+      "job": "copy",
+      "also": [],
+      "quiz": true,
+      "role": "Equip {5} at sorcery speed. Each of your combats makes a lasting hasty copy that is not legendary, including a fresh Loot.",
+      "partners": [
+        "Loot, the Pathfinder",
+        "Terror of the Peaks",
+        "Kura, the Boundless Sky"
+      ],
+      "bad": "You need the creature equipped before the combat begins, and five mana for equip.",
+      "without": "One fewer lasting copy engine; Fable's Reflection and The Fire Crystal make only copies that leave."
+    },
+    {
+      "name": "Kura, the Boundless Sky",
+      "qty": 1,
+      "cost": "{3}{G}{G}",
+      "mv": 5,
+      "type": "Legendary Creature — Dragon Spirit",
+      "text": "Flying, deathtouch\nWhen Kura dies, choose one —\n• Search your library for up to three land cards, reveal them, put them into your hand, then shuffle.\n• Create an X/X green Spirit creature token, where X is the number of lands you control.",
+      "job": "dragon",
+      "also": [
+        "treasure"
+      ],
+      "quiz": true,
+      "role": "A 4/4 flying, deathtouch Dragon. When it dies, put up to three land cards in your hand or make an X/X green Spirit, where X is your number of lands.",
+      "partners": [
+        "Lathliss, Dragon Queen",
+        "Helm of the Host",
+        "Haven of the Spirit Dragon"
+      ],
+      "bad": "It is green-green to cast, and only a death triggers the choice: a blink does not.",
+      "without": "One fewer Dragon, and one fewer body that leaves lands or a Spirit behind when it dies."
+    },
+    {
+      "name": "Lathliss, Dragon Queen",
+      "qty": 1,
+      "cost": "{4}{R}{R}",
+      "mv": 6,
+      "type": "Legendary Creature — Dragon",
+      "text": "Flying\nWhenever another nontoken Dragon you control enters, create a 5/5 red Dragon creature token with flying.\n{1}{R}: Dragons you control get +1/+0 until end of turn.",
+      "job": "dragon",
+      "also": [
+        "copy"
+      ],
+      "quiz": true,
+      "role": "Each other nontoken Dragon brings a free 5/5 Dragon.",
+      "partners": [
+        "Belbe's Portal",
+        "Scourge of Valkas",
+        "Kura, the Boundless Sky"
+      ],
+      "bad": "Token entries do not trigger it; a blinked real Dragon does. It also pumps your Dragons for {1}{R}.",
+      "without": "You lose lasting bodies from short-lived Dragons."
+    },
+    {
+      "name": "Lightning Bolt",
+      "qty": 1,
+      "cost": "{R}",
+      "mv": 1,
+      "type": "Instant",
+      "text": "Lightning Bolt deals 3 damage to any target.",
+      "job": "answer",
+      "also": [
+        "burn"
+      ],
+      "quiz": true,
+      "role": "3 damage to any target for one mana.",
+      "partners": [
+        "Young Pyromancer",
+        "Manaform Hellkite",
+        "Dragon's Rage Channeler"
+      ],
+      "bad": "It does little against big creatures.",
+      "without": "One fewer cheap answer and finisher."
+    },
+    {
+      "name": "Lightning Greaves",
+      "qty": 1,
+      "cost": "{2}",
+      "mv": 2,
+      "type": "Artifact — Equipment",
+      "text": "Equipped creature has haste and shroud. (It can't be the target of spells or abilities.)\nEquip {0}",
+      "job": "protect",
+      "also": [],
+      "quiz": true,
+      "role": "Haste and shroud, moved for free.",
+      "partners": [
+        "Loot, the Pathfinder",
+        "Deadeye Navigator",
+        "Helm of the Host"
+      ],
+      "bad": "Shroud stops your own copy abilities and equips from targeting that creature.",
+      "without": "You lose reusable shroud and a free equip haste source. Other protection and haste can still cover a creature."
+    },
+    {
+      "name": "Manaform Hellkite",
+      "qty": 1,
+      "cost": "{2}{R}{R}",
+      "mv": 4,
+      "type": "Creature — Dragon",
+      "text": "Flying\nWhenever you cast a noncreature spell, create an X/X red Dragon Illusion creature token with flying and haste, where X is the amount of mana spent to cast that spell. Exile that token at the beginning of the next end step.",
+      "job": "dragon",
+      "also": [
+        "copy"
+      ],
+      "quiz": true,
+      "role": "Noncreature spells make hasty X/X Dragon Illusions, where X is mana actually spent: a free Swat makes a 0/0; discounts make smaller tokens.",
+      "partners": [
+        "Big Score",
+        "Unexpected Windfall",
+        "Scourge of Valkas"
+      ],
+      "bad": "Those tokens are exiled at the next end step and do not return if blinked.",
+      "without": "One fewer way to turn noncreature spells into Dragon entries."
+    },
+    {
+      "name": "Mind Stone",
+      "qty": 1,
+      "cost": "{2}",
+      "mv": 2,
+      "type": "Artifact",
+      "text": "{T}: Add {C}.\n{1}, {T}, Sacrifice this artifact: Draw a card.",
+      "job": "mana",
+      "also": [
+        "treasure"
+      ],
+      "quiz": true,
+      "role": "A two-mana rock that can become a card later.",
+      "partners": [
+        "Loot, the Pathfinder",
+        "Quicksilver Amulet",
+        "Conjurer's Closet"
+      ],
+      "bad": "It makes colourless mana, not the colours needed by Loot or exhaust.",
+      "without": "One fewer way to reach four mana early."
+    },
+    {
+      "name": "Talisman of Creativity",
+      "qty": 1,
+      "cost": "{2}",
+      "mv": 2,
+      "type": "Artifact",
+      "text": "{T}: Add {C}.\n{T}: Add {U} or {R}. This artifact deals 1 damage to you.",
+      "job": "mana",
+      "also": [],
+      "quiz": true,
+      "role": "A two-mana rock: {C}, or blue or red for 1 damage to you.",
+      "partners": [
+        "Loot, the Pathfinder",
+        "Sol Ring"
+      ],
+      "bad": "Its coloured mana costs life, and it cannot make green.",
+      "without": "One fewer early rock that can make blue or red."
+    },
+    {
+      "name": "Mycosynth Lattice",
+      "qty": 1,
+      "cost": "{6}",
+      "mv": 6,
+      "type": "Artifact",
+      "text": "All permanents are artifacts in addition to their other types.\nAll cards that aren't on the battlefield, spells, and permanents are colorless.\nPlayers may spend mana as though it were mana of any color.",
+      "job": "combo",
+      "also": [
+        "mana",
+        "answer"
+      ],
+      "quiz": true,
+      "role": "All permanents become artifacts and everything becomes colourless. Tyrant can steal all a player's permanents; any mana may pay coloured costs.",
+      "partners": [
+        "Hellkite Tyrant",
+        "Abrade",
+        "Planar Bridge"
+      ],
+      "bad": "Turns off Bloom Tender and Scion's colour grants. Never overload Vandalblast with it out: that destroys opposing lands too.",
+      "without": "Tyrant needs twenty ordinary artifacts or Treasures instead of twenty permanents."
+    },
+    {
+      "name": "Path of Ancestry",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "This land enters tapped.\n{T}: Add one mana of any color in your commander's color identity. When that mana is spent to cast a creature spell that shares a creature type with your commander, scry 1. (Look at the top card of your library. You may put that card on the bottom.)",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Enters tapped and makes any of Loot's three colours. Scry when that mana casts a creature sharing a type with Loot.",
+      "partners": [
+        "Loot, the Pathfinder",
+        "Displacer Kitten",
+        "Command Tower"
+      ],
+      "bad": "Loot is a Beast Noble, not a Dragon. Most Dragon spells do not earn its scry.",
+      "without": "One fewer land covering green, blue and red."
+    },
+    {
+      "name": "Planar Bridge",
+      "qty": 1,
+      "cost": "{6}",
+      "mv": 6,
+      "type": "Legendary Artifact",
+      "text": "{8}, {T}: Search your library for a permanent card, put it onto the battlefield, then shuffle.",
+      "job": "tutor",
+      "also": [
+        "cheat"
+      ],
+      "quiz": true,
+      "role": "Pay {8} and tap: put any permanent card from your library onto the battlefield, without casting it.",
+      "partners": [
+        "Deadeye Navigator",
+        "Mycosynth Lattice",
+        "Terror of the Peaks"
+      ],
+      "bad": "Six mana to cast and eight to use. It gives no haste and cannot find an instant or sorcery.",
+      "without": "You lose the repeatable permanent tutor."
+    },
+    {
+      "name": "Rhythm of the Wild",
+      "qty": 1,
+      "cost": "{1}{R}{G}",
+      "mv": 3,
+      "type": "Enchantment",
+      "text": "Creature spells you control can't be countered.\nNontoken creatures you control have riot. (They enter with your choice of a +1/+1 counter or haste.)",
+      "job": "protect",
+      "also": [],
+      "quiz": false,
+      "role": "Your creature spells can't be countered, and your nontoken creatures enter with your choice of haste or a +1/+1 counter.",
+      "partners": [
+        "Quicksilver Amulet",
+        "Loot, the Pathfinder",
+        "Doubling Season"
+      ],
+      "bad": "Tokens get no riot, and noncreature spells can still be countered.",
+      "without": "Creature spells can be countered, and a creature put in by Amulet or Portal gets no haste from riot."
+    },
+    {
+      "name": "Quicksilver Amulet",
+      "qty": 1,
+      "cost": "{4}",
+      "mv": 4,
+      "type": "Artifact",
+      "text": "{4}, {T}: You may put a creature card from your hand onto the battlefield.",
+      "job": "cheat",
+      "also": [],
+      "quiz": true,
+      "role": "Pay {4} and tap to put any creature card from hand onto the battlefield; it stays.",
+      "partners": [
+        "Summon: Bahamut",
+        "Deadeye Navigator",
+        "Terror of the Peaks"
+      ],
+      "bad": "It gives no haste and artifact removal stops it.",
+      "without": "One fewer permanent creature cheat."
+    },
+    {
+      "name": "Ragavan, Nimble Pilferer",
+      "qty": 1,
+      "cost": "{R}",
+      "mv": 1,
+      "type": "Legendary Creature — Monkey Pirate",
+      "text": "Whenever Ragavan deals combat damage to a player, create a Treasure token and exile the top card of that player's library. Until end of turn, you may cast that card.\nDash {1}{R} (You may cast this spell for its dash cost. If you do, it gains haste, and it's returned from the battlefield to its owner's hand at the beginning of the next end step.)",
+      "job": "treasure",
+      "also": [
+        "mana"
+      ],
+      "quiz": true,
+      "role": "A turn-one threat that makes Treasures and borrows cards.",
+      "partners": [
+        "Rhythm of the Wild",
+        "Goldspan Dragon",
+        "Grenzo, Havoc Raiser"
+      ],
+      "bad": "Blockers make it weak later.",
+      "without": "Fewer fast starts."
+    },
+    {
+      "name": "Sarkhan, Dragonsoul",
+      "qty": 1,
+      "cost": "{4}{R}{R}",
+      "mv": 6,
+      "type": "Legendary Planeswalker — Sarkhan",
+      "text": "+2: Sarkhan deals 1 damage to each opponent and each creature your opponents control.\n−3: Sarkhan deals 4 damage to target player or planeswalker.\n−9: Search your library for any number of Dragon creature cards, put them onto the battlefield, then shuffle.",
+      "job": "burn",
+      "also": [
+        "answer",
+        "tutor",
+        "cheat"
+      ],
+      "quiz": true,
+      "role": "+2 damages opponents and their creatures; −9 finds any number of Dragon creature cards and puts them onto the battlefield.",
+      "partners": [
+        "Doubling Season",
+        "Scourge of Valkas",
+        "Planar Bridge"
+      ],
+      "bad": "Normally needs two +2 activations before −9. Season gives ten starting loyalty; paying +2 itself is not doubled.",
+      "without": "You lose the Season ultimate line and a repeatable damage source."
+    },
+    {
+      "name": "Scion of Draco",
+      "qty": 1,
+      "cost": "{12}",
+      "mv": 12,
+      "type": "Artifact Creature — Dragon",
+      "text": "Domain — This spell costs {2} less to cast for each basic land type among lands you control.\nFlying\nEach creature you control has vigilance if it's white, hexproof if it's blue, lifelink if it's black, first strike if it's red, and trample if it's green.",
+      "job": "dragon",
+      "also": [
+        "protect"
+      ],
+      "quiz": true,
+      "role": "Flying; your red creatures have first strike, blue hexproof and green trample. Three basic land types reduce its own cost from twelve to six before other discounts.",
+      "partners": [
+        "Ketria Triome",
+        "Loot, the Pathfinder",
+        "Deadeye Navigator"
+      ],
+      "bad": "Count basic land types, not colours or lands; Lattice makes creatures colourless, turning off its colour-based grants.",
+      "without": "One fewer Dragon and a source of hexproof, first strike and trample."
+    },
+    {
+      "name": "Scourge of Valkas",
+      "qty": 1,
+      "cost": "{2}{R}{R}{R}",
+      "mv": 5,
+      "type": "Creature — Dragon",
+      "text": "Flying\nWhenever this creature or another Dragon you control enters, it deals X damage to any target, where X is the number of Dragons you control.\n{R}: This creature gets +1/+0 until end of turn.",
+      "job": "burn",
+      "also": [
+        "dragon",
+        "answer"
+      ],
+      "quiz": true,
+      "role": "Whenever it or another Dragon enters, that entering Dragon deals damage equal to your current Dragon count to any target.",
+      "partners": [
+        "Lathliss, Dragon Queen",
+        "The Fire Crystal",
+        "Conjurer's Closet"
+      ],
+      "bad": "Existing Dragons count too. If it is your only Dragon when the trigger resolves, that trigger deals one; later entries give more triggers.",
+      "without": "One fewer source of Dragon-count damage without attacking."
+    },
+    {
+      "name": "Seize the Day",
+      "qty": 1,
+      "cost": "{3}{R}",
+      "mv": 4,
+      "type": "Sorcery",
+      "text": "Untap target creature. After this main phase, there is an additional combat phase followed by an additional main phase.\nFlashback {2}{R} (You may cast this card from your graveyard for its flashback cost. Then exile it.)",
+      "job": "combo",
+      "also": [
+        "mana"
+      ],
+      "quiz": true,
+      "role": "Untap one creature, then add a combat and main phase. Flashback {2}{R} can do this again; it can also untap Loot for another unused exhaust.",
+      "partners": [
+        "Goldspan Dragon",
+        "Helm of the Host",
+        "Loot, the Pathfinder"
+      ],
+      "bad": "Only one creature untaps per cast, and untapping Loot does not reset an exhaust already used by that object.",
+      "without": "One fewer way to attack again or use a different Loot exhaust."
+    },
+    {
+      "name": "Smaug the Magnificent",
+      "qty": 1,
+      "cost": "{2}{R}{R}",
+      "mv": 4,
+      "type": "Legendary Creature — Dragon",
+      "text": "Flying, haste\nWhenever Smaug attacks, he deals damage equal to the number of Treasures you control to any target.\nAt the beginning of your upkeep, create a Treasure token.",
+      "job": "dragon",
+      "also": [
+        "treasure",
+        "burn",
+        "answer",
+        "mana"
+      ],
+      "quiz": true,
+      "role": "A hasty flyer; your upkeep makes a Treasure, and attacking deals your Treasure count to any target.",
+      "partners": [
+        "Hellkite Tyrant",
+        "Goldspan Dragon",
+        "Captain Lannery Storm"
+      ],
+      "bad": "Original Smaug is legendary. Visitor stops future Treasure growth, although existing Treasures still count.",
+      "without": "One fewer four-mana Dragon and steady Treasure source."
+    },
+    {
+      "name": "Sol Ring",
+      "qty": 1,
+      "cost": "{1}",
+      "mv": 1,
+      "type": "Artifact",
+      "text": "{T}: Add {C}{C}.",
+      "job": "mana",
+      "also": [],
+      "quiz": true,
+      "role": "Tap for two colourless mana; it helps cast expensive pieces but cannot pay Loot's coloured pips.",
+      "partners": [
+        "Loot, the Pathfinder",
+        "Arcane Signet",
+        "Conjurer's Closet"
+      ],
+      "bad": "It does not fix colours.",
+      "without": "Your fastest starts slow down by a turn or more."
+    },
+    {
+      "name": "Summon: Bahamut",
+      "qty": 1,
+      "cost": "{9}",
+      "mv": 9,
+      "type": "Enchantment Creature — Saga Dragon",
+      "text": "(As this Saga enters and after your draw step, add a lore counter. Sacrifice after IV.)\nI, II — Destroy up to one target nonland permanent.\nIII — Draw two cards.\nIV — Mega Flare — This creature deals damage equal to the total mana value of other permanents you control to each opponent.\nFlying",
+      "job": "dragon",
+      "also": [
+        "answer",
+        "burn",
+        "treasure"
+      ],
+      "quiz": true,
+      "role": "Chapter I and II can destroy a nonland permanent; III draws two; IV burns each opponent for the mana value of your other permanents. Blink starts at I again.",
+      "partners": [
+        "Quicksilver Amulet",
+        "Deadeye Navigator",
+        "Fable of the Mirror-Breaker // Reflection of Kiki-Jiki"
+      ],
+      "bad": "Without a reset it is sacrificed after chapter IV resolves; a blink does not shelter it from a later wipe.",
+      "without": "You lose a Dragon with repeated nonland removal, cards and a finisher."
+    },
+    {
+      "name": "Teeka's Dragon",
+      "qty": 1,
+      "cost": "{9}",
+      "mv": 9,
+      "type": "Artifact Creature — Dragon",
+      "text": "Flying; trample; rampage 4 (Whenever this creature becomes blocked, it gets +4/+4 until end of turn for each creature blocking it beyond the first.)",
+      "job": "dragon",
+      "also": [],
+      "quiz": true,
+      "role": "A 5/5 flying, trampling artifact Dragon.",
+      "partners": [
+        "Belbe's Portal",
+        "Quicksilver Amulet",
+        "Mycosynth Lattice"
+      ],
+      "bad": "At nine mana you will almost never cast it.",
+      "without": "One fewer Dragon that is also an artifact card."
+    },
+    {
+      "name": "Terror of the Peaks",
+      "qty": 1,
+      "cost": "{3}{R}{R}",
+      "mv": 5,
+      "type": "Creature — Dragon",
+      "text": "Flying\nSpells your opponents cast that target this creature cost an additional 3 life to cast.\nWhenever another creature you control enters, this creature deals damage equal to that creature's power to any target.",
+      "job": "burn",
+      "also": [
+        "dragon",
+        "answer",
+        "combo"
+      ],
+      "quiz": true,
+      "role": "Each other creature entering makes Terror deal that creature's power to a target you choose. Loot returning repeatedly deals 2 each time.",
+      "partners": [
+        "Loot, the Pathfinder",
+        "Deadeye Navigator",
+        "Helm of the Host"
+      ],
+      "bad": "It does not trigger for its own entry, and a blinked token cannot return.",
+      "without": "You lose power-based entry damage; Dragon entries still work with Scourge and Tempest."
+    },
+    {
+      "name": "The Fire Crystal",
+      "qty": 1,
+      "cost": "{2}{R}{R}",
+      "mv": 4,
+      "type": "Legendary Artifact",
+      "text": "Red spells you cast cost {1} less to cast.\nCreatures you control have haste.\n{4}{R}{R}, {T}: Create a token that's a copy of target creature you control. Sacrifice it at the beginning of the next end step.",
+      "job": "copy",
+      "also": [
+        "mana"
+      ],
+      "quiz": true,
+      "role": "Red spells cost {1} less; your creatures have haste. Pay {4}{R}{R} and tap to copy any creature you control until the next end step.",
+      "partners": [
+        "Terror of the Peaks",
+        "Scourge of Valkas",
+        "Loot, the Pathfinder"
+      ],
+      "bad": "The copy preserves legendary status: choose one under the legend rule. Its spell discount does not reduce this six-mana activation.",
+      "without": "One fewer haste source and instant-speed copy engine."
+    },
+    {
+      "name": "Thran Dynamo",
+      "qty": 1,
+      "cost": "{4}",
+      "mv": 4,
+      "type": "Artifact",
+      "text": "{T}: Add {C}{C}{C}.",
+      "job": "mana",
+      "also": [],
+      "quiz": true,
+      "role": "Three mana every turn for activations and big casts.",
+      "partners": [
+        "Quicksilver Amulet",
+        "Planar Bridge",
+        "The Fire Crystal"
+      ],
+      "bad": "At four mana it is slow in an opening hand.",
+      "without": "Planar Bridge and two activations in a turn get harder."
+    },
+    {
+      "name": "Thundermaw Hellkite",
+      "qty": 1,
+      "cost": "{3}{R}{R}",
+      "mv": 5,
+      "type": "Creature — Dragon",
+      "text": "Flying\nHaste (This creature can attack and {T} as soon as it comes under your control.)\nWhen this creature enters, it deals 1 damage to each creature with flying your opponents control. Tap those creatures.",
+      "job": "dragon",
+      "also": [
+        "answer"
+      ],
+      "quiz": true,
+      "role": "A hasty 5/5 that taps down every opposing flyer as it enters.",
+      "partners": [
+        "Belbe's Portal",
+        "The Fire Crystal"
+      ],
+      "bad": "With no opposing flyers the trigger does nothing.",
+      "without": "Flying blockers can stall your Dragons."
+    },
+    {
+      "name": "Triple Triad",
+      "qty": 1,
+      "cost": "{3}{R}{R}{R}",
+      "mv": 6,
+      "type": "Enchantment",
+      "text": "At the beginning of your upkeep, each player exiles the top card of their library. Until end of turn, you may play the card you own exiled this way and each other card exiled this way with lesser mana value than it without paying their mana costs.",
+      "job": "cheat",
+      "also": [
+        "treasure"
+      ],
+      "quiz": true,
+      "role": "At your upkeep exile each player's top card. This turn play yours free and opposing cards only with strictly lower mana value than yours; normal timing and land limits apply.",
+      "partners": [
+        "Summon: Bahamut",
+        "Thran Dynamo",
+        "Sol Ring"
+      ],
+      "bad": "Six mana with three red, and no value until your upkeep. If your exiled card is a land, no opposing card has lower mana value.",
+      "without": "One fewer source of free spells and cards."
+    },
+    {
+      "name": "Unexpected Windfall",
+      "qty": 1,
+      "cost": "{2}{R}{R}",
+      "mv": 4,
+      "type": "Instant",
+      "text": "As an additional cost to cast this spell, discard a card.\nDraw two cards and create two Treasure tokens. (They're artifacts with \"{T}, Sacrifice this token: Add one mana of any color.\")",
+      "job": "treasure",
+      "also": [
+        "mana"
+      ],
+      "quiz": true,
+      "role": "At instant speed: discard a card, draw two, make two Treasures.",
+      "partners": [
+        "Manaform Hellkite",
+        "Draconic Visitor",
+        "Goldspan Dragon"
+      ],
+      "bad": "It needs two red and a card to discard.",
+      "without": "Fewer cards and less mana on the big turn."
+    },
+    {
+      "name": "Urza's Incubator",
+      "qty": 1,
+      "cost": "{3}",
+      "mv": 3,
+      "type": "Artifact",
+      "text": "As this artifact enters, choose a creature type.\nCreature spells of the chosen type cost {2} less to cast.",
+      "job": "mana",
+      "also": [],
+      "quiz": true,
+      "role": "Named Dragon, your Dragon creature spells cost {2} less.",
+      "partners": [
+        "Dragonspeaker Shaman",
+        "Scourge of Valkas",
+        "Lathliss, Dragon Queen"
+      ],
+      "bad": "It discounts creature spells of the chosen type, not activated abilities, and applies only to your spells.",
+      "without": "Hard-casting a Dragon gets much harder."
+    },
+    {
+      "name": "Vandalblast",
+      "qty": 1,
+      "cost": "{R}",
+      "mv": 1,
+      "type": "Sorcery",
+      "text": "Destroy target artifact you don't control.\nOverload {4}{R} (You may cast this spell for its overload cost. If you do, change \"target\" in its text to \"each.\")",
+      "job": "answer",
+      "also": [],
+      "quiz": true,
+      "role": "Removes one artifact, or all opposing artifacts for {4}{R}.",
+      "partners": [
+        "Mycosynth Lattice",
+        "Young Pyromancer",
+        "Manaform Hellkite"
+      ],
+      "bad": "Never overload it with Mycosynth Lattice out.",
+      "without": "Artifact decks run over you more easily."
+    },
+    {
+      "name": "Young Pyromancer",
+      "qty": 1,
+      "cost": "{1}{R}",
+      "mv": 2,
+      "type": "Creature — Human Shaman",
+      "text": "Whenever you cast an instant or sorcery spell, create a 1/1 red Elemental creature token.",
+      "job": "copy",
+      "also": [],
+      "quiz": true,
+      "role": "Your instants and sorceries also make 1/1 bodies.",
+      "partners": [
+        "Gamble",
+        "Big Score",
+        "Abrade"
+      ],
+      "bad": "With few instants and sorceries it is just a 2/1.",
+      "without": "Fewer early blockers."
+    },
+    {
+      "name": "Mountain",
+      "qty": 7,
+      "cost": "",
+      "mv": 0,
+      "type": "Basic Land — Mountain",
+      "text": "({T}: Add {R}.)",
+      "job": "land",
+      "also": [],
+      "quiz": false,
+      "role": "Red for Dragons, removal and Loot.",
+      "partners": [
+        "Scourge of Valkas",
+        "Triple Triad",
+        "Loot, the Pathfinder"
+      ],
+      "bad": "It cannot supply green or blue.",
+      "without": "Heavy red costs are harder to cast."
+    },
+    {
+      "name": "Birds of Paradise",
+      "job": "mana",
+      "also": [],
+      "quiz": true,
+      "role": "One green buys a flyer that taps for any colour.",
+      "partners": [
+        "Loot, the Pathfinder",
+        "Omnath, Locus of Mana",
+        "The Fire Crystal"
+      ],
+      "bad": "It needs green to cast and must wait to tap unless it has haste.",
+      "without": "One fewer one-mana fixer for Loot.",
+      "qty": 1,
+      "cost": "{G}",
+      "mv": 1,
+      "type": "Creature — Bird",
+      "text": "Flying\n{T}: Add one mana of any color."
+    },
+    {
+      "name": "Bloom Tender",
+      "job": "mana",
+      "also": [],
+      "quiz": true,
+      "role": "Tap for one mana of each colour among your permanents; Loot supplies green, blue and red.",
+      "partners": [
+        "Loot, the Pathfinder",
+        "The Fire Crystal",
+        "Mycosynth Lattice"
+      ],
+      "bad": "Lands are usually colourless. With only Bloom Tender as a coloured permanent it makes just green; with Lattice it makes nothing.",
+      "without": "One fewer mana creature that can produce three colours with Loot.",
+      "qty": 1,
+      "cost": "{1}{G}",
+      "mv": 2,
+      "type": "Creature — Elf Druid",
+      "text": "Vivid — {T}: For each color among permanents you control, add one mana of that color."
+    },
+    {
+      "name": "Breeding Pool",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Forest Island for green or blue, fetchable by Wood Elves.",
+      "partners": [
+        "Wood Elves",
+        "Loot, the Pathfinder",
+        "Deadeye Navigator"
+      ],
+      "bad": "Pay 2 life or it enters tapped.",
+      "without": "One fewer green-blue typed source.",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land — Forest Island",
+      "text": "({T}: Add {G} or {U}.)\nAs this land enters, you may pay 2 life. If you don't, it enters tapped."
+    },
+    {
+      "name": "Cinder Glade",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Mountain Forest for red or green, fetchable by Wood Elves.",
+      "partners": [
+        "Wood Elves",
+        "Mountain",
+        "Forest"
+      ],
+      "bad": "Enters tapped unless you control at least two basic lands; typed nonbasics do not satisfy that count.",
+      "without": "One fewer red-green typed source.",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land — Mountain Forest",
+      "text": "({T}: Add {R} or {G}.)\nThis land enters tapped unless you control two or more basic lands."
+    },
+    {
+      "name": "Conjurer's Closet",
+      "job": "blink",
+      "also": [],
+      "quiz": true,
+      "role": "At your end step, optionally blink one creature you control: Loot resets or a Dragon repeats its entry.",
+      "partners": [
+        "Loot, the Pathfinder",
+        "Summon: Bahamut",
+        "Thundermaw Hellkite"
+      ],
+      "bad": "Only your end step, and only creatures. A token does not return; shroud prevents targeting.",
+      "without": "One fewer repeatable blink engine.",
+      "qty": 1,
+      "cost": "{5}",
+      "mv": 5,
+      "type": "Artifact",
+      "text": "At the beginning of your end step, you may exile target creature you control, then return that card to the battlefield under your control."
+    },
+    {
+      "name": "Deadeye Navigator",
+      "job": "blink",
+      "also": [
+        "combo",
+        "protect",
+        "dragon"
+      ],
+      "quiz": true,
+      "role": "Pair with another creature. Each may pay {1}{U} to blink itself, then soulbond can pair them again.",
+      "partners": [
+        "Loot, the Pathfinder",
+        "Terror of the Peaks",
+        "Wood Elves"
+      ],
+      "bad": "The pairing breaks when either leaves. Re-pairing uses a trigger opponents can answer; a blink returns immediately and does not evade a later wipe.",
+      "without": "You lose instant-speed repeatable blinking and the mana-neutral Loot loop.",
+      "qty": 1,
+      "cost": "{4}{U}{U}",
+      "mv": 6,
+      "type": "Creature — Spirit",
+      "text": "Soulbond (You may pair this creature with another unpaired creature when either enters. They remain paired for as long as you control both of them.)\nAs long as Deadeye Navigator is paired with another creature, each of those creatures has \"{1}{U}: Exile this creature, then return it to the battlefield under your control.\""
+    },
+    {
+      "name": "Displacer Kitten",
+      "job": "blink",
+      "also": [
+        "protect"
+      ],
+      "quiz": true,
+      "role": "Each noncreature spell you cast can blink one nonland permanent: reset Loot, a Dragon, a rock or a planeswalker.",
+      "partners": [
+        "Loot, the Pathfinder",
+        "Sol Ring",
+        "Sarkhan, Dragonsoul"
+      ],
+      "bad": "Casting a creature does not trigger it. It targets, so Greaves can block your own blink.",
+      "without": "One fewer blink engine, and the only one here that resets noncreature permanents.",
+      "qty": 1,
+      "cost": "{3}{U}",
+      "mv": 4,
+      "type": "Creature — Cat Beast",
+      "text": "Avoidance — Whenever you cast a noncreature spell, exile up to one target nonland permanent you control, then return that card to the battlefield under its owner's control."
+    },
+    {
+      "name": "Doubling Season",
+      "job": "copy",
+      "also": [
+        "combo"
+      ],
+      "quiz": true,
+      "role": "Double tokens and counters placed by effects; Sarkhan, Dragonsoul enters with ten loyalty and can use his −9 at once.",
+      "partners": [
+        "Rhythm of the Wild",
+        "Sarkhan, Dragonsoul",
+        "Draconic Visitor"
+      ],
+      "bad": "It does little without tokens or counters. Paying a +2 loyalty cost is not an effect, so that cost is not doubled.",
+      "without": "You lose doubled Dragon and Treasure tokens and the immediate Sarkhan ultimate.",
+      "qty": 1,
+      "cost": "{4}{G}",
+      "mv": 5,
+      "type": "Enchantment",
+      "text": "If an effect would create one or more tokens under your control, it creates twice that many of those tokens instead.\nIf an effect would put one or more counters on a permanent you control, it puts twice that many of those counters on that permanent instead."
+    },
+    {
+      "name": "Forest",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Green for mana creatures and Loot.",
+      "partners": [
+        "Loot, the Pathfinder",
+        "Birds of Paradise",
+        "Wood Elves"
+      ],
+      "bad": "It cannot supply blue or red.",
+      "without": "One fewer untapped green source.",
+      "qty": 6,
+      "cost": "",
+      "mv": 0,
+      "type": "Basic Land — Forest",
+      "text": "({T}: Add {G}.)"
+    },
+    {
+      "name": "Haven of the Spirit Dragon",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Tap for colourless, or any colour only for a Dragon creature spell. Pay {2}, tap and sacrifice to return a Dragon creature from your graveyard to hand.",
+      "partners": [
+        "Kura, the Boundless Sky",
+        "Old Gnawbone",
+        "Summon: Bahamut"
+      ],
+      "bad": "Its coloured mana cannot pay Loot's cost or an exhaust ability.",
+      "without": "One fewer Dragon fixer and recovery land.",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "{T}: Add {C}.\n{T}: Add one mana of any color. Spend this mana only to cast a Dragon creature spell.\n{2}, {T}, Sacrifice this land: Return target Dragon creature card or Ugin planeswalker card from your graveyard to your hand."
+    },
+    {
+      "name": "Hinterland Harbor",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Green or blue, untapped with a Forest or Island.",
+      "partners": [
+        "Forest",
+        "Island",
+        "Ketria Triome"
+      ],
+      "bad": "As your first land it enters tapped.",
+      "without": "One fewer green-blue land.",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "This land enters tapped unless you control a Forest or an Island.\n{T}: Add {G} or {U}."
+    },
+    {
+      "name": "Island",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Blue for Loot, Deadeye and blink pieces.",
+      "partners": [
+        "Loot, the Pathfinder",
+        "Deadeye Navigator",
+        "Displacer Kitten"
+      ],
+      "bad": "It cannot supply green or red.",
+      "without": "One fewer untapped blue source.",
+      "qty": 3,
+      "cost": "",
+      "mv": 0,
+      "type": "Basic Land — Island",
+      "text": "({T}: Add {U}.)"
+    },
+    {
+      "name": "Karplusan Forest",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Colourless freely, or red or green for 1 damage.",
+      "partners": [
+        "Forest",
+        "Mountain",
+        "Loot, the Pathfinder"
+      ],
+      "bad": "Repeated coloured activations cost life.",
+      "without": "One fewer untapped red-green source.",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "{T}: Add {C}.\n{T}: Add {R} or {G}. This land deals 1 damage to you."
+    },
+    {
+      "name": "Ketria Triome",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Green, blue or red; Forest Island Mountain supplies all three basic land types for Scion.",
+      "partners": [
+        "Wood Elves",
+        "Scion of Draco",
+        "Loot, the Pathfinder"
+      ],
+      "bad": "Always enters tapped.",
+      "without": "One fewer three-colour typed land.",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land — Forest Island Mountain",
+      "text": "({T}: Add {G}, {U}, or {R}.)\nThis land enters tapped.\nCycling {3} ({3}, Discard this card: Draw a card.)"
+    },
+    {
+      "name": "Omnath, Locus of Mana",
+      "job": "mana",
+      "also": [],
+      "quiz": false,
+      "role": "Keeps your unspent green mana as steps and phases end and gets +1/+1 for each. It makes no mana itself.",
+      "partners": [
+        "Loot, the Pathfinder",
+        "Birds of Paradise"
+      ],
+      "bad": "It keeps green mana only: blue and red still empty, and it adds no mana to the Deadeye loop.",
+      "without": "Green mana from Loot or a land empties as each step and phase ends.",
+      "qty": 1,
+      "cost": "{2}{G}",
+      "mv": 3,
+      "type": "Legendary Creature — Elemental",
+      "text": "You don't lose unspent green mana as steps and phases end.\nOmnath gets +1/+1 for each unspent green mana you have."
+    },
+    {
+      "name": "Old Gnawbone",
+      "job": "treasure",
+      "also": [
+        "dragon",
+        "mana"
+      ],
+      "quiz": true,
+      "role": "Whenever any of your creatures deals combat damage to a player, create that many Treasures.",
+      "partners": [
+        "Goldspan Dragon",
+        "Hellkite Tyrant",
+        "Draconic Visitor"
+      ],
+      "bad": "Seven mana and it needs combat damage to a player. Visitor replaces those Treasures with Dragons.",
+      "without": "One fewer way to turn combat damage into a large mana reserve.",
+      "qty": 1,
+      "cost": "{5}{G}{G}",
+      "mv": 7,
+      "type": "Legendary Creature — Dragon",
+      "text": "Flying\nWhenever a creature you control deals combat damage to a player, create that many Treasure tokens."
+    },
+    {
+      "name": "Rejuvenating Springs",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Green or blue, untapped with two or more opponents.",
+      "partners": [
+        "Loot, the Pathfinder",
+        "Deadeye Navigator",
+        "Bloom Tender"
+      ],
+      "bad": "Can enter tapped late in a game after players are eliminated.",
+      "without": "One fewer green-blue land.",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "This land enters tapped unless you have two or more opponents.\n{T}: Add {G} or {U}."
+    },
+    {
+      "name": "Rootbound Crag",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Red or green, untapped with a Mountain or Forest.",
+      "partners": [
+        "Mountain",
+        "Forest",
+        "Ketria Triome"
+      ],
+      "bad": "As your first land it enters tapped.",
+      "without": "One fewer red-green land.",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "This land enters tapped unless you control a Mountain or a Forest.\n{T}: Add {R} or {G}."
+    },
+    {
+      "name": "Sarkhan, Soul Aflame",
+      "job": "mana",
+      "also": [
+        "copy"
+      ],
+      "quiz": true,
+      "role": "Dragon spells cost {1} less. When a Dragon enters, Sarkhan may copy it until end of turn, keeping his own name and legendary status.",
+      "partners": [
+        "Kura, the Boundless Sky",
+        "Goldspan Dragon",
+        "Scourge of Valkas"
+      ],
+      "bad": "Becoming a copy is not entering: it does not repeat that Dragon's entry trigger. Keeping his name avoids a clash with the original legend.",
+      "without": "One fewer Dragon discount and flexible attacker.",
+      "qty": 1,
+      "cost": "{1}{U}{R}",
+      "mv": 3,
+      "type": "Legendary Creature — Human Shaman",
+      "text": "Dragon spells you cast cost {1} less to cast.\nWhenever a Dragon you control enters, you may have Sarkhan become a copy of it until end of turn, except its name is Sarkhan, Soul Aflame and it's legendary in addition to its other types."
+    },
+    {
+      "name": "Shivan Reef",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Colourless freely, or blue or red for 1 damage.",
+      "partners": [
+        "Island",
+        "Mountain",
+        "Loot, the Pathfinder"
+      ],
+      "bad": "Repeated coloured activations cost life.",
+      "without": "One fewer untapped blue-red source.",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "{T}: Add {C}.\n{T}: Add {U} or {R}. This land deals 1 damage to you."
+    },
+    {
+      "name": "Game Trail",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "A red or green land; untapped if you reveal a Mountain or Forest card from your hand.",
+      "partners": [
+        "Mountain",
+        "Forest",
+        "Stomping Ground"
+      ],
+      "bad": "With no Mountain or Forest card to reveal it enters tapped.",
+      "without": "One fewer red-green land.",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "As this land enters, you may reveal a Mountain or Forest card from your hand. If you don't, this land enters tapped.\n{T}: Add {R} or {G}."
+    },
+    {
+      "name": "Steam Vents",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Island Mountain for blue or red.",
+      "partners": [
+        "Scion of Draco",
+        "Loot, the Pathfinder",
+        "Scourge of Valkas"
+      ],
+      "bad": "Pay 2 life or it enters tapped.",
+      "without": "One fewer blue-red typed source.",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land — Island Mountain",
+      "text": "({T}: Add {U} or {R}.)\nAs this land enters, you may pay 2 life. If you don't, it enters tapped."
+    },
+    {
+      "name": "Stomping Ground",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Mountain Forest for red or green, fetchable by Wood Elves.",
+      "partners": [
+        "Wood Elves",
+        "Loot, the Pathfinder",
+        "Goldspan Dragon"
+      ],
+      "bad": "Pay 2 life or it enters tapped.",
+      "without": "One fewer red-green typed source.",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land — Mountain Forest",
+      "text": "({T}: Add {R} or {G}.)\nAs this land enters, you may pay 2 life. If you don't, it enters tapped."
+    },
+    {
+      "name": "Sulfur Falls",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Blue or red, untapped with an Island or Mountain.",
+      "partners": [
+        "Island",
+        "Mountain",
+        "Ketria Triome"
+      ],
+      "bad": "As your first land it enters tapped.",
+      "without": "One fewer blue-red land.",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "This land enters tapped unless you control an Island or a Mountain.\n{T}: Add {U} or {R}."
+    },
+    {
+      "name": "Thassa, Deep-Dwelling",
+      "job": "blink",
+      "also": [
+        "answer"
+      ],
+      "quiz": true,
+      "role": "At your end step blink up to one other creature you control; {3}{U} taps another creature.",
+      "partners": [
+        "Loot, the Pathfinder",
+        "Summon: Bahamut",
+        "Wood Elves"
+      ],
+      "bad": "It cannot blink itself, and its blink is an end-step trigger rather than a response to removal.",
+      "without": "One fewer repeatable blink engine.",
+      "qty": 1,
+      "cost": "{3}{U}",
+      "mv": 4,
+      "type": "Legendary Enchantment Creature — God",
+      "text": "Indestructible\nAs long as your devotion to blue is less than five, Thassa isn't a creature.\nAt the beginning of your end step, exile up to one other target creature you control, then return that card to the battlefield under your control.\n{3}{U}: Tap another target creature."
+    },
+    {
+      "name": "Scorched Geyser",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "A blue or red Island Mountain; untapped if you already control two or more basic lands.",
+      "partners": [
+        "Sulfur Falls",
+        "Hinterland Harbor",
+        "Rootbound Crag"
+      ],
+      "bad": "It enters tapped early, when you control fewer than two basic lands.",
+      "without": "One fewer typed blue-red land.",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land — Island Mountain",
+      "text": "({T}: Add {U} or {R}.)\nThis land enters tapped unless you control two or more basic lands."
+    },
+    {
+      "name": "Wood Elves",
+      "job": "mana",
+      "also": [],
+      "quiz": true,
+      "role": "Its entry finds a Forest card: a basic Forest, Breeding Pool, Stomping Ground, Ketria Triome or Cinder Glade.",
+      "partners": [
+        "Deadeye Navigator",
+        "Breeding Pool",
+        "Stomping Ground"
+      ],
+      "bad": "The fetched land follows its own entry conditions: Triome is tapped and shock lands need 2 life to enter untapped.",
+      "without": "One fewer land ramp entry to repeat through blink.",
+      "qty": 1,
+      "cost": "{2}{G}",
+      "mv": 3,
+      "type": "Creature — Elf Scout",
+      "text": "When this creature enters, search your library for a Forest card, put that card onto the battlefield, then shuffle."
+    },
+    {
+      "name": "Yavimaya Coast",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Colourless freely, or green or blue for 1 damage.",
+      "partners": [
+        "Forest",
+        "Island",
+        "Loot, the Pathfinder"
+      ],
+      "bad": "Repeated coloured activations cost life.",
+      "without": "One fewer untapped green-blue source.",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "{T}: Add {C}.\n{T}: Add {G} or {U}. This land deals 1 damage to you."
+    }
+  ],
+  "checklist": {
+    "blue": [
+      "Mountain",
+      "Command Tower",
+      "Exotic Orchard",
+      "Path of Ancestry",
+      "Ketria Triome",
+      "Stomping Ground",
+      "Steam Vents",
+      "Cinder Glade",
+      "Rootbound Crag",
+      "Sulfur Falls",
+      "Game Trail",
+      "Scorched Geyser",
+      "Karplusan Forest",
+      "Shivan Reef",
+      "Arcane Signet",
+      "Fellwar Stone",
+      "Coalition Relic",
+      "Birds of Paradise",
+      "Bloom Tender",
+      "Talisman of Creativity"
+    ],
+    "blue_label": "Red source",
+    "rock": [
+      "Sol Ring",
+      "Arcane Signet",
+      "Mind Stone",
+      "Fellwar Stone",
+      "Coalition Relic",
+      "Thran Dynamo",
+      "Talisman of Creativity"
+    ],
+    "tutor": [
+      "Gamble"
+    ],
+    "engine": [
+      "Quicksilver Amulet",
+      "Belbe's Portal",
+      "The Fire Crystal",
+      "Fable of the Mirror-Breaker // Reflection of Kiki-Jiki",
+      "Urza's Incubator",
+      "Dragonspeaker Shaman",
+      "Dragonlord's Servant",
+      "Sarkhan, Soul Aflame",
+      "Conjurer's Closet",
+      "Thassa, Deep-Dwelling",
+      "Displacer Kitten"
+    ],
+    "combo": [
+      "Deadeye Navigator",
+      "Terror of the Peaks",
+      "Mycosynth Lattice",
+      "Hellkite Tyrant",
+      "Doubling Season",
+      "Sarkhan, Dragonsoul"
+    ],
+    "pairs": [],
+    "lands": {
+      "min": 2,
+      "rocks_for_one": 2,
+      "max": 5
+    },
+    "weak_blue": [
+      "Fellwar Stone",
+      "Exotic Orchard",
+      "Birds of Paradise",
+      "Bloom Tender"
+    ],
+    "not_for_one": [
+      "Coalition Relic",
+      "Thran Dynamo"
+    ],
+    "check_mana": true,
+    "second": {
+      "label": "Green or blue access",
+      "names": [
+        "Forest",
+        "Island",
+        "Command Tower",
+        "Exotic Orchard",
+        "Path of Ancestry",
+        "Ketria Triome",
+        "Breeding Pool",
+        "Stomping Ground",
+        "Steam Vents",
+        "Cinder Glade",
+        "Rootbound Crag",
+        "Hinterland Harbor",
+        "Sulfur Falls",
+        "Rejuvenating Springs",
+        "Game Trail",
+        "Scorched Geyser",
+        "Karplusan Forest",
+        "Shivan Reef",
+        "Yavimaya Coast",
+        "Arcane Signet",
+        "Fellwar Stone",
+        "Coalition Relic",
+        "Birds of Paradise",
+        "Bloom Tender",
+        "Talisman of Creativity"
+      ]
+    },
+    "note": "Keep two to five lands with red and green or blue, plus useful early mana or an engine. One land requires a verified sequence such as untapped Mountain, Sol Ring and Arcane Signet; two uncastable two-mana rocks are not enough. This screen only checks one secondary source, not all three colours: verify green, blue and red for Loot yourself. Conditional mana-creature starts stay open when red access is uncertain; each needs its enabling card and casting sequence."
+  },
+  "hands": [
+    {
+      "id": "h01",
+      "cards": [
+        "Mountain",
+        "Forest",
+        "Island",
+        "Sol Ring",
+        "Quicksilver Amulet",
+        "Goldspan Dragon",
+        "Abrade"
+      ],
+      "call": "keep",
+      "plan": "T1 Mountain, Sol Ring. T2 Forest plus Ring and Mountain cast Amulet. T3 Island: activate Amulet for four, put in Goldspan and attack.",
+      "why": "Three colours, real acceleration and a cheat with a hasty Dragon; it does not need a fourth land for this sequence.",
+      "open": false
+    },
+    {
+      "id": "h02",
+      "cards": [
+        "Forest",
+        "Forest",
+        "Glorybringer",
+        "Lathliss, Dragon Queen",
+        "Terror of the Peaks",
+        "Dragonspeaker Shaman",
+        "Abrade"
+      ],
+      "call": "ship",
+      "plan": "These two Forests cannot cast the red spells or Loot.",
+      "why": "No red or blue source and no castable acceleration.",
+      "open": false
+    },
+    {
+      "id": "h03",
+      "cards": [
+        "Mountain",
+        "Forest",
+        "Island",
+        "Mind Stone",
+        "Conjurer's Closet",
+        "Terror of the Peaks",
+        "Wood Elves"
+      ],
+      "call": "keep",
+      "plan": "T2 Mind Stone. T3 Wood Elves fetching an appropriate Forest card. The fifth mana casts Closet; find another coloured mana to activate Loot after casting it.",
+      "why": "All three colours, a rock, ramp and a blink engine; the expensive cards have a route into play.",
+      "open": false
+    },
+    {
+      "id": "h04",
+      "cards": [
+        "Mountain",
+        "Quicksilver Amulet",
+        "Teeka's Dragon",
+        "Terror of the Peaks",
+        "Helm of the Host",
+        "Seize the Day",
+        "Deadeye Navigator"
+      ],
+      "call": "ship",
+      "plan": "One land cannot cast any setup piece here.",
+      "why": "There is no castable acceleration and the hand needs several land draws.",
+      "open": false
+    },
+    {
+      "id": "h05",
+      "cards": [
+        "Mountain",
+        "Forest",
+        "Island",
+        "Arcane Signet",
+        "Deadeye Navigator",
+        "Terror of the Peaks",
+        "Big Score"
+      ],
+      "call": "keep",
+      "plan": "T2 Signet. With a fourth land T4, five sources cast Terror or Loot; Loot needs another coloured mana for exhaust. Big Score helps build toward Deadeye.",
+      "why": "Three colours, a fixer and cards plus Treasure support the finishing package. It still needs more mana, not an immediate combo.",
+      "open": false
+    },
+    {
+      "id": "h06",
+      "cards": [
+        "Mountain",
+        "Forest",
+        "Deadeye Navigator",
+        "Terror of the Peaks",
+        "Scion of Draco",
+        "Summon: Bahamut",
+        "Lathliss, Dragon Queen"
+      ],
+      "call": "ship",
+      "plan": "Two lands and no blue or acceleration cannot cast the expensive pieces.",
+      "why": "Holding a finish does not pay for it.",
+      "open": false
+    },
+    {
+      "id": "h07",
+      "cards": [
+        "Mountain",
+        "Forest",
+        "Sol Ring",
+        "Arcane Signet",
+        "Scourge of Valkas",
+        "Lathliss, Dragon Queen",
+        "Abrade"
+      ],
+      "call": "keep",
+      "plan": "T1 Mountain, Ring, Signet. T2 Forest gives five mana but only two red sources: Scourge needs a third red source. Loot is castable using Forest, Mountain, Signet and Ring.",
+      "why": "A strong acceleration sequence and access to Temur. Respect Scourge's triple red rather than counting only total mana.",
+      "open": false
+    },
+    {
+      "id": "h08",
+      "cards": [
+        "Command Tower",
+        "Mountain",
+        "Forest",
+        "Island",
+        "Game Trail",
+        "Lightning Bolt",
+        "Abrade"
+      ],
+      "call": "ship",
+      "plan": "The lands can cast Loot on turn five, but leave no mana for its exhaust that turn.",
+      "why": "Five lands and two answers give no acceleration, Dragon or repeatable engine.",
+      "open": false
+    },
+    {
+      "id": "h09",
+      "cards": [
+        "Mountain",
+        "Forest",
+        "Island",
+        "Birds of Paradise",
+        "Fable of the Mirror-Breaker // Reflection of Kiki-Jiki",
+        "Atsushi, the Blazing Sky",
+        "Lightning Bolt"
+      ],
+      "call": "keep",
+      "plan": "T1 Forest, Birds. T2 Mountain and Birds cast Fable. T3 Island plus Birds can supply Atsushi's two red pips.",
+      "why": "A working mana-creature start with all three colours and a Treasure plan.",
+      "open": false
+    },
+    {
+      "id": "h10",
+      "cards": [
+        "Ketria Triome",
+        "Breeding Pool",
+        "Mountain",
+        "Wood Elves",
+        "Lathliss, Dragon Queen",
+        "Scourge of Valkas",
+        "Gamble"
+      ],
+      "call": "keep",
+      "plan": "T1 Triome. T2 Breeding Pool can enter tapped. T3 Mountain and Wood Elves fetch Stomping Ground; pay 2 life if it must be untapped. Work toward Lathliss, then add more Dragons.",
+      "why": "Land ramp fixes the colours and the Dragons form a coherent entry package; it is slower than a Sol Ring start.",
+      "open": false
+    },
+    {
+      "id": "h11",
+      "cards": [
+        "Island",
+        "Island",
+        "Mountain",
+        "Thran Dynamo",
+        "Triple Triad",
+        "Old Gnawbone",
+        "Mycosynth Lattice"
+      ],
+      "call": "ship",
+      "plan": "The shown mana cannot cast the four-mana Dynamo, the green Dragon or triple-red Triad.",
+      "why": "Three lands alone do not make this high-cost, poorly fixed hand functional.",
+      "open": false
+    },
+    {
+      "id": "h12",
+      "cards": [
+        "Mountain",
+        "Arcane Signet",
+        "Mind Stone",
+        "Quicksilver Amulet",
+        "Teeka's Dragon",
+        "Terror of the Peaks",
+        "Helm of the Host"
+      ],
+      "call": "ship",
+      "plan": "The Mountain cannot cast either two-mana rock.",
+      "why": "Two uncastable rocks do not rescue a one-land hand.",
+      "open": false
+    },
+    {
+      "id": "h14",
+      "cards": [
+        "Mountain",
+        "Sol Ring",
+        "Arcane Signet",
+        "Quicksilver Amulet",
+        "Goldspan Dragon",
+        "Big Score",
+        "Abrade"
+      ],
+      "call": "keep",
+      "plan": "T1 Mountain, Ring, Signet. T2 the same four mana casts Amulet. T3 activate Amulet and attack with Goldspan.",
+      "why": "This one-land hand has a fully payable sequence without another land draw; only two colours for Loot are available, but Amulet supplies the Dragon plan.",
+      "open": false
+    },
+    {
+      "id": "h15",
+      "cards": [
+        "Mountain",
+        "Forest",
+        "Island",
+        "Scion of Draco",
+        "Teeka's Dragon",
+        "Helm of the Host",
+        "Planar Bridge"
+      ],
+      "call": "ship",
+      "plan": "Three basic land types make Scion cost six before other discounts. Bridge costs six, and Helm needs another five to equip.",
+      "why": "The colours work, but there is no acceleration or cheap play to reach the expensive threats and activations.",
+      "open": false
+    }
+  ],
+  "third": {
+    "title": "Blink, copies and finishing lines",
+    "intro": "Check the costs and timing. A blink resets a real permanent; tokens do not return. Loot and Deadeye sustain blinks without surplus mana, and Terror turns those entries into damage.",
+    "items": [
+      {
+        "id": "d01",
+        "board": [
+          "Loot, the Pathfinder"
+        ],
+        "hand": [],
+        "mana": "{G}{U}{R}",
+        "tutor": "",
+        "question": "How many exhaust abilities can this untapped Loot activate before it needs an untap or blink?",
+        "options": [
+          "Three",
+          "Two",
+          "One"
+        ],
+        "best": "One",
+        "ok": [],
+        "why": "All three costs include {T}; unused exhaust permissions do not untap Loot.",
+        "wrong": {
+          "Three": "One activation taps Loot; the other two cannot pay {T}.",
+          "Two": "Vigilance prevents attack tapping, not the tap cost of exhaust."
+        },
+        "open": false,
+        "situation": "Loot has no used exhaust abilities and no other cards can untap or blink it."
+      },
+      {
+        "id": "d02",
+        "board": [
+          "Loot, the Pathfinder",
+          "Conjurer's Closet"
+        ],
+        "hand": [],
+        "mana": "{U}",
+        "tutor": "",
+        "question": "What does blinking Loot at your end step restore?",
+        "options": [
+          "Only the draw exhaust",
+          "Nothing until your next turn",
+          "All three exhaust abilities, with Loot untapped"
+        ],
+        "best": "All three exhaust abilities, with Loot untapped",
+        "ok": [],
+        "why": "It is a new object; haste lets it tap immediately if you can pay the coloured cost.",
+        "wrong": {
+          "Only the draw exhaust": "All three permissions reset.",
+          "Nothing until your next turn": "Loot has haste and returns untapped."
+        },
+        "open": false,
+        "situation": "Loot has used all three exhaust abilities over earlier turns."
+      },
+      {
+        "id": "d03",
+        "board": [
+          "Loot, the Pathfinder",
+          "Deadeye Navigator"
+        ],
+        "hand": [],
+        "mana": "{G}{U} floating",
+        "tutor": "",
+        "question": "What can the pair repeat without gaining mana?",
+        "options": [
+          "Make unlimited extra mana",
+          "Draw unlimited cards",
+          "Deal unlimited exhaust damage",
+          "Blink Loot any chosen finite number of times"
+        ],
+        "best": "Blink Loot any chosen finite number of times",
+        "ok": [],
+        "why": "GU: pay G, make GGG, blink for GU, leaving GG. Pay G, make UUU, blink for UU, leaving GU. Re-pair after each return.",
+        "wrong": {
+          "Make unlimited extra mana": "Each pass costs three mana and produces three.",
+          "Draw unlimited cards": "The tap each pass is used for mana; drawing and another reset spend extra mana.",
+          "Deal unlimited exhaust damage": "The damage ability needs a separate tap, red mana and another paid reset."
+        },
+        "open": false,
+        "situation": "Loot is untapped, mana exhaust unused, and paired with Deadeye. Resolve each soulbond trigger; nobody interferes. Stay within one step."
+      },
+      {
+        "id": "d04",
+        "board": [
+          "Loot, the Pathfinder",
+          "Deadeye Navigator",
+          "Terror of the Peaks"
+        ],
+        "hand": [],
+        "mana": "{G}{U} floating",
+        "tutor": "",
+        "question": "What turns the sustainable blink loop into a win?",
+        "options": [
+          "Each returning Loot makes Scourge damage",
+          "Loot draws the library for free",
+          "Terror must deal 2 to Loot",
+          "Each returning Loot makes Terror deal 2 to a chosen target"
+        ],
+        "best": "Each returning Loot makes Terror deal 2 to a chosen target",
+        "ok": [],
+        "why": "Loot is a 2-power creature. Keep the mana-neutral loop going and assign each Terror trigger to opponents.",
+        "wrong": {
+          "Each returning Loot makes Scourge damage": "Loot is not a Dragon.",
+          "Loot draws the library for free": "The loop spends its tap on mana.",
+          "Terror must deal 2 to Loot": "Terror may damage any target; the entering creature supplies the amount."
+        },
+        "open": false,
+        "situation": "The pair is ready for the loop, and opponents have no damage prevention or responses."
+      },
+      {
+        "id": "d05",
+        "board": [
+          "Loot, the Pathfinder",
+          "Helm of the Host"
+        ],
+        "hand": [],
+        "mana": "",
+        "tutor": "",
+        "question": "What does Helm create at the beginning of combat?",
+        "options": [
+          "A legendary Loot you must give up",
+          "A copy sharing the original's used exhausts",
+          "A token you should blink to keep",
+          "A nonlegendary hasty Loot with unused exhausts"
+        ],
+        "best": "A nonlegendary hasty Loot with unused exhausts",
+        "ok": [],
+        "why": "Helm's copy exception avoids the legend rule; the token is a fresh object and has no end-step sacrifice.",
+        "wrong": {
+          "A legendary Loot you must give up": "Helm specifically removes legendary.",
+          "A copy sharing the original's used exhausts": "Used exhaust permissions are not copied.",
+          "A token you should blink to keep": "Blinked tokens do not return."
+        },
+        "open": false,
+        "situation": "Helm was equipped to Loot before combat began."
+      },
+      {
+        "id": "d06",
+        "board": [
+          "Loot, the Pathfinder",
+          "The Fire Crystal",
+          "Scourge of Valkas",
+          "Goldspan Dragon"
+        ],
+        "hand": [],
+        "mana": "{4}{R}{R}",
+        "tutor": "",
+        "question": "Which copy gives the most entry damage?",
+        "options": [
+          "Goldspan Dragon",
+          "Loot, the Pathfinder",
+          "Scourge of Valkas"
+        ],
+        "best": "Scourge of Valkas",
+        "ok": [],
+        "why": "The new Scourge makes two entry triggers, each counting three Dragons: six damage.",
+        "wrong": {
+          "Goldspan Dragon": "It makes one Scourge trigger counting three Dragons: three damage.",
+          "Loot, the Pathfinder": "Loot is not a Dragon, so Scourge does not trigger; its copy also meets the legend rule."
+        },
+        "open": false,
+        "situation": ""
+      },
+      {
+        "id": "d07",
+        "board": [
+          "Loot, the Pathfinder",
+          "Helm of the Host",
+          "Terror of the Peaks",
+          "Goldspan Dragon",
+          "Glorybringer"
+        ],
+        "hand": [],
+        "mana": "{5}",
+        "tutor": "",
+        "question": "Which Helm target compounds entry damage over successive combats?",
+        "options": [
+          "Goldspan Dragon",
+          "Glorybringer",
+          "Loot, the Pathfinder",
+          "Terror of the Peaks"
+        ],
+        "best": "Terror of the Peaks",
+        "ok": [],
+        "why": "The first Terror copy deals five through the original; later copies are seen by more Terrors: 5, then 10, then 15.",
+        "wrong": {
+          "Goldspan Dragon": "Each Goldspan entry makes the original Terror deal 4 to a target you choose; it does not add another Terror.",
+          "Glorybringer": "Each Glorybringer entry makes Terror deal 4 to a target you choose; it does not multiply the damage engine.",
+          "Loot, the Pathfinder": "Each Loot entry makes Terror deal 2 to a target you choose; the new Loot also has unused exhausts."
+        },
+        "open": false,
+        "situation": "It is your main phase before combat. You are choosing a lasting damage engine, not trying to solve a mana shortage."
+      },
+      {
+        "id": "d08",
+        "board": [
+          "Loot, the Pathfinder",
+          "Deadeye Navigator",
+          "Lightning Greaves"
+        ],
+        "hand": [],
+        "mana": "{1}{U}",
+        "tutor": "",
+        "question": "Can paired Loot blink itself while Greaves is on it?",
+        "options": [
+          "No, all blinking targets",
+          "Only if you move Greaves while removal is on the stack",
+          "Yes, its granted blink ability does not target"
+        ],
+        "best": "Yes, its granted blink ability does not target",
+        "ok": [],
+        "why": "Loot activates its own granted ability. Greaves' shroud stops targeted Closet, Thassa or Kitten blinks, but not this ability.",
+        "wrong": {
+          "No, all blinking targets": "Deadeye's granted ability says this creature, not target.",
+          "Only if you move Greaves while removal is on the stack": "Equip is normally sorcery speed, and no move is needed here."
+        },
+        "open": false,
+        "situation": "Deadeye is paired with Loot, and targeted removal aimed at Deadeye is not involved."
+      },
+      {
+        "id": "d09",
+        "board": [
+          "Loot, the Pathfinder",
+          "Conjurer's Closet",
+          "Bygone Colossus"
+        ],
+        "hand": [],
+        "mana": "",
+        "tutor": "",
+        "question": "How do you keep the warped Bygone Colossus past this end step?",
+        "options": [
+          "Resolve warp's exile before blinking",
+          "Blink a token copy instead",
+          "Stack warp's exile first, then Closet's blink"
+        ],
+        "best": "Stack warp's exile first, then Closet's blink",
+        "ok": [],
+        "why": "Closet resolves first. Colossus returns as a new object that warp's delayed exile cannot find.",
+        "wrong": {
+          "Resolve warp's exile before blinking": "Colossus is already exiled when Closet tries to blink its target.",
+          "Blink a token copy instead": "A token does not return from exile."
+        },
+        "open": false,
+        "situation": "You cast Bygone Colossus for its warp cost this turn. Your end step begins; both triggers are yours and nobody interferes."
+      },
+      {
+        "id": "d10",
+        "board": [
+          "Loot, the Pathfinder",
+          "Lathliss, Dragon Queen",
+          "Doubling Season"
+        ],
+        "hand": [
+          "Goldspan Dragon"
+        ],
+        "mana": "{3}{R}{R}",
+        "tutor": "",
+        "question": "How many 5/5 Dragons does Lathliss create when Goldspan enters?",
+        "options": [
+          "One token",
+          "An endless chain",
+          "Two tokens"
+        ],
+        "best": "Two tokens",
+        "ok": [],
+        "why": "Lathliss makes one 5/5 and Season doubles it. Token Dragons do not trigger Lathliss again.",
+        "wrong": {
+          "One token": "Season doubles the token.",
+          "An endless chain": "Lathliss requires another nontoken Dragon."
+        },
+        "open": false,
+        "situation": ""
+      },
+      {
+        "id": "d11",
+        "board": [
+          "Loot, the Pathfinder",
+          "Goldspan Dragon"
+        ],
+        "hand": [],
+        "mana": "One Treasure",
+        "tutor": "",
+        "question": "When should you spend that Treasure if Goldspan will leave before your next turn?",
+        "options": [
+          "After Goldspan leaves, still for two",
+          "Keep it floating into the next turn",
+          "Before Goldspan leaves, for two mana"
+        ],
+        "best": "Before Goldspan leaves, for two mana",
+        "ok": [],
+        "why": "The two-mana ability works while Goldspan remains. Spend that mana in the same step or phase; floating it across a step boundary does not preserve it.",
+        "wrong": {
+          "After Goldspan leaves, still for two": "Without another Goldspan, the ordinary Treasure only makes one.",
+          "Keep it floating into the next turn": "Mana normally empties at step and phase boundaries."
+        },
+        "open": false,
+        "situation": "No replacement effect, another Goldspan or effect preserving mana is present."
+      },
+      {
+        "id": "d12",
+        "board": [
+          "Loot, the Pathfinder",
+          "Draconic Visitor",
+          "Scourge of Valkas",
+          "Atsushi, the Blazing Sky"
+        ],
+        "hand": [],
+        "mana": "",
+        "tutor": "",
+        "question": "Atsushi dies and you choose three Treasures. What happens?",
+        "options": [
+          "Three Treasures and three Dragons",
+          "Three Dragons and no triggers",
+          "Three Treasures and no damage",
+          "Three 5/5 Dragons and 15 Scourge damage"
+        ],
+        "best": "Three 5/5 Dragons and 15 Scourge damage",
+        "ok": [],
+        "why": "Atsushi is gone; Visitor, Scourge and three new tokens make five Dragons. Three triggers each count five.",
+        "wrong": {
+          "Three Treasures and three Dragons": "Visitor replaces the Treasures rather than adding Dragons alongside them.",
+          "Three Dragons and no triggers": "Scourge sees token Dragons too.",
+          "Three Treasures and no damage": "Visitor replaces the artifact tokens."
+        },
+        "open": false,
+        "situation": ""
+      },
+      {
+        "id": "d13",
+        "board": [
+          "Loot, the Pathfinder",
+          "Lathliss, Dragon Queen"
+        ],
+        "hand": [
+          "Scourge of Valkas"
+        ],
+        "mana": "{2}{R}{R}{R}",
+        "tutor": "",
+        "question": "For maximum entry damage, which trigger resolves first?",
+        "options": [
+          "Scourge's own entry trigger",
+          "Neither triggers until combat",
+          "Lathliss's token trigger"
+        ],
+        "best": "Lathliss's token trigger",
+        "ok": [],
+        "why": "The token enters before Scourge's original trigger resolves, so two triggers each count three Dragons: six damage.",
+        "wrong": {
+          "Scourge's own entry trigger": "That deals two first, then the token's trigger deals three: five total.",
+          "Neither triggers until combat": "Both trigger on entering."
+        },
+        "open": false,
+        "situation": ""
+      },
+      {
+        "id": "d14",
+        "board": [
+          "Loot, the Pathfinder",
+          "Belbe's Portal",
+          "Goldspan Dragon",
+          "Scourge of Valkas"
+        ],
+        "hand": [
+          "Thundermaw Hellkite",
+          "Glorybringer",
+          "Lathliss, Dragon Queen"
+        ],
+        "mana": "{3}",
+        "tutor": "",
+        "question": "Portal is set to Dragon. Which clears the flying blockers for this attack?",
+        "options": [
+          "Glorybringer",
+          "Lathliss, Dragon Queen",
+          "Thundermaw Hellkite"
+        ],
+        "best": "Thundermaw Hellkite",
+        "ok": [],
+        "why": "Its entry deals one damage to every opposing flyer and taps those creatures; it also has haste.",
+        "wrong": {
+          "Glorybringer": "Exert can remove at most one non-Dragon blocker after attackers are declared.",
+          "Lathliss, Dragon Queen": "It does not remove the blockers and Portal gives it no haste."
+        },
+        "open": false,
+        "situation": "Each opponent has several 1/1 flying tokens. It is your precombat main phase."
+      },
+      {
+        "id": "d15",
+        "board": [
+          "Fable of the Mirror-Breaker // Reflection of Kiki-Jiki",
+          "Glorybringer"
+        ],
+        "hand": [],
+        "mana": "{1}",
+        "tutor": "",
+        "question": "How do you remove the 4-toughness non-Dragon while keeping the real Glorybringer ready next turn?",
+        "options": [
+          "Exert only the original",
+          "Exert neither",
+          "Copy Glorybringer and exert only the copy"
+        ],
+        "best": "Copy Glorybringer and exert only the copy",
+        "ok": [],
+        "why": "The Reflection copy has haste and is due to be sacrificed anyway; the original need not skip an untap.",
+        "wrong": {
+          "Exert only the original": "It then skips your next untap.",
+          "Exert neither": "There is no four-damage exert trigger."
+        },
+        "open": false,
+        "situation": "Fable is on its untapped Reflection side and can tap. The defending creature can be targeted, and the attack can proceed."
+      },
+      {
+        "id": "d16",
+        "board": [
+          "Loot, the Pathfinder"
+        ],
+        "hand": [
+          "Gamble"
+        ],
+        "mana": "{R} for Gamble; other resources depend on the position.",
+        "tutor": "",
+        "question": "Is a small-hand Gamble a guaranteed way to finish a combo?",
+        "options": [
+          "Yes, searching protects that card",
+          "Yes, Loot can always draw three before Gamble",
+          "No, the random discard can lose the searched card or a held piece"
+        ],
+        "best": "No, the random discard can lose the searched card or a held piece",
+        "ok": [],
+        "why": "Count the hand after the search. The guide favours a large hand, rather than assuming the tutor succeeds.",
+        "wrong": {
+          "Yes, searching protects that card": "Nothing excludes the searched card from the discard.",
+          "Yes, Loot can always draw three before Gamble": "Loot needs an unused draw exhaust, an untap and blue mana."
+        },
+        "open": false,
+        "situation": "This is a general sequencing question; no specific combo completion is assumed."
+      },
+      {
+        "id": "d17",
+        "board": [
+          "Loot, the Pathfinder",
+          "Planar Bridge",
+          "Deadeye Navigator"
+        ],
+        "hand": [],
+        "mana": "{8} for Bridge, plus {G}{U}",
+        "tutor": "Planar Bridge",
+        "question": "What does Bridge find to finish through Loot's blink loop?",
+        "options": [
+          "Triple Triad",
+          "Thran Dynamo",
+          "Mycosynth Lattice",
+          "Terror of the Peaks"
+        ],
+        "best": "Terror of the Peaks",
+        "ok": [],
+        "why": "Bridge puts Terror in directly. Pair Loot with Deadeye, then run the mana-neutral loop for repeated two-damage Terror triggers.",
+        "wrong": {
+          "Triple Triad": "It gives no immediate entry damage.",
+          "Thran Dynamo": "More mana alone is not the damage outlet.",
+          "Mycosynth Lattice": "There is no Tyrant here to complete that line."
+        },
+        "open": false,
+        "situation": "Loot is untapped with unused mana exhaust, paired with Deadeye, and no responses or damage prevention interfere."
+      },
+      {
+        "id": "d18",
+        "board": [
+          "Loot, the Pathfinder",
+          "Doubling Season"
+        ],
+        "hand": [
+          "Sarkhan, Dragonsoul"
+        ],
+        "mana": "{4}{R}{R}",
+        "tutor": "",
+        "question": "What does Sarkhan enter with, and what can he do immediately?",
+        "options": [
+          "Five loyalty; wait two turns",
+          "Ten loyalty, but +2 becomes +4",
+          "Ten loyalty; activate twice without blinking",
+          "Ten loyalty; activate −9"
+        ],
+        "best": "Ten loyalty; activate −9",
+        "ok": [],
+        "why": "Entering loyalty counters are doubled by Season, so the −9 can search out all desired Dragon creature cards.",
+        "wrong": {
+          "Five loyalty; wait two turns": "Season doubles the entering counters.",
+          "Ten loyalty, but +2 becomes +4": "Adding loyalty to pay an activation cost is not an effect and is not doubled.",
+          "Ten loyalty; activate twice without blinking": "The normal once-per-permanent loyalty-activation limit still applies."
+        },
+        "open": false,
+        "situation": "It is your main phase with the stack empty after Sarkhan resolves."
+      },
+      {
+        "id": "d19",
+        "board": [
+          "Loot, the Pathfinder",
+          "Displacer Kitten",
+          "Sarkhan, Dragonsoul"
+        ],
+        "hand": [
+          "Sol Ring"
+        ],
+        "mana": "{1}",
+        "tutor": "",
+        "question": "What can Kitten do when you cast Sol Ring after a loyalty activation?",
+        "options": [
+          "Nothing: Kitten only blinks creatures",
+          "Activate Sarkhan during the Kitten trigger",
+          "Keep the old loyalty total",
+          "Blink Sarkhan; activate the returned walker in your main phase after the stack clears"
+        ],
+        "best": "Blink Sarkhan; activate the returned walker in your main phase after the stack clears",
+        "ok": [],
+        "why": "Kitten can blink a nonland permanent. The returned Sarkhan is a fresh object at starting loyalty, with a fresh activation allowance.",
+        "wrong": {
+          "Nothing: Kitten only blinks creatures": "It targets a nonland permanent.",
+          "Activate Sarkhan during the Kitten trigger": "Loyalty abilities normally require your main phase and an empty stack.",
+          "Keep the old loyalty total": "The new object starts at its starting loyalty, modified by any relevant replacement effects."
+        },
+        "open": false,
+        "situation": "You are in your main phase and do not control Doubling Season."
+      },
+      {
+        "id": "d20",
+        "board": [
+          "Loot, the Pathfinder",
+          "Deadeye Navigator",
+          "Summon: Bahamut"
+        ],
+        "hand": [],
+        "mana": "{1}{U}",
+        "tutor": "",
+        "question": "An opposing enchantment must be removed. What does a Bahamut blink do?",
+        "options": [
+          "Return at its previous chapter",
+          "Nothing: a Saga cannot be a creature blink target",
+          "Return at chapter I and destroy up to one target nonland permanent"
+        ],
+        "best": "Return at chapter I and destroy up to one target nonland permanent",
+        "ok": [],
+        "why": "A new Saga enters with its first lore counter; its chapter I trigger can target the enchantment.",
+        "wrong": {
+          "Return at its previous chapter": "Lore counters are not retained through exile.",
+          "Nothing: a Saga cannot be a creature blink target": "Bahamut is an enchantment creature."
+        },
+        "open": false,
+        "situation": "Deadeye is paired with the real Bahamut, and no other replacement effect changes its lore counters."
+      },
+      {
+        "id": "d21",
+        "board": [
+          "Loot, the Pathfinder",
+          "Planar Bridge",
+          "Hellkite Tyrant"
+        ],
+        "hand": [],
+        "mana": "{8}",
+        "tutor": "Planar Bridge",
+        "question": "What does Bridge fetch to win at your next upkeep?",
+        "options": [
+          "Thran Dynamo",
+          "Terror of the Peaks",
+          "The Fire Crystal",
+          "Mycosynth Lattice"
+        ],
+        "best": "Mycosynth Lattice",
+        "ok": [],
+        "why": "All your permanents become artifacts, so the twenty-artifact condition holds when the upkeep trigger would trigger and when it resolves.",
+        "wrong": {
+          "Thran Dynamo": "That adds only one artifact.",
+          "Terror of the Peaks": "It does not turn the twenty-two permanents into artifacts.",
+          "The Fire Crystal": "That adds only one artifact."
+        },
+        "open": false,
+        "situation": "It is the end step before your turn. You control 22 permanents including five artifacts; nothing leaves before the upkeep trigger resolves."
+      },
+      {
+        "id": "d22",
+        "board": [
+          "Loot, the Pathfinder",
+          "Quicksilver Amulet",
+          "Rhythm of the Wild"
+        ],
+        "hand": [
+          "Old Gnawbone"
+        ],
+        "mana": "{4}",
+        "tutor": "",
+        "question": "You put in Old Gnawbone with Quicksilver Amulet. Can it attack this turn?",
+        "options": [
+          "No: riot works only on creatures you cast",
+          "No: Amulet cannot give haste",
+          "Yes: choose haste for riot"
+        ],
+        "best": "Yes: choose haste for riot",
+        "ok": [],
+        "why": "Riot is how a nontoken creature enters, however it gets there, so choose haste in your main phase before combat.",
+        "wrong": {
+          "No: riot works only on creatures you cast": "Riot applies to every nontoken creature you control as it enters.",
+          "No: Amulet cannot give haste": "The haste comes from Rhythm of the Wild, not from the Amulet."
+        },
+        "open": false,
+        "situation": ""
+      },
+      {
+        "id": "d23",
+        "board": [
+          "Loot, the Pathfinder",
+          "Mycosynth Lattice"
+        ],
+        "hand": [
+          "Vandalblast"
+        ],
+        "mana": "{4}{R}",
+        "tutor": "",
+        "question": "Which use respects this deck's Rule 0 agreement?",
+        "options": [
+          "Overload to remove all their boards",
+          "Overload only destroys their originally printed artifacts",
+          "Cast normally at a chosen opposing nonland artifact"
+        ],
+        "best": "Cast normally at a chosen opposing nonland artifact",
+        "ok": [],
+        "why": "Never overload Vandalblast with Lattice out: overload would destroy every opposing permanent, including lands.",
+        "wrong": {
+          "Overload to remove all their boards": "With Lattice this includes their lands, violating the agreement.",
+          "Overload only destroys their originally printed artifacts": "Lattice makes all their permanents artifacts."
+        },
+        "open": false,
+        "situation": ""
+      },
+      {
+        "id": "d24",
+        "board": [
+          "Loot, the Pathfinder",
+          "Draconic Visitor",
+          "Doubling Season"
+        ],
+        "hand": [
+          "Big Score",
+          "Abrade"
+        ],
+        "mana": "{3}{R}",
+        "tutor": "",
+        "question": "After discarding Abrade to Big Score, what tokens do you get?",
+        "options": [
+          "Four Treasures and four Dragons",
+          "Two Dragons",
+          "An endless chain of Dragons",
+          "Four 5/5 Dragons, no Treasures"
+        ],
+        "best": "Four 5/5 Dragons, no Treasures",
+        "ok": [],
+        "why": "Season doubles the two tokens and Visitor replaces artifact tokens with Dragons; either replacement order gives four Dragons here.",
+        "wrong": {
+          "Four Treasures and four Dragons": "Replacement creates Dragons instead of Treasures.",
+          "Two Dragons": "Season doubles the token count.",
+          "An endless chain of Dragons": "Neither replacement reapplies to the same event, and these cards have no Treasure-on-Dragon-entry trigger."
+        },
+        "open": false,
+        "situation": ""
+      },
+      {
+        "id": "d25",
+        "board": [
+          "Loot, the Pathfinder",
+          "The Fire Crystal",
+          "Fable of the Mirror-Breaker // Reflection of Kiki-Jiki"
+        ],
+        "hand": [],
+        "mana": "{1}",
+        "tutor": "",
+        "question": "Can a newly transformed Reflection tap this turn?",
+        "options": [
+          "Never: it entered this turn",
+          "Yes, for free",
+          "Yes, if it is untapped and you pay {1}"
+        ],
+        "best": "Yes, if it is untapped and you pay {1}",
+        "ok": [],
+        "why": "The Fire Crystal grants haste to all your creatures, including the new Reflection.",
+        "wrong": {
+          "Never: it entered this turn": "Haste permits the tap ability.",
+          "Yes, for free": "Its activation still costs {1}."
+        },
+        "open": false,
+        "situation": "Your Fable has just transformed into an untapped Reflection. No shroud prevents its chosen target."
+      },
+      {
+        "id": "d26",
+        "board": [
+          "Loot, the Pathfinder",
+          "Wood Elves"
+        ],
+        "hand": [],
+        "mana": "",
+        "tutor": "",
+        "question": "Which of these can Wood Elves find?",
+        "options": [
+          "Steam Vents",
+          "Command Tower",
+          "Haven of the Spirit Dragon",
+          "Breeding Pool"
+        ],
+        "best": "Breeding Pool",
+        "ok": [],
+        "why": "It searches for a Forest card, not necessarily a basic Forest; Breeding Pool is Forest Island.",
+        "wrong": {
+          "Steam Vents": "Island Mountain has no Forest type.",
+          "Command Tower": "It has no Forest type.",
+          "Haven of the Spirit Dragon": "It has no Forest type."
+        },
+        "open": false,
+        "situation": "Wood Elves' entry trigger is resolving and each option is still in your library."
+      },
+      {
+        "id": "d27",
+        "board": [
+          "Loot, the Pathfinder",
+          "Scion of Draco",
+          "Bloom Tender",
+          "Mycosynth Lattice"
+        ],
+        "hand": [],
+        "mana": "",
+        "tutor": "",
+        "question": "What mana and protection do these cards provide under Lattice?",
+        "options": [
+          "Loot's colour identity still gives Tender three colours",
+          "Tender sees coloured land production",
+          "Scion still gives Loot hexproof",
+          "Tender makes no mana; Scion grants no colour-based abilities"
+        ],
+        "best": "Tender makes no mana; Scion grants no colour-based abilities",
+        "ok": [],
+        "why": "Lattice makes permanents colourless; no colours remain for those abilities to inspect. Other working sources can still pay coloured costs through Lattice.",
+        "wrong": {
+          "Loot's colour identity still gives Tender three colours": "Tender checks your permanents' colours, not commander identity.",
+          "Tender sees coloured land production": "Producing coloured mana does not make a land coloured.",
+          "Scion still gives Loot hexproof": "Loot is colourless under Lattice."
+        },
+        "open": false,
+        "situation": ""
+      },
+      {
+        "id": "d28",
+        "board": [
+          "Loot, the Pathfinder",
+          "The Fire Crystal",
+          "Terror of the Peaks"
+        ],
+        "hand": [],
+        "mana": "{4}{R}{R} available, and the same after untapping",
+        "tutor": "",
+        "question": "How do you get two Terror copies from two Crystal activations?",
+        "options": [
+          "Copy twice in the same main phase without an untap",
+          "Copy only in your main phase",
+          "Copy in the end step before your turn, then again in your main phase"
+        ],
+        "best": "Copy in the end step before your turn, then again in your main phase",
+        "ok": [],
+        "why": "The first delayed sacrifice waits until the next end step. Untap Crystal on your turn, pay six again; entry damage is five then ten.",
+        "wrong": {
+          "Copy twice in the same main phase without an untap": "The Crystal taps as part of each activation cost.",
+          "Copy only in your main phase": "That gives only one new Terror and five entry damage."
+        },
+        "open": false,
+        "situation": "It is the end step of the player immediately before you. The Crystal is untapped, and no interference prevents either activation."
+      }
+    ]
+  }
+}

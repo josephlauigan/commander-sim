@@ -8,7 +8,6 @@ use crate::engine::cast::discard_worst;
 use crate::engine::mana::{can_pay, pay};
 use crate::engine::repl;
 use crate::engine::stack::{ability_window, trigger_window};
-use crate::engine::tutors::shuffle_library;
 use crate::engine::values::epow;
 use crate::engine::values::once_per_turn;
 use crate::engine::values::{artifact_perms, is_artifact_perm as is_artifact};
@@ -87,7 +86,8 @@ pub(crate) fn godo_wants(g: &Game, p: PlayerId) -> Option<&'static str> {
 /// every Samurai, and there is an additional combat phase (`extra_combats`; the engine caps a turn only at 200 combat
 /// phases, so Godo + Helm of the Host runs until the table is dead).
 fn godo_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
-    if m != src || !live(g, src) {
+    // (the trigger resolves even if Godo has left since: the legend rule takes a copy before it does, CR 603.10)
+    if m != src || g.perm(src).neutered || g.perm(src).phased {
         return Ok(());
     }
     let o = owner(g, src);
@@ -136,7 +136,7 @@ pub fn godo_fetch(g: &mut Game, o: PlayerId) -> Res {
                 lib.remove(i);
             }
         }
-        shuffle_library(g, o);
+        crate::engine::tutors::shuffle_only(g, o); // `tutor_named` was the search
     }
     for c in got {
         crate::glog!(g, "    Godo puts {} onto the battlefield", g.db.get(c).name);
@@ -398,7 +398,7 @@ fn engineer_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         g.player_mut(o).gy.push(c);
         crate::glog!(g, "    Goblin Engineer puts {} into the graveyard", g.db.get(c).name);
     }
-    shuffle_library(g, o);
+    crate::engine::tutors::shuffle_only(g, o); // `tutor_named` was the search
     Ok(())
 }
 
@@ -424,7 +424,9 @@ fn engineer_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !can_pay(g, p, 0, "R", false) {
         return Ok(false);
     }
-    pay(g, p, 0, "R", false)?;
+    if !pay(g, p, 0, "R", false)? {
+        return Ok(false);
+    }
     g.perm_mut(src).tapped = true;
     if !live(g, s) {
         // paying used the artifact (a Lotus Petal): sacrifice the next one, if there is another
@@ -636,7 +638,7 @@ fn thrasher_spare(g: &Game, p: PlayerId) -> bool {
 /// a spare card (`thrasher_spare`) and keeps the card it wants most (`topdeck::desire`). Missing: "noncreature spells
 /// you cast from exile have convoke" (rust/agents/engine-needs-godo.md).
 fn thrasher_main1(g: &mut Game, src: Src, p: PlayerId) -> Res {
-    if owner(g, src) != p || !live(g, src) || g.player(p).library.len() < 2 || !thrasher_spare(g, p) {
+    if owner(g, src) != p || !live(g, src) || !crate::ai::guards::may_draw(g, p, 2) || !thrasher_spare(g, p) {
         return Ok(());
     }
     if !trigger_window(g, p, Some(src), "discard a card, exile the top two, play one", Some(3.0))? {
@@ -713,7 +715,7 @@ fn grid_tax(g: &Game, src: Src, caster: PlayerId, _c: CardId) -> i32 {
 /// **Final Fortune** ({R}{R} instant) and **Last Chance** ({R}{R} sorcery): take an extra turn after this one; at the
 /// beginning of that turn's end step, you lose the game. The resolve queues the extra turn flagged as losing
 /// (`turn::add_extra_turn`; `turn::end_step` ends the game for its taker). Nothing about Oracle is left out.
-fn extra_turn_spell(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
+pub(crate) fn extra_turn_spell(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
     crate::glog!(
         g,
         "  {}: {} resolves (an extra turn follows; the caster loses at its end step)",

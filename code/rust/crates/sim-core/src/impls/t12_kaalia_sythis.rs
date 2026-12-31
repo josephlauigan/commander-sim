@@ -309,7 +309,7 @@ fn rakdos_end(g: &mut Game, src: Src, p: PlayerId) -> Res {
         return Ok(());
     }
     let cols = crate::engine::values::colors_of(g, src);
-    let opps: Vec<PlayerId> = g.opps(o).filter(|&q| !crate::engine::values::player_hexproof_from(g, q, cols)).collect();
+    let opps = crate::engine::values::target_opponents(g, o, cols);
     let Some(q) = max_by(&opps, |q| threat(g, o, q)) else { return Ok(()) };
     if !trigger_window(g, o, Some(src), "target opponent sacrifices two permanents or you draw two", Some(3.0))? {
         return Ok(());
@@ -384,13 +384,13 @@ pub fn evasion_blocked(g: &Game, b: PermId, a: PermId) -> bool {
 // ================================================================== Valgavoth, Terror Eater
 /// is m Valgavoth, Terror Eater ("Ward—Sacrifice three nonland permanents"): a pure check
 pub fn has_sac_ward(g: &Game, m: PermId) -> bool {
-    named(g, m, VALGAVOTH)
+    named(g, m, VALGAVOTH) && crate::engine::chars::abilities_on(g, m)
 }
 
 /// engine/removal.rs `legal_targets`: p can't pay Valgavoth's ward (fewer than three nonland permanents), so it
 /// doesn't aim removal at it
 pub fn ward_blocks(g: &Game, p: PlayerId, m: PermId) -> bool {
-    named(g, m, VALGAVOTH) && ward_fodder(g, p, m).len() < 3
+    has_sac_ward(g, m) && ward_fodder(g, p, m).len() < 3
 }
 
 /// actor's three least valuable nonland permanents (fewer if it has fewer)
@@ -410,7 +410,7 @@ fn ward_fodder(g: &Game, actor: PlayerId, m: PermId) -> Vec<PermId> {
 /// engine/removal.rs `apply_removal`: Ward—Sacrifice three nonland permanents. False: actor doesn't pay (or can't), and
 /// its spell is countered.
 pub fn sac_ward(g: &mut Game, actor: PlayerId, m: PermId) -> Res<bool> {
-    if !named(g, m, VALGAVOTH) || actor == owner(g, m) {
+    if !has_sac_ward(g, m) || actor == owner(g, m) {
         return Ok(true);
     }
     let fod = ward_fodder(g, actor, m);
@@ -498,7 +498,11 @@ fn valg_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<
     let life = g.player(p).life;
     let cs: Vec<(CardId, PlayerId)> = valg_cards(g)
         .into_iter()
-        .filter(|&(c, _)| (g.db.get(c).cmc as i32) + 10 <= life && crate::engine::cast::castable(g, p, c, "exile"))
+        .filter(|&(c, _)| {
+            (g.db.get(c).cmc as i32) + 10 <= life
+                && crate::engine::mana::can_pay_life(g, p, g.db.get(c).cmc as i32)
+                && crate::engine::cast::castable(g, p, c, "exile")
+        })
         .collect();
     let Some((c, q)) = max_by(&cs, |(c, _)| card_worth(g, p, c, false) + g.db.get(c).cmc as f64 * 5.0) else {
         return Ok(vec![]);
@@ -516,6 +520,9 @@ fn valg_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     let mv = g.db.get(c).cmc as i32;
     let ctx = Ctx { owner: Some(q), ..Ctx::default() };
     let cast = crate::engine::cast::cast_held(g, p, c, "lib", "exile", ctx, |h| {
+        if !crate::engine::mana::can_pay_life(h, p, mv) {
+            return Ok(false);
+        }
         h.player_mut(q).exile.take(c);
         if let Some(i) = h.t12_void.iter().position(|&e| e == (c, q)) {
             h.t12_void.remove(i);
@@ -556,7 +563,7 @@ fn vilis_options(g: &mut Game, src: Src, p: PlayerId, _post: Option<bool>) -> Re
         let label = format!("Vilis: -1/-1 on {}", g.perm(t).name);
         return Ok(vec![ability(2.5 + pval(g, t) * 0.3, label, src, vilis_go, t.0 as i64)]);
     }
-    if g.player(p).life < 14 || g.player(p).library.len() < 10 {
+    if g.player(p).life < 14 || !crate::ai::guards::may_draw_keeping(g, p, 2, 10) {
         return Ok(vec![]);
     }
     let t = max_by(&theirs, |m| epow(g, m) as f64).unwrap_or(src);
@@ -566,10 +573,16 @@ fn vilis_options(g: &mut Game, src: Src, p: PlayerId, _post: Option<bool>) -> Re
 
 fn vilis_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     let t = PermId(arg as u32);
-    if !live(g, src) || !can_pay(g, p, 0, "B", false) || g.player(p).life <= 2 {
+    if !live(g, src)
+        || !can_pay(g, p, 0, "B", false)
+        || g.player(p).life <= 2
+        || !crate::engine::mana::can_pay_life(g, p, 2)
+    {
         return Ok(false);
     }
-    pay(g, p, 0, "B", false)?;
+    if !pay(g, p, 0, "B", false)? {
+        return Ok(false);
+    }
     lose_life(g, p, 2, Some(p), "life", Some(false))?;
     let mut t = t;
     if ability_window(
@@ -707,7 +720,9 @@ fn belief_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !can_pay(g, p, 1, "W", false) {
         return Ok(false);
     }
-    pay(g, p, 1, "W", false)?;
+    if !pay(g, p, 1, "W", false)? {
+        return Ok(false);
+    }
     let pl = g.player_mut(p);
     remove_card(&mut pl.hand, c);
     pl.exile.push(c);
@@ -725,13 +740,22 @@ fn weaver_cast(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
     if caster != o || !live(g, src) || x.tapped || x.sick || !g.db.get(c).types.has(Types::ENCHANTMENT) {
         return Ok(());
     }
-    if !DRAW_ENGINES.iter().any(|n| mine(g, o, n).is_some_and(|m| is_ench(g, m))) || !can_pay(g, o, 0, "G", false) {
+    let person = crate::human::is_human(g, o);
+    let can = if person { crate::human::defense::can_pay(g, o, 0, "G") } else { can_pay(g, o, 0, "G", false) };
+    if !DRAW_ENGINES.iter().any(|n| mine(g, o, n).is_some_and(|m| is_ench(g, m))) || !can {
         return Ok(());
     }
     if crate::cardcode::ability_locked(g, src, o) {
         return Ok(());
     }
-    pay(g, o, 0, "G", false)?;
+    if person {
+        let ask = "Weaver of Harmony: pay {G} and tap it to copy the draw trigger?";
+        if !crate::human::defense::may_pay(g, o, 0, "G", "Weaver of Harmony", ask)? {
+            return Ok(());
+        }
+    } else if !pay(g, o, 0, "G", false)? {
+        return Ok(());
+    }
     g.perm_mut(src).tapped = true;
     if ability_window(g, o, Some(src), "copy an enchantment's draw trigger", None, None)? {
         crate::glog!(g, "    Weaver of Harmony copies the draw trigger");

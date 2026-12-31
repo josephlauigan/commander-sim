@@ -6,7 +6,7 @@
 
 use crate::cards::{CardDb, Types};
 use crate::engine::removal::apply_removal;
-use crate::engine::values::{epow, may_target, may_target_player, mv_of, player_hexproof_from, ptypes, pval};
+use crate::engine::values::{epow, may_target, may_target_player, mv_of, ptypes, pval};
 use crate::engine::zones::max_by;
 use crate::flow::Res;
 use crate::hooks::Registry;
@@ -246,8 +246,7 @@ fn host_picks(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> (Vec<usize>, Vec<P
 /// the opponent whose permanents (those `counts`) are worth the most
 fn richest(g: &Game, p: PlayerId, c: CardId, counts: fn(&Game, PermId) -> bool) -> Option<PlayerId> {
     let cols = g.db.get(c).colors;
-    let ok: Vec<PlayerId> =
-        g.opps(p).filter(|&q| legal::player_targetable(g, q) && !player_hexproof_from(g, q, cols)).collect();
+    let ok: Vec<PlayerId> = g.opps(p).filter(|&q| may_target_player(g, p, q, cols)).collect();
     let worth = |q: PlayerId| g.player(q).perms.iter().filter(|&&m| counts(g, m)).map(|&m| pval(g, m)).sum::<f64>();
     max_by(&ok, worth)
 }
@@ -287,8 +286,7 @@ fn settle_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
     crate::engine::removal::apply_wipe(g, p, intern("settle"), Some(c), ctx)?;
     let n = attacking.into_iter().filter(|&m| !g.perm(m).on_bf).count() as u32;
     if n > 0 && !g.over && g.player(q).alive {
-        crate::engine::zones::land_ramp(g, q, n, true)?;
-        crate::engine::tutors::shuffle_library(g, q);
+        crate::engine::zones::land_ramp(g, q, n, true)?; // one search, shuffled
     }
     Ok(intern("gy"))
 }
@@ -539,17 +537,39 @@ fn place(g: &Game, p: PlayerId, c: CardId, slots: &[Slot], picks: &[Pick]) -> Ve
 /// the AI's modes and targets for c, written on the cast; a target that must be chosen and that it has no use for is
 /// still chosen (an opponent's best first)
 fn ai_announce(g: &Game, p: PlayerId, c: CardId, card: &Card, ctx: &mut Ctx) {
+    // (a target its caster already named is kept, ward or no ward: it goes to the first slot that takes it)
+    let chosen = named(card, ctx);
     let (modes, picks) = (card.ai)(g, p, c, ctx);
     if card.choose.0 > 0 {
         ctx.modes = Some(modes);
     }
     let slots = layout(g, p, c, card, ctx);
+    // (one unpaid ward counters all of it, CR 702.21a: none is named that p can't pay on top of those before it,
+    // `ward::pays_all`, unless a slot can be filled by nothing else)
+    let pays =
+        |kept: &[PermId], m: PermId| kept.contains(&m) || crate::engine::ward::pays_all(g, p, &[kept, &[m]].concat());
+    let mut kept: Vec<PermId> = chosen.iter().filter_map(|x| x.0).collect();
+    let mut all = chosen.clone();
+    all.extend(picks.into_iter().filter(|x| !chosen.contains(x)).filter(|&(m, _)| {
+        m.is_none_or(|m| {
+            let ok = pays(&kept, m);
+            kept.extend(ok.then_some(m));
+            ok
+        })
+    }));
+    let picks = all;
     let mut out = place(g, p, c, &slots, &picks);
     for i in 0..slots.len() {
         if out[i] != NONE || !slots[i].required {
             continue;
         }
-        let tg = open_to(g, p, c, &slots, &out, i);
+        let mut tg = open_to(g, p, c, &slots, &out, i);
+        let named: Vec<PermId> = out.iter().filter_map(|x| x.0).collect();
+        let affordable =
+            |t: &Target| matches!(*t, Target::Perm(m) if pays(&named, m)) || matches!(t, Target::Player(_));
+        if tg.iter().any(affordable) {
+            tg.retain(affordable);
+        }
         let theirs = |t: Target| match t {
             Target::Perm(m) => (if g.perm(m).owner == p { -1000.0 } else { 1000.0 }) + pval(g, m),
             Target::Player(q) => {

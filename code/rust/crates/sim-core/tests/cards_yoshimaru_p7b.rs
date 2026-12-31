@@ -684,6 +684,7 @@ fn a_shock_land_a_person_blinks_enters_tapped_when_they_decline_to_pay() {
 fn a_shock_land_the_ais_flickerwisp_returns_untapped_costs_two_life() {
     let mut g = tbl();
     let l = lands(&mut g, P0, "Godless Shrine", 1, true)[0];
+    hand(&mut g, P0, &["Dark Ritual"]); // castable at the end step with the land untapped
     let life = g.player(P0).life;
     perm(&mut g, P0, "Flickerwisp");
     assert!(!g.perm(l).on_bf, "its own tapped land is the AI's pick");

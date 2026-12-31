@@ -11,6 +11,95 @@ put it in), and Thassa's Oracle with Demonic Consultation or Tainted Pact (Under
 line). **First sims 2026-11-26 (Cali, final list: t5 23.6%, t6 34.8%): see the entry of that date.** The findings of the artifacts-and-Dragons list are in `FINDINGS-artifacts-and-dragons-list.md`,
 those of the cEDH list in `FINDINGS-old-list.md`.
 
+## 2026-12-30 (later): Tolaria West, Geist of Saint Thalia, Orim's Chant (JD's choice, from JD's leftover cards; list change only, not simulated)
+- **Swaps:** Morphic Pool => Tolaria West; The Eldest Reborn => Geist of Saint Thalia; Shark Typhoon => Orim's Chant. A package change, not slot for slot.
+- **Why:** JD wants several cost reducers for density, so Pearl Medallion stays beside Geist, and JD chose The Eldest Reborn as the cut.
+- **Jobs gained:** a third cost reducer beside Pearl Medallion and The Wind Crystal (2 => 3, 23% => 33% to see one in 12 cards), and the only one that also covers blue and black noncreature spells; another way to stop a counterspell (protection 8 => 9, 66% => 71%); a land that finds any land late.
+- **Jobs lost:** a Saga that makes each opponent sacrifice and discard, then reanimates (reanimation 5 => 4, 49% => 41%); a flying body that cycles into the graveyard; a land that also makes {B} and enters untapped.
+- **Risks:** graveyard fuel 10 => 9 (75% => 71%), below the recorded minimum of 10, which goes to 9 with JD's cut; Shark Typhoon was a further, uncounted filler. Geist dies to creature removal. One more land enters tapped.
+- **Counts:** enchantment cards 31 => 29 (minimum 24), creatures 16 => 17, black land sources 15 => 14 with fetchlands, average nonland mana value 2.97 => 2.86, Game Changers 11. Every other recorded minimum holds with no number changed.
+- **Ownership:** Morphic Pool was a proxy; The Eldest Reborn is JD's own and leaves every deck; JD's Shark Typhoon goes to Vren in place of a proxy. All three in are JD's own. 77 have, 16 proxy. **Spellbook:** refetched, 2 included and 46 near-misses, unchanged.
+- **Plan file:** The Eldest Reborn and Shark Typhoon leave their sets; no card takes their place there.
+- **Guide:** four lines about Hullbreaker Horror, left behind under Thassa when the Horror went to Vren, are gone.
+- **Engine facts (after the verdict):** none of the three is below Full-auto; Geist is not hand-verified. Tolaria West's transmute resolves without using the stack, so nobody can respond to it; open for JD, not accepted.
+- **KB:** `cardgen find --name NAME --full` for the cards in and out; `cardgen census --deck tymna_esior` on the new list (data 2026-12-27, roles rules-only; `?` role tags unreviewed).
+
+## 2026-12-30: Thassa, Deep-Dwelling and Overlord of the Mistmoors (JD's choice; list change only, not simulated)
+- **Swaps:** Hullbreaker Horror => Thassa, Deep-Dwelling; Elspeth Tirel => Overlord of the Mistmoors.
+- **Why:** the Horror is one of Vren's three giants; Elspeth goes to spares.
+- **Jobs lost:** a bounce with every spell, and the way to take back a donated Illusions of Grandeur; a planeswalker that gains 1 life for each creature.
+- **Jobs gained:** a blink each end step (Skyclave Apparition, Restoration Angel, Spirited Companion, the Overlord; it also keeps a stolen creature for good); two 2/1 fliers on entering and on each attack. Both are enchantments that Replenish returns.
+- **Counts:** enchantment cards 29 => 31, creatures 15 => 16, planeswalkers 1 => 0, Game Changers 11 (Bracket 5). Every recorded minimum holds with no number changed.
+- **Ownership:** both in are JD's. **Spellbook:** refetched; included 3 => 2 (the false match with Hullbreaker Horror is gone; Parallax Wave with Opalescence or Starfield of Nyx stays), near-misses 48 => 46.
+- **KB:** `cardgen find --name NAME --full` for the cards in and out; `cardgen census --deck tymna_esior` on the new list (data 2026-12-27, roles rules-only; `?` role tags unreviewed).
+
+## 2026-12-29 (later): Chrome Mox => Oppression (JD's choice; list change only, not simulated)
+- **Why:** JD wanted Oppression in for a proxy and chose the Mox; it is the only nonland proxy whose cut breaks no recorded minimum.
+- **Job lost:** a free coloured mana source (nonland ramp 8 => 7, at least one in 12 of 98 cards 66% => 61%; fixing 4 => 3, 41% => 33%), and the unbounded mana loop of Hullbreaker Horror with Sol Ring. Sol Ring with Arcane Signet or Talisman of Hierarchy still breaks even, so the Shark Typhoon loop stays.
+- **Job gained:** a discard for every spell, ours included: a graveyard filler that is itself an enchantment, and pressure on hands (discard 2 => 3, 23% => 33%). An enchantment discarded to Replenish's own trigger comes back with it.
+- **Risks:** it works against holding Test of Endurance, Illusions, Donate and Teferi's Protection together, and each counterspell costs us another card; {B}{B} in the colour with the fewest sources.
+- **Verdict:** a package change, not slot for slot, and an experiment rather than a clear upgrade: speed for a grinding piece.
+- **Counts:** enchantment cards 28 => 29, artifacts 7 => 6, Game Changers 12 => 11 (still Bracket 5), black pips 13 => 15, {B}{B} cards 2 => 3, average nonland mana value 2.94 => 2.99. All recorded minimums hold with no number changed.
+- **Ownership:** Chrome Mox was `proxy`; Oppression is `have` (JD's copy, usg 143). 77 have, 17 proxy. **Spellbook:** refetched; still 3 included, near-misses 49 => 48. One of the three is a false match: Hullbreaker Horror with Sol Ring and a permanent castable for {C}, where the only such permanent left is Sol Ring itself (`KNOWN_GAPS` in `sim-core/tests/spellbook.rs`). The real ones are Parallax Wave with Opalescence or Starfield of Nyx.
+- **Plan file:** Chrome Mox leaves the turn<=4 mana row; Oppression is in no set.
+- **Engine facts (after the verdict):** both are Full; Oppression's AI rule was written for Kefka's deck. No sim.
+- **KB:** `cardgen find --name Oppression --full`; `cardgen census --deck tymna_esior --swap "Chrome Mox=>Oppression"` (data 2026-12-27, roles rules-only; Chrome Mox's tags unreviewed).
+
+## 2026-12-29: bracket label none => 5 (JD's bracket audit; no list change)
+- Bracket 5 (Unlimited) under Wizards' 2026-12-14 Brackets update: Bracket 4 stops at six Game Changers and the list has twelve Game Changers (one Permanent Fast Mana). Tiers unchanged.
+
+## 2026-12-27 (later): Solitude => Hullbreaker Horror (JD's choice; list change only, not simulated)
+- **Why:** JD got a Hullbreaker Horror and asked which deck fits it; this one, with the cut from the proxies. The other nonland proxies (Enlightened Tutor, Starfield of Nyx, Teferi's Protection) are in confirmed counts at their floor.
+- **Job lost:** a flash creature that exiles a creature, free by evoke, and a lifelink body.
+- **Job gained:** a second big creature to reanimate; a donated Illusions of Grandeur returns to our hand and its holder loses 20; each spell we cast can return an opposing spell (a counterspell included) or a nonland permanent.
+- **Loops (card text):** Sol Ring and Chrome Mox return each other for a net {C} each time; Sol Ring with Arcane Signet or Talisman of Hierarchy breaks even; Shark Typhoon turns either into any number of Sharks.
+- **Risks:** seven mana, and one free answer fewer at t5-t6.
+- **Roles (at least one in 12 cards, about turn 5; hypergeometric, 98-card library):** creature answers 7 => 6 (61% => 55%); big reanimation targets 1 => 2 (12% => 23%). No confirmed count moves.
+- **Counts:** creatures 15, enchantment cards 28, lands 28, Game Changers 12 unchanged; white pips 48 => 46, blue 28 => 30, {W}{W} cards 15 => 14, {U}{U} cards 7 => 8; average mana value 2.91 => 2.94.
+- **Checks:** Hullbreaker Horror is Commander-legal, identity U, not a Game Changer; Solitude was in the `tymna_esior` list on origin/main (bb770d86a). `cardgen validate` passes; `cardgen ownership --check` 0 errors. Commander Spellbook refetched 2026-12-27: 3 included combinations (2 before); the new one is Hullbreaker Horror with Sol Ring and a permanent castable for {C}.
+- **Ownership:** Hullbreaker Horror `have` (no printing line yet); Solitude was `proxy`. Proxies 16 => 15.
+- **Plan file:** Solitude leaves `pieces` and the midrange `prio` row; Hullbreaker Horror is in no set.
+- **Engine facts (after the verdict):** Hullbreaker Horror is Full; Donate is Unmodeled and Illusions of Grandeur Partial, so a sim would not show that line. In practice mode Hullbreaker Horror's cast trigger resolves without asking the person (a known gap in `practice_trigger_probe.rs`, open for JD, not accepted). No engine sim has run on this change.
+- **KB:** `cardgen find --name NAME --full` for both cards; `cardgen census --swap` (data 2026-12-27, roles rules-only).
+
+## 2026-12-27: the Jin-Gitaxias deck is broken up; four swaps (JD's choice; list change only, not simulated)
+- **Why:** JD broke up the Jin deck so its real cards replace proxies in the other decks. JD chose the swaps; cuts were proxies first.
+- **Out => In:** Archangel of Thune => Jin-Gitaxias, Progress Tyrant; Imperial Seal => Muddle the Mixture; Darkslick Shores => Talon Gates of Madara; Three Blind Mice => Shark Typhoon.
+- **Job lost:** a lifelink body and counters for every life gain; a one-mana any-card tutor; an untapped blue-black land; a Saga for the graveyard (JD's own card).
+- **Job gained:** the best reanimation target in the deck (Entomb, then Dance of the Dead), which counters one opposing spell a turn; a counterspell that is also a tutor for mana value 2; a land that phases a creature out; an enchantment that cycles into the graveyard at instant speed.
+- **Roles (at least one in 12 cards, about turn 5; hypergeometric, 98-card library):** tutors 7 => 6 (61% => 55%), 7 with the transmute; protection 9 => 10 (71% => 75%); life gain 5 => 4 (49% => 41%); graveyard fuel 11 => 11 with Shark Typhoon (the recorded count, which does not name it, is 10, its floor).
+- **Counts:** enchantment cards 28 (28); instants 17 => 18; sorceries 6 => 5; blue pips 23 => 28, white 51 => 48, black 14 => 13; land sources {U} 15 => 14, {B} 13 => 12; Game Changers 13 => 12. Total mana value 203 => 209. The land model in the guide was not re-run.
+- **Checks:** every card in is Commander-legal and inside the colour identity (`cardgen validate`); every card out was in this deck's list on origin/main (db3071839); `cardgen ownership --check` 0 errors. Commander Spellbook refetched 2026-12-27: 2 included combinations as before.
+- **Engine facts (after the verdict):** all four are Full. The plan file drops the three cards that left; Jin-Gitaxias and Muddle the Mixture have no row. No engine sim has run on this change.
+- **KB:** `cardgen find --name NAME --full` for the cards in and out; `cardgen validate`; `cardgen ownership --check`.
+
+## 2026-12-26: Court of Cunning => Karmic Justice (JD's choice; list change only, not simulated)
+- **Why:** JD asked which deck fits Karmic Justice best. This one: 28 enchantments, enchantment removal on Test of Endurance as a named weakness, Enlightened Tutor to find it and three cards that return it. The cut is a proxy at the same mana value and type.
+- **Job lost:** the monarch, and a self-mill of two (ten as the monarch) each upkeep.
+- **Job gained:** whenever an opponent's spell or ability destroys a noncreature permanent of ours, we may destroy a permanent of theirs. A deterrent, not protection: the destroyed card is still gone.
+- **Limits:** nothing against exile, bounce or sacrifice; nothing for our non-Aura enchantments while Opalescence or Starfield of Nyx (five enchantments) makes them creatures.
+- **Roles (at least one in 12 cards, about turn 5; hypergeometric, 98-card library):** graveyard fuel 12 => 11 (81% => 78%; confirmed min 10).
+- **Counts:** enchantments 28, lands 28, Game Changers unchanged; white pips 49 => 50, blue 25 => 23, {U}{U} cards 6 => 5.
+- **Checks:** Karmic Justice is Commander-legal, identity W, not a Game Changer; Court of Cunning was in the `tymna_esior` list on origin/main (3e5e880a5).
+- **Plan file:** Karmic Justice takes Court of Cunning's place in `enchantments`.
+- **Ownership:** Karmic Justice `have` (printing wot 65); Court of Cunning was `proxy`. Proxies 20 => 19.
+- **Engine facts (after the verdict):** Karmic Justice is Full; Court of Cunning was Unmodeled. No engine sim has run on this change.
+- **KB:** `cardgen find --name NAME --full` for Karmic Justice, Court of Cunning and Opalescence; `cardgen census --swap` (data 2026-12-23, roles rules-only).
+
+## 2026-12-24: Idyllic Tutor => The Wind Crystal (JD's choice; list change only, not simulated)
+- **Why:** JD owns The Wind Crystal and wants it in this deck; the cut comes from the proxies, as JD asked. It reverses keeping all eight tutors (2026-12-21).
+- **Out => In:** a tutor for a life doubler and cost reducer, mana value 3 => 4: a package change, not slot for slot.
+- **Job lost:** an enchantment tutor to hand (Test of Endurance, Illusions of Grandeur, Starfield of Nyx).
+- **Job gained:** Illusions of Grandeur gives 40, so Test of Endurance's 50 is in reach from 10 life; every other gain is doubled (after Leyline of Hope's +1); white spells cost {1} less, a second Pearl Medallion; {4}{W}{W}, {T}: flying and lifelink for the team, for Tymna's draw.
+- **Risks:** four mana that does little alone at t5-t6; it is not an enchantment, so Replenish does not return it.
+- **Roles (at least one in 12 cards, about turn 5; hypergeometric, 98-card library):** tutors 8 => 7 (66% => 61%). Court of Cunning, the other close proxy cut, stays as self-mill for Replenish.
+- **Counts:** artifacts 6 => 7, sorceries 7 => 6; enchantments 28, lands 28, Game Changers 12 unchanged; white pips 48 => 49, {W}{W} cards 15 => 16.
+- **Checks:** The Wind Crystal is Commander-legal, identity W, not a Game Changer; Idyllic Tutor was in the `tymna_esior` list on origin/main (59c188f9f). Commander Spellbook refetched 2026-12-24: the same 2 included combinations, 46 near-misses (47 before). The Wind Crystal is in one (Appa, Steadfast Guardian with Restoration Angel and Pearl Medallion: infinite creature tokens).
+- **Plan file:** Idyllic Tutor leaves the `tutors` row of `code/data/plans/tymna_esior.toml`.
+- **Ownership:** The Wind Crystal `have` (printing fin 330); Idyllic Tutor was `proxy`. Proxies 21 => 20.
+- **Engine facts (after the verdict):** The Wind Crystal is Full-auto (compiled, not hand-verified). No engine sim has run on this change.
+- **KB:** `cardgen find --name NAME --full` for The Wind Crystal, Idyllic Tutor, Court of Cunning and Leyline of Hope (data 2026-12-23, roles rules-only).
+
 ## 2026-12-21 (later): Mana Vault => Abeyance (JD's choice; list change only, not simulated)
 - **Why:** protecting the sorcery-speed Replenish turn (and the Donate turn) is a weakness this guide names ("a counterspell on the Replenish turn"), and one protection card is not always in hand: the role needs copies. With eight protection cards (Counterspell, Force of Will, Fierce Guardianship, Dovin's Veto, Silence, Grand Abolisher, Samut, Tyrant of Naktamun, Ephemerate counted as the guide lists them, Ephemerate for creatures only) one is in the first 12 cards (about turn 5) 66.3% of the time; with nine, 70.8% (hypergeometric, 98-card library). Counting the cards that stop a player on your turn (Silence, Grand Abolisher, Samut), three => four with Abeyance (one player only): about 33% => 41%. JD, 2026-12-21: "i will not always be drawing a single card in my deck. so i want to make sure i have multiple cards that do similar roles."
 - **Out => In:** Mana Vault (`proxy`) => Abeyance (`have`, JD's copy). Not slot for slot (fast mana for protection): a small package change.

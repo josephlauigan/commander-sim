@@ -20,6 +20,7 @@ pub mod chars;
 pub mod choice;
 pub mod combat;
 pub mod control;
+pub mod damage;
 pub mod dungeon;
 pub mod exile;
 pub mod gycast; // --- gycast (2026-12-13): casting from a graveyard by permission, flashback and escape prices
@@ -31,6 +32,7 @@ pub mod pool;
 pub mod removal;
 pub mod repl;
 mod required;
+pub mod shock;
 pub mod stack;
 pub mod turn;
 pub mod tutors;

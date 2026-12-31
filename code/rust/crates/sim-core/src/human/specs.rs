@@ -9,6 +9,7 @@
 //!
 //! Never reached for an AI seat.
 
+use super::cards::pick_perm;
 use super::{Target, choices, legal, mana};
 use crate::cards::{Colors, Types};
 use crate::engine::values::{protected_from, untargetable};
@@ -76,6 +77,10 @@ pub enum Ask {
     Overload,
     /// Galadriel's Dismissal: a target creature, or kicked {2}{W}: a target player; `ctx.mode` = kicked when kicked
     Dismissal,
+    /// Constant Mists' buyback: you may sacrifice a land as you cast it; `ctx.mode` = buyback
+    Buyback,
+    /// Amazing Acrobatics: one or two target creatures -> `ctx.perms`
+    Tap,
 }
 
 const SPLATTER: &[(&str, &str)] =
@@ -95,6 +100,7 @@ pub fn spec(name: &str) -> Option<&'static [Ask]> {
         "Blood on the Snow" => &[Ask::Mode(BLOOD)],
         "Comet Storm" => &[Ask::Comet],
         "Sign in Blood" => &[Ask::Target(Tk::Player)],
+        "Twisted Image" | "Wild Ride" => &[Ask::Target(Tk::Creature)],
         "Cost of Brilliance" | "Painful Lesson" | "Peer into the Abyss" | "Decorum Dissertation" => {
             &[Ask::Target(Tk::Player)]
         }
@@ -116,6 +122,10 @@ pub fn spec(name: &str) -> Option<&'static [Ask]> {
         "Akroma's Will" => &[Ask::Will],
         "Winds of Abandon" => &[Ask::Overload],
         "Galadriel's Dismissal" => &[Ask::Dismissal],
+        "Constant Mists" => &[Ask::Buyback],
+        "Dizzy Spell" | "Icy Reception" => &[Ask::Target(Tk::Creature)],
+        "Heroic Sacrifice" => &[Ask::Target(Tk::OwnCreature)],
+        "Amazing Acrobatics" => &[Ask::Tap],
         _ => return None,
     })
 }
@@ -125,6 +135,7 @@ pub fn spec(name: &str) -> Option<&'static [Ask]> {
 pub struct Costs {
     pub sac: Option<PermId>,
     pub discard: Option<CardId>,
+    pub land: Option<PermId>,
 }
 
 /// The outcome of the questions before payment.
@@ -138,6 +149,9 @@ pub enum Pre {
 
 fn perm_cands(g: &Game, p: PlayerId, c: CardId, kind: Tk) -> Vec<PermId> {
     let pips = g.db.get(c).colors;
+    if kind == Tk::Fighting {
+        return crate::impls::yoshimaru_p7::combatants(g, p, pips);
+    }
     let mut out = vec![];
     for q in g.players.iter().filter(|q| q.alive) {
         for &m in &q.perms {
@@ -149,8 +163,7 @@ fn perm_cands(g: &Game, p: PlayerId, c: CardId, kind: Tk) -> Vec<PermId> {
                 Tk::CreatureOrPw => cr || pw,
                 Tk::OwnCreature => cr && x.owner == p,
                 Tk::OppCreature => cr && x.owner != p,
-                Tk::Fighting => cr && (g.in_combat.contains(&m) || g.blocking.contains(&m)),
-                Tk::Player => false,
+                Tk::Player | Tk::Fighting => false,
             };
             if !ok || x.phased || (x.owner != p && (untargetable(g, m) || protected_from(g, m, pips))) {
                 continue;
@@ -214,8 +227,9 @@ fn my_creatures(g: &Game, p: PlayerId, not: Option<PermId>) -> Vec<PermId> {
     g.player(p).perms.iter().copied().filter(|&m| g.is_creature(m) && !g.perm(m).phased && Some(m) != not).collect()
 }
 
-fn players(g: &Game) -> Vec<PlayerId> {
-    g.players.iter().filter(|q| legal::player_targetable(g, q.id) && q.alive).map(|q| q.id).collect()
+/// the players a spell or ability of p's may target (`values::may_target_player`)
+fn players(g: &Game, p: PlayerId, colours: Colors) -> Vec<PlayerId> {
+    crate::engine::values::target_players(g, p, colours)
 }
 
 /// A creature with a counter, or Equipment/an Aura of yours attached (Lethal Throwdown's "modified").
@@ -229,7 +243,7 @@ pub fn problem(g: &Game, p: PlayerId, c: CardId) -> Option<String> {
     let Some(asks) = spec(&d.name) else { return generic_problem(g, p, c) };
     for a in asks {
         match *a {
-            Ask::Target(Tk::Player) if players(g).is_empty() => {
+            Ask::Target(Tk::Player) if players(g, p, d.colors).is_empty() => {
                 return Some(format!("{} has no legal target.", d.name));
             }
             Ask::Target(k) if k != Tk::Player && perm_cands(g, p, c, k).is_empty() => {
@@ -280,21 +294,12 @@ pub fn target_player_effect(g: &Game, c: CardId) -> Option<&'static str> {
     })
 }
 
-/// the players a person may name for `who` (seat order): alive, not protected from everything (Ring, life lock) and not
-/// hexproof from the spell's colours; you too for "target player", never for "target opponent"
+/// the players a person may name for `who` (seat order), by `values::may_target_player`; you too for "target player",
+/// never for "target opponent"
 fn target_player_cands(g: &Game, p: PlayerId, c: CardId, who: &str) -> Vec<PlayerId> {
-    let cols = g.db.get(c).colors;
-    g.players
-        .iter()
-        .filter(|q| q.alive)
-        .map(|q| q.id)
-        .filter(|&q| {
-            (q == p && who == "target_player")
-                || (q != p
-                    && legal::player_targetable(g, q)
-                    && !crate::engine::values::player_hexproof_from(g, q, cols))
-        })
-        .collect()
+    let mut out = players(g, p, g.db.get(c).colors);
+    out.retain(|&q| q != p || who == "target_player");
+    out
 }
 
 /// `problem` for a card with no `spec` row: a compiled target-player spell with nobody to name
@@ -337,7 +342,7 @@ pub fn choose_pre(g: &Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> Res<Pre> {
     for a in asks {
         match *a {
             Ask::Target(Tk::Player) => {
-                let ps = players(g);
+                let ps = players(g, p, g.db.get(c).colors);
                 let t: Vec<Target> = ps.iter().map(|&q| Target::Player(q)).collect();
                 let pr = format!("{name}: choose a target (player)");
                 let Some(k) = choices::choose(g, p, "target", &pr, &labels_of(g, p, &t), Some("cancel"), None)? else {
@@ -521,6 +526,32 @@ pub fn choose_pre(g: &Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> Res<Pre> {
                     ctx.target = Some(ms[k]);
                 }
             }
+            Ask::Buyback => {
+                let lands = g.player(p).lands.clone();
+                let pr = format!("{name}: buyback — sacrifice which land? (none: no buyback)");
+                if let Some(l) = pick_perm(g, p, "choose", &pr, &lands, Some("none"))? {
+                    costs.land = Some(l);
+                    ctx.mode = Some(intern("buyback"));
+                }
+            }
+            Ask::Tap => {
+                let ms = perm_cands(g, p, c, Tk::Creature);
+                if ms.is_empty() {
+                    continue; // (the counter mode, or nothing to tap)
+                }
+                for i in 0..2 {
+                    let rest: Vec<PermId> = ms.iter().copied().filter(|m| !ctx.perms.contains(m)).collect();
+                    let pr = format!("{name}: tap which creature? ({} of up to 2)", i + 1);
+                    let done = if i == 0 { "cancel" } else { "no more" };
+                    let Some(m) = pick_perm(g, p, "target", &pr, &rest, Some(done))? else {
+                        if i == 0 {
+                            return Ok(Pre::Cancel);
+                        }
+                        break;
+                    };
+                    ctx.perms.push(m);
+                }
+            }
             Ask::Dismissal => {
                 // kicker {2}{W}: each creature target player controls phases out instead of one target creature
                 let can = mana::card_cost_problem(g, p, c, 2, "WW").is_none();
@@ -538,7 +569,7 @@ pub fn choose_pre(g: &Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> Res<Pre> {
                     kicked = k == 1;
                 }
                 if kicked {
-                    let ps = players(g);
+                    let ps = players(g, p, g.db.get(c).colors);
                     let t: Vec<Target> = ps.iter().map(|&q| Target::Player(q)).collect();
                     let pr = format!("{name}: choose a target (player)");
                     let Some(k) = choices::choose(g, p, "target", &pr, &labels_of(g, p, &t), Some("cancel"), None)?
@@ -570,6 +601,10 @@ pub fn choose_pre(g: &Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> Res<Pre> {
 /// Pay the additional costs chosen in `choose_pre`, once the mana is paid.
 pub fn pay_costs(g: &mut Game, p: PlayerId, c: CardId, costs: &Costs) -> Res {
     let name = g.db.get(c).name.to_string();
+    if let Some(l) = costs.land {
+        crate::glog!(g, "  {} sacrifices {} for {name} (buyback)", g.player(p).name, g.db.get(g.perm(l).card()).name);
+        crate::impls::lands::sac_land(g, p, l)?;
+    }
     if let Some(f) = costs.sac {
         crate::glog!(g, "  {} sacrifices {} for {name}", g.player(p).name, g.perm(f).name);
         zones::die(g, f, "sac")?;
@@ -580,15 +615,61 @@ pub fn pay_costs(g: &mut Game, p: PlayerId, c: CardId, costs: &Costs) -> Res {
     Ok(())
 }
 
-/// What comes out of the mana left in the pool (X, kicks) and the targets that depend on it. Pays that mana.
-/// `no_x`: cast without paying the mana cost, so X is 0 (CR 107.3b)
-pub fn choose_post(g: &mut Game, p: PlayerId, c: CardId, ctx: &mut Ctx, no_x: bool) -> Res {
+/// The price of the spell being cast, while its X and kickers are chosen. Nothing is paid here: each choice is added to
+/// the one total, which is paid at once (CR 601.2b, 601.2f)
+pub struct Price<'a> {
+    /// the whole price with `more` generic mana and `syms` symbols of additional cost in the total
+    pub at: &'a dyn Fn(&Game, u32, &str) -> (u32, String),
+    /// what the choices so far have added
+    pub add: (u32, String),
+    /// cast without paying its mana cost: X = 0 (CR 107.3b)
+    pub x_locked: bool,
+    /// the cap a graveyard permission puts on X
+    pub x_cap: u32,
+    /// the life the cast's other costs take (Toxic Deluge's X, a graveyard permission's life)
+    pub life: i32,
+}
+
+impl Price<'_> {
+    /// can the whole price, with `more` and `syms` added to what has been chosen, be paid: from the pool, and with life
+    /// where a symbol takes it (`legal::payment_ways`)
+    pub fn payable(&self, g: &Game, p: PlayerId, c: CardId, more: u32, syms: &str) -> bool {
+        let (gn, pips) = (self.at)(g, self.add.0 + more, &format!("{}{syms}", self.add.1));
+        !crate::human::legal::payment_ways(g, p, c, gn, &pips, self.life).is_empty()
+    }
+
+    /// the largest n, at most `cap`, for which `per` * n more generic mana is still payable (0 when nothing is)
+    pub fn most(&self, g: &Game, p: PlayerId, c: CardId, per: u32, cap: u32) -> u32 {
+        let fits = |n: u32| self.payable(g, p, c, per.saturating_mul(n), "");
+        if cap == 0 || !fits(0) {
+            return 0;
+        }
+        let (mut low, mut high) = (0, 1);
+        while high < cap && fits(high) {
+            (low, high) = (high, high.saturating_mul(2).min(cap));
+        }
+        if fits(high) {
+            return high;
+        }
+        while high - low > 1 {
+            let mid = low + (high - low) / 2;
+            if fits(mid) { low = mid } else { high = mid }
+        }
+        low
+    }
+}
+
+/// the most mana a person can be asked to choose an amount of
+pub const X_MOST: u32 = 1 << 20;
+
+/// What comes out of the pool beyond the mana cost (X, kicks) and the targets that depend on it, added to `price`
+pub fn choose_post(g: &mut Game, p: PlayerId, c: CardId, ctx: &mut Ctx, price: &mut Price) -> Res {
     let name = g.db.get(c).name.to_string();
     let Some(asks) = spec(&name) else { return Ok(()) };
     for a in asks {
         match *a {
             Ask::X => {
-                let top = if no_x { 0 } else { g.player(p).pool.total() };
+                let top = if price.x_locked { 0 } else { price.most(g, p, c, 1, price.x_cap) };
                 let x = if top > 0 {
                     let labels: Vec<String> = (0..=top).map(|x| format!("X = {x}")).collect();
                     let pr = format!("{name}: choose X (paid from what is left in your pool)");
@@ -596,23 +677,22 @@ pub fn choose_post(g: &mut Game, p: PlayerId, c: CardId, ctx: &mut Ctx, no_x: bo
                 } else {
                     0
                 };
-                mana::pay_card_from_pool(g, p, c, x, "");
+                price.add.0 += x;
                 ctx.x = x as i32;
             }
             Ask::Kick(pips) => {
-                let ok = mana::card_cost_problem(g, p, c, 0, pips).is_none();
+                let ok = price.payable(g, p, c, 0, pips);
                 let pr = format!("{name}: pay the kicker {{{pips}}}?");
                 let labels = vec![format!("kick it ({{{pips}}})"), "no kicker".to_string()];
                 if ok && choices::choose(g, p, "choose", &pr, &labels, None, None)? == Some(0) {
-                    mana::pay_card_from_pool(g, p, c, 0, pips);
+                    price.add.1.push_str(pips);
                     ctx.kicks = 1;
                 }
             }
             Ask::Comet => {
                 // {X}{R}{R}, multikicker {1}: X damage to each of 1 + kicks distinct targets
-                let pool = g.player(p).pool.total();
                 let tg = choices::damage_targets(g, p, Colors::from_letters("R"));
-                let max_k = (pool as usize).min(tg.len().saturating_sub(1));
+                let max_k = price.most(g, p, c, 1, tg.len().saturating_sub(1) as u32) as usize;
                 let labels: Vec<String> = (0..=max_k)
                     .map(|k| match k {
                         0 => "no kicker: 1 target".to_string(),
@@ -622,11 +702,12 @@ pub fn choose_post(g: &mut Game, p: PlayerId, c: CardId, ctx: &mut Ctx, no_x: bo
                     .collect();
                 let pr = format!("{name}: multikicker {{1}}: how many times?");
                 let k = choices::choose(g, p, "choose", &pr, &labels, None, None)?.unwrap_or(0);
-                let rest = if no_x { 0 } else { pool - k as u32 };
+                price.add.0 += k as u32;
+                let rest = if price.x_locked { 0 } else { price.most(g, p, c, 1, price.x_cap) };
                 let xl: Vec<String> = (0..=rest).map(|x| format!("X = {x}")).collect();
                 let pr = format!("{name}: choose X (damage to each target)");
                 let x = choices::choose(g, p, "choose", &pr, &xl, None, None)?.unwrap_or(0) as u32;
-                mana::pay_card_from_pool(g, p, c, x + k as u32, "");
+                price.add.0 += x;
                 ctx.x = x as i32;
                 ctx.kicks = k as u32;
                 let mut left = tg;
@@ -644,16 +725,21 @@ pub fn choose_post(g: &mut Game, p: PlayerId, c: CardId, ctx: &mut Ctx, no_x: bo
             }
             Ask::Overload if ctx.mode.is_some_and(|m| m == "overload") => {
                 // {4}{W}{W} in all, {1}{W} of it paid with the spell; if the pool can't pay the rest, it is not overloaded
-                if mana::pay_card_from_pool(g, p, c, 3, "W").is_some() {
+                if price.payable(g, p, c, 3, "W") {
+                    price.add.0 += 3;
+                    price.add.1.push('W');
+                } else {
                     ctx.mode = None;
                 }
             }
             Ask::Dismissal if ctx.mode.is_some_and(|m| m == "kicked") => {
-                if mana::pay_card_from_pool(g, p, c, 2, "W").is_some() {
+                if price.payable(g, p, c, 2, "W") {
+                    price.add.0 += 2;
+                    price.add.1.push('W');
+                    ctx.kicks = 1;
+                } else {
                     ctx.mode = None;
                     ctx.face = None;
-                } else {
-                    ctx.kicks = 1;
                 }
             }
             _ => {}
@@ -662,10 +748,13 @@ pub fn choose_post(g: &mut Game, p: PlayerId, c: CardId, ctx: &mut Ctx, no_x: bo
     Ok(())
 }
 
-/// The person names a player (any alive, targetable one; you too).
-pub fn ask_player(g: &Game, p: PlayerId, name: &str) -> Res<PlayerId> {
-    let ps = players(g);
+/// The person names a player (any alive, targetable one; you too). None: there is none
+pub fn ask_player(g: &Game, p: PlayerId, name: &str) -> Res<Option<PlayerId>> {
+    let ps = players(g, p, Colors::NONE);
+    if ps.is_empty() {
+        return Ok(None);
+    }
     let t: Vec<Target> = ps.iter().map(|&q| Target::Player(q)).collect();
     let k = choices::choose_one(g, p, "target", &format!("{name}: choose a target (player)"), &labels_of(g, p, &t))?;
-    Ok(ps[k])
+    Ok(Some(ps[k]))
 }

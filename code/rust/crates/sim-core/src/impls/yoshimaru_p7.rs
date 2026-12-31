@@ -132,25 +132,7 @@ pub fn exile_target(g: &mut Game, o: PlayerId, m: PermId, source: Option<CardId>
 /// the card says (a shock land: p may pay its life, a person is asked, the AI decides as when it plays one), its enters
 /// ability and landfall as for any land that arrives
 pub fn land_enters(g: &mut Game, p: PlayerId, cd: CardId) -> Res<PermId> {
-    let tapped = match crate::engine::turn::shock_cost(g, p, cd) {
-        Some(n) => {
-            let pay = if crate::human::is_human(g, p) {
-                g.player(p).life >= n
-                    && crate::human::choices::yes_no(
-                        g,
-                        p,
-                        &format!("{}: pay {n} life so it enters untapped?", g.db.get(cd).name),
-                    )?
-            } else {
-                crate::engine::turn::pays_for_land(g, p, cd, n)
-            };
-            if pay {
-                crate::engine::life::lose_life(g, p, n, Some(p), "other", None)?;
-            }
-            !pay
-        }
-        None => crate::engine::turn::land_enters_tapped(g, p, cd),
-    };
+    let tapped = crate::engine::turn::entering_tapped(g, p, cd)?;
     let l = g.add_land(p, cd, tapped);
     crate::cardcode::land_etb(g, p, l)?;
     crate::engine::turn::land_arrives(g, p, l, cd)?;
@@ -289,7 +271,7 @@ fn takenuma_options(g: &mut Game, _c: CardId, p: PlayerId, post: Option<bool>) -
     let lands = pl.lands.len() + pl.hand.iter().filter(|&&x| g.db.get(x).land).count();
     if post != Some(false)
         || lands < 6
-        || pl.library.len() <= 3
+        || !crate::ai::guards::may_draw_keeping(g, p, 3, 4)
         || super::t6_stax::needle_stops(g, TAKENUMA)
         || !can_pay(g, p, cost, "B", false)
     {

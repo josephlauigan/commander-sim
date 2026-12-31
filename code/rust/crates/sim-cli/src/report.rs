@@ -277,17 +277,18 @@ const SNAPS: [(&str, &str); 6] = [
 ];
 const DMG_KINDS: [&str; 5] = ["combat", "burn", "drain", "aether", "triggers"];
 
-/// How a run's games ended, for the "Game ends" line: three independent counts. `timeout` is `wintype == "timeout"`
+/// How a run's games ended, for the "Game ends" line: independent counts. `timeout` is `wintype == "timeout"`
 /// (the round-cap tiebreak); `step_cap` is `GameOut.stopped` (the engine ran out of work: such a game usually also
 /// ends as a timeout, but is counted on its own); `no_winner` is `winner == None` (a mutual elimination, wintype
-/// damage, never a timeout). A game can be in more than one. Read from finished games only: no RNG, no change to
-/// any game.
+/// damage, never a timeout); `draw` is `wintype == "draw"` (CR 104.4b: a mandatory loop, no winner). A game can be in
+/// more than one. Read from finished games only: no RNG, no change to any game.
 #[derive(Default, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct GameEnds {
     pub n: u64,
     pub timeout: u64,
     pub step_cap: u64,
     pub no_winner: u64,
+    pub draw: u64,
 }
 
 impl GameEnds {
@@ -296,6 +297,7 @@ impl GameEnds {
         self.timeout += (g.wintype == Some("timeout")) as u64;
         self.step_cap += g.stopped as u64;
         self.no_winner += g.winner.is_none() as u64;
+        self.draw += (g.wintype == Some("draw")) as u64;
     }
 
     pub fn any(&self) -> bool {
@@ -310,8 +312,9 @@ impl GameEnds {
 
     /// the counts alone, as `line` and the paired A/B arms print them
     pub fn text(&self) -> String {
+        let draw = if self.draw == 0 { String::new() } else { format!(", draws {}", self.draw) };
         format!(
-            "timeout {} ({:.1}%), engine step cap {}, no winner {}",
+            "timeout {} ({:.1}%), engine step cap {}, no winner {}{draw}",
             self.timeout,
             100.0 * self.timeout as f64 / self.n.max(1) as f64,
             self.step_cap,
@@ -804,7 +807,7 @@ mod tests {
         ] {
             e.add(&g);
         }
-        assert_eq!(e, GameEnds { n: 5, timeout: 2, step_cap: 2, no_winner: 1 });
+        assert_eq!(e, GameEnds { n: 5, timeout: 2, step_cap: 2, no_winner: 1, draw: 0 });
         let want = "timeout 2 (40.0%), engine step cap 2, no winner 1";
         assert_eq!(e.text(), want);
         assert_eq!(e.line(true), Some(format!("Game ends: {want}")));
@@ -819,6 +822,11 @@ mod tests {
             one.add(&g);
             assert!(one.line(false).is_some());
         }
+        // a drawn game is no timeout: counted on its own, with no winner
+        let mut drawn = GameEnds::default();
+        drawn.add(&ended(None, Some("draw"), false));
+        assert_eq!(drawn, GameEnds { n: 1, timeout: 0, step_cap: 0, no_winner: 1, draw: 1 });
+        assert_eq!(drawn.text(), "timeout 0 (0.0%), engine step cap 0, no winner 1, draws 1");
     }
 
     #[test]

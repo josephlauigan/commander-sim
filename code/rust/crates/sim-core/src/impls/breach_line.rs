@@ -205,7 +205,13 @@ fn line_state(g: &Game, p: PlayerId) -> LineState {
         lib: opps.iter().map(|&q| (q, g.player(q).library.len())).collect(),
         life: opps.iter().map(|&q| (q, g.player(q).life)).collect(),
         mylib: pl.library.len(),
-        opp_hand: if g.line_no_setup { 0 } else { opps.iter().map(|&q| g.player(q).hand.len()).max().unwrap_or(0) },
+        opp_hand: if g.line_no_setup {
+            0
+        } else {
+            let jeska = crate::cards::Colors::from_letters("R"); // Jeska's Will targets the hand's owner
+            let targets = crate::engine::values::target_opponents(g, p, jeska);
+            targets.iter().map(|&q| g.player(q).hand.len()).max().unwrap_or(0)
+        },
     }
 }
 
@@ -640,6 +646,8 @@ pub fn breach_line(g: &mut Game, p: PlayerId, execute: bool) -> Res<bool> {
                 }
                 if act == BRAIN_FREEZE {
                     ctx.mill = mill_plan(p, &line_state(g, p), st.storm as i64 + 1); // as paid for
+                    let blue = crate::cards::Colors::from_letters("U");
+                    ctx.mill.retain(|&q| crate::engine::values::may_target_player(g, p, q, blue));
                 }
                 cast_card(g, p, c, zone_sym(zone), ctx)?; // a ritual floats its own colour (black or red)
                 if act == PETAL

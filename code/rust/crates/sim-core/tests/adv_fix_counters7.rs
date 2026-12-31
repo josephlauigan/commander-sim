@@ -11,7 +11,7 @@ use sim_core::state::{CastLock, Ctx, DataKey, LockEnd, LockKind, StackKind, Step
 use std::sync::{Arc, Mutex};
 
 fn game() -> Game {
-    let mut g = table(&["tymna_esior", "seph", "zirda"]);
+    let mut g = table(&["tymna_esior", "seph", "loot_retired"]);
     g.active = Some(P1);
     g.step = Step::Main1;
     for p in [P0, P1, P2] {
@@ -188,8 +188,8 @@ fn the_circle_does_not_give_back_a_stolen_mana_rock() {
 
 #[test]
 fn a_flicker_does_not_give_back_a_stolen_creature() {
-    for key in ["seph", "zirda", "brago-azorius-blink-control"] {
-        let mut g = table(&["tymna_esior", key, "zirda"]);
+    for key in ["seph", "loot_retired", "brago-azorius-blink-control"] {
+        let mut g = table(&["tymna_esior", key, "loot_retired"]);
         g.active = Some(P1);
         g.step = Step::Main1;
         perm(&mut g, P1, "Teleportation Circle");
@@ -749,15 +749,15 @@ fn an_enter_trigger_does_not_reach_an_answered_target() {
     let db = db();
     let t6 = tier("t6");
     let mine = [
-        "arzakon",
+        "arzakon_retired",
         "captain_sisay",
-        "jin_gitaxias",
+        "jin_gitaxias_retired",
         "lurrus",
-        "mikaeus",
+        "mikaeus_retired",
         "molecule_man",
         "noctis",
         "tymna_esior",
-        "zirda",
+        "loot_retired",
     ];
     let extra =
         ["Fiend Hunter", "All-Fates Stalker", "Touch the Spirit Realm", "Loki's Scepter", "Ravenous Chupacabra"];

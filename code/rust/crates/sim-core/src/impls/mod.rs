@@ -11,7 +11,7 @@ use crate::hooks::Registry;
 pub(crate) mod aimed;
 pub mod alela;
 pub mod aragorn; // --- aragorn (2026-11-06): Aragorn, the Uniter's four cast triggers
-pub mod arzakon; // --- arzakon (2026-11-23): Arzakon, once the `arzakon` deck's commander (the card is in the Ur-Dragon list now)
+pub mod arzakon; // --- arzakon (2026-11-23): Arzakon, once the `arzakon` deck's commander (the card is in the retired `arzakon_retired` list)
 pub mod bites;
 pub mod blue_cards;
 pub mod breach_line; // --- aragorn-ai (2026-11-06): the Underworld Breach line, restored for every deck
@@ -27,13 +27,15 @@ pub mod colourless; // --- E3a: the {C} pip, Eldrazi Temple, Shrine of the Forsa
 pub mod combos;
 pub mod common;
 pub mod discard_engine; // --- gix (2026-12-02): the discard engine's cards (the discard payoffs, cycling, Necropotence)
-pub mod dockside; // --- arzakon (2026-11-23): Dockside Extortionist's enter trigger (legal in Cali; it left the Ur-Dragon list on 2026-12-12, so no live deck plays it now)
+pub mod dockside; // --- arzakon (2026-11-23): Dockside Extortionist's enter trigger (legal in Cali; it left the Ur-Dragon list on 2026-12-12, and has been in the Korvold list since 2026-12-30)
 pub mod doomsday;
 pub mod draconic_visitor;
 pub mod eldrazi_cast; // --- ulamog E2a (2026-12-12): Thought-Knot Seer, Oblivion Sower, Desolation Twin, Matter Reshaper, Ulamog the Ceaseless Hunger
 pub mod eldrazi_core; // --- ulamog (2026-12-11): annihilator, the graveyard shuffle, Ulamog/Kozilek/Artisan cast triggers, Crusher, Darksteel
 pub mod emiel_cards; // --- emiel (2026-12-07): Village Bell-Ringer's AI timing (the cards' enters triggers are compiled)
 pub mod exigent_doom; // --- karn_reforged (2026-12-03): Emrakul, the Exigent Doom
+pub mod faces; // split halves and adventure spells on the stack
+pub mod fix_shared; // --- engine audit (2026-12-22): cards several of JD's decks share
 pub mod fixes;
 pub mod fullauto_fixes; // --- T3a (2026-12-11): Stroke of Genius's AI X, Ulamog's Dreadsire's ward
 pub mod galadriel;
@@ -66,6 +68,7 @@ pub mod lands;
 pub mod legends;
 pub mod library_out; // --- tymna_thrasios (2026-12-04): Fblthp and Doctor Doom as library-out outlets (scaffold)
 pub mod lili_last_hope; // --- marchesa (2026-12-03): Liliana, the Last Hope
+pub mod line_check;
 pub mod madness; // --- gix (2026-12-03): madness, the general path (Kitchen Imp, Asylum Visitor, Dark Withering, Ichor Slick, Markov Baron)
 pub mod marchesa;
 pub mod mikaeus_cards; // --- mikaeus: Volrath's Stronghold, Dread Presence, Priest of Yawgmoth
@@ -77,6 +80,7 @@ pub mod model_gaps_a4; // --- model-gaps-a4: five pool creatures' activated abil
 pub mod mycosynth_golem;
 pub mod near_death; // --- tymna_thrasios: Near-Death Experience, Necropotence on the stack (scaffold)
 pub mod newcards_b;
+pub mod noncombat_damage; // --- vivi: the damage-to-a-player event and its sources
 pub mod opp_discard; // --- gix (2026-12-03): Hypnotic Specter, Aclazotz // Temple of the Dead
 pub mod partials;
 pub mod power_artifact; // --- power-artifact (2026-11-29): Power Artifact as an Aura with a cast-time target
@@ -163,6 +167,10 @@ pub mod trostani_panther; // --- trostani (2026-11-28): Black Panther, Wakandan 
 pub mod tymna_cards;
 pub mod tymna_lines; // --- tymna_thrasios: the options-filter dispatcher of the four cards
 pub mod tymna_partners;
+pub mod urza_loop;
+pub mod vivi_cards;
+pub mod vivi_lands;
+pub mod vivi_spells; // --- vivi: the Vivi Ornitier benchmark list's cards
 pub mod vondam_elspeth; // --- yoshimaru: Syr Vondam, Sunstar Exemplar (and, with the emblem and the walker, Elspeth, Knight-Errant)
 pub mod yoshimaru_cards; // --- yoshimaru (2026-11-15): cards of the Yoshimaru/Tymna deck, modelled before it is registered
 pub mod yoshimaru_p6; // --- yoshimaru P6: Sunpearl Kirin
@@ -178,6 +186,7 @@ pub mod zur; // --- urdragon-combos: the Ur-Dragon deck's three infinite combos 
 pub fn registry(db: &CardDb) -> Result<Registry, String> {
     let mut r = Registry::new(db);
     common::register(&mut r, db)?;
+    faces::register(&mut r, db)?;
     hall_echoes::register(&mut r, db)?;
     mycosynth_golem::register(&mut r, db)?;
     t1::register(&mut r, db)?;
@@ -200,6 +209,7 @@ pub fn registry(db: &CardDb) -> Result<Registry, String> {
     yshtola::register(&mut r, db)?;
     alela::register(&mut r, db)?;
     aragorn::register(&mut r, db)?;
+    fix_shared::register(&mut r, db)?;
     legends::register(&mut r, db)?;
     kefka::register(&mut r, db)?;
     bites::register(&mut r, db)?;
@@ -318,6 +328,7 @@ pub fn registry(db: &CardDb) -> Result<Registry, String> {
     mikaeus_recursion::register(&mut r, db)?; // --- mikaeus: Recurring Nightmare, Feign Death
     thrax_spells::register(&mut r, db)?; // --- thraximundar: Exhume, Cornered by Black Mages, Impulse, Phyrexian Metamorph
     colourless::register(&mut r, db)?; // --- E3a: Forsaken Monument
+    vivi_cards::register(&mut r, db)?; // --- vivi: the Vivi Ornitier benchmark list's cards
     intervening_if::register(&mut r, db)?; // --- PR4: last, so every hook it marks exists
     push_choice::register(&mut r, db)?; // --- T-tgt: after every hook it marks exists
     Ok(r)

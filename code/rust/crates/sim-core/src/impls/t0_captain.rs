@@ -19,9 +19,8 @@
 
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::life::{gain, lose_life};
-use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell, restr_ok};
+use crate::engine::mana::{can_pay, can_pay_price, pay, pay_price, restr_ok};
 use crate::engine::pool::Restr;
-use crate::engine::removal::apply_removal;
 use crate::engine::repl;
 use crate::engine::stack::cast_window;
 use crate::engine::stack::{ability_window, ability_window_card, trigger_window};
@@ -46,7 +45,7 @@ const ANTMAN: &str = "Ant-Man, Elusive Avenger";
 const QUINJET: &str = "Avengers Quinjet";
 
 /// The deck's bookkeeping (a field of `Game`).
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, PartialEq)]
 pub struct T0c {
     /// Captain America, Living Legend has entered this game (so tapping looks for it)
     pub legend: bool,
@@ -62,8 +61,6 @@ pub struct T0c {
     pub hawk_hit: Vec<(PermId, TurnStamp)>,
     /// Heroic Sacrifice: (the player, the chosen creature, the turn) damage to the player and their creatures goes there
     pub sac: Option<(PlayerId, PermId, TurnStamp)>,
-    /// damage redirected to the Heroic Sacrifice creature so far this combat
-    pub sac_dmg: i32,
 }
 
 // ------------------------------------------------------------------ helpers
@@ -452,8 +449,9 @@ fn hercules_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: Play
     Ok(vec![])
 }
 
-/// Hercules was dealt damage in combat and survived: the first time each turn, that many +1/+1 counters
-fn hercules_damaged(g: &mut Game, m: PermId, dmg: i32) {
+/// Hercules was dealt damage in a combat damage step and survived it: the first time each turn, that many +1/+1
+/// counters (called for every creature that was dealt damage, after the step's state-based actions)
+pub fn hercules_damaged(g: &mut Game, m: PermId, dmg: i32) {
     if dmg > 0
         && live(g, m)
         && card_name(g, m) == Some(HERCULES)
@@ -471,24 +469,11 @@ fn hawk_mark(g: &mut Game, victim: PermId) {
     g.t0c.hawk_hit.push((victim, st));
 }
 
-/// Called from combat for a pair that fights (a deals damage to b, b to a): marks what Hawkeye hurts
-pub fn pair_mark(g: &mut Game, a: PermId, b: PermId) {
-    if owner(g, a) == owner(g, b) {
-        return;
+/// Called from combat for each time `src` deals damage to the creature `victim`: marks what Hawkeye hurts
+pub fn hawk_hurt(g: &mut Game, src: PermId, victim: PermId) {
+    if card_name(g, src) == Some(HAWKEYE) && owner(g, src) != owner(g, victim) {
+        hawk_mark(g, victim);
     }
-    if card_name(g, a) == Some(HAWKEYE) && epow(g, a) > 0 {
-        hawk_mark(g, b);
-    }
-    if card_name(g, b) == Some(HAWKEYE) && epow(g, b) > 0 {
-        hawk_mark(g, a);
-    }
-}
-
-/// Called from combat after a pair fought: a Hercules that survived counts the damage it took
-pub fn pair_after(g: &mut Game, a: PermId, b: PermId) {
-    let (pa, pb) = (epow(g, a), epow(g, b));
-    hercules_damaged(g, b, pa);
-    hercules_damaged(g, a, pb);
 }
 
 /// a creature an opponent controls died after Hawkeye dealt damage to it this turn: draw a card
@@ -555,9 +540,9 @@ fn hawkeye_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     }
     if let Some(t) = target {
         hawk_mark(g, t);
-        apply_removal(g, Some(p), t, "dmg1", None)?;
-    } else if let Some(&q) = g.opps(p).collect::<Vec<_>>().iter().min_by_key(|&&q| g.player(q).life) {
-        lose_life(g, q, 1, Some(p), "ping", None)?;
+        crate::engine::life::removal_damage(g, p, Some(src), t, 1, None)?;
+    } else if let Some(q) = crate::engine::life::lowest_face(g, &crate::engine::choice::target_opps(g, p)) {
+        lose_life(g, q, 1, Some(p), "ping", Some(true))?;
     }
     Ok(true)
 }
@@ -885,7 +870,10 @@ fn tower_cols(g: &Game, p: PlayerId, _l: PermId) -> Colors {
 
 /// {4},{T}: look at the top three cards; a Hero card may go to your hand, the rest to the bottom
 fn tower_options(g: &mut Game, l: PermId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    if g.perm(l).tapped || g.player(p).library.len() < 3 || !super::lands::can_pay_without(g, p, l, 4, "") {
+    if g.perm(l).tapped
+        || !crate::ai::guards::may_draw_keeping(g, p, 1, 3)
+        || !super::lands::can_pay_without(g, p, l, 4, "")
+    {
         return Ok(vec![]);
     }
     Ok(vec![opt(if post.is_none() { 1.1 } else { 0.5 }, "Avengers Tower digs for a Hero".into(), tower_go, l.0 as i64)])
@@ -922,17 +910,16 @@ fn sac_pick(g: &Game, p: PlayerId) -> Option<PermId> {
 
 /// Heroic Sacrifice (instant): until end of turn all damage that would be dealt to you and your creatures goes to the
 /// chosen creature instead. The AI casts it as the defender, after blocks, when the attack is dangerous
-/// (`sac_defend`); damage is redirected in combat (`sac_creature`, `sac_player`, `sac_finish`).
+/// (`sac_defend`); damage is redirected in combat (`sac_active`, `sac_payoff`).
 fn sac_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
     // "target creature you control": the one chosen as it was cast (taken and not changed, it is not the new
     // controller's, and nothing happens)
     let chosen = match ctx.target {
-        Some(t) => Some(t).filter(|&t| g.player(p).perms.contains(&t) && g.is_creature(t)),
+        Some(t) => Some(t).filter(|&t| live(g, t) && g.player(p).perms.contains(&t) && g.is_creature(t)),
         None => sac_pick(g, p),
     };
     if let Some(t) = chosen {
         g.t0c.sac = Some((p, t, g.turn_stamp()));
-        g.t0c.sac_dmg = 0;
         crate::glog!(
             g,
             "    Heroic Sacrifice: damage to {} and their creatures goes to {}",
@@ -950,56 +937,31 @@ pub fn sac_active(g: &Game, d: PlayerId) -> Option<PermId> {
     }
 }
 
-/// Called from combat: b (a creature of d's) would be dealt `dmg` combat damage; true when Heroic Sacrifice sends it
-/// to the chosen creature instead
-pub fn sac_creature(g: &mut Game, d: PlayerId, b: PermId, dmg: i32) -> bool {
-    match sac_active(g, d) {
-        Some(t) if t != b && dmg > 0 => {
-            g.t0c.sac_dmg += dmg;
-            true
-        }
-        _ => false,
-    }
-}
-
-/// Called from combat: d would take `dmg` combat damage; true when it goes to the chosen creature instead
-pub fn sac_player(g: &mut Game, d: PlayerId, dmg: i32) -> bool {
-    if sac_active(g, d).is_some() && dmg > 0 {
-        g.t0c.sac_dmg += dmg;
-        true
-    } else {
-        false
-    }
-}
-
-/// Called at the end of combat damage: the chosen creature takes what was redirected; if it dies, its counters move to
-/// another creature of the player's and they draw a card
-pub fn sac_finish(g: &mut Game) -> Res {
-    let n = std::mem::take(&mut g.t0c.sac_dmg);
-    let Some((p, t, _)) = g.t0c.sac else { return Ok(()) };
-    if n == 0 || !live(g, t) || n < etgh(g, t) || crate::engine::values::indestructible(g, t) {
-        return Ok(());
-    }
-    let plus = g.perm(t).plus;
-    die(g, t, "destroy")?;
-    if live(g, t) {
-        return Ok(());
-    }
+/// The chosen creature died (combat damage, redirected to it or its own): its counters move to another creature of the
+/// player's and they draw a card
+pub fn sac_payoff(g: &mut Game, p: PlayerId, t: PermId, plus: i32) -> Res {
     let others: Vec<PermId> =
         g.player(p).perms.iter().copied().filter(|&m| m != t && live(g, m) && g.is_creature(m)).collect();
-    if let Some(m) = max_by(&others, |m| pval(g, m)) {
-        if plus > 0 {
-            repl::put_plus(g, m, plus);
-        }
-        draw(g, p, 1, false)?;
-        crate::glog!(
-            g,
-            "    Heroic Sacrifice: {} dies; its counters move to {} and {} draws",
-            g.perm(t).name,
-            g.perm(m).name,
-            pname(g, p)
-        );
+    // "put its counters on up to one target creature you control and draw a card": the draw needs no target
+    let to = if crate::human::is_human(g, p) {
+        let ask = "Heroic Sacrifice: which creature gets the counters?";
+        crate::human::cards::pick_perm(g, p, "target", ask, &others, Some("none"))?
+    } else {
+        max_by(&others, |m| pval(g, m))
+    };
+    if let Some(m) = to
+        && plus > 0
+    {
+        repl::put_plus(g, m, plus);
     }
+    draw(g, p, 1, false)?;
+    crate::glog!(
+        g,
+        "    Heroic Sacrifice: {} dies; its counters move to {} and {} draws",
+        g.perm(t).name,
+        to.map_or("no creature", |m| g.perm(m).name),
+        pname(g, p)
+    );
     Ok(())
 }
 
@@ -1020,7 +982,7 @@ fn sac_defend(
         return Ok(());
     }
     let (gn, pips) = cost_of(g, d, c);
-    if !can_pay_spell(g, d, c, gn, &pips, false) {
+    if !can_pay_price(g, d, c, gn, &pips, false) {
         return Ok(());
     }
     let Some(t) = sac_pick(g, d) else { return Ok(()) };
@@ -1039,7 +1001,9 @@ fn sac_defend(
     if !(open >= life.min(8).max(life / 3) || at_risk >= 5.0) {
         return Ok(());
     }
-    pay_spell(g, d, c, gn, &pips, false)?;
+    if !pay_price(g, d, c, gn, &pips, false)? {
+        return Ok(());
+    }
     if let Some(i) = g.player(d).hand.iter().position(|&x| x == c) {
         g.player_mut(d).hand.remove(i);
     }

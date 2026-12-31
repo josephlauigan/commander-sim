@@ -69,7 +69,7 @@ fn sanguine_bond_does_nothing_when_its_target_has_left_the_game() {
         let stone = perm(&mut g, P2, "Mind Stone");
         g.player_mut(P1).life = 5; // the AI kills it: it is the target
         g.player_mut(P2).life = 40;
-        let ts = vec![hook(&g, bond, Event::GainLife, Call::Life { p: P0, n: 5 })];
+        let ts = vec![hook(&g, bond, Event::GainLife, Call::Life { p: P0, n: 5, first: true })];
         go(&mut g, ts, stone);
         assert_eq!(g.player(P1).life, 5, "stack={stack}: the seat that left lost nothing");
         assert_eq!(g.player(P2).life, 40, "stack={stack}: and the other opponent was not named instead");
@@ -85,7 +85,7 @@ fn sanguine_bond_drains_the_chosen_opponent() {
         let stone = perm(&mut g, P2, "Mind Stone");
         g.player_mut(P1).life = 20;
         g.player_mut(P2).life = 40;
-        let ts = vec![hook(&g, bond, Event::GainLife, Call::Life { p: P0, n: 5 })];
+        let ts = vec![hook(&g, bond, Event::GainLife, Call::Life { p: P0, n: 5, first: true })];
         go(&mut g, ts, stone);
         assert_eq!(g.player(P1).life + g.player(P2).life, 20 + 40 - 5, "stack={stack}: one opponent lost 5");
     }

@@ -440,13 +440,13 @@ pub fn pest_value(g: &Game, p: PlayerId, n: i32) -> (f64, bool) {
     for q in g.opps(p) {
         if g.player(q).alive {
             v += 0.5 * n as f64;
-            if g.player(q).life <= n {
+            if crate::engine::life::damage_kills(g, Some(p), None, q, n) {
                 lethal = true;
             }
         }
     }
     v -= 0.5 * n as f64; // our own life
-    if g.player(p).life <= n {
+    if crate::engine::life::damage_kills(g, Some(p), None, p, n) {
         v -= 100.0;
     }
     if lethal {
@@ -480,8 +480,7 @@ fn pest_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<
     }])
 }
 
-/// activate Pestilence n times: each time {B}, 1 damage to each creature and each player. Damage stays on a creature
-/// for the turn, so activation i kills what has toughness i or less.
+/// activate Pestilence n times: each time {B}, 1 damage to each creature and each player
 fn pest_go(g: &mut Game, src: PermId, p: PlayerId, n: i64) -> Res<bool> {
     if !live(g, src) {
         return Ok(false);
@@ -493,11 +492,19 @@ fn pest_go(g: &mut Game, src: PermId, p: PlayerId, n: i64) -> Res<bool> {
         }
         done += 1;
         crate::glog!(g, "  {} activates Pestilence ({} damage so far)", g.player(p).name, i);
-        for q in g.players.iter().filter(|q| q.alive).map(|q| q.id).collect::<Vec<_>>() {
-            lose_life(g, q, 1, Some(p), "burn", None)?;
-        }
-        let dead: Vec<PermId> = all_creatures(g).into_iter().map(|x| x.1).filter(|&m| pest_kills(g, m, i)).collect();
-        kill_all(g, dead, "destroy")?;
+        let black = crate::cards::Colors::from_letters("B");
+        let hits: Vec<(PermId, i32)> = all_creatures(g)
+            .into_iter()
+            .filter(|x| !crate::engine::values::protected_from(g, x.1, black))
+            .map(|x| (x.1, 1))
+            .collect();
+        let from = live(g, src).then_some(src);
+        crate::engine::removal::at_once(g, |g| {
+            for q in g.players.iter().filter(|q| q.alive).map(|q| q.id).collect::<Vec<_>>() {
+                lose_life(g, q, 1, Some(p), "burn", None)?;
+            }
+            crate::engine::life::damage_creatures(g, p, from, &hits).map(|_| ())
+        })?;
         crate::engine::life::check_state(g)?; // between two activations
         if g.over || !g.player(p).alive {
             break;
@@ -884,11 +891,17 @@ fn braids_chapter(g: &mut Game, src: PermId, p: PlayerId, n: i64) -> Res {
             };
             let count =
                 |g: &Game, q: PlayerId| g.player(q).perms.iter().filter(|&&m| live(g, m) && !g.perm(m).token).count();
-            let cands = |g: &Game| g.opps(p).filter(|&q| g.player(q).alive).map(Tgt::Player).collect::<Vec<_>>();
+            let black = crate::cards::Colors::from_letters("B");
+            let cands = |g: &Game| {
+                crate::engine::values::target_opponents(g, p, black).into_iter().map(Tgt::Player).collect::<Vec<_>>()
+            };
             let legal = |g: &Game, t: Tgt| cands(g).contains(&t);
             let slot = Slot::one("Braids's Frightful Return: target opponent?", &cands, &legal).always_asked();
             let ai = |g: &Game| {
-                g.opps(p).filter(|&q| g.player(q).alive).max_by_key(|&q| count(g, q)).map(TrigChoice::of_player)
+                let opps = crate::engine::choice::target_opps(g, p).into_iter();
+                opps.filter(|&q| cands(g).contains(&Tgt::Player(q)))
+                    .max_by_key(|&q| count(g, q))
+                    .map(TrigChoice::of_player)
             };
             let what = "chapter III: sacrifice or lose 2 and they draw";
             let Some(ch) = target_window(g, p, Some(src), what, Some(3.0), &Spec::single(&slot), &ai)? else {
@@ -1056,8 +1069,8 @@ fn gix_hand_value(g: &Game, c: CardId) -> f64 {
 
 /// chapter I for the AI: the opponent and the creature or planeswalker card in their hand worth most, if any
 fn gix_hand_pick(g: &Game, p: PlayerId) -> Option<(PlayerId, CardId)> {
-    g.opps(p)
-        .filter(|&q| g.player(q).alive)
+    crate::engine::values::target_opponents(g, p, crate::cards::Colors::from_letters("B"))
+        .into_iter()
         .flat_map(|q| g.player(q).hand.iter().map(move |&c| (q, c)))
         .filter(|&(_, c)| gix_hand_value(g, c) > 0.0)
         .max_by(|a, b| gix_hand_value(g, a.1).total_cmp(&gix_hand_value(g, b.1)))
@@ -1083,12 +1096,16 @@ fn gix_chapter(g: &mut Game, src: PermId, p: PlayerId, n: i64) -> Res {
     match n {
         1 => {
             // target opponent, chosen as the chapter goes on the stack; the card is chosen as it resolves
-            let cands = |g: &Game| g.opps(p).filter(|&q| g.player(q).alive).map(Tgt::Player).collect::<Vec<_>>();
+            let black = crate::cards::Colors::from_letters("B");
+            let cands = |g: &Game| {
+                crate::engine::values::target_opponents(g, p, black).into_iter().map(Tgt::Player).collect::<Vec<_>>()
+            };
             let legal = |g: &Game, t: Tgt| cands(g).contains(&t);
             let slot = Slot::one("The Cruelty of Gix: target opponent?", &cands, &legal).always_asked();
             let ai = |g: &Game| {
                 let meant = gix_hand_pick(g, p).map(|x| x.0);
-                meant.or_else(|| g.opps(p).find(|&q| g.player(q).alive)).map(TrigChoice::of_player)
+                let any = || crate::engine::values::target_opponents(g, p, black).first().copied();
+                meant.or_else(any).map(TrigChoice::of_player)
             };
             let what = "chapter I: look at a hand, discard a creature or planeswalker";
             let Some(ch) = target_window(g, p, Some(src), what, Some(3.0), &Spec::single(&slot), &ai)? else {

@@ -20,14 +20,14 @@
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::{cast_card, castable};
 use crate::engine::choice::{Slot, Spec, Tgt, TrigChoice};
-use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell};
+use crate::engine::mana::{can_pay, can_pay_price, can_pay_spell, cost_of, pay, pay_price};
 use crate::engine::stack::target_window;
 use crate::engine::stack::trigger_window;
+use crate::engine::tutors::shuffle_only;
 use crate::engine::tutors::{card_worth, shuffle_library, tutor};
-use crate::engine::values::{colors_of, has_type, pval, untargetable};
-use crate::engine::zones::{
-    Enter, Tokens, agent_for, agent_take, discard_cards, draw, enter, make_tokens, max_by, mill, searchable,
-};
+use crate::engine::values::untargetable;
+use crate::engine::values::{colors_of, has_type, pval};
+use crate::engine::zones::{Enter, Tokens, discard_cards, draw, enter, make_tokens, max_by, mill, searchable};
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
@@ -108,7 +108,7 @@ pub(crate) fn twister_all(g: &mut Game, p: PlayerId) -> Res {
         }
     }
     for &q in &order {
-        shuffle_library(g, q);
+        shuffle_only(g, q);
     }
     for &q in &order {
         draw(g, q, 7, false)?;
@@ -148,12 +148,7 @@ fn counsel_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym
     }
     let cands: Vec<CardId> = searchable(g, p).into_iter().filter(|&c| is_demon(g, c)).collect();
     if let Some(c) = max_by(&cands, |c| card_worth(g, p, c, false)) {
-        let lib = &mut g.player_mut(p).library;
-        let i = lib.iter().position(|&x| x == c).unwrap();
-        lib.remove(i);
-        if let Some(a) = agent_for(g, p) {
-            agent_take(g, a, p, c);
-        } else {
+        if crate::engine::zones::take_found(g, p, c) {
             let pl = g.player_mut(p);
             pl.hand.push(c);
             pl.stat("tutored", 1);
@@ -192,7 +187,7 @@ pub fn rain_enables(g: &mut Game, p: PlayerId, rain: CardId) -> Option<CardId> {
     let mut best: Option<(CardId, i32)> = None;
     for c in hand {
         let (gn, pips) = cost_of(g, p, c);
-        if can_pay_spell(g, p, c, gn, &pips, false) || !castable(g, p, c, "hand") {
+        if can_pay_price(g, p, c, gn, &pips, false) || !castable(g, p, c, "hand") {
             continue;
         }
         let pr = crate::ai::pool::generic_prio(g, p, c);
@@ -255,10 +250,8 @@ fn reclaim_return(g: &mut Game, p: PlayerId) -> Res<bool> {
     let i = gy.iter().position(|&c| c == x).unwrap();
     gy.remove(i);
     if g.db.get(x).land {
-        let tapped = crate::engine::turn::land_enters_tapped(g, p, x);
-        let l = g.add_land(p, x, tapped);
-        crate::cardcode::land_etb(g, p, l)?;
-        crate::engine::zones::landfall(g, p)?;
+        let how = crate::engine::turn::PutIn::default();
+        crate::engine::turn::land_put_in(g, p, x, how)?;
     } else {
         enter(g, p, x, Enter::default())?;
     }
@@ -393,6 +386,10 @@ fn drift_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Re
         return Ok(vec![]);
     }
     let mv = g.db.get(c).cmc;
+    if crate::human::is_human(g, p) {
+        let act = Some(Action::Use { how: crate::hooks::CardUse::SorceryAbility, f: drift_transmute, arg: c.0 as i64 });
+        return Ok(vec![Opt { utility: 1.0, label: "transmute Drift of Phantasms".into(), act }]);
+    }
     let Some(t) = transmute_pick(g, p, mv) else { return Ok(vec![]) };
     let v = card_worth(g, p, t, false) / 10.0 + 0.2;
     if v < 0.6 {
@@ -410,17 +407,26 @@ fn drift_transmute(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !can_pay(g, p, 1, "UU", false) {
         return Ok(false);
     }
-    pay(g, p, 1, "UU", false)?;
+    if !pay(g, p, 1, "UU", false)? {
+        return Ok(false);
+    }
     crate::glog!(g, "  {} transmutes Drift of Phantasms", g.player(p).name);
     discard_cards(g, p, &[c])?;
+    // an activated ability: on the stack, where it may be answered or copied
+    crate::engine::stack::ability_run(g, p, None, Some(c), "transmute", None, None, |g| transmute_search(g, p, c))?;
+    Ok(true)
+}
+
+/// search for a card with c's mana value, reveal it, put it into the hand, shuffle
+fn transmute_search(g: &mut Game, p: PlayerId, c: CardId) -> Res {
     let mv = g.db.get(c).cmc;
+    if crate::human::is_human(g, p) {
+        let pred = move |g: &Game, x: CardId| g.db.get(x).cmc == mv;
+        crate::impls::t1::tutor_named(g, p, &pred, 1, "hand", "Drift of Phantasms")?;
+        return Ok(());
+    }
     if let Some(t) = transmute_pick(g, p, mv) {
-        let lib = &mut g.player_mut(p).library;
-        let i = lib.iter().position(|&x| x == t).unwrap();
-        lib.remove(i);
-        if let Some(a) = agent_for(g, p) {
-            agent_take(g, a, p, t);
-        } else {
+        if crate::engine::zones::take_found(g, p, t) {
             let pl = g.player_mut(p);
             pl.hand.push(t);
             pl.stat("tutored", 1);
@@ -430,7 +436,7 @@ fn drift_transmute(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         }
     }
     shuffle_library(g, p);
-    Ok(true)
+    Ok(())
 }
 
 // ================================================================== Emrakul, the Promised End
@@ -511,7 +517,7 @@ fn silas_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
             continue;
         }
         let (gn, pips) = cost_of(g, p, c);
-        if !can_pay_spell(g, p, c, gn, &pips, false) {
+        if !can_pay_price(g, p, c, gn, &pips, false) {
             continue;
         }
         let v = silas_value(g, p, c);
@@ -530,11 +536,11 @@ fn silas_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
 fn silas_cast(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
     let (gn, pips) = cost_of(g, p, c);
-    if !silas_chosen(g, p, c) || !can_pay_spell(g, p, c, gn, &pips, false) {
+    if !silas_chosen(g, p, c) || !can_pay_price(g, p, c, gn, &pips, false) {
         return Ok(false);
     }
     g.player_mut(p).flag_turn.shift_remove(silas_key(c));
-    let r = pay_spell(g, p, c, gn, &pips, false);
+    let r = pay_price(g, p, c, gn, &pips, false);
     r?;
     crate::glog!(g, "  {} casts {} from the graveyard (Silas Renn)", g.player(p).name, g.db.get(c).name);
     cast_card(g, p, c, "mgy", Ctx::default())?;
@@ -590,15 +596,22 @@ pub(crate) fn strings_picks(
 /// Hidden Strings: you may tap or untap target permanent, then you may tap or untap another target permanent.
 /// Cipher: then it is encoded on the creature likeliest to connect (`card_models3::cipher_encode`).
 fn strings_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
-    for m in ctx.slots.iter().filter_map(|x| x.0).collect::<Vec<_>>() {
-        strings_one(g, p, m)?;
-    }
-    Ok(crate::impls::card_models3::cipher_encode(g, p, c, ctx))
+    let targets: Vec<PermId> = ctx.slots.iter().filter_map(|x| x.0).collect();
+    let mut dest = "gy";
+    // every ward is settled before the first tap: one unpaid counters the whole spell, cipher included
+    crate::engine::damage::with_targets(g, p, &targets, |g| {
+        for &m in &targets {
+            strings_one(g, p, m)?;
+        }
+        dest = crate::impls::card_models3::cipher_encode(g, p, c, ctx);
+        Ok(())
+    })?;
+    Ok(dest)
 }
 
 /// tap or untap one target, or neither: a person's choice; the AI untaps its own and taps another's creature
 fn strings_one(g: &mut Game, p: PlayerId, m: PermId) -> Res {
-    if !g.perm(m).on_bf {
+    if !g.perm(m).on_bf || g.perm(m).phased {
         return Ok(());
     }
     let tapped = g.perm(m).tapped;
@@ -617,12 +630,13 @@ fn strings_one(g: &mut Game, p: PlayerId, m: PermId) -> Res {
     } else {
         return Ok(());
     };
-    if tap == tapped || (tap && !crate::engine::ward::pay_ward(g, p, m)?) {
+    if tap == tapped {
         return Ok(());
     }
     g.perm_mut(m).tapped = tap;
     g.bf_ver += 1;
-    crate::glog!(g, "    Hidden Strings {} {}", if tap { "taps" } else { "untaps" }, g.perm(m).name);
+    let name = g.perm(m).cd.map_or(g.perm(m).name, |c| &*g.db.get(c).name);
+    crate::glog!(g, "    Hidden Strings {} {name}", if tap { "taps" } else { "untaps" });
     Ok(())
 }
 

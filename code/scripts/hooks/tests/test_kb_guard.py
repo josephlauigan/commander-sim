@@ -115,6 +115,19 @@ class ToolDetection(unittest.TestCase):
         self.assertFalse(q("find rust/crates/cardgen -name '*.rs'"))
         self.assertFalse(q("grep map rust/crates/cardgen/src/main.rs"))
 
+    def test_census_is_a_query_when_it_names_a_deck(self):
+        q = kb_guard.bash_is_query
+        self.assertTrue(q("scripts/cardgen census --deck korvold"))
+        self.assertTrue(q("code/scripts/cardgen --root /x census --deck korvold --swap 'Sol Ring=>Mana Vault' --json"))
+        self.assertTrue(q("cargo run -p cardgen -- census --deck korvold"))
+        self.assertFalse(q("scripts/cardgen census"))
+        self.assertFalse(q("scripts/cardgen census --deck"))
+        self.assertFalse(q("scripts/cardgen census --deck --json"))
+        self.assertFalse(q("scripts/cardgen census --help"))
+        self.assertFalse(q("scripts/cardgen census --deck korvold -h"))
+        self.assertFalse(q("echo 'scripts/cardgen census --deck korvold'"))
+        self.assertFalse(q("grep census --deck rust/crates/cardgen/src/main.rs"))
+
 
 class HookFlow(Base):
     def test_prompt_injection_and_fixture(self):
@@ -286,6 +299,13 @@ class HookFlow(Base):
         p = subprocess.run([sys.executable, GUARD, "report"], capture_output=True, text=True, env=env)
         self.assertEqual(p.returncode, 0)
         self.assertIn("strong 1", p.stdout)
+
+
+class CensusFlow(Base):
+    def test_a_census_query_and_its_line_pass(self):
+        self.e.prompt(COLORLESS)
+        self.e.bash("scripts/cardgen census --deck arzakon")
+        self.assertPasses(self.e.stop("Cut this.\nKB: census --deck arzakon (data 2026-11-22, roles rules-only)"))
 
 
 class SplitLayout(Base):

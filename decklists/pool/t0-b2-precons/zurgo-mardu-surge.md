@@ -4,6 +4,7 @@ Opponent pool deck — **Tier 0: Bracket 2 (unmodified precon)**. Axis: Aggro / 
 
 - **Commander:** Zurgo Stormrender
 - **Source:** the WotC Commander precon "Mardu Surge", unmodified (list from MTGJSON).
+- **Bracket:** 2 under Wizards' 2026-12-14 Brackets update: an unmodified preconstructed deck: no Game Changers, no two-card combos.
 - **Game Changers (0):** none
 - **Combos:** None.
 - **Lands:** 37 (22 nonbasic + 15 basic)
