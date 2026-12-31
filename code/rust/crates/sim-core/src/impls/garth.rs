@@ -192,6 +192,8 @@ fn braingeyser_kill(g: &Game, p: PlayerId, c: CardId) -> Option<(PlayerId, u32)>
     let cols = g.db.get(c).colors;
     g.opps(p)
         .filter(|&q| !g.player(q).ring_prot && !crate::engine::values::player_hexproof_from(g, q, cols))
+        // (Narset, Spirit of the Labyrinth, Notion Thief: the X cards are not drawn)
+        .filter(|&q| crate::impls::combos::draws_freely(g, q))
         .map(|q| (q, g.player(q).library.len() as u32 + 1))
         .filter(|x| x.1 <= most)
         .min_by_key(|x| x.1)

@@ -589,6 +589,9 @@ pub fn check_equip(g: &Game, p: PlayerId, e: PermId, target: PermId) -> Option<S
     if g.perm(e).attached == Some(target) {
         return Some(format!("{} is already on {}.", g.perm(e).name, g.perm(target).name));
     }
+    if !engine::stack::may_equip(g, p, e, target) {
+        return Some(format!("{} can't be targeted by {}.", g.perm(target).name, g.perm(e).name));
+    }
     let cost = equip_cost_to(g, p, e, target).unwrap_or(0);
     mana::cost_problem(g, p, cost, "").map(|why| format!("Can't equip {}. {why}", g.perm(e).name))
 }

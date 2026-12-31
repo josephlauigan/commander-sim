@@ -82,16 +82,23 @@ pub fn mindbreak_free(g: &Game, p: PlayerId) -> bool {
     g.opps(p).any(|q| casts_this_turn(g, q) >= 3)
 }
 
+/// the blue cards p may pitch to Disrupting Shoal: X is the pitched card's mana value, and under an opposing Void
+/// Winnower the Shoal's own (X + 2) must stay odd
+fn shoal_blues(g: &Game, p: PlayerId, shoal: CardId) -> Vec<CardId> {
+    let ok = |c: &CardId| crate::impls::t45_chulane_kinnan::winnower_x_ok(g, p, shoal, g.db.get(*c).cmc as i32);
+    blue_pitch(g, p, shoal).into_iter().filter(ok).collect()
+}
+
 /// Disrupting Shoal: the blue card in p's hand (other than the Shoal) whose mana value is `x`, the least useful one
 pub fn shoal_pitch(g: &Game, p: PlayerId, shoal: CardId, x: u32) -> Option<CardId> {
-    let cs: Vec<CardId> = blue_pitch(g, p, shoal).into_iter().filter(|&c| g.db.get(c).cmc == x).collect();
+    let cs: Vec<CardId> = shoal_blues(g, p, shoal).into_iter().filter(|&c| g.db.get(c).cmc == x).collect();
     min_by(&cs, |c| card_worth(g, p, c, false))
 }
 
 /// the blue card a person pitches to Disrupting Shoal against a spell of mana value `mv` (None: they cancelled). Not
 /// asked when the only one they hold counters it
 fn shoal_choice(g: &Game, p: PlayerId, shoal: CardId, mv: u32) -> Res<Option<CardId>> {
-    let cs = blue_pitch(g, p, shoal);
+    let cs = shoal_blues(g, p, shoal);
     if let [c] = cs[..]
         && g.db.get(c).cmc == mv
     {
@@ -120,7 +127,7 @@ pub fn alt_cost_ok(g: &Game, p: PlayerId, card: CardId, spell: Option<CardId>) -
         // a person may pitch any blue card (X is its mana value, so it may counter nothing); the AI only one that counters
         "Disrupting Shoal" => spell.is_some_and(|s| {
             if crate::human::is_human(g, p) {
-                !blue_pitch(g, p, card).is_empty()
+                !shoal_blues(g, p, card).is_empty()
             } else {
                 shoal_pitch(g, p, card, stack_mv(g, s)).is_some()
             }

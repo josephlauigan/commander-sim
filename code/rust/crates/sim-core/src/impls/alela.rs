@@ -2325,7 +2325,8 @@ fn greaves_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> R
     if !wants {
         return Ok(vec![]);
     }
-    let others: Vec<PermId> = creatures(g, p).into_iter().filter(|&m| m != w).collect();
+    let others: Vec<PermId> =
+        creatures(g, p).into_iter().filter(|&m| m != w && crate::engine::stack::may_equip(g, p, src, m)).collect();
     let Some(to) = max_by(&others, |m| pval(g, m)) else { return Ok(vec![]) };
     Ok(vec![ability(
         3.0,
@@ -2339,6 +2340,9 @@ fn greaves_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> R
 pub(crate) fn greaves_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     let to = PermId(arg as u32);
     if !controls(g, p, src) || !on_bf(g, to) || g.perm(to).owner != p {
+        return Ok(false);
+    }
+    if !crate::engine::stack::may_equip(g, p, src, to) {
         return Ok(false);
     }
     crate::glog!(g, "  {} moves Lightning Greaves to {} (for an Aura)", pname(g, p), name_of(g, to));

@@ -1097,6 +1097,10 @@ pub fn cast_counterspell_free(g: &mut Game, q: PlayerId, c: CardId) -> Res<Optio
         Ok(x) => x,
         Err(why) => return Ok(Some(why)),
     };
+    // (without its mana cost X is 0, so the Shoal's mana value is even: Void Winnower stops that cast)
+    if !winnower_x_ok(g, q, c, 0) && card_name(g, c) == "Disrupting Shoal" {
+        return Ok(Some("Void Winnower: your spells can't have an even mana value.".into()));
+    }
     if !engine::altcost::tax_payable(g, q, c) {
         return Ok(Some(format!("Can't pay the extra cost of casting {}.", card_name(g, c))));
     }
@@ -1153,13 +1157,15 @@ fn shoal_x(g: &mut Game, q: PlayerId, c: CardId, spell: CardId) -> Res<Result<Op
     };
     let pitch = stack::counter_alt_label(g, q, c, Some(spell)).is_some();
     let matching = crate::impls::t6_counters::shoal_pitch(g, q, c, stack::stack_mv(g, spell)).is_some();
-    if price(g).is_none() || (pitch && matching) {
+    // (under Void Winnower the spell's own mana value may be an X the Shoal can't have)
+    let own_ok = winnower_x_ok(g, q, c, stack::stack_mv(g, spell) as i32);
+    if (own_ok && price(g).is_none()) || (pitch && matching) {
         return Ok(Ok(None));
     }
     let mut xs = vec![];
     for x in 0..=g.player(q).pool.total() as i32 {
         g.aim_x = Some(x);
-        if price(g).is_none() {
+        if winnower_x_ok(g, q, c, x) && price(g).is_none() {
             xs.push(x);
         }
     }
@@ -1171,7 +1177,8 @@ fn shoal_x(g: &mut Game, q: PlayerId, c: CardId, spell: CardId) -> Res<Result<Op
     if pitch {
         labels.push("exile a blue card instead (X = its mana value)".into());
     }
-    let prompt = format!("{}: you can't pay X = {}. Cast it with which X?", card_name(g, c), stack::stack_mv(g, spell));
+    let prompt =
+        format!("{}: you can't cast it with X = {}. Cast it with which X?", card_name(g, c), stack::stack_mv(g, spell));
     let Some(k) = choices::choose(g, q, "choose", &prompt, &labels, Some("cancel"), None)? else {
         return Ok(Err("Cancelled.".into()));
     };
@@ -1207,7 +1214,10 @@ fn cast_counterspell_at(
         if mana_only { None } else { stack::aimed_at(g, id, x, |g| stack::counter_alt_label(g, q, c, Some(spell))) };
     // Mental Misstep's alternative is itself the 2 life for its symbol; on any other price a symbol may take life
     let misstep = alt.is_some() && g.db.get(c).tag(Tag::Misstep);
-    let ways = if misstep { vec![] } else { legal::payment_ways(g, q, c, gn, &pips, 0) };
+    // Disrupting Shoal's mana way has X = the one chosen, else the spell's mana value: under Void Winnower only an odd one
+    let barred = card_name(g, c) == "Disrupting Shoal"
+        && !winnower_x_ok(g, q, c, x.unwrap_or_else(|| stack::stack_mv(g, spell) as i32));
+    let ways = if misstep || barred { vec![] } else { legal::payment_ways(g, q, c, gn, &pips, 0) };
     let can_mana = if misstep { mana::card_cost_problem(g, q, c, gn, &pips).is_none() } else { !ways.is_empty() };
     // with both open, the person chooses (Force of Will: pay {3}{U}{U} or pitch a blue card). Pact of Negation's {0} is
     // its mana cost and the upkeep payment part of its effect: no choice
@@ -1236,7 +1246,11 @@ fn cast_counterspell_at(
         (Some(_), false) => true,
         (None, true) => false,
         (None, false) => {
-            let why = mana::card_cost_problem(g, q, c, gn, &pips).unwrap_or_default();
+            let why = if barred {
+                "Void Winnower: your spells can't have an even mana value.".into()
+            } else {
+                mana::card_cost_problem(g, q, c, gn, &pips).unwrap_or_default()
+            };
             return Ok(Some(format!("Can't cast {}. {why}", card_name(g, c))));
         }
     };

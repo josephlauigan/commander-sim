@@ -1857,7 +1857,11 @@ fn nim_equip(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec
         .copied()
         .filter(|&m| {
             let x = g.perm(m);
-            g.is_creature(m) && !x.phased && x.cd.is_some() && !(card_name(g, m) == Some("Triskelion") && mikaeus) // +2/+2 would stop its loop needing no outlet
+            g.is_creature(m)
+                && !x.phased
+                && x.cd.is_some()
+                && !(card_name(g, m) == Some("Triskelion") && mikaeus) // +2/+2 would stop its loop needing no outlet
+                && crate::engine::stack::may_equip(g, p, src, m)
         })
         .collect();
     let Some(t) = first_max(&cre, |m| pval(g, m) + crate::impls::tymna_cards::equip_holder_value(g, p, src, m)) else {

@@ -1590,11 +1590,12 @@ fn forge_move(g: &Game, p: PlayerId, unbl: &[PermId], atk: &[PermId]) -> Option<
             continue; // already on an attacker: leave it
         }
         let gain = equip_gain(g, e);
-        let Some(t) =
-            max_by(&unbl.iter().copied().filter(|&t| g.perm(e).attached != Some(t)).collect::<Vec<_>>(), |t| {
-                holder_score(g, t)
-            })
-        else {
+        let holders: Vec<PermId> = unbl
+            .iter()
+            .copied()
+            .filter(|&t| g.perm(e).attached != Some(t) && crate::engine::stack::may_equip(g, p, e, t))
+            .collect();
+        let Some(t) = max_by(&holders, |t| holder_score(g, t)) else {
             continue;
         };
         let cost = equip_cost(g, p, e, t, base);

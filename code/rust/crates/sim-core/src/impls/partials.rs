@@ -2007,11 +2007,10 @@ fn conduit_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         }
         Ok(paid)
     })?;
-    if !cast.was_cast() {
-        g.perm_mut(src).tapped = false;
-        return Ok(false);
+    // (activated and resolved: the Conduit stays tapped whether or not the card could be cast)
+    if cast.was_cast() {
+        g.player_mut(p).conduit_lock = Some(g.turn_stamp()); // "if you do"
     }
-    g.player_mut(p).conduit_lock = Some(g.turn_stamp()); // "if you do"
     Ok(true)
 }
 

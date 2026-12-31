@@ -687,6 +687,9 @@ pub fn misdirection(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<String>>
 /// target of target spell or ability with a single target, cast by q in response: None, or why not
 pub fn bend(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<String>> {
     let name = cname(g, c);
+    if let Some(why) = super::modes::may_cast(g, q, c) {
+        return Ok(Some(why)); // timing and locks
+    }
     let items = bend_items(g);
     if items.is_empty() {
         return Ok(Some(format!(
@@ -700,7 +703,9 @@ pub fn bend(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<String>> {
     if name == REDIRECT_LIGHTNING {
         // the additional cost
         let mana_way = mana::card_cost_problem(g, q, c, gn + 2, &pips).is_none();
-        let life_way = g.player(q).life >= 5 && mana::card_cost_problem(g, q, c, gn, &pips).is_none();
+        // (CR 119.4, 119.8: not with a life total that can't change)
+        let life_way =
+            crate::engine::mana::can_pay_life(g, q, 5) && mana::card_cost_problem(g, q, c, gn, &pips).is_none();
         life = match (mana_way, life_way) {
             (true, true) => {
                 let labels = vec!["pay {2} more".to_string(), "pay 5 life".to_string()];

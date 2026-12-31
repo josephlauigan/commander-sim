@@ -585,6 +585,12 @@ fn grist_minus(g: &mut Game, p: PlayerId, src: PermId) -> Res {
     } else {
         min_by(&fod, |m| pval(g, m))
     };
+    // the AI sacrifices only for something to destroy: an opposing creature or planeswalker the reflexive trigger may
+    // target (a response can have taken the last one)
+    let kill = |m: PermId| g.perm(m).owner != p && !crate::engine::values::indestructible(g, m);
+    if !person && !grist_targets(g, p, src).into_iter().any(kill) {
+        return Ok(());
+    }
     let Some(f) = f else { return Ok(()) };
     g.resolving += 1;
     let r = (|| {
@@ -602,20 +608,22 @@ fn grist_minus(g: &mut Game, p: PlayerId, src: PermId) -> Res {
     Ok(())
 }
 
+/// what Grist's reflexive trigger may target: creatures and planeswalkers
+fn grist_targets(g: &Game, p: PlayerId, src: PermId) -> Vec<PermId> {
+    g.players
+        .iter()
+        .filter(|q| q.alive)
+        .flat_map(|q| q.perms.iter().copied())
+        .filter(|&m| {
+            crate::engine::stack::rule::creature_or_walker(g, m)
+                && crate::engine::values::may_target(g, p, crate::engine::values::colors_of(g, src), m)
+        })
+        .collect()
+}
+
 pub(crate) fn grist_reflexive(g: &mut Game, p: PlayerId, src: PermId) -> Res {
     use crate::engine::choice::{Slot, Spec, Tgt, TrigChoice};
-    let cands = |g: &Game| {
-        g.players
-            .iter()
-            .filter(|q| q.alive)
-            .flat_map(|q| q.perms.iter().copied())
-            .filter(|&m| {
-                crate::engine::stack::rule::creature_or_walker(g, m)
-                    && crate::engine::values::may_target(g, p, crate::engine::values::colors_of(g, src), m)
-            })
-            .map(Tgt::Perm)
-            .collect::<Vec<_>>()
-    };
+    let cands = |g: &Game| grist_targets(g, p, src).into_iter().map(Tgt::Perm).collect::<Vec<_>>();
     let legal = |g: &Game, t: Tgt| cands(g).contains(&t);
     let slot = Slot::one("Grist: destroy which creature or planeswalker?", &cands, &legal);
     let ai = |g: &Game| {
@@ -626,7 +634,9 @@ pub(crate) fn grist_reflexive(g: &mut Game, p: PlayerId, src: PermId) -> Res {
                 _ => None,
             })
             .collect::<Vec<_>>();
-        max_by(&ts, |m| pval(g, m)).map(TrigChoice::of_perm)
+        // (one that can be destroyed first)
+        let worth = |m| if crate::engine::values::indestructible(g, m) { -1.0 } else { pval(g, m) };
+        max_by(&ts, worth).map(TrigChoice::of_perm)
     };
     if let Some(t) = crate::engine::stack::target_window(
         g,

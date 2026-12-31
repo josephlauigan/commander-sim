@@ -964,7 +964,9 @@ fn blackblade_equip(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> 
     if g.perm(src).attached.is_some_and(|a| on(g, p, a)) {
         return Ok(vec![]);
     }
-    let mut t = best_legend(g, p);
+    let legends: Vec<PermId> =
+        legends_of(g, p).into_iter().filter(|&m| crate::engine::stack::may_equip(g, p, src, m)).collect();
+    let mut t = first_max(&legends, |m| (!g.perm(m).sick, pval(g, m)));
     let mut n = 3u32;
     if t.is_none() {
         let cs: Vec<PermId> = g
@@ -972,7 +974,12 @@ fn blackblade_equip(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> 
             .perms
             .iter()
             .copied()
-            .filter(|&m| g.is_creature(m) && !g.perm(m).phased && !g.perm(m).noatk)
+            .filter(|&m| {
+                g.is_creature(m)
+                    && !g.perm(m).phased
+                    && !g.perm(m).noatk
+                    && crate::engine::stack::may_equip(g, p, src, m)
+            })
             .collect();
         t = max_by(&cs, |m| pval(g, m));
         n = 7;

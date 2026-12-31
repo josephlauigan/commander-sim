@@ -671,7 +671,9 @@ pub fn special_options(g: &mut Game, p: PlayerId, s: &Situation, post: Option<bo
             .perms
             .iter()
             .copied()
-            .filter(|&m| g.is_creature(m) && !g.perm(m).phased && !g.perm(m).noatk)
+            .filter(|&m| {
+                g.is_creature(m) && !g.perm(m).phased && !g.perm(m).noatk && crate::engine::stack::may_equip(g, p, e, m)
+            })
             .collect();
         let Some(best) = max_by(&cr, |m| {
             let y = g.perm(m);
@@ -709,6 +711,9 @@ fn equip_protection(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         .find(|y| g.perm(e).cd.is_some_and(|cd| *y.0 == *g.db.get(cd).name))
         .map_or(n, |&(_, base)| protection_equip_cost(g, p, e, base));
     if !g.perm(best).on_bf || g.perm(best).owner != p || !can_pay(g, p, n, "", false) {
+        return Ok(false);
+    }
+    if !crate::engine::stack::may_equip(g, p, e, best) {
         return Ok(false);
     }
     if !pay(g, p, n, "", false)? {
@@ -766,6 +771,7 @@ fn clamp_option(g: &Game, p: PlayerId, e: PermId, post: bool) -> Option<Opt> {
                 && on != Some(m)
                 && !crate::engine::zones::finality(g, m)
                 && !untargetable(g, m)
+                && crate::engine::stack::may_equip(g, p, e, m)
                 && can_pay(g, p, cost(m), "", false)
                 // (an X/1 whose presence is the point of the sacrifice engine, an outlet, a payoff or a piece of p's own
                 // lines, is never clamped to death)

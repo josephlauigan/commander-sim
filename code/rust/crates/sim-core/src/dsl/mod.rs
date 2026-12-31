@@ -3541,6 +3541,7 @@ pub fn equip_options(g: &Game, p: PlayerId) -> Vec<crate::hooks::Opt> {
                     && !g.perm(m).phased
                     && !g.perm(m).noatk
                     && !untargetable(g, m)
+                    && crate::engine::stack::may_equip(g, p, src, m)
                     && x.attached != Some(m)
                     && !crate::impls::t6_copies::is_image(g, m) // --- card-models-2
             })
@@ -3623,7 +3624,7 @@ pub fn equip(g: &mut Game, p: PlayerId, src: PermId, target: PermId, n: u32) -> 
     if !can_pay(g, p, n, "", false) || !g.perm(target).on_bf || g.perm(target).owner != p {
         return Ok(false);
     }
-    if !pay(g, p, n, "", false)? {
+    if !crate::engine::stack::may_equip(g, p, src, target) || !pay(g, p, n, "", false)? {
         return Ok(false);
     }
     crate::impls::cloud::note_equip(g, p); // Forge Anew: the first equip of the turn is spent

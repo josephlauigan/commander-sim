@@ -1521,8 +1521,13 @@ pub fn equip_utility_value(g: &Game, p: PlayerId, e: PermId, m: PermId) -> f64 {
 
 /// the creature that should wear Equipment `e` (the kraum seat), if any
 fn best_wearer(g: &Game, p: PlayerId, e: PermId) -> Option<PermId> {
-    let cs: Vec<PermId> =
-        g.player(p).perms.iter().copied().filter(|&m| live(g, m) && g.is_creature(m) && !g.perm(m).noatk).collect();
+    let cs: Vec<PermId> = g
+        .player(p)
+        .perms
+        .iter()
+        .copied()
+        .filter(|&m| live(g, m) && g.is_creature(m) && !g.perm(m).noatk && crate::engine::stack::may_equip(g, p, e, m))
+        .collect();
     max_by(&cs, |m| equip_holder_value(g, p, e, m) - if g.perm(m).sick { 0.5 } else { 0.0 })
 }
 

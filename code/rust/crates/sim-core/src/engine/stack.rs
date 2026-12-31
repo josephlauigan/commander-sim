@@ -2142,12 +2142,15 @@ pub fn rings_of(g: &Game, p: PlayerId) -> Vec<PermId> {
 }
 
 /// does the AI pay {2} to copy its ability `it`? Where the copy is carried out (`copyable`), for a loyalty ability or
-/// one worth a Camera copy (`CAMERA_WORTH`)
+/// one worth a Camera copy (`CAMERA_WORTH`). The AI's copy has the original's targets (the ability language's picks
+/// anew, the same way), so a loyalty or compiled ability aimed at a permanent or a card is not copied: the copy would
+/// leave the original nothing to do. With no such target (none, or a player) the effect is added a second time
 fn ai_rings_wants(g: &Game, p: PlayerId, it: &StackItem) -> bool {
-    copyable(it)
+    let aimed = it.ctx.target.is_some() || !it.ctx.perms.is_empty() || !it.ctx.cards.is_empty();
+    let again = !aimed
         && (it.ctx.source.is_some_and(|m| g.perm(m).loyalty.is_some())
-            || it.ctx.dsl_ab.is_some_and(|(cd, idx)| crate::dsl::ability_worth(g, p, cd, idx) >= CAMERA_WORTH)
-            || it.ctx.copy_worth.is_some_and(|w| w >= CAMERA_WORTH))
+            || it.ctx.dsl_ab.is_some_and(|(cd, idx)| crate::dsl::ability_worth(g, p, cd, idx) >= CAMERA_WORTH));
+    copyable(it) && (again || it.ctx.copy_worth.is_some_and(|w| w >= CAMERA_WORTH))
 }
 
 /// "Whenever you activate an ability, if it isn't a mana ability, you may pay {2}. If you do, copy that ability."
@@ -2511,9 +2514,15 @@ pub fn ability_run_on(
     })
 }
 
+/// may p's equip ability of e target creature m (CR 702.6a; shroud and protection stop p's own too)? Asked before an
+/// equip is offered and before it is paid for: the ability window refuses such a target after the cost
+pub fn may_equip(g: &Game, p: PlayerId, e: PermId, m: PermId) -> bool {
+    crate::engine::values::may_target(g, p, colors_of(g, e), m)
+}
+
 /// pay equip {n} for equipment e onto m; it attaches if the ability resolves and both are still there
 pub fn equip_to(g: &mut Game, p: PlayerId, e: PermId, m: PermId, n: u32) -> Res<bool> {
-    if !pay(g, p, n, "", false)? {
+    if !may_equip(g, p, e, m) || !pay(g, p, n, "", false)? {
         return Ok(false);
     }
     crate::impls::cloud::note_equip(g, p); // Forge Anew: the first equip of the turn is spent
@@ -3601,6 +3610,13 @@ fn pick_counter_where(
         };
         let d = g.db.get(ctr);
         if only.is_some_and(|n| &*d.name != n) {
+            continue;
+        }
+        // the AI's Shoal has X = the spell's mana value, paid or pitched: under Void Winnower only an odd one
+        if &*d.name == "Disrupting Shoal"
+            && !crate::human::is_human(g, q)
+            && !crate::impls::t45_chulane_kinnan::winnower_x_ok(g, q, ctr, stack_mv(g, c) as i32)
+        {
             continue;
         }
         let t = &d.tags;

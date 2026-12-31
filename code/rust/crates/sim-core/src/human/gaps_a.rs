@@ -186,7 +186,7 @@ fn staff_destroy(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     if let Some(why) = tap_ok(g, m, false) {
         return Ok(Some(why));
     }
-    if g.player(p).life < 1 {
+    if !crate::engine::mana::can_pay_life(g, p, 1) {
         return Ok(Some("You can't pay 1 life.".into()));
     }
     let cols = crate::engine::values::colors_of(g, m);
