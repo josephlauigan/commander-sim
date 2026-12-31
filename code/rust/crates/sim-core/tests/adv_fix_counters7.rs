@@ -446,7 +446,9 @@ fn removal_does_nothing_to_a_target_that_became_illegal() {
         .collect();
     // not a removal spell with the Titan as its one target: modes, or an artifact or enchantment as the target; and Bitter
     // Triumph's 3 life is a cost
-    const OTHER: [&str; 7] = [
+    const OTHER: [&str; 8] = [
+        // "target artifact you don't control": cast for nothing it is not overloaded, so a Titan is no target
+        "Vandalblast",
         "Bitter Triumph",
         "Eldrazi Confluence",
         "Invoke the Divine",

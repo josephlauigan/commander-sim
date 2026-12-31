@@ -35,6 +35,7 @@ Astral Dragon | Etb | T
 Avenger of Zendikar | Etb | T
 Avenger of Zendikar | Landfall | T
 Avengers Quinjet | Etb | T |  | a trigger that runs at once (marked enter_trigger)
+Badgermole Cub | Etb | T
 Banishing Light | Etb | T
 Barkchannel Pathway // Tidechannel Pathway | LandEtb | S |  | a face choice as it enters
 Batterskull | Etb | T

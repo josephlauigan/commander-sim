@@ -33,6 +33,7 @@ human/human.rs | cast_waived | 1 | ticket | moves a card the cast put into its t
 human/modes.rs | louisoix | 1 | resolved-spell |
 human/modes.rs | spell | 1 | resolved-spell |
 human/protect.rs | deflecting_swat | 1 | ticket | 
+human/redirect.rs | bend | 1 | resolved-spell |
 human/redirect.rs | cast_at | 2 | resolved-spell |
 impls/alela.rs | fatehold_go | 1 | ticket | 
 impls/alela.rs | malice_go | 1 | ticket | 

@@ -1158,10 +1158,6 @@ const UNPROBED: &[(&str, &str)] = &[
         "engine4-practice: no choice fired in the driven moments (found 2026-12-20: JD put it in the Molecule Man list)",
     ),
     (
-        "molecule_man: Thespian's Stage",
-        "engine4-practice: no choice fired in the driven moments (the {2}, {T} copy of Dark Depths is the AI's hand-written path, impls/t12_windgrace.rs; found 2026-12-20: JD put it in the Molecule Man list)",
-    ),
-    (
         "molecule_man: Eye of Ugin",
         "not modelled yet: its {7}, {T} tutor is an ability the driven moments never offer (the Karn engine work adds it with its person path)",
     ),

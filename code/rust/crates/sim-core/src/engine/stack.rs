@@ -2053,19 +2053,24 @@ fn rings_offer(g: &mut Game, p: PlayerId, id: u32) -> Res<()> {
         if it.countered || it.kind != StackKind::Ability || !g.perm(r).on_bf || g.perm(r).phased {
             return Ok(());
         }
-        let prompt = match RINGS_AUTO.with(|c| c.get()) {
-            _ if !crate::human::is_human(g, p) => {
-                if !ai_rings_wants(g, p, &it) {
-                    return Ok(());
-                }
-                None // (the AI pays whenever it can)
+        if crate::human::is_human(g, p) {
+            let prompt = match RINGS_AUTO.with(|c| c.get()) {
+                Some(false) => continue,
+                Some(true) => None,
+                None => Some(format!("Rings of Brighthearth: pay {{2}} to copy {}?", it.name)),
+            };
+            if !crate::human::mana::pay_tax_ask(g, p, 2, "Rings of Brighthearth", prompt)? {
+                continue;
             }
-            Some(false) => continue,
-            Some(true) => None,
-            None => Some(format!("Rings of Brighthearth: pay {{2}} to copy {}?", it.name)),
-        };
-        if !crate::human::mana::pay_tax_ask(g, p, 2, "Rings of Brighthearth", prompt)? {
-            continue;
+        } else {
+            // (the AI pays whenever it can, with its own payment)
+            if !ai_rings_wants(g, p, &it)
+                || !crate::engine::mana::can_pay(g, p, 2, "", false)
+                || !crate::engine::mana::pay(g, p, 2, "", false)?
+            {
+                return Ok(());
+            }
+            crate::glog!(g, "    {} pays {{2}} for Rings of Brighthearth", g.player(p).name);
         }
         let saved = g.trig_current.take(); // this is a new trigger, not the one being resolved
         let ok = trigger_window(g, p, Some(r), &format!("copy {}", it.name), Some(3.0));
