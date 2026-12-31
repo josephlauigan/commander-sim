@@ -267,7 +267,7 @@ note = "Aura: the creature can't attack or block, and its activated abilities ca
 ["Arzakon"]
 dsl = []
 status = "Full"
-note = "Legendary planeswalker commander (loyalty 4; the engine casts, taxes and returns any commander card, and a planeswalker deals no commander damage); card code in impls/arzakon.rs on the walker framework: +2: 3 damage to any other target (player, creature, planeswalker or battle: model_gaps_a4::ping, the target committed on activation and re-checked as it resolves; the AI takes an opponent at 3 life or less, else a creature 3 damage kills or a planeswalker at 3 loyalty or less when worth 3+, else the lowest-life opponent's face; a battle is a legal target for a person and loses defense counters, the AI never aims at one); -3: a Black Lotus token (the Garth One-Eye token: three mana of one colour, sacrificed as it taps; the AI scores what the mana enables this turn via brain::extra_mana_play, else banks it while loyalty allows; PROVISIONAL: a -3 that leaves loyalty 1 or less is taken only for a catalogued line, a tutor, the commander or a plan engine, otherwise the +2 wins); -7: Timetwister's resolution (t6_blue::twister_all; the AI wheels only against no draw punisher, with at most 2 nonland cards and a hand 3+ smaller than an opponent's); a person is asked the +2's target before the loyalty is paid (human/walkers.rs). Accepted limits: Rings of Brighthearth does not copy its abilities for the AI (a person's copy asks again); planeswalker attacks are assigned after blockers; generic burn never aims at planeswalkers; damage to planeswalkers skips prevention and ward; opponents over-value it (the symmetric -7 reads as a game-ending ultimate); the Lotus token is spent like a Lotus Petal (nothing saves it for the combo turn); the AI rules and the commander priority are provisional, never tuned by a sim. KNOWN GAP (JD accepted 2026-11-23): a person's +2 can target an opposing battle and defeat it, but the engine gives that battle's owner no transformed cast (card_models3 `zilortha_cast` fires only when the owner dealt the last damage; pre-existing; the AI never aims the +2 at a battle)"
+note = "Legendary planeswalker commander (loyalty 4; the engine casts, taxes and returns any commander card, and a planeswalker deals no commander damage); card code in impls/arzakon.rs on the walker framework: +2: 3 damage to any other target (player, creature, planeswalker or battle: model_gaps_a4::ping, the target committed on activation and re-checked as it resolves; the AI takes an opponent at 3 life or less, else a creature 3 damage kills or a planeswalker at 3 loyalty or less when worth 3+, else the lowest-life opponent's face; a battle is a legal target for a person and loses defense counters, the AI never aims at one); -3: a Black Lotus token (the Garth One-Eye token: three mana of one colour, sacrificed as it taps; the AI scores what the mana enables this turn via brain::extra_mana_play, else banks it while loyalty allows; PROVISIONAL: a -3 that leaves loyalty 1 or less is taken only for a catalogued line, a tutor, the commander or a plan engine, otherwise the +2 wins); -7: Timetwister's resolution (t6_blue::twister_all; the AI wheels only against no draw punisher, with at most 2 nonland cards and a hand 3+ smaller than an opponent's); a person is asked the +2's target before the loyalty is paid (human/walkers.rs). Accepted limits: a person's Rings of Brighthearth copy asks again (the AI's copy keeps the targets); planeswalker attacks are assigned after blockers; generic burn never aims at planeswalkers; damage to planeswalkers skips prevention and ward; opponents over-value it (the symmetric -7 reads as a game-ending ultimate); the Lotus token is spent like a Lotus Petal (nothing saves it for the combo turn); the AI rules and the commander priority are provisional, never tuned by a sim. KNOWN GAP (JD accepted 2026-11-23): a person's +2 can target an opposing battle and defeat it, but the engine gives that battle's owner no transformed cast (card_models3 `zilortha_cast` fires only when the owner dealt the last damage; pre-existing; the AI never aims the +2 at a battle)"
 
 ["Ashnod's Altar"]
 status = "Full"
@@ -9213,7 +9213,7 @@ note = "{2} (less with Training Grounds / Biomancer's Familiar, never under {1})
 
 ["Badgermole Cub"]
 status = "Partial"
-note = "2/2 body; whenever a creature of yours is tapped for mana, an additional {G} floats (per Cub; lands are not creatures); missing: 'when it enters, earthbend 1' (a land becomes a 0/0 haste creature with a +1/+1 counter and returns tapped when it dies), see rust/agents/engine-needs-green1.md"
+note = "2/2 body; when it enters, earthbend 1 (a person picks the land, the AI a basic): it becomes a 0/0 creature land with a +1/+1 counter that returns tapped if it dies or is exiled; whenever a creature of yours is tapped for mana, an earthbent land included, an additional {G} floats (per Cub); missing: the earthbent land does not attack or block, and creature removal and wipes do not reach it"
 
 ["Biomancer's Familiar"]
 status = "Partial"
@@ -10527,7 +10527,7 @@ note = "flying, vigilance, toxic 2 (compiled); corrupted: at the beginning of yo
 
 ["Garth One-Eye"]
 status = "Full"
-note = "{T}: choose one of Disenchant, Braingeyser, Terror, Shivan Dragon, Regrowth, Black Lotus not yet chosen by this Garth, create a copy and cast it, paying its costs (eminence applies); an uncast copy ceases to exist; the AI taps it only for a copy it can cast and use now (impls/garth.rs)"
+note = "{T}: choose one of Disenchant, Braingeyser, Terror, Shivan Dragon, Regrowth, Black Lotus not yet chosen by this Garth, create a copy and cast it, paying its costs (eminence applies); an uncast copy ceases to exist; the AI taps it only for a copy it can cast and use now; its Braingeyser draws for itself, or for an opponent it can deck (impls/garth.rs)"
 
 ["Black Lotus"]
 tags = "rock=3:A oneclr"
@@ -10538,7 +10538,7 @@ note = "{T}, sacrifice: three mana of any one colour (garth.rs: only ever cast a
 ["Braingeyser"]
 dsl = [{ type = "spell", effects = [{ do = "draw", n = "X", who = "you" }] }]
 status = "Full"
-note = "{X}{U}{U}: draw X cards; the compiled \"target player\" is an opponent in the ability language, so the effect is written as \"you draw\" (the AI targets itself)"
+note = "{X}{U}{U}: draw X cards; the compiled \"target player\" is an opponent in the ability language, so the effect is written as \"you draw\" (it draws for its caster, or the player named as it is cast: a person, or Garth's AI decking an opponent)"
 
 ["Regrowth"]
 status = "Full"
@@ -11141,3 +11141,19 @@ tags = "wipe=settle"
 dsl = []
 status = "Full"
 note = "card code in impls/slotted.rs: exiles the attacking creatures of its target player, who may search for as many basic lands, tapped, then shuffles; the AI casts it as it is attacked"
+
+["Fissure Vent"]
+dsl = [{ type = "spell", effects = [{ do = "modal", choose = 2, modes = [[{ do = "destroy", what = { sel = "target", filter = { type = "artifact" }, upto = false } }], [{ do = "destroy", what = { sel = "target", filter = { type = "land", basic = false }, upto = false } }]] }] }]
+status = "Full"
+note = "destroy target artifact, or target nonbasic land, or both"
+
+["Icefall"]
+dsl = [{ type = "spell", effects = [{ do = "destroy", what = { sel = "target", filter = { type = "permanent", any_of = [{ type = "artifact" }, { type = "land" }] }, upto = false } }] }]
+status = "Partial"
+note = "destroys target artifact or land; recover is not modeled"
+
+["Pillage"]
+tags = "rem=destroy tgt=a noregen"
+dsl = [{ type = "spell", effects = [{ do = "destroy", what = { sel = "target", filter = { type = "permanent", any_of = [{ type = "artifact" }, { type = "land" }] }, upto = false } }] }]
+status = "Full"
+note = "destroys target artifact or land, which can't be regenerated"

@@ -1109,8 +1109,11 @@ fn w6_land_val(g: &Game, p: PlayerId, _src: PermId) -> Option<f64> {
 
 fn w6_land(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
     // --- urdragon: the land card worth most to get back (a fetch land is a land drop and a shuffle), not the first
-    let ls: Vec<CardId> = g.player(p).gy.iter().copied().filter(|&c| g.db.get(c).land).collect();
-    if let Some(x) = super::t12_windgrace::pick_lands(g, p, &ls, 1, false).into_iter().next() {
+    let picks = super::common::aimed_cards(g, p, |g| {
+        let ls: Vec<CardId> = g.player(p).gy.iter().copied().filter(|&c| g.db.get(c).land).collect();
+        super::t12_windgrace::pick_lands(g, p, &ls, 1, false)
+    });
+    if let Some(x) = picks.into_iter().next() {
         let pl = g.player_mut(p);
         remove_card(&mut pl.gy, x);
         pl.hand.push(x);

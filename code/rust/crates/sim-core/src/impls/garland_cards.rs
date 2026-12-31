@@ -111,32 +111,53 @@ fn aboard_target(g: &Game, p: PlayerId, src: PermId) -> Option<(PermId, f64)> {
     Some((best, super::blue_cards::etb_score(g, p, best)))
 }
 
+/// what All Aboard may target: a person, any non-Pilot creature they control; the AI, the one worth blinking
+fn aboard_targets(g: &Game, p: PlayerId, src: PermId) -> Vec<PermId> {
+    if !crate::human::is_human(g, p) {
+        return aboard_target(g, p, src).filter(|x| x.1 >= 2.5).map(|x| x.0).into_iter().collect();
+    }
+    g.player(p).perms.iter().copied().filter(|&m| aboard_words(g, p, m)).collect()
+}
+
+/// "target non-Pilot creature you control"
+fn aboard_words(g: &Game, p: PlayerId, m: PermId) -> bool {
+    live(g, m)
+        && g.is_creature(m)
+        && g.perm(m).owner == p
+        && !crate::engine::values::has_type(g, m, "pilot")
+        && crate::engine::values::may_target(g, p, crate::cards::Colors::from_letters("U"), m)
+}
+
 fn conductor_options(g: &mut Game, src: Src, p: PlayerId, _post: Option<bool>) -> Res<Vec<Opt>> {
     if p != owner(g, src) || g.perm(src).phased || !g.perm(src).data.truthy(DataKey::Prepared) {
         return Ok(vec![]);
     }
-    let Some((_, s)) = aboard_target(g, p, src) else { return Ok(vec![]) };
-    if s < 2.5 || !can_pay(g, p, 0, "U", false) || !crate::impls::mine::copy_allowed(g, p, "All Aboard") {
+    if aboard_targets(g, p, src).is_empty()
+        || !can_pay(g, p, 0, "U", false)
+        || !crate::impls::mine::copy_allowed(g, p, "All Aboard")
+    {
         return Ok(vec![]);
     }
+    let s = aboard_target(g, p, src).map_or(2.5, |x| x.1);
     Ok(vec![ability(s - 0.5, "All Aboard (Skycoach Conductor, prepared copy)", src, aboard_go, 0)])
 }
 
 /// cast a copy of All Aboard ({U}): blink the target, unprepare
 fn aboard_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
-    let Some((t, s)) = aboard_target(g, p, src) else { return Ok(false) };
-    if s < 2.5
-        || !g.perm(src).data.truthy(DataKey::Prepared)
-        || !crate::impls::mine::copy_allowed(g, p, "All Aboard")
-        || !pay(g, p, 0, "U", false)?
-    {
+    if !g.perm(src).data.truthy(DataKey::Prepared) || !crate::impls::mine::copy_allowed(g, p, "All Aboard") {
+        return Ok(false);
+    }
+    let prompt = "All Aboard: exile and return which creature?";
+    let Some(t) = super::mine::copy_target(g, p, &aboard_targets(g, p, src), prompt)? else { return Ok(false) };
+    if !pay(g, p, 0, "U", false)? {
         return Ok(false);
     }
     g.perm_mut(src).data.set(DataKey::Prepared, Val::Bool(false));
-    super::mine::cast_copy_with(g, p, None, Some("All Aboard"), true, 3.0, &mut |g, _| {
-        if live(g, t) {
+    let aim = Ctx { target: Some(t), ..Ctx::default() };
+    super::mine::cast_copy_aimed(g, p, None, Some("All Aboard"), true, 3.0, aim, &mut |g, who, now| {
+        if let Some(t) = now.target.filter(|&t| aboard_words(g, who, t)) {
             crate::glog!(g, "    All Aboard: {} is exiled and returns", g.perm(t).name);
-            super::t2::blink(g, p, t)?;
+            super::t2::blink(g, who, t)?;
         }
         Ok(())
     })?;

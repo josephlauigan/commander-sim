@@ -33,6 +33,8 @@ pub(crate) fn candidates(g: &Game, p: PlayerId, c: CardId) -> Option<Vec<Target>
     Some(match &*g.db.get(c).name {
         "Bribery" | "Invoke Despair" | "End of the Hunt" | "Cornered by Black Mages" => players(false),
         "Gitaxian Probe" => players(true),
+        // (a person's; the AI takes its best creature as the spell resolves)
+        "Echocasting Symposium" => perms(&|m| g.is_creature(m) && g.player(p).perms.contains(&m)),
         "Rapier Wit" | "Drown in Ichor" => perms(&|m| g.is_creature(m)),
         "Flicker" => perms(&|m| !g.perm(m).token),
         "Sundering Eruption // Volcanic Fissure" => perms(&|m| ptypes(g, m).has(Types::LAND)),

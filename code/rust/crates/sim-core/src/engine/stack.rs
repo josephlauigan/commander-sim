@@ -1601,8 +1601,10 @@ pub fn abilities_answered(g: &Game, p: Option<PlayerId>) -> bool {
     if g.humans.any() || g.force_stack_path {
         return true;
     }
-    // p's own copier: Peter Parker's Camera can copy its trigger
-    if p.is_some_and(|p| camera_ready(g, p) || crate::impls::t12_brago_meren::resonator_ready(g, p)) {
+    // p's own copiers: Peter Parker's Camera, a Strionic Resonator, Rings of Brighthearth
+    if p.is_some_and(|p| {
+        camera_ready(g, p) || crate::impls::t12_brago_meren::resonator_ready(g, p) || !rings_of(g, p).is_empty()
+    }) {
         return true;
     }
     g.players.iter().filter(|q| Some(q.id) != p && q.alive).any(|q| {
@@ -1756,14 +1758,14 @@ pub struct AimCell<'a> {
 }
 
 pub fn aim<'a>(at: &'a mut PermId, ok: impl Fn(&Game, PermId) -> bool + Send + Sync + 'static) -> Option<Aim<'a>> {
-    Some(Aim { at, ok: AimRule { ok: std::sync::Arc::new(ok), more: false, each: false, any: false } })
+    Some(Aim { at, ok: AimRule { ok: std::sync::Arc::new(ok), more: false, each: false, any: false, numbered: None } })
 }
 
 pub fn aim_cell<'a>(
     at: &'a Cell<PermId>,
     ok: impl Fn(&Game, PermId) -> bool + Send + Sync + 'static,
 ) -> Option<AimCell<'a>> {
-    Some(AimCell { at, ok: AimRule { ok: std::sync::Arc::new(ok), more: false, each: false, any: false } })
+    Some(AimCell { at, ok: AimRule { ok: std::sync::Arc::new(ok), more: false, each: false, any: false, numbered: None } })
 }
 
 impl AimCell<'_> {
@@ -1781,7 +1783,7 @@ impl AimCell<'_> {
 
 /// the words "any target": creatures and planeswalkers, and players
 pub fn any_target() -> AimRule {
-    AimRule { ok: std::sync::Arc::new(rule::creature_or_walker), more: false, each: false, any: true }
+    AimRule { ok: std::sync::Arc::new(rule::creature_or_walker), more: false, each: false, any: true, numbered: None }
 }
 
 impl Aim<'_> {
@@ -1903,7 +1905,14 @@ pub fn ability_may_retarget(g: &Game, it: &StackItem, n: PermId) -> bool {
         return false;
     }
     let fits = match (&it.ctx.aim_rule, it.ctx.target) {
-        (Some(r), old) => (old.is_some() || r.any && it.ctx.face.is_some()) && (r.ok)(g, n),
+        (Some(r), old) => {
+            // (`target` is the one being replaced: found among the others, it is one of them, else the first)
+            let at = old.and_then(|o| it.ctx.perms.iter().position(|&m| m == o)).map_or(0, |i| i + 1);
+            let fits = |f: &std::sync::Arc<crate::state::AimNumbered>| {
+                it.ctx.division.get(at).is_none_or(|&k| f(g, k, n))
+            };
+            (old.is_some() || r.any && it.ctx.face.is_some()) && (r.ok)(g, n) && r.numbered.as_ref().is_none_or(fits)
+        }
         (None, Some(old)) => g.is_creature(n) == g.is_creature(old),
         (None, None) => false,
     };
@@ -1958,7 +1967,7 @@ pub fn ability_window_ex(
     let full = format!("{}: {name}", src_name(g, src));
     let ctx = Ctx { source: src, ..ctx };
     let it = new_item(g, p, card, ctx, "ability", imp, StackKind::Ability, full);
-    let out = window_item(g, p, it, crate::human::is_human(g, p))?; // the person's Rings of Brighthearth may copy it
+    let out = window_item(g, p, it, true)?; // Rings of Brighthearth may copy it
     let copies = ability_copies(g, &out);
     let each = out.ctx.aim_rule.as_ref().is_some_and(|r| r.each);
     let resolves = !out.countered && (each || !target_lost(g, p, src, card, out.ctx.target));
@@ -2010,11 +2019,8 @@ pub fn rings_auto_set() -> bool {
     RINGS_AUTO.with(|c| c.get()).is_some()
 }
 
-/// the Rings of Brighthearth p (a person) controls: on the battlefield, not phased out
+/// the Rings of Brighthearth p controls: on the battlefield, not phased out
 pub fn rings_of(g: &Game, p: PlayerId) -> Vec<PermId> {
-    if !crate::human::is_human(g, p) {
-        return vec![];
-    }
     g.player(p)
         .perms
         .iter()
@@ -2024,6 +2030,15 @@ pub fn rings_of(g: &Game, p: PlayerId) -> Vec<PermId> {
             x.on_bf && !x.phased && !x.neutered && &*x.name == "Rings of Brighthearth"
         })
         .collect()
+}
+
+/// does the AI pay {2} to copy its ability `it`? Where the copy is carried out (`copyable`), for a loyalty ability or
+/// one worth a Camera copy (`CAMERA_WORTH`)
+fn ai_rings_wants(g: &Game, p: PlayerId, it: &StackItem) -> bool {
+    copyable(it)
+        && (it.ctx.source.is_some_and(|m| g.perm(m).loyalty.is_some())
+            || it.ctx.dsl_ab.is_some_and(|(cd, idx)| crate::dsl::ability_worth(g, p, cd, idx) >= CAMERA_WORTH)
+            || it.ctx.copy_worth.is_some_and(|w| w >= CAMERA_WORTH))
 }
 
 /// "Whenever you activate an ability, if it isn't a mana ability, you may pay {2}. If you do, copy that ability."
@@ -2037,6 +2052,12 @@ fn rings_offer(g: &mut Game, p: PlayerId, id: u32) -> Res<()> {
             return Ok(());
         }
         let prompt = match RINGS_AUTO.with(|c| c.get()) {
+            _ if !crate::human::is_human(g, p) => {
+                if !ai_rings_wants(g, p, &it) {
+                    return Ok(());
+                }
+                None // (the AI pays whenever it can)
+            }
             Some(false) => continue,
             Some(true) => None,
             None => Some(format!("Rings of Brighthearth: pay {{2}} to copy {}?", it.name)),
@@ -2116,7 +2137,7 @@ pub fn ability_window_card_ex(
     }
     let full = format!("{}: {name}", g.db.get(cd).name);
     let it = new_item(g, p, Some(cd), ctx, "ability", imp.unwrap_or(3.0), StackKind::Ability, full);
-    let out = window_item(g, p, it, crate::human::is_human(g, p))?;
+    let out = window_item(g, p, it, true)?;
     let copies = ability_copies(g, &out);
     let resolves = !out.countered && !target_lost(g, p, None, Some(cd), out.ctx.target);
     Ok(AbilityRes { resolves, target: out.ctx.target, face: out.ctx.face, copies })
@@ -2196,7 +2217,7 @@ pub fn ability_run_at(
     rule: AimRule,
     eff: impl FnMut(&mut Game, &[Target], bool) -> Res,
 ) -> Res<bool> {
-    ability_run_aimed(g, p, src, cd, name, imp, targets, rule, false, eff)
+    ability_run_aimed(g, p, src, cd, name, imp, targets, rule, false, vec![], eff)
 }
 
 /// `ability_run_at`; `reaims`: a copy chooses its targets anew inside `eff`, so it runs with none of the old ones left
@@ -2211,6 +2232,7 @@ pub(crate) fn ability_run_aimed(
     targets: &[Target],
     rule: AimRule,
     reaims: bool,
+    division: Vec<i32>,
     mut eff: impl FnMut(&mut Game, &[Target], bool) -> Res,
 ) -> Res<bool> {
     let perms = targets.iter().filter_map(|&t| if let Target::Perm(m) = t { Some(m) } else { None });
@@ -2226,6 +2248,7 @@ pub(crate) fn ability_run_aimed(
         faces: players,
         aim_rule: Some(rule.clone()),
         copy_worth: Some(0.0),
+        division: division.clone(),
         ..Ctx::default()
     };
     crate::t6stats::flow_source(g, p, src.and_then(|m| g.perm(m).cd).or(cd));
@@ -2244,7 +2267,7 @@ pub(crate) fn ability_run_aimed(
             None => format!("{}: {name}", card.map_or("", |c| &*g.db.get(c).name)),
         };
         let it = new_item(g, p, card, ctx, "ability", imp, StackKind::Ability, full);
-        Some(window_item(g, p, it, crate::human::is_human(g, p))?)
+        Some(window_item(g, p, it, true)?)
     };
     let (copies, countered) = out.as_ref().map_or((0, false), |o| (ability_copies(g, o), o.countered));
     // (a copy resolves first: its targets are checked as it does, one copy at a time)
@@ -2256,6 +2279,7 @@ pub(crate) fn ability_run_aimed(
             gone(g);
             continue;
         }
+        g.aim_split = targets.iter().copied().zip(division.iter().copied()).collect();
         eff(g, &legal, true)?;
         crate::impls::kr_weaponry::boundary(g)?;
     }
@@ -2272,6 +2296,76 @@ pub(crate) fn ability_run_aimed(
         None => targets.to_vec(),
     };
     let legal = still_aimable(g, p, colors, &rule, &now);
+    if legal.is_empty() && !targets.is_empty() {
+        gone(g);
+    } else {
+        // (a target changed on the stack keeps the share of the one it replaced, CR 115.7d)
+        g.aim_split = now.iter().copied().zip(division.iter().copied()).collect();
+        eff(g, &legal, false)?;
+        g.aim_split.clear();
+    }
+    crate::impls::kr_weaponry::boundary(g)?;
+    Ok(true)
+}
+
+/// an activated ability of card code (cost paid) whose targets are cards in graveyards, each with its owner: they are
+/// announced on its stack item (CR 602.2b, `Ctx::cards`), and `eff` gets those still there, once for each copy that
+/// resolved and then for the ability; with none of them left it does nothing (CR 608.2b)
+pub fn ability_run_cards(
+    g: &mut Game,
+    p: PlayerId,
+    src: Option<PermId>,
+    cd: Option<CardId>,
+    name: &str,
+    targets: &[(CardId, PlayerId)],
+    mut eff: impl FnMut(&mut Game, &[(CardId, PlayerId)], bool) -> Res,
+) -> Res<bool> {
+    let ctx = Ctx {
+        source: src,
+        cards: targets.iter().map(|x| x.0).collect(),
+        rean_src: targets.first().map(|x| x.1),
+        copy_worth: Some(0.0),
+        ..Ctx::default()
+    };
+    crate::t6stats::flow_source(g, p, src.and_then(|m| g.perm(m).cd).or(cd));
+    if let Some(m) = src
+        && crate::impls::combos::normal_play_window(g, p, m)?
+    {
+        return Ok(false);
+    }
+    let out = if g.over || !abilities_answered(g, Some(p)) {
+        None
+    } else {
+        let imp = 3.0 + src.filter(|&m| g.perm(m).on_bf).map_or(0.0, |m| 0.5 * pval(g, m));
+        let card = src.and_then(|m| g.perm(m).cd).or(cd);
+        let full = match src {
+            Some(_) => format!("{}: {name}", src_name(g, src)),
+            None => format!("{}: {name}", card.map_or("", |c| &*g.db.get(c).name)),
+        };
+        let it = new_item(g, p, card, ctx, "ability", imp, StackKind::Ability, full);
+        Some(window_item(g, p, it, true)?)
+    };
+    let (copies, countered) = out.as_ref().map_or((0, false), |o| (ability_copies(g, o), o.countered));
+    let there = |g: &Game| -> Vec<(CardId, PlayerId)> {
+        targets.iter().copied().filter(|x| g.player(x.1).gy.contains(&x.0)).collect()
+    };
+    let gone = |g: &mut Game| crate::glog!(g, "    {name}: no target is in a graveyard any more: it does nothing");
+    for _ in 0..copies {
+        let legal = there(g);
+        if legal.is_empty() && !targets.is_empty() {
+            gone(g);
+            continue;
+        }
+        eff(g, &legal, true)?;
+        crate::impls::kr_weaponry::boundary(g)?;
+    }
+    if copies > 0 && !countered {
+        crate::human::human::copies_priority(g, p, name)?;
+    }
+    if countered {
+        return Ok(false);
+    }
+    let legal = there(g);
     if legal.is_empty() && !targets.is_empty() {
         gone(g);
     } else {
@@ -2292,7 +2386,7 @@ pub fn ability_run_on(
     words: impl Fn(&Game, PermId) -> bool + Send + Sync + 'static,
     mut eff: impl FnMut(&mut Game, PermId) -> Res,
 ) -> Res<bool> {
-    let rule = AimRule { ok: std::sync::Arc::new(words), more: false, each: false, any: false };
+    let rule = AimRule { ok: std::sync::Arc::new(words), more: false, each: false, any: false, numbered: None };
     ability_run_at(g, p, Some(src), None, name, None, &[Target::Perm(m)], rule, |g, ts, _| {
         for &t in ts {
             if let Target::Perm(m) = t {

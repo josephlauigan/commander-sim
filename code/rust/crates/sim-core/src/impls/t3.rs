@@ -1083,7 +1083,16 @@ fn combat_spell(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
 
 /// World at War's rebound: cast it again from exile (a real cast), for another additional combat
 fn war_rebound(g: &mut Game, p: PlayerId, c: CardId) -> Res {
-    if !castable(g, p, c, "exile") || !g.player_mut(p).exile.take(c) {
+    // (rebound: "you may cast this card from exile")
+    if !castable(g, p, c, "exile") || !g.player(p).exile.contains(&c) {
+        return Ok(());
+    }
+    if crate::human::is_human(g, p)
+        && !crate::human::choices::yes_no(g, p, &format!("Rebound: cast {} from exile?", g.db.get(c).name))?
+    {
+        return Ok(());
+    }
+    if !g.player_mut(p).exile.take(c) {
         return Ok(());
     }
     let pl = g.player_mut(p);

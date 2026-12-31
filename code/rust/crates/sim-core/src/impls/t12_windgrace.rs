@@ -60,7 +60,8 @@ use crate::impls::combos::{Combo, Ready, Step, StepKind, done, no_src};
 use crate::impls::common::{WalkerAb, walker};
 use crate::impls::lands::{animate, can_pay_without, open_attack, pay_without, sac_land};
 use crate::impls::partials::{at_once, eot_kw, remove_card};
-use crate::state::{Ctx, DataKey, Game, PermData, Step as TurnStep, Val};
+use crate::human::Target;
+use crate::state::{AimRule, Ctx, DataKey, Game, PermData, Step as TurnStep, Val};
 use crate::sym::{Sym, intern};
 use crate::tag::Tag;
 
@@ -318,6 +319,99 @@ fn stage_copy(g: &mut Game, p: PlayerId) -> Res<bool> {
     sac_land(g, p, d)?; // the legend rule
     sac_land(g, p, s)?;
     Ok(marit_lage(g, p)?.is_some())
+}
+
+/// is this land p's Thespian's Stage, a copy of another land or not? (it keeps the ability through its copies)
+pub(crate) fn is_stage(g: &Game, l: PermId) -> bool {
+    g.perm(l).phys.or(g.perm(l).cd).is_some_and(|c| cname(g, c) == STAGE)
+}
+
+/// the lands "target land" may name for p's Stage `s`: any other land on the battlefield p may target
+pub(crate) fn stage_targets(g: &Game, p: PlayerId, s: PermId) -> Vec<PermId> {
+    let lands = g.players.iter().filter(|q| q.alive).flat_map(|q| q.lands.iter().copied());
+    lands
+        .filter(|&t| {
+            let x = g.perm(t);
+            t != s && x.cd.is_some() && !x.phased && (x.owner == p || !crate::engine::values::untargetable(g, t))
+        })
+        .collect()
+}
+
+/// {2}, {T}: "this land becomes a copy of target land, except it has this ability" (the cost is paid): the target is on
+/// the ability's stack item
+pub(crate) fn stage_become(g: &mut Game, p: PlayerId, s: PermId, t: PermId) -> Res<bool> {
+    let name = format!("becomes a copy of {}", lname(g, t));
+    let ok = move |g: &Game, n: PermId| n != s && g.players.iter().any(|q| q.lands.contains(&n));
+    let rule = AimRule { ok: std::sync::Arc::new(ok), more: false, each: false, any: false, numbered: None };
+    let aimed = [Target::Perm(t)];
+    crate::engine::stack::ability_run_at(g, p, Some(s), None, &name, None, &aimed, rule, move |g, ts, _| {
+        let [Target::Perm(t)] = ts else { return Ok(()) };
+        stage_turns(g, p, s, *t)
+    })
+}
+
+/// the ability resolves: the Stage takes the land's face and stays the Stage's card (`Perm::phys`)
+fn stage_turns(g: &mut Game, p: PlayerId, s: PermId, t: PermId) -> Res {
+    let (Some(cd), own) = (g.perm(t).cd, g.perm(s).phys.or(g.perm(s).cd)) else { return Ok(()) };
+    if !g.player(p).lands.contains(&s) {
+        return Ok(());
+    }
+    crate::glog!(g, "    {}'s {} becomes a copy of {}", pname(g, p), lname(g, s), cname(g, cd));
+    crate::impls::alela::set_face(g, s, cd);
+    g.perm_mut(s).phys = own.filter(|&c| c != cd);
+    if cname(g, cd) == DEPTHS {
+        // a copy has no ice counters: the legend rule (the other Dark Depths goes), then its trigger
+        if let Some(d) = g.player(p).lands.iter().copied().find(|&d| d != s && lname(g, d) == DEPTHS) {
+            sac_land(g, p, d)?;
+        }
+        sac_land(g, p, s)?;
+        marit_lage(g, p)?;
+    }
+    Ok(())
+}
+
+/// the AI's land to copy: one that makes two mana or more, never a legendary land it has already
+fn stage_pick(g: &Game, p: PlayerId, s: PermId) -> Option<PermId> {
+    let amt = |t: PermId| g.db.get(g.perm(t).card()).tags.int(Tag::Amt).unwrap_or(1);
+    let cands = stage_targets(g, p, s).into_iter().filter(|&t| {
+        amt(t) >= 2 && lname(g, t) != DEPTHS && !(g.perm(t).owner == p && crate::cardcode::is_legendary(g, t))
+    });
+    super::partials::first_max(&cands.collect::<Vec<_>>(), |t| amt(t))
+}
+
+/// the AI copies such a land at an opponent's end step (the Stage untaps as the copy), unless Dark Depths is still to
+/// come: the Stage waits for it
+fn stage_options(g: &mut Game, l: PermId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
+    let eot = post.is_none() && g.active != Some(p);
+    if !eot
+        || !g.player(p).lands.contains(&l)
+        || g.perm(l).phys.is_some()
+        || g.perm(l).tapped
+        || crate::engine::mana::moon_land(g, l)
+        || !can_pay_without(g, p, l, 2, "")
+    {
+        return Ok(vec![]);
+    }
+    let pl = g.player(p);
+    let depths = pl.library.iter().chain(&pl.hand).any(|&c| cname(g, c) == DEPTHS);
+    if depths || land_named(g, p, DEPTHS).is_some() {
+        return Ok(vec![]);
+    }
+    let Some(t) = stage_pick(g, p, l) else { return Ok(vec![]) };
+    Ok(vec![Opt {
+        utility: 1.0,
+        label: format!("{STAGE}: become a copy of {}", lname(g, t)),
+        act: Some(Action::Plan { f: stage_go, arg: i64::from(l.0) | (i64::from(t.0) << 32) }),
+    }])
+}
+
+fn stage_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
+    let (l, t) = (PermId(arg as u32), PermId((arg >> 32) as u32));
+    if !g.player(p).lands.contains(&l) || g.perm(l).tapped || !g.perm(t).on_bf || !pay_without(g, p, l, 2, "")? {
+        return Ok(false);
+    }
+    g.perm_mut(l).tapped = true;
+    stage_become(g, p, l, t)
 }
 
 fn no_finish(_g: &mut Game, _p: PlayerId) -> Res {
@@ -981,6 +1075,7 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     c.resolve = Some(shift_resolve);
     c.prio = Some(shift_prio);
     r.card(db, DEPTHS)?.land_options = Some(depths_options);
+    r.card(db, STAGE)?.land_options = Some(stage_options);
     let c = r.card(db, "Elvish Reclaimer")?;
     c.self_pt = Some(reclaimer_pt);
     c.etb = Some(selfpt_on);

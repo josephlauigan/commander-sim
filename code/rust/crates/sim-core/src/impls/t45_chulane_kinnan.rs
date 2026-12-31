@@ -490,9 +490,39 @@ fn even(n: u32) -> bool {
     n % 2 == 0
 }
 
-/// Your opponents can't cast spells with even mana values.
+/// how many {X} of card c count towards its mana value on the stack (CR 202.3e)
+fn xs_in(g: &Game, c: CardId) -> u32 {
+    let d = g.db.get(c);
+    // (Shatterskull Smashing is {X}{R}{R}: the card data has no {X} for it)
+    if d.name.starts_with("Shatterskull Smashing") { 1 } else { d.xcount }
+}
+
+/// Your opponents can't cast spells with even mana values. X counts in a spell's mana value, so with an odd number of
+/// {X} an X of the right parity makes any base value odd (the X is held to it: `winnower_x_ok`).
 fn winnower_cast(g: &Game, src: Src, caster: PlayerId, c: CardId, _zone: Sym) -> bool {
-    caster == owner(g, src) || !live(g, src) || !even(g.db.get(c).cmc)
+    if caster == owner(g, src) || !live(g, src) || !even(g.db.get(c).cmc) {
+        return true;
+    }
+    // (an even base value: X = 1 at least. The AI's mana is counted; a person's choice of X is from their pool)
+    xs_in(g, c) % 2 == 1 && (crate::human::is_human(g, caster) || crate::ai::brain::max_x(g, caster, c, 1, false) >= 1)
+}
+
+/// may p's spell c have this X under an opposing Void Winnower (its mana value with X must be odd)?
+pub(crate) fn winnower_x_ok(g: &Game, p: PlayerId, c: CardId, x: i32) -> bool {
+    let xs = xs_in(g, c);
+    xs % 2 == 0
+        || !even(g.db.get(c).cmc + xs * x.max(0) as u32)
+        || !g.players.iter().filter(|q| q.alive && q.id != p).any(|q| {
+            q.perms.iter().any(|&m| {
+                live(g, m) && g.perm(m).cd.is_some_and(|w| &*g.db.get(w).name == WINNOWER)
+            })
+        })
+}
+
+/// the X nearest the AI's `x` that p may cast c with: `x`, else one more (up to `most`), else one less
+pub(crate) fn winnower_x(g: &Game, p: PlayerId, c: CardId, x: i32, most: i32) -> Option<i32> {
+    let near = [Some(x), (x < most).then_some(x + 1), (x > 0).then_some(x - 1)];
+    near.into_iter().flatten().find(|&x| winnower_x_ok(g, p, c, x))
 }
 
 /// Your opponents can't block with creatures with even mana values (the "cant_block" keyword).

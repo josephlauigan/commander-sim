@@ -3309,6 +3309,12 @@ fn take_play_mark(g: &mut Game, p: PlayerId, c: CardId) -> bool {
     false
 }
 
+/// is the c p casts from the hand an exiled card held there with a permission (`played_from_hand` says which copy)
+pub(crate) fn held_from_exile(g: &Game, p: PlayerId, c: CardId) -> bool {
+    let pl = g.player(p);
+    pl.adv_done.contains(&c) || pl.impulse.contains(&c) || pl.impulse_long.iter().any(|x| x.0 == c && x.1 < u32::MAX / 2)
+}
+
 /// card c leaves p's hand to be cast or played: when it is held there as an exiled card with a permission to play it
 /// (`impulse`, `impulse_long`), that is the copy played. The mark is used up (it would otherwise hide the next real copy
 /// of the card drawn, and the end step would exile that copy) and the card counts as cast from exile this turn

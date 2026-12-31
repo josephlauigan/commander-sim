@@ -5,7 +5,7 @@
 //! - Chance for Glory: your creatures gain indestructible; an extra turn you lose at the end of. Cast only for a win.
 //! - Trouble in Pairs: opponents' extra turns are skipped (`skips_extra_turn`, read by `turn::run_extra_turns`); the
 //!   draw on an opponent's two-creature attack at you, second draw or second spell each turn.
-//! - Wear // Tear: destroy an artifact or an enchantment; fused, both (the {W} paid as it resolves).
+//! - Wear // Tear: destroy an artifact or an enchantment; fused, both (the {W} paid as it is cast from the hand).
 //! - Angelic Skirmisher: each combat, first strike, vigilance or lifelink for your creatures until end of turn.
 //! - Battle Angels of Tyr: the three "more than each other player" rewards on combat damage (myriad is the engine's).
 //! - Bruna, the Fading Light: the cast trigger returns an Angel or Human creature card from your graveyard.

@@ -835,7 +835,7 @@ pub fn theft_target_window(
 }
 
 /// exile `targets` for `src`, each linked to it so that it comes back when `src` leaves
-fn exile_linked(g: &mut Game, src: PermId, p: PlayerId, targets: Vec<PermId>) -> Res {
+pub(crate) fn exile_linked(g: &mut Game, src: PermId, p: PlayerId, targets: Vec<PermId>) -> Res {
     let src_cd = g.perm(src).cd;
     let mut exiled = vec![];
     for m in targets {
@@ -1632,7 +1632,7 @@ fn priest_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     let colors = crate::engine::values::colors_of(g, src);
     let aimed = crate::engine::values::target_opponents(g, p, colors).into_iter().map(Target::Player);
     let aimed: Vec<Target> = aimed.collect();
-    let rule = AimRule { ok: std::sync::Arc::new(|_: &Game, _| false), more: aimed.len() > 1, each: true, any: true };
+    let rule = AimRule { ok: std::sync::Arc::new(|_: &Game, _| false), more: aimed.len() > 1, each: true, any: true, numbered: None };
     let what = "each opponent loses 2 life and sacrifices a creature";
     crate::engine::stack::ability_run_at(g, p, Some(src), None, what, Some(6.0), &aimed, rule, |g, ts, _| {
         for &t in ts {
@@ -2102,7 +2102,9 @@ pub fn walker_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -
         let u = match (ab.val)(g, p, src) {
             Some(u) => u,
             None if crate::human::is_human(g, p)
-                && (walker_targets(&name, i).is_some() || (name.as_str(), i) == ("Grist, the Hunger Tide", 1)) =>
+                && (walker_targets(&name, i).is_some()
+                    || walker_cards(&name, i).is_some()
+                    || (name.as_str(), i) == ("Grist, the Hunger Tide", 1)) =>
             {
                 0.0
             }
@@ -2120,6 +2122,7 @@ pub fn walker_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -
 fn walker_go(g: &mut Game, src: PermId, p: PlayerId, i: i64) -> Res<bool> {
     let ab = walker_abilities(g, src)[i as usize];
     // (a person's walkers ask their targets in `human::walkers`; the AI's picks are never theirs)
+    g.walker_split.clear();
     let mut aim = if crate::human::is_human(g, p) {
         person_walker_aim(g, p, src, i as usize)?
     } else {
@@ -2127,11 +2130,19 @@ fn walker_go(g: &mut Game, src: PermId, p: PlayerId, i: i64) -> Res<bool> {
     };
     if walker_targets(card_name(g, src), i as usize).is_some() {
         if let Some(ts) = aim.as_mut() {
-            ts.retain(|t| match *t {
-                Tgt::Perm(m) => walker_target(g, card_name(g, src), i as usize, p, m) && may_hit(g, p, src, m),
-                Tgt::Player(q) => crate::engine::values::may_target_player(g, p, q, colors_of(g, src)),
-                _ => false,
-            });
+            let keep: Vec<bool> = ts
+                .iter()
+                .map(|t| match *t {
+                    Tgt::Perm(m) => walker_target(g, card_name(g, src), i as usize, p, m) && may_hit(g, p, src, m),
+                    Tgt::Player(q) => crate::engine::values::may_target_player(g, p, q, colors_of(g, src)),
+                    _ => false,
+                })
+                .collect();
+            // (numbers given with the targets stay with them)
+            let mut k = keep.iter();
+            g.walker_split.retain(|_| *k.next().unwrap_or(&true));
+            let mut k = keep.iter();
+            ts.retain(|_| *k.next().unwrap_or(&true));
         }
     }
     let perm = aim.iter().flatten().find_map(|&t| if let Tgt::Perm(m) = t { Some(m) } else { None });
@@ -2144,6 +2155,15 @@ fn walker_go(g: &mut Game, src: PermId, p: PlayerId, i: i64) -> Res<bool> {
     {
         return Ok(false);
     }
+    // (a target card that must be there: without one the ability can't be activated)
+    if walker_cards(card_name(g, src), i as usize).is_some_and(|x| !x.1) && aim.as_ref().is_none_or(|a| a.is_empty()) {
+        return Ok(false);
+    }
+    if g.walker_split.is_empty()
+        && let Some(a) = &aim
+    {
+        g.walker_split = walker_split(g, p, src, i as usize, a)?;
+    }
     g.walker_aim = aim;
     let r = walker_pay_run(g, src, p, i as usize, perm, &mut |g, now| {
         // a target changed on the stack is the one the ability acts on (CR 115.7)
@@ -2155,7 +2175,74 @@ fn walker_go(g: &mut Game, src: PermId, p: PlayerId, i: i64) -> Res<bool> {
         (ab.eff)(g, p, src)
     });
     g.walker_aim = None;
+    g.walker_split.clear();
     r
+}
+
+/// The numbers that go on the stack item with the targets, one for each in order (`AimRule`): what Ajani's -3 gives
+/// each, as its controller distributes it (CR 601.2d: at least one each), and which of Calix's two targets each is.
+/// Empty for every other ability
+fn walker_split(g: &Game, p: PlayerId, src: PermId, i: usize, aim: &[Tgt]) -> Res<Vec<i32>> {
+    let name = card_name(g, src);
+    let n = aim.len() as i32;
+    Ok(match (name, i) {
+        ("Calix, Destiny's Hand", 1) => (0..n).collect(),
+        (THEORIST, 1) => aim.iter().map(|t| if let Tgt::Perm(m) = *t { i32::from(g.perm(m).owner.0) } else { -1 }).collect(),
+        ("Teferi, Who Slows the Sunset", 0) => super::t6_legends2::teferi_slots(g, p),
+        ("Ajani, Sleeper Agent", 1) if n > 0 => {
+            let mut left = 3;
+            let mut out = vec![];
+            for (k, t) in aim.iter().enumerate() {
+                let after = n - 1 - k as i32; // those still to come need one each
+                let most = left - after;
+                let give = if after == 0 {
+                    left
+                } else if most <= 1 {
+                    1
+                } else if crate::human::is_human(g, p) {
+                    let Tgt::Perm(m) = *t else { return Ok(vec![]) };
+                    let what = crate::human::legal::describe_target(g, p, crate::human::Target::Perm(m));
+                    let labels: Vec<String> = (1..=most).map(|c| c.to_string()).collect();
+                    let prompt = format!("{name}: how many of the {left} +1/+1 counters on {what}?");
+                    1 + crate::human::choices::choose_one(g, p, "choose", &prompt, &labels)? as i32
+                } else {
+                    most // the strongest, named first, gets the most
+                };
+                out.push(give);
+                left -= give;
+            }
+            out
+        }
+        _ => vec![],
+    })
+}
+
+/// Teferi, Who Slows the Sunset's three: "up to one target artifact, up to one target creature, and up to one target
+/// land", by number
+pub(crate) fn teferi_slot_ok(g: &Game, k: i32, m: PermId) -> bool {
+    match k {
+        0 => crate::engine::stack::rule::artifact(g, m),
+        1 => g.is_creature(m),
+        _ => !crate::engine::stack::rule::nonland(g, m),
+    }
+}
+
+/// what a numbered target of loyalty ability `i` of p's walker `name` may be changed to (`AimRule::numbered`)
+fn walker_numbered(name: &str, i: usize, p: PlayerId) -> Option<std::sync::Arc<crate::state::AimNumbered>> {
+    match (name, i) {
+        ("Calix, Destiny's Hand", 1) => Some(std::sync::Arc::new(move |g: &Game, k: i32, m| {
+            super::t0_anikthea::calix_slot_ok(g, p, k as usize, m)
+        })),
+        ("Teferi, Who Slows the Sunset", 0) => Some(std::sync::Arc::new(teferi_slot_ok)),
+        // "that player controls": the same opponent's
+        (THEORIST, 1) => Some(std::sync::Arc::new(|g: &Game, k: i32, m| i32::from(g.perm(m).owner.0) == k)),
+        _ => None,
+    }
+}
+
+/// the number a resolving ability's target `m` carries (`walker_split`)
+pub(crate) fn aim_number(g: &Game, m: PermId) -> Option<i32> {
+    g.aim_split.iter().find(|x| x.0 == crate::human::Target::Perm(m)).map(|x| x.1)
 }
 
 /// The targets the AI's loyalty ability `i` of `src` takes as it is activated (CR 602.2b, 601.2c): the table sees them
@@ -2164,6 +2251,16 @@ fn walker_go(g: &mut Game, src: PermId, p: PlayerId, i: i64) -> Res<bool> {
 fn walker_aim(g: &Game, p: PlayerId, src: PermId, i: usize) -> Option<Vec<Tgt>> {
     let one = |m: Option<PermId>| m.into_iter().map(Tgt::Perm).collect();
     Some(match (card_name(g, src), i) {
+        ("Ajani, Sleeper Agent", 1) => {
+            super::card_models3::ajani_targets(g, p).into_iter().map(Tgt::Perm).collect()
+        }
+        (name, i) if walker_cards(name, i).is_some() => {
+            walker_card_picks(g, p, name, i).into_iter().map(|c| Tgt::Card(c, p)).collect()
+        }
+        ("Calix, Destiny's Hand", 1) => {
+            super::t0_anikthea::calix_minus3_targets(g, p).into_iter().map(Tgt::Perm).collect()
+        }
+        (THEORIST, 1) => theorist_targets(g, p, src).into_iter().map(Tgt::Perm).collect(),
         ("The Wandering Emperor", 0) => one(super::t3::emperor_plus_target(g, p, src)),
         ("Wrenn and Six", 1) => super::legends::w6_pick(g, p).into_iter().collect(),
         ("Dakkon, Shadow Slayer", 1) | ("Jace, the Mind Sculptor", 2) | ("Oko, Thief of Crowns", 1) => {
@@ -2211,6 +2308,52 @@ fn walker_aim(g: &Game, p: PlayerId, src: PermId, i: usize) -> Option<Vec<Tgt>> 
     })
 }
 
+/// The loyalty abilities of card code that target cards in their controller's graveyard: how many, and whether
+/// choosing none is legal
+fn walker_cards(name: &str, i: usize) -> Option<(usize, bool)> {
+    Some(match (name, i) {
+        ("Wrenn and Six", 0) => (1, true),
+        ("Lord Windgrace", 1) => (2, true),
+        ("Liliana, Death's Majesty", 1) => (1, false),
+        (super::sorin::SORIN, 1..) => (1, false), // -X: ability i returns mana value i - 1
+        _ => return None,
+    })
+}
+
+/// may loyalty ability `i` of p's walker `name` target card `c` of p's graveyard?
+fn walker_card_ok(g: &Game, name: &str, i: usize, c: CardId) -> bool {
+    let d = g.db.get(c);
+    match name {
+        "Wrenn and Six" | "Lord Windgrace" => d.land,
+        super::sorin::SORIN => d.creature && d.cmc as usize + 1 == i,
+        _ => d.creature,
+    }
+}
+
+/// the AI's cards for that ability
+fn walker_card_picks(g: &Game, p: PlayerId, name: &str, i: usize) -> Vec<CardId> {
+    let cs: Vec<CardId> = g.player(p).gy.iter().copied().filter(|&c| walker_card_ok(g, name, i, c)).collect();
+    match name {
+        "Wrenn and Six" => super::t12_windgrace::pick_lands(g, p, &cs, 1, false),
+        "Lord Windgrace" => super::t2::wg_picks(g, cs),
+        super::sorin::SORIN => super::sorin::best_card(g, p, i as i32 - 1).into_iter().collect(),
+        _ => super::partials::first_max(&cs, |c| {
+            let d = g.db.get(c);
+            (d.bomb, d.pow, d.cmc)
+        })
+        .into_iter()
+        .collect(),
+    }
+}
+
+/// the graveyard cards a resolving loyalty ability acts on: those it took as it was activated that are still there
+/// (CR 608.2b), else (it was never aimed: a copy, a test) `pick`'s
+pub(crate) fn aimed_cards(g: &mut Game, p: PlayerId, pick: impl FnOnce(&Game) -> Vec<CardId>) -> Vec<CardId> {
+    let Some(aim) = g.walker_aim.take() else { return pick(g) };
+    let cards = aim.into_iter().filter_map(|t| if let Tgt::Card(c, q) = t { Some((c, q)) } else { None });
+    cards.filter(|x| g.player(x.1).gy.contains(&x.0) && x.1 == p).map(|x| x.0).collect()
+}
+
 /// The newly covered loyalty abilities: target count and whether choosing none is legal.
 fn walker_targets(name: &str, i: usize) -> Option<(usize, bool)> {
     Some(match (name, i) {
@@ -2226,16 +2369,56 @@ fn walker_targets(name: &str, i: usize) -> Option<(usize, bool)> {
             (1, true)
         }
         ("Wrenn and Six", 1) => (1, false),
-        ("Garruk Wildspeaker", 0) => (2, false),
+        ("Garruk Wildspeaker", 0) | ("Calix, Destiny's Hand", 1) => (2, false),
         ("Tamiyo, Field Researcher", 1) => (2, true),
+        ("Ajani, Sleeper Agent", 1) | ("Teferi, Who Slows the Sunset", 0) | (THEORIST, 1) => (3, true),
         _ => return None,
     })
 }
 
 /// The targets a person names as they activate a loyalty ability here (CR 602.2b). None: the ability asks in its own
 /// effect, or targets nothing
-fn person_walker_aim(g: &Game, p: PlayerId, src: PermId, i: usize) -> Res<Option<Vec<Tgt>>> {
+fn person_walker_aim(g: &mut Game, p: PlayerId, src: PermId, i: usize) -> Res<Option<Vec<Tgt>>> {
     let name = card_name(g, src);
+    if let Some((count, optional)) = walker_cards(name, i) {
+        let mut cands: Vec<CardId> =
+            g.player(p).gy.iter().copied().filter(|&c| walker_card_ok(g, name, i, c)).collect();
+        let mut picked = vec![];
+        for k in 0..count {
+            if cands.is_empty() {
+                break;
+            }
+            let labels: Vec<String> = cands.iter().map(|&c| crate::human::choices::card_label(g, c)).collect();
+            let prompt = format!("{name}: choose target card {} of {count} in your graveyard", k + 1);
+            let none = if optional { "no more targets" } else { "cancel" };
+            let Some(n) = crate::human::choices::choose(g, p, "target", &prompt, &labels, Some(none), None)? else {
+                break;
+            };
+            let Some(&c) = cands.get(n) else { break };
+            picked.push(Tgt::Card(c, p));
+            cands.remove(n);
+        }
+        return Ok(Some(picked));
+    }
+    if (name, i) == ("Teferi, Who Slows the Sunset", 0) {
+        let all: Vec<PermId> = g
+            .players
+            .iter()
+            .filter(|q| q.alive)
+            .flat_map(|q| q.perms.iter().chain(q.lands.iter().filter(|l| !q.perms.contains(l))).copied())
+            .filter(|&m| may_hit(g, p, src, m))
+            .collect();
+        let mut out = vec![];
+        for (k, what) in ["artifact", "creature", "land"].into_iter().enumerate() {
+            let cands: Vec<PermId> = all.iter().copied().filter(|&m| teferi_slot_ok(g, k as i32, m)).collect();
+            let prompt = format!("Teferi, Who Slows the Sunset +1: up to one target {what} (untap yours, tap others)");
+            if let Some(m) = pick_target(g, p, &prompt, &cands, Some("no target"))? {
+                out.push(Tgt::Perm(m));
+                g.walker_split.push(k as i32);
+            }
+        }
+        return Ok(Some(out));
+    }
     if (name, i) == ("Wrenn and Six", 1) {
         let tg = crate::human::choices::damage_targets(g, p, colors_of(g, src));
         let labels = tg.iter().map(|&t| crate::human::legal::describe_target(g, p, t)).collect::<Vec<_>>();
@@ -2253,13 +2436,23 @@ fn person_walker_aim(g: &Game, p: PlayerId, src: PermId, i: usize) -> Res<Option
         let mut picked = vec![];
         for k in 0..count {
             let prompt = format!("{name}: choose target {} of {count}", k + 1);
+            // (Calix's two targets each have their own words)
+            let now: Vec<PermId> = match (name, i) {
+                ("Calix, Destiny's Hand", 1) => {
+                    cands.iter().copied().filter(|&m| super::t0_anikthea::calix_slot_ok(g, p, k, m)).collect()
+                }
+                _ => cands.clone(),
+            };
             let Some(m) =
-                pick_target(g, p, &prompt, &cands, Some(if optional { "no more targets" } else { "cancel" }))?
+                pick_target(g, p, &prompt, &now, Some(if optional { "no more targets" } else { "cancel" }))?
             else {
                 break;
             };
             picked.push(Tgt::Perm(m));
             cands.retain(|&x| x != m);
+            if name == THEORIST {
+                cands.retain(|&x| g.perm(x).owner != g.perm(m).owner); // one for each opponent
+            }
         }
         return Ok(Some(picked));
     }
@@ -2280,31 +2473,6 @@ fn person_walker_aim(g: &Game, p: PlayerId, src: PermId, i: usize) -> Res<Option
             g.player(p).perms.iter().copied().filter(|&m| g.is_creature(m) && may_hit(g, p, src, m)).collect();
         let picked = pick_target(g, p, "Sorin, Imperious Bloodlord +1: which creature you control?", &mine, None)?;
         return Ok(Some(picked.into_iter().map(Tgt::Perm).collect()));
-    }
-    if (card_name(g, src), i) == ("Teferi, Who Slows the Sunset", 0) {
-        let all: Vec<PermId> = g
-            .players
-            .iter()
-            .filter(|q| q.alive)
-            .flat_map(|q| q.perms.iter().chain(q.lands.iter().filter(|l| !q.perms.contains(l))).copied())
-            .filter(|&m| may_hit(g, p, src, m))
-            .collect();
-        let mut out = vec![];
-        for (what, kind) in [("artifact", Types::ARTIFACT), ("creature", Types::CREATURE), ("land", Types::LAND)] {
-            let cands: Vec<PermId> = all
-                .iter()
-                .copied()
-                .filter(|&m| match kind {
-                    Types::CREATURE => g.is_creature(m),
-                    Types::LAND => !crate::engine::stack::rule::nonland(g, m),
-                    _ => crate::engine::stack::rule::artifact(g, m),
-                })
-                .collect();
-            let prompt = format!("Teferi, Who Slows the Sunset +1: up to one target {what} (untap yours, tap others)");
-            let picked = pick_target(g, p, &prompt, &cands, Some("no target"))?;
-            out.extend(picked.into_iter().map(Tgt::Perm));
-        }
-        return Ok(Some(out));
     }
     if (card_name(g, src), i) != ("Ugin, the Spirit Dragon", 0) {
         return Ok(None);
@@ -2359,6 +2527,8 @@ fn walker_target(g: &Game, name: &str, i: usize, p: PlayerId, n: PermId) -> bool
     use crate::engine::stack::rule;
     let colored = || crate::engine::values::colors_of(g, n) != crate::cards::Colors::NONE;
     match (name, i) {
+        ("Ajani, Sleeper Agent", 1) => g.is_creature(n),
+        ("Calix, Destiny's Hand", 1) => (0..2).any(|k| super::t0_anikthea::calix_slot_ok(g, p, k, n)),
         ("The Wandering Emperor", 0) => g.is_creature(n),
         ("Wrenn and Six", 1) => rule::creature_or_walker(g, n),
         ("Dakkon, Shadow Slayer", 1) | ("Jace, the Mind Sculptor", 2) | ("Kaito, Bane of Nightmares", 2) => {
@@ -2424,33 +2594,33 @@ pub(crate) fn walker_pay_run(
     let at = target.map(std::cell::Cell::new);
     let name = card_name(g, src).to_string();
     let more = g.walker_aim.as_ref().is_some_and(|a| a.len() > 1);
-    // (the Theorist's -2 takes one of each opponent: a moved target may not be of a player another one is of)
-    let taken: Vec<PlayerId> = match &g.walker_aim {
-        Some(all) if name == THEORIST => all
-            .iter()
-            .filter_map(|t| match t {
-                Tgt::Perm(m) if Some(*m) != target => Some(g.perm(*m).owner),
-                _ => None,
-            })
-            .collect(),
-        _ => vec![],
-    };
     let aim = at.as_ref().and_then(|c| {
-        crate::engine::stack::aim_cell(c, move |g, n| {
-            walker_target(g, &name, i, p, n) && !taken.contains(&g.perm(n).owner)
-        })
+        crate::engine::stack::aim_cell(c, move |g, n| walker_target(g, &name, i, p, n))
     });
-    // (a walker's several targets are each acted on alone: `aimed_perms`, `theorist_go`)
+    // (a walker's several targets are each acted on alone: `aimed_perms`)
     let aim = if more { aim.map(crate::engine::stack::AimCell::each_of_more) } else { aim };
-    if let Some(targets) = g.walker_aim.clone().filter(|_| walker_targets(card_name(g, src), i).is_some()) {
+    let cards: Vec<(CardId, PlayerId)> = g
+        .walker_aim
+        .iter()
+        .flatten()
+        .filter_map(|t| if let Tgt::Card(c, q) = *t { Some((c, q)) } else { None })
+        .collect();
+    if !cards.is_empty() {
+        crate::engine::stack::ability_run_cards(g, p, Some(src), None, &format!("{delta:+}"), &cards, |g, now, _| {
+            g.walker_aim = Some(now.iter().map(|&(c, q)| Tgt::Card(c, q)).collect());
+            eff(g, None)
+        })?;
+    } else if let Some(targets) = g.walker_aim.clone().filter(|_| walker_targets(card_name(g, src), i).is_some()) {
         let name = card_name(g, src).to_string();
         let rule = crate::state::AimRule {
             ok: std::sync::Arc::new(move |g, m| walker_target(g, &name, i, p, m)),
             more: targets.len() > 1,
             each: true,
             any: card_name(g, src) == "Wrenn and Six" || targets.iter().any(|t| matches!(t, Tgt::Player(_))),
+            numbered: walker_numbered(card_name(g, src), i, p),
         };
-        crate::engine::stack::ability_run_at(
+        let split = std::mem::take(&mut g.walker_split);
+        crate::engine::stack::ability_run_aimed(
             g,
             p,
             Some(src),
@@ -2466,6 +2636,8 @@ pub(crate) fn walker_pay_run(
                 })
                 .collect::<Vec<_>>(),
             rule,
+            false,
+            split,
             |g, ts, _| {
                 g.walker_aim = Some(
                     ts.iter()
@@ -3689,49 +3861,18 @@ fn theorist_bounce_val(g: &Game, p: PlayerId, src: PermId) -> Option<f64> {
     (!big.is_empty()).then(|| big.iter().map(|v| v - 2.0).psum())
 }
 
-/// kept as the table's `eff`; the AI never reaches it (`theorist_options` swaps in `theorist_go`, which commits the
-/// targets on activation)
+/// -2: "For each opponent, return up to one target artifact or creature that player controls." The targets are chosen
+/// as it is activated (`walker_aim`, one for each opponent, numbered by that player), and only those still legal are
+/// returned
 fn theorist_bounce(g: &mut Game, p: PlayerId, src: PermId) -> Res {
-    for t in theorist_targets(g, p, src) {
-        if g.perm(t).on_bf {
+    let cols = crate::engine::values::colors_of(g, src);
+    for t in aimed_perms(g, p, |g| theorist_targets(g, p, src)) {
+        let same = aim_number(g, t).is_none_or(|k| k == i32::from(g.perm(t).owner.0));
+        if same && theorist_legal(g, p, cols, t) {
             apply_removal(g, Some(p), t, "bounce", None)?;
         }
     }
     Ok(())
-}
-
-/// the AI's -2, index 1 of `THEORIST_AB`: the targets are chosen now, on activation (CR 602.2b), before the loyalty is
-/// paid and the ability can be responded to. As it resolves only the committed targets that are still legal are
-/// bounced (CR 608.2b); it never switches to another one.
-fn theorist_go(g: &mut Game, src: PermId, p: PlayerId, i: i64) -> Res<bool> {
-    let mut ts = theorist_targets(g, p, src);
-    let first = ts.first().copied();
-    g.walker_aim = Some(ts.iter().map(|&t| Tgt::Perm(t)).collect()); // (how many: one redirect may not take "the" target)
-    let r = walker_pay_run(g, src, p, i as usize, first, &mut |g, now| {
-        if let (Some(n), Some(t)) = (now, ts.first_mut()) {
-            *t = n; // changed on the stack
-        }
-        let cols = crate::engine::values::colors_of(g, src);
-        for &t in &ts {
-            if theorist_legal(g, p, cols, t) {
-                apply_removal(g, Some(p), t, "bounce", None)?;
-            }
-        }
-        Ok(())
-    });
-    g.walker_aim = None;
-    r
-}
-
-/// the framework's options, with the -2's action swapped for `theorist_go` (the same `arg`, so it is still ability 1)
-fn theorist_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    let mut out = walker_options(g, src, p, post)?;
-    for o in &mut out {
-        if let Some(Action::Ability { f, arg: 1, .. }) = &mut o.act {
-            *f = theorist_go;
-        }
-    }
-    Ok(out)
 }
 
 /// the creatures p controls on the battlefield, phased in, creature lands (animated lands live in `lands`) included
@@ -3826,11 +3967,8 @@ fn lili_minus_val(g: &Game, p: PlayerId, _src: PermId) -> Option<f64> {
 }
 
 fn lili_minus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
-    let cs: Vec<CardId> = g.player(p).gy.iter().copied().filter(|&c| g.db.get(c).creature).collect();
-    if let Some(c) = super::partials::first_max(&cs, |c| {
-        let d = g.db.get(c);
-        (d.bomb, d.pow, d.cmc)
-    }) {
+    let picks = aimed_cards(g, p, |g| walker_card_picks(g, p, "Liliana, Death's Majesty", 1));
+    if let Some(&c) = picks.first() {
         remove_first(&mut g.player_mut(p).gy, c);
         let n = enter(g, p, c, Enter::default())?;
         g.perm_mut(n).ttypes = vec!["zombie"];
@@ -4657,7 +4795,6 @@ fn register_phase6(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     // planeswalkers
     walker(r, db, "Elspeth, Sun's Champion", &ELSPETH)?;
     walker(r, db, THEORIST, &THEORIST_AB)?;
-    r.card(db, THEORIST)?.options = Some(theorist_options);
     walker(r, db, "Teferi, Hero of Dominaria", &TEFERI)?;
     walker(r, db, "Liliana, Death's Majesty", &LILIANA)?;
     walker(r, db, "Narset, Parter of Veils", &NARSET)?;

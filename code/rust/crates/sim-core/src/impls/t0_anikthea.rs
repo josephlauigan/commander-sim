@@ -1377,11 +1377,38 @@ fn calix_minus3_val(g: &Game, p: PlayerId, _src: PermId) -> Option<f64> {
     (v >= 3.0).then_some(4.0 + v.min(6.0))
 }
 
-/// -3: exile the best opposing creature or enchantment until the linked enchantment you control leaves
+/// target `k` of the -3: "target creature or enchantment you don't control" (0), "target enchantment you control" (1)
+pub(crate) fn calix_slot_ok(g: &Game, p: PlayerId, k: usize, m: PermId) -> bool {
+    let x = g.perm(m);
+    match k {
+        0 => x.owner != p && calix_target_ok(g, m),
+        _ => x.owner == p && x.cd.is_some_and(|c| is_ench(g, c)),
+    }
+}
+
+/// the AI's two targets of the -3: the best opposing creature or enchantment, and the enchantment of its own least
+/// likely to leave. Empty when either is missing
+pub(crate) fn calix_minus3_targets(g: &Game, p: PlayerId) -> Vec<PermId> {
+    let victim = super::common::best_opp_nonland(g, p, |m| calix_target_ok(g, m));
+    match (victim, calix_link(g, p)) {
+        (Some(v), Some(l)) => vec![v, l],
+        _ => vec![],
+    }
+}
+
+/// -3: exile the opposing creature or enchantment until the linked enchantment you control leaves. Both were targeted
+/// as it was activated; with either one illegal nothing is exiled (the duration would have no end to wait for)
 fn calix_minus3(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
-    let Some(link) = calix_link(g, p) else { return Ok(()) };
+    let ts = super::common::aimed_perms(g, p, |g| calix_minus3_targets(g, p));
+    let at = |g: &Game, k: i32| {
+        ts.iter().copied().enumerate().find(|&(i, m)| super::common::aim_number(g, m).unwrap_or(i as i32) == k)
+    };
+    let (Some((_, victim)), Some((_, link))) = (at(g, 0), at(g, 1)) else { return Ok(()) };
+    if !calix_slot_ok(g, p, 0, victim) || !calix_slot_ok(g, p, 1, link) {
+        return Ok(());
+    }
     g.perm_mut(link).data.set(DataKey::CalixLink, Val::Int(1));
-    oring_exile(g, link, p, |g, m| calix_target_ok(g, m), false, false)
+    super::common::exile_linked(g, link, p, vec![victim])
 }
 
 fn calix_ult_val(g: &Game, p: PlayerId, _src: PermId) -> Option<f64> {

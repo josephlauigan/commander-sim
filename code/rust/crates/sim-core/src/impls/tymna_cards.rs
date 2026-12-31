@@ -26,7 +26,7 @@ use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::satsum::SatSum;
-use crate::state::{DataKey, Game, Val};
+use crate::state::{Ctx, DataKey, Game, Val};
 use crate::sym::{Sym, intern};
 use crate::tag::Tag;
 
@@ -272,6 +272,20 @@ fn counter_target(g: &Game, p: PlayerId) -> Option<PermId> {
     })
 }
 
+/// what Heroic Stanza may target: a person, any creature; the AI, its own to put the counter on
+fn stanza_targets(g: &Game, p: PlayerId) -> Vec<PermId> {
+    if !crate::human::is_human(g, p) {
+        return counter_target(g, p).into_iter().collect();
+    }
+    let white = crate::cards::Colors::from_letters("W");
+    g.players
+        .iter()
+        .filter(|q| q.alive)
+        .flat_map(|q| q.perms.iter().copied())
+        .filter(|&m| !g.perm(m).phased && g.is_creature(m) && crate::engine::values::may_target(g, p, white, m))
+        .collect()
+}
+
 fn abigale_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     if post.is_none()
         || p != owner(g, src)
@@ -279,7 +293,7 @@ fn abigale_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> R
         || g.perm(src).phased
         || !g.perm(src).data.truthy(DataKey::Prepared)
         || stanza_pip(g, p).is_none()
-        || counter_target(g, p).is_none()
+        || stanza_targets(g, p).is_empty()
         || !crate::impls::mine::copy_allowed(g, p, "Heroic Stanza")
     {
         return Ok(vec![]);
@@ -290,16 +304,18 @@ fn abigale_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> R
 
 fn abigale_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     let Some(pip) = stanza_pip(g, p) else { return Ok(false) };
-    let Some(t) = counter_target(g, p) else { return Ok(false) };
-    if !g.perm(src).data.truthy(DataKey::Prepared)
-        || !crate::impls::mine::copy_allowed(g, p, "Heroic Stanza")
-        || !pay(g, p, 1, pip, false)?
-    {
+    if !g.perm(src).data.truthy(DataKey::Prepared) || !crate::impls::mine::copy_allowed(g, p, "Heroic Stanza") {
+        return Ok(false);
+    }
+    let prompt = "Heroic Stanza: a +1/+1 counter on which creature?";
+    let Some(t) = super::mine::copy_target(g, p, &stanza_targets(g, p), prompt)? else { return Ok(false) };
+    if !pay(g, p, 1, pip, false)? {
         return Ok(false);
     }
     g.perm_mut(src).data.set(DataKey::Prepared, Val::Bool(false));
-    super::mine::cast_copy_with(g, p, None, Some("Heroic Stanza"), false, 2.0, &mut |g, _| {
-        if g.perm(t).on_bf {
+    let aim = Ctx { target: Some(t), ..Ctx::default() };
+    super::mine::cast_copy_aimed(g, p, None, Some("Heroic Stanza"), false, 2.0, aim, &mut |g, _, now| {
+        if let Some(t) = now.target.filter(|&t| g.is_creature(t)) {
             crate::glog!(g, "    Heroic Stanza: a +1/+1 counter on {}", g.perm(t).name);
             repl::put_plus(g, t, 1);
         }

@@ -1171,6 +1171,12 @@ pub fn spend_unit(g: &mut Game, p: PlayerId, w: Unit, n: u32, col: &str) -> Res 
             if !moon_land(g, l) && (!granted || TAP_TRIGGER_LANDS.contains(&&*g.db.get(g.perm(l).card()).name)) {
                 cardcode::on_tap_land(g, p, l, n)?;
             }
+            // a land that is a creature (Dryad Arbor, an earthbent land) is a creature tapped for mana
+            if !g.hooks.is_empty() && g.is_creature(l) {
+                for (src, imp) in hooks::hooked(g, Event::ManaTapped) {
+                    (imp.mana_tapped.unwrap())(g, src, p, l, n)?;
+                }
+            }
             let t = &g.db.get(g.perm(l).card()).tags;
             let plain = moon_land(g, l); // Blood Moon: no Tomb damage, no pain
             // Leyline's one mana of any colour from Ancient Tomb deals no damage (`Shape::Alt`)

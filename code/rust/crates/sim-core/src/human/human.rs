@@ -16,6 +16,7 @@
 //!
 //! The `view` the page wants in `data` is added by the `Human` itself (see `human/mod.rs`).
 
+use crate::impls::t45_chulane_kinnan::winnower_x_ok;
 use super::mana::Spending;
 use super::{Target, abilities, cards, choices, human_of, legal, mana, specs};
 use crate::control::{Answer, Human, Request};
@@ -2057,8 +2058,12 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
             }
             top += 1;
         }
+        let ok = |x: &u32| winnower_x_ok(g, p, c, *x as i32);
+        if !(0..=top).any(|x| ok(&x)) {
+            return Ok(Some(format!("Void Winnower: {cname} with an even mana value can't be cast.")));
+        }
         let x = if top > 0 {
-            let xs = choices::amount_choices(top);
+            let xs: Vec<u32> = choices::amount_choices(top).into_iter().filter(ok).collect();
             let labels: Vec<String> = xs.iter().map(|x| format!("X = {x}")).collect();
             let each = if per > 1 { format!(", {per} mana for each before reductions") } else { String::new() };
             let prompt = format!("{cname}: choose X (the whole price is paid from your pool{each})");
@@ -2166,11 +2171,15 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         let top = g.player(p).pool.total() / per;
         // where X is the number of targets, no more than there are (CR 601.2c)
         let top = crate::impls::slotted::x_cap(g, p, c, &ctx).map_or(top, |n| top.min(n));
+        let ok = |x: &u32| winnower_x_ok(g, p, c, *x as i32);
+        if gy_x.is_none() && !(0..=top).any(|x| ok(&x)) {
+            return Ok(Some(format!("Void Winnower: {cname} with an even mana value can't be cast.")));
+        }
         let x = if let Some(x) = gy_x {
             x // (a graveyard permission's X was chosen and paid with the rest of the price, above)
         } else if top > 0 {
             // every number up to 24, then round ones and the whole pool (infinite mana)
-            let xs = choices::amount_choices(top);
+            let xs: Vec<u32> = choices::amount_choices(top).into_iter().filter(ok).collect();
             let labels: Vec<String> = xs.iter().map(|x| format!("X = {x}")).collect();
             let each = if per > 1 { format!(", {per} mana for each") } else { String::new() };
             let prompt = format!("{cname}: choose X (paid from what is left in your pool{each})");

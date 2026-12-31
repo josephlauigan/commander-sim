@@ -318,6 +318,12 @@ pub(crate) fn teferi_targets(g: &Game, p: PlayerId) -> Vec<Tgt> {
     perms.chain(l.map(|x| x.0)).map(Tgt::Perm).collect()
 }
 
+/// which of the three each of `teferi_targets` is (0 artifact, 1 creature, 2 land), in order
+pub(crate) fn teferi_slots(g: &Game, p: PlayerId) -> Vec<i32> {
+    let (a, c, l) = teferi_aims(g, p);
+    [a.map(|_| 0), c.map(|_| 1), l.map(|_| 2)].into_iter().flatten().collect()
+}
+
 fn teferi_plus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
     let aimed = g.walker_aim.as_ref().is_some_and(|a| !a.is_empty());
     let ts = super::common::aimed_perms(g, p, |g| {
@@ -328,6 +334,10 @@ fn teferi_plus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
     }
     // untap the chosen ones you control, tap the ones you don't
     for m in ts {
+        // (one that is no longer what it was chosen as is no legal target, CR 608.2b)
+        if super::common::aim_number(g, m).is_some_and(|k| !super::common::teferi_slot_ok(g, k, m)) {
+            continue;
+        }
         g.perm_mut(m).tapped = g.perm(m).owner != p;
     }
     gain(g, p, 2)

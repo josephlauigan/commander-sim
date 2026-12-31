@@ -814,22 +814,30 @@ fn worst_discard(g: &Game, p: PlayerId, hand: &[CardId], keep: &[CardId]) -> Car
     }
 }
 
-/// burn: kill a worthwhile creature if possible, otherwise go face on the weakest opponent
-pub fn bolt_something(g: &mut Game, p: PlayerId, dmg: i32) -> Res {
-    let eff = dmg;
+/// what the AI aims `dmg` damage of a red spell at: the best opposing creature it kills (worth at least 3), else the
+/// opponent with the least life; only what may be targeted
+pub(crate) fn bolt_pick(g: &Game, p: PlayerId, dmg: i32) -> Option<(Option<PermId>, Option<PlayerId>)> {
+    let red = crate::cards::Colors::from_letters("R");
     let tg: Vec<PermId> = g
         .opps(p)
         .flat_map(|q| g.player(q).perms.iter().copied())
-        .filter(|&m| g.is_creature(m) && !untargetable(g, m) && etgh(g, m) <= eff)
+        .filter(|&m| g.is_creature(m) && crate::engine::values::may_target(g, p, red, m) && etgh(g, m) <= dmg)
         .collect();
     let best = max_by(&tg, |m| pval(g, m));
-    let opps: Vec<PlayerId> = g.opps(p).collect();
+    let opps: Vec<PlayerId> =
+        g.opps(p).filter(|&q| crate::engine::values::may_target_player(g, p, q, red)).collect();
     if let Some(b) = best.filter(|&b| pval(g, b) >= 3.0) {
-        apply_removal(g, Some(p), b, &format!("dmg{dmg}"), None)
-    } else if let Some(q) = min_by(&opps, |o| g.player(o).life as f64) {
-        lose_life(g, q, dmg, Some(p), "burn", None)
+        Some((Some(b), None))
     } else {
-        Ok(())
+        min_by(&opps, |o| g.player(o).life as f64).map(|q| (None, Some(q)))
+    }
+}
+
+pub fn bolt_something(g: &mut Game, p: PlayerId, dmg: i32) -> Res {
+    match bolt_pick(g, p, dmg) {
+        Some((Some(b), _)) => apply_removal(g, Some(p), b, &format!("dmg{dmg}"), None),
+        Some((None, Some(q))) => lose_life(g, q, dmg, Some(p), "burn", None),
+        _ => Ok(()),
     }
 }
 
@@ -1055,10 +1063,19 @@ pub fn cast_held(
     ctx: Ctx,
     take: impl Fn(&mut Game) -> Res<bool>,
 ) -> Res<CastOutcome> {
-    if !cast_allowed(g, p, c, from) || hostless_aura(g, p, c, zone, &ctx) || lacks_targets(g, p, c, &ctx) || !take(g)? {
+    // (a cast from exile is for nothing or for another cost, never overloaded as well, CR 118.9a: it needs its target.
+    // Asked before the card is taken; a free cast that does not come this way is asked in `cast_card_inner`)
+    let dry = from == "exile" && !ctx.overload && crate::engine::required::overload_target_missing(g, p, c);
+    if !cast_allowed(g, p, c, from)
+        || hostless_aura(g, p, c, zone, &ctx)
+        || lacks_targets(g, p, c, &ctx)
+        || dry
+        || !take(g)?
+    {
         return Ok(CastOutcome::NotCast);
     }
-    cast_outcome(g, p, c, zone, ctx)
+    let lent = from != "hand";
+    cast_outcome(g, p, c, zone, Ctx { lent, ..ctx })
 }
 
 /// p casts card c (already paid for) from zone ('hand', 'gy', 'cmd', 'escape', 'mgy', 'lib'). It goes on the stack;
@@ -1124,7 +1141,13 @@ fn cast_card_inner(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: Ctx) ->
             not_cast(g, p, c, zone, &ctx); // CR 601.2c, whatever permits the cast
             return Ok(CastOutcome::NotCast);
         }
-        announce(g, p, c, &mut ctx, zone == "hand")?;
+        if !ctx.overload && g.mana_spent == 0 && crate::engine::required::overload_target_missing(g, p, c) {
+            not_cast(g, p, c, zone, &ctx); // (cast for nothing it can't be overloaded, CR 118.9a: it needs its target)
+            return Ok(CastOutcome::NotCast);
+        }
+        // (CR 702.102a: only a card cast from the hand is fused, not an exiled one held there or lent to it)
+        let from_hand = zone == "hand" && !ctx.lent && !crate::engine::zones::held_from_exile(g, p, c);
+        announce(g, p, c, &mut ctx, from_hand)?;
     }
     let typed = right_kind(g, p, c, &ctx); // asked again as it resolves
     if zone != "gy" && zone != "copy" {

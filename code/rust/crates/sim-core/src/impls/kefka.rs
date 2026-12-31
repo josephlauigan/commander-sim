@@ -335,7 +335,8 @@ pub fn paradigm(g: &mut Game, p: PlayerId) -> Res {
         return Ok(());
     }
     let Some(t) = Some(decorum_target(g, p)) else { return Ok(()) };
-    if t == p && (g.player(p).life <= 6 || g.player(p).library.len() < 8) {
+    // (a person says "may" themselves as they choose the copy's target)
+    if !crate::human::is_human(g, p) && t == p && (g.player(p).life <= 6 || g.player(p).library.len() < 8) {
         return Ok(()); // "may": not when it would hurt
     }
     crate::glog!(g, "  {} casts a copy of Decorum Dissertation (Paradigm)", pname(g, p));

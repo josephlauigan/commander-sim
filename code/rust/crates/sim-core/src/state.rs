@@ -35,6 +35,8 @@ pub enum DataKey {
     Age,
     Alliance,
     Anim,
+    /// a land Badgermole Cub earthbent: it returns tapped when it dies or is exiled
+    Earthbent,
     Artifact,
     Attacks,
     Bestow,
@@ -1205,6 +1207,7 @@ pub enum StackKind {
 }
 
 pub type AimCheck = dyn Fn(&Game, PermId) -> bool + Send + Sync;
+pub type AimNumbered = dyn Fn(&Game, i32, PermId) -> bool + Send + Sync;
 
 /// may permanent `n` be the target of a card-code ability, by the restriction its card states? `stack::rule` names the
 /// common ones
@@ -1218,6 +1221,9 @@ pub struct AimRule {
     pub each: bool,
     /// "any target" (Walking Ballista): a player too, in `Ctx::face`, and a change may go from one to the other
     pub any: bool,
+    /// its targets have restrictions of their own ("up to one target artifact, up to one target creature ...", Calix):
+    /// whether the target with this number (`Ctx::division`) may be changed to the permanent
+    pub numbered: Option<std::sync::Arc<AimNumbered>>,
 }
 
 impl std::fmt::Debug for AimRule {
@@ -1239,6 +1245,8 @@ pub struct Ctx {
     pub target: Option<PermId>,
     /// the player it targets (burn to the face)
     pub face: Option<PlayerId>,
+    /// the card lies elsewhere and an effect casts it through the hand (Dauthi Voidwalker): not cast from the hand
+    pub lent: bool,
     /// a counterspell: the stack item it counters (by `StackItem::id`)
     pub counter: Option<u32>,
     /// an ability or trigger: its source
@@ -1685,6 +1693,11 @@ pub struct Game {
     pub aim_x: Option<i32>,
     /// the targets an AI's loyalty ability took as it was activated (`common::walker_aim`), until it reads them
     pub walker_aim: Option<Vec<crate::engine::choice::Tgt>>,
+    /// the split of what a loyalty ability distributes, chosen as it was activated (CR 601.2d), or the number of each
+    /// target's restriction, one for each target in order: handed to the stack item
+    pub walker_split: Vec<i32>,
+    /// while a card-code ability with such numbers resolves: each target still on it with its number
+    pub aim_split: Vec<(crate::human::Target, i32)>,
     /// while a creature cast to counter a spell is cast or enters: that spell's stack item, for its cast or enters
     /// trigger to take
     pub aim_intent: Option<u32>,
@@ -1954,6 +1967,8 @@ impl Game {
             aimed: None,
             aim_x: None,
             walker_aim: None,
+            walker_split: vec![],
+            aim_split: vec![],
             aim_intent: None,
             trig_queue: vec![],
             held_triggers: vec![],

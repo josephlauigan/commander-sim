@@ -54,6 +54,8 @@ pub struct DslCtx {
     pub face: Option<PlayerId>,
     /// a card target chosen as the spell was cast (practice mode: Raise Dead), from `Ctx::cards`
     pub card_target: Option<CardId>,
+    /// a loyalty ability's target in a graveyard, with its owner, chosen as it was activated
+    pub aimed_card: Option<(CardId, PlayerId)>,
     /// the last target's power, toughness and mana value as it was hit
     pub snapshot: Option<(i32, i32, u32)>,
     pub target_owner: Option<PlayerId>,
@@ -325,6 +327,9 @@ pub fn matches(g: &Game, p: PlayerId, m: PermId, f: Option<&Filter>, src: Option
         && !((kw == "flying" && x.fly) || has_kw(g, m, kw))
     {
         return false; // "creatures you control with flying" (Alela)
+    }
+    if f.basic == Some(false) && cd.is_some_and(|d| d.basic) {
+        return false; // "destroy target nonbasic land" (Fissure Vent)
     }
     if f.nonlegendary == Some(true) && cd.is_some_and(|d| d.tag(Tag::Leg)) {
         return false;
@@ -816,9 +821,9 @@ fn run(
             crate::cardcode::scry(g, p, k, e.kind == "surveil")?;
         }
         "draw" => {
-            // practice mode: Braingeyser says "target player draws X cards" (written "you draw" for the AI, which
-            // targets itself); a person names the player as it is cast (`ctx.face`)
-            let chosen = (spell.is_some_and(|c| &*g.db.get(c).name == "Braingeyser") && crate::human::is_human(g, p))
+            // Braingeyser says "target player draws X cards" (written "you draw"): a person names the player as it is
+            // cast (`ctx.face`), as does Garth's AI when it can deck an opponent; else it draws for its caster
+            let chosen = (spell.is_some_and(|c| &*g.db.get(c).name == "Braingeyser"))
                 .then_some(ctx.face)
                 .flatten()
                 .filter(|&q| g.player(q).alive);
@@ -1238,28 +1243,12 @@ fn run(
                 }
                 return Ok(());
             }
-            let mut pool: Vec<(CardId, PlayerId)> = g
-                .player(p)
-                .gy
-                .iter()
-                .copied()
-                .filter(|&c| card_matches_except(g, c, Some(&f), own))
-                .map(|c| (c, p))
-                .collect();
-            if e.from.as_deref() == Some("any") {
-                for q in g.opps(p).collect::<Vec<_>>() {
-                    pool.extend(
-                        g.player(q)
-                            .gy
-                            .iter()
-                            .copied()
-                            .filter(|&c| card_matches_except(g, c, Some(&f), own))
-                            .map(|c| (c, q)),
-                    );
-                }
-            }
+            let pool = reanimate_pool(g, p, e, &f, own);
             // practice mode: the person picks the card (a target of the ability: no way out)
-            let best = if crate::human::is_human(g, p) && !pool.is_empty() {
+            let best = if let Some(t) = ctx.aimed_card {
+                // (chosen as the ability was activated: that card if it is still there, CR 608.2b)
+                pool.contains(&t).then_some(t)
+            } else if crate::human::is_human(g, p) && !pool.is_empty() {
                 let what = match spell.or(src.and_then(|m| g.perm(m).cd)) {
                     Some(c) => g.db.get(c).name.to_string(),
                     None => "An effect".to_string(),
@@ -1280,12 +1269,7 @@ fn run(
                 )?;
                 Some(pool[k])
             } else {
-                pool.iter()
-                    .max_by(|a, b| {
-                        let (x, y) = (g.db.get(a.0), g.db.get(b.0));
-                        (x.bomb, x.pow, x.cmc).cmp(&(y.bomb, y.pow, y.cmc))
-                    })
-                    .copied()
+                reanimate_best(g, &pool)
             };
             if let Some((c, q)) = best {
                 let gy = &mut g.player_mut(q).gy;
@@ -2875,7 +2859,7 @@ pub fn ability_options(g: &mut Game, p: PlayerId, sorcery_ok: bool) -> Res<Vec<c
                             l
                         }
                     };
-                    if loy + loyalty < 0 {
+                    if loy + loyalty < 0 || loyalty_gy_pool(g, p, src, effects).is_some_and(|x| x.is_empty()) {
                         continue;
                     }
                     let u = value_of(g, p, effects, None) + 0.3 * *loyalty as f64;
@@ -3049,6 +3033,38 @@ fn flush_held_triggers(g: &mut Game) -> Res {
     Ok(())
 }
 
+/// the cards a "reanimate" effect of p's may take, each with its owner
+fn reanimate_pool(g: &Game, p: PlayerId, e: &Effect, f: &Filter, own: Option<CardId>) -> Vec<(CardId, PlayerId)> {
+    let seats: Vec<PlayerId> = if e.from.as_deref() == Some("any") {
+        std::iter::once(p).chain(g.opps(p)).collect()
+    } else {
+        vec![p]
+    };
+    seats
+        .into_iter()
+        .flat_map(|q| g.player(q).gy.iter().copied().map(move |c| (c, q)))
+        .filter(|&(c, _)| card_matches_except(g, c, Some(f), own))
+        .collect()
+}
+
+/// the AI's card among them
+fn reanimate_best(g: &Game, pool: &[(CardId, PlayerId)]) -> Option<(CardId, PlayerId)> {
+    pool.iter()
+        .max_by(|a, b| {
+            let (x, y) = (g.db.get(a.0), g.db.get(b.0));
+            (x.bomb, x.pow, x.cmc).cmp(&(y.bomb, y.pow, y.cmc))
+        })
+        .copied()
+}
+
+/// the cards a loyalty ability of the ability language may target in graveyards (Nicol Bolas, the Arisen -4); `None`:
+/// it targets none
+fn loyalty_gy_pool(g: &Game, p: PlayerId, src: PermId, effects: &[Effect]) -> Option<Vec<(CardId, PlayerId)>> {
+    let e = effects.iter().find(|e| e.kind == "reanimate" && e.all != Some(true))?;
+    let f = e.filter.clone().unwrap_or(Filter { kind: Some("creature".into()), ..Filter::default() });
+    Some(reanimate_pool(g, p, e, &f, g.perm(src).cd))
+}
+
 /// p uses planeswalker src's loyalty ability idx
 pub fn use_loyalty(g: &mut Game, p: PlayerId, src: PermId, idx: u16) -> Res<bool> {
     let Some(cd) = g.perm(src).cd else { return Ok(false) };
@@ -3058,6 +3074,26 @@ pub fn use_loyalty(g: &mut Game, p: PlayerId, src: PermId, idx: u16) -> Res<bool
     if g.perm(src).loyalty_used == Some(stamp) || !g.perm(src).on_bf {
         return Ok(false);
     }
+    // a target card in a graveyard is chosen as the ability is activated (CR 602.2b): without one it can't be
+    let card = match loyalty_gy_pool(g, p, src, effects) {
+        None => None,
+        Some(pool) if pool.is_empty() => return Ok(false),
+        Some(pool) if crate::human::is_human(g, p) => {
+            let labels: Vec<String> = pool
+                .iter()
+                .map(|&(c, q)| {
+                    let l = crate::human::choices::card_label(g, c);
+                    if q == p { l } else { format!("{l} ({})", g.player(q).name) }
+                })
+                .collect();
+            let pr = format!("{}: return which card to the battlefield?", g.perm(src).name);
+            match crate::human::choices::choose(g, p, "target", &pr, &labels, Some("cancel"), None)? {
+                Some(k) => Some(pool[k]),
+                None => return Ok(true), // (cancelled: nothing is paid)
+            }
+        }
+        Some(pool) => reanimate_best(g, &pool),
+    };
     let loyalty = if *loyalty > 0 {
         repl::counters(g, p, On::Perm(src), Ctr::Loyalty, *loyalty, Path::VORINCLEX)
     } else {
@@ -3070,7 +3106,15 @@ pub fn use_loyalty(g: &mut Game, p: PlayerId, src: PermId, idx: u16) -> Res<bool
     // --- card-models-2: a stack object like `activate`'s (single target, copies)
     let slot = ability_slot(g, cd, idx);
     let (target, face) = ability_pick(g, p, slot.as_ref(), 0, src)?;
-    let ctx = Ctx { target, face, announced: slot.is_some(), dsl_ab: Some((cd, idx)), ..Ctx::default() };
+    let ctx = Ctx {
+        target,
+        face,
+        announced: slot.is_some(),
+        dsl_ab: Some((cd, idx)),
+        cards: card.iter().map(|x| x.0).collect(),
+        rean_src: card.map(|x| x.1),
+        ..Ctx::default()
+    };
     let r = crate::engine::stack::ability_window_ex(g, p, Some(src), &format!("{loyalty:+}"), None, ctx)?;
     for _ in 0..r.copies {
         execute(g, p, effects, Some(src), &mut DslCtx::base(), None, 0)?;
@@ -3083,7 +3127,7 @@ pub fn use_loyalty(g: &mut Game, p: PlayerId, src: PermId, idx: u16) -> Res<bool
         return Ok(true);
     }
     let locked = slot.is_some();
-    let mut dctx = DslCtx { target: r.target, face: r.face, locked, ..DslCtx::base() };
+    let mut dctx = DslCtx { target: r.target, face: r.face, locked, aimed_card: card, ..DslCtx::base() };
     if slot.as_ref().is_none_or(|s| !target_illegal(g, p, s, r.target, r.face, src)) {
         execute(g, p, effects, Some(src), &mut dctx, None, 0)?;
     }

@@ -12,6 +12,7 @@
 //! The temperature sets how human the AI is: low is near-optimal and predictable, high is looser. Each deck also has
 //! a play style (aggression, caution) that shifts the utilities.
 
+use crate::impls::t45_chulane_kinnan::{winnower_x, winnower_x_ok};
 use super::{act, decks, explain, gumbel_order, is_main, pool, sample, search, sig, style, temp};
 use super::{hand_key, jd_deck}; // --- phase4-hand-off
 use crate::cards::Types;
@@ -697,6 +698,7 @@ pub fn do_cast_with(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx
                 }
             }
         };
+        let Some(x) = winnower_x(g, p, c, x, max_x(g, p, c, per, cv)) else { return Ok(false) };
         if x == 0 && hook_x.is_some() && !d.perm {
             return Ok(false); // a spell whose own code chose X = 0 (an instant or sorcery) does nothing: not cast
         }
@@ -710,6 +712,9 @@ pub fn do_cast_with(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx
         // --- t6-xtutor: the planner pays X = its target's mana value (set only around its cast), not all the spare mana;
         // the X is paid with the cost
         let plan_x = g.player(p).plan_x.filter(|_| d.tag(Tag::Xtutor)).unwrap_or(0);
+        if !d.tag(Tag::Tokx) && !d.tag(Tag::Xtutor) && hook_x.is_none() && !winnower_x_ok(g, p, c, ctx.x) {
+            return Ok(false);
+        }
         let ok = can_pay_for(g, p, c, cg + plan_x, &cp, cv);
         let paid = if ok { pay_spell(g, p, c, cg + plan_x, &cp, cv) } else { Ok(false) };
         if !ok || !paid? {
@@ -721,7 +726,13 @@ pub fn do_cast_with(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx
                 Some(x) => x, // --- t6-xtutor: paid with the cost
                 None => {
                     let per = d.xcount.max(1);
-                    let x = total_mana_spell(g, p, c, cv) / per;
+                    let mut x = total_mana_spell(g, p, c, cv) / per;
+                    if !winnower_x_ok(g, p, c, x as i32) {
+                        if x == 0 {
+                            return Ok(false);
+                        }
+                        x -= 1;
+                    }
                     pay_spell(g, p, c, x * per, "", cv)?;
                     x
                 }
@@ -1070,6 +1081,10 @@ pub fn max_x_upto(g: &Game, p: PlayerId, c: CardId, per: u32, cv: bool, cap: i32
         } else {
             hi = mid - 1;
         }
+    }
+    // (Void Winnower: X counts in the spell's mana value, so only an X of one parity can be cast)
+    if lo > 0 && g.db.get(c).xcount == per as u32 && !winnower_x_ok(g, p, c, lo) {
+        lo -= 1;
     }
     // a cast that costs the same whatever X is (Tamiyo's emblem from the hand, Dracogenesis: no mana cost) has X = 0 (107.3b)
     if lo > 0 && crate::engine::mana::x_free(g, p, c) {

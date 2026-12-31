@@ -1245,6 +1245,9 @@ pub fn land_abilities(g: &Game, p: PlayerId, l: PermId) -> Vec<LandAbility> {
     if d.tag(Tag::Desert) && &*d.name == "Scavenger Grounds" {
         out.push(ability("{2}, {T}, sacrifice a Desert: exile all graveyards", grounds));
     }
+    if crate::impls::t12_windgrace::is_stage(g, l) && !engine::mana::moon_land(g, l) {
+        out.push(ability("{2}, {T}: becomes a copy of target land, except it has this ability", stage));
+    }
     if &*d.name == crate::impls::mikaeus_cards::STRONGHOLD && !engine::mana::moon_land(g, l) {
         out.push(ability(
             "{1}{B}, {T}: put target creature card from your graveyard on top of your library",
@@ -1258,6 +1261,37 @@ pub fn land_abilities(g: &Game, p: PlayerId, l: PermId) -> Vec<LandAbility> {
         ));
     }
     out
+}
+
+/// Thespian's Stage: {2}, {T}: it becomes a copy of target land, keeping this ability. The land is chosen as the ability
+/// is activated (cancel: nothing is paid). The AI's use is `impls::t12_windgrace::stage_options`
+fn stage(g: &mut Game, p: PlayerId, l: PermId) -> Res<Why> {
+    use crate::impls::t12_windgrace::{stage_become, stage_targets};
+    if let Some(why) = land_tap_ok(g, l) {
+        return Ok(Some(why));
+    }
+    let cands = stage_targets(g, p, l);
+    if cands.is_empty() {
+        return Ok(Some("There is no other land to copy.".into()));
+    }
+    if let Some(why) = mana::cost_problem(g, p, 2, "") {
+        return Ok(Some(format!("Can't activate Thespian's Stage. {why}")));
+    }
+    let labels: Vec<String> = cands
+        .iter()
+        .map(|&t| crate::human::legal::describe_target(g, p, crate::human::Target::Perm(t)))
+        .collect();
+    let prompt = "Thespian's Stage: become a copy of which land?";
+    let Some(k) = choices::choose(g, p, "target", prompt, &labels, Some("cancel"), None)? else { return Ok(None) };
+    g.perm_mut(l).tapped = true;
+    if let Some(why) = pay(g, p, 2, "", "Thespian's Stage") {
+        g.perm_mut(l).tapped = false;
+        return Ok(Some(why));
+    }
+    crate::glog!(g, "  {} activates Thespian's Stage", g.player(p).name);
+    stage_become(g, p, l, cands[k])?;
+    engine::life::check_state(g)?;
+    Ok(None)
 }
 
 /// Volrath's Stronghold: {1}{B}, {T}: put target creature card from your graveyard on top of your library. The creature card

@@ -373,6 +373,7 @@ fn noon_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
         more: false,
         each: false,
         any: true,
+        numbered: None,
     };
     crate::engine::stack::ability_run_at(
         g,

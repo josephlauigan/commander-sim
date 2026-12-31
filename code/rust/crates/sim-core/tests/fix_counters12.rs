@@ -309,6 +309,7 @@ fn redirecting_a_multi_target_ability_does_not_duplicate_a_target() {
         more: true,
         each: true,
         any: false,
+        numbered: None,
     };
     let ctx =
         Ctx { source: Some(src), target: Some(ls[0]), perms: vec![ls[1]], aim_rule: Some(rule), ..Ctx::default() };

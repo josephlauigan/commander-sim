@@ -549,10 +549,7 @@ fn researcher_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -
     {
         return Ok(vec![]);
     }
-    let life = g.player(p).life;
-    let Some(&(v, _, _)) = steal_targets(g, p).iter().find(|&&(_, c, _)| life - g.db.get(c).cmc as i32 >= 8) else {
-        return Ok(vec![]);
-    };
+    let Some(&(v, _, _)) = research_targets(g, p).first() else { return Ok(vec![]) };
     if !can_pay(g, p, 0, "B", false) {
         return Ok(vec![]);
     }
@@ -563,16 +560,35 @@ fn researcher_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -
     }])
 }
 
-fn researcher_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
+/// what the prepared Reanimate may target, best first: a person, any creature card in a graveyard; the AI, those
+/// worth the life
+fn research_targets(g: &Game, p: PlayerId) -> Vec<(f64, CardId, PlayerId)> {
+    if crate::human::is_human(g, p) {
+        let gy = g.players.iter().filter(|q| q.alive || q.id == p).flat_map(|q| q.gy.iter().map(move |&c| (c, q.id)));
+        return gy.filter(|x| g.db.get(x.0).creature).map(|(c, o)| (1.0, c, o)).collect();
+    }
     let life = g.player(p).life;
-    let Some(&(_, c, o)) = steal_targets(g, p).iter().find(|&&(_, c, _)| life - g.db.get(c).cmc as i32 >= 8) else {
-        return Ok(false);
+    steal_targets(g, p).into_iter().filter(|&(_, c, _)| life - g.db.get(c).cmc as i32 >= 8).collect()
+}
+
+fn researcher_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
+    let all = research_targets(g, p);
+    let k = if crate::human::is_human(g, p) {
+        let labels: Vec<String> =
+            all.iter().map(|x| format!("{} ({}'s graveyard)", g.db.get(x.1).name, g.player(x.2).name)).collect();
+        let prompt = "Reanimate: which creature card?";
+        crate::human::choices::choose(g, p, "target", prompt, &labels, Some("cancel"), None)?
+    } else {
+        Some(0)
     };
+    let Some(&(v, c, o)) = k.and_then(|k| all.get(k)) else { return Ok(false) };
     if !g.perm(src).data.truthy(DataKey::Prepared) || !pay(g, p, 0, "B", false)? {
         return Ok(false);
     }
     g.perm_mut(src).data.set(DataKey::Prepared, Val::Bool(false));
-    super::mine::cast_copy_with(g, p, None, Some("Reanimate"), true, 6.0, &mut |g, who| {
+    let aim = Ctx { rean_target: Some(c), rean_src: Some(o), rean_value: v, ..Ctx::default() };
+    super::mine::cast_copy_aimed(g, p, None, Some("Reanimate"), true, 6.0, aim, &mut |g, who, now| {
+        let (Some(c), Some(o)) = (now.rean_target, now.rean_src) else { return Ok(()) };
         if g.player(o).gy.contains(&c) {
             let mv = g.db.get(c).cmc as i32;
             if let Some(m) = take_from_gy(g, who, c, o)? {

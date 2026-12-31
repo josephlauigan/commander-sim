@@ -799,7 +799,7 @@ fn a_theorists_moved_target_stays_one_per_opponent() {
             cast |= go;
             Answer::Action(if go { json!({"do":"cast","card":0}) } else { json!({"do":"pass"}) })
         } else if r.prompt.contains("choose a new target") {
-            log.lock().unwrap().extend(r.choices.clone());
+            log.lock().unwrap().push(r.choices.join("; "));
             Answer::Decline
         } else {
             Answer::Pick(0)
@@ -809,9 +809,10 @@ fn a_theorists_moved_target_stays_one_per_opponent() {
     let act = opts.into_iter().find_map(|o| o.act.filter(|_| o.label.contains("-2"))).unwrap();
     sim_core::ai::act::perform(&mut g, P1, &act).unwrap();
     stack::settle_stack(&mut g).unwrap();
-    let offered = offered.lock().unwrap().join("; ");
-    assert!(offered.contains("Llanowar Elves"), "{offered}");
-    assert!(!offered.contains("Zirda"), "{offered}");
+    // (both targets are on the item and each is asked about alone: a question offers one opponent's permanents)
+    let offered = offered.lock().unwrap();
+    assert!(offered.iter().any(|q| q.contains("Llanowar Elves")), "{offered:?}");
+    assert!(offered.iter().all(|q| !(q.contains("(you,") && q.contains("Zirda"))), "{offered:?}");
 }
 
 // ------------------------------------------------------------------ 2. the walk: every card announces, moves, resolves
@@ -1547,10 +1548,6 @@ mod walk {
             "the loyalty ability targets nothing; its separate reflexive trigger is tested in fix_counters12",
         ),
         // known open
-        ("Ajani, Sleeper Agent", "ai use 1", "open: the target is not on the item"),
-        ("Ajani, Sleeper Agent", "person use 1", "open: the target is not on the item"),
-        ("Calix, Destiny's Hand", "ai use 1", "open: the target is not on the item"),
-        ("Calix, Destiny's Hand", "person use 1", "open: the target is not on the item"),
     ];
 
     #[test]

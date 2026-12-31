@@ -18,7 +18,7 @@ use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
 use crate::human::Target;
 use crate::ids::{CardId, PermId, PlayerId};
-use crate::state::{AimRule, Game};
+use crate::state::{AimRule, DataKey, Game, Val};
 use crate::tag::Tag;
 
 fn owner(g: &Game, m: PermId) -> PlayerId {
@@ -138,14 +138,52 @@ fn oboro_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
 // ================================================================== Badgermole Cub
 /// **Badgermole Cub** ({1}{G}, 2/2): "whenever you tap a creature for mana, add an additional {G}" (a floating {G}
 /// each time one of your creatures is tapped for mana, for each Cub; Gaea's Cradle is a land, not a creature, so it
-/// does not count). The planner does not count the extra {G} when it plans a payment; it floats afterwards. Left out:
-/// "when this creature enters, earthbend 1" (a land becomes a 0/0 creature with haste and a +1/+1 counter, and
-/// returns tapped when it dies or is exiled), which needs lands that are creatures (engine-needs-green1.md).
+/// does not count unless it is earthbent). The planner does not count the extra {G} when it plans a payment; it floats
+/// afterwards. "When this creature enters, earthbend 1": `cub_etb`.
 fn cub_tapped(g: &mut Game, src: Src, p: PlayerId, m: PermId, _n: u32) -> Res {
     if live(g, src) && owner(g, src) == p && g.is_creature(m) {
         g.player_mut(p).mana.add(Kind::G, 1);
         crate::glog!(g, "    Badgermole Cub adds an additional {{G}}");
     }
+    Ok(())
+}
+
+/// earthbend 1: target land you control becomes a 0/0 creature with haste that's still a land and gets a +1/+1
+/// counter; when it dies or is exiled it returns to the battlefield tapped (`turn::remove_land`, `life::check_state`).
+/// The land stays among its controller's lands, as Dryad Arbor does: it taps for mana (and the Cub adds its {G}), and
+/// like Arbor it does not attack, block or meet creature removal
+fn cub_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
+    if m != src {
+        return Ok(());
+    }
+    let p = owner(g, src);
+    let cands: Vec<PermId> = g.player(p).lands.iter().copied().filter(|&l| !g.perm(l).phased).collect();
+    if cands.is_empty() {
+        return Ok(());
+    }
+    let t = if crate::human::is_human(g, p) {
+        let labels: Vec<String> =
+            cands.iter().map(|&l| crate::human::legal::describe_target(g, p, Target::Perm(l))).collect();
+        let prompt = "Badgermole Cub: earthbend which land you control?";
+        cands[crate::human::choices::choose_one(g, p, "target", prompt, &labels)?]
+    } else {
+        // a basic land that is no creature yet, else any that is no creature yet
+        let plain = |g: &Game, l: PermId| !g.is_creature(l);
+        let basic = cands.iter().copied().find(|&l| plain(g, l) && is_basic_land(g, l));
+        basic.or_else(|| cands.iter().copied().find(|&l| plain(g, l))).unwrap_or(cands[0])
+    };
+    if !trigger_window(g, p, Some(src), "earthbend 1", None)? || !g.player(p).lands.contains(&t) {
+        return Ok(());
+    }
+    if !g.is_creature(t) {
+        let x = g.perm_mut(t);
+        (x.pow, x.tgh, x.sick) = (0, 0, false);
+        x.data.set(DataKey::Anim, Val::Bool(true));
+    }
+    g.perm_mut(t).data.set(DataKey::Earthbent, Val::Bool(true));
+    crate::engine::repl::put_counters(g, p, t, 1);
+    g.bf_ver += 1;
+    crate::glog!(g, "    {} is earthbent: a land creature", g.db.get(g.perm(t).card()).name);
     Ok(())
 }
 
@@ -269,6 +307,7 @@ fn candelabra_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> 
         more: ls.len() > 1,
         each: true,
         any: false,
+        numbered: None,
     };
     let name = "untap target lands";
     crate::engine::stack::ability_run_at(g, p, Some(src), None, name, None, &aimed, rule, |g, ts, _| {
@@ -553,7 +592,9 @@ fn nantuko_landfall(g: &mut Game, src: Src, p: PlayerId) -> Res {
 
 pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     r.card(db, "Oboro Breezecaller")?.options = Some(oboro_options);
-    r.card(db, "Badgermole Cub")?.mana_tapped = Some(cub_tapped);
+    let cub = r.card(db, "Badgermole Cub")?;
+    cub.mana_tapped = Some(cub_tapped);
+    cub.etb = Some(cub_etb);
     r.card(db, "Earthcraft")?.options = Some(earthcraft_options);
     r.card(db, "Candelabra of Tawnos")?.options = Some(candelabra_options);
     r.card(db, "Magus of the Candelabra")?.options = Some(candelabra_options);

@@ -170,7 +170,7 @@ fn untap_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     super::t0_captain::became_tapped(g, src);
     let aimed: Vec<Target> = targets.iter().copied().chain(land).map(Target::Perm).collect();
     let words = move |g: &Game, n: PermId| n != src && (kind != 2 || is_leg_creature(g, n));
-    let rule = AimRule { ok: std::sync::Arc::new(words), more: kind == 2, each: true, any: false };
+    let rule = AimRule { ok: std::sync::Arc::new(words), more: kind == 2, each: true, any: false, numbered: None };
     crate::engine::stack::ability_run_at(g, p, Some(src), None, "untap", None, &aimed, rule, |g, ts, _| {
         for &t in ts {
             let Target::Perm(m) = t else { continue };

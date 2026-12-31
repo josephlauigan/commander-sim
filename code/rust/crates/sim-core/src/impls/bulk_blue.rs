@@ -438,14 +438,15 @@ fn echo_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
     let para = ctx.mode == Some("para");
     let who = ctx.face.filter(|&q| g.player(q).alive).unwrap_or(p);
     let named = match ctx.target {
-        Some(t) => Some(t).filter(|&t| g.perm(t).on_bf && g.is_creature(t)),
+        Some(t) => Some(t).filter(|&t| g.perm(t).on_bf && g.is_creature(t) && g.perm(t).owner == p),
         None => best_copy(g, p, true).map(|b| b.0),
     };
     if let Some(t) = named {
         token_copy(g, who, t)?;
     }
-    if para {
-        return Ok("gy"); // a copy: no card moves
+    // a copy (the paradigm card is waiting in the rebound list): no card moves
+    if para || g.player(p).rebound.contains(&c) {
+        return Ok("gy");
     }
     g.player_mut(p).rebound.push(c);
     crate::glog!(g, "    {} exiles Echocasting Symposium (paradigm)", pname(g, p));
@@ -459,6 +460,10 @@ fn echo_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 /// the paradigm: cast a copy of the exiled spell for free (it stays in exile and comes back next turn)
 fn echo_rebound(g: &mut Game, p: PlayerId, c: CardId) -> Res {
     g.player_mut(p).rebound.push(c);
+    if crate::human::is_human(g, p) {
+        // "you may cast the copy": the person's targets, or none of it
+        return crate::engine::cast::copy_spell(g, p, c, None, true);
+    }
     let Some((t, v)) = best_copy(g, p, true) else { return Ok(()) };
     if v < 2.0 {
         return Ok(()); // "you may": nothing worth copying

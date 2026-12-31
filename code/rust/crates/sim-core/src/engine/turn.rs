@@ -544,10 +544,30 @@ pub fn remove_land(g: &mut Game, p: PlayerId, l: PermId, to: Option<crate::engin
     match to {
         Some(z) if !token => {
             crate::engine::zones::to_zone_card(g, l, z);
+            use crate::engine::zones::Zone;
+            if g.perm(l).data.truthy(DataKey::Earthbent) && matches!(z, Zone::Gy | Zone::Exile) {
+                earthbent_returns(g, p, l);
+            }
             true
         }
         _ => false,
     }
+}
+
+/// "when it dies or is exiled, return it to the battlefield tapped": the earthbent land `l`, just gone to its owner's
+/// graveyard or exile, comes back under p (landfall with the next state check)
+fn earthbent_returns(g: &mut Game, p: PlayerId, l: PermId) {
+    let (cd, o) = (g.perm(l).real_card(), g.perm(l).orig);
+    let pl = g.player_mut(o);
+    if let Some(i) = pl.gy.iter().rposition(|&c| c == cd) {
+        pl.gy.remove(i);
+    } else if let Some(i) = (0..pl.exile.len()).rev().find(|&i| pl.exile[i] == cd) {
+        pl.exile.remove(i);
+    } else {
+        return; // (it went elsewhere: the command zone)
+    }
+    g.add_land_entering(p, cd, true);
+    crate::glog!(g, "    the earthbent {} returns tapped", g.db.get(cd).name);
 }
 
 /// fetch lands' basic land types (Prismatic Vista fetches a basic)

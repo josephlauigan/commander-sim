@@ -480,19 +480,22 @@ fn w6_plus(g: &mut Game, p: PlayerId, _m: PermId) -> Res<Ready> {
             Some("no target"),
             None,
         )?
-        .map(|k| ls[k])
+        .and_then(|k| ls.get(k).copied())
     };
-    go(move |g| {
-        if let Some(c) = c {
-            let pl = g.player_mut(p);
-            if let Some(i) = pl.gy.iter().position(|&x| x == c) {
-                pl.gy.remove(i);
-                pl.hand.push(c);
-                crate::glog!(g, "    Wrenn and Six returns {} to hand", g.db.get(c).name);
+    Ok(Ready::Grave(
+        c.map(|c| (c, p)).into_iter().collect(),
+        Box::new(move |g, now| {
+            for &(c, _) in now {
+                let pl = g.player_mut(p);
+                if let Some(i) = pl.gy.iter().position(|&x| x == c) {
+                    pl.gy.remove(i);
+                    pl.hand.push(c);
+                    crate::glog!(g, "    Wrenn and Six returns {} to hand", g.db.get(c).name);
+                }
             }
-        }
-        Ok(())
-    })
+            Ok(())
+        }),
+    ))
 }
 
 fn w6_minus1(g: &mut Game, p: PlayerId, _m: PermId) -> Res<Ready> {
@@ -792,7 +795,15 @@ fn sorin_minus_x(g: &mut Game, p: PlayerId, m: PermId) -> Res<super::abilities::
                 None => return Ok(Ready::Now),
             }
         };
-        go(move |g| crate::impls::sorin::return_as_vampire(g, p, pick_c).map(|_| ()))
+        Ok(Ready::Grave(
+            vec![(pick_c, p)],
+            Box::new(move |g, now| {
+                for &(c, _) in now {
+                    crate::impls::sorin::return_as_vampire(g, p, c)?;
+                }
+                Ok(())
+            }),
+        ))
     };
     walker_run(g, p, m, -x, "return a creature card from your graveyard to the battlefield as a Vampire", &eff)
 }

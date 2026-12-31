@@ -1163,14 +1163,21 @@ fn wg_plus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
 }
 
 /// -3: two land cards from your graveyard onto the battlefield (the most colours first, then fetch lands)
-fn wg_minus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
-    let mut ls: Vec<CardId> = g.player(p).gy.iter().copied().filter(|&c| g.db.get(c).land).collect();
+/// the two lands -3 returns: those of the most colours, a fetch land first among equals
+pub(crate) fn wg_picks(g: &Game, mut ls: Vec<CardId>) -> Vec<CardId> {
     let key = |c: CardId| {
         let t = &g.db.get(c).tags;
         (-(t.str(Tag::C).map_or(0, |s| s.chars().count()) as i64), !t.has(Tag::F))
     };
     ls.sort_by_key(|&c| key(c));
     ls.truncate(2);
+    ls
+}
+
+fn wg_minus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
+    let ls = super::common::aimed_cards(g, p, |g| {
+        wg_picks(g, g.player(p).gy.iter().copied().filter(|&c| g.db.get(c).land).collect())
+    });
     for c in ls {
         remove_card(&mut g.player_mut(p).gy, c);
         let l = g.add_land(p, c, false);

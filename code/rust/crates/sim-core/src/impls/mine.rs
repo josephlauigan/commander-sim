@@ -1227,6 +1227,19 @@ pub fn mirror_upkeep(g: &mut Game, p: PlayerId) -> Res {
         if cs.is_empty() || g.perm(m).phased {
             continue;
         }
+        if crate::human::is_human(g, p) {
+            // "you may copy a card exiled with it and cast the copy": the person's card, modes and targets
+            let labels: Vec<String> = cs.iter().map(|&c| crate::human::choices::card_label(g, c)).collect();
+            let prompt = "Panoptic Mirror: cast a copy of which card?";
+            if let Some(k) = crate::human::choices::choose(g, p, "choose", prompt, &labels, Some("none"), None)? {
+                g.player_mut(p).stat("mirror_copies", 1);
+                crate::engine::cast::copy_spell(g, p, cs[k], None, true)?;
+                if g.over {
+                    return Ok(());
+                }
+            }
+            continue;
+        }
         let (mut best, mut bv, mut bctx) = (None, 0.0, Ctx::default());
         for c in cs {
             let mut ctx = Ctx::default();
@@ -2590,7 +2603,34 @@ fn prepared_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     }
     pay(g, p, gn, pips, false)?;
     g.perm_mut(src).data.set(DataKey::Prepared, Val::Bool(false));
-    cast_copy(g, p, Some(arg as u8), Some(spell), instant, 4.0)?;
+    match spell {
+        // the targeted ones name their target as the copy is cast (CR 601.2c)
+        "Ancestral Recall" => {
+            let aim = Ctx { face: Some(p), ..Ctx::default() };
+            cast_copy_aimed(g, p, Some(arg as u8), Some(spell), instant, 4.0, aim, &mut |g, _, now| {
+                match now.face {
+                    Some(q) => draw(g, q, 3, false),
+                    None => Ok(()),
+                }
+            })?;
+        }
+        "Lightning Bolt" => {
+            let aim = match crate::engine::cast::bolt_pick(g, p, 3) {
+                Some((m, q)) => Ctx { target: m, face: q, ..Ctx::default() },
+                None => Ctx::default(),
+            };
+            cast_copy_aimed(g, p, Some(arg as u8), Some(spell), instant, 4.0, aim, &mut |g, who, now| {
+                if let Some(m) = now.target {
+                    apply_removal(g, Some(who), m, "dmg3", None)
+                } else if let Some(q) = now.face {
+                    lose_life(g, q, 3, Some(who), "burn", None)
+                } else {
+                    Ok(())
+                }
+            })?;
+        }
+        _ => cast_copy(g, p, Some(arg as u8), Some(spell), instant, 4.0)?,
+    }
     Ok(true)
 }
 
@@ -2617,9 +2657,37 @@ pub fn cast_copy_with(
     p: PlayerId,
     effect: Option<u8>,
     name: Option<&str>,
-    _instant: bool,
+    instant: bool,
     imp: f64,
     run: &mut dyn FnMut(&mut Game, PlayerId) -> Res,
+) -> Res {
+    cast_copy_aimed(g, p, effect, name, instant, imp, Ctx::default(), &mut |g, who, _| run(g, who))
+}
+
+/// the permanent a cast copy targets among `cands`: a person's choice (None: they cancel), the AI's the first
+pub(crate) fn copy_target(g: &Game, p: PlayerId, cands: &[PermId], prompt: &str) -> Res<Option<PermId>> {
+    if !crate::human::is_human(g, p) {
+        return Ok(cands.first().copied());
+    }
+    let labels: Vec<String> =
+        cands.iter().map(|&m| crate::human::legal::describe_target(g, p, crate::human::Target::Perm(m))).collect();
+    let k = choices::choose(g, p, "target", prompt, &labels, Some("cancel"), None)?;
+    Ok(k.and_then(|k| cands.get(k).copied()))
+}
+
+/// `cast_copy_with` for a copy with targets: `aim` holds them as the copy is cast (CR 601.2c, 707.12), on its stack
+/// item, where they can be answered and changed; `run` gets what the item holds as it resolves. With its one target no
+/// longer legal it does nothing (CR 608.2b). What more the card's words ask of the target is `run`'s to check
+#[allow(clippy::too_many_arguments)]
+pub fn cast_copy_aimed(
+    g: &mut Game,
+    p: PlayerId,
+    effect: Option<u8>,
+    name: Option<&str>,
+    _instant: bool,
+    imp: f64,
+    aim: Ctx,
+    run: &mut dyn FnMut(&mut Game, PlayerId, &Ctx) -> Res,
 ) -> Res {
     if name.is_some_and(|n| !copy_allowed(g, p, n)) {
         return Ok(());
@@ -2628,7 +2696,7 @@ pub fn cast_copy_with(
     let spell = name.map(|name| {
         crate::glog!(g, "  {} casts a copy of {name}", g.player(p).name);
         let c = g.db.id(name).expect("the back face is in the card data or made by the engine (cards::engine_made)");
-        crate::engine::stack::cast_push(g, p, c, "copy", Ctx::default(), imp, vec![])
+        crate::engine::stack::cast_push(g, p, c, "copy", aim.clone(), imp, vec![])
     });
     let pl = g.player_mut(p);
     pl.spells_this_turn += 1;
@@ -2648,13 +2716,22 @@ pub fn cast_copy_with(
             draw(g, q, 1, false)?;
         }
     }
-    let mut who = p;
+    let (mut who, mut now) = (p, aim);
     if let Some(spell) = spell {
         crate::engine::stack::flush_above(g, &spell)?;
-        let Some((by, _)) = crate::engine::stack::cast_finish(g, p, spell)? else { return check_state(g) };
-        who = by;
+        let Some((by, held)) = crate::engine::stack::cast_finish(g, p, spell)? else { return check_state(g) };
+        (who, now) = (by, held);
     }
-    run(g, who)?;
+    let colors = name.and_then(|n| g.db.id(n)).map_or(crate::cards::Colors::NONE, |c| g.db.get(c).colors);
+    let gone = now.target.is_some_and(|m| {
+        let x = g.perm(m);
+        !x.on_bf || x.phased || !crate::engine::values::may_target(g, who, colors, m)
+    }) || now.face.is_some_and(|q| !crate::engine::values::may_target_player(g, who, q, colors));
+    if gone {
+        crate::glog!(g, "    {}: its target can no longer be targeted: it does nothing", name.unwrap_or("the copy"));
+    } else {
+        run(g, who, &now)?;
+    }
     check_state(g)
 }
 
@@ -3155,10 +3232,16 @@ fn ralz_minus2(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     }
     let cd = g.perm(src).cd.unwrap();
     pw_use(g, src, -2)?;
-    if ability_window_card(g, p, cd, "-2", None, None)? && g.player(p).gy.contains(&c) {
-        remove_card(&mut g.player_mut(p).gy, c);
-        enter(g, p, c, Enter::default())?;
-    }
+    // (the card is the ability's target on its stack item: CR 602.2b)
+    crate::engine::stack::ability_run_cards(g, p, Some(src), Some(cd), "-2", &[(c, p)], |g, now, _| {
+        for &(c, _) in now {
+            if g.player(p).gy.contains(&c) {
+                remove_card(&mut g.player_mut(p).gy, c);
+                enter(g, p, c, Enter::default())?;
+            }
+        }
+        Ok(())
+    })?;
     Ok(true)
 }
 

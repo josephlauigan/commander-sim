@@ -398,6 +398,9 @@ pub enum Ready {
     /// `Go` for an ability with targets: they are announced on it as it goes on the stack (CR 602.2b), and the effect
     /// runs with those it still has and may still target as it resolves (`stack::ability_run_at`)
     At(Vec<Target>, AimRule, Box<dyn Fn(&mut Game, &[Target]) -> Res>),
+    /// an ability whose targets are cards in graveyards, each with its owner: announced on its item
+    /// (`stack::ability_run_cards`), and the effect gets those still there
+    Grave(Vec<(CardId, PlayerId)>, Box<dyn Fn(&mut Game, &[(CardId, PlayerId)]) -> Res>),
 }
 
 pub(super) fn go(f: impl Fn(&mut Game) -> Res + 'static) -> Res<Ready> {
@@ -411,7 +414,7 @@ pub(super) fn go_at(
     ok: impl Fn(&Game, PermId) -> bool + Send + Sync + 'static,
     f: impl Fn(&mut Game, &[Target]) -> Res + 'static,
 ) -> Res<Ready> {
-    let rule = AimRule { ok: std::sync::Arc::new(ok), more: targets.len() > 1, each: true, any: players };
+    let rule = AimRule { ok: std::sync::Arc::new(ok), more: targets.len() > 1, each: true, any: players, numbered: None };
     Ok(Ready::At(targets, rule, Box::new(f)))
 }
 
@@ -461,6 +464,24 @@ pub(super) fn walker_run(
         (false, Some(cd)) => (None, Some(cd)),
         _ => (Some(m), None),
     };
+    let ready = match ready {
+        Ready::Grave(targets, f) => {
+            crate::engine::stack::ability_run_cards(g, p, src, cd, &name, &targets, |g, now, is_copy| {
+                // a copy chooses its targets anew; choosing none keeps the original's
+                if is_copy
+                    && let Ready::Grave(t, f2) = eff(g, p, m)?
+                    && !t.is_empty()
+                {
+                    f2(g, &t)?;
+                } else {
+                    f(g, now)?;
+                }
+                crate::engine::life::check_state(g)
+            })?;
+            return Ok(None);
+        }
+        r => r,
+    };
     let (targets, rule, go_fn): (Vec<Target>, Option<AimRule>, Option<AimedEff>) = match ready {
         Ready::At(t, rule, f) => (t, Some(rule), Some(f)),
         Ready::Go(f) => (vec![], None, Some(Box::new(move |g: &mut Game, _: &[Target]| f(g)))),
@@ -502,7 +523,10 @@ pub(super) fn walker_run(
     };
     match rule {
         Some(rule) => {
-            crate::engine::stack::ability_run_aimed(g, p, src, cd, &name, None, &targets, rule, true, run)?;
+            // (a numbered target of a person's walker is numbered by its controller: the Theorist's)
+            let owners = perms_of(&targets).into_iter().map(|m| i32::from(g.perm(m).owner.0));
+            let numbers = if rule.numbered.is_some() { owners.collect() } else { vec![] };
+            crate::engine::stack::ability_run_aimed(g, p, src, cd, &name, None, &targets, rule, true, numbers, run)?;
         }
         None => {
             crate::engine::stack::ability_run_w(g, p, src, cd, &name, None, None, 0.0, |g, c| run(g, &[], c))?;
@@ -605,14 +629,18 @@ fn ralz_minus2(g: &mut Game, p: PlayerId, _m: PermId) -> Res<Ready> {
     let Some(k) = pick(g, p, "target", "Ral Zarek -2: return which creature card?", &labels)? else {
         return Ok(Ready::Cancel);
     };
-    let c = cs[k];
-    go(move |g| {
-        if let Some(i) = g.player(p).gy.iter().position(|&x| x == c) {
-            g.player_mut(p).gy.remove(i);
-            crate::engine::zones::enter(g, p, c, Default::default())?;
-        }
-        Ok(())
-    })
+    Ok(Ready::Grave(
+        vec![(cs[k], p)],
+        Box::new(move |g, now| {
+            for &(c, _) in now {
+                if let Some(i) = g.player(p).gy.iter().position(|&x| x == c) {
+                    g.player_mut(p).gy.remove(i);
+                    crate::engine::zones::enter(g, p, c, Default::default())?;
+                }
+            }
+            Ok(())
+        }),
+    ))
 }
 
 fn ralz_minus7(g: &mut Game, p: PlayerId, _m: PermId) -> Res<Ready> {
@@ -653,7 +681,7 @@ const PREPARED: [(&str, u32, &str, bool, &str, &str); 4] = [
 ];
 
 /// what a cast copy does for the player it resolves for
-type CopyEffect = Box<dyn FnMut(&mut Game, PlayerId) -> Res>;
+type CopyEffect = Box<dyn FnMut(&mut Game, PlayerId, &Ctx) -> Res>;
 
 /// cards._prepared
 fn prepared(g: &Game, m: PermId) -> Vec<PermAbility> {
@@ -682,6 +710,7 @@ fn prepared(g: &Game, m: PermId) -> Vec<PermAbility> {
         }
         // the copy's effect; the number is prepared_effect's, for Thousand-Year Storm's copies of the cast
         let mut num: Option<u8> = None;
+        let mut aim = Ctx::default(); // its targets, named as it is cast (CR 601.2c)
         let mut eff: CopyEffect = match spell {
             "Ancestral Recall" => {
                 let Some(q) = any_player(g, p, "Ancestral Recall: which player draws three?")? else {
@@ -690,7 +719,11 @@ fn prepared(g: &Game, m: PermId) -> Vec<PermAbility> {
                 if q == p {
                     num = Some(1);
                 }
-                Box::new(move |g, _| crate::engine::zones::draw(g, q, 3, false))
+                aim.face = Some(q);
+                Box::new(|g, _, now| match now.face {
+                    Some(q) => crate::engine::zones::draw(g, q, 3, false),
+                    None => Ok(()),
+                })
             }
             "Lightning Bolt" => {
                 let tg = choices::damage_targets(g, p, crate::cards::Colors::from_letters("R"));
@@ -701,24 +734,32 @@ fn prepared(g: &Game, m: PermId) -> Vec<PermAbility> {
                 let Some(k) = pick(g, p, "target", "Lightning Bolt: 3 damage to which target?", &labels)? else {
                     return Ok(None);
                 };
-                let x = tg[k];
-                Box::new(move |g, who| damage(g, who, x, 3, "Lightning Bolt", "burn"))
+                match tg[k] {
+                    Target::Perm(x) => aim.target = Some(x),
+                    Target::Player(q) => aim.face = Some(q),
+                }
+                Box::new(|g, who, now| {
+                    match now.target.map(Target::Perm).or(now.face.map(Target::Player)) {
+                        Some(x) => damage(g, who, x, 3, "Lightning Bolt", "burn"),
+                        None => Ok(()),
+                    }
+                })
             }
             "Seething Song" => {
                 num = Some(0);
-                Box::new(move |g, who| {
+                Box::new(move |g, who, _| {
                     g.player_mut(who).pool.add('R', 5);
                     Ok(())
                 })
             }
             _ => {
                 num = Some(2);
-                Box::new(move |g, who| crate::engine::tutors::tutor(g, who, "is", "Wild Idea"))
+                Box::new(move |g, who, _| crate::engine::tutors::tutor(g, who, "is", "Wild Idea"))
             }
         };
         super::mana::pay_from_pool(g, p, gn, pips);
         g.perm_mut(m).data.set(DataKey::Prepared, Val::Bool(false));
-        crate::impls::mine::cast_copy_with(g, p, num, Some(spell), instant, 4.0, &mut *eff)?;
+        crate::impls::mine::cast_copy_aimed(g, p, num, Some(spell), instant, 4.0, aim, &mut *eff)?;
         Ok(None)
     })]
 }
@@ -3500,12 +3541,21 @@ fn theorist_minus2(g: &mut Game, p: PlayerId, m: PermId) -> Res<Ready> {
         crate::impls::common::theorist_legal(g, p, crate::engine::values::colors_of(g, m), n)
     };
     let targets = targets.into_iter().map(Target::Perm).collect();
-    // (only the targets still legal as the ability resolves: CR 608.2b)
-    go_at(targets, false, legal, move |g, ts| {
+    // (only the targets still legal as the ability resolves: CR 608.2b; each stays "that player"'s)
+    let ready = go_at(targets, false, legal, move |g, ts| {
         for t in perms_of(ts) {
-            crate::engine::removal::apply_removal(g, Some(p), t, "bounce", None)?;
+            if crate::impls::common::aim_number(g, t).is_none_or(|k| k == i32::from(g.perm(t).owner.0)) {
+                crate::engine::removal::apply_removal(g, Some(p), t, "bounce", None)?;
+            }
         }
         Ok(())
+    })?;
+    Ok(match ready {
+        Ready::At(t, mut rule, f) => {
+            rule.numbered = Some(std::sync::Arc::new(|g: &Game, k: i32, m| i32::from(g.perm(m).owner.0) == k));
+            Ready::At(t, rule, f)
+        }
+        other => other,
     })
 }
 
