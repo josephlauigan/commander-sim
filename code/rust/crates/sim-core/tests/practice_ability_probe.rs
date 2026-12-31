@@ -244,7 +244,6 @@ const TO_FIX: &[&str] = &[
     "vren: Mirrex", // found 2026-12-30 (JD put it in the Vren list): no person activation in the driven state: the {3}, {T} Mite ability is not offered; cause not investigated, open for JD (not accepted).
     "vren: Proteus Staff", // found 2026-12-30 (JD put it in the Vren list): Unmodeled: the {2}{U}, {T} ability is unparsed, so a person is offered nothing to activate; open for JD (not accepted).
     "vren: Retrofitter Foundry", // found 2026-12-30 (JD put it in the Vren list): no person activation in the driven state; cause not investigated, open for JD (not accepted).
-    "vren: Scroll Rack", // found 2026-12-30 (JD put it in the Vren list): the hand-for-top swap is the AI's automatic upkeep path, as for the Molecule Man copy; ticket PA-rack (documents/engine-limits.md, open); open for JD (not accepted).
 ];
 
 /// listed by the probe but not a gap, each with why
