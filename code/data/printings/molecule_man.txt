@@ -6,6 +6,7 @@
 1 Bag of Holding (m20) 222
 1 Basalt Monolith (3ed) 235
 1 Blasting Station (plst) 5DN-107
+1 Blightsteel Colossus (mbs) 99
 1 Bonders' Enclave (fic) 376
 1 Cavern of Souls (2x2) 402
 1 Collector's Vault (woe) 244
@@ -16,7 +17,6 @@
 1 Crystal Grotto (woe) 254
 1 Currency Converter (frc) 55
 1 Dark Depths (dmr) 244
-1 Darksteel Colossus (fdn) 671
 1 Desolation Twin (bfz) 6
 1 Echoes of Eternity (mh3) 4
 1 Eldrazi Monument (m3c) 290
@@ -33,7 +33,6 @@
 1 Hall of Echoes (fra) 379
 1 Hedron Archive (cmm) 952
 1 Helm of Possession (tmp) 291
-1 Helm of the Host (brr) 19
 1 Hidden Grotto (blb) 254
 1 Inventors' Fair (eos) 21
 1 It That Heralds the End (mh3) 385
@@ -57,6 +56,7 @@
 1 Planetarium of Wan Shi Tong (tla) 259
 1 Portal to Phyrexia (bro) 240
 1 Reliquary Tower (sld) 7104
+1 Rings of Brighthearth (ltc) 352
 1 Rocket Launcher (3ed) 272
 1 Sanctum of Ugin (bfz) 242
 1 Scroll Rack (tmp) 308
@@ -89,8 +89,8 @@
 1 Urza's Tower (2xm) 372
 1 War Room (soc) 422
 1 Wasteland (ema) 248
-5 Wastes (eoc) 191
 1 Wayfarer's Bauble (sld) 7113
 1 Whispersilk Cloak (dst) 160
 1 Worn Powerstone (lcc) 120
 1 Zhulodok, Void Gorger (cmm) 779
+5 Wastes (eoc) 191

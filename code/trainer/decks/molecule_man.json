@@ -31,7 +31,7 @@
       "what": "Make big spells cheaper, or make each spell, tap or body count for more.",
       "feeds": {
         "titan": "Reducers make titans cheaper, and Echoes of Eternity copies them.",
-        "mana": "Forsaken Monument adds {C} to each tap for {C}, and makes Basalt Monolith endless.",
+        "mana": "Forsaken Monument adds {C} to each tap for {C}. It or Rings of Brighthearth makes Basalt Monolith endless.",
         "fodder": "Ugin, the Ineffable makes Spirits you can sacrifice."
       }
     },
@@ -309,14 +309,14 @@
       "job": "mana",
       "also": [],
       "quiz": true,
-      "role": "Ramp now, and endless mana with Forsaken Monument.",
+      "role": "Ramp now, and endless mana with Forsaken Monument or Rings of Brighthearth.",
       "partners": [
         "Forsaken Monument",
-        "Inventors' Fair",
-        "Planar Portal"
+        "Rings of Brighthearth",
+        "Inventors' Fair"
       ],
       "bad": "Alone it gives three mana once, and costs {3} to untap.",
-      "without": "The endless mana line is gone."
+      "without": "Both endless mana lines are gone."
     },
     {
       "name": "Blasting Station",
@@ -555,23 +555,23 @@
       "without": "The Marit Lage combo is gone."
     },
     {
-      "name": "Darksteel Colossus",
+      "name": "Blightsteel Colossus",
       "qty": 1,
-      "cost": "{11}",
-      "mv": 11,
-      "type": "Artifact Creature — Golem",
-      "text": "Trample (This creature can deal excess combat damage to the player or planeswalker it's attacking.)\nIndestructible (Damage and effects that say \"destroy\" don't destroy this creature.)\nIf Darksteel Colossus would be put into a graveyard from anywhere, reveal Darksteel Colossus and shuffle it into its owner's library instead.",
+      "cost": "{12}",
+      "mv": 12,
+      "type": "Artifact Creature — Phyrexian Golem",
+      "text": "Trample, infect, indestructible\nIf Blightsteel Colossus would be put into a graveyard from anywhere, reveal Blightsteel Colossus and shuffle it into its owner's library instead.",
       "job": "titan",
       "also": [],
       "quiz": true,
-      "role": "A trampling, indestructible body that shuffles back when it would hit a graveyard.",
+      "role": "One unblocked hit gives 11 poison counters, and ten is a loss.",
       "partners": [
         "Conduit of Ruin",
         "Swiftfoot Boots",
-        "Ugin, the Ineffable"
+        "Whispersilk Cloak"
       ],
-      "bad": "It is not an Eldrazi, so Eye of Ugin and the Incubator do not discount it.",
-      "without": "One fewer big body that is hard to kill."
+      "bad": "It is not an Eldrazi, so Eye of Ugin and the Incubator do not discount it, and poison does not add to other damage.",
+      "without": "No creature of yours kills a player in one hit."
     },
     {
       "name": "Desolation Twin",
@@ -797,7 +797,7 @@
         "Glaring Fleshraker"
       ],
       "bad": "At five mana it does little with few permanents out.",
-      "without": "The endless mana line is gone."
+      "without": "Only Rings of Brighthearth makes Basalt Monolith endless."
     },
     {
       "name": "Glaring Fleshraker",
@@ -903,26 +903,25 @@
       "without": "You lose your theft effect."
     },
     {
-      "name": "Helm of the Host",
+      "name": "Rings of Brighthearth",
       "qty": 1,
-      "cost": "{4}",
-      "mv": 4,
-      "type": "Legendary Artifact — Equipment",
-      "text": "At the beginning of combat on your turn, create a token that's a copy of equipped creature, except the token isn't legendary. That token gains haste.\nEquip {5}",
+      "cost": "{3}",
+      "mv": 3,
+      "type": "Artifact",
+      "text": "Whenever you activate an ability, if it isn't a mana ability, you may pay {2}. If you do, copy that ability. You may choose new targets for the copy.",
       "job": "cheaper",
       "also": [
-        "titan",
-        "protect"
+        "tutor"
       ],
       "quiz": true,
-      "role": "Makes a hasty copy of the equipped creature at each of your combats.",
+      "role": "Pay {2} to copy an ability. With Basalt Monolith's untap it makes endless mana.",
       "partners": [
-        "Meteor Golem",
-        "Kozilek, Butcher of Truth",
-        "Glaring Fleshraker"
+        "Basalt Monolith",
+        "Eye of Ugin",
+        "Planar Portal"
       ],
-      "bad": "It costs {4} to cast and {5} to equip.",
-      "without": "One fewer way to multiply a creature."
+      "bad": "It cannot copy mana abilities, and each copy costs {2}.",
+      "without": "Only Forsaken Monument makes Basalt Monolith endless."
     },
     {
       "name": "Hidden Grotto",
@@ -1121,7 +1120,7 @@
       "role": "A creature that destroys a nonland permanent when it enters, so tutors find it.",
       "partners": [
         "Conduit of Ruin",
-        "Helm of the Host",
+        "Sanctum of Ugin",
         "Echoes of Eternity"
       ],
       "bad": "It only destroys, so indestructible permanents survive.",
@@ -2004,7 +2003,7 @@
       "role": "Shroud and unblockable for one creature.",
       "partners": [
         "Molecule Man",
-        "Darksteel Colossus",
+        "Blightsteel Colossus",
         "Ulamog's Crusher"
       ],
       "bad": "Shroud also stops your own later equips on that creature.",
@@ -2081,7 +2080,7 @@
         "fodder"
       ],
       "quiz": true,
-      "role": "With infinite colourless mana from Basalt Monolith and Forsaken Monument, an eligible Launcher deals lethal damage for {2} per point. Otherwise a one-turn mana sink.",
+      "role": "With infinite colourless mana from Basalt Monolith with Forsaken Monument or Rings of Brighthearth, an eligible Launcher deals lethal damage for {2} per point. Otherwise a one-turn mana sink.",
       "partners": [
         "Basalt Monolith",
         "Forsaken Monument",
@@ -2403,7 +2402,7 @@
         "Swiftfoot Boots",
         "Whispersilk Cloak",
         "Mithril Coat",
-        "Helm of the Host"
+        "Lavaspur Boots"
       ],
       "call": "ship",
       "plan": "Play lands. The equipment has no creature to go on for many turns.",
@@ -2901,15 +2900,15 @@
           "Ulamog, the Infinite Gyre",
           "Kozilek, Butcher of Truth",
           "Spawnsire of Ulamog",
-          "Darksteel Colossus"
+          "Blightsteel Colossus"
         ],
         "best": "Spawnsire of Ulamog",
         "ok": [],
         "why": "Pay {4} for two Spawn. Glaring Fleshraker deals 2 damage to each opponent, and sacrificing both to Ashnod's Altar gives {4} again. Repeat until they are dead. Take the combo when it is ready.",
         "wrong": {
           "Ulamog, the Infinite Gyre": "A strong trigger, but it does not win this turn.",
-          "Darksteel Colossus": "A big body, but no loop.",
-          "Kozilek, Butcher of Truth": "Four cards, but no kill."
+          "Kozilek, Butcher of Truth": "Four cards, but no kill.",
+          "Blightsteel Colossus": "A one-hit kill later, but it cannot attack this turn."
         },
         "open": false,
         "situation": "Conduit of Ruin's search is resolving."
