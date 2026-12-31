@@ -1546,6 +1546,10 @@ pub struct Game {
     pub pump_live: bool,
     /// blocking creatures in the combat being resolved
     pub blocking: Vec<PermId>,
+    /// the Army an amass is still making: a 0/0 until its counters are on it, with no state check between (CR 701.47a)
+    pub amassing: Option<PermId>,
+    /// its attackers that stayed unblocked, once blockers are declared (Curtain of Light)
+    pub unblocked: Vec<PermId>,
     /// a fog this turn (Spore Frog): no combat damage
     pub fog: Option<TurnStamp>,
     /// "end the combat phase" (Mandate of Peace) was cast: the current combat skips its remaining steps (cleared by `combat`)
@@ -1904,6 +1908,8 @@ impl Game {
             selfpt: false,
             pump_live: false,
             blocking: vec![],
+            unblocked: vec![],
+            amassing: None,
             fog: None,
             end_combat: false,
             fog_spiders: None,

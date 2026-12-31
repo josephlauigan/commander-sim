@@ -868,6 +868,7 @@ fn resolve_combat_inner(
     tot: &mut i32,
     pending: Option<&mut Vec<DamageCombat>>,
 ) -> Res<Vec<PermId>> {
+    g.unblocked.clear();
     step_priority(g, "attackers", Some(d), atk)?; // the declare attackers step's priority
     if g.end_combat {
         return Ok(vec![]); // Mandate of Peace: the combat phase ended
@@ -972,6 +973,7 @@ fn resolve_blocks_inner(
         g.blocking.clear();
         return Ok(vec![]); // --- card-models-3: Mandate of Peace, cast once the blockers were declared
     }
+    g.unblocked = atk.iter().copied().filter(|&a| !assign.iter().any(|x| x.0 == a)).collect();
     crate::impls::tymna_partners::combat_trick(g, p, &atk, &assign)?; // thrasios, kraum: Blossoming Defense, Dark Endurance
     crate::impls::karn::combat_pumps(g, p, &atk, d, &assign)?; // Mishra's Factory / Foundry pumps
     crate::impls::kr_model::jitte_combat(g, p, &atk, d, &assign)?; // Umezawa's Jitte: counters used in a fight
@@ -1956,6 +1958,7 @@ pub fn combat(g: &mut Game, p: PlayerId) -> Res {
         cardcode::hand_attack(g, p, &atk, d)?;
         if g.over || !groups.iter().any(|x| g.player(x.0).alive) {
             g.in_combat.clear();
+            g.unblocked.clear();
             continue;
         }
         let mut conn = vec![];
@@ -1981,6 +1984,7 @@ pub fn combat(g: &mut Game, p: PlayerId) -> Res {
         let r = r.and_then(|_| crate::impls::t0_zurgo::end_of_combat(g, p)); // t0-zurgo: myriad tokens are exiled
         let r = r.and_then(|_| crate::impls::kr_weaponry::end_of_combat(g, p)); // Thran Weaponry: a held-back Key ends the pump
         g.in_combat.clear();
+        g.unblocked.clear();
         if g.end_combat {
             g.end_combat = false; // the attackers and blockers are out of combat; later combat phases still happen
             g.blocking.clear();

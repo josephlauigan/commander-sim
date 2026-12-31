@@ -352,10 +352,18 @@ pub fn heard_in_gy(g: &mut Game, p: PlayerId, cards: Vec<CardId>) -> Res {
 
 /// amass n: put +1/+1 counters on p's Army, making a 0/0 Orc Army first if there is none
 pub fn amass(g: &mut Game, p: PlayerId, n: i32) -> Res {
+    let before = g.amassing;
+    let r = amass_go(g, p, n);
+    g.amassing = before;
+    r
+}
+
+fn amass_go(g: &mut Game, p: PlayerId, n: i32) -> Res {
     let a = match army_of(g, p) {
         Some(a) => a,
         None => {
             let a = g.new_perm(p, None, "Orc Army", 0, 0);
+            g.amassing = Some(a);
             let mimic = has(g, p, Tag::Mimic);
             let x = g.perm_mut(a);
             x.army = true;

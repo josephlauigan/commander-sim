@@ -1275,3 +1275,128 @@ fn a_person_aims_sink_and_setback_at_a_spell_alone() {
         assert!(!g.player(P0).gy.iter().any(|&x| &*g.db.get(x).name == "Swords to Plowshares"), "{}", log(&g));
     }
 }
+
+// ------------------------------------------------------------------ B: what a spell's words ask for before it is cast
+fn may_cast(g: &mut Game, name: &str) -> bool {
+    let c = take(g, P1, name);
+    g.player_mut(P1).hand.push(c);
+    let ok = cast::will_cast(g, P1, c, "hand", "hand", &mut Ctx::default()).unwrap();
+    g.player_mut(P1).hand.retain(|&x| x != c);
+    ok
+}
+
+#[test]
+fn second_faces_and_splits_need_their_targets() {
+    let mut g = game();
+    lands(&mut g, P1, "Plains", 1, false);
+    for name in [
+        "Fell the Profane // Fell Mire",
+        "Malakir Rebirth // Malakir Mire",
+        "Razorgrass Ambush // Razorgrass Field",
+        "Sink into Stupor // Soporific Springs",
+        "Spite // Malice",
+        "Wear // Tear",
+    ] {
+        assert!(!may_cast(&mut g, name), "{name}");
+    }
+}
+
+#[test]
+fn attacking_or_blocking_and_unblocked_are_as_the_words_say() {
+    let mut g = game();
+    let (a, b) = (perm(&mut g, P0, "Serra Angel"), perm(&mut g, P2, "Grave Titan"));
+    assert!(!may_cast(&mut g, "Gideon's Reproach") && !may_cast(&mut g, "Curtain of Light"));
+    g.in_combat = vec![a];
+    assert!(may_cast(&mut g, "Gideon's Reproach"));
+    assert!(!may_cast(&mut g, "Curtain of Light"), "no blockers declared yet");
+    g.unblocked = vec![a];
+    assert!(may_cast(&mut g, "Curtain of Light"));
+    // a blocker alone (the attacker has protection)
+    g.unblocked.clear();
+    g.perm_mut(a).phased = true;
+    g.blocking = vec![b];
+    assert!(may_cast(&mut g, "Gideon's Reproach"));
+    g.in_combat.clear();
+    assert!(!may_cast(&mut g, "Gideon's Reproach"), "a stale blocker record after combat");
+}
+
+#[test]
+fn a_person_may_cast_curtain_of_light_once_blockers_are_declared() {
+    let mut g = game();
+    g.active = Some(P0);
+    g.step = Step::Combat;
+    let a = perm(&mut g, P0, "Serra Angel");
+    g.in_combat = vec![a];
+    let c = take(&mut g, P1, "Curtain of Light");
+    g.player_mut(P1).hand.push(c);
+    mana(&mut g, P1);
+    let offered: Arc<Mutex<Vec<bool>>> = Arc::default();
+    let eye = offered.clone();
+    watch(&mut g, P1, move |g, r| {
+        if priority(r) {
+            let open = !g.unblocked.is_empty();
+            let first = eye.lock().unwrap().iter().all(|&x| !x);
+            eye.lock().unwrap().push(open);
+            Answer::Action(if open && first { json!({"do":"cast","card":0}) } else { json!({"do":"pass"}) })
+        } else {
+            Answer::Pick(0)
+        }
+    });
+    sim_core::engine::combat::resolve_combat(&mut g, P0, &[a], P1, &[]).unwrap();
+    assert!(g.player(P1).gy.contains(&c), "{}", log(&g));
+}
+
+#[test]
+fn reenact_the_crime_needs_a_card_put_there_this_turn() {
+    let mut g = game();
+    let angel = take(&mut g, P0, "Serra Angel");
+    g.player_mut(P0).gy.push(angel);
+    for q in [P0, P1, P2] {
+        g.player_mut(q).gy_start = g.player(q).gy.clone();
+    }
+    assert!(!may_cast(&mut g, "Reenact the Crime"));
+    let titan = take(&mut g, P2, "Grave Titan");
+    g.player_mut(P2).gy.push(titan);
+    assert!(may_cast(&mut g, "Reenact the Crime"));
+}
+
+#[test]
+fn drown_in_the_loch_and_sink_read_their_limits() {
+    let mut g = game();
+    perm(&mut g, P0, "Serra Angel");
+    assert!(!may_cast(&mut g, "Drown in the Loch"), "an empty graveyard");
+    for _ in 0..6 {
+        let c = take(&mut g, P0, "Sol Ring");
+        g.player_mut(P0).gy.push(c);
+    }
+    assert!(may_cast(&mut g, "Drown in the Loch"));
+}
+
+/// a person's cast-a-copy route asks too: with nothing to aim at, the copy is not cast
+#[test]
+fn a_persons_copy_with_no_target_is_not_cast() {
+    for name in ["Act of Treason", "Swords to Plowshares", "Cyclonic Rift", "Fell the Profane // Fell Mire"] {
+        let mut g = game();
+        let c = take(&mut g, P1, name);
+        g.player_mut(P1).exile.push(c);
+        mana(&mut g, P1);
+        person(&mut g, P1, &[]);
+        cast::copy_spell(&mut g, P1, c, None, true).unwrap();
+        stack::settle_stack(&mut g).unwrap();
+        assert!(!log(&g).contains(&format!("casts {name}")), "{name}: {}", log(&g));
+        assert!(!log(&g).contains("casts a copy of"), "{name}: {}", log(&g));
+    }
+}
+
+// ------------------------------------------------------------------ C: an Army under a static -X/-X
+#[test]
+fn an_army_dies_to_a_static_shrink() {
+    let mut g = game();
+    zones::amass(&mut g, P0, 2).unwrap();
+    let army = *g.player(P0).perms.iter().find(|&&m| g.perm(m).army).unwrap();
+    sim_core::engine::life::check_state(&mut g).unwrap();
+    assert!(g.perm(army).on_bf, "{}", log(&g));
+    perm(&mut g, P1, "Elesh Norn, Grand Cenobite");
+    sim_core::engine::life::check_state(&mut g).unwrap();
+    assert!(!g.perm(army).on_bf, "a 2/2 under -2/-2: {}", log(&g));
+}

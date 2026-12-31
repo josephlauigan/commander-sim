@@ -92,9 +92,11 @@ pub(crate) fn has_targets(g: &Game, p: PlayerId, c: CardId) -> Option<bool> {
         "Ritual of the Machine" => perm(&|m| creature(m) && !artifact(m) && !black(m)),
         "Skulduggery" => perm(&|m| mine(m) && creature(m)) && perm(&|m| !mine(m) && creature(m)),
         "Magnetic Theft" => perm(&creature) && perm(&|m| crate::impls::cloud::is_equipment(g, m)),
-        "Gideon's Reproach" | "Judge Unworthy" | "Razorgrass Ambush // Razorgrass Field" | "Curtain of Light" => {
-            perm(&|m| creature(m) && g.in_combat.contains(&m))
-        }
+        "Gideon's Reproach" | "Judge Unworthy" | "Razorgrass Ambush // Razorgrass Field" => perm(&|m| {
+            creature(m) && (g.in_combat.contains(&m) || !g.in_combat.is_empty() && g.blocking.contains(&m))
+        }),
+        // (an unblocked attacker, so only once blockers are declared)
+        "Curtain of Light" => perm(&|m| creature(m) && g.unblocked.contains(&m)),
         // a permanent
         "Blacksmith's Skill" | "Emerald Charm" | "Flash Photography" => perm(&|_| true),
         "Donate" | "Tamiyo's Safekeeping" => perm(&mine),
@@ -124,11 +126,22 @@ pub(crate) fn has_targets(g: &Game, p: PlayerId, c: CardId) -> Option<bool> {
         }
         "Untimely Malfunction" => stack() || perm(&|m| artifact(m) || creature(m)),
         "Amazing Acrobatics" | "Icy Reception" => counterable() || perm(&creature),
-        "Drown in the Loch" => spell(&|_| true) || perm(&creature),
+        // (with a mana value no more than the cards in its controller's graveyard)
+        "Drown in the Loch" => {
+            let within = |x: &CardDef, q: PlayerId| x.cmc as usize <= g.player(q).gy.len();
+            g.stack.iter().any(|x| {
+                !x.countered && x.kind == StackKind::Spell && x.card.is_some_and(|s| within(g.db.get(s), x.controller))
+            }) || perm(&|m| {
+                creature(m) && crate::engine::values::mv_of(g, m) as usize <= g.player(g.perm(m).owner).gy.len()
+            })
+        }
         "Pyroblast" | "Red Elemental Blast" => {
             counterable() || perm(&|m| crate::engine::values::colors_of(g, m).has('U'))
         }
-        "Sink into Stupor // Soporific Springs" => spell(&|_| true) || perm(&|m| !mine(m) && !land(m)),
+        "Sink into Stupor // Soporific Springs" => {
+            g.stack.iter().any(|x| !x.countered && x.kind == StackKind::Spell && x.card.is_some() && x.controller != p)
+                || perm(&|m| !mine(m) && !land(m))
+        }
         "Sudden Setback" => spell(&|_| true) || perm(&|m| !land(m)),
         "Spite // Malice" => counterable() || perm(&|m| creature(m) && !black(m)),
         // a card in a graveyard
@@ -151,7 +164,9 @@ pub(crate) fn has_targets(g: &Game, p: PlayerId, c: CardId) -> Option<bool> {
         "Flashback" => own(&spellish) > 0,
         "Reanimate" => any_gy(&|x| x.creature),
         "Noxious Revival" => any_gy(&|_| true),
-        "Reenact the Crime" => any_gy(&|x| !x.land),
+        "Reenact the Crime" => {
+            crate::impls::mine::gy_this_turn(g).iter().any(|&(x, _)| x != c && !g.db.get(x).land)
+        }
         "Glorious Decay" => {
             perm(&|m| artifact(m) || creature(m) && (g.perm(m).fly || crate::dsl::has_kw(g, m, "flying")))
                 || any_gy(&|_| true)
