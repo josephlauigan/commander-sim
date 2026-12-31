@@ -76,7 +76,6 @@ fn won(g: &Game) -> bool {
 }
 
 #[test]
-#[ignore = "engine audit: NEW: doomsday::cast_one takes cost_of's mana price for Gitaxian Probe, so it spends the blue mana Thassa's Oracle needs"]
 fn d1_the_pile_keeps_its_blue_mana_for_the_oracle() {
     let mut g = pile(2, &["Gitaxian Probe"], &["Thassa's Oracle", "Island"]);
     doomsday::run_pile(&mut g, P).unwrap();
@@ -85,7 +84,6 @@ fn d1_the_pile_keeps_its_blue_mana_for_the_oracle() {
 }
 
 #[test]
-#[ignore = "engine audit: NEW: doomsday::cast_one pays cost_of's life-reduced price with pay_spell and never charges the life (Probe is free)"]
 fn d2_the_pile_pays_two_life_for_a_probe_it_has_no_blue_for() {
     let mut g = pile(0, &["Gitaxian Probe"], &["Thassa's Oracle", "Island"]);
     perm(&mut g, P, "Lion's Eye Diamond");
@@ -95,7 +93,6 @@ fn d2_the_pile_pays_two_life_for_a_probe_it_has_no_blue_for() {
 }
 
 #[test]
-#[ignore = "engine audit: NEW: the Defiler life left its cast trigger for some executors only; doomsday::cast_one (and others that pay cost_of with pay_spell) get the discount free"]
 fn d3_defiler_life_is_paid_by_the_pile_too() {
     let mut g = pile(2, &["Thassa's Oracle"], &["Island", "Island", "Island"]);
     perm(&mut g, P, "Defiler of Dreams");
@@ -106,7 +103,6 @@ fn d3_defiler_life_is_paid_by_the_pile_too() {
 
 // ------------------------------------------------------------------ prices
 #[test]
-#[ignore = "engine audit: NEW: cost_of_pipeline offers the AI Defiler life below its 15-life rule ((blue == 0 || defiler) is always true)"]
 fn d4_the_ai_pays_no_defiler_life_under_fifteen() {
     let mut g = board();
     perm(&mut g, P, "Defiler of Dreams");
@@ -119,7 +115,6 @@ fn d4_the_ai_pays_no_defiler_life_under_fifteen() {
 
 // ------------------------------------------------------------------ a person cancels a K'rrik payment
 #[test]
-#[ignore = "engine audit: NEW: card_models::bolas_flip ignores pay's false, so cancelling the K'rrik ask flips Bolas unpaid"]
 fn d5_cancelling_the_payment_does_not_flip_bolas() {
     let mut g = board();
     perm(&mut g, P, "K'rrik, Son of Yawgmoth");
@@ -134,7 +129,6 @@ fn d5_cancelling_the_payment_does_not_flip_bolas() {
 }
 
 #[test]
-#[ignore = "engine audit: NEW: miner_crime ignores pay's false, so cancelling the K'rrik ask returns Forsaken Miner unpaid"]
 fn d6_cancelling_the_payment_does_not_return_the_miner() {
     let mut g = board();
     perm(&mut g, P, "K'rrik, Son of Yawgmoth");
@@ -147,7 +141,6 @@ fn d6_cancelling_the_payment_does_not_return_the_miner() {
 }
 
 #[test]
-#[ignore = "engine audit: NEW: erebos_draw ignores pay's false, so cancelling the K'rrik ask still draws for 2 life and no {B}"]
 fn d7_cancelling_the_payment_does_not_draw_with_erebos() {
     let mut g = board();
     perm(&mut g, P, "K'rrik, Son of Yawgmoth");
@@ -161,7 +154,6 @@ fn d7_cancelling_the_payment_does_not_draw_with_erebos() {
 
 // ------------------------------------------------------------------ mana or life: what the AI chooses
 #[test]
-#[ignore = "engine audit: NEW (play quality): the AI now taps its blue mana for Mental Misstep at 40 life instead of paying 2"]
 fn d8_the_ai_keeps_its_island_when_it_casts_mental_misstep() {
     let mut g = table(&["thrasios", "sauron"]);
     g.log = Some(vec![]);
@@ -192,7 +184,6 @@ fn d8_the_ai_keeps_its_island_when_it_casts_mental_misstep() {
 }
 
 #[test]
-#[ignore = "engine audit: NEW (play quality): the AI now taps its blue mana for Gitaxian Probe at 40 life instead of paying 2"]
 fn d9_the_ai_keeps_its_island_when_it_casts_probe() {
     let mut g = board();
     let islands = lands(&mut g, P, "Island", 1, false);
