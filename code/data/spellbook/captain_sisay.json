@@ -1,345 +1,14 @@
 {
   "source": "Commander Spellbook (https://commanderspellbook.com), find-my-combos API (https://backend.commanderspellbook.com/find-my-combos)",
   "credit": "Combo data by Commander Spellbook, https://commanderspellbook.com. Commander Spellbook is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy.",
-  "fetched": "2026-12-21",
+  "fetched": "2026-12-30",
   "deck": "captain_sisay",
   "commanders": [
     "Captain Sisay"
   ],
-  "request_sha256": "1428b992364e2db64175c27c0df138cb335db702ed95990652187fe7c3cb58ed",
+  "request_sha256": "177cf8a240a14f274f622f5677d59ed7f0746b2dc1bcc50cf3e2607f773ab7de",
   "identity": "GW",
-  "included": [
-    {
-      "id": "108-2557-4499",
-      "cards": [
-        {
-          "name": "Emiel the Blessed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Eyeless Watcher",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Parallel Lives",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana",
-        "Infinite creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{3}",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 140
-    },
-    {
-      "id": "2038-2557-4499",
-      "cards": [
-        {
-          "name": "Emiel the Blessed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Kozilek's Predator",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Parallel Lives",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana",
-        "Infinite creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{3}",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 120
-    },
-    {
-      "id": "108-4499-4772",
-      "cards": [
-        {
-          "name": "Emiel the Blessed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Eyeless Watcher",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Doubling Season",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana",
-        "Infinite creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{3}",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 101
-    },
-    {
-      "id": "108-4365-4499",
-      "cards": [
-        {
-          "name": "Emiel the Blessed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Eyeless Watcher",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Mondrak, Glory Dominus",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana",
-        "Infinite creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{3}",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 92
-    },
-    {
-      "id": "2038-4499-4772",
-      "cards": [
-        {
-          "name": "Emiel the Blessed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Kozilek's Predator",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Doubling Season",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana",
-        "Infinite creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{3}",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 81
-    },
-    {
-      "id": "2038-4365-4499",
-      "cards": [
-        {
-          "name": "Emiel the Blessed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Kozilek's Predator",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Mondrak, Glory Dominus",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana",
-        "Infinite creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{3}",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 76
-    },
-    {
-      "id": "108-1270-4499",
-      "cards": [
-        {
-          "name": "Emiel the Blessed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Eyeless Watcher",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ojer Taq, Deepest Foundation // Temple of Civilization",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana",
-        "Infinite creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{3}",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 59
-    },
-    {
-      "id": "1270-2038-4499",
-      "cards": [
-        {
-          "name": "Emiel the Blessed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Kozilek's Predator",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ojer Taq, Deepest Foundation // Temple of Civilization",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana",
-        "Infinite creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{3}",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 46
-    },
-    {
-      "id": "108-4499-6441",
-      "cards": [
-        {
-          "name": "Emiel the Blessed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Eyeless Watcher",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Elspeth, Storm Slayer",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana",
-        "Infinite creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{3}",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 32
-    },
-    {
-      "id": "2038-4499-6441",
-      "cards": [
-        {
-          "name": "Emiel the Blessed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Kozilek's Predator",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Elspeth, Storm Slayer",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana",
-        "Infinite creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{3}",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 28
-    }
-  ],
+  "included": [],
   "included_by_changing_commanders": [],
   "almost_included": [
     {
@@ -364,7 +33,7 @@
       "mana": "{3}{W}",
       "bracket": "E",
       "legal": true,
-      "popularity": 58207,
+      "popularity": 58743,
       "missing": [
         "Felidar Guardian"
       ]
@@ -397,7 +66,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 39118,
+      "popularity": 39532,
       "missing": [
         "Staff of Domination"
       ]
@@ -430,7 +99,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 35419,
+      "popularity": 35806,
       "missing": [
         "Staff of Domination"
       ]
@@ -457,7 +126,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 26496,
+      "popularity": 27031,
       "missing": [
         "Glacial Chasm"
       ]
@@ -490,41 +159,9 @@
       "mana": "{G}",
       "bracket": "S",
       "legal": true,
-      "popularity": 25551,
+      "popularity": 25867,
       "missing": [
         "Staff of Domination"
-      ]
-    },
-    {
-      "id": "4772-5702--143",
-      "cards": [
-        {
-          "name": "Springheart Nantuko",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Doubling Season",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite creature tokens",
-        "Infinite tapped land tokens"
-      ],
-      "requires": [
-        "Card that Earthbends"
-      ],
-      "prerequisites": "You have a land card in hand.\nYou are able to play a land this turn.\nYou control a land that doesn't have summoning sickness and that can tap to produce at least {G}.",
-      "mana": "{2}{G} plus enough mana to animate the land",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 24976,
-      "missing": [
-        "Springheart Nantuko"
       ]
     },
     {
@@ -553,7 +190,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 23357,
+      "popularity": 23639,
       "missing": [
         "Umbral Mantle"
       ]
@@ -584,41 +221,9 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 20334,
+      "popularity": 20583,
       "missing": [
         "Umbral Mantle"
-      ]
-    },
-    {
-      "id": "2557-5702--143",
-      "cards": [
-        {
-          "name": "Springheart Nantuko",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Parallel Lives",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite creature tokens",
-        "Infinite tapped land tokens"
-      ],
-      "requires": [
-        "Card that Earthbends"
-      ],
-      "prerequisites": "You have a land card in hand.\nYou are able to play a land this turn.\nYou control a land that doesn't have summoning sickness and that can tap to produce at least {G}.",
-      "mana": "{2}{G} plus enough mana to animate the land",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 19962,
-      "missing": [
-        "Springheart Nantuko"
       ]
     },
     {
@@ -647,42 +252,9 @@
       "mana": "{2}{G} at most",
       "bracket": "S",
       "legal": true,
-      "popularity": 16545,
+      "popularity": 16805,
       "missing": [
         "Umbral Mantle"
-      ]
-    },
-    {
-      "id": "2645-5168",
-      "cards": [
-        {
-          "name": "Bloom Tender",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Staff of Domination",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite lifegain triggers",
-        "Infinite lifegain",
-        "Infinite card draw",
-        "Infinite mana creatures you control can produce",
-        "Infinite colored mana"
-      ],
-      "requires": [],
-      "prerequisites": "Bloom Tender does not have summoning sickness. You control a permanent of each color.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 15845,
-      "missing": [
-        "Staff of Domination"
       ]
     },
     {
@@ -709,7 +281,7 @@
       "mana": "{G}",
       "bracket": "R",
       "legal": true,
-      "popularity": 12635,
+      "popularity": 12878,
       "missing": [
         "Jumbo Cactuar"
       ]
@@ -740,45 +312,9 @@
       "mana": "{1}{G}",
       "bracket": "S",
       "legal": true,
-      "popularity": 12276,
+      "popularity": 12340,
       "missing": [
         "Basking Broodscale"
-      ]
-    },
-    {
-      "id": "2404-4499-7008",
-      "cards": [
-        {
-          "name": "Badgermole Cub",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Emiel the Blessed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Gaea's Cradle",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite green mana",
-        "Infinite mana lands you control can produce"
-      ],
-      "requires": [],
-      "prerequisites": "You control at least one additional creature.",
-      "mana": "{1}{G}",
-      "bracket": "P",
-      "legal": true,
-      "popularity": 10961,
-      "missing": [
-        "Gaea's Cradle"
       ]
     },
     {
@@ -803,7 +339,7 @@
       "mana": "{3}{W}",
       "bracket": "E",
       "legal": true,
-      "popularity": 10590,
+      "popularity": 10707,
       "missing": [
         "Icewind Stalwart"
       ]
@@ -833,41 +369,9 @@
       "mana": "{2}{G}",
       "bracket": "R",
       "legal": true,
-      "popularity": 9954,
+      "popularity": 10044,
       "missing": [
         "Scurry Oak"
-      ]
-    },
-    {
-      "id": "4365-5702--143",
-      "cards": [
-        {
-          "name": "Springheart Nantuko",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Mondrak, Glory Dominus",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite creature tokens",
-        "Infinite tapped land tokens"
-      ],
-      "requires": [
-        "Card that Earthbends"
-      ],
-      "prerequisites": "You have a land card in hand.\nYou are able to play a land this turn.\nYou control a land that doesn't have summoning sickness and that can tap to produce at least {G}.",
-      "mana": "{2}{G} plus enough mana to animate the land",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 6393,
-      "missing": [
-        "Springheart Nantuko"
       ]
     },
     {
@@ -893,9 +397,9 @@
       "requires": [],
       "prerequisites": "",
       "mana": "{8}{W}{W}",
-      "bracket": "C",
+      "bracket": "E",
       "legal": true,
-      "popularity": 6132,
+      "popularity": 6206,
       "missing": [
         "Storm Herd"
       ]
@@ -923,9 +427,9 @@
       "requires": [],
       "prerequisites": "",
       "mana": "{3}{G}{G}",
-      "bracket": "R",
+      "bracket": "P",
       "legal": true,
-      "popularity": 6086,
+      "popularity": 6105,
       "missing": [
         "Herd Baloth"
       ]
@@ -955,7 +459,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 5776,
+      "popularity": 5848,
       "missing": [
         "Sword of the Paruns"
       ]
@@ -985,38 +489,9 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 5363,
+      "popularity": 5439,
       "missing": [
         "Sword of the Paruns"
-      ]
-    },
-    {
-      "id": "2059-4499",
-      "cards": [
-        {
-          "name": "Village Bell-Ringer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Emiel the Blessed",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite mana creatures you control can produce"
-      ],
-      "requires": [],
-      "prerequisites": "Creatures you control can tap to produce at least {4}.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 5284,
-      "missing": [
-        "Village Bell-Ringer"
       ]
     },
     {
@@ -1046,7 +521,7 @@
       "mana": "{2}{G} plus enough mana to animate the land",
       "bracket": "E",
       "legal": true,
-      "popularity": 4899,
+      "popularity": 5000,
       "missing": [
         "Springheart Nantuko"
       ]
@@ -1079,7 +554,7 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 4265,
+      "popularity": 4313,
       "missing": [
         "Staff of Domination"
       ]
@@ -1109,48 +584,48 @@
       "mana": "{G}",
       "bracket": "S",
       "legal": true,
-      "popularity": 4237,
+      "popularity": 4285,
       "missing": [
         "Sword of the Paruns"
       ]
     },
     {
-      "id": "570-876-4499",
+      "id": "215-1376-5295",
       "cards": [
         {
-          "name": "Emiel the Blessed",
+          "name": "Temur Sabertooth",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Faeburrow Elder",
+          "name": "Thousand-Year Elixir",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Lightning Greaves",
+          "name": "Priest of Titania",
           "zones": [
             "B"
           ]
         }
       ],
       "results": [
-        "Infinite mana of colors among permanents you control"
+        "Infinite green mana"
       ],
       "requires": [],
-      "prerequisites": "There are at least four colors among permanents you control.",
+      "prerequisites": "There are at least four Elves on the battlefield.",
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 2464,
+      "popularity": 3089,
       "missing": [
-        "Lightning Greaves"
+        "Temur Sabertooth"
       ]
     },
     {
-      "id": "372-4499",
+      "id": "372-1090-6966",
       "cards": [
         {
           "name": "Abdel Adrian, Gorion's Ward",
@@ -1159,132 +634,106 @@
           ]
         },
         {
-          "name": "Emiel the Blessed",
+          "name": "All-Fates Stalker",
           "zones": [
-            "B"
+            "H"
+          ]
+        },
+        {
+          "name": "Restoration Angel",
+          "zones": [
+            "E"
           ]
         }
       ],
       "results": [
-        "Infinite creature tokens",
-        "Infinite mana nonland permanents you control can produce"
+        "Infinite creature tokens"
       ],
       "requires": [],
-      "prerequisites": "Abdel Adrian has exiled nonland permanent card(s) you own that can produce at least {4} on the turn they enter.",
-      "mana": "{3}",
+      "prerequisites": "",
+      "mana": "{1}{W}",
       "bracket": "S",
       "legal": true,
-      "popularity": 1978,
+      "popularity": 2683,
       "missing": [
         "Abdel Adrian, Gorion's Ward"
       ]
     },
     {
-      "id": "2557-4772-7858",
+      "id": "215-527-5295",
       "cards": [
         {
-          "name": "Hollowhenge Overlord",
+          "name": "Temur Sabertooth",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Parallel Lives",
+          "name": "Thousand-Year Elixir",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Doubling Season",
+          "name": "Selvala, Heart of the Wilds",
           "zones": [
             "B"
           ]
         }
       ],
       "results": [
-        "Near-infinite creature tokens"
+        "Infinite colored mana"
       ],
       "requires": [],
-      "prerequisites": "",
+      "prerequisites": "You control a creature with power 6 or greater.",
+      "mana": "{G}",
+      "bracket": "E",
+      "legal": true,
+      "popularity": 2392,
+      "missing": [
+        "Temur Sabertooth"
+      ]
+    },
+    {
+      "id": "215-3151-5295",
+      "cards": [
+        {
+          "name": "Temur Sabertooth",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Thousand-Year Elixir",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Elvish Archdruid",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite green mana"
+      ],
+      "requires": [],
+      "prerequisites": "You control at least five Elves.",
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 1972,
+      "popularity": 2293,
       "missing": [
-        "Hollowhenge Overlord"
+        "Temur Sabertooth"
       ]
     },
     {
-      "id": "108-2557-4013",
+      "id": "3755-5295-7686",
       "cards": [
         {
-          "name": "Eldrazi Displacer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Eyeless Watcher",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Parallel Lives",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana",
-        "Infinite creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{2}{C}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 1905,
-      "missing": [
-        "Eldrazi Displacer"
-      ]
-    },
-    {
-      "id": "5168-5200",
-      "cards": [
-        {
-          "name": "Bloom Tender",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Sword of the Paruns",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite mana creatures you control can produce",
-        "Infinite mana of colors among permanents you control"
-      ],
-      "requires": [],
-      "prerequisites": "There are at least four colors among permanents you control.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 1660,
-      "missing": [
-        "Sword of the Paruns"
-      ]
-    },
-    {
-      "id": "3755-4499--85--92",
-      "cards": [
-        {
-          "name": "Emiel the Blessed",
+          "name": "The Unbeatable Squirrel Girl",
           "zones": [
             "B"
           ]
@@ -1294,273 +743,26 @@
           "zones": [
             "B"
           ]
-        }
-      ],
-      "results": [
-        "Infinite colored mana",
-        "Infinite creature tokens with haste"
-      ],
-      "requires": [
-        "Creature with \"When this creature ETBs, create 2+ creature tokens\"",
-        "Haste Enabler"
-      ],
-      "prerequisites": "",
-      "mana": "{3}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 1606,
-      "missing": []
-    },
-    {
-      "id": "2038-2557-4013",
-      "cards": [
-        {
-          "name": "Eldrazi Displacer",
-          "zones": [
-            "B"
-          ]
         },
         {
-          "name": "Kozilek's Predator",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Parallel Lives",
+          "name": "Thousand-Year Elixir",
           "zones": [
             "B"
           ]
         }
       ],
       "results": [
-        "Infinite colorless mana",
+        "Infinite colored mana",
         "Infinite creature tokens"
       ],
       "requires": [],
-      "prerequisites": "",
-      "mana": "{2}{C}",
+      "prerequisites": "You control four or more Squirrels.",
+      "mana": "{1}{G}{G}{G}",
       "bracket": "E",
       "legal": true,
-      "popularity": 1533,
+      "popularity": 1033,
       "missing": [
-        "Eldrazi Displacer"
-      ]
-    },
-    {
-      "id": "108-4013-4772",
-      "cards": [
-        {
-          "name": "Eldrazi Displacer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Eyeless Watcher",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Doubling Season",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana",
-        "Infinite creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{2}{C}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 1181,
-      "missing": [
-        "Eldrazi Displacer"
-      ]
-    },
-    {
-      "id": "2143-4772",
-      "cards": [
-        {
-          "name": "Spawnsire of Ulamog",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Doubling Season",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{4}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 1114,
-      "missing": [
-        "Spawnsire of Ulamog"
-      ]
-    },
-    {
-      "id": "2143-2557",
-      "cards": [
-        {
-          "name": "Spawnsire of Ulamog",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Parallel Lives",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{4}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 1060,
-      "missing": [
-        "Spawnsire of Ulamog"
-      ]
-    },
-    {
-      "id": "2038-4013-4772",
-      "cards": [
-        {
-          "name": "Eldrazi Displacer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Kozilek's Predator",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Doubling Season",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana",
-        "Infinite creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{2}{C}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 928,
-      "missing": [
-        "Eldrazi Displacer"
-      ]
-    },
-    {
-      "id": "1996-4499",
-      "cards": [
-        {
-          "name": "Emiel the Blessed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Brood Monitor",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{3}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 890,
-      "missing": [
-        "Brood Monitor"
-      ]
-    },
-    {
-      "id": "2143-4365",
-      "cards": [
-        {
-          "name": "Spawnsire of Ulamog",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Mondrak, Glory Dominus",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{4}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 815,
-      "missing": [
-        "Spawnsire of Ulamog"
-      ]
-    },
-    {
-      "id": "108-4013-4365",
-      "cards": [
-        {
-          "name": "Eldrazi Displacer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Eyeless Watcher",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Mondrak, Glory Dominus",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana",
-        "Infinite creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{2}{C}",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 759,
-      "missing": [
-        "Eldrazi Displacer"
+        "The Unbeatable Squirrel Girl"
       ]
     },
     {
@@ -1593,80 +795,9 @@
       "mana": "{G}",
       "bracket": "S",
       "legal": true,
-      "popularity": 730,
+      "popularity": 744,
       "missing": [
-        "Thousand-Year Elixir"
-      ]
-    },
-    {
-      "id": "527-1322-4499",
-      "cards": [
-        {
-          "name": "Selvala, Heart of the Wilds",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Concordant Crossroads",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Emiel the Blessed",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colored mana"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{G}",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 688,
-      "missing": [
-        "Concordant Crossroads"
-      ]
-    },
-    {
-      "id": "2038-4013-4365",
-      "cards": [
-        {
-          "name": "Eldrazi Displacer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Kozilek's Predator",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Mondrak, Glory Dominus",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana",
-        "Infinite creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{2}{C}",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 624,
-      "missing": [
-        "Eldrazi Displacer"
+        "Emiel the Blessed"
       ]
     },
     {
@@ -1694,38 +825,9 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 562,
+      "popularity": 563,
       "missing": [
         "Sword of the Paruns"
-      ]
-    },
-    {
-      "id": "1270-2143",
-      "cards": [
-        {
-          "name": "Spawnsire of Ulamog",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ojer Taq, Deepest Foundation // Temple of Civilization",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{4}",
-      "bracket": "R",
-      "legal": true,
-      "popularity": 554,
-      "missing": [
-        "Spawnsire of Ulamog"
       ]
     },
     {
@@ -1754,7 +856,7 @@
       "mana": "{G}, plus an additional {1} available if you do not control a creature with power 5 or greater",
       "bracket": "S",
       "legal": true,
-      "popularity": 544,
+      "popularity": 550,
       "missing": [
         "Seedcradle Witch"
       ]
@@ -1781,67 +883,9 @@
       "mana": "{4}",
       "bracket": "E",
       "legal": true,
-      "popularity": 478,
+      "popularity": 486,
       "missing": [
         "Spawnsire of Ulamog"
-      ]
-    },
-    {
-      "id": "4499-6111",
-      "cards": [
-        {
-          "name": "Emiel the Blessed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Dionus, Elvish Archdruid",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite mana Elves you control can produce",
-        "Infinite untap of Elves you control",
-        "Infinite +1/+1 counters on certain creatures"
-      ],
-      "requires": [],
-      "prerequisites": "Elves you control can tap to produce at least {3}.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 444,
-      "missing": [
-        "Dionus, Elvish Archdruid"
-      ]
-    },
-    {
-      "id": "4499-5296",
-      "cards": [
-        {
-          "name": "Emiel the Blessed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Workhorse",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "Workhorse has at least 4 counters.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 433,
-      "missing": [
-        "Workhorse"
       ]
     },
     {
@@ -1869,394 +913,9 @@
       "mana": "",
       "bracket": "S",
       "legal": true,
-      "popularity": 419,
+      "popularity": 420,
       "missing": [
         "Gauntlets of Light"
-      ]
-    },
-    {
-      "id": "108-1270-4013",
-      "cards": [
-        {
-          "name": "Eldrazi Displacer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Eyeless Watcher",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ojer Taq, Deepest Foundation // Temple of Civilization",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana",
-        "Infinite creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{2}{C}",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 399,
-      "missing": [
-        "Eldrazi Displacer"
-      ]
-    },
-    {
-      "id": "4249-4499-7008",
-      "cards": [
-        {
-          "name": "Badgermole Cub",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Emiel the Blessed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Nykthos, Shrine to Nyx",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite green mana",
-        "Infinite mana lands you control can produce"
-      ],
-      "requires": [],
-      "prerequisites": "Your devotion to any color is at least 7.",
-      "mana": "{3}{G}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 370,
-      "missing": [
-        "Nykthos, Shrine to Nyx"
-      ]
-    },
-    {
-      "id": "1270-2038-4013",
-      "cards": [
-        {
-          "name": "Eldrazi Displacer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Kozilek's Predator",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ojer Taq, Deepest Foundation // Temple of Civilization",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana",
-        "Infinite creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{2}{C}",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 354,
-      "missing": [
-        "Eldrazi Displacer"
-      ]
-    },
-    {
-      "id": "1995-5168",
-      "cards": [
-        {
-          "name": "Bloom Tender",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Gauntlets of Light",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite non-white mana of colors among permanents you control",
-        "Infinite mana of colors among permanents you control"
-      ],
-      "requires": [],
-      "prerequisites": "Gauntlets of Light attached to Bloom Tender.\nBloom Tender does not have summoning sickness.\nThere are at least four colors among permanents you control.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 265,
-      "missing": [
-        "Gauntlets of Light"
-      ]
-    },
-    {
-      "id": "527-3499-4499",
-      "cards": [
-        {
-          "name": "Selvala, Heart of the Wilds",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Akroma's Memorial",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Emiel the Blessed",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colored mana"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{G}",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 249,
-      "missing": [
-        "Akroma's Memorial"
-      ]
-    },
-    {
-      "id": "4365-4772-7858",
-      "cards": [
-        {
-          "name": "Hollowhenge Overlord",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Mondrak, Glory Dominus",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Doubling Season",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Near-infinite creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 248,
-      "missing": [
-        "Hollowhenge Overlord"
-      ]
-    },
-    {
-      "id": "108-4013-6441",
-      "cards": [
-        {
-          "name": "Eldrazi Displacer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Eyeless Watcher",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Elspeth, Storm Slayer",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana",
-        "Infinite creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{2}{C}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 243,
-      "missing": [
-        "Eldrazi Displacer"
-      ]
-    },
-    {
-      "id": "2557-4365-7858",
-      "cards": [
-        {
-          "name": "Hollowhenge Overlord",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Parallel Lives",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Mondrak, Glory Dominus",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Near-infinite creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 239,
-      "missing": [
-        "Hollowhenge Overlord"
-      ]
-    },
-    {
-      "id": "2034-2567-4499",
-      "cards": [
-        {
-          "name": "Emiel the Blessed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Avenger of Zendikar",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana",
-        "Infinite creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "You control at least two lands.",
-      "mana": "{3}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 239,
-      "missing": [
-        "Ashnod's Altar"
-      ]
-    },
-    {
-      "id": "1270-4772-7858",
-      "cards": [
-        {
-          "name": "Hollowhenge Overlord",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ojer Taq, Deepest Foundation // Temple of Civilization",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Doubling Season",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Near-infinite creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 229,
-      "missing": [
-        "Hollowhenge Overlord"
-      ]
-    },
-    {
-      "id": "1270-2557-7858",
-      "cards": [
-        {
-          "name": "Hollowhenge Overlord",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ojer Taq, Deepest Foundation // Temple of Civilization",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Parallel Lives",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Near-infinite creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 226,
-      "missing": [
-        "Hollowhenge Overlord"
       ]
     },
     {
@@ -2283,80 +942,9 @@
       "mana": "{G}",
       "bracket": "S",
       "legal": true,
-      "popularity": 219,
+      "popularity": 221,
       "missing": [
         "Gauntlets of Light"
-      ]
-    },
-    {
-      "id": "2038-4013-6441",
-      "cards": [
-        {
-          "name": "Eldrazi Displacer",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Kozilek's Predator",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Elspeth, Storm Slayer",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana",
-        "Infinite creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{2}{C}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 213,
-      "missing": [
-        "Eldrazi Displacer"
-      ]
-    },
-    {
-      "id": "1270-4365-7858",
-      "cards": [
-        {
-          "name": "Hollowhenge Overlord",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ojer Taq, Deepest Foundation // Temple of Civilization",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Mondrak, Glory Dominus",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Near-infinite creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 174,
-      "missing": [
-        "Hollowhenge Overlord"
       ]
     },
     {
@@ -2383,114 +971,9 @@
       "mana": "",
       "bracket": "O",
       "legal": true,
-      "popularity": 152,
+      "popularity": 154,
       "missing": [
         "Aerie Ouphes"
-      ]
-    },
-    {
-      "id": "4772-6441-7858",
-      "cards": [
-        {
-          "name": "Hollowhenge Overlord",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Doubling Season",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Elspeth, Storm Slayer",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Near-infinite creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 146,
-      "missing": [
-        "Hollowhenge Overlord"
-      ]
-    },
-    {
-      "id": "2557-6441-7858",
-      "cards": [
-        {
-          "name": "Hollowhenge Overlord",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Parallel Lives",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Elspeth, Storm Slayer",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Near-infinite creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 127,
-      "missing": [
-        "Hollowhenge Overlord"
-      ]
-    },
-    {
-      "id": "4365-6441-7858",
-      "cards": [
-        {
-          "name": "Hollowhenge Overlord",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Mondrak, Glory Dominus",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Elspeth, Storm Slayer",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Near-infinite creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 100,
-      "missing": [
-        "Hollowhenge Overlord"
       ]
     },
     {
@@ -2523,297 +1006,45 @@
       "mana": "",
       "bracket": "E",
       "legal": true,
-      "popularity": 99,
+      "popularity": 104,
       "missing": [
         "Pili-Pala"
       ]
     },
     {
-      "id": "108-1308-4499",
+      "id": "527-4790-5295",
       "cards": [
         {
-          "name": "Emiel the Blessed",
+          "name": "Selvala, Heart of the Wilds",
+          "zones": [
+            "E"
+          ]
+        },
+        {
+          "name": "Dino DNA",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Eyeless Watcher",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Anointed Procession",
+          "name": "Thousand-Year Elixir",
           "zones": [
             "B"
           ]
         }
       ],
       "results": [
-        "Infinite colorless mana",
-        "Infinite creature tokens"
+        "Infinite colored mana",
+        "Infinite copies of cards exiled with Dino DNA"
       ],
       "requires": [],
-      "prerequisites": "",
-      "mana": "{3}",
-      "bracket": "S",
+      "prerequisites": "You control a creature with power 7 or greater.",
+      "mana": "{6}{G}",
+      "bracket": "E",
       "legal": true,
-      "popularity": 94,
+      "popularity": 41,
       "missing": [
-        "Anointed Procession"
-      ]
-    },
-    {
-      "id": "1270-6441-7858",
-      "cards": [
-        {
-          "name": "Hollowhenge Overlord",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ojer Taq, Deepest Foundation // Temple of Civilization",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Elspeth, Storm Slayer",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Near-infinite creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 89,
-      "missing": [
-        "Hollowhenge Overlord"
-      ]
-    },
-    {
-      "id": "1308-2038-4499",
-      "cards": [
-        {
-          "name": "Emiel the Blessed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Kozilek's Predator",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Anointed Procession",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana",
-        "Infinite creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{3}",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 81,
-      "missing": [
-        "Anointed Procession"
-      ]
-    },
-    {
-      "id": "145-4499-7008",
-      "cards": [
-        {
-          "name": "Badgermole Cub",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Emiel the Blessed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Serra's Sanctum",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite green mana",
-        "Infinite mana lands you control can produce",
-        "Infinite white mana"
-      ],
-      "requires": [],
-      "prerequisites": "You control at least five enchantments.",
-      "mana": "{1}{G}",
-      "bracket": "P",
-      "legal": true,
-      "popularity": 76,
-      "missing": [
-        "Serra's Sanctum"
-      ]
-    },
-    {
-      "id": "2038-3129-4499",
-      "cards": [
-        {
-          "name": "Emiel the Blessed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Kozilek's Predator",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Primal Vigor",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana",
-        "Infinite creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{3}",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 33,
-      "missing": [
-        "Primal Vigor"
-      ]
-    },
-    {
-      "id": "108-3129-4499",
-      "cards": [
-        {
-          "name": "Emiel the Blessed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Eyeless Watcher",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Primal Vigor",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana",
-        "Infinite creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{3}",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 33,
-      "missing": [
-        "Primal Vigor"
-      ]
-    },
-    {
-      "id": "108-4499-6753",
-      "cards": [
-        {
-          "name": "Emiel the Blessed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Eyeless Watcher",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Exalted Sunborn",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana",
-        "Infinite creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{3}",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 32,
-      "missing": [
-        "Exalted Sunborn"
-      ]
-    },
-    {
-      "id": "2038-4499-6753",
-      "cards": [
-        {
-          "name": "Emiel the Blessed",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Kozilek's Predator",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Exalted Sunborn",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana",
-        "Infinite creature tokens"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{3}",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 29,
-      "missing": [
-        "Exalted Sunborn"
+        "Dino DNA"
       ]
     },
     {

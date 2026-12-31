@@ -74,6 +74,8 @@ impl Human for SessionHuman {
                 st.replay.clear();
                 st.replaying = false;
                 let n = st.answers.len();
+                // an auto-pass change waiting for the end of the replay applies from here
+                s.autopass_rewind(&mut st, n);
                 st.events.push(super::replay_went_another_way(n));
                 s.cv.notify_all();
             }
@@ -98,12 +100,16 @@ impl Human for SessionHuman {
         };
         {
             let mut st = s.st.lock().unwrap();
-            st.current = Some(super::Current { seat: self.seat.clone(), req: req.clone(), snap });
+            st.asks += 1;
+            let ask = st.asks;
+            st.current = Some(super::Current { seat: self.seat.clone(), req: req.clone(), snap, ask, answered: false });
             st.round = g.round;
-            st.events.push(json!({"kind": "request", "request": request_json(&req), "seat": self.seat}));
+            st.events.push(json!({"kind": "request", "request": request_json(&req), "seat": self.seat, "ask": ask}));
         }
         s.cv.notify_all();
         let ans = self.rx.lock().unwrap().recv().unwrap_or(Answer::Cancel);
+        #[cfg(test)]
+        s.before_record.run();
         let mut st = s.st.lock().unwrap();
         st.current = None;
         if ans == Answer::Cancel {

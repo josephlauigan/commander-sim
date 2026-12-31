@@ -166,14 +166,15 @@ fn felidar_asks_a_person_for_another_permanent_they_control_and_blinks_it() {
     let hand = g.player(P0).hand.len();
     let h = person(&mut g, &["Wall of Omens"]);
     perm(&mut g, P0, "Felidar Guardian");
+    // the target as the ability goes on the stack (CR 603.3d), "you may" as it resolves (CR 608.2d)
     let q = asks(&h, "Felidar Guardian");
-    assert_eq!(q.len(), 1, "one question: {:?}", h.asked());
+    assert_eq!(q.len(), 2, "the target, then \"you may\": {:?}", h.asked());
     let c = &q[0].choices;
     assert!(c.iter().any(|x| x.contains("Plains")), "a land you control is a legal target: {c:?}");
     assert!(c.iter().any(|x| x.contains("Wall of Omens")), "{c:?}");
     assert!(!c.iter().any(|x| x.contains("Sol Ring")), "an opponent's permanent is not: {c:?}");
     assert!(!c.iter().any(|x| x.starts_with("Felidar Guardian")), "'another': {c:?}");
-    assert!(c.iter().any(|x| x.contains("no") || x.contains("none")), "'you may': a way out: {c:?}");
+    assert!(q[1].choices.iter().any(|x| x == "no"), "'you may': a way out: {:?}", q[1].choices);
     assert!(!g.perm(wall).on_bf && on_bf(&g, P0, "Wall of Omens"), "blinked: a new object");
     assert_eq!(g.player(P0).hand.len(), hand + 1, "and it entered again: Wall of Omens draws");
 }
@@ -216,9 +217,18 @@ fn felidar_doubled_asks_a_person_once_per_instance() {
     let mut g = tbl();
     let ls = lands(&mut g, P0, "Plains", 2, true);
     perm(&mut g, P0, "Panharmonicon");
-    let h = person(&mut g, &["tapped", "tapped"]);
+    // both triggers take their targets as they go on the stack: the second names the other Plains
+    let chosen = Mutex::new(0);
+    let h = Arc::new(ScriptHuman::from_fn(move |r: &Request| {
+        let tapped: Vec<usize> = (0..r.choices.len()).filter(|&k| r.choices[k].contains("tapped")).collect();
+        let Some(&first) = tapped.first() else { return Answer::Pick(0) };
+        let mut n = chosen.lock().unwrap();
+        *n += 1;
+        Answer::Pick(if *n == 1 { first } else { *tapped.last().unwrap() })
+    }));
+    g.humans.add(P0, h.clone());
     perm(&mut g, P0, "Felidar Guardian");
-    assert_eq!(asks(&h, "Felidar Guardian").len(), 2, "{:?}", h.asked());
+    assert_eq!(asks(&h, "exile which").len(), 2, "{:?}", h.asked());
     assert!(ls.iter().all(|&l| !g.perm(l).on_bf), "both lands were blinked");
     let back: Vec<_> = g.player(P0).lands.iter().copied().filter(|&l| g.perm(l).on_bf).collect();
     assert_eq!(back.len(), 2);
@@ -365,7 +375,7 @@ fn palace_jailer_exiles_a_creature_a_person_must_pick_even_when_the_ai_would_not
 fn palace_jailer_is_two_triggers_that_use_the_stack_one_after_the_other() {
     let mut g = tbl();
     perm(&mut g, P1, "Baneslayer Angel");
-    hand(&mut g, P1, &["Counterspell"]); // something to respond with, so that the opponent is given priority
+    hand(&mut g, P1, &["Brainstorm"]); // something to respond with, so that the opponent is given priority
     pool(&mut g, P1, &[('U', 2)]);
     let seen = Arc::new(Mutex::new(vec![]));
     let s2 = seen.clone();
@@ -674,6 +684,7 @@ fn a_shock_land_a_person_blinks_enters_tapped_when_they_decline_to_pay() {
 fn a_shock_land_the_ais_flickerwisp_returns_untapped_costs_two_life() {
     let mut g = tbl();
     let l = lands(&mut g, P0, "Godless Shrine", 1, true)[0];
+    hand(&mut g, P0, &["Dark Ritual"]); // castable at the end step with the land untapped
     let life = g.player(P0).life;
     perm(&mut g, P0, "Flickerwisp");
     assert!(!g.perm(l).on_bf, "its own tapped land is the AI's pick");

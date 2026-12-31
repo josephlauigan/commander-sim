@@ -23,8 +23,7 @@ pub fn modes(g: &Game, p: PlayerId, counter: bool) -> Res<Option<(u32, Vec<PermI
             .filter(|q| q.alive)
             .flat_map(|q| q.perms.iter().copied())
             .filter(|&m| {
-                let x = g.perm(m);
-                x.on_bf && !x.phased && g.is_creature(m) && (x.owner == p || !engine::values::untargetable(g, m))
+                g.is_creature(m) && crate::engine::values::may_target(g, p, crate::cards::Colors::from_letters("U"), m)
             })
             .collect();
         let mut kinds: Vec<&str> = vec![];
@@ -55,10 +54,23 @@ pub fn modes(g: &Game, p: PlayerId, counter: bool) -> Res<Option<(u32, Vec<PermI
     Ok(Some((n, bounce, draws)))
 }
 
+/// the creatures it returns are its targets (`impls::slotted`, whose mode 1 returns one)
+pub(crate) fn targets_on(g: &Game, p: PlayerId, m: &(u32, Vec<PermId>, u32)) -> Ctx {
+    let mut ctx = Ctx { modes: Some(vec![1; m.1.len()]), ..Ctx::default() };
+    crate::impls::slotted::set(g, p, &mut ctx, m.1.iter().map(|&x| (Some(x), None)).collect());
+    ctx
+}
+
 /// the modes other than the counter, as it resolves: return the creatures still there, then draw
 pub fn resolve_rest(g: &mut Game, p: PlayerId, bounce: &[PermId], draws: u32) -> Res {
+    crate::engine::damage::targeted(g, p, bounce, |g| rest(g, p, bounce, draws))
+}
+
+/// `resolve_rest` once the wards are settled
+pub fn rest(g: &mut Game, p: PlayerId, bounce: &[PermId], draws: u32) -> Res {
+    let cols = g.db.id(NAME).map_or_else(Default::default, |c| g.db.get(c).colors);
     for &m in bounce {
-        if g.perm(m).on_bf && !g.perm(m).phased {
+        if g.perm(m).on_bf && !g.perm(m).phased && engine::values::may_target(g, p, cols, m) {
             crate::glog!(g, "    {NAME} returns {} to its owner's hand", g.perm(m).name);
             zones::bounce(g, m)?;
         }
@@ -72,6 +84,9 @@ pub fn resolve_rest(g: &mut Game, p: PlayerId, bounce: &[PermId], draws: u32) ->
 /// a person casts Mystic Confluence with no counter mode (nothing to counter, or they chose not to): the modes, its
 /// mana from the pool, then it goes on the stack like any spell. None, or why it can't be cast
 pub fn cast_plain(g: &mut Game, p: PlayerId, c: CardId) -> Res<Option<String>> {
+    if let Some(why) = super::modes::may_cast(g, p, c) {
+        return Ok(Some(why));
+    }
     let (gn, pips) = engine::mana::cost_of(g, p, c);
     if let Some(why) = mana::card_cost_problem(g, p, c, gn, &pips) {
         return Ok(Some(format!("Can't cast {NAME}. {why}")));
@@ -86,8 +101,9 @@ pub fn cast_with(g: &mut Game, p: PlayerId, c: CardId, m: (u32, Vec<PermId>, u32
     if let Some(why) = mana::pay_card_from_pool(g, p, c, gn, &pips) {
         return Ok(Some(format!("Can't cast {NAME}. {why}")));
     }
+    let ctx = targets_on(g, p, &m);
     g.confluence = Some(m);
-    let r = engine::cast::cast_card(g, p, c, "hand", Ctx::default());
+    let r = engine::cast::cast_card(g, p, c, "hand", ctx);
     g.confluence = None; // (resolved, or countered)
     r?;
     engine::life::check_state(g)?;

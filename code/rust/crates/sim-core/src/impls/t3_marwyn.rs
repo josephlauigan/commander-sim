@@ -28,18 +28,20 @@ use crate::ai::brain::{Situation, card_utility, do_cast_with};
 use crate::cards::{CardDb, Colors};
 use crate::engine::cast::{cast_card, castable};
 use crate::engine::mana::{
-    can_pay, can_pay_spell, cost_of, cost_of_with, pay, pay_spell, total_mana, total_mana_spell,
+    can_pay, can_pay_price, cost_of, cost_of_with, pay, pay_price, total_mana, total_mana_spell,
 };
 use crate::engine::pool::Kind;
 use crate::engine::repl;
 use crate::engine::stack::ability_window;
 use crate::engine::tutors::card_worth;
 use crate::engine::values::{epow, etgh, has_type, once_per_turn, pval, untargetable};
-use crate::engine::zones::{Enter, Tokens, enter, enter_token_copy, landfall, make_tokens, max_by};
+use crate::engine::zones::{Enter, Tokens, enter, enter_token_copy, make_tokens, max_by};
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::impls::combos::{Combo, Ready};
+use crate::impls::combos::{casts_in_a_row, stopped_once_out};
+use crate::impls::line_check::{self as check, Takes};
 use crate::satsum::SatSum;
 use crate::state::{Ctx, DataKey, Game, Step, Val};
 use crate::sym::{Sym, intern};
@@ -60,18 +62,14 @@ const YEVA: &str = "Yeva, Nature's Herald";
 const EZURI: &str = "Ezuri, Renegade Leader";
 const MARWYN: &str = "Marwyn, the Nurturer";
 
-fn live(g: &Game, m: PermId) -> bool {
-    g.perm(m).on_bf && !g.perm(m).phased
-}
+use super::line_check::live;
 
 fn named(g: &Game, m: PermId, name: &str) -> bool {
     g.perm(m).cd.is_some_and(|c| &*g.db.get(c).name == name)
 }
 
 /// p's live permanent of this name
-fn on_bf(g: &Game, p: PlayerId, name: &str) -> Option<PermId> {
-    g.player(p).perms.iter().copied().find(|&m| live(g, m) && named(g, m, name))
-}
+use super::line_check::bf as on_bf;
 
 fn in_hand(g: &Game, p: PlayerId, name: &str) -> Option<CardId> {
     g.player(p).hand.iter().copied().find(|&c| &*g.db.get(c).name == name)
@@ -173,7 +171,8 @@ fn legolas_tapped(g: &mut Game, m: PermId) -> Res {
         g.perm(m).name,
         g.perm(t).name
     );
-    crate::human::choices::apply_damage(g, o, crate::human::Target::Perm(t), n, LEGOLAS, "burn")
+    let by = crate::human::choices::by(g, Some(m));
+    crate::human::choices::apply_damage_by(g, o, crate::human::Target::Perm(t), n, LEGOLAS, "burn", by).map(|_| ())
 }
 
 /// the tapped mana creature of p's worth untapping with Legolas: it makes two or more mana and its power kills an
@@ -242,25 +241,25 @@ fn wave_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
     let n = x.min(g.player(p).library.len());
     let top: Vec<CardId> = (0..n).filter_map(|_| g.player_mut(p).library.pop()).collect();
     crate::glog!(g, "    {} reveals the top {n} cards (Genesis Wave, X = {x})", pname(g, p));
-    let (put, rest): (Vec<CardId>, Vec<CardId>) =
-        top.into_iter().partition(|&c| g.db.get(c).perm && g.db.get(c).cmc as usize <= x);
+    let (put, rest): (Vec<CardId>, Vec<CardId>) = top.into_iter().partition(|&c| {
+        let d = g.db.get(c);
+        (d.perm || d.land) && d.cmc as usize <= x // (a land is a permanent card)
+    });
     g.player_mut(p).gy.extend(rest);
-    let mut lands = false;
+    let mut lands = vec![];
     for c in put {
         if g.over {
             break;
         }
         crate::glog!(g, "    {} enters (Genesis Wave)", g.db.get(c).name);
         if g.db.get(c).land {
-            let tapped = crate::engine::turn::entry_tapped(g, p, c)?;
-            g.add_land(p, c, tapped);
-            lands = true;
+            lands.push(c);
         } else {
             enter(g, p, c, Enter::default())?;
         }
     }
-    if lands && !g.over {
-        landfall(g, p)?;
+    if !g.over {
+        crate::engine::turn::lands_put_in(g, p, &lands, Default::default())?;
     }
     Ok(intern("gy"))
 }
@@ -297,6 +296,11 @@ fn top_ok(g: &Game, src: PermId, c: CardId) -> bool {
     true
 }
 
+/// the top card of p's library, if a permanent of p's lets p cast it
+pub(crate) fn castable_top(g: &Game, p: PlayerId) -> Option<CardId> {
+    top_source(g, p).and_then(|_| g.player(p).library.last().copied())
+}
+
 /// the first of p's permanents that lets it cast the top card (one option set per player)
 fn top_source(g: &Game, p: PlayerId) -> Option<PermId> {
     let &top = g.player(p).library.last()?;
@@ -323,7 +327,7 @@ pub(crate) fn top_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool
         if let Some(u) = card_utility(g, p, &s, top) {
             let (cg, cp) = cost_of(g, p, top);
             g.pay_for = Some(top);
-            let ok = can_pay_spell(g, p, top, cg, &cp, false) && (!g.cast_checks() || castable(g, p, top, "lib"));
+            let ok = can_pay_price(g, p, top, cg, &cp, false) && (!g.cast_checks() || castable(g, p, top, "lib"));
             g.pay_for = None;
             if ok {
                 out.push(plan(
@@ -416,7 +420,9 @@ fn eladamri_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if g.perm(src).tapped || !can_pay(g, p, 0, "G", false) || eladamri_pick(g, p).is_none() {
         return Ok(false);
     }
-    pay(g, p, 0, "G", false)?;
+    if !pay(g, p, 0, "G", false)? {
+        return Ok(false);
+    }
     for m in [src, a, b] {
         g.perm_mut(m).tapped = true;
         on_tapped(g, m)?;
@@ -476,13 +482,18 @@ pub fn ambush_response(g: &mut Game, d: PlayerId, p: PlayerId, atk: &[PermId]) -
         return Ok(false);
     }
     let (gn, pips) = cost_of(g, d, c);
-    if !can_pay_spell(g, d, c, gn, &pips, false) || !castable(g, d, c, "hand") || !pay_spell(g, d, c, gn, &pips, false)?
-    {
+    if !can_pay_price(g, d, c, gn, &pips, false) || !castable(g, d, c, "hand") {
         return Ok(false);
     }
-    crate::glog!(g, "  {} answers the attack with Galadhrim Ambush ({} attackers)", pname(g, d), atk.len());
-    cast_card(g, d, c, "hand", Ctx { x: atk.len() as i32, ..Ctx::default() })?;
-    Ok(true)
+    let ctx = Ctx { x: atk.len() as i32, ..Ctx::default() };
+    let pay = |h: &mut Game| {
+        let paid = pay_price(h, d, c, gn, &pips, false)?;
+        if paid {
+            crate::glog!(h, "  {} answers the attack with Galadhrim Ambush ({} attackers)", pname(h, d), atk.len());
+        }
+        Ok(paid)
+    };
+    Ok(crate::engine::cast::cast_held(g, d, c, "hand", "hand", ctx, pay)?.was_cast())
 }
 
 fn zero_prio(_g: &Game, _p: PlayerId, _c: CardId) -> i32 {
@@ -504,7 +515,7 @@ fn max_kicks(g: &mut Game, p: PlayerId, c: CardId) -> u32 {
     let mut k = 0;
     while k < 6 {
         let (gn, pips) = kicked_cost(g, p, c, k + 1);
-        if !can_pay_spell(g, p, c, gn, &pips, false) {
+        if !can_pay_price(g, p, c, gn, &pips, false) {
             break;
         }
         k += 1;
@@ -538,14 +549,12 @@ fn kick_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     }
     let k = max_kicks(g, p, c);
     let (gn, pips) = kicked_cost(g, p, c, k);
-    let ok = can_pay_spell(g, p, c, gn, &pips, false) && pay_spell(g, p, c, gn, &pips, false)?;
+    let ok = can_pay_price(g, p, c, gn, &pips, false) && pay_price(g, p, c, gn, &pips, false)?;
     if !ok {
         return Ok(false);
     }
     let before: Vec<PermId> = g.player(p).perms.clone();
-    if !cast_card(g, p, c, "hand", Ctx { kicks: k, ..Ctx::default() })? {
-        return Ok(true);
-    }
+    cast_card(g, p, c, "hand", Ctx { kicks: k, ..Ctx::default() })?;
     let Some(m) = g.player(p).perms.iter().copied().find(|&m| !before.contains(&m) && g.perm(m).cd == Some(c)) else {
         return Ok(true);
     };
@@ -624,14 +633,20 @@ fn loops(g: &Game, p: PlayerId, m: PermId) -> bool {
 
 /// before combat on p's turn: Umbral Mantle, a creature that loops with it, Ezuri (or Ezuri castable from the hand) and
 /// an Elf that can attack. Infinite mana, infinite overruns ({G}{G}{G}{2}: Elves get +3/+3 and trample): p wins.
-fn mantle_ready(g: &Game, p: PlayerId) -> Ready {
-    let no = || (false, vec![], vec![]);
+fn mantle_plan(g: &Game, p: PlayerId) -> Option<(Vec<PermId>, Vec<CardId>, Takes)> {
     if !precombat(g, p) {
-        return no();
+        return None;
     }
-    let Some(mantle) = on_bf(g, p, MANTLE) else { return no() };
+    let mantle = on_bf(g, p, MANTLE)?;
     let cs: Vec<PermId> = g.player(p).perms.iter().copied().filter(|&m| loops(g, p, m)).collect();
-    let Some(dork) = max_by(&cs, |m| dork_mana(g, p, m) as f64) else { return no() };
+    let dork = max_by(&cs, |m| dork_mana(g, p, m) as f64)?;
+    // its mana, the {3},{Q} the Mantle gives it, and (when it is not on it yet) the Mantle's equip
+    if !check::mana_works(g, p, dork)
+        || !check::works(g, p, dork)
+        || g.perm(mantle).attached != Some(dork) && !check::works(g, p, mantle)
+    {
+        return None;
+    }
     let attacker = g.player(p).perms.iter().any(|&m| {
         let x = g.perm(m);
         live(g, m)
@@ -641,19 +656,28 @@ fn mantle_ready(g: &Game, p: PlayerId) -> Ready {
             && (!x.sick || crate::dsl::has_kw(g, m, "haste"))
             && (m == dork || !x.tapped)
     });
-    if !attacker {
-        return no();
+    // the unbounded mana pays any attack tax
+    let takes = check::swung(g, p);
+    if !attacker || takes.is_empty() {
+        return None;
     }
     if let Some(e) = on_bf(g, p, EZURI) {
-        return (true, vec![mantle, dork, e], vec![]);
+        return check::works(g, p, e).then(|| (vec![mantle, dork, e], vec![], takes));
     }
-    if let Some(c) = in_hand(g, p, EZURI) {
-        let (gn, pips) = cost_of(g, p, c);
-        if can_pay_spell(g, p, c, gn, &pips, false) && castable(g, p, c, "hand") {
-            return (true, vec![mantle, dork], vec![c]);
-        }
-    }
-    no()
+    let c = in_hand(g, p, EZURI)?;
+    let (gn, pips) = cost_of(g, p, c);
+    let ok = can_pay_price(g, p, c, gn, &pips, false)
+        && casts_in_a_row(g, p, &[(c, "hand")])
+        && !stopped_once_out(g, p, EZURI, true);
+    ok.then(|| (vec![mantle, dork], vec![c], takes))
+}
+
+fn mantle_ready(g: &Game, p: PlayerId) -> Ready {
+    mantle_plan(g, p).map_or_else(|| (false, vec![], vec![]), |(keys, casts, _)| (true, keys, casts))
+}
+
+fn mantle_takes(g: &Game, p: PlayerId) -> Takes {
+    mantle_plan(g, p).map_or_else(Takes::none, |x| x.2)
 }
 
 pub static COMBOS: [Combo; 1] = [Combo {
@@ -663,6 +687,7 @@ pub static COMBOS: [Combo; 1] = [Combo {
     mana: (0, ""),
     finish: None,
     xcost: &[],
+    takes: Some(mantle_takes),
     steps: &[],
 }];
 

@@ -132,7 +132,9 @@ fn consecutive_extra_turn_expires_the_grant_even_when_the_stamp_repeats() {
     // run_extra_turns calls take_turn -> step_start without incrementing round.
     g.step = Step::Start;
     turn::step_start(&mut g, P0).unwrap();
-    assert_eq!(g.turn_stamp(), st, "exercise the actual consecutive-turn stamp collision");
+    let now = g.turn_stamp();
+    assert_eq!((now.round, now.active), (st.round, st.active), "an extra turn: the same round and player");
+    assert_ne!(now, st, "and a new turn all the same");
     assert!(g.player(P0).gy.contains(&c));
     assert!(marked(&g, P0).is_empty(), "until end of turn cannot extend into an extra turn");
     assert_eq!(legal::gy_mode(&g, P0, c), None);
@@ -626,7 +628,7 @@ fn hexing_squelcher_protects_flashback_against_a_held_counterspell() {
     });
     assert!(cast::cast_card(&mut g, P0, c, "gy", Ctx::default()).unwrap());
     assert!(g.player(P0).exile.contains(&c));
-    assert!(g.player(P1).hand.contains(&card(&g, "Counterspell")));
-    // Uncounterable spells may still be targeted; the ordinary pass path must also terminate.
+    // Uncounterable spells may still be targeted (CR 115.4, 701.5): the Counterspell is cast and does nothing
+    assert!(g.player(P1).gy.contains(&card(&g, "Counterspell")), "{:?}", h.asked());
     assert!(h.asked().len() < 20);
 }

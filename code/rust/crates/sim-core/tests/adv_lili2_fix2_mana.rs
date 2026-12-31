@@ -12,7 +12,7 @@ use std::sync::Arc;
 const EM: &str = "Emrakul, the Exigent Doom";
 
 fn board() -> Game {
-    table(&["jin_gitaxias", "sheoldred", "gix"])
+    table(&["jin_gitaxias_retired", "sheoldred", "gix"])
 }
 
 /// the land gets Emrakul's grant, as the ability's resolution gives it

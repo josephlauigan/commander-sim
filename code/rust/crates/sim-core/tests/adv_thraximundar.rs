@@ -627,7 +627,6 @@ fn attacking_a_planeswalker_edicts_its_controller() {
 }
 
 #[test]
-#[ignore = "finding: AI undying return limited to once"]
 fn commander_can_undie_again_after_its_counter_is_removed() {
     let mut g = table(&["emet_selch_retired", "yshtola", "sauron"]);
     perm(&mut g, P0, MIK);

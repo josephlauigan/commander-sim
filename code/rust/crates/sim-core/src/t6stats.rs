@@ -370,7 +370,7 @@ pub fn mana_held(g: &mut Game, p: PlayerId) {
         }
         let (cg, cp) = crate::engine::mana::cost_of(g, p, c);
         g.pay_for = Some(c);
-        let ok = crate::engine::mana::can_pay_spell(g, p, c, cg, &cp, false);
+        let ok = crate::engine::mana::can_pay_price(g, p, c, cg, &cp, false);
         g.pay_for = None;
         if !ok {
             continue;
@@ -402,7 +402,7 @@ fn makes_mana_now(g: &Game, p: PlayerId, c: CardId) -> bool {
             x != c && !xd.land && !xd.types.has(Types::ARTIFACT) && xd.colors.intersects(pl.ident)
         }),
         "Mox Amber" => bf().any(|x| (x.creature && x.tag(crate::tag::Tag::Leg)) || x.types.has(Types::PLANESWALKER)),
-        "Mox Opal" => crate::impls::karn::artifacts(g, p) >= 2, // as the card counts: Treasures and artifact lands too
+        "Mox Opal" => crate::engine::values::artifact_count(g, p) >= 2, // as the card counts: Treasures and artifact lands too
         // --- t6-ai-b: the diamond makes mana only for a use: a wheel it pays for, or a hand of lands and a play for the mana
         "Lion's Eye Diamond" => crate::impls::mine::led_use_open(g, p, c),
         "Elvish Spirit Guide" | "Simian Spirit Guide" => false,

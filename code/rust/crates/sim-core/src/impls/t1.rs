@@ -1,24 +1,25 @@
 //! Python's `cards/impl/t1.py`: the Tier 1 pool decks (Isshin, Lathril, Light-Paws, Tatyova, Teysa).
 
 use crate::cards::{CardDb, Colors, Types};
-use crate::engine::cast::{bolt_something, cast_card, on_cast};
+use crate::engine::cast::bolt_something_from;
 use crate::engine::life::{check_state, gain, lose_life};
 use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell, total_mana};
 use crate::engine::pool::Kind;
 use crate::engine::repl;
-use crate::engine::stack::{ability_window, counter_window, trigger_window};
+use crate::engine::stack::{ability_window, trigger_window};
 use crate::engine::tutors::{card_worth, shuffle_library};
 use crate::engine::values::{commander_out, epow, etgh, has_type, once_per_turn, pval, subtypes, threat, untargetable};
+use crate::engine::zones::take_found;
 use crate::engine::zones::{
-    Enter, Tokens, add_treasure, agent_for, agent_take, die, discard_index, draw, enter, enter_token_copy,
-    land_to_hand, landfall, leave, make_tokens, max_by, mill, searchable,
+    Enter, Tokens, add_treasure, die, discard_index, draw, enter, enter_token_copy, land_to_hand, leave, make_tokens,
+    max_by, mill, searchable,
 };
 use crate::flow::Res;
 use crate::hooks::{Action, Event, Opt, Registry, Sacrificed, Src};
 use crate::human::mana::{could_pay, may_pay};
 use crate::human::{choices, human_of};
 use crate::ids::{CardId, PermId, PlayerId};
-use crate::state::{DataKey, Game, PermData, Val};
+use crate::state::{Ctx, DataKey, Game, PermData, Val};
 use crate::sym::{Sym, intern};
 use crate::tag::Tag;
 
@@ -267,7 +268,7 @@ fn caesar(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId) -> 
         g.perm_mut(m).sick = false;
     }
     let toks = g.player(p).perms.iter().filter(|&&m| g.perm(m).token && g.is_creature(m)).count() as i32;
-    let opps: Vec<PlayerId> = g.opps(p).collect();
+    let opps = crate::engine::choice::target_opps(g, p);
     let tgt = max_by(&opps, |q| threat(g, p, q));
     match tgt {
         Some(t) if toks >= 3 => lose_life(g, t, toks, Some(p), "triggers", None)?,
@@ -326,7 +327,9 @@ fn tilonalli(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId) 
         if x < 1 || !can_pay(g, p, x as u32, "R", false) {
             return Ok(vec![]);
         }
-        pay(g, p, x as u32, "R", false)?;
+        if !pay(g, p, x as u32, "R", false)? {
+            return Ok(vec![]);
+        }
         x
     };
     if x < 1 {
@@ -425,7 +428,9 @@ fn mentor_meek(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
         && trigger_window(g, p, Some(src), "pay {1}: draw a card", None)?
         && can_pay(g, p, 1, "", false)
     {
-        pay(g, p, 1, "", false)?;
+        if !pay(g, p, 1, "", false)? {
+            return Ok(());
+        }
         draw(g, p, 1, false)?;
     }
     Ok(())
@@ -481,7 +486,7 @@ fn merriment(g: &mut Game, src: Src, p: PlayerId) -> Res {
         make_tokens(g, p, Tokens { tgh: Some(1), sick: false, lifelink: true, color: rw, ..Tokens::new(1, 2) })?;
     } else {
         make_tokens(g, p, Tokens { tgh: Some(2), sick: false, color: rw, ..Tokens::new(1, 1) })?;
-        bolt_something(g, p, 1)?;
+        bolt_something_from(g, p, 1, Some(src))?;
     }
     Ok(())
 }
@@ -496,7 +501,7 @@ fn bmc(g: &mut Game, src: Src, p: PlayerId) -> Res {
     }
     add_treasure(g, p, 1)?;
     lose_life(g, p, 1, Some(p), "other", None)?;
-    if g.player(p).life > 15 {
+    if g.player(p).life > 15 && crate::ai::guards::may_draw(g, p, 1) {
         draw(g, p, 1, false)?;
         lose_life(g, p, 2, Some(p), "other", None)?;
     }
@@ -560,7 +565,7 @@ fn landing(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId) ->
         }
         leave(g, src)?;
         let adanto = g.db.id(ADANTO).expect("Adanto, the First Fort: an engine-made card (cards.rs)");
-        g.add_land(p, adanto, false);
+        crate::engine::turn::land_in_place(g, p, adanto, false);
         crate::glog!(g, "    Legion's Landing transforms into Adanto");
     }
     Ok(vec![])
@@ -602,7 +607,7 @@ fn lathril_drain(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
     if elves < 10 {
         return Ok(vec![]);
     }
-    let lethal = g.opps(p).any(|q| g.player(q).life <= 10);
+    let lethal = g.opps(p).any(|q| crate::engine::life::would_die(g, q, 10));
     Ok(vec![ability(if lethal { 9.0 } else { 6.0 }, "Lathril drain 10", src, lathril_go)])
 }
 
@@ -720,7 +725,9 @@ fn warmaster_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> 
     if !can_pay(g, p, 5, "GG", false) {
         return Ok(false);
     }
-    pay(g, p, 5, "GG", false)?;
+    if !pay(g, p, 5, "GG", false)? {
+        return Ok(false);
+    }
     if !ability_window(g, p, Some(src), "Elves get +2/+2 and deathtouch", None, None)? {
         return Ok(true);
     }
@@ -813,8 +820,7 @@ pub fn look_take(
                 pl.seen.insert(c);
             }
             "land_bf" => {
-                g.add_land(p, c, true);
-                landfall(g, p)?;
+                crate::engine::turn::land_put_in(g, p, c, crate::engine::turn::PutIn::TAPPED)?;
             }
             "bf" => {
                 enter(g, p, c, Enter::default())?;
@@ -861,10 +867,11 @@ fn shaman_pack(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
         && trigger_window(g, p, Some(src), "target opponent loses 1 life per Elf", None)?
         && g.opps(p).next().is_some()
     {
-        let opps: Vec<PlayerId> = g.opps(p).collect();
-        let q = max_by(&opps, |o| threat(g, p, o)).unwrap();
-        let n = count_type(g, p, "elf", false);
-        lose_life(g, q, n, Some(p), "drain", None)?;
+        let opps = crate::engine::choice::target_opps(g, p);
+        if let Some(q) = max_by(&opps, |o| threat(g, p, o)) {
+            let n = count_type(g, p, "elf", false);
+            lose_life(g, q, n, Some(p), "drain", None)?;
+        }
     }
     Ok(())
 }
@@ -918,7 +925,16 @@ fn timberwatch_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool
     g.perm_mut(src).tapped = true;
     let Some(t) = first_max(&atk, |m| (g.perm(m).fly || g.perm(m).is_cmd, epow(g, m))) else { return Ok(true) };
     let name = format!("{} gets +{x}/+{x}", g.perm(t).name);
-    if ability_window(g, p, Some(src), &name, None, Some(t))? && controls(g, p, t) {
+    let mut t = t;
+    if ability_window(
+        g,
+        p,
+        Some(src),
+        &name,
+        None,
+        crate::engine::stack::aim(&mut t, crate::engine::stack::rule::creature),
+    )? && controls(g, p, t)
+    {
         eot(g, t, x, x);
     }
     Ok(true)
@@ -955,7 +971,9 @@ fn allosaurus_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool>
     if !can_pay(g, p, 4, "GG", false) {
         return Ok(false);
     }
-    pay(g, p, 4, "GG", false)?;
+    if !pay(g, p, 4, "GG", false)? {
+        return Ok(false);
+    }
     if !ability_window(g, p, Some(src), "Elves become 5/5", None, None)? {
         return Ok(true);
     }
@@ -1014,8 +1032,13 @@ fn nath_up(g: &mut Game, src: Src, p: PlayerId) -> Res {
     if g.perm(src).owner != p || g.opps(p).next().is_none() {
         return Ok(());
     }
-    let opps: Vec<PlayerId> = g.opps(p).collect();
-    let q = first_max(&opps, |o| (!g.player(o).hand.is_empty(), threat(g, p, o))).unwrap();
+    let cols = crate::engine::values::colors_of(g, src);
+    let opps = crate::engine::values::target_opponents(g, p, cols);
+    let Some(mut q) = first_max(&opps, |o| (!g.player(o).hand.is_empty(), threat(g, p, o))) else { return Ok(()) };
+    if crate::human::is_human(g, p) {
+        let Some(x) = crate::human::gaps_t2::pick_opponent(g, p, "Nath of the Gilt-Leaf", cols)? else { return Ok(()) };
+        q = x;
+    }
     if !g.player(q).hand.is_empty()
         && trigger_window(g, p, Some(src), "target opponent discards at random", None)?
         && !g.player(q).hand.is_empty()
@@ -1068,10 +1091,10 @@ fn harbinger(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     if m != src || !trigger_window(g, p, Some(src), "search for an Elf, put it on top", None)? {
         return Ok(());
     }
-    let cs: Vec<CardId> = g.player(p).library.iter().copied().filter(|&c| card_sub(g, c, "elf")).collect();
-    if let Some(c) = max_by(&cs, |c| card_worth(g, p, c, false)) {
-        remove_first(&mut g.player_mut(p).library, c);
-        shuffle_library(g, p);
+    let cs: Vec<CardId> = searchable(g, p).into_iter().filter(|&c| card_sub(g, c, "elf")).collect();
+    let found = max_by(&cs, |c| card_worth(g, p, c, false)).filter(|&c| take_found(g, p, c));
+    shuffle_library(g, p);
+    if let Some(c) = found {
         g.player_mut(p).library.push(c);
     }
     Ok(())
@@ -1119,14 +1142,18 @@ fn lightpaws(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         return Ok(());
     }
     let have = aura_names(g, o);
-    let cands: Vec<CardId> =
-        cands.into_iter().filter(|c| g.player(o).library.contains(c) && !have.contains(c)).collect();
+    let seen = searchable(g, o);
+    let cands: Vec<CardId> = cands.into_iter().filter(|c| seen.contains(c) && !have.contains(c)).collect();
     if cands.is_empty() || !controls(g, o, src) {
+        shuffle_library(g, o);
         return Ok(());
     }
     let c = first_max(&cands, |c| (g.db.get(c).cmc, card_worth(g, o, c, false))).unwrap();
-    remove_first(&mut g.player_mut(o).library, c);
+    let found = take_found(g, o, c);
     shuffle_library(g, o);
+    if !found {
+        return Ok(());
+    }
     crate::glog!(g, "    Light-Paws fetches {}", g.db.get(c).name);
     g.attach_to = Some(src); // the Aura's enters hook (common) puts it on Light-Paws
     let r = enter(g, o, c, Enter::default());
@@ -1138,8 +1165,9 @@ fn lightpaws(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
 /// {W}: return to hand, recast for W: each cast re-triggers Light-Paws for a one-mana Aura
 fn ward_loop(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     let lp = g.player(p).perms.iter().any(|&m| g.perm(m).cd.is_some_and(|c| &*g.db.get(c).name == LIGHT_PAWS));
-    if post.is_none() || !lp || !can_pay(g, p, 0, "WW", false) {
-        return Ok(vec![]);
+    let ward = g.perm(src).cd.unwrap();
+    if post.is_none() || !lp || !can_pay(g, p, 0, "WW", false) || !crate::engine::cast::castable(g, p, ward, "hand") {
+        return Ok(vec![]); // (a recast that is forbidden gains nothing)
     }
     let have = aura_names(g, p);
     if !g.player(p).library.iter().any(|&c| {
@@ -1156,18 +1184,18 @@ fn ward_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !controls(g, p, src) || !can_pay(g, p, 0, "WW", false) {
         return Ok(false);
     }
-    pay(g, p, 0, "W", false)?;
+    if !pay(g, p, 0, "W", false)? {
+        return Ok(false);
+    }
     if !ability_window(g, p, Some(src), "return to hand", None, None)? || !controls(g, p, src) {
         return Ok(true);
     }
     leave(g, src)?;
     crate::engine::zones::to_zone_card(g, src, crate::engine::zones::Zone::Hand);
     let c = g.perm(src).cd.unwrap();
-    if !pay_spell(g, p, c, 0, "W", false)? {
-        return Ok(true);
-    }
     if g.player(p).hand.contains(&c) {
-        cast_card(g, p, c, "hand", crate::state::Ctx::default())?;
+        let pay = |h: &mut Game| pay_spell(h, p, c, 0, "W", false);
+        let _ = crate::engine::cast::cast_held(g, p, c, "hand", "hand", crate::state::Ctx::default(), pay)?;
     }
     Ok(true)
 }
@@ -1229,7 +1257,7 @@ fn eidolon_pt(g: &Game, p: PlayerId, _m: PermId) -> (i32, i32) {
 fn archon_sg(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     let o = g.perm(src).owner;
     if g.perm(m).owner == o
-        && g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::ENCHANTMENT))
+        && crate::engine::values::ptypes(g, m).has(Types::ENCHANTMENT)
         && trigger_window(g, o, Some(src), "create a 2/2 flying Pegasus", None)?
     {
         let spec = Tokens {
@@ -1337,12 +1365,8 @@ pub fn tutor_named(
         cands.insert(0, t);
         cands.truncate(k);
     }
+    cands.retain(|&c| take_found(g, p, c)); // the caller gets only what p got
     for &c in &cands {
-        remove_first(&mut g.player_mut(p).library, c);
-        if let Some(a) = agent_for(g, p) {
-            agent_take(g, a, p, c);
-            continue;
-        }
         let pl = g.player_mut(p);
         if to == "hand" {
             pl.hand.push(c);
@@ -1392,7 +1416,9 @@ fn wayfarer_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if g.perm(src).tapped || !can_pay(g, p, 0, "W", false) {
         return Ok(false);
     }
-    pay(g, p, 0, "W", false)?;
+    if !pay(g, p, 0, "W", false)? {
+        return Ok(false);
+    }
     g.perm_mut(src).tapped = true;
     if ability_window(g, p, Some(src), "search for a land", None, None)? {
         tutor_named(g, p, &|g, c| g.db.get(c).land, 1, "hand", "Weathered Wayfarer")?;
@@ -1425,7 +1451,9 @@ fn greenwarden(g: &Game, src: Src, p: PlayerId, kind: Sym, _x: Option<PermId>) -
 
 /// landfall: you may draw (the AI does with more than 15 cards in library)
 fn aesi(g: &mut Game, src: Src, p: PlayerId) -> Res {
-    if g.perm(src).owner == p && g.player(p).library.len() > 15 && trigger_window(g, p, Some(src), "draw a card", None)?
+    if g.perm(src).owner == p
+        && crate::ai::guards::may_draw_keeping(g, p, 1, 16)
+        && trigger_window(g, p, Some(src), "draw a card", None)?
     {
         draw(g, p, 1, false)?;
     }
@@ -1440,9 +1468,7 @@ fn burgeoning(g: &mut Game, src: Src, p: PlayerId, _c: CardId) -> Res {
         && let Some(&x) = g.player(o).hand.iter().find(|&&x| g.db.get(x).land)
     {
         remove_first(&mut g.player_mut(o).hand, x);
-        let tapped = crate::engine::turn::entry_tapped(g, o, x)?;
-        g.add_land(o, x, tapped);
-        landfall(g, o)?;
+        crate::engine::turn::land_put_in(g, o, x, Default::default())?;
     }
     Ok(())
 }
@@ -1480,7 +1506,9 @@ fn druidclass_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool>
     if !can_pay(g, p, 2, "G", false) {
         return Ok(false);
     }
-    pay(g, p, 2, "G", false)?;
+    if !pay(g, p, 2, "G", false)? {
+        return Ok(false);
+    }
     if ability_window(g, p, Some(src), "level 2", None, None)? && controls(g, p, src) {
         let mut d = PermData::default(); // Python replaces the dict: `src.data = {'level': 2}`
         d.set(DataKey::Level, Val::Int(2));
@@ -1671,8 +1699,7 @@ pub fn titania(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         let cols = |c: CardId| g.db.get(c).tags.str(Tag::C).map_or(0, |s| s.chars().count());
         if let Some(c) = first_max(&ls, cols) {
             remove_first(&mut g.player_mut(o).gy, c);
-            g.add_land(o, c, true);
-            landfall(g, o)?;
+            crate::engine::turn::land_put_in(g, o, c, crate::engine::turn::PutIn::TAPPED)?;
         }
     }
     Ok(())
@@ -1704,8 +1731,7 @@ fn coiling(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     {
         let c = g.player_mut(o).library.pop().unwrap();
         if g.db.get(c).land {
-            crate::engine::turn::put_land(g, o, c, false)?;
-            landfall(g, o)?;
+            crate::engine::turn::land_put_in(g, o, c, Default::default())?;
         } else {
             g.player_mut(o).hand.push(c);
         }
@@ -1718,16 +1744,12 @@ fn uro(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     if m != src {
         return Ok(());
     }
-    let esc = g.uro_escaping;
+    let esc = g.perm(src).data.truthy(DataKey::Escaped);
     let o = g.perm(src).owner;
     if trigger_window(g, o, Some(src), "gain 3 life, draw, put a land", None)? {
         uro_value(g, o)?;
     }
-    if esc {
-        let mut d = PermData::default(); // Python: `src.data = {'escaped': True}`
-        d.set(DataKey::Escaped, Val::Bool(true));
-        g.perm_mut(src).data = d;
-    } else {
+    if !esc {
         die(g, src, "sac")?; // the sacrifice trigger, kept as before
     }
     Ok(())
@@ -1757,9 +1779,7 @@ pub fn put_land(g: &mut Game, p: PlayerId) -> Res {
         t.str(Tag::C).map_or(0, |s| s.chars().count()) as f64 * 10.0 + t.has(Tag::F) as i32 as f64
     }) {
         remove_first(&mut g.player_mut(p).hand, c);
-        let tapped = crate::engine::turn::entry_tapped(g, p, c)?;
-        let l: PermId = g.add_land(p, c, tapped);
-        landfall(g, p)?;
+        let l = crate::engine::turn::land_put_in(g, p, c, Default::default())?;
         if g.db.get(c).tag(Tag::F) && g.player(p).lands.last() == Some(&l) {
             crate::engine::turn::crack_fetch(g, p, l)?;
         }
@@ -1788,7 +1808,10 @@ fn uro_escape_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     remove_first(&mut g.player_mut(p).gy, c);
-    pay_spell(g, p, c, gn, &pips, false)?;
+    if !crate::engine::mana::pay_alternative(g, p, c, 0, "GGUU", 0)? {
+        g.player_mut(p).gy.push(c); // unpaid: it stays in the graveyard
+        return Ok(false);
+    }
     let mut others = g.player(p).gy.clone();
     sort_by_key(&mut others, |x| card_worth(g, p, x, true));
     for &x in others.iter().take(5) {
@@ -1799,15 +1822,10 @@ fn uro_escape_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let pl = g.player_mut(p);
     pl.cast_names.insert(c);
     pl.spells_this_turn += 1;
-    on_cast(g, p, c)?;
-    if !counter_window(g, p, c, 6.0, vec![])? {
-        g.player_mut(p).gy.push(c);
+    let Some((p, _)) = crate::engine::stack::cast_window(g, p, c, "escape", Ctx::default(), 6.0, vec![])? else {
         return Ok(true);
-    }
-    g.uro_escaping = true;
-    let r = enter(g, p, c, Enter { was_cast: true, ..Enter::default() });
-    g.uro_escaping = false;
-    r?;
+    };
+    enter(g, p, c, Enter { was_cast: true, escaped: true, ..Enter::default() })?;
     Ok(true)
 }
 

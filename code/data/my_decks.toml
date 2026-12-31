@@ -24,45 +24,31 @@ commander2 = "Esior, Wardwing Familiar"
 ident = "WUB"
 tiers = ["t5", "t6"]
 
-[zirda]
-file = "JD/zirda_dragon_foundry.md"
-name = "Zirda"
-commander = "Zirda, the Dawnwaker"
-ident = "WR"
+[korvold]
+allow_banned = ["Dockside Extortionist", "Mana Crypt", "Yawgmoth's Bargain"]
+file = "JD/korvold_treasure_hoard.md"
+name = "Korvold"
+commander = "Korvold, Fae-Cursed King"
+ident = "BRG"
 tiers = ["t4", "t5"]
 
 [lurrus]
-file = "JD/lurrus_sacrifice_lock.md"
+file = "JD/lurrus_aristocrats.md"
 name = "Lurrus"
 commander = "Lurrus of the Dream-Den"
 ident = "WB"
-tiers = ["t3", "t4"]
-
-[jin_gitaxias]
-file = "JD/jin_gitaxias_artifacts.md"
-name = "Jin-Gitaxias"
-commander = "Jin-Gitaxias, Progress Tyrant"
-ident = "U"
 tiers = ["t4", "t5"]
 
 [captain_sisay]
-file = "JD/captain_sisay_tokens.md"
+file = "JD/captain_sisay_legends.md"
 name = "Captain Sisay"
 commander = "Captain Sisay"
 ident = "WG"
 tiers = ["t3", "t4"]
 
-[mikaeus]
-file = "JD/mikaeus_aristocrats.md"
-name = "Mikaeus"
-commander = "Mikaeus, the Unhallowed"
-ident = "B"
-tiers = ["t4", "t5"]
-
-[arzakon]
-allow_banned = ["Dockside Extortionist", "Mana Crypt", "Tinker", "Yawgmoth's Bargain"]
-file = "JD/arzakon_doomsday.md"
-name = "Arzakon"
-commander = "Arzakon"
-ident = "WUBRG"
-tiers = ["t4", "t5"]
+[vren]
+file = "JD/vren_gift_and_switch.md"
+name = "Vren"
+commander = "Vren, the Relentless"
+ident = "UB"
+tiers = ["t3", "t4"]

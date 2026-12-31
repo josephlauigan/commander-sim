@@ -300,7 +300,8 @@ color_probe!(negation_pact_zero_cost_indicator, "Pact of Negation", "U");
 color_probe!(gitaxian_probe_phyrexian_only_cost, "Gitaxian Probe", "U");
 color_probe!(resurgent_belief_color_indicator, "Resurgent Belief", "W");
 color_probe!(rograkh_zero_cost_indicator, "Rograkh, Son of Rohgahh", "R");
-color_probe!(real_cost_does_not_use_identity_of_other_split_face, "Wear // Tear", "R");
+// the spell cast is one half (CR 709.3): Wear is red only, though the split card itself is red and white (709.4)
+color_probe!(real_cost_does_not_use_identity_of_other_split_face, "Wear", "R");
 color_probe!(multicolor_spell_contains_both_colors, "Growth Spiral", "UG");
 color_probe!(hybrid_has_both_colors, "Kitchen Finks", "WG");
 color_probe!(phyrexian_with_generic_is_still_black, "Dismember", "B");
@@ -445,9 +446,9 @@ fn blood_bond_loop_terminates_for_multiple_opponents_and_unwinds_the_guard() {
     perm(&mut g, P0, "Exquisite Blood");
     perm(&mut g, P0, "Sanguine Bond");
     event(&mut g, P0, "Dark Ritual");
-    assert_eq!(g.bond_depth, 0);
+    assert_eq!(g.resolving, 0); // the loop holds nothing back
     assert!(g.player(P0).life > 40);
-    assert!(g.trig_queue.is_empty());
+    assert!(g.over, "the loop runs until every opponent is dead");
 }
 
 #[test]

@@ -1,0 +1,3366 @@
+{
+  "key": "lurrus",
+  "name": "Lurrus",
+  "commander": "Lurrus of the Dream-Den",
+  "summary": "Cheap bodies, free sacrifice outlets and drains, with Lurrus casting a cheap piece back each turn. A few cards make an endless loop that kills the table.",
+  "jobs": [
+    {
+      "id": "land",
+      "name": "Lands",
+      "what": "Make black mana. A few have a spare ability.",
+      "feeds": {
+        "mana": "Lake of the Dead and Crypt Ghast need Swamps to make extra mana.",
+        "tutor": "Black lands cast the one-mana and two-mana tutors."
+      }
+    },
+    {
+      "id": "mana",
+      "name": "Fast mana",
+      "what": "Get the engine out early, or pay to start a loop.",
+      "feeds": {
+        "loop": "Fast mana casts Mikaeus early.",
+        "tutor": "Fast mana lets you tutor and play the card in the same turn.",
+        "draw": "Dark Ritual casts Necropotence on turn 1."
+      }
+    },
+    {
+      "id": "outlet",
+      "name": "Sacrifice outlets",
+      "what": "Kill your own creature whenever you want to.",
+      "feeds": {
+        "drain": "Each sacrifice is a death, and each death drains.",
+        "loop": "A loop needs a free way to sacrifice."
+      }
+    },
+    {
+      "id": "fodder",
+      "name": "Bodies that come back",
+      "what": "Keep giving the outlets something to sacrifice.",
+      "feeds": {
+        "outlet": "These bodies give the outlets something to sacrifice."
+      }
+    },
+    {
+      "id": "loop",
+      "name": "Loop makers",
+      "what": "Turn a sacrifice into one that never ends.",
+      "feeds": {
+        "outlet": "Loop makers bring the creature back, so the outlet can go again.",
+        "drain": "An endless loop makes endless drains."
+      }
+    },
+    {
+      "id": "drain",
+      "name": "Death drains",
+      "what": "Turn each death into life your opponents lose.",
+      "feeds": {
+        "lifeloop": "The first drain starts the life loop."
+      }
+    },
+    {
+      "id": "lifeloop",
+      "name": "Life loop halves",
+      "what": "One gain half and one drain half feed each other once a life gain or an opponent's life loss starts them.",
+      "feeds": {}
+    },
+    {
+      "id": "tutor",
+      "name": "Tutors and recursion",
+      "what": "Find the missing piece, or get it back.",
+      "feeds": {
+        "loop": "Tutors find the missing loop piece, and Reanimate brings Mikaeus back.",
+        "outlet": "Tutors find an outlet, and Lurrus can recast Viscera Seer.",
+        "drain": "Tutors find a drain, and Lurrus can recast Blood Artist.",
+        "lifeloop": "Tutors find the half you are missing."
+      }
+    },
+    {
+      "id": "draw",
+      "name": "Cards for life",
+      "what": "Trade life or spare bodies for more cards.",
+      "feeds": {
+        "tutor": "More cards find a tutor sooner.",
+        "loop": "More cards find the loop pieces."
+      }
+    },
+    {
+      "id": "squeeze",
+      "name": "Board and hand squeeze",
+      "what": "Make opponents sacrifice creatures or discard, and take what they lose.",
+      "feeds": {
+        "finish": "Empty opposing boards let your finishers attack."
+      }
+    },
+    {
+      "id": "answer",
+      "name": "Removal and disruption",
+      "what": "Clear what stops the engine, or strip a hand.",
+      "feeds": {
+        "loop": "Removal clears the creature that stops your loop."
+      }
+    },
+    {
+      "id": "finish",
+      "name": "Other finishers",
+      "what": "Press for the win when no loop is there.",
+      "feeds": {}
+    }
+  ],
+  "steps": [
+    {
+      "name": "Set up",
+      "what": "Make plenty of black mana, fast.",
+      "jobs": [
+        "land",
+        "mana"
+      ]
+    },
+    {
+      "name": "Find the pieces",
+      "what": "Tutor or draw into whatever the loop is missing.",
+      "jobs": [
+        "tutor",
+        "draw"
+      ]
+    },
+    {
+      "name": "Build the engine",
+      "what": "Most loops need an outlet, a body and a loop maker.",
+      "jobs": [
+        "outlet",
+        "fodder",
+        "loop"
+      ]
+    },
+    {
+      "name": "Win",
+      "what": "Each death drains the table, or a life loop or a big finisher ends it.",
+      "jobs": [
+        "drain",
+        "lifeloop",
+        "finish"
+      ]
+    },
+    {
+      "name": "Along the way",
+      "what": "Use these when someone is in your way.",
+      "jobs": [
+        "answer",
+        "squeeze"
+      ],
+      "side": true
+    }
+  ],
+  "cards": [
+    {
+      "name": "Lurrus of the Dream-Den",
+      "qty": 1,
+      "cost": "{1}{W/B}{W/B}",
+      "mv": 3,
+      "type": "Legendary Creature — Cat Nightmare",
+      "text": "Companion — Each permanent card in your starting deck has mana value 2 or less. (If this card is your chosen companion, you may put it into your hand from outside the game for {3} as a sorcery.)\nLifelink\nOnce during each of your turns, you may cast a permanent spell with mana value 2 or less from your graveyard.",
+      "job": "tutor",
+      "also": [
+        "fodder"
+      ],
+      "quiz": false,
+      "role": "Once each of your turns, casts a permanent card with mana value 2 or less from your graveyard. Nineteen cards in the deck qualify.",
+      "partners": [
+        "Viscera Seer",
+        "Blood Artist",
+        "Animate Dead"
+      ],
+      "bad": "With graveyard hate out, or an empty graveyard, this is only a 3/2 lifelink body.",
+      "without": "You lose the steady recasting of outlets, payoffs and bodies."
+    },
+    {
+      "name": "Ad Nauseam",
+      "qty": 1,
+      "cost": "{3}{B}{B}",
+      "mv": 5,
+      "type": "Instant",
+      "text": "Reveal the top card of your library and put that card into your hand. You lose life equal to its mana value. You may repeat this process any number of times.",
+      "job": "draw",
+      "also": [],
+      "quiz": true,
+      "role": "One big refill at instant speed: about 16 cards from 40 life, stopping near 10.",
+      "partners": [
+        "Dark Ritual",
+        "Chrome Mox",
+        "Gray Merchant of Asphodel"
+      ],
+      "bad": "It leaves you near 10 life, and nothing here locks your life total.",
+      "without": "One fewer way to refill your whole hand at once."
+    },
+    {
+      "name": "Mikaeus, the Unhallowed",
+      "qty": 1,
+      "cost": "{3}{B}{B}{B}",
+      "mv": 6,
+      "type": "Legendary Creature — Zombie Cleric",
+      "text": "Intimidate (This creature can't be blocked except by artifact creatures and/or creatures that share a color with it.)\nWhenever a Human deals damage to you, destroy it.\nOther non-Human creatures you control get +1/+1 and have undying. (When a creature with undying dies, if it had no +1/+1 counters on it, return it to the battlefield under its owner's control with a +1/+1 counter on it.)",
+      "job": "loop",
+      "also": [],
+      "quiz": true,
+      "role": "Gives your other non-Humans undying, so several two-card loops appear.",
+      "partners": [
+        "Putrid Goblin",
+        "Plague Belcher",
+        "Yawgmoth, Thran Physician"
+      ],
+      "bad": "He costs six, and he is not the commander: once he is gone you need Reanimate, Animate Dead or Nim Deathmantle to get him back.",
+      "without": "You lose the undying loops. The Soultrader and Gravecrawler loop, the life loop pairs and the Deathmantle loops still work."
+    },
+    {
+      "name": "Diabolic Tutor",
+      "qty": 1,
+      "cost": "{2}{B}{B}",
+      "mv": 4,
+      "type": "Sorcery",
+      "text": "Search your library for a card, put that card into your hand, then shuffle.",
+      "job": "tutor",
+      "also": [],
+      "quiz": true,
+      "role": "Any card into your hand, with no life paid.",
+      "partners": [
+        "Lake of the Dead",
+        "Phyrexian Altar",
+        "Necropotence"
+      ],
+      "bad": "At four mana it is slow.",
+      "without": "One fewer tutor straight to hand."
+    },
+    {
+      "name": "Ancient Tomb",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "{T}: Add {C}{C}. This land deals 2 damage to you.",
+      "job": "mana",
+      "also": [
+        "land"
+      ],
+      "quiz": true,
+      "role": "A land that taps for two, a turn ahead from the start.",
+      "partners": [
+        "Mana Vault",
+        "Ashnod's Altar",
+        "Bolas's Citadel"
+      ],
+      "bad": "It deals 2 damage to you and makes no black mana.",
+      "without": "Fewer early artifacts and fewer fast starts."
+    },
+    {
+      "name": "Ashnod's Altar",
+      "qty": 1,
+      "cost": "{3}",
+      "mv": 3,
+      "type": "Artifact",
+      "text": "Sacrifice a creature: Add {C}{C}.",
+      "job": "outlet",
+      "also": [
+        "mana",
+        "loop"
+      ],
+      "quiz": true,
+      "role": "A free outlet that gives {C}{C}, which starts the Deathmantle loops.",
+      "partners": [
+        "Priest of Gix",
+        "Nim Deathmantle",
+        "Putrid Goblin"
+      ],
+      "bad": "Colorless mana cannot pay a {B}.",
+      "without": "The Priest of Gix loops lose their best outlet."
+    },
+    {
+      "name": "Barren Moor",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "This land enters tapped.\n{T}: Add {B}.\nCycling {B} ({B}, Discard this card: Draw a card.)",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "A black land that cycles for just {B}.",
+      "partners": [
+        "Swamp",
+        "Cabal Coffers"
+      ],
+      "bad": "It enters tapped.",
+      "without": "One fewer cheap way to turn a land into a card."
+    },
+    {
+      "name": "Bastion of Remembrance",
+      "qty": 1,
+      "cost": "{2}{B}",
+      "mv": 3,
+      "type": "Enchantment",
+      "text": "When this enchantment enters, create a 1/1 white Human Soldier creature token.\nWhenever a creature you control dies, each opponent loses 1 life and you gain 1 life.",
+      "job": "drain",
+      "also": [
+        "fodder"
+      ],
+      "quiz": true,
+      "role": "A payoff that survives creature sweepers.",
+      "partners": [
+        "Ashnod's Altar",
+        "Bitterblossom",
+        "Gravecrawler"
+      ],
+      "bad": "It counts only your own creatures.",
+      "without": "Sweepers can leave you with no payoff."
+    },
+    {
+      "name": "Bitter Triumph",
+      "qty": 1,
+      "cost": "{1}{B}",
+      "mv": 2,
+      "type": "Instant",
+      "text": "As an additional cost to cast this spell, discard a card or pay 3 life.\nDestroy target creature or planeswalker.",
+      "job": "answer",
+      "also": [],
+      "quiz": true,
+      "role": "Instant kill for a creature or planeswalker.",
+      "partners": [
+        "Gravecrawler",
+        "Zulaport Cutthroat"
+      ],
+      "bad": "It costs a card or 3 life on top of the mana.",
+      "without": "Fewer instant answers."
+    },
+    {
+      "name": "Bitterbloom Bearer",
+      "qty": 1,
+      "cost": "{B}{B}",
+      "mv": 2,
+      "type": "Creature — Faerie Rogue",
+      "text": "Flash\nFlying\nAt the beginning of your upkeep, you lose 1 life and create a 1/1 blue and black Faerie creature token with flying.",
+      "job": "fodder",
+      "also": [],
+      "quiz": true,
+      "role": "A flash creature that makes a flying token at each of your upkeeps.",
+      "partners": [
+        "Mirkwood Bats",
+        "Blood Artist",
+        "Carrion Feeder"
+      ],
+      "bad": "It costs 1 life a turn.",
+      "without": "One fewer steady token maker."
+    },
+    {
+      "name": "Bitterblossom",
+      "qty": 1,
+      "cost": "{1}{B}",
+      "mv": 2,
+      "type": "Kindred Enchantment — Faerie",
+      "text": "At the beginning of your upkeep, you lose 1 life and create a 1/1 black Faerie Rogue creature token with flying.",
+      "job": "fodder",
+      "also": [],
+      "quiz": true,
+      "role": "A new flying token at each of your upkeeps.",
+      "partners": [
+        "Viscera Seer",
+        "Mirkwood Bats",
+        "Zulaport Cutthroat"
+      ],
+      "bad": "It costs 1 life a turn while it is out, and you have almost no way to get rid of it.",
+      "without": "Outlets run out of bodies sooner."
+    },
+    {
+      "name": "Blood Artist",
+      "qty": 1,
+      "cost": "{1}{B}",
+      "mv": 2,
+      "type": "Creature — Vampire",
+      "text": "Whenever this creature or another creature dies, target player loses 1 life and you gain 1 life.",
+      "job": "drain",
+      "also": [],
+      "quiz": true,
+      "role": "Cheap payoff: any creature dying drains one player.",
+      "partners": [
+        "Mikaeus, the Unhallowed",
+        "Putrid Goblin",
+        "Viscera Seer"
+      ],
+      "bad": "It drains one player at a time.",
+      "without": "Fewer ways for a loop to kill."
+    },
+    {
+      "name": "Bloodletter of Aclazotz",
+      "qty": 1,
+      "cost": "{1}{B}{B}{B}",
+      "mv": 4,
+      "type": "Creature — Vampire Demon",
+      "text": "Flying\nIf an opponent would lose life during your turn, they lose twice that much life instead. (Damage causes loss of life.)",
+      "job": "finish",
+      "also": [
+        "drain"
+      ],
+      "quiz": true,
+      "role": "Doubles what opponents lose on your turn.",
+      "partners": [
+        "Bolas's Citadel",
+        "Gray Merchant of Asphodel",
+        "Zulaport Cutthroat"
+      ],
+      "bad": "Four mana with three black, and it does not start anything.",
+      "without": "Your drains on your own turn hit half as hard."
+    },
+    {
+      "name": "Bloodthirsty Conqueror",
+      "qty": 1,
+      "cost": "{3}{B}{B}",
+      "mv": 5,
+      "type": "Creature — Vampire Knight",
+      "text": "Flying, deathtouch\nWhenever an opponent loses life, you gain that much life. (Damage causes loss of life.)",
+      "job": "lifeloop",
+      "also": [
+        "finish"
+      ],
+      "quiz": true,
+      "role": "Gain half on a big flying body.",
+      "partners": [
+        "Sanguine Bond",
+        "Vito, Thorn of the Dusk Rose",
+        "Marauding Blight-Priest"
+      ],
+      "bad": "It is a creature, so more removal stops it.",
+      "without": "Only Exquisite Blood can be the gain half."
+    },
+    {
+      "name": "Bolas's Citadel",
+      "qty": 1,
+      "cost": "{3}{B}{B}{B}",
+      "mv": 6,
+      "type": "Legendary Artifact",
+      "text": "You may look at the top card of your library any time.\nYou may play lands and cast spells from the top of your library. If you cast a spell this way, pay life equal to its mana value rather than pay its mana cost.\n{T}, Sacrifice ten nonland permanents: Each opponent loses 10 life.",
+      "job": "finish",
+      "also": [
+        "draw",
+        "outlet"
+      ],
+      "quiz": true,
+      "role": "Cast from the top by paying life, or sacrifice ten nonland permanents to make each opponent lose 10 life.",
+      "partners": [
+        "Necropotence",
+        "Imperial Seal",
+        "Bitterblossom"
+      ],
+      "bad": "At low life you cannot afford the spells.",
+      "without": "You lose a finisher and a way to chain cards."
+    },
+    {
+      "name": "Vengeful Bloodwitch",
+      "qty": 1,
+      "cost": "{1}{B}",
+      "mv": 2,
+      "type": "Creature — Vampire Warlock",
+      "text": "Whenever this creature or another creature you control dies, target opponent loses 1 life and you gain 1 life.",
+      "job": "drain",
+      "also": [],
+      "quiz": true,
+      "role": "Cheap payoff: each creature of yours that dies drains one opponent for 1, and Lurrus can cast it back.",
+      "partners": [
+        "Gravecrawler",
+        "Warren Soultrader",
+        "Lurrus of the Dream-Den"
+      ],
+      "bad": "It drains one opponent at a time and sees only your own creatures.",
+      "without": "Fewer ways for a loop to kill."
+    },
+    {
+      "name": "Cabal Coffers",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "{2}, {T}: Add {B} for each Swamp you control.",
+      "job": "land",
+      "also": [
+        "mana"
+      ],
+      "quiz": true,
+      "role": "Turns many Swamps into a large pile of black mana.",
+      "partners": [
+        "Swamp",
+        "Urborg, Tomb of Yawgmoth",
+        "Bolas's Citadel"
+      ],
+      "bad": "With few Swamps it makes less than it costs.",
+      "without": "Less mana for big late turns."
+    },
+    {
+      "name": "Carrion Feeder",
+      "qty": 1,
+      "cost": "{B}",
+      "mv": 1,
+      "type": "Creature — Zombie",
+      "text": "This creature can't block.\nSacrifice a creature: Put a +1/+1 counter on this creature.",
+      "job": "outlet",
+      "also": [
+        "fodder",
+        "loop"
+      ],
+      "quiz": true,
+      "role": "A one-mana free outlet that is also a Zombie.",
+      "partners": [
+        "Gravecrawler",
+        "Plague Belcher",
+        "Putrid Goblin"
+      ],
+      "bad": "It cannot block, and without fodder it is a small creature.",
+      "without": "One fewer outlet and one fewer Zombie for Gravecrawler."
+    },
+    {
+      "name": "Chrome Mox",
+      "qty": 1,
+      "cost": "{0}",
+      "mv": 0,
+      "type": "Artifact",
+      "text": "Imprint — When this artifact enters, you may exile a nonartifact, nonland card from your hand.\n{T}: Add one mana of any of the exiled card's colors.",
+      "job": "mana",
+      "also": [],
+      "quiz": true,
+      "role": "Free black mana on turn one, for a card from your hand.",
+      "partners": [
+        "Dark Confidant",
+        "Necropotence"
+      ],
+      "bad": "It costs a black card, so it hurts a thin hand.",
+      "without": "Fewer fast starts."
+    },
+    {
+      "name": "Crypt Ghast",
+      "qty": 1,
+      "cost": "{3}{B}",
+      "mv": 4,
+      "type": "Creature — Spirit",
+      "text": "Extort (Whenever you cast a spell, you may pay {W/B}. If you do, each opponent loses 1 life and you gain that much life.)\nWhenever you tap a Swamp for mana, add an additional {B}.",
+      "job": "mana",
+      "also": [
+        "drain"
+      ],
+      "quiz": true,
+      "role": "Each Swamp makes one more black, and your spells can drain.",
+      "partners": [
+        "Swamp",
+        "Urborg, Tomb of Yawgmoth",
+        "Dark Ritual"
+      ],
+      "bad": "Four mana before it does anything, and weak with few Swamps.",
+      "without": "Less mana for big turns."
+    },
+    {
+      "name": "Dark Confidant",
+      "qty": 1,
+      "cost": "{1}{B}",
+      "mv": 2,
+      "type": "Creature — Human Wizard",
+      "text": "At the beginning of your upkeep, reveal the top card of your library and put that card into your hand. You lose life equal to its mana value.",
+      "job": "draw",
+      "also": [],
+      "quiz": true,
+      "role": "A cheap extra card at each of your upkeeps, for life equal to its mana value.",
+      "partners": [
+        "Vampiric Tutor",
+        "Imperial Seal",
+        "Bolas's Citadel"
+      ],
+      "bad": "A six-drop revealed costs 6 life, and it is a Human.",
+      "without": "Fewer early cards."
+    },
+    {
+      "name": "Dark Ritual",
+      "qty": 1,
+      "cost": "{B}",
+      "mv": 1,
+      "type": "Instant",
+      "text": "Add {B}{B}{B}.",
+      "job": "mana",
+      "also": [],
+      "quiz": true,
+      "role": "One black mana becomes three.",
+      "partners": [
+        "Necropotence",
+        "Mikaeus, the Unhallowed",
+        "Lake of the Dead"
+      ],
+      "bad": "It works once. Do not spend it without a follow-up.",
+      "without": "You lose turn-one Necropotence and some early Mikaeus turns."
+    },
+    {
+      "name": "Demonic Tutor",
+      "qty": 1,
+      "cost": "{1}{B}",
+      "mv": 2,
+      "type": "Sorcery",
+      "text": "Search your library for a card, put that card into your hand, then shuffle.",
+      "job": "tutor",
+      "also": [],
+      "quiz": true,
+      "role": "Any card into your hand for two mana.",
+      "partners": [
+        "Viscera Seer",
+        "Putrid Goblin",
+        "Lake of the Dead"
+      ],
+      "bad": "It is a sorcery.",
+      "without": "You lose the best tutor."
+    },
+    {
+      "name": "Desert of the Glorified",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land — Desert",
+      "text": "This land enters tapped.\n{T}: Add {B}.\nCycling {1}{B} ({1}{B}, Discard this card: Draw a card.)",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "A black land that cycles for {1}{B} when you have enough lands.",
+      "partners": [
+        "Swamp",
+        "Cabal Coffers"
+      ],
+      "bad": "It enters tapped.",
+      "without": "One fewer land you can turn into a card late."
+    },
+    {
+      "name": "Diabolic Intent",
+      "qty": 1,
+      "cost": "{1}{B}",
+      "mv": 2,
+      "type": "Sorcery",
+      "text": "As an additional cost to cast this spell, sacrifice a creature.\nSearch your library for a card, put that card into your hand, then shuffle.",
+      "job": "tutor",
+      "also": [
+        "outlet"
+      ],
+      "quiz": true,
+      "role": "Any card for two mana and a creature.",
+      "partners": [
+        "Putrid Goblin",
+        "Gravecrawler",
+        "Pawn of Ulamog"
+      ],
+      "bad": "With no creature you cannot cast it, and a counter wastes the sacrifice.",
+      "without": "One fewer cheap tutor."
+    },
+    {
+      "name": "Exquisite Blood",
+      "qty": 1,
+      "cost": "{4}{B}",
+      "mv": 5,
+      "type": "Enchantment",
+      "text": "Whenever an opponent loses life, you gain that much life.",
+      "job": "lifeloop",
+      "also": [],
+      "quiz": true,
+      "role": "Gain half: what opponents lose, you gain.",
+      "partners": [
+        "Vito, Thorn of the Dusk Rose",
+        "Marauding Blight-Priest",
+        "Sanguine Bond"
+      ],
+      "bad": "Five mana that does little without a drain half or a death payoff.",
+      "without": "Only Bloodthirsty Conqueror can be the gain half."
+    },
+    {
+      "name": "Feed the Swarm",
+      "qty": 1,
+      "cost": "{1}{B}",
+      "mv": 2,
+      "type": "Sorcery",
+      "text": "Destroy target creature or enchantment an opponent controls. You lose life equal to that permanent's mana value.",
+      "job": "answer",
+      "also": [],
+      "quiz": true,
+      "role": "Removes a creature or an enchantment.",
+      "partners": [
+        "Gray Merchant of Asphodel",
+        "Blood Artist"
+      ],
+      "bad": "You lose life equal to the mana value.",
+      "without": "You lose your only enchantment answer."
+    },
+    {
+      "name": "Geier Reach Sanitarium",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Legendary Land",
+      "text": "{T}: Add {C}.\n{2}, {T}: Each player draws a card, then discards a card.",
+      "job": "land",
+      "also": [
+        "draw"
+      ],
+      "quiz": true,
+      "role": "A land that lets everyone loot, to dig or to fill your graveyard.",
+      "partners": [
+        "Gravecrawler",
+        "Reanimate"
+      ],
+      "bad": "Opponents loot too, and it makes only colorless mana.",
+      "without": "One fewer way to use spare mana."
+    },
+    {
+      "name": "Gravecrawler",
+      "qty": 1,
+      "cost": "{B}",
+      "mv": 1,
+      "type": "Creature — Zombie",
+      "text": "This creature can't block.\nYou may cast this card from your graveyard as long as you control a Zombie.",
+      "job": "fodder",
+      "also": [
+        "loop"
+      ],
+      "quiz": true,
+      "role": "Comes back from the graveyard for {B} while you have a Zombie.",
+      "partners": [
+        "Mikaeus, the Unhallowed",
+        "Carrion Feeder",
+        "Phyrexian Altar"
+      ],
+      "bad": "Without another Zombie you cannot cast it from your graveyard. It cannot block.",
+      "without": "One fewer endless body."
+    },
+    {
+      "name": "Gray Merchant of Asphodel",
+      "qty": 1,
+      "cost": "{3}{B}{B}",
+      "mv": 5,
+      "type": "Creature — Zombie",
+      "text": "When this creature enters, each opponent loses X life, where X is your devotion to black. You gain life equal to the life lost this way. (Each {B} in the mana costs of permanents you control counts toward your devotion to black.)",
+      "job": "finish",
+      "also": [
+        "drain",
+        "loop"
+      ],
+      "quiz": true,
+      "role": "Drains the table by your black devotion when it enters.",
+      "partners": [
+        "Mikaeus, the Unhallowed",
+        "Yawgmoth, Thran Physician",
+        "Nim Deathmantle"
+      ],
+      "bad": "With few black symbols out it is small.",
+      "without": "You lose a finisher that needs no outlet."
+    },
+    {
+      "name": "Grim Servant",
+      "qty": 1,
+      "cost": "{3}{B}",
+      "mv": 4,
+      "type": "Creature — Zombie Warlock",
+      "text": "Menace\nWhen this creature enters, search your library for a card with mana value less than or equal to your devotion to black, reveal it, put it into your hand, then shuffle. You lose 3 life. (Each {B} in the mana costs of permanents you control counts toward your devotion to black.)",
+      "job": "tutor",
+      "also": [
+        "fodder"
+      ],
+      "quiz": true,
+      "role": "A Zombie that fetches a card as big as your devotion.",
+      "partners": [
+        "Gravecrawler",
+        "Mikaeus, the Unhallowed",
+        "Plague Belcher"
+      ],
+      "bad": "With few black symbols out it finds only cheap cards. It costs 3 life.",
+      "without": "One fewer tutor that also leaves a body."
+    },
+    {
+      "name": "Hypnotic Specter",
+      "qty": 1,
+      "cost": "{1}{B}{B}",
+      "mv": 3,
+      "type": "Creature — Specter",
+      "text": "Flying\nWhenever this creature deals damage to an opponent, that player discards a card at random.",
+      "job": "answer",
+      "also": [
+        "finish"
+      ],
+      "quiz": true,
+      "role": "A flyer that takes random cards from hands it hits.",
+      "partners": [
+        "Tergrid, God of Fright // Tergrid's Lantern",
+        "Mikaeus, the Unhallowed"
+      ],
+      "bad": "With flying blockers out it does nothing.",
+      "without": "Less pressure on opponents' answers."
+    },
+    {
+      "name": "Imperial Seal",
+      "qty": 1,
+      "cost": "{B}",
+      "mv": 1,
+      "type": "Sorcery",
+      "text": "Search your library for a card, then shuffle and put that card on top. You lose 2 life.",
+      "job": "tutor",
+      "also": [],
+      "quiz": true,
+      "role": "Any card on top of your library for one mana.",
+      "partners": [
+        "Bolas's Citadel",
+        "Dark Confidant"
+      ],
+      "bad": "It is a sorcery and you wait for the card.",
+      "without": "One fewer cheap tutor."
+    },
+    {
+      "name": "Jadar, Ghoulcaller of Nephalia",
+      "qty": 1,
+      "cost": "{1}{B}",
+      "mv": 2,
+      "type": "Legendary Creature — Human Wizard",
+      "text": "At the beginning of your end step, if you control no creatures with decayed, create a 2/2 black Zombie creature token with decayed. (It can't block. When it attacks, sacrifice it at end of combat.)",
+      "job": "fodder",
+      "also": [],
+      "quiz": true,
+      "role": "Makes a decayed Zombie at your end step if you control none, so sacrifice or attack with the old one.",
+      "partners": [
+        "Gravecrawler",
+        "Plague Belcher",
+        "Ashnod's Altar"
+      ],
+      "bad": "Jadar is a Human, and the token cannot block.",
+      "without": "Fewer spare bodies and Zombies."
+    },
+    {
+      "name": "Jet Medallion",
+      "qty": 1,
+      "cost": "{2}",
+      "mv": 2,
+      "type": "Artifact",
+      "text": "Black spells you cast cost {1} less to cast.",
+      "job": "mana",
+      "also": [],
+      "quiz": true,
+      "role": "Black spells cost {1} less.",
+      "partners": [
+        "Grave Pact",
+        "Mikaeus, the Unhallowed",
+        "Bolas's Citadel"
+      ],
+      "bad": "It does not make abilities cheaper, such as equipping Nim Deathmantle.",
+      "without": "Spells cost more on the big turn."
+    },
+    {
+      "name": "K'rrik, Son of Yawgmoth",
+      "qty": 1,
+      "cost": "{4}{B/P}{B/P}{B/P}",
+      "mv": 7,
+      "type": "Legendary Creature — Phyrexian Horror Minion",
+      "text": "({B/P} can be paid with either {B} or 2 life.)\nLifelink\nFor each {B} in a cost, you may pay 2 life rather than pay that mana.\nWhenever you cast a black spell, put a +1/+1 counter on K'rrik.",
+      "job": "mana",
+      "also": [
+        "finish"
+      ],
+      "quiz": true,
+      "role": "Pay 2 life instead of each {B}, and he grows.",
+      "partners": [
+        "Dark Ritual",
+        "Gravecrawler",
+        "Gray Merchant of Asphodel"
+      ],
+      "bad": "It drains your life total fast.",
+      "without": "Fewer big turns on little mana."
+    },
+    {
+      "name": "Lake of the Dead",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "If this land would enter, sacrifice a Swamp instead. If you do, put this land onto the battlefield. If you don't, put it into its owner's graveyard.\n{T}: Add {B}.\n{T}, Sacrifice a Swamp: Add {B}{B}{B}{B}.",
+      "job": "mana",
+      "also": [
+        "land"
+      ],
+      "quiz": true,
+      "role": "Two Swamps and this make six black mana: Mikaeus on turn 3.",
+      "partners": [
+        "Swamp",
+        "Urborg, Tomb of Yawgmoth",
+        "Mikaeus, the Unhallowed"
+      ],
+      "bad": "It needs a Swamp to enter, and each big tap costs another land.",
+      "without": "You lose the fastest Mikaeus that needs no rock."
+    },
+    {
+      "name": "Mana Vault",
+      "qty": 1,
+      "cost": "{1}",
+      "mv": 1,
+      "type": "Artifact",
+      "text": "This artifact doesn't untap during your untap step.\nAt the beginning of your upkeep, you may pay {4}. If you do, untap this artifact.\nAt the beginning of your draw step, if this artifact is tapped, it deals 1 damage to you.\n{T}: Add {C}{C}{C}.",
+      "job": "mana",
+      "also": [],
+      "quiz": true,
+      "role": "Three mana at once for one, for an explosive turn.",
+      "partners": [
+        "Necropotence",
+        "Bolas's Citadel",
+        "Mikaeus, the Unhallowed"
+      ],
+      "bad": "It stays tapped and damages you at your draw step. Necropotence skips that step.",
+      "without": "You lose a one-turn jump."
+    },
+    {
+      "name": "Mirkwood Bats",
+      "qty": 1,
+      "cost": "{3}{B}",
+      "mv": 4,
+      "type": "Creature — Bat",
+      "text": "Flying\nWhenever you create or sacrifice a token, each opponent loses 1 life.",
+      "job": "drain",
+      "also": [
+        "finish"
+      ],
+      "quiz": true,
+      "role": "Drains every opponent when a token is made or sacrificed.",
+      "partners": [
+        "Bitterblossom",
+        "Pitiless Plunderer",
+        "Pawn of Ulamog"
+      ],
+      "bad": "It does nothing in a loop with no tokens.",
+      "without": "Token loops need another payoff."
+    },
+    {
+      "name": "Necropotence",
+      "qty": 1,
+      "cost": "{B}{B}{B}",
+      "mv": 3,
+      "type": "Enchantment",
+      "text": "Skip your draw step.\nWhenever you discard a card, exile that card from your graveyard.\nPay 1 life: Exile the top card of your library face down. Put that card into your hand at the beginning of your next end step.",
+      "job": "draw",
+      "also": [],
+      "quiz": true,
+      "role": "Trades life for cards. Take 5 to 10 at once, down to 10 life.",
+      "partners": [
+        "Vampiric Tutor",
+        "Dark Ritual",
+        "Gray Merchant of Asphodel"
+      ],
+      "bad": "At low life, or against a table that drains. It skips your draw step.",
+      "without": "You lose the biggest source of cards."
+    },
+    {
+      "name": "Nim Deathmantle",
+      "qty": 1,
+      "cost": "{2}",
+      "mv": 2,
+      "type": "Artifact — Equipment",
+      "text": "Equipped creature gets +2/+2, has intimidate, and is a black Zombie. (A creature with intimidate can't be blocked except by artifact creatures and/or creatures that share a color with it.)\nWhenever a nontoken creature is put into your graveyard from the battlefield, you may pay {4}. If you do, return that card to the battlefield and attach this Equipment to it.\nEquip {4}",
+      "job": "loop",
+      "also": [
+        "tutor"
+      ],
+      "quiz": true,
+      "role": "Pay {4} to return any nontoken creature, Humans too.",
+      "partners": [
+        "Priest of Gix",
+        "Ashnod's Altar",
+        "Putrid Goblin"
+      ],
+      "bad": "With no {4} open it does nothing when something dies.",
+      "without": "You lose two loops and your way to save Humans."
+    },
+    {
+      "name": "Pawn of Ulamog",
+      "qty": 1,
+      "cost": "{1}{B}{B}",
+      "mv": 3,
+      "type": "Creature — Vampire Shaman",
+      "text": "Whenever this creature or another nontoken creature you control dies, you may create a 0/1 colorless Eldrazi Spawn creature token. It has \"Sacrifice this token: Add {C}.\"",
+      "job": "fodder",
+      "also": [
+        "mana",
+        "loop"
+      ],
+      "quiz": true,
+      "role": "When a nontoken creature of yours dies, you may make a Spawn: one more body and one more mana.",
+      "partners": [
+        "Phyrexian Altar",
+        "Nim Deathmantle",
+        "Ashnod's Altar"
+      ],
+      "bad": "It does little once everything is already dead. Cast it before the outlet.",
+      "without": "You lose its Nim Deathmantle and Ashnod's Altar loop."
+    },
+    {
+      "name": "Phyrexian Altar",
+      "qty": 1,
+      "cost": "{3}",
+      "mv": 3,
+      "type": "Artifact",
+      "text": "Sacrifice a creature: Add one mana of any color.",
+      "job": "outlet",
+      "also": [
+        "mana",
+        "loop"
+      ],
+      "quiz": true,
+      "role": "A free outlet that gives colored mana, so things that cost {B} can come back.",
+      "partners": [
+        "Gravecrawler",
+        "Pitiless Plunderer",
+        "Putrid Goblin"
+      ],
+      "bad": "Three mana that does nothing without creatures.",
+      "without": "Gravecrawler loops mostly stop."
+    },
+    {
+      "name": "Phyrexian Tower",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Legendary Land",
+      "text": "{T}: Add {C}.\n{T}, Sacrifice a creature: Add {B}{B}.",
+      "job": "mana",
+      "also": [
+        "outlet",
+        "land"
+      ],
+      "quiz": true,
+      "role": "A land that sacrifices a creature for {B}{B}.",
+      "partners": [
+        "Gravecrawler",
+        "Putrid Goblin",
+        "Pawn of Ulamog"
+      ],
+      "bad": "It taps to sacrifice, so it works once a turn and runs no loop.",
+      "without": "You lose a sacrifice outlet that is hard to counter."
+    },
+    {
+      "name": "Pitiless Plunderer",
+      "qty": 1,
+      "cost": "{3}{B}",
+      "mv": 4,
+      "type": "Creature — Human Pirate",
+      "text": "Whenever another creature you control dies, create a Treasure token. (It's an artifact with \"{T}, Sacrifice this token: Add one mana of any color.\")",
+      "job": "loop",
+      "also": [
+        "mana"
+      ],
+      "quiz": true,
+      "role": "Every other creature of yours that dies leaves a Treasure.",
+      "partners": [
+        "Gravecrawler",
+        "Ashnod's Altar",
+        "Carrion Feeder"
+      ],
+      "bad": "It is a Human, and Treasure alone wins nothing.",
+      "without": "Gravecrawler loops lose a mana source."
+    },
+    {
+      "name": "Plague Belcher",
+      "qty": 1,
+      "cost": "{2}{B}",
+      "mv": 3,
+      "type": "Creature — Zombie Beast",
+      "text": "Menace\nWhen this creature enters, put two -1/-1 counters on target creature you control.\nWhenever another Zombie you control dies, each opponent loses 1 life.",
+      "job": "loop",
+      "also": [
+        "drain"
+      ],
+      "quiz": true,
+      "role": "With Mikaeus, its own counters reset undying, and it drains on Zombie deaths.",
+      "partners": [
+        "Mikaeus, the Unhallowed",
+        "Phyrexian Altar",
+        "Putrid Goblin"
+      ],
+      "bad": "Without Mikaeus its counters must go on one of your creatures.",
+      "without": "One fewer Mikaeus loop and Zombie payoff."
+    },
+    {
+      "name": "Polluted Mire",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "This land enters tapped.\n{T}: Add {B}.\nCycling {2} ({2}, Discard this card: Draw a card.)",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "A black land you can cycle away when you need a spell.",
+      "partners": [
+        "Swamp",
+        "Lake of the Dead"
+      ],
+      "bad": "It enters tapped.",
+      "without": "One fewer land that is never a dead draw."
+    },
+    {
+      "name": "Priest of Gix",
+      "qty": 1,
+      "cost": "{2}{B}",
+      "mv": 3,
+      "type": "Creature — Phyrexian Human Cleric Minion",
+      "text": "When this creature enters, add {B}{B}{B}.",
+      "job": "loop",
+      "also": [
+        "mana"
+      ],
+      "quiz": true,
+      "role": "Gives {B}{B}{B} each time it enters, which can pay for its own return.",
+      "partners": [
+        "Ashnod's Altar",
+        "Nim Deathmantle",
+        "Reanimate"
+      ],
+      "bad": "Alone it is a small one-time burst of mana. It is a Human.",
+      "without": "You lose its Deathmantle loop. The other backup loops still work."
+    },
+    {
+      "name": "Profane Tutor",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Sorcery",
+      "text": "Suspend 2—{1}{B} (Rather than cast this card from your hand, pay {1}{B} and exile it with two time counters on it. At the beginning of your upkeep, remove a time counter. When the last is removed, you may cast it without paying its mana cost.)\nSearch your library for a card, put that card into your hand, then shuffle.",
+      "job": "tutor",
+      "also": [],
+      "quiz": true,
+      "role": "A tutor you pay for early and use two turns later.",
+      "partners": [
+        "Necropotence",
+        "Bolas's Citadel",
+        "Exquisite Blood"
+      ],
+      "bad": "It is slow, and useless when you need a piece now.",
+      "without": "One fewer tutor."
+    },
+    {
+      "name": "Putrid Goblin",
+      "qty": 1,
+      "cost": "{1}{B}",
+      "mv": 2,
+      "type": "Creature — Zombie Goblin",
+      "text": "Persist (When this creature dies, if it had no -1/-1 counters on it, return it to the battlefield under its owner's control with a -1/-1 counter on it.)",
+      "job": "loop",
+      "also": [
+        "fodder"
+      ],
+      "quiz": true,
+      "role": "With Mikaeus, it swaps persist and undying forever.",
+      "partners": [
+        "Mikaeus, the Unhallowed",
+        "Viscera Seer",
+        "Plague Belcher"
+      ],
+      "bad": "Without Mikaeus it comes back only once, unless Deathmantle helps.",
+      "without": "You lose the cheapest Mikaeus loop."
+    },
+    {
+      "name": "Marauding Blight-Priest",
+      "qty": 1,
+      "cost": "{2}{B}",
+      "mv": 3,
+      "type": "Creature — Vampire Cleric",
+      "text": "Whenever you gain life, each opponent loses 1 life.",
+      "job": "lifeloop",
+      "also": [
+        "drain"
+      ],
+      "quiz": true,
+      "role": "Drain half that hits every opponent at once.",
+      "partners": [
+        "Exquisite Blood",
+        "Bloodthirsty Conqueror",
+        "Blood Artist"
+      ],
+      "bad": "It deals only 1 per life gain without the gain half.",
+      "without": "One fewer cheap drain half."
+    },
+    {
+      "name": "Sanguine Bond",
+      "qty": 1,
+      "cost": "{3}{B}{B}",
+      "mv": 5,
+      "type": "Enchantment",
+      "text": "Whenever you gain life, target opponent loses that much life.",
+      "job": "lifeloop",
+      "also": [],
+      "quiz": true,
+      "role": "Drain half: your life gain becomes an opponent losing life.",
+      "partners": [
+        "Exquisite Blood",
+        "Bloodthirsty Conqueror",
+        "Gray Merchant of Asphodel"
+      ],
+      "bad": "Five mana, and alone it needs you to gain life.",
+      "without": "One fewer drain half."
+    },
+    {
+      "name": "Sheoldred, the Apocalypse",
+      "qty": 1,
+      "cost": "{2}{B}{B}",
+      "mv": 4,
+      "type": "Legendary Creature — Phyrexian Praetor",
+      "text": "Deathtouch\nWhenever you draw a card, you gain 2 life.\nWhenever an opponent draws a card, they lose 2 life.",
+      "job": "finish",
+      "also": [
+        "draw"
+      ],
+      "quiz": true,
+      "role": "Your draws gain life, and opponents' draws cost them life.",
+      "partners": [
+        "Sanguine Bond",
+        "Vito, Thorn of the Dusk Rose",
+        "Skullclamp"
+      ],
+      "bad": "Necropotence cards are not draws, so they gain nothing.",
+      "without": "Less steady pressure."
+    },
+    {
+      "name": "Skullclamp",
+      "qty": 1,
+      "cost": "{1}",
+      "mv": 1,
+      "type": "Artifact — Equipment",
+      "text": "Equipped creature gets +1/-1.\nWhenever equipped creature dies, draw two cards.\nEquip {1}",
+      "job": "draw",
+      "also": [
+        "outlet"
+      ],
+      "quiz": true,
+      "role": "Turns a one-toughness creature into two cards.",
+      "partners": [
+        "Bitterbloom Bearer",
+        "Bitterblossom",
+        "Gravecrawler"
+      ],
+      "bad": "With Mikaeus out, most creatures survive the equip.",
+      "without": "Fewer cards from tokens."
+    },
+    {
+      "name": "Sol Ring",
+      "qty": 1,
+      "cost": "{1}",
+      "mv": 1,
+      "type": "Artifact",
+      "text": "{T}: Add {C}{C}.",
+      "job": "mana",
+      "also": [],
+      "quiz": true,
+      "role": "Two extra mana every turn for one.",
+      "partners": [
+        "Mana Vault",
+        "Ashnod's Altar",
+        "Mikaeus, the Unhallowed"
+      ],
+      "bad": "It makes no black.",
+      "without": "Big spells arrive a turn or two later."
+    },
+    {
+      "name": "Sorin, Imperious Bloodlord",
+      "qty": 1,
+      "cost": "{2}{B}",
+      "mv": 3,
+      "type": "Legendary Planeswalker — Sorin",
+      "text": "+1: Target creature you control gains deathtouch and lifelink until end of turn. If it's a Vampire, put a +1/+1 counter on it.\n+1: You may sacrifice a Vampire. When you do, Sorin deals 3 damage to any target and you gain 3 life.\n−3: You may put a Vampire creature card from your hand onto the battlefield.",
+      "job": "finish",
+      "also": [
+        "outlet"
+      ],
+      "quiz": true,
+      "role": "Sacrifice a Vampire for 3 damage, or drop one for free.",
+      "partners": [
+        "Bloodthirsty Conqueror",
+        "Viscera Seer",
+        "Blood Artist"
+      ],
+      "bad": "With no Vampires most of the card is blank.",
+      "without": "Less reach without a loop."
+    },
+    {
+      "name": "Takenuma, Abandoned Mire",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Legendary Land",
+      "text": "{T}: Add {B}.\nChannel — {3}{B}, Discard this card: Mill three cards, then return a creature or planeswalker card from your graveyard to your hand. This ability costs {1} less to activate for each legendary creature you control.",
+      "job": "land",
+      "also": [
+        "tutor"
+      ],
+      "quiz": true,
+      "role": "A land that can bring back a lost creature or planeswalker.",
+      "partners": [
+        "Mikaeus, the Unhallowed",
+        "Yawgmoth, Thran Physician",
+        "Gray Merchant of Asphodel"
+      ],
+      "bad": "Channel costs mana and the land, and graveyard exile turns it off.",
+      "without": "A dead engine creature is harder to get back."
+    },
+    {
+      "name": "The Soul Stone",
+      "qty": 1,
+      "cost": "{1}{B}",
+      "mv": 2,
+      "type": "Legendary Artifact — Infinity Stone",
+      "text": "Indestructible\n{T}: Add {B}.\n{6}{B}, {T}, Exile a creature you control: Harness The Soul Stone. (Once harnessed, its ∞ ability is active.)\n∞ — At the beginning of your upkeep, return target creature card from your graveyard to the battlefield.",
+      "job": "mana",
+      "also": [
+        "tutor"
+      ],
+      "quiz": true,
+      "role": "An indestructible black rock that can later return a creature each upkeep.",
+      "partners": [
+        "Mikaeus, the Unhallowed",
+        "Gray Merchant of Asphodel",
+        "Yawgmoth, Thran Physician"
+      ],
+      "bad": "Harnessing it costs {6}{B} and a creature, so early it is only a rock.",
+      "without": "One fewer black rock and a late recursion engine."
+    },
+    {
+      "name": "Tombstone Stairwell",
+      "qty": 1,
+      "cost": "{2}{B}{B}",
+      "mv": 4,
+      "type": "World Enchantment",
+      "text": "Cumulative upkeep {1}{B} (At the beginning of your upkeep, put an age counter on this permanent, then sacrifice it unless you pay its upkeep cost for each age counter on it.)\nAt the beginning of each upkeep, if this enchantment is on the battlefield, each player creates a 2/2 black Zombie creature token with haste named Tombspawn for each creature card in their graveyard.\nAt the beginning of each end step and when this enchantment leaves the battlefield, destroy all tokens created with this enchantment. They can't be regenerated.",
+      "job": "finish",
+      "also": [
+        "fodder"
+      ],
+      "quiz": true,
+      "role": "Makes Zombies for every dead creature card, then destroys them.",
+      "partners": [
+        "Blood Artist",
+        "Gravecrawler",
+        "Plague Belcher"
+      ],
+      "bad": "It works for opponents too, and its upkeep keeps rising.",
+      "without": "One fewer big drain turn."
+    },
+    {
+      "name": "Urborg, Tomb of Yawgmoth",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Legendary Land",
+      "text": "Each land is a Swamp in addition to its other land types.",
+      "job": "land",
+      "also": [
+        "mana"
+      ],
+      "quiz": true,
+      "role": "Makes every land a Swamp, so Coffers, Lake and Ghast get bigger.",
+      "partners": [
+        "Cabal Coffers",
+        "Lake of the Dead",
+        "Ancient Tomb"
+      ],
+      "bad": "It adds little if your lands are already Swamps.",
+      "without": "Coffers and Lake count fewer Swamps."
+    },
+    {
+      "name": "Vampiric Tutor",
+      "qty": 1,
+      "cost": "{B}",
+      "mv": 1,
+      "type": "Instant",
+      "text": "Search your library for a card, then shuffle and put that card on top. You lose 2 life.",
+      "job": "tutor",
+      "also": [],
+      "quiz": true,
+      "role": "Any card on top of your library at instant speed.",
+      "partners": [
+        "Necropotence",
+        "Bolas's Citadel",
+        "Dark Confidant"
+      ],
+      "bad": "It costs 2 life, and the card is on top, not in hand. Necropotence skips the draw that would get it.",
+      "without": "You lose a one-mana instant tutor."
+    },
+    {
+      "name": "Viscera Seer",
+      "qty": 1,
+      "cost": "{B}",
+      "mv": 1,
+      "type": "Creature — Vampire Wizard",
+      "text": "Sacrifice a creature: Scry 1. (Look at the top card of your library. You may put that card on the bottom.)",
+      "job": "outlet",
+      "also": [],
+      "quiz": true,
+      "role": "The cheapest free outlet, and in a loop it sets up your next draw.",
+      "partners": [
+        "Putrid Goblin",
+        "Plague Belcher",
+        "Mikaeus, the Unhallowed"
+      ],
+      "bad": "Without fodder or a payoff it does very little.",
+      "without": "Loops are harder to start."
+    },
+    {
+      "name": "Vito, Thorn of the Dusk Rose",
+      "qty": 1,
+      "cost": "{2}{B}",
+      "mv": 3,
+      "type": "Legendary Creature — Vampire Cleric",
+      "text": "Whenever you gain life, target opponent loses that much life.\n{3}{B}{B}: Creatures you control gain lifelink until end of turn.",
+      "job": "lifeloop",
+      "also": [],
+      "quiz": true,
+      "role": "Three-mana drain half that can also give your creatures lifelink.",
+      "partners": [
+        "Exquisite Blood",
+        "Bloodthirsty Conqueror",
+        "Zulaport Cutthroat"
+      ],
+      "bad": "It dies to any creature removal.",
+      "without": "One fewer cheap drain half."
+    },
+    {
+      "name": "Volrath's Stronghold",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Legendary Land",
+      "text": "{T}: Add {C}.\n{1}{B}, {T}: Put target creature card from your graveyard on top of your library.",
+      "job": "tutor",
+      "also": [
+        "land"
+      ],
+      "quiz": true,
+      "role": "Puts a dead creature back on top of your library.",
+      "partners": [
+        "Putrid Goblin",
+        "Yawgmoth, Thran Physician",
+        "Gray Merchant of Asphodel"
+      ],
+      "bad": "It costs your next draw, and it makes only colorless mana.",
+      "without": "You lose a repeatable way to rebuild."
+    },
+    {
+      "name": "Yawgmoth, Thran Physician",
+      "qty": 1,
+      "cost": "{2}{B}{B}",
+      "mv": 4,
+      "type": "Legendary Creature — Human Cleric",
+      "text": "Protection from Humans\nPay 1 life, Sacrifice another creature: Put a -1/-1 counter on up to one target creature and draw a card.\n{B}{B}, Discard a card: Proliferate. (Choose any number of permanents and/or players, then give each another counter of each kind already there.)",
+      "job": "outlet",
+      "also": [
+        "draw",
+        "loop",
+        "answer"
+      ],
+      "quiz": true,
+      "role": "A free outlet that draws cards and removes the counters that block a second return.",
+      "partners": [
+        "Mikaeus, the Unhallowed",
+        "Blood Artist",
+        "Zulaport Cutthroat"
+      ],
+      "bad": "He is a Human, so Mikaeus does not give him undying. Each sacrifice costs 1 life.",
+      "without": "You lose a loop and your best draw outlet."
+    },
+    {
+      "name": "Zulaport Cutthroat",
+      "qty": 1,
+      "cost": "{1}{B}",
+      "mv": 2,
+      "type": "Creature — Human Rogue Ally",
+      "text": "Whenever this creature or another creature you control dies, each opponent loses 1 life and you gain 1 life.",
+      "job": "drain",
+      "also": [],
+      "quiz": true,
+      "role": "Cheap payoff: each creature of yours that dies drains every opponent for 1.",
+      "partners": [
+        "Gravecrawler",
+        "Ashnod's Altar",
+        "Warren Soultrader"
+      ],
+      "bad": "It is a Human, so Mikaeus does not bring it back.",
+      "without": "Fewer ways for a loop to kill the whole table."
+    },
+    {
+      "name": "Swamp",
+      "qty": 22,
+      "cost": "",
+      "mv": 0,
+      "type": "Basic Land — Swamp",
+      "text": "({T}: Add {B}.)",
+      "job": "land",
+      "also": [],
+      "quiz": false,
+      "role": "A black source that Lake of the Dead, Coffers and Crypt Ghast all need.",
+      "partners": [
+        "Lake of the Dead",
+        "Cabal Coffers",
+        "Crypt Ghast"
+      ],
+      "bad": "A hand of only Swamps does nothing.",
+      "without": "Black mana and every Swamp bonus get weaker."
+    },
+    {
+      "name": "Warren Soultrader",
+      "qty": 1,
+      "cost": "{2}{B}",
+      "mv": 3,
+      "type": "Creature — Zombie Goblin Wizard",
+      "text": "Pay 1 life, Sacrifice another creature: Create a Treasure token. (It's an artifact with \"{T}, Sacrifice this token: Add one mana of any color.\")",
+      "job": "outlet",
+      "also": [
+        "mana",
+        "loop"
+      ],
+      "quiz": true,
+      "role": "An outlet that turns another creature into a Treasure for 1 life. With Gravecrawler and a payoff that gains life, it wins.",
+      "partners": [
+        "Gravecrawler",
+        "Blood Artist",
+        "Pitiless Plunderer"
+      ],
+      "bad": "Each sacrifice costs 1 life, so without a payoff that gains life a loop runs you down.",
+      "without": "You lose the cheapest loop in the deck, the one with Gravecrawler."
+    },
+    {
+      "name": "Orcish Bowmasters",
+      "qty": 1,
+      "cost": "{1}{B}",
+      "mv": 2,
+      "type": "Creature — Orc Archer",
+      "text": "Flash\nWhen this creature enters and whenever an opponent draws a card except the first one they draw in each of their draw steps, this creature deals 1 damage to any target. Then amass Orcs 1.",
+      "job": "answer",
+      "also": [
+        "fodder",
+        "loop"
+      ],
+      "quiz": true,
+      "role": "Flash in for 1 damage and an Orc Army, and again on extra draws by opponents. With Deathmantle and Ashnod's Altar it wins alone.",
+      "partners": [
+        "Lurrus of the Dream-Den",
+        "Ashnod's Altar",
+        "Nim Deathmantle"
+      ],
+      "bad": "Without extra card draw from opponents it is one ping.",
+      "without": "Less answer to draw engines and to one-toughness creatures."
+    },
+    {
+      "name": "Grave Titan",
+      "qty": 1,
+      "cost": "{4}{B}{B}",
+      "mv": 6,
+      "type": "Creature — Giant",
+      "text": "Deathtouch\nWhenever this creature enters or attacks, create two 2/2 black Zombie creature tokens.",
+      "job": "finish",
+      "also": [
+        "fodder",
+        "loop"
+      ],
+      "quiz": true,
+      "role": "Arrives with two Zombies, and makes two more on each attack.",
+      "partners": [
+        "Reanimate",
+        "Nim Deathmantle",
+        "Ashnod's Altar"
+      ],
+      "bad": "Six mana to hard cast.",
+      "without": "One fewer finisher that leaves bodies behind."
+    },
+    {
+      "name": "Syr Konrad, the Grim",
+      "qty": 1,
+      "cost": "{3}{B}{B}",
+      "mv": 5,
+      "type": "Legendary Creature — Human Knight",
+      "text": "Whenever another creature dies, or a creature card is put into a graveyard from anywhere other than the battlefield, or a creature card leaves your graveyard, Syr Konrad deals 1 damage to each opponent.\n{1}{B}: Each player mills a card. (They each put the top card of their library into their graveyard.)",
+      "job": "drain",
+      "also": [
+        "finish"
+      ],
+      "quiz": true,
+      "role": "Damages each opponent when another creature dies, when a creature card is milled or discarded, and when one leaves your graveyard.",
+      "partners": [
+        "Gravecrawler",
+        "Warren Soultrader",
+        "The Masamune"
+      ],
+      "bad": "Five mana, a Human, and he gains you no life.",
+      "without": "You lose the payoff that also counts recasts and discards."
+    },
+    {
+      "name": "Grave Pact",
+      "qty": 1,
+      "cost": "{1}{B}{B}{B}",
+      "mv": 4,
+      "type": "Enchantment",
+      "text": "Whenever a creature you control dies, each other player sacrifices a creature of their choice.",
+      "job": "squeeze",
+      "also": [],
+      "quiz": true,
+      "role": "Each creature of yours that dies makes every other player sacrifice one.",
+      "partners": [
+        "Tergrid, God of Fright // Tergrid's Lantern",
+        "Viscera Seer",
+        "Bitterblossom"
+      ],
+      "bad": "It does nothing while opponents have no creatures.",
+      "without": "Your deaths stop clearing opposing boards."
+    },
+    {
+      "name": "Tergrid, God of Fright // Tergrid's Lantern",
+      "qty": 1,
+      "cost": "{3}{B}{B}",
+      "mv": 5,
+      "type": "Legendary Creature — God // Legendary Artifact",
+      "text": "Menace\nWhenever an opponent sacrifices a nontoken permanent or discards a permanent card, you may put that card from a graveyard onto the battlefield under your control.\n//\n{T}: Target player loses 3 life unless they sacrifice a nonland permanent of their choice or discard a card.\n{3}{B}: Untap Tergrid's Lantern.",
+      "job": "squeeze",
+      "also": [
+        "finish"
+      ],
+      "quiz": true,
+      "role": "Takes the nontoken permanents opponents sacrifice and the permanent cards they discard.",
+      "partners": [
+        "Grave Pact",
+        "Liliana of the Veil",
+        "Hypnotic Specter"
+      ],
+      "bad": "The creature side needs opponents who still have things to lose.",
+      "without": "What they sacrifice or discard stays in their graveyard."
+    },
+    {
+      "name": "Liliana of the Veil",
+      "qty": 1,
+      "cost": "{1}{B}{B}",
+      "mv": 3,
+      "type": "Legendary Planeswalker — Liliana",
+      "text": "+1: Each player discards a card.\n−2: Target player sacrifices a creature.\n−6: Separate all permanents target player controls into two piles. That player sacrifices all permanents in the pile of their choice.",
+      "job": "squeeze",
+      "also": [
+        "answer"
+      ],
+      "quiz": true,
+      "role": "Makes one player sacrifice a creature, or every player discard a card.",
+      "partners": [
+        "Tergrid, God of Fright // Tergrid's Lantern",
+        "Lurrus of the Dream-Den",
+        "Reanimate"
+      ],
+      "bad": "You discard to her +1 too, and three loyalty falls quickly without blockers.",
+      "without": "One fewer cheap way to strip hands and get past hexproof."
+    },
+    {
+      "name": "Infernal Grasp",
+      "qty": 1,
+      "cost": "{1}{B}",
+      "mv": 2,
+      "type": "Instant",
+      "text": "Destroy target creature. You lose 2 life.",
+      "job": "answer",
+      "also": [],
+      "quiz": true,
+      "role": "Two-mana instant that destroys any creature.",
+      "partners": [
+        "Gravecrawler",
+        "Zulaport Cutthroat"
+      ],
+      "bad": "It costs you 2 life.",
+      "without": "One fewer cheap instant answer."
+    },
+    {
+      "name": "Ritual of the Machine",
+      "qty": 1,
+      "cost": "{2}{B}{B}",
+      "mv": 4,
+      "type": "Sorcery",
+      "text": "As an additional cost to cast this spell, sacrifice a creature.\nGain control of target nonartifact, nonblack creature.",
+      "job": "answer",
+      "also": [
+        "outlet"
+      ],
+      "quiz": true,
+      "role": "Sacrifices a creature to take an opposing nonartifact, nonblack creature for good.",
+      "partners": [
+        "Gravecrawler",
+        "Putrid Goblin",
+        "Blood Artist"
+      ],
+      "bad": "It is a sorcery, needs a creature to sacrifice, and cannot take black or artifact creatures.",
+      "without": "You lose removal that also gives you the creature."
+    },
+    {
+      "name": "Reanimate",
+      "qty": 1,
+      "cost": "{B}",
+      "mv": 1,
+      "type": "Sorcery",
+      "text": "Put target creature card from a graveyard onto the battlefield under your control. You lose life equal to that card's mana value.",
+      "job": "tutor",
+      "also": [],
+      "quiz": true,
+      "role": "Returns a creature from any graveyard for one mana.",
+      "partners": [
+        "Mikaeus, the Unhallowed",
+        "Grave Titan",
+        "Gray Merchant of Asphodel"
+      ],
+      "bad": "You lose life equal to its mana value: 6 for Mikaeus.",
+      "without": "One fewer way to get Mikaeus back."
+    },
+    {
+      "name": "Animate Dead",
+      "qty": 1,
+      "cost": "{1}{B}",
+      "mv": 2,
+      "type": "Enchantment — Aura",
+      "text": "Enchant creature card in a graveyard\nWhen this Aura enters, if it's on the battlefield, it loses \"enchant creature card in a graveyard\" and gains \"enchant creature put onto the battlefield with this Aura.\" Return enchanted creature card to the battlefield under your control and attach this Aura to it. When this Aura leaves the battlefield, that creature's controller sacrifices it.\nEnchanted creature gets -1/-0.",
+      "job": "tutor",
+      "also": [],
+      "quiz": true,
+      "role": "Returns a creature from any graveyard for two mana, and Lurrus can cast it again.",
+      "partners": [
+        "Lurrus of the Dream-Den",
+        "Mikaeus, the Unhallowed",
+        "Grave Titan"
+      ],
+      "bad": "If the Aura is removed, you sacrifice the creature.",
+      "without": "You lose the reanimation that Lurrus can repeat."
+    },
+    {
+      "name": "The Masamune",
+      "qty": 1,
+      "cost": "{3}",
+      "mv": 3,
+      "type": "Legendary Artifact — Equipment",
+      "text": "As long as equipped creature is attacking, it has first strike and must be blocked if able.\nEquipped creature has \"If a creature dying causes a triggered ability of this creature or an emblem you own to trigger, that ability triggers an additional time.\"\nEquip {2}",
+      "job": "drain",
+      "also": [],
+      "quiz": true,
+      "role": "Doubles the death triggers of the creature that carries it, so Blood Artist drains 2 for each death.",
+      "partners": [
+        "Blood Artist",
+        "Zulaport Cutthroat",
+        "Syr Konrad, the Grim"
+      ],
+      "bad": "Three mana and {2} to equip. It does nothing for Grave Pact, which is not a creature.",
+      "without": "Each death drains less."
+    }
+  ],
+  "checklist": {
+    "blue": [
+      "Swamp",
+      "Urborg, Tomb of Yawgmoth",
+      "Barren Moor",
+      "Desert of the Glorified",
+      "Polluted Mire",
+      "Takenuma, Abandoned Mire",
+      "Chrome Mox"
+    ],
+    "blue_label": "Black source",
+    "rock": [
+      "Sol Ring",
+      "Mana Vault",
+      "Chrome Mox",
+      "The Soul Stone",
+      "Jet Medallion"
+    ],
+    "tutor": [
+      "Demonic Tutor",
+      "Diabolic Intent",
+      "Vampiric Tutor",
+      "Imperial Seal",
+      "Diabolic Tutor",
+      "Profane Tutor",
+      "Grim Servant"
+    ],
+    "engine": [
+      "Viscera Seer",
+      "Carrion Feeder",
+      "Ashnod's Altar",
+      "Phyrexian Altar",
+      "Yawgmoth, Thran Physician",
+      "Bitterblossom",
+      "Bitterbloom Bearer",
+      "Necropotence",
+      "Dark Confidant",
+      "Skullclamp",
+      "Warren Soultrader",
+      "Grave Pact"
+    ],
+    "combo": [
+      "Putrid Goblin",
+      "Plague Belcher",
+      "Nim Deathmantle",
+      "Priest of Gix",
+      "Phyrexian Altar",
+      "Ashnod's Altar",
+      "Yawgmoth, Thran Physician",
+      "Exquisite Blood",
+      "Bloodthirsty Conqueror",
+      "Vito, Thorn of the Dusk Rose",
+      "Sanguine Bond",
+      "Warren Soultrader",
+      "Gravecrawler",
+      "Mikaeus, the Unhallowed",
+      "Marauding Blight-Priest"
+    ],
+    "pairs": [
+      {
+        "piece": "Putrid Goblin",
+        "tutor": "Demonic Tutor"
+      },
+      {
+        "piece": "Putrid Goblin",
+        "tutor": "Diabolic Tutor"
+      },
+      {
+        "piece": "Putrid Goblin",
+        "tutor": "Diabolic Intent"
+      },
+      {
+        "piece": "Putrid Goblin",
+        "tutor": "Vampiric Tutor"
+      },
+      {
+        "piece": "Putrid Goblin",
+        "tutor": "Imperial Seal"
+      },
+      {
+        "piece": "Plague Belcher",
+        "tutor": "Demonic Tutor"
+      },
+      {
+        "piece": "Plague Belcher",
+        "tutor": "Diabolic Tutor"
+      },
+      {
+        "piece": "Plague Belcher",
+        "tutor": "Diabolic Intent"
+      },
+      {
+        "piece": "Plague Belcher",
+        "tutor": "Vampiric Tutor"
+      },
+      {
+        "piece": "Plague Belcher",
+        "tutor": "Imperial Seal"
+      },
+      {
+        "piece": "Nim Deathmantle",
+        "tutor": "Demonic Tutor"
+      },
+      {
+        "piece": "Nim Deathmantle",
+        "tutor": "Diabolic Tutor"
+      },
+      {
+        "piece": "Nim Deathmantle",
+        "tutor": "Diabolic Intent"
+      },
+      {
+        "piece": "Nim Deathmantle",
+        "tutor": "Vampiric Tutor"
+      },
+      {
+        "piece": "Nim Deathmantle",
+        "tutor": "Imperial Seal"
+      },
+      {
+        "piece": "Priest of Gix",
+        "tutor": "Demonic Tutor"
+      },
+      {
+        "piece": "Priest of Gix",
+        "tutor": "Diabolic Tutor"
+      },
+      {
+        "piece": "Priest of Gix",
+        "tutor": "Diabolic Intent"
+      },
+      {
+        "piece": "Priest of Gix",
+        "tutor": "Vampiric Tutor"
+      },
+      {
+        "piece": "Priest of Gix",
+        "tutor": "Imperial Seal"
+      },
+      {
+        "piece": "Phyrexian Altar",
+        "tutor": "Demonic Tutor"
+      },
+      {
+        "piece": "Phyrexian Altar",
+        "tutor": "Diabolic Tutor"
+      },
+      {
+        "piece": "Phyrexian Altar",
+        "tutor": "Diabolic Intent"
+      },
+      {
+        "piece": "Phyrexian Altar",
+        "tutor": "Vampiric Tutor"
+      },
+      {
+        "piece": "Phyrexian Altar",
+        "tutor": "Imperial Seal"
+      },
+      {
+        "piece": "Ashnod's Altar",
+        "tutor": "Demonic Tutor"
+      },
+      {
+        "piece": "Ashnod's Altar",
+        "tutor": "Diabolic Tutor"
+      },
+      {
+        "piece": "Ashnod's Altar",
+        "tutor": "Diabolic Intent"
+      },
+      {
+        "piece": "Ashnod's Altar",
+        "tutor": "Vampiric Tutor"
+      },
+      {
+        "piece": "Ashnod's Altar",
+        "tutor": "Imperial Seal"
+      },
+      {
+        "piece": "Yawgmoth, Thran Physician",
+        "tutor": "Demonic Tutor"
+      },
+      {
+        "piece": "Yawgmoth, Thran Physician",
+        "tutor": "Diabolic Tutor"
+      },
+      {
+        "piece": "Yawgmoth, Thran Physician",
+        "tutor": "Diabolic Intent"
+      },
+      {
+        "piece": "Yawgmoth, Thran Physician",
+        "tutor": "Vampiric Tutor"
+      },
+      {
+        "piece": "Yawgmoth, Thran Physician",
+        "tutor": "Imperial Seal"
+      },
+      {
+        "piece": "Exquisite Blood",
+        "tutor": "Demonic Tutor"
+      },
+      {
+        "piece": "Exquisite Blood",
+        "tutor": "Diabolic Tutor"
+      },
+      {
+        "piece": "Exquisite Blood",
+        "tutor": "Diabolic Intent"
+      },
+      {
+        "piece": "Exquisite Blood",
+        "tutor": "Vampiric Tutor"
+      },
+      {
+        "piece": "Exquisite Blood",
+        "tutor": "Imperial Seal"
+      },
+      {
+        "piece": "Bloodthirsty Conqueror",
+        "tutor": "Demonic Tutor"
+      },
+      {
+        "piece": "Bloodthirsty Conqueror",
+        "tutor": "Diabolic Tutor"
+      },
+      {
+        "piece": "Bloodthirsty Conqueror",
+        "tutor": "Diabolic Intent"
+      },
+      {
+        "piece": "Bloodthirsty Conqueror",
+        "tutor": "Vampiric Tutor"
+      },
+      {
+        "piece": "Bloodthirsty Conqueror",
+        "tutor": "Imperial Seal"
+      },
+      {
+        "piece": "Vito, Thorn of the Dusk Rose",
+        "tutor": "Demonic Tutor"
+      },
+      {
+        "piece": "Vito, Thorn of the Dusk Rose",
+        "tutor": "Diabolic Tutor"
+      },
+      {
+        "piece": "Vito, Thorn of the Dusk Rose",
+        "tutor": "Diabolic Intent"
+      },
+      {
+        "piece": "Vito, Thorn of the Dusk Rose",
+        "tutor": "Vampiric Tutor"
+      },
+      {
+        "piece": "Vito, Thorn of the Dusk Rose",
+        "tutor": "Imperial Seal"
+      },
+      {
+        "piece": "Sanguine Bond",
+        "tutor": "Demonic Tutor"
+      },
+      {
+        "piece": "Sanguine Bond",
+        "tutor": "Diabolic Tutor"
+      },
+      {
+        "piece": "Sanguine Bond",
+        "tutor": "Diabolic Intent"
+      },
+      {
+        "piece": "Sanguine Bond",
+        "tutor": "Vampiric Tutor"
+      },
+      {
+        "piece": "Sanguine Bond",
+        "tutor": "Imperial Seal"
+      },
+      {
+        "piece": "Warren Soultrader",
+        "tutor": "Demonic Tutor"
+      },
+      {
+        "piece": "Warren Soultrader",
+        "tutor": "Diabolic Tutor"
+      },
+      {
+        "piece": "Warren Soultrader",
+        "tutor": "Diabolic Intent"
+      },
+      {
+        "piece": "Warren Soultrader",
+        "tutor": "Vampiric Tutor"
+      },
+      {
+        "piece": "Warren Soultrader",
+        "tutor": "Imperial Seal"
+      },
+      {
+        "piece": "Gravecrawler",
+        "tutor": "Demonic Tutor"
+      },
+      {
+        "piece": "Gravecrawler",
+        "tutor": "Diabolic Tutor"
+      },
+      {
+        "piece": "Gravecrawler",
+        "tutor": "Diabolic Intent"
+      },
+      {
+        "piece": "Gravecrawler",
+        "tutor": "Vampiric Tutor"
+      },
+      {
+        "piece": "Gravecrawler",
+        "tutor": "Imperial Seal"
+      },
+      {
+        "piece": "Mikaeus, the Unhallowed",
+        "tutor": "Demonic Tutor"
+      },
+      {
+        "piece": "Mikaeus, the Unhallowed",
+        "tutor": "Diabolic Tutor"
+      },
+      {
+        "piece": "Mikaeus, the Unhallowed",
+        "tutor": "Diabolic Intent"
+      },
+      {
+        "piece": "Mikaeus, the Unhallowed",
+        "tutor": "Vampiric Tutor"
+      },
+      {
+        "piece": "Mikaeus, the Unhallowed",
+        "tutor": "Imperial Seal"
+      },
+      {
+        "piece": "Marauding Blight-Priest",
+        "tutor": "Demonic Tutor"
+      },
+      {
+        "piece": "Marauding Blight-Priest",
+        "tutor": "Diabolic Tutor"
+      },
+      {
+        "piece": "Marauding Blight-Priest",
+        "tutor": "Diabolic Intent"
+      },
+      {
+        "piece": "Marauding Blight-Priest",
+        "tutor": "Vampiric Tutor"
+      },
+      {
+        "piece": "Marauding Blight-Priest",
+        "tutor": "Imperial Seal"
+      }
+    ],
+    "lands": {
+      "min": 2,
+      "rocks_for_one": 2,
+      "max": 5
+    },
+    "note": "Ship over five lands, or under two without two rocks you can cast. A black source with Dark Ritual and Necropotence is a keep, and so is an untapped black land with Vampiric Tutor and Necropotence. Chrome Mox is black only if you can exile a black card. The guide also keeps two or three lands with a cheap body or outlet, and ships four or more cards that need {B}{B}{B}.",
+    "check_mana": true,
+    "weak_blue": [
+      "Chrome Mox"
+    ],
+    "starts": [
+      {
+        "all": [
+          "Dark Ritual",
+          "Necropotence"
+        ],
+        "any": [
+          "Swamp",
+          "Urborg, Tomb of Yawgmoth",
+          "Barren Moor",
+          "Desert of the Glorified",
+          "Polluted Mire",
+          "Takenuma, Abandoned Mire",
+          "Chrome Mox"
+        ]
+      },
+      {
+        "all": [
+          "Vampiric Tutor",
+          "Necropotence"
+        ],
+        "any": [
+          "Swamp",
+          "Urborg, Tomb of Yawgmoth",
+          "Barren Moor",
+          "Desert of the Glorified",
+          "Polluted Mire",
+          "Takenuma, Abandoned Mire"
+        ]
+      }
+    ]
+  },
+  "hands": [
+    {
+      "id": "a01",
+      "cards": [
+        "Swamp",
+        "Swamp",
+        "Sol Ring",
+        "Viscera Seer",
+        "Gravecrawler",
+        "Demonic Tutor",
+        "Blood Artist"
+      ],
+      "call": "keep",
+      "plan": "Turn 1: Swamp, Sol Ring. Turn 2: Swamp, Viscera Seer and Blood Artist. Turn 3: Demonic Tutor and Gravecrawler.",
+      "why": "Fast mana, an outlet, a payoff, a body and a tutor. Everything a loop needs is here or one card away.",
+      "open": false
+    },
+    {
+      "id": "a02",
+      "cards": [
+        "Swamp",
+        "Blood Artist",
+        "Zulaport Cutthroat",
+        "Syr Konrad, the Grim",
+        "Sanguine Bond",
+        "Bloodletter of Aclazotz",
+        "Mirkwood Bats"
+      ],
+      "call": "ship",
+      "plan": "Turn 2 at best: one payoff, if you draw a second land.",
+      "why": "One land and six payoffs. There is nothing to sacrifice and no way to sacrifice it.",
+      "open": false
+    },
+    {
+      "id": "a03",
+      "cards": [
+        "Ancient Tomb",
+        "Phyrexian Tower",
+        "Sol Ring",
+        "Mana Vault",
+        "Yawgmoth, Thran Physician",
+        "Necropotence",
+        "Gray Merchant of Asphodel"
+      ],
+      "call": "ship",
+      "plan": "You can make lots of colorless mana and cast none of the black cards.",
+      "why": "No black source. Phyrexian Tower makes {B} only by sacrificing a creature you do not have. This is the trap hand.",
+      "open": false
+    },
+    {
+      "id": "a04",
+      "cards": [
+        "Swamp",
+        "Swamp",
+        "Lake of the Dead",
+        "Putrid Goblin",
+        "Viscera Seer",
+        "Mikaeus, the Unhallowed",
+        "Blood Artist"
+      ],
+      "call": "keep",
+      "plan": "Turn 1: Seer. Turn 2: Putrid Goblin. Turn 3: tap a Swamp, play Lake sacrificing it, tap the other Swamp, sacrifice it to Lake, and cast Mikaeus. The Goblin now loops.",
+      "why": "This is Mikaeus on turn 3 with the outlet and the loop body already out. Add the payoff with your next two mana.",
+      "open": false
+    },
+    {
+      "id": "a05",
+      "cards": [
+        "Swamp",
+        "Swamp",
+        "Urborg, Tomb of Yawgmoth",
+        "Cabal Coffers",
+        "Desert of the Glorified",
+        "Phyrexian Tower",
+        "Dark Ritual"
+      ],
+      "call": "ship",
+      "plan": "Lands and a Ritual with nothing to spend them on.",
+      "why": "Six lands and no spell that does anything. Even Lurrus off the Ritual would find an empty graveyard.",
+      "open": false
+    },
+    {
+      "id": "a06",
+      "cards": [
+        "Swamp",
+        "Polluted Mire",
+        "Dark Ritual",
+        "Necropotence",
+        "Gravecrawler",
+        "Phyrexian Altar",
+        "Demonic Tutor"
+      ],
+      "call": "keep",
+      "plan": "Turn 1: Swamp, Dark Ritual, Necropotence. Pay about five life and keep the best seven. Later turns: Gravecrawler, Phyrexian Altar, and a tutor for a Zombie.",
+      "why": "Necropotence on turn 1 buries the table in cards, and you already hold two loop pieces.",
+      "open": false
+    },
+    {
+      "id": "a07",
+      "cards": [
+        "Swamp",
+        "Exquisite Blood",
+        "Sheoldred, the Apocalypse",
+        "Gray Merchant of Asphodel",
+        "Bolas's Citadel",
+        "Grave Titan",
+        "K'rrik, Son of Yawgmoth"
+      ],
+      "call": "ship",
+      "plan": "Nothing to cast for many turns.",
+      "why": "One land and only expensive cards. Good cards, wrong hand.",
+      "open": false
+    },
+    {
+      "id": "a08",
+      "cards": [
+        "Swamp",
+        "Swamp",
+        "Bitterblossom",
+        "Viscera Seer",
+        "Zulaport Cutthroat",
+        "Desert of the Glorified",
+        "Phyrexian Altar"
+      ],
+      "call": "keep",
+      "plan": "Turn 1: Seer. Turn 2: Bitterblossom. Turn 3: Desert of the Glorified tapped, then Zulaport Cutthroat off the Swamps. Turn 4: Phyrexian Altar.",
+      "why": "Three lands, a free outlet, a body that never stops and a payoff. It is slow to win but it builds every turn.",
+      "open": false
+    },
+    {
+      "id": "a09",
+      "cards": [
+        "Swamp",
+        "Demonic Tutor",
+        "Vampiric Tutor",
+        "Diabolic Tutor",
+        "Necropotence",
+        "Yawgmoth, Thran Physician",
+        "Infernal Grasp"
+      ],
+      "call": "keep",
+      "plan": "Turn 1: Swamp, Vampiric Tutor for Dark Ritual. Turn 2: draw the Ritual, cast it off the Swamp, then Necropotence. Pay 5 to 10 life for cards at your end step.",
+      "why": "Vampiric Tutor finds the missing mana. This hand casts Necropotence on turn 2 without drawing another land.",
+      "open": false
+    },
+    {
+      "id": "a10",
+      "cards": [
+        "Swamp",
+        "Sol Ring",
+        "Chrome Mox",
+        "Infernal Grasp",
+        "Putrid Goblin",
+        "Demonic Tutor",
+        "Viscera Seer"
+      ],
+      "call": "keep",
+      "plan": "Turn 1: Swamp, Chrome Mox exiling Infernal Grasp, Sol Ring and Viscera Seer. Turn 2: Putrid Goblin and Demonic Tutor.",
+      "why": "One land is enough here: the Mox is a second black source and Sol Ring pays the rest. Outlet, loop body and tutor by turn 2.",
+      "open": false
+    },
+    {
+      "id": "a11",
+      "cards": [
+        "Swamp",
+        "Urborg, Tomb of Yawgmoth",
+        "Chrome Mox",
+        "Dark Confidant",
+        "Infernal Grasp",
+        "Profane Tutor",
+        "Gray Merchant of Asphodel"
+      ],
+      "call": "keep",
+      "plan": "Turn 1: Swamp, Chrome Mox exiling Infernal Grasp, Dark Confidant. Turn 2: Urborg, and suspend Profane Tutor.",
+      "why": "Two lands, a rock, early card draw and a tutor. The Mox needs a spare black card and you have one.",
+      "open": false
+    },
+    {
+      "id": "a12",
+      "cards": [
+        "Barren Moor",
+        "Desert of the Glorified",
+        "Grave Pact",
+        "Marauding Blight-Priest",
+        "Nim Deathmantle",
+        "Grave Titan",
+        "Ad Nauseam"
+      ],
+      "call": "ship",
+      "plan": "Turn 1: Barren Moor tapped. Turn 2: Desert of the Glorified tapped, with one mana and nothing to spend it on.",
+      "why": "Close, but both lands enter tapped, there is no rock, no free outlet and no tutor.",
+      "open": false
+    },
+    {
+      "id": "a13",
+      "cards": [
+        "Swamp",
+        "Swamp",
+        "Carrion Feeder",
+        "Gravecrawler",
+        "Vengeful Bloodwitch",
+        "Pawn of Ulamog",
+        "Infernal Grasp"
+      ],
+      "call": "keep",
+      "plan": "Turn 1: Carrion Feeder. Turn 2: Vengeful Bloodwitch. Turn 3: Gravecrawler, or Pawn of Ulamog if the third land makes mana that turn. A cycling land enters tapped, and Coffers adds nothing yet.",
+      "why": "Two lands, a one-mana outlet, a drain and a body that comes back. A third land makes this strong.",
+      "open": false
+    },
+    {
+      "id": "a14",
+      "cards": [
+        "Swamp",
+        "Polluted Mire",
+        "The Soul Stone",
+        "Imperial Seal",
+        "Grim Servant",
+        "Exquisite Blood",
+        "Bitter Triumph"
+      ],
+      "call": "keep",
+      "plan": "Turn 1: Polluted Mire. Turn 2: Swamp, The Soul Stone. Turn 3: Imperial Seal, keeping two mana for Bitter Triumph.",
+      "why": "Two lands, a black rock and a tutor, with an answer for early trouble. Fetch a drain half for Exquisite Blood.",
+      "open": false
+    },
+    {
+      "id": "a15",
+      "cards": [
+        "Swamp",
+        "Swamp",
+        "Swamp",
+        "Skullclamp",
+        "Grave Titan",
+        "Ritual of the Machine",
+        "Ad Nauseam"
+      ],
+      "call": "ship",
+      "plan": "Turn 1: Skullclamp with no one to wear it. Turn 3: Lurrus, with nothing in the graveyard to cast.",
+      "why": "Lands are fine, but there is no cheap body, no free outlet and no tutor.",
+      "open": false
+    }
+  ],
+  "third": {
+    "title": "Find the missing piece",
+    "intro": "A loop, a tutor or a draw. Find what completes it, and decide if it is time to go.",
+    "items": [
+      {
+        "id": "k01",
+        "board": [
+          "Mikaeus, the Unhallowed",
+          "Putrid Goblin",
+          "Blood Artist"
+        ],
+        "hand": [],
+        "mana": "{1}{B} for Diabolic Intent and {B} more.",
+        "tutor": "Diabolic Intent",
+        "question": "You sacrifice the Goblin to Diabolic Intent and it comes straight back. What do you fetch?",
+        "options": [
+          "Vengeful Bloodwitch",
+          "Viscera Seer",
+          "Skullclamp",
+          "Carrion Feeder",
+          "Phyrexian Tower"
+        ],
+        "best": "Viscera Seer",
+        "ok": [
+          "Carrion Feeder"
+        ],
+        "why": "With Mikaeus out the Goblin swaps persist and undying forever. It only needs a free outlet, and Blood Artist kills the table.",
+        "wrong": {
+          "Vengeful Bloodwitch": "It is a second drain. You already have Blood Artist, and nothing here sacrifices the Goblin.",
+          "Phyrexian Tower": "It taps to sacrifice, so it works once a turn.",
+          "Skullclamp": "The Goblin survives being equipped while Mikaeus is out, so Skullclamp is not an outlet here."
+        },
+        "open": false
+      },
+      {
+        "id": "k02",
+        "board": [
+          "Putrid Goblin",
+          "Viscera Seer",
+          "Blood Artist"
+        ],
+        "hand": [],
+        "mana": "Six black mana.",
+        "tutor": "",
+        "question": "Which of these makes the Goblin loop endless?",
+        "options": [
+          "Mikaeus, the Unhallowed",
+          "Yawgmoth, Thran Physician",
+          "Ashnod's Altar",
+          "Nim Deathmantle"
+        ],
+        "best": "Mikaeus, the Unhallowed",
+        "ok": [],
+        "why": "Persist and undying take turns, so the Goblin never stays dead. Blood Artist then kills everyone.",
+        "wrong": {
+          "Nim Deathmantle": "Viscera Seer makes no mana, so you cannot keep paying {4}.",
+          "Yawgmoth, Thran Physician": "Yawgmoth's counter is -1/-1, the very counter that stops persist.",
+          "Ashnod's Altar": "It is a second outlet. After one persist the Goblin still stays dead."
+        },
+        "open": false,
+        "situation": "The Goblin has persisted once and has a -1/-1 counter."
+      },
+      {
+        "id": "k03",
+        "board": [
+          "Mikaeus, the Unhallowed",
+          "Plague Belcher",
+          "Viscera Seer"
+        ],
+        "hand": [],
+        "mana": "{1}{B} for the tutor and {1}{B}{B} more.",
+        "tutor": "Demonic Tutor",
+        "question": "The Belcher loop works, but nothing drains yet. What do you fetch?",
+        "options": [
+          "Mirkwood Bats",
+          "Putrid Goblin",
+          "Pawn of Ulamog",
+          "Blood Artist"
+        ],
+        "best": "Blood Artist",
+        "ok": [
+          "Putrid Goblin"
+        ],
+        "why": "Belcher puts its counters on itself and keeps returning. Its drain ignores its own death, so it needs another payoff.",
+        "wrong": {
+          "Mirkwood Bats": "This loop makes no token, and the Bats cost four.",
+          "Pawn of Ulamog": "You get endless Spawn tokens, but nothing drains."
+        },
+        "open": false
+      },
+      {
+        "id": "k04",
+        "board": [
+          "Mikaeus, the Unhallowed",
+          "Yawgmoth, Thran Physician",
+          "Zulaport Cutthroat"
+        ],
+        "hand": [
+          "Blood Artist"
+        ],
+        "mana": "{1}{B} for the tutor and {1}{B}{B} more.",
+        "tutor": "Demonic Tutor",
+        "question": "Blood Artist is one body for the Yawgmoth loop. What do you fetch as the other?",
+        "options": [
+          "Viscera Seer",
+          "Bitterblossom",
+          "Priest of Gix",
+          "Dark Confidant",
+          "Gravecrawler"
+        ],
+        "best": "Viscera Seer",
+        "ok": [
+          "Gravecrawler"
+        ],
+        "why": "Sacrifice one body and put Yawgmoth's -1/-1 counter on the other, so it can return again. The Seer is also a spare outlet.",
+        "wrong": {
+          "Priest of Gix": "Priest of Gix is a Human, so Mikaeus does not give it undying.",
+          "Dark Confidant": "Dark Confidant is a Human, so it stays dead.",
+          "Bitterblossom": "Its tokens never come back, and the first one arrives at your next upkeep."
+        },
+        "open": false
+      },
+      {
+        "id": "k05",
+        "board": [
+          "Mikaeus, the Unhallowed",
+          "Yawgmoth, Thran Physician",
+          "Blood Artist",
+          "Priest of Gix"
+        ],
+        "hand": [],
+        "mana": "Not needed.",
+        "tutor": "",
+        "question": "Is this a loop?",
+        "options": [
+          "No: one of the bodies has to be Mikaeus",
+          "No: Priest of Gix is a Human and never comes back",
+          "Yes: Yawgmoth is the second body",
+          "Yes: the counter moves between Priest and Artist"
+        ],
+        "best": "No: Priest of Gix is a Human and never comes back",
+        "ok": [],
+        "why": "Yawgmoth needs two non-Human bodies. Priest has no undying, and a -1/-1 counter just kills it.",
+        "wrong": {
+          "Yes: the counter moves between Priest and Artist": "Priest has 1 toughness and no Mikaeus bonus, so the first counter kills it.",
+          "Yes: Yawgmoth is the second body": "Yawgmoth sacrifices only another creature, and is a Human too.",
+          "No: one of the bodies has to be Mikaeus": "Mikaeus cannot be one: undying goes only to your other creatures."
+        },
+        "open": false
+      },
+      {
+        "id": "k06",
+        "board": [
+          "Exquisite Blood",
+          "Zulaport Cutthroat",
+          "Viscera Seer"
+        ],
+        "hand": [],
+        "mana": "{1}{B} for the tutor and {2}{B} more.",
+        "tutor": "Demonic Tutor",
+        "question": "Exquisite Blood is out. What completes a win this turn?",
+        "options": [
+          "Bloodletter of Aclazotz",
+          "Vito, Thorn of the Dusk Rose",
+          "Sanguine Bond",
+          "Bloodthirsty Conqueror",
+          "Marauding Blight-Priest"
+        ],
+        "best": "Vito, Thorn of the Dusk Rose",
+        "ok": [
+          "Marauding Blight-Priest"
+        ],
+        "why": "One gain half and one drain half loop on their own. Sacrifice any creature to start it.",
+        "wrong": {
+          "Bloodthirsty Conqueror": "It is a second gain half, and it costs five.",
+          "Bloodletter of Aclazotz": "It doubles losses but never turns your gain into a loss.",
+          "Sanguine Bond": "It is the right kind of card, but it costs five and you have three."
+        },
+        "open": false
+      },
+      {
+        "id": "k07",
+        "board": [
+          "Vito, Thorn of the Dusk Rose",
+          "Sanguine Bond"
+        ],
+        "hand": [],
+        "mana": "{1}{B} for the tutor and {3}{B}{B} more.",
+        "tutor": "Demonic Tutor",
+        "question": "Two life cards are out and nothing is looping. What do you fetch?",
+        "options": [
+          "Marauding Blight-Priest",
+          "Syr Konrad, the Grim",
+          "Sheoldred, the Apocalypse",
+          "Bloodthirsty Conqueror",
+          "Exquisite Blood"
+        ],
+        "best": "Exquisite Blood",
+        "ok": [
+          "Bloodthirsty Conqueror"
+        ],
+        "why": "Both are drain halves. You need a gain half: the enchantment is harder to remove. Any attack that connects then starts it.",
+        "wrong": {
+          "Sheoldred, the Apocalypse": "It gains life only when you draw, so it does not loop.",
+          "Syr Konrad, the Grim": "He deals damage on deaths, but nothing turns opponents losing life into your gain.",
+          "Marauding Blight-Priest": "It is a third drain half."
+        },
+        "open": false
+      },
+      {
+        "id": "k08",
+        "board": [
+          "Priest of Gix",
+          "Ashnod's Altar",
+          "Blood Artist"
+        ],
+        "hand": [],
+        "mana": "{1}{B} for the tutor and {2}{B}{B} more.",
+        "tutor": "Demonic Tutor",
+        "question": "What do you fetch?",
+        "options": [
+          "Pitiless Plunderer",
+          "Warren Soultrader",
+          "Nim Deathmantle",
+          "Phyrexian Altar"
+        ],
+        "best": "Nim Deathmantle",
+        "ok": [],
+        "why": "Sacrifice Priest, pay {4} to return it, and it makes {B}{B}{B} again. Each pass is a drain and one spare {B}.",
+        "wrong": {
+          "Phyrexian Altar": "A second outlet. Nothing brings Priest back.",
+          "Pitiless Plunderer": "One Treasure, and then Priest stays in the graveyard.",
+          "Warren Soultrader": "One Treasure for 1 life, and Priest stays in the graveyard."
+        },
+        "open": false
+      },
+      {
+        "id": "k09",
+        "board": [
+          "Priest of Gix",
+          "Ashnod's Altar",
+          "Nim Deathmantle",
+          "Bastion of Remembrance"
+        ],
+        "hand": [],
+        "mana": "No untapped mana and nothing floating.",
+        "tutor": "",
+        "question": "Is it time to go?",
+        "options": [
+          "Equip Deathmantle to Priest first",
+          "Not yet: the first return needs {2} more",
+          "Never: this loop only breaks even",
+          "Go: sacrifice Priest now"
+        ],
+        "best": "Not yet: the first return needs {2} more",
+        "ok": [],
+        "why": "The Altar gives {C}{C} and Deathmantle asks {4}. Once you have {2} to spare, the loop pays for itself.",
+        "wrong": {
+          "Go: sacrifice Priest now": "You get {C}{C}, cannot pay {4}, and Priest stays in the graveyard.",
+          "Equip Deathmantle to Priest first": "Equip costs {4}, and you have no mana.",
+          "Never: this loop only breaks even": "It gains one {B} each pass once it is running."
+        },
+        "open": false,
+        "situation": "Priest is your only creature. Bastion's Soldier token is gone."
+      },
+      {
+        "id": "k10",
+        "board": [
+          "Priest of Gix",
+          "Ashnod's Altar",
+          "Nim Deathmantle",
+          "Bastion of Remembrance",
+          "Viscera Seer"
+        ],
+        "hand": [],
+        "mana": "No untapped mana and nothing floating.",
+        "tutor": "",
+        "question": "Is it time to go?",
+        "options": [
+          "Go: sacrifice the Seer first, then Priest",
+          "No: the Seer has to survive as the outlet",
+          "Go: sacrifice Priest first and keep the Seer",
+          "Not yet: you need {2} from your lands"
+        ],
+        "best": "Go: sacrifice the Seer first, then Priest",
+        "ok": [],
+        "why": "The Seer gives {C}{C} and you let it stay dead. Priest gives {C}{C} more, which pays {4}. Priest returns with {B}{B}{B} and the loop runs.",
+        "wrong": {
+          "Not yet: you need {2} from your lands": "Any spare creature gives the Altar the same {C}{C}.",
+          "Go: sacrifice Priest first and keep the Seer": "You have {C}{C}, not {4}, when the return is offered, unless the Seer goes too.",
+          "No: the Seer has to survive as the outlet": "The Altar is the outlet. The Seer is just two spare mana here."
+        },
+        "open": false
+      },
+      {
+        "id": "k11",
+        "board": [
+          "Ashnod's Altar",
+          "Nim Deathmantle",
+          "Zulaport Cutthroat"
+        ],
+        "hand": [
+          "Priest of Gix"
+        ],
+        "mana": "{2}{B} untapped.",
+        "tutor": "",
+        "question": "Is it time to go?",
+        "options": [
+          "Wait for {2} more to pay the first return",
+          "Never: Priest is a Human and cannot come back",
+          "Wait a turn so you can equip Priest",
+          "Go: cast Priest and start now"
+        ],
+        "best": "Go: cast Priest and start now",
+        "ok": [],
+        "why": "Priest enters with {B}{B}{B}. Sacrifice it for {C}{C}, pay {4}, and it returns with {B}{B}{B} again.",
+        "wrong": {
+          "Wait for {2} more to pay the first return": "Priest's own mana covers it: three {B} and two {C} make five.",
+          "Wait a turn so you can equip Priest": "No equip is needed. Deathmantle returns it when it dies.",
+          "Never: Priest is a Human and cannot come back": "Deathmantle returns any nontoken creature. It is Mikaeus's gift of undying that skips Humans."
+        },
+        "open": false
+      },
+      {
+        "id": "k12",
+        "board": [
+          "Ashnod's Altar",
+          "Nim Deathmantle",
+          "Blood Artist"
+        ],
+        "hand": [],
+        "mana": "{1}{B} for the tutor and {2}{B}{B} more.",
+        "tutor": "Demonic Tutor",
+        "question": "No Mikaeus and no Priest. Which creature makes a loop?",
+        "options": [
+          "Pitiless Plunderer",
+          "Carrion Feeder",
+          "Pawn of Ulamog",
+          "Gravecrawler",
+          "Putrid Goblin"
+        ],
+        "best": "Putrid Goblin",
+        "ok": [
+          "Pawn of Ulamog"
+        ],
+        "why": "Two sacrifices of the Goblin make {4}: persist returns it once, then Deathmantle does, with no counter on it.",
+        "wrong": {
+          "Gravecrawler": "One death gives {2}, not {4}.",
+          "Pitiless Plunderer": "One Treasure and one death at the Altar make three mana, one short.",
+          "Carrion Feeder": "One death gives {2}, not {4}."
+        },
+        "open": false
+      },
+      {
+        "id": "k13",
+        "board": [
+          "Gravecrawler",
+          "Carrion Feeder",
+          "Zulaport Cutthroat"
+        ],
+        "hand": [],
+        "mana": "{1}{B} for the tutor and {3}{B} more.",
+        "tutor": "Demonic Tutor",
+        "question": "Gravecrawler and a Zombie are out. What do you fetch?",
+        "options": [
+          "Pitiless Plunderer",
+          "Nim Deathmantle",
+          "Phyrexian Altar",
+          "Ashnod's Altar",
+          "Skullclamp"
+        ],
+        "best": "Phyrexian Altar",
+        "ok": [
+          "Pitiless Plunderer"
+        ],
+        "why": "Each sacrifice makes {B}, which casts Gravecrawler again. Zulaport drains on every death. No Mikaeus needed.",
+        "wrong": {
+          "Ashnod's Altar": "{C}{C} cannot pay Gravecrawler's {B}.",
+          "Skullclamp": "You draw cards, but each recast still needs a new {B}.",
+          "Nim Deathmantle": "It costs {4} for each return, and Carrion Feeder makes no mana."
+        },
+        "open": false
+      },
+      {
+        "id": "k34",
+        "board": [
+          "The Masamune",
+          "Blood Artist",
+          "Gravecrawler",
+          "Viscera Seer",
+          "Grave Pact"
+        ],
+        "hand": [],
+        "mana": "{2} untapped.",
+        "tutor": "",
+        "question": "No loop is ready. Who carries The Masamune?",
+        "options": [
+          "Viscera Seer",
+          "Blood Artist",
+          "No one: Grave Pact already gets the bonus",
+          "Gravecrawler"
+        ],
+        "best": "Blood Artist",
+        "ok": [],
+        "why": "Its own trigger from each death happens twice: 2 drained and 2 gained.",
+        "wrong": {
+          "Viscera Seer": "The Seer has no trigger when a creature dies.",
+          "Gravecrawler": "Gravecrawler has no trigger when a creature dies.",
+          "No one: Grave Pact already gets the bonus": "The Masamune doubles triggers of the creature that carries it. Grave Pact is not a creature."
+        },
+        "open": false
+      },
+      {
+        "id": "k35",
+        "board": [
+          "Mikaeus, the Unhallowed",
+          "Gravecrawler",
+          "Phyrexian Altar",
+          "Blood Artist"
+        ],
+        "hand": [],
+        "mana": "No untapped mana.",
+        "tutor": "",
+        "question": "Your main phase, no mana open. Is this a loop?",
+        "options": [
+          "No: its +1/+1 counter stops it for good",
+          "No: you need {B} to start",
+          "No: you need another Zombie",
+          "Yes: each sacrifice makes the {B} that casts it again"
+        ],
+        "best": "Yes: each sacrifice makes the {B} that casts it again",
+        "ok": [],
+        "why": "Sacrifice it for {B}, undying returns it, sacrifice it again for {B}, then cast it for {B}. You gain one {B} each time around.",
+        "wrong": {
+          "No: its +1/+1 counter stops it for good": "The counter stops undying, but you can still cast it from the graveyard.",
+          "No: you need {B} to start": "The first sacrifice to the Altar makes it.",
+          "No: you need another Zombie": "Mikaeus is a Zombie."
+        },
+        "open": false
+      },
+      {
+        "id": "k16",
+        "board": [
+          "Gravecrawler",
+          "Carrion Feeder",
+          "Pitiless Plunderer",
+          "Ashnod's Altar"
+        ],
+        "hand": [],
+        "mana": "{1}{B} for Demonic Tutor, plus one extra {B}. The loop makes unlimited {C}.",
+        "tutor": "Demonic Tutor",
+        "question": "This loop makes mana but drains no one. What do you fetch?",
+        "options": [
+          "Mirkwood Bats",
+          "Exquisite Blood",
+          "Vengeful Bloodwitch",
+          "Sanguine Bond",
+          "Zulaport Cutthroat",
+          "Blood Artist",
+          "Gray Merchant of Asphodel"
+        ],
+        "best": "Zulaport Cutthroat",
+        "ok": [
+          "Blood Artist",
+          "Mirkwood Bats",
+          "Vengeful Bloodwitch"
+        ],
+        "why": "Zulaport drains every opponent each time one of your creatures dies. Pay its {B} with the extra mana and the rest with loop {C}. Every Treasure the loop makes is needed to cast Gravecrawler.",
+        "wrong": {
+          "Gray Merchant of Asphodel": "It drains once, when it enters.",
+          "Exquisite Blood": "A gain half with nothing that makes opponents lose life.",
+          "Sanguine Bond": "A drain half, and nothing here gains you life."
+        },
+        "open": false
+      },
+      {
+        "id": "k36",
+        "board": [
+          "Gravecrawler",
+          "Carrion Feeder",
+          "Phyrexian Altar",
+          "Pitiless Plunderer",
+          "Vengeful Bloodwitch"
+        ],
+        "hand": [],
+        "mana": "No untapped mana.",
+        "tutor": "",
+        "question": "No Blood Artist or Zulaport. Is it time to go?",
+        "options": [
+          "Go, and feed Carrion Feeder to the Altar first",
+          "Go: feed Gravecrawler to the Altar and recast it each time",
+          "Wait until you have {1}{B} open",
+          "Wait for Blood Artist or Zulaport"
+        ],
+        "best": "Go: feed Gravecrawler to the Altar and recast it each time",
+        "ok": [],
+        "why": "Each pass nets one Treasure and is one death, so Bloodwitch drains one opponent for 1 every time. Repeat until all of them are dead.",
+        "wrong": {
+          "Wait for Blood Artist or Zulaport": "Bloodwitch already is the drain.",
+          "Wait until you have {1}{B} open": "The loop makes its own mana.",
+          "Go, and feed Carrion Feeder to the Altar first": "Feeder is your other Zombie. Without one you cannot cast Gravecrawler from the graveyard."
+        },
+        "open": false
+      },
+      {
+        "id": "k18",
+        "board": [
+          "Mikaeus, the Unhallowed",
+          "Putrid Goblin",
+          "Blood Artist",
+          "Exquisite Blood"
+        ],
+        "hand": [],
+        "mana": "{1}{B} for the tutor and {2}{B} more.",
+        "tutor": "Demonic Tutor",
+        "question": "Two different wins are one card away. Which pick is most likely to work?",
+        "options": [
+          "Vito, Thorn of the Dusk Rose",
+          "Sanguine Bond",
+          "Viscera Seer",
+          "Yawgmoth, Thran Physician",
+          "Carrion Feeder"
+        ],
+        "best": "Viscera Seer",
+        "ok": [
+          "Carrion Feeder"
+        ],
+        "why": "It costs one mana, leaves two open, needs no attack and works at instant speed. Take the line with the fewest chances to stop it.",
+        "wrong": {
+          "Vito, Thorn of the Dusk Rose": "It also completes a win, but it costs three and still needs an attack or a death to start it.",
+          "Sanguine Bond": "It costs five and you have three.",
+          "Yawgmoth, Thran Physician": "It costs four and you have three."
+        },
+        "open": false
+      },
+      {
+        "id": "k19",
+        "board": [
+          "Exquisite Blood",
+          "Bitterblossom"
+        ],
+        "hand": [],
+        "mana": "{3}{B} for the Servant and {2}{B} more.",
+        "tutor": "Grim Servant",
+        "question": "Grim Servant enters. What completes the life loop this turn?",
+        "options": [
+          "Vito, Thorn of the Dusk Rose",
+          "Sanguine Bond",
+          "Bloodletter of Aclazotz",
+          "Bloodthirsty Conqueror",
+          "Marauding Blight-Priest"
+        ],
+        "best": "Vito, Thorn of the Dusk Rose",
+        "ok": [
+          "Marauding Blight-Priest"
+        ],
+        "why": "Your devotion is 3: Exquisite Blood, Bitterblossom and the Servant. That finds a three-drop. Then attack with the token to start.",
+        "wrong": {
+          "Sanguine Bond": "Its mana value is 5 and your devotion is 3.",
+          "Bloodletter of Aclazotz": "Its mana value is 4 and your devotion is 3. It is not a drain half either.",
+          "Bloodthirsty Conqueror": "It is a second gain half, and its mana value is 5."
+        },
+        "open": false,
+        "situation": "A Faerie Rogue token from an earlier turn can attack, and at least one opponent cannot block it."
+      },
+      {
+        "id": "k20",
+        "board": [
+          "Warren Soultrader",
+          "Gravecrawler"
+        ],
+        "hand": [],
+        "mana": "{1}{B} for the tutor and {2}{B} more.",
+        "tutor": "Demonic Tutor",
+        "question": "What do you fetch to win this turn?",
+        "options": [
+          "Zulaport Cutthroat",
+          "Syr Konrad, the Grim",
+          "Blood Artist",
+          "Mirkwood Bats",
+          "Bastion of Remembrance"
+        ],
+        "best": "Zulaport Cutthroat",
+        "ok": [
+          "Blood Artist",
+          "Bastion of Remembrance"
+        ],
+        "why": "Pay 1 life and sacrifice Gravecrawler for a Treasure, then use its {B} to cast Gravecrawler again. Zulaport drains the table and gives the life back.",
+        "wrong": {
+          "Syr Konrad, the Grim": "He costs five and you have three, and he gives no life back.",
+          "Mirkwood Bats": "They cost four and you have three, and they give no life back."
+        },
+        "open": false
+      },
+      {
+        "id": "k21",
+        "board": [
+          "Mikaeus, the Unhallowed",
+          "Yawgmoth, Thran Physician",
+          "Blood Artist",
+          "Gravecrawler"
+        ],
+        "hand": [],
+        "mana": "Nothing untapped.",
+        "tutor": "",
+        "question": "Is it time to go?",
+        "options": [
+          "Go: the loop is endless, so all three die",
+          "Wait for a second payoff",
+          "Go: kill one player, then stop",
+          "Go: drain until your library is empty"
+        ],
+        "best": "Wait for a second payoff",
+        "ok": [],
+        "why": "Each pass draws a card, so you get about 70 drains for 120 life. You kill one player and leave two. Your rule is to wait.",
+        "wrong": {
+          "Go: the loop is endless, so all three die": "The draw is not optional. Your library ends long before 120 drains.",
+          "Go: kill one player, then stop": "That leaves two opponents, so your rule says wait.",
+          "Go: drain until your library is empty": "You lose the game when you must draw from an empty library."
+        },
+        "open": false,
+        "situation": "Three opponents at 40 life. 70 cards in your library. Blood Artist is your only payoff."
+      },
+      {
+        "id": "k22",
+        "board": [
+          "Mikaeus, the Unhallowed",
+          "Yawgmoth, Thran Physician",
+          "Blood Artist",
+          "Gravecrawler"
+        ],
+        "hand": [],
+        "mana": "Nothing untapped.",
+        "tutor": "",
+        "question": "Is it time to go?",
+        "options": [
+          "Go: kill one, then stop",
+          "Wait for a second payoff",
+          "Go: split the drains between them",
+          "Go: drain until both are dead"
+        ],
+        "best": "Go: kill one, then stop",
+        "ok": [],
+        "why": "Killing one of two leaves one opponent. That is your line for running it.",
+        "wrong": {
+          "Wait for a second payoff": "Your rule: when the kill leaves one opponent, run it.",
+          "Go: split the drains between them": "You have at most 60 drains, so an even split kills nobody.",
+          "Go: drain until both are dead": "They have 75 life and you have at most 60 draws."
+        },
+        "open": false,
+        "situation": "Two opponents, at 40 and 35 life. 60 cards in your library. Blood Artist is your only payoff."
+      },
+      {
+        "id": "k23",
+        "board": [
+          "Mikaeus, the Unhallowed",
+          "Yawgmoth, Thran Physician",
+          "Blood Artist",
+          "Gravecrawler"
+        ],
+        "hand": [],
+        "mana": "{1}{B} for the tutor and {2}{B} more.",
+        "tutor": "Demonic Tutor",
+        "question": "You want all three dead this turn. What do you fetch?",
+        "options": [
+          "Bastion of Remembrance",
+          "Mirkwood Bats",
+          "Zulaport Cutthroat",
+          "Syr Konrad, the Grim",
+          "Gray Merchant of Asphodel"
+        ],
+        "best": "Zulaport Cutthroat",
+        "ok": [
+          "Bastion of Remembrance"
+        ],
+        "why": "Zulaport drains each opponent, so 40 passes kill the table with cards to spare.",
+        "wrong": {
+          "Mirkwood Bats": "No token is made or sacrificed in this loop.",
+          "Gray Merchant of Asphodel": "It costs five and you have three.",
+          "Syr Konrad, the Grim": "He costs five and you have three."
+        },
+        "open": false,
+        "situation": "Three opponents at 40 life. 70 cards in your library."
+      },
+      {
+        "id": "k24",
+        "board": [
+          "Mikaeus, the Unhallowed",
+          "Putrid Goblin",
+          "Viscera Seer",
+          "Blood Artist"
+        ],
+        "hand": [],
+        "mana": "Not needed.",
+        "tutor": "",
+        "question": "Blood Artist is your only payoff. Is it time to go?",
+        "options": [
+          "Wait for Phyrexian Altar",
+          "Go, but it can only kill one player",
+          "Go: this loop draws no cards and kills all three",
+          "Wait for a second payoff"
+        ],
+        "best": "Go: this loop draws no cards and kills all three",
+        "ok": [],
+        "why": "The Seer only scries, so the Goblin can die any number of times. Your wait rule is for loops that cannot finish the table.",
+        "wrong": {
+          "Wait for a second payoff": "Waiting is for a kill that leaves two or more opponents. This leaves none.",
+          "Go, but it can only kill one player": "Blood Artist picks a target each time. Switch when a player dies.",
+          "Wait for Phyrexian Altar": "More mana adds nothing to the kill."
+        },
+        "open": false,
+        "situation": "Three opponents at 40 life."
+      },
+      {
+        "id": "k25",
+        "board": [
+          "Swamp",
+          "Swamp"
+        ],
+        "hand": [
+          "Lake of the Dead",
+          "Putrid Goblin",
+          "Mikaeus, the Unhallowed"
+        ],
+        "mana": "Two untapped Swamps and your land drop.",
+        "tutor": "",
+        "question": "Turn 3. What do you do?",
+        "options": [
+          "Hold Lake until you also have a free outlet",
+          "Use Lake to cast Mikaeus now",
+          "Cast the Goblin and keep Mikaeus for a loop turn",
+          "Cast the Goblin and play no land"
+        ],
+        "best": "Use Lake to cast Mikaeus now",
+        "ok": [],
+        "why": "Tap a Swamp, play Lake sacrificing it, tap the other and sacrifice it to Lake: six black. It costs two Swamps, and you play him early anyway.",
+        "wrong": {
+          "Cast the Goblin and keep Mikaeus for a loop turn": "Your rule is to play him early, loop or not.",
+          "Hold Lake until you also have a free outlet": "Same: you do not wait for the loop.",
+          "Cast the Goblin and play no land": "You miss a land drop and get no closer to six."
+        },
+        "open": false,
+        "situation": "Lurrus is in the command zone and your graveyard is empty."
+      },
+      {
+        "id": "k26",
+        "board": [
+          "Swamp",
+          "Swamp",
+          "Swamp",
+          "Swamp",
+          "Putrid Goblin",
+          "Viscera Seer",
+          "Blood Artist"
+        ],
+        "hand": [
+          "Mikaeus, the Unhallowed"
+        ],
+        "mana": "Four untapped Swamps and your land drop.",
+        "tutor": "Demonic Tutor",
+        "question": "Mikaeus would win on the spot. What do you fetch?",
+        "options": [
+          "Sol Ring",
+          "Lake of the Dead",
+          "Ancient Tomb",
+          "Dark Ritual",
+          "Nim Deathmantle"
+        ],
+        "best": "Lake of the Dead",
+        "ok": [],
+        "why": "Two Swamps pay the tutor and the other two tap for {B}{B}. Lake eats one Swamp to enter and another for {B}{B}{B}{B}: six.",
+        "wrong": {
+          "Dark Ritual": "With the two Swamps left it makes four mana, not six.",
+          "Sol Ring": "It gets you to three mana.",
+          "Ancient Tomb": "It gets you to four mana.",
+          "Nim Deathmantle": "The Seer makes no mana to keep paying {4}."
+        },
+        "open": false
+      },
+      {
+        "id": "k27",
+        "board": [
+          "Necropotence",
+          "Swamp",
+          "Swamp",
+          "Swamp"
+        ],
+        "hand": [],
+        "mana": "Not needed.",
+        "tutor": "",
+        "question": "How much life do you pay to Necropotence?",
+        "options": [
+          "7 life",
+          "Nothing until your life is higher",
+          "25 life",
+          "1 life",
+          "10 life"
+        ],
+        "best": "10 life",
+        "ok": [
+          "7 life"
+        ],
+        "why": "You take 5 to 10 cards and stop at 10 life, leaning big so opponents get fewer turns to respond. Keep the best seven.",
+        "wrong": {
+          "1 life": "Small pulls give opponents more turns to respond.",
+          "25 life": "That leaves you at 5, under your floor of 10.",
+          "Nothing until your life is higher": "At 30 you have plenty of room."
+        },
+        "open": false,
+        "situation": "You are at 30 life with no cards in hand."
+      },
+      {
+        "id": "k28",
+        "board": [
+          "Mikaeus, the Unhallowed",
+          "Putrid Goblin",
+          "Blood Artist",
+          "Necropotence"
+        ],
+        "hand": [],
+        "mana": "{1}{B} for the tutor and {B} more.",
+        "tutor": "Demonic Tutor",
+        "question": "You want to win this turn. How do you get the outlet?",
+        "options": [
+          "Pay 10 life to Necropotence and look for one",
+          "Wait and draw one next turn",
+          "Demonic Tutor for Viscera Seer",
+          "Demonic Tutor for Phyrexian Altar"
+        ],
+        "best": "Demonic Tutor for Viscera Seer",
+        "ok": [],
+        "why": "The Seer goes to your hand now and costs {B}.",
+        "wrong": {
+          "Pay 10 life to Necropotence and look for one": "Those cards reach your hand only at your end step, too late to cast a creature.",
+          "Demonic Tutor for Phyrexian Altar": "It costs {3} and you have only {B} left.",
+          "Wait and draw one next turn": "Necropotence skips your draw step."
+        },
+        "open": false
+      },
+      {
+        "id": "k29",
+        "board": [],
+        "hand": [],
+        "mana": "Plenty.",
+        "tutor": "",
+        "question": "Which win still works?",
+        "options": [
+          "Priest of Gix, Ashnod's Altar, Nim Deathmantle",
+          "Exquisite Blood with Vito",
+          "Mikaeus, Putrid Goblin and Viscera Seer",
+          "Gravecrawler, Phyrexian Altar and Carrion Feeder"
+        ],
+        "best": "Exquisite Blood with Vito",
+        "ok": [],
+        "why": "Nothing has to die or reach the graveyard. The loops that sacrifice creatures all stop.",
+        "wrong": {
+          "Mikaeus, Putrid Goblin and Viscera Seer": "The Goblin is exiled instead of dying, so it never returns.",
+          "Priest of Gix, Ashnod's Altar, Nim Deathmantle": "Priest never reaches your graveyard, so Deathmantle never triggers.",
+          "Gravecrawler, Phyrexian Altar and Carrion Feeder": "Gravecrawler is exiled and cannot be cast again."
+        },
+        "open": false,
+        "situation": "An opponent has Rest in Peace: your cards are exiled instead of going to the graveyard."
+      },
+      {
+        "id": "k30",
+        "board": [
+          "Zulaport Cutthroat"
+        ],
+        "hand": [],
+        "mana": "{2} untapped.",
+        "tutor": "",
+        "question": "Which of these loops still works?",
+        "options": [
+          "Priest of Gix, Ashnod's Altar, Nim Deathmantle",
+          "Plague Belcher and Phyrexian Altar",
+          "Putrid Goblin and Viscera Seer",
+          "Yawgmoth with two non-Human bodies"
+        ],
+        "best": "Priest of Gix, Ashnod's Altar, Nim Deathmantle",
+        "ok": [],
+        "why": "Deathmantle does the returning, so this one never needed Mikaeus.",
+        "wrong": {
+          "Putrid Goblin and Viscera Seer": "The Goblin persists once and then stays dead.",
+          "Plague Belcher and Phyrexian Altar": "Without undying, Belcher dies once and stays dead.",
+          "Yawgmoth with two non-Human bodies": "The -1/-1 counters only shrink creatures. Nothing brings them back."
+        },
+        "open": false,
+        "situation": "Mikaeus was exiled."
+      },
+      {
+        "id": "k31",
+        "board": [
+          "Lurrus of the Dream-Den",
+          "Mikaeus, the Unhallowed",
+          "Putrid Goblin",
+          "Blood Artist"
+        ],
+        "hand": [],
+        "mana": "{B}.",
+        "tutor": "",
+        "question": "What does Lurrus cast from the graveyard?",
+        "options": [
+          "Viscera Seer",
+          "Skullclamp",
+          "Sol Ring",
+          "Animate Dead"
+        ],
+        "best": "Viscera Seer",
+        "ok": [],
+        "why": "Lurrus gives one cast each turn, so take the missing piece. The Seer is the free outlet, and the Goblin loop kills the table now.",
+        "wrong": {
+          "Skullclamp": "With Mikaeus out the Goblin survives being equipped, so it is not an outlet here.",
+          "Sol Ring": "More mana, but still no outlet.",
+          "Animate Dead": "It costs two and you have one, and it is not an outlet."
+        },
+        "open": false,
+        "situation": "Your graveyard: Viscera Seer, Skullclamp, Sol Ring and Animate Dead. Lurrus has cast nothing this turn."
+      },
+      {
+        "id": "k32",
+        "board": [
+          "Grave Pact",
+          "Tergrid, God of Fright // Tergrid's Lantern",
+          "Viscera Seer",
+          "Bitterblossom"
+        ],
+        "hand": [],
+        "mana": "Not needed.",
+        "tutor": "",
+        "question": "You sacrifice the token to the Seer. What happens?",
+        "options": [
+          "You get all three of their creatures",
+          "Only one opponent sacrifices",
+          "They sacrifice, and the creatures stay in their graveyards",
+          "Nothing: a token does not count for Grave Pact"
+        ],
+        "best": "You get all three of their creatures",
+        "ok": [],
+        "why": "Grave Pact makes each opponent sacrifice, and Tergrid takes each nontoken permanent that way.",
+        "wrong": {
+          "Only one opponent sacrifices": "Grave Pact hits each other player.",
+          "They sacrifice, and the creatures stay in their graveyards": "Tergrid puts them onto the battlefield under your control.",
+          "Nothing: a token does not count for Grave Pact": "Any creature of yours that dies counts, tokens too."
+        },
+        "open": false,
+        "situation": "You have one Faerie Rogue token. Each of three opponents has one creature: not a token and not a commander."
+      },
+      {
+        "id": "k33",
+        "board": [
+          "Ashnod's Altar",
+          "Nim Deathmantle"
+        ],
+        "hand": [],
+        "mana": "{1}{B} for the tutor and {2}{B}{B} more.",
+        "tutor": "Demonic Tutor",
+        "question": "No payoff is out. Which creature wins alone?",
+        "options": [
+          "Priest of Gix",
+          "Orcish Bowmasters",
+          "Putrid Goblin",
+          "Pawn of Ulamog"
+        ],
+        "best": "Orcish Bowmasters",
+        "ok": [],
+        "why": "Sacrifice Bowmasters and its Army for {4}, which returns Bowmasters: 1 damage and a new Army each pass.",
+        "wrong": {
+          "Priest of Gix": "Endless black mana, but nothing here deals damage with it.",
+          "Putrid Goblin": "It loops, but it needs a death payoff to win.",
+          "Pawn of Ulamog": "It loops, but it needs a death payoff to win."
+        },
+        "open": false
+      }
+    ]
+  }
+}

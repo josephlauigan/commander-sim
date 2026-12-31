@@ -188,7 +188,9 @@ fn tithe_unpaid_inner(g: &mut Game, p: PlayerId) -> Res<bool> {
         return Ok(!paid);
     }
     if spare_after(g, p, 2) {
-        crate::engine::mana::pay(g, p, 2, "", false)?;
+        if !crate::engine::mana::pay(g, p, 2, "", false)? {
+            return Ok(false);
+        }
         return Ok(false);
     }
     Ok(true)
@@ -208,7 +210,9 @@ fn rhystic_unpaid_inner(g: &mut Game, p: PlayerId) -> Res<bool> {
         return Ok(!paid);
     }
     if spare_after(g, p, 1) {
-        crate::engine::mana::pay(g, p, 1, "", false)?;
+        if !crate::engine::mana::pay(g, p, 1, "", false)? {
+            return Ok(false);
+        }
         return Ok(false);
     }
     Ok(true)
@@ -351,8 +355,8 @@ pub fn kindred_enter(g: &mut Game, p: PlayerId, m: PermId) -> Res {
 }
 
 /// CI.kaervek (mine.kaervek): Kaervek the Merciless's damage, q's, for p's spell c
-pub fn kaervek(g: &mut Game, q: PlayerId, p: PlayerId, c: CardId) -> Res {
-    crate::impls::mine::kaervek(g, q, p, c)
+pub fn kaervek(g: &mut Game, q: PlayerId, p: PlayerId, c: CardId, src: PermId) -> Res {
+    crate::impls::mine::kaervek(g, q, p, c, src)
 }
 
 /// CI.ring_tempt (mine.ring_tempt): the Ring tempts p
@@ -456,6 +460,9 @@ pub fn hand_opp_cast(g: &mut Game, q: PlayerId, c: CardId) -> Res {
 /// CI.SELF_REGEN: m regenerates instead of being destroyed (the caller checks the cause and Rest in Peace-style
 /// `noregen`)
 pub fn self_regen(g: &mut Game, m: PermId) -> Res<bool> {
+    if g.perm(m).neutered {
+        return Ok(false);
+    }
     match g.perm(m).cd.and_then(|c| imp_of(g, c)).and_then(|i| i.self_regen) {
         Some(f) => f(g, m),
         None => Ok(false),
@@ -549,8 +556,8 @@ pub fn kaldra_exile(g: &mut Game, src: PermId, m: PermId) -> Res<bool> {
 }
 
 /// mine.necromancer_attack (an attacking token copy of a graveyard creature)
-pub fn necromancer_attack(g: &mut Game, p: PlayerId, m: PermId) -> Res<Vec<PermId>> {
-    crate::impls::mine::necromancer_attack(g, p, m)
+pub fn necromancer_attack(g: &mut Game, p: PlayerId, m: PermId, c: CardId) -> Res<Vec<PermId>> {
+    crate::impls::mine::necromancer_attack(g, p, m, c)
 }
 
 /// CI.keyword_attack: battle cry, mentor, dethrone (and Marchesa's: other creatures you control have dethrone),
@@ -667,7 +674,8 @@ pub fn blocks_hooks(g: &mut Game, p: PlayerId, atk: &[PermId], d: PlayerId, assi
 
 /// After blocks (ais.py): cards in the attacker's hand ('hand_blocks'); an outside
 /// defender's 'defend' hooks (Yawgmoth), hand answers ('hand_defend') and lands ('land_defend'); an outside attacker's
-/// ninjutsu.
+/// ninjutsu. These are the AI's plays: nothing a person holds is cast, activated or paid here. A person has the declare
+/// blockers step's priority for their own (`human::defense` for the cards that need it) and is asked about ninjutsu.
 pub fn defend_hooks(
     g: &mut Game,
     p: PlayerId,
@@ -675,18 +683,17 @@ pub fn defend_hooks(
     d: PlayerId,
     assign: &mut Vec<(PermId, PermId)>,
 ) -> Res {
-    // (the cards these play by themselves are the AI's: a person casts and activates at their own priority)
-    for c in g.player(p).hand.clone() {
-        if !crate::human::is_human(g, p)
-            && let Some(f) = imp_of(g, c).and_then(|i| i.hand_blocks)
-        {
-            f(g, c, p, atk, d, assign)?;
+    // (the cards these play by themselves are the AI's: a person casts and activates at their own priority, in the
+    // declare blockers step: `human::defense`, Talon Gates' {4} in `human::cards`)
+    let (person_atk, person_def) = (crate::human::is_human(g, p), crate::human::is_human(g, d));
+    if !person_atk {
+        for c in g.player(p).hand.clone() {
+            if let Some(f) = imp_of(g, c).and_then(|i| i.hand_blocks) {
+                f(g, c, p, atk, d, assign)?;
+            }
         }
     }
-    // (a person's two are asked whatever their deck: it is their choice, not the deck's AI)
-    let person = crate::human::is_human(g, d);
-    let ai = !crate::ai::is_main(hand_key(g, d));
-    if ai {
+    if !person_def && !crate::ai::is_main(hand_key(g, d)) {
         if !g.hooks.is_empty() {
             for (src, imp) in hooks::hooked(g, Event::Defend) {
                 (imp.defend.unwrap())(g, src, d, p, atk, assign)?;
@@ -696,16 +703,10 @@ pub fn defend_hooks(
             }
         }
         for c in g.player(d).hand.clone() {
-            if !person && let Some(f) = imp_of(g, c).and_then(|i| i.hand_defend) {
+            if let Some(f) = imp_of(g, c).and_then(|i| i.hand_defend) {
                 f(g, c, d, p, atk, assign)?;
             }
         }
-    }
-    if person {
-        // (Talon Gates' {4} from hand has no other way for a person: they are asked)
-        crate::impls::t6_lands::gates_defend_person(g, d, p, atk)?;
-    }
-    if ai || person {
         for l in g.player(d).lands.clone() {
             if crate::engine::mana::moon_land(g, l) {
                 continue; // Blood Moon: no abilities
@@ -715,7 +716,7 @@ pub fn defend_hooks(
             }
         }
     }
-    if crate::human::is_human(g, p) || !crate::ai::is_main(hand_key(g, p)) {
+    if person_atk || !crate::ai::is_main(hand_key(g, p)) {
         ninjutsu(g, p, atk, d, assign)?;
     }
     Ok(())
@@ -724,6 +725,14 @@ pub fn defend_hooks(
 /// t4.ninjutsu (Yuriko's Ninjas swap in for unblocked attackers): changes the attack
 pub fn ninjutsu(g: &mut Game, p: PlayerId, atk: &mut Vec<PermId>, d: PlayerId, assign: &mut [(PermId, PermId)]) -> Res {
     crate::impls::t4::ninjutsu(g, p, atk, d, assign)
+}
+
+/// Whether a legacy granted damage trigger or emblem has something to resolve for this hit.
+pub fn has_combat_damage_cards(g: &Game, p: PlayerId, a: PermId) -> bool {
+    g.player(p).insight == Some((g.turn_stamp(), a))
+        || g.perm(a).eot_kw.contains(&"heirloom_draw")
+        || g.perm(a).data.truthy(crate::state::DataKey::Cipher)
+        || g.player(p).emblems.iter().any(|&e| matches!(e, "vraska" | "kaito"))
 }
 
 /// partials.insight_draw (Hunter's Insight) and rules.emblem_combat (Vraska's and Kaito's emblems) on combat damage
@@ -796,7 +805,7 @@ pub fn ring_attack(g: &mut Game, p: PlayerId, atk: &[PermId]) -> Res {
 /// CI.hand_cards(p, 'hand_attack'): cards in p's hand as p attacks d
 pub fn hand_attack(g: &mut Game, p: PlayerId, atk: &[PermId], d: PlayerId) -> Res {
     if crate::human::is_human(g, p) {
-        return Ok(()); // (they cast at their own priority)
+        return Ok(()); // the AI's plays from hand: a person casts theirs with their own priority
     }
     for c in g.player(p).hand.clone() {
         if let Some(f) = imp_of(g, c).and_then(|i| i.hand_attack) {
@@ -839,11 +848,19 @@ pub fn land_etb(g: &mut Game, p: PlayerId, l: PermId) -> Res {
     if crate::engine::mana::moon_land(g, l) {
         return Ok(()); // Blood Moon: a plain Mountain has no enters ability
     }
+    crate::engine::turn::land_entry_triggers(g, p, l)?;
+    if !g.perm(l).on_bf {
+        return Ok(());
+    }
     let Some(i) = imp_of(g, g.perm(l).card()) else { return Ok(()) };
+    // (City of Traitors' "when you play another land" is the land play's: `turn::play_land_card_tapped`)
+    if crate::impls::t6_lands::is_default_land_etb(&i) {
+        return Ok(());
+    }
     let Some(f) = i.land_etb else { return Ok(()) };
     // "When this land enters": a triggered ability, which an opponent's Elesh Norn stops (`enter_trigger`). What a land
-    // does as it enters (a name or type chosen, a face, a lore counter, untapped) and City of Traitors' "when you play
-    // another land" happen anyway; a hook that mixes the two loops `enters_trigger_times` over its trigger part.
+    // does as it enters (a name or type chosen, a face, a lore counter, untapped) happens anyway; a hook that mixes the
+    // two loops `enters_trigger_times` over its trigger part.
     let times =
         if i.is_enter_trigger(Event::LandEtb) { hooks::enters_trigger_times(g, p, Some(l), Some(l)) } else { 1 };
     for _ in 0..times {
@@ -962,9 +979,17 @@ pub fn turn_start(g: &mut Game, p: PlayerId) -> Res {
     crate::impls::t0_captain::turn_start(g, p);
     for q in 0..g.players.len() {
         let q = PlayerId(q as u8);
-        let n = g.player(q).delayed_draws;
-        if n > 0 && g.player(q).alive {
-            g.player_mut(q).delayed_draws = 0; // Baubles: draw at the beginning of the next upkeep
+        let (mut n, may) = (g.player(q).delayed_draws, g.player(q).may_draws);
+        if n + may > 0 && g.player(q).alive {
+            (g.player_mut(q).delayed_draws, g.player_mut(q).may_draws) = (0, 0); // Baubles, Arcane Denial
+            // Arcane Denial: "may draw up to two". A person says how many; the AI takes them all
+            if may > 0 && crate::human::is_human(g, q) {
+                let labels: Vec<String> = (0..=may).rev().map(|k| k.to_string()).collect();
+                let prompt = "Arcane Denial: draw how many cards?";
+                n += may - crate::human::choices::choose_one(g, q, "choose", prompt, &labels)? as u32;
+            } else {
+                n += may;
+            }
             crate::engine::zones::draw(g, q, n, false)?;
         }
     }

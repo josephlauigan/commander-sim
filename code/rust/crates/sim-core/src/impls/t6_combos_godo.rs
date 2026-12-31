@@ -16,16 +16,18 @@
 //! needed). Left out: Goblin Welder + Goblin Engineer (line 4), a rebuild with Godo already out (line 5's second
 //! half), Basalt Monolith + a copied Kinnan (line 8).
 
-use super::combos::{Combo, Ready, Step, StepKind, done, no_keys, no_src};
+use super::combos::{Combo, Ready, Step, StepKind, casts_in_a_row, done, no_keys, no_src, stopped_once_out};
+use super::line_check::{self as check, Takes, TakesFn};
 use super::t6_godo::{godo_fetch, godo_wants};
-use crate::engine::cast::{castable, on_cast};
+use crate::engine::cast::castable;
 use crate::engine::life::check_state;
-use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay_spell};
-use crate::engine::stack::{camera_ready, counter_window};
+use crate::engine::mana::{can_pay, can_pay_price, cost_of, pay_price};
+use crate::engine::stack::camera_ready;
+use crate::engine::stack::cast_window;
 use crate::engine::zones::{Enter, enter, enter_token_copy};
 use crate::flow::Res;
 use crate::ids::{CardId, PermId, PlayerId};
-use crate::state::{DataKey, Game, Val};
+use crate::state::{Ctx, DataKey, Game, Val};
 
 pub(crate) const GODO: &str = "Godo, Bandit Warlord";
 pub(crate) const HELM: &str = "Helm of the Host";
@@ -49,13 +51,9 @@ pub(crate) fn cname(g: &Game, c: CardId) -> &str {
     &g.db.get(c).name
 }
 
-pub(crate) fn live(g: &Game, m: PermId) -> bool {
-    g.perm(m).on_bf && !g.perm(m).phased
-}
+pub(crate) use super::line_check::live;
 
-pub(crate) fn bf(g: &Game, p: PlayerId, name: &str) -> Option<PermId> {
-    g.player(p).perms.iter().copied().find(|&m| live(g, m) && nm(g, m) == name)
-}
+pub(crate) use super::line_check::bf;
 
 /// the last permanent of this name (the newest: a copy that just entered)
 pub(crate) fn bf_last(g: &Game, p: PlayerId, name: &str) -> Option<PermId> {
@@ -101,18 +99,55 @@ pub(crate) fn no() -> Ready {
     (false, vec![], vec![])
 }
 
+/// the loop of every Godo line: a hasty Godo each combat, each adding a combat
+pub(crate) fn godo_takes(g: &Game, p: PlayerId) -> Takes {
+    // where the token copies enter tapped, only a Godo already there and able to attack starts the loop (its attack
+    // untaps the Samurai)
+    if bf(g, p, GODO).is_some_and(|m| crate::human::combat::can_attack(g, p, m)) {
+        return check::attacked(g, p, false);
+    }
+    check::token_attack(g, p, false)
+}
+
+/// the copy of Godo (or Godo himself) fetches with an enters trigger that searches the library, and the loop wins by
+/// attacking
+pub(crate) fn godo_fetches(g: &Game, p: PlayerId) -> bool {
+    check::search_ok(g, p) && check::enters_work(g, p, true) && !godo_takes(g, p).is_empty()
+}
+
 /// everything every Godo line needs: Godo castable, not out yet, Helm still in the library; the cost of Godo
 pub(crate) fn godo_base(g: &Game, p: PlayerId) -> Option<Cost> {
     let c = godo_card(g, p)?;
     let zone = if g.player(p).hand.contains(&c) { "hand" } else { "cmd" };
-    if bf(g, p, GODO).is_some() || bf(g, p, HELM).is_some() || !in_lib(g, p, HELM) || !castable(g, p, c, zone) {
+    if bf(g, p, GODO).is_some()
+        || bf(g, p, HELM).is_some()
+        || !in_lib(g, p, HELM)
+        || !castable(g, p, c, zone)
+        || !godo_fetches(g, p)
+    {
         return None;
     }
     Some(cost(g, p, c))
 }
 
+/// `first` (from hand) and then Godo can be cast this turn
+pub(crate) fn godo_after(g: &Game, p: PlayerId, first: CardId) -> bool {
+    let Some(c) = godo_card(g, p) else { return false };
+    let zone = if g.player(p).hand.contains(&c) { "hand" } else { "cmd" };
+    casts_in_a_row(g, p, &[(first, "hand"), (c, zone)])
+}
+
+/// Godo and then `after` (from hand) can be cast this turn (no one-spell lock in the way)
+pub(crate) fn godo_then(g: &Game, p: PlayerId, after: &[CardId]) -> bool {
+    let Some(c) = godo_card(g, p) else { return false };
+    let zone = if g.player(p).hand.contains(&c) { "hand" } else { "cmd" };
+    let mut line = vec![(c, zone)];
+    line.extend(after.iter().map(|&c| (c, "hand")));
+    casts_in_a_row(g, p, &line)
+}
+
 pub(crate) fn squire_ready(g: &Game, p: PlayerId) -> Option<PermId> {
-    bf(g, p, SQUIRE).filter(|&m| !g.perm(m).tapped && !g.perm(m).sick)
+    bf(g, p, SQUIRE).filter(|&m| !g.perm(m).tapped && !g.perm(m).sick && check::works(g, p, m))
 }
 
 pub(crate) fn token_copier(g: &Game, p: PlayerId) -> Option<CardId> {
@@ -155,7 +190,7 @@ pub(crate) fn ready_theft(g: &Game, p: PlayerId) -> Ready {
     if bf(g, p, HAMMER).is_some() || squire_ready(g, p).is_some() || godo_wants(g, p) != Some(HELM) {
         return no();
     }
-    if !affordable(g, p, &[godo, cost(g, p, theft)]) { no() } else { ok_ready() }
+    if !affordable(g, p, &[godo, cost(g, p, theft)]) || !godo_then(g, p, &[theft]) { no() } else { ok_ready() }
 }
 
 /// line 1, nothing cheaper: pay {5} to equip
@@ -165,6 +200,8 @@ pub(crate) fn ready_equip(g: &Game, p: PlayerId) -> Ready {
         || squire_ready(g, p).is_some()
         || in_hand(g, p, THEFT).is_some()
         || godo_wants(g, p) != Some(HELM)
+        // equipping is an ability of the Helm
+        || stopped_once_out(g, p, HELM, false)
     {
         return no();
     }
@@ -183,7 +220,10 @@ pub(crate) fn hammer_first(g: &Game, p: PlayerId) -> Option<Cost> {
 /// line 3, Peter Parker's Camera: {2}, {T} copies the enter trigger
 pub(crate) fn ready_camera(g: &Game, p: PlayerId) -> Ready {
     let Some(godo) = hammer_first(g, p) else { return no() };
-    if !camera_ready(g, p) || !affordable(g, p, &[godo, extra(2, "")]) {
+    if !camera_ready(g, p)
+        || !bf(g, p, CAMERA).is_some_and(|m| check::works(g, p, m))
+        || !affordable(g, p, &[godo, extra(2, "")])
+    {
         return no();
     }
     ok_ready()
@@ -193,7 +233,7 @@ pub(crate) fn ready_camera(g: &Game, p: PlayerId) -> Ready {
 pub(crate) fn ready_copy_spell(g: &Game, p: PlayerId) -> Ready {
     let Some(godo) = hammer_first(g, p) else { return no() };
     let Some(c) = token_copier(g, p) else { return no() };
-    if !affordable(g, p, &[godo, cost(g, p, c)]) { no() } else { ok_ready() }
+    if !affordable(g, p, &[godo, cost(g, p, c)]) || !godo_then(g, p, &[c]) { no() } else { ok_ready() }
 }
 
 /// the Mirror line's card: Cursed Mirror, or Sculpting Steel with a Cursed Mirror on the battlefield to copy
@@ -204,27 +244,41 @@ pub(crate) fn mirror_card(g: &Game, p: PlayerId) -> Option<CardId> {
 pub(crate) fn ready_mirror(g: &Game, p: PlayerId) -> Ready {
     let Some(godo) = hammer_first(g, p) else { return no() };
     let Some(c) = mirror_card(g, p) else { return no() };
-    if !affordable(g, p, &[godo, cost(g, p, c)]) { no() } else { ok_ready() }
+    if !affordable(g, p, &[godo, cost(g, p, c)]) || !godo_then(g, p, &[c]) { no() } else { ok_ready() }
 }
 
 /// Jaxis: on the battlefield and untapped (not summoning sick), or blitzed from hand ({1}{R}, haste); {R}, {T}
 pub(crate) fn jaxis_plan(g: &Game, p: PlayerId) -> Option<Cost> {
-    if bf(g, p, JAXIS).is_some_and(|m| !g.perm(m).tapped && !g.perm(m).sick) {
+    if bf(g, p, JAXIS).is_some_and(|m| !g.perm(m).tapped && !g.perm(m).sick && check::works(g, p, m)) {
         return Some(extra(0, "R"));
     }
-    in_hand(g, p, JAXIS).map(|_| extra(1, "RR"))
+    in_hand(g, p, JAXIS).filter(|_| !stopped_once_out(g, p, JAXIS, true)).map(|_| extra(1, "RR"))
 }
 
 pub(crate) fn ready_jaxis(g: &Game, p: PlayerId) -> Ready {
     let Some(godo) = hammer_first(g, p) else { return no() };
     let Some(j) = jaxis_plan(g, p) else { return no() };
-    if !affordable(g, p, &[godo, j]) { no() } else { ok_ready() }
+    // (a Jaxis still in hand is a second spell)
+    let blitzed: Vec<CardId> = in_hand(g, p, JAXIS).filter(|_| bf(g, p, JAXIS).is_none()).into_iter().collect();
+    if !affordable(g, p, &[godo, j]) || !godo_then(g, p, &blitzed) { no() } else { ok_ready() }
+}
+
+/// infinite hasty bodies: one attack with any number of them
+fn dualcaster_takes(g: &Game, p: PlayerId) -> Takes {
+    check::token_attack(g, p, true)
 }
 
 /// line 6: Dualcaster Mage and a copy spell, and a creature to target
 pub(crate) fn ready_dualcaster(g: &Game, p: PlayerId) -> Ready {
     let (Some(d), Some(s)) = (in_hand(g, p, DUALCASTER), token_copier(g, p)) else { return no() };
-    if my_creature(g, p).is_none() || !affordable(g, p, &[cost(g, p, d), cost(g, p, s)]) {
+    // Dualcaster is flashed in while the copy spell is on the stack, and copies it with an enters trigger
+    if my_creature(g, p).is_none()
+        || !affordable(g, p, &[cost(g, p, d), cost(g, p, s)])
+        || !casts_in_a_row(g, p, &[(s, "hand"), (d, "hand")])
+        || !check::instant_speed_ok(g, p)
+        || !check::enters_work(g, p, true)
+        || dualcaster_takes(g, p).is_empty()
+    {
         return no();
     }
     ok_ready()
@@ -302,10 +356,12 @@ pub(crate) fn godo_keys(g: &Game, p: PlayerId) -> Vec<PermId> {
 /// and ends in the graveyard.
 pub(crate) fn cast_copy_spell(g: &mut Game, p: PlayerId, c: CardId, target: PermId, resolve: bool) -> Res<bool> {
     let (gn, pips) = cost(g, p, c);
-    if !g.player(p).hand.contains(&c) || !castable(g, p, c, "hand") || !can_pay_spell(g, p, c, gn, &pips, false) {
+    if !g.player(p).hand.contains(&c) || !castable(g, p, c, "hand") || !can_pay_price(g, p, c, gn, &pips, false) {
         return Ok(false);
     }
-    pay_spell(g, p, c, gn, &pips, false)?;
+    if !pay_price(g, p, c, gn, &pips, false)? {
+        return Ok(false);
+    }
     let hand = &mut g.player_mut(p).hand;
     if let Some(i) = hand.iter().position(|&x| x == c) {
         hand.remove(i);
@@ -315,14 +371,14 @@ pub(crate) fn cast_copy_spell(g: &mut Game, p: PlayerId, c: CardId, target: Perm
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c);
     crate::glog!(g, "  {} casts {} -> {}", g.player(p).name, cname(g, c), nm(g, target));
-    on_cast(g, p, c)?;
-    if g.over || !counter_window(g, p, c, 6.0, vec![])? {
+    let aimed = Ctx { target: Some(target), ..Ctx::default() };
+    let Some((who, now)) = cast_window(g, p, c, "hand", aimed, 6.0, vec![])? else { return Ok(false) };
+    let Some(target) = crate::engine::stack::still_aimed(g, who, p, c, &now) else {
         g.player_mut(p).gy.push(c);
         return Ok(false);
-    }
+    };
     if resolve && live(g, target) {
-        let cd = g.perm(target).cd.unwrap();
-        if let Some(t) = enter_token_copy(g, p, cd)?
+        if let Some(t) = crate::engine::zones::enter_copy_of(g, who, target, None)?
             && g.perm(t).on_bf
         {
             let x = g.perm_mut(t);
@@ -336,7 +392,7 @@ pub(crate) fn cast_copy_spell(g: &mut Game, p: PlayerId, c: CardId, target: Perm
     }
     g.player_mut(p).gy.push(c);
     check_state(g)?;
-    Ok(true)
+    Ok(who == p)
 }
 
 /// (c) a copy spell on Godo: the token's own enter trigger runs for real (fetches Helm; Hammer attaches it)
@@ -352,10 +408,12 @@ pub(crate) fn cast_copier_on_godo(g: &mut Game, p: PlayerId) -> Res<bool> {
 pub(crate) fn cast_mirror(g: &mut Game, p: PlayerId) -> Res<bool> {
     let Some(c) = mirror_card(g, p) else { return Ok(false) };
     let (gn, pips) = cost(g, p, c);
-    if !castable(g, p, c, "hand") || !can_pay_spell(g, p, c, gn, &pips, false) {
+    if !castable(g, p, c, "hand") || !can_pay_price(g, p, c, gn, &pips, false) {
         return Ok(false);
     }
-    pay_spell(g, p, c, gn, &pips, false)?;
+    if !pay_price(g, p, c, gn, &pips, false)? {
+        return Ok(false);
+    }
     let hand = &mut g.player_mut(p).hand;
     if let Some(i) = hand.iter().position(|&x| x == c) {
         hand.remove(i);
@@ -363,12 +421,8 @@ pub(crate) fn cast_mirror(g: &mut Game, p: PlayerId) -> Res<bool> {
     g.player_mut(p).spells_this_turn += 1;
     g.player_mut(p).cast_names.insert(c);
     crate::glog!(g, "  {} casts {} as a copy of Godo", g.player(p).name, cname(g, c));
-    on_cast(g, p, c)?;
-    if g.over || !counter_window(g, p, c, 6.0, vec![])? {
-        g.player_mut(p).gy.push(c);
-        return Ok(false);
-    }
-    enter(g, p, c, Enter { was_cast: true, ..Enter::default() })?;
+    let Some((who, _)) = cast_window(g, p, c, "hand", Ctx::default(), 6.0, vec![])? else { return Ok(false) };
+    enter(g, who, c, Enter { was_cast: true, orig: (who != p).then_some(p), ..Enter::default() })?;
     Ok(bf(g, p, GODO).is_some())
 }
 
@@ -420,12 +474,17 @@ pub(crate) fn cast_original_copy_spell(g: &mut Game, p: PlayerId) -> Res<bool> {
 pub(crate) fn cast_dualcaster(g: &mut Game, p: PlayerId) -> Res<bool> {
     let Some(c) = in_hand(g, p, DUALCASTER) else { return Ok(false) };
     let (gn, pips) = cost(g, p, c);
-    if !castable(g, p, c, "hand") || !can_pay_spell(g, p, c, gn, &pips, false) {
+    if !castable(g, p, c, "hand") || !can_pay_price(g, p, c, gn, &pips, false) {
         return Ok(false);
     }
-    pay_spell(g, p, c, gn, &pips, false)?;
-    crate::glog!(g, "  {} flashes in Dualcaster Mage over its own copy spell", g.player(p).name);
-    let ok = crate::engine::cast::cast_card(g, p, c, "hand", crate::state::Ctx::default())?;
+    let pay = |h: &mut Game| {
+        let paid = pay_price(h, p, c, gn, &pips, false)?;
+        if paid {
+            crate::glog!(h, "  {} flashes in Dualcaster Mage over its own copy spell", h.player(p).name);
+        }
+        Ok(paid)
+    };
+    let ok = crate::engine::cast::cast_held(g, p, c, "hand", "hand", crate::state::Ctx::default(), pay)?.resolved();
     Ok(ok && bf(g, p, DUALCASTER).is_some())
 }
 
@@ -504,8 +563,9 @@ pub(crate) const fn combo(
     groups: &'static [&'static [&'static str]],
     ready: fn(&Game, PlayerId) -> Ready,
     steps: &'static [Step],
+    takes: TakesFn,
 ) -> Combo {
-    Combo { name, groups, ready, mana: (0, ""), finish: None, xcost: &[], steps }
+    Combo { name, groups, ready, mana: (0, ""), finish: None, xcost: &[], steps, takes: Some(takes) }
 }
 
 /// the Godo combos (chained after `combos::BASE` by `combos::all`)
@@ -515,48 +575,56 @@ pub static COMBOS: [Combo; 9] = [
         &[&[GODO], &[HELM], &[HAMMER]],
         ready_hammer,
         &[S_CAST, S_FETCH_HELM, S_WORN, S_COMBAT, S_LOOP],
+        godo_takes,
     ),
     combo(
         "Godo + Helm of the Host (Brass Squire attaches)",
         &[&[GODO], &[HELM], &[SQUIRE]],
         ready_squire,
         &[S_CAST, S_FETCH_HELM, S_SQUIRE, S_COMBAT, S_LOOP],
+        godo_takes,
     ),
     combo(
         "Godo + Helm of the Host (Magnetic Theft attaches)",
         &[&[GODO], &[HELM], &[THEFT]],
         ready_theft,
         &[S_CAST, S_FETCH_HELM, S_THEFT, S_COMBAT, S_LOOP],
+        godo_takes,
     ),
     combo(
         "Godo + Helm of the Host (equip {5})",
         &[&[GODO], &[HELM]],
         ready_equip,
         &[S_CAST, S_FETCH_HELM, S_EQUIP, S_COMBAT, S_LOOP],
+        godo_takes,
     ),
     combo(
         "Godo + Peter Parker's Camera copies the enter trigger",
         &[&[GODO], &[HELM], &[HAMMER], &[CAMERA]],
         ready_camera,
         &[S_CAST, S_FETCH_BOTH, S_WORN, S_COMBAT, S_LOOP],
+        godo_takes,
     ),
     combo(
         "Godo + Hammer first, then a copy spell on Godo",
         &[&[GODO], &[HELM], &[HAMMER], TOKEN_COPIERS],
         ready_copy_spell,
         &[S_CAST, S_FETCH_HAMMER, S_COPY_SPELL, S_WORN, S_COMBAT, S_LOOP],
+        godo_takes,
     ),
     combo(
         "Godo + Hammer first, then Cursed Mirror / Sculpting Steel as Godo",
         &[&[GODO], &[HELM], &[HAMMER], &[MIRROR, STEEL]],
         ready_mirror,
         &[S_CAST, S_FETCH_HAMMER, S_MIRROR, S_MIRROR_TRIGGER, S_WORN, S_COMBAT, S_LOOP],
+        godo_takes,
     ),
     combo(
         "Godo + Hammer first, then Jaxis copies Godo",
         &[&[GODO], &[HELM], &[HAMMER], &[JAXIS]],
         ready_jaxis,
         &[S_CAST, S_FETCH_HAMMER, S_JAXIS_IN, S_JAXIS_COPY, S_WORN, S_COMBAT, S_LOOP],
+        godo_takes,
     ),
     combo(
         "Dualcaster Mage + a copy spell",
@@ -574,5 +642,6 @@ pub static COMBOS: [Combo; 9] = [
                 keys: no_keys,
             },
         ],
+        dualcaster_takes,
     ),
 ];

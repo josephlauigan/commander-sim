@@ -20,9 +20,10 @@
 //! and End-Raze Forerunners when the attack is lethal through the blockers.
 
 use crate::cards::CardDb;
-use crate::engine::mana::{can_pay_spell, cost_of, pay_spell, total_mana};
+use crate::engine::mana::{can_pay_price, can_pay_spell, cost_of, pay_spell, total_mana};
 use crate::engine::removal::apply_removal;
-use crate::engine::stack::{counter_window, trigger_window};
+use crate::engine::stack::cast_window;
+use crate::engine::stack::trigger_window;
 use crate::engine::values::{card_name, epow, etgh, pval};
 use crate::engine::zones::{Tokens, make_tokens, max_by};
 use crate::flow::Res;
@@ -161,7 +162,7 @@ fn uprising_first(g: &Game, p: PlayerId) -> bool {
     !on_bf
         && in_hand(g, p, UPRISING).is_some_and(|c| {
             let (gn, pips) = cost_of(g, p, c);
-            can_pay_spell(g, p, c, gn, &pips, false) && crate::engine::cast::castable(g, p, c, "hand")
+            can_pay_price(g, p, c, gn, &pips, false) && crate::engine::cast::castable(g, p, c, "hand")
         })
 }
 
@@ -205,8 +206,7 @@ fn titania_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
             if let Some(i) = g.player(o).gy.iter().position(|&x| x == c) {
                 g.player_mut(o).gy.remove(i);
             }
-            crate::engine::turn::put_land(g, o, c, false)?;
-            crate::engine::zones::landfall(g, o)?;
+            crate::engine::turn::land_put_in(g, o, c, Default::default())?;
         }
     }
     // her trigger is on the battlefield now: the fetch lands held back make their 5/3s
@@ -325,10 +325,12 @@ fn flier_target(g: &Game, p: PlayerId, ctx: &Ctx, max_toughness: i32) -> Option<
             && !crate::engine::values::untargetable(g, m)
             && etgh(g, m) <= max_toughness
     };
-    ctx.target.filter(|&t| ok(g, t)).or_else(|| {
-        let cands: Vec<PermId> = g.opps(p).flat_map(|q| g.player(q).perms.clone()).filter(|&m| ok(g, m)).collect();
-        max_by(&cands, |m| pval(g, m))
-    })
+    if let Some(t) = ctx.target {
+        // the chosen target, anyone's, or nothing
+        return Some(t).filter(|&t| live(g, t) && is_flier(g, t) && etgh(g, t) <= max_toughness);
+    }
+    let cands: Vec<PermId> = g.opps(p).flat_map(|q| g.player(q).perms.clone()).filter(|&m| ok(g, m)).collect();
+    max_by(&cands, |m| pval(g, m))
 }
 
 /// Scout the City, {1}{G}: mill three, a permanent card from among them to your hand, gain 3 life; or destroy target
@@ -409,30 +411,14 @@ fn lumarets_person(g: &mut Game, p: PlayerId, k: usize) -> Res {
 /// from a graveyard and draw a card. A target the AI aims it at (`tgt=fa`) picks the first two modes; with none it
 /// exiles the best card of an opponent's graveyard.
 fn decay_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
-    let art_ok = |g: &Game, m: PermId| {
-        live(g, m)
-            && g.perm(m).owner != p
-            && !crate::engine::values::untargetable(g, m)
-            && g.perm(m).cd.is_some_and(|d| g.db.get(d).types.has(crate::cards::Types::ARTIFACT))
-    };
-    let mut cands: Vec<PermId> = vec![];
+    // the target it has as it resolves: an artifact is destroyed, else the creature with flying takes 4
     if let Some(t) = ctx.target {
-        cands.push(t);
-    } else {
-        cands.extend(g.opps(p).flat_map(|q| g.player(q).perms.clone()));
-    }
-    let pick = max_by(
-        &cands
-            .into_iter()
-            .filter(|&m| art_ok(g, m) || (is_flier(g, m) && etgh(g, m) <= 4 && live(g, m)))
-            .collect::<Vec<_>>(),
-        |m| pval(g, m),
-    );
-    if let Some(t) = pick {
-        if art_ok(g, t) {
-            apply_removal(g, Some(p), t, "destroy", Some(c))?;
-        } else {
-            apply_removal(g, Some(p), t, "dmg4", Some(c))?;
+        if live(g, t) && !crate::engine::values::untargetable(g, t) {
+            if crate::engine::values::ptypes(g, t).has(crate::cards::Types::ARTIFACT) {
+                apply_removal(g, Some(p), t, "destroy", Some(c))?;
+            } else if is_flier(g, t) {
+                apply_removal(g, Some(p), t, "dmg4", Some(c))?;
+            }
         }
         return Ok(intern("gy"));
     }
@@ -469,8 +455,7 @@ fn altisaur_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
 // ================================================================== Arachnogenesis
 /// Combat damage by a non-Spider creature is prevented this turn (read by `cardcode::damage_prevented`)
 pub fn spider_fog(g: &Game, m: PermId) -> bool {
-    g.fog_spiders == Some(g.turn_stamp())
-        && !(g.perm(m).ttypes.contains(&"spider") || g.perm(m).cd.is_some_and(|c| g.db.get(c).has_subtype("spider")))
+    g.fog_spiders == Some(g.turn_stamp()) && !crate::engine::chars::has_subtype(g, m, "spider")
 }
 
 /// Arachnogenesis, {2}{G}: X 1/2 green Spider creature tokens with reach, X the creatures attacking you; prevent all
@@ -516,7 +501,7 @@ pub fn attack_fog(g: &mut Game, d: PlayerId, p: PlayerId, atk: &[PermId]) -> Res
         return Ok(false);
     }
     let (gn, pips) = cost_of(g, d, c);
-    if !can_pay_spell(g, d, c, gn, &pips, false) {
+    if !can_pay_price(g, d, c, gn, &pips, false) {
         return Ok(false);
     }
     crate::glog!(
@@ -634,14 +619,12 @@ pub fn cast_protect(g: &mut Game, p: PlayerId, name: &str, m: PermId, gives: fn(
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c);
     crate::glog!(g, "  {} casts {} -> {}", g.player(p).name, name, g.perm(m).name);
-    crate::engine::cast::on_cast(g, p, c)?;
-    let ok = counter_window(g, p, c, 6.0, vec![])?;
+    let aimed = Ctx { target: Some(m), ..Ctx::default() };
+    let Some((who, now)) = cast_window(g, p, c, "hand", aimed, 6.0, vec![])? else { return Ok(false) };
     g.player_mut(p).gy.push(c);
-    if !ok {
-        return Ok(false);
-    }
+    let Some(m) = crate::engine::stack::still_aimed(g, who, p, c, &now) else { return Ok(false) };
     gives(g, m);
-    Ok(true)
+    Ok(who == p)
 }
 
 pub fn blossom_apply(g: &mut Game, m: PermId) {
@@ -736,7 +719,9 @@ fn lowest_life(g: &Game, p: PlayerId) -> i32 {
 /// opponent through the blockers
 fn finisher_prio(g: &Game, p: PlayerId, name: &str, base: i32) -> i32 {
     let lethal = |each: i32, extra: i32, extra_pow: i32| {
-        g.opps(p).any(|q| trample_through(g, p, q, each, extra, extra_pow) >= g.player(q).life)
+        g.opps(p).any(|q| {
+            crate::engine::life::damage_kills(g, Some(p), None, q, trample_through(g, p, q, each, extra, extra_pow))
+        })
     };
     match name {
         "Overwhelming Stampede" => {
@@ -776,7 +761,8 @@ pub fn titania_prio(g: &Game, p: PlayerId, c: CardId) -> i32 {
         "Overwhelming Stampede" | "End-Raze Forerunners" => finisher_prio(g, p, name, base),
         // the graveyard fillers: before Titania while no fetch land waits in the graveyard
         "Satyr Wayfinder" | "Malevolent Rumble" | "Something Worth Saving" | "Scout the City" => {
-            if pl.library.len() <= 12 {
+            // (they mill: a margin of play, kept only where an empty library loses)
+            if pl.library.len() <= 12 && crate::ai::guards::library_reserve(g, p) > 0 {
                 0
             } else if filler {
                 86
@@ -785,7 +771,7 @@ pub fn titania_prio(g: &Game, p: PlayerId, c: CardId) -> i32 {
             }
         }
         "Follow the Lumarets" => {
-            if pl.library.len() > 12 {
+            if crate::ai::guards::may_draw_keeping(g, p, 1, 13) {
                 48
             } else {
                 0
@@ -894,45 +880,43 @@ fn titan_land_score(g: &Game, p: PlayerId, c: CardId) -> f64 {
 /// Primeval Titan's trigger: up to two land cards from the library onto the battlefield tapped (each is a landfall),
 /// then shuffle. A person may choose zero, one or two lands; Opposition Agent takes what it can
 fn titan_search(g: &mut Game, p: PlayerId) -> Res {
-    for _ in 0..2 {
-        let lands: Vec<CardId> =
-            crate::engine::zones::searchable(g, p).into_iter().filter(|&c| g.db.get(c).land).collect();
-        if lands.is_empty() {
-            break;
+    // one search: what it saw as it began. Nothing the lands set off resolves before the shuffle
+    let mut seen = crate::engine::zones::searchable(g, p);
+    crate::engine::repl::resolving_with(g, |g| {
+        for _ in 0..2 {
+            let lands: Vec<CardId> = seen.iter().copied().filter(|&c| g.db.get(c).land).collect();
+            if lands.is_empty() {
+                break;
+            }
+            let picked = if crate::human::is_human(g, p) {
+                let labels: Vec<String> = lands.iter().map(|&c| crate::human::choices::card_label(g, c)).collect();
+                crate::human::choices::choose(
+                    g,
+                    p,
+                    "search",
+                    "Primeval Titan: search your library for a land card (up to two)",
+                    &labels,
+                    Some("find nothing"),
+                    None,
+                )?
+                .map(|i| lands[i])
+            } else {
+                max_by(&lands, |c| titan_land_score(g, p, c))
+            };
+            let Some(c) = picked else { break };
+            seen.remove(seen.iter().position(|&x| x == c).unwrap());
+            if !crate::engine::zones::take_found(g, p, c) {
+                continue;
+            }
+            crate::glog!(g, "    {} puts {} onto the battlefield tapped", g.player(p).name, g.db.get(c).name);
+            let l = crate::engine::turn::land_put_in(g, p, c, crate::engine::turn::PutIn::TAPPED)?;
+            if is_fetch(g, c) {
+                g.perm_mut(l).data.set(DataKey::TitanTapped, Val::Bool(true));
+            }
         }
-        let picked = if crate::human::is_human(g, p) {
-            let labels: Vec<String> = lands.iter().map(|&c| crate::human::choices::card_label(g, c)).collect();
-            crate::human::choices::choose(
-                g,
-                p,
-                "search",
-                "Primeval Titan: search your library for a land card (up to two)",
-                &labels,
-                Some("find nothing"),
-                None,
-            )?
-            .map(|i| lands[i])
-        } else {
-            max_by(&lands, |c| titan_land_score(g, p, c))
-        };
-        let Some(c) = picked else { break };
-        let lib = &mut g.player_mut(p).library;
-        if let Some(i) = lib.iter().position(|&x| x == c) {
-            lib.remove(i);
-        }
-        if let Some(a) = crate::engine::zones::agent_for(g, p) {
-            crate::engine::zones::agent_take(g, a, p, c);
-            continue;
-        }
-        let l = g.add_land_entering(p, c, true);
-        if is_fetch(g, c) {
-            g.perm_mut(l).data.set(DataKey::TitanTapped, Val::Bool(true));
-        }
-        crate::glog!(g, "    {} puts {} onto the battlefield tapped", g.player(p).name, g.db.get(c).name);
-        crate::engine::zones::landfall(g, p)?;
-    }
-    crate::engine::tutors::shuffle_library(g, p);
-    Ok(())
+        crate::engine::tutors::shuffle_library(g, p);
+        Ok(())
+    })
 }
 
 fn titan_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {

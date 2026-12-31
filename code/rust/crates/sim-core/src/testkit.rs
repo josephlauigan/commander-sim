@@ -271,6 +271,48 @@ fn retired_decks() -> Vec<RawDeck> {
             "WUBRG",
             include_str!("../../../../../decklists/pool/retired/scion_dragons_retired.md"),
         ),
+        // JD's Jin-Gitaxias, Progress Tyrant deck (key `jin_gitaxias` until then), broken up 2026-12-27 with no replacement:
+        // the tests of its card code still seat it with its real list, and its plan file
+        // data/plans/jin_gitaxias_retired.toml stays with `retired = true`
+        listed(
+            "jin_gitaxias_retired",
+            "Jin-Gitaxias",
+            "Jin-Gitaxias, Progress Tyrant",
+            "U",
+            include_str!("../../../../../decklists/pool/retired/jin_gitaxias_retired.md"),
+        ),
+        // 2026-12-28: JD merged the Mikaeus deck into Lurrus (key `lurrus`: the Mikaeus combo plan with Lurrus as commander).
+        // The tests of their card code still seat both old lists.
+        listed(
+            "mikaeus_retired",
+            "Mikaeus",
+            "Mikaeus, the Unhallowed",
+            "B",
+            include_str!("../../../../../decklists/pool/retired/mikaeus_retired.md"),
+        ),
+        listed(
+            "lurrus_edicts_retired",
+            "Lurrus",
+            "Lurrus of the Dream-Den",
+            "WB",
+            include_str!("../../../../../decklists/pool/retired/lurrus_edicts_retired.md"),
+        ),
+        // 2026-12-30: JD broke up the Loot, the Pathfinder and Arzakon decks (keys `loot` and `arzakon` until then); their
+        // cards went to the Korvold and Vren decks. The tests of their card code still seat both old lists.
+        listed(
+            "loot_retired",
+            "Loot",
+            "Loot, the Pathfinder",
+            "URG",
+            include_str!("../../../../../decklists/pool/retired/loot_retired.md"),
+        ),
+        listed(
+            "arzakon_retired",
+            "Arzakon",
+            "Arzakon",
+            "WUBRG",
+            include_str!("../../../../../decklists/pool/retired/arzakon_retired.md"),
+        ),
         // --- ghave: JD's Seph/Atraxa deck, retired 2026-10-30 (Ghave took its seat): the tests of its card code
         // (the loops in impls::mine, the reanimation spells, Sephiroth's cards) still seat it with its real list
         listed(

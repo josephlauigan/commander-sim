@@ -93,6 +93,8 @@ pub fn hints(abilities: &[Obj], types: &str) -> Obj {
             if matches!(d, Some("destroy" | "exile" | "bounce" | "tuck" | "damage"))
                 && matches!(sel_kind, Some("target" | "any_target"))
                 && !h.contains("rem")
+                // ("target player or planeswalker" is not creature removal: its slot's words are all it has)
+                && !(sel_kind == Some("any_target") && s(&filter, "type") == Some("planeswalker"))
             {
                 let d = d.unwrap();
                 if d != "damage" {

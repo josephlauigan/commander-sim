@@ -3,21 +3,21 @@
 //!
 //! The three sorcery sweepers are `wipe` kinds ("fear", "brutal", "ignite"): [`Sweep`] is the one rule for which
 //! permanents each hits, read by the AI's wipe valuation (ai/decks.rs `wipe_eval`, `WipeRule`) and by the resolution
-//! (engine/removal.rs `apply_wipe_inner`), so what the AI expects is what happens. Damage that does not kill a
-//! creature is not tracked (as for every damage effect in the engine), so a creature is hit when the damage is at
-//! least its toughness.
+//! (engine/removal.rs `apply_wipe_inner`), so what the AI expects is what happens. A creature is hit when the damage,
+//! with what is already marked on it, is at least its toughness; the two damage sweepers deal it to every creature they
+//! reach, so it stays on the survivors.
 
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::discard_worst;
-use crate::engine::life::{check_state, lose_life};
-use crate::engine::removal::apply_removal;
+use crate::engine::life::{check_state, damage_creatures, marked};
 use crate::engine::repl;
 use crate::engine::stack::trigger_window;
-use crate::engine::values::{army_of, epow, etgh, has_type, indestructible, pval, subtypes, untargetable};
+use crate::engine::values::{army_of, epow, etgh, has_type, indestructible, protected_from, pval, subtypes};
 use crate::engine::zones::{Tokens, amass, die, make_tokens, max_by};
 use crate::flow::Res;
 use crate::hooks::{Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
+use crate::impls::common::may_be_targeted;
 use crate::state::{DataKey, Game, Val};
 use crate::sym::{Sym, intern};
 use crate::tag::Tag;
@@ -130,11 +130,16 @@ impl Sweep {
         match self.kind {
             "fear" => !of_type(g, m, self.ty) && etgh(g, m) <= 3,
             "dominance" => !of_type(g, m, self.ty), // --- urdragon: destroyed (indestructible ones survive, `die`)
-            "brutal" => !g.perm(m).army && etgh(g, m) <= self.power && !repl::no_damage(g, m) && !indestructible(g, m),
+            "brutal" => {
+                !g.perm(m).army
+                    && etgh(g, m) - marked(g, m) <= self.power
+                    && !repl::no_damage(g, m)
+                    && !indestructible(g, m)
+            }
             "ignite" => {
                 self.src.is_some_and(|s| s != m)
                     && self.power > 0
-                    && etgh(g, m) <= self.power
+                    && etgh(g, m) - marked(g, m) <= self.power
                     && !repl::no_damage(g, m)
                     && !indestructible(g, m)
             }
@@ -168,7 +173,8 @@ pub fn eval(g: &Game, p: PlayerId, kind: &str) -> (f64, f64, Option<PlayerId>) {
         if ol > 0.0 {
             ol += 0.25 * rule.power as f64 * opps.len() as f64; // the damage to each opponent, a bonus on a real sweep
         }
-        let dead: Vec<&PlayerId> = opps.iter().filter(|&&q| g.player(q).life <= rule.power).collect();
+        let dead: Vec<&PlayerId> =
+            opps.iter().filter(|&&q| crate::engine::life::damage_kills(g, Some(p), rule.src, q, rule.power)).collect();
         ol += 30.0 * dead.len() as f64;
         if !opps.is_empty() && dead.len() == opps.len() {
             ol += 100.0; // it wins the game
@@ -186,8 +192,15 @@ pub fn resolve(g: &mut Game, p: PlayerId, kind: Sym, ctx: &crate::state::Ctx) ->
         amass(g, p, 2)?; // "Amass Zombies 2": a Zombie Army, here the Orc Army; then the Army deals damage
     }
     let mut rule = Sweep::new(g, p, kind, true);
+    // Chandra's Ignition: the creature targeted as it was cast
+    if kind == "ignite"
+        && let Some(t) = ctx.host.filter(|&t| g.perm(t).on_bf && !g.perm(t).phased && g.is_creature(t))
+    {
+        rule.src = Some(t);
+        rule.power = epow(g, t).max(0);
+    }
     if crate::human::is_human(g, p) {
-        person_choices(g, p, kind, &mut rule, ctx)?;
+        person_choices(g, p, kind, &mut rule)?;
     }
     if kind == "fear" || kind == "dominance" {
         crate::glog!(
@@ -211,7 +224,15 @@ pub fn resolve(g: &mut Game, p: PlayerId, kind: Sym, ctx: &crate::state::Ctx) ->
             continue;
         }
         for m in g.player(q).perms.clone() {
-            if !g.perm(m).on_bf || g.perm(m).phased || !rule.hits(g, m) {
+            // the damage sweepers deal their damage to every creature they reach, not only to those it kills
+            let reached = if kind == "brutal" {
+                g.is_creature(m) && !g.perm(m).army
+            } else if kind == "ignite" {
+                g.is_creature(m) && rule.src != Some(m)
+            } else {
+                rule.hits(g, m)
+            };
+            if !g.perm(m).on_bf || g.perm(m).phased || !reached {
                 continue;
             }
             if prot == Some("indes") && kind != "fear" {
@@ -220,15 +241,38 @@ pub fn resolve(g: &mut Game, p: PlayerId, kind: Sym, ctx: &crate::state::Ctx) ->
             doomed.push(m);
         }
     }
-    for m in doomed {
-        if g.perm(m).on_bf {
-            die(g, m, if kind == "fear" { "sba" } else { "destroy" })?;
+    if kind == "brutal" || kind == "ignite" {
+        let src = if kind == "ignite" { rule.src } else { army_of(g, p) };
+        let hits: Vec<(PermId, i32)> = doomed.iter().map(|&m| (m, rule.power)).collect();
+        let ll = src.is_some_and(|s| crate::engine::life::has_lifelink(g, s));
+        let mut dealt = 0;
+        // one event: the creatures and, for Ignite, "and each opponent"
+        crate::engine::removal::at_once(g, |g| {
+            dealt = damage_creatures(g, p, src, &hits)?;
+            if kind == "ignite" && rule.power > 0 {
+                let prev = std::mem::replace(&mut g.damage_src, src);
+                for q in g.opps(p).collect::<Vec<_>>() {
+                    dealt = dealt.saturating_add(crate::engine::life::lose_life_dealt(
+                        g,
+                        q,
+                        rule.power,
+                        Some(p),
+                        "burn",
+                        None,
+                    )?);
+                }
+                g.damage_src = prev;
+            }
+            Ok(())
+        })?;
+        if let Some(s) = src {
+            crate::engine::life::lifelink(g, s, ll, dealt)?;
         }
-    }
-    if kind == "ignite" && rule.power > 0 {
-        // "and each opponent"
-        for q in g.opps(p).collect::<Vec<_>>() {
-            lose_life(g, q, rule.power, Some(p), "burn", None)?;
+    } else {
+        for m in doomed {
+            if g.perm(m).on_bf {
+                die(g, m, if kind == "fear" { "sba" } else { "destroy" })?;
+            }
         }
     }
     check_state(g)
@@ -236,7 +280,7 @@ pub fn resolve(g: &mut Game, p: PlayerId, kind: Sym, ctx: &crate::state::Ctx) ->
 
 /// practice mode: what the person chooses for Kindred Dominance (the creature type, as it resolves) and Chandra's
 /// Ignition (the creature that deals the damage, chosen as it was cast)
-fn person_choices(g: &Game, p: PlayerId, kind: Sym, rule: &mut Sweep, ctx: &crate::state::Ctx) -> Res {
+fn person_choices(g: &Game, p: PlayerId, kind: Sym, rule: &mut Sweep) -> Res {
     if kind == "dominance" {
         let mut types: Vec<Sym> = vec![];
         for (_, m) in live_creatures(g) {
@@ -271,12 +315,6 @@ fn person_choices(g: &Game, p: PlayerId, kind: Sym, rule: &mut Sweep, ctx: &crat
         )?;
         rule.ty = types[k];
     }
-    if kind == "ignite"
-        && let Some(t) = ctx.host.filter(|&t| g.perm(t).on_bf && !g.perm(t).phased && g.is_creature(t))
-    {
-        rule.src = Some(t);
-        rule.power = epow(g, t).max(0);
-    }
     Ok(())
 }
 
@@ -293,13 +331,27 @@ fn titan_damage(g: &mut Game, p: PlayerId, src: PermId) -> Res {
         return Ok(());
     }
     if crate::human::is_human(g, p) {
-        return crate::human::choices::divide_damage(g, p, 3, "Inferno Titan", "burn");
+        return crate::human::choices::divide_damage(g, p, 3, "Inferno Titan", "burn", Some(src));
     }
     let mut left = 3;
     // lethal to a player: all of it at that player
-    if let Some(q) = opps.iter().copied().filter(|&q| g.player(q).life <= 3).min_by_key(|&q| g.player(q).life) {
+    let faces = crate::engine::choice::target_opps(g, p);
+    if let Some(q) = faces
+        .iter()
+        .copied()
+        .filter(|&q| crate::engine::life::damage_kills(g, Some(p), Some(src), q, 3))
+        .min_by_key(|&q| g.player(q).life)
+    {
         crate::glog!(g, "    Inferno Titan deals 3 damage to {}", g.player(q).name);
-        lose_life(g, q, 3, Some(p), "burn", None)?;
+        crate::human::choices::apply_damage_by(
+            g,
+            p,
+            crate::human::Target::Player(q),
+            3,
+            "Inferno Titan",
+            "burn",
+            crate::human::choices::by(g, Some(src)),
+        )?;
         return check_state(g);
     }
     // (cost to kill, value) per target
@@ -307,10 +359,10 @@ fn titan_damage(g: &mut Game, p: PlayerId, src: PermId) -> Res {
     for &q in &opps {
         for &m in &g.player(q).perms {
             let x = g.perm(m);
-            if !x.on_bf || x.phased || untargetable(g, m) || repl::no_damage(g, m) || indestructible(g, m) {
+            if !may_be_targeted(g, p, src, m) || repl::no_damage(g, m) || indestructible(g, m) {
                 continue;
             }
-            let walker = x.cd.is_some_and(|c| g.db.get(c).types.has(Types::PLANESWALKER));
+            let walker = crate::engine::values::ptypes(g, m).has(Types::PLANESWALKER);
             let cost = if g.is_creature(m) {
                 etgh(g, m).max(1)
             } else if walker {
@@ -325,9 +377,9 @@ fn titan_damage(g: &mut Game, p: PlayerId, src: PermId) -> Res {
     }
     cands.sort_by(|a, b| b.2.partial_cmp(&a.2).unwrap());
     cands.truncate(8);
-    // the best subset of at most three targets whose kill costs fit in 3
+    // the best subset of at most three targets whose kill costs fit in 3 and whose wards the AI pays
     let n = cands.len();
-    let mut best: (f64, Vec<usize>) = (0.0, vec![]);
+    let mut subsets: Vec<(f64, Vec<usize>)> = vec![];
     for mask in 1u32..(1 << n) {
         if mask.count_ones() > 3 {
             continue;
@@ -341,36 +393,71 @@ fn titan_damage(g: &mut Game, p: PlayerId, src: PermId) -> Res {
                 idx.push(i);
             }
         }
-        if cost <= 3 && val > best.0 {
-            best = (val, idx);
+        if cost <= 3 && val > 0.0 {
+            subsets.push((val, idx));
         }
     }
-    for i in best.1 {
-        let (m, cost, _) = cands[i];
-        crate::glog!(g, "    Inferno Titan deals {cost} damage to {}", g.perm(m).name);
-        apply_removal(g, Some(p), m, &format!("dmg{cost}"), None)?;
-        left -= cost;
-    }
+    subsets.sort_by(|a, b| b.0.total_cmp(&a.0)); // stable: the first of equals
+    // one ability: the wards of all its targets together (CR 702.21a)
+    let pays = |g: &Game, ms: &[PermId]| -> Option<Vec<PermId>> {
+        let ranked: Vec<(PermId, usize)> = ms.iter().map(|&m| (m, 0)).collect();
+        let kept = crate::engine::ward::ward_picks(g, p, &ranked, &[ms.len()]);
+        (kept.len() == ms.len()).then_some(kept)
+    };
+    let (chosen, mut targets) = subsets
+        .iter()
+        .find_map(|(_, idx)| {
+            let ms: Vec<PermId> = idx.iter().map(|&i| cands[i].0).collect();
+            pays(g, &ms).map(|kept| (idx.clone(), kept))
+        })
+        .unwrap_or_default();
+    left -= chosen.iter().map(|&i| cands[i].1).sum::<i32>();
+    // what is left: a planeswalker it cannot kill loses that much loyalty, else the opponent with the least life
+    let mut walker = None;
     if left > 0 {
-        // a planeswalker it cannot kill loses the rest of the loyalty, else the opponent with the least life
-        let walker = opps
+        let mut walkers: Vec<PermId> = opps
             .iter()
             .flat_map(|&q| g.player(q).perms.clone())
             .filter(|&m| {
                 let x = g.perm(m);
-                x.on_bf && !x.phased && x.loyalty.is_some() && !untargetable(g, m)
+                x.loyalty.is_some_and(|l| l > 0) && may_be_targeted(g, p, src, m) && !targets.contains(&m)
             })
-            .max_by_key(|&m| g.perm(m).loyalty.unwrap_or(0));
-        if let Some(w) = walker {
-            let l = g.perm(w).loyalty.unwrap_or(0) - left;
-            g.perm_mut(w).loyalty = Some(l);
-            if l <= 0 {
-                apply_removal(g, Some(p), w, "dmg6", None)?;
+            .collect();
+        walkers.sort_by_key(|&m| std::cmp::Reverse(g.perm(m).loyalty.unwrap_or(0)));
+        for w in walkers {
+            let mut all = targets.clone();
+            all.push(w);
+            if targets.len() < 3
+                && let Some(kept) = pays(g, &all)
+            {
+                targets = kept;
+                walker = Some(w);
+                break;
             }
-        } else if let Some(q) = opps.iter().copied().min_by_key(|&q| g.player(q).life) {
-            lose_life(g, q, left, Some(p), "burn", None)?;
         }
     }
+    // divided damage is one event: what it kills dies together
+    let lifelink = crate::engine::life::has_lifelink(g, src);
+    let mut dealt = 0;
+    crate::engine::damage::targeted(g, p, &targets, |g| {
+        for i in chosen {
+            let (m, cost, _) = cands[i];
+            crate::glog!(g, "    Inferno Titan deals {cost} damage to {}", g.perm(m).name);
+            dealt += crate::engine::life::removal_damage(g, p, Some(src), m, cost, None)?;
+        }
+        if left > 0 {
+            if let Some(w) = walker {
+                dealt += crate::engine::life::removal_damage(g, p, Some(src), w, left, None)?;
+            } else if let Some(q) = crate::engine::life::lowest_face(g, &faces) {
+                let prev = g.damage_src.replace(src);
+                let r = crate::engine::life::lose_life_dealt(g, q, left, Some(p), "burn", None);
+                g.damage_src = prev;
+                dealt += r?;
+            }
+        }
+        Ok(())
+    })?;
+    crate::engine::life::lifelink(g, src, lifelink, dealt)?;
     check_state(g)
 }
 
@@ -408,31 +495,31 @@ fn playable_until_next_turn(g: &mut Game, p: PlayerId, c: CardId) {
 
 /// I 2 damage to each creature and planeswalker your opponents control, II you may discard a card: if you do, exile
 /// the top two (playable until the end of your next turn), III a Spellgorger Weird
-fn ral_run(g: &mut Game, p: PlayerId, n: i64) -> Res {
+fn ral_run(g: &mut Game, saga: PermId, p: PlayerId, n: i64) -> Res {
     match n {
         1 => {
+            let red = Colors::from_letters("R");
+            let (mut hits, mut walkers) = (vec![], vec![]);
             for q in g.opps(p).collect::<Vec<_>>() {
-                for m in g.player(q).perms.clone() {
-                    if !g.perm(m).on_bf || g.perm(m).phased {
+                for &m in &g.player(q).perms {
+                    if !g.perm(m).on_bf || g.perm(m).phased || protected_from(g, m, red) {
                         continue;
                     }
-                    let walker = g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::PLANESWALKER));
-                    // a creature is hit when 2 damage kills it (other damage is not tracked); a planeswalker
-                    // loses 2 loyalty
                     if g.is_creature(m) {
-                        if etgh(g, m) <= 2 {
-                            apply_removal(g, Some(p), m, "dmg2", None)?;
-                        }
-                    } else if walker {
-                        let l = g.perm(m).loyalty.unwrap_or(0);
-                        if l <= 2 {
-                            apply_removal(g, Some(p), m, "dmg6", None)?;
-                        } else {
-                            g.perm_mut(m).loyalty = Some(l - 2);
-                        }
+                        hits.push((m, 2));
+                    } else if crate::engine::values::ptypes(g, m).has(Types::PLANESWALKER) {
+                        walkers.push(m);
                     }
                 }
             }
+            crate::engine::removal::at_once(g, |g| {
+                // a planeswalker loses 2 loyalty
+                for m in walkers {
+                    crate::engine::damage::walker_hit(g, p, Some(saga), m, 2, None)?;
+                }
+                damage_creatures(g, p, Some(saga), &hits)?;
+                Ok(())
+            })?;
         }
         2 => {
             if crate::human::is_human(g, p) {
@@ -452,7 +539,7 @@ fn ral_run(g: &mut Game, p: PlayerId, n: i64) -> Res {
                         }
                     }
                 }
-            } else if !g.player(p).hand.is_empty() && g.player(p).library.len() >= 2 {
+            } else if !g.player(p).hand.is_empty() && crate::ai::guards::may_draw(g, p, 2) {
                 discard_worst(g, p, 1)?;
                 for _ in 0..2 {
                     if let Some(c) = exile_top(g, p) {
@@ -478,7 +565,7 @@ const RAL_TEXT: [&str; 3] =
 fn ral_chapter(g: &mut Game, src: PermId, p: PlayerId, n: i64) -> Res {
     let name = format!("chapter {}: {}", ROMAN[n as usize], RAL_TEXT[n as usize - 1]);
     if trigger_window(g, p, Some(src), &name, None)? && g.perm(src).on_bf {
-        ral_run(g, p, n)?;
+        ral_run(g, src, p, n)?;
     }
     if n >= 3 && g.perm(src).on_bf {
         die(g, src, "sac")?; // the final chapter is gone: sacrifice the Saga

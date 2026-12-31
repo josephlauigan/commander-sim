@@ -2,9 +2,12 @@
 //! Marvin, Shang-Chi, Tyvar, Loki's Scepter). Cards only: no shared engine code is changed here (what the engine
 //! must still learn is in rust/agents/engine-needs-legends1.md). Each card's doc comment says how it is modeled.
 
+use crate::engine::choice::{Slot, Spec, Tgt, TrigChoice};
 use crate::engine::mana::{can_pay, pay};
 use crate::engine::repl;
+use crate::engine::stack::may_target_window;
 use crate::engine::stack::trigger_window;
+use crate::engine::values::colors_of;
 use crate::engine::values::{epow, pval, untargetable};
 use crate::engine::zones::{die, draw, max_by};
 use crate::flow::Res;
@@ -60,54 +63,60 @@ fn untap_land(g: &Game, p: PlayerId) -> Option<(crate::ids::PermId, f64)> {
         })
 }
 
-/// Derevi's "tap or untap target permanent": untap the tapped mana source (or creature) of the most worth; else,
-/// on p's own turn, tap the best untapped creature an opponent could block with. Returns false if nothing was worth it.
-fn derevi_pick(g: &mut Game, src: PermId, p: PlayerId) -> Res<bool> {
-    let mine: Vec<PermId> = g.player(p).perms.clone();
-    let bp = max_by(&mine, |m| untap_gain(g, p, m)).filter(|&m| untap_gain(g, p, m) > 0.0);
-    let bl = untap_land(g, p);
-    let pv = bp.map_or(0.0, |m| untap_gain(g, p, m));
-    let lv = bl.map_or(0.0, |x| x.1);
-    let opp = if g.active == Some(p) {
+/// Derevi's "you may tap or untap target permanent", the target chosen as it goes on the stack and "tap or untap" as
+/// it resolves. The AI untaps its tapped mana source (or creature) of the most worth; else, on its own turn, taps the
+/// best untapped creature an opponent could block with; else does nothing.
+fn derevi_target_window(g: &mut Game, src: PermId, p: PlayerId) -> Res {
+    let ai = |g: &Game| {
+        let mine: Vec<PermId> = g.player(p).perms.clone();
+        let bp = max_by(&mine, |m| untap_gain(g, p, m)).filter(|&m| untap_gain(g, p, m) > 0.0);
+        let bl = untap_land(g, p);
+        let pv = bp.map_or(0.0, |m| untap_gain(g, p, m));
+        let lv = bl.map_or(0.0, |x| x.1);
+        if pv > 0.0 && pv >= lv {
+            return bp.map(TrigChoice::of_perm);
+        }
+        if let Some((l, _)) = bl.filter(|x| x.1 > 0.0 && lv > 0.0) {
+            return Some(TrigChoice::of_perm(l));
+        }
+        if g.active != Some(p) {
+            return None;
+        }
         let cs: Vec<PermId> = g
             .opps(p)
             .flat_map(|q| g.player(q).perms.clone())
             .filter(|&m| live(g, m) && g.is_creature(m) && !g.perm(m).tapped && !untargetable(g, m))
             .collect();
-        max_by(&cs, |m| pval(g, m)).filter(|&m| epow(g, m) >= 2)
-    } else {
-        None
+        max_by(&cs, |m| pval(g, m)).filter(|&m| epow(g, m) >= 2).map(TrigChoice::of_perm)
     };
-    if pv > 0.0 && pv >= lv {
-        let m = bp.unwrap();
-        if !trigger_window(g, p, Some(src), "untap target permanent", None)? {
-            return Ok(false);
+    let cands = |g: &Game| -> Vec<Tgt> {
+        let colors = colors_of(g, src);
+        let all = g.players.iter().filter(|x| x.alive).flat_map(|x| x.perms.iter().chain(&x.lands).copied());
+        all.filter(|&m| crate::engine::values::may_target(g, p, colors, m)).map(Tgt::Perm).collect()
+    };
+    let legal = |g: &Game, t: Tgt| cands(g).contains(&t);
+    let slot = Slot::one("Derevi: tap or untap which permanent?", &cands, &legal);
+    let what = "tap or untap target permanent";
+    let spec = Spec::single(&slot);
+    let may = "Derevi: tap or untap it?";
+    let Some(m) = may_target_window(g, p, Some(src), what, None, &spec, &ai, may)?.and_then(|c| c.perm(0)) else {
+        return Ok(());
+    };
+    let theirs = g.perm(m).owner != p;
+    let tap = match crate::human::is_human(g, p) {
+        true => {
+            let labels = ["tap".to_string(), "untap".to_string()];
+            let prompt = format!("Derevi: tap or untap {}?", g.perm(m).name);
+            crate::human::choices::choose_one(g, p, "choose", &prompt, &labels)? == 0
         }
-        g.perm_mut(m).tapped = false;
-        crate::glog!(g, "    Derevi untaps {}", g.perm(m).name);
-        return Ok(true);
+        false => theirs,
+    };
+    if theirs && !crate::engine::ward::pay_ward(g, p, m)? {
+        return Ok(()); // (a ward countered it)
     }
-    if let Some((l, v)) = bl.filter(|x| x.1 > 0.0 && lv > 0.0) {
-        let _ = v;
-        if !trigger_window(g, p, Some(src), "untap target permanent", None)? {
-            return Ok(false);
-        }
-        g.perm_mut(l).tapped = false;
-        crate::glog!(g, "    Derevi untaps a land");
-        return Ok(true);
-    }
-    if let Some(m) = opp {
-        if !trigger_window(g, p, Some(src), "tap target permanent", None)? {
-            return Ok(false);
-        }
-        if !crate::engine::ward::pay_ward(g, p, m)? {
-            return Ok(true); // (a ward countered it)
-        }
-        g.perm_mut(m).tapped = true;
-        crate::glog!(g, "    Derevi taps {}", g.perm(m).name);
-        return Ok(true);
-    }
-    Ok(false)
+    g.perm_mut(m).tapped = tap;
+    crate::glog!(g, "    Derevi {} {}", if tap { "taps" } else { "untaps" }, g.perm(m).name);
+    Ok(())
 }
 
 /// When Derevi enters: tap or untap target permanent
@@ -115,7 +124,7 @@ fn derevi_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     if m != src || p != owner(g, src) {
         return Ok(());
     }
-    derevi_pick(g, src, p)?;
+    derevi_target_window(g, src, p)?;
     Ok(())
 }
 
@@ -124,7 +133,7 @@ fn derevi_hit(g: &mut Game, src: Src, p: PlayerId, _a: PermId, d: PlayerId, _dmg
     if p != owner(g, src) || d == p || !live(g, src) {
         return Ok(());
     }
-    derevi_pick(g, src, p)?;
+    derevi_target_window(g, src, p)?;
     Ok(())
 }
 
@@ -182,7 +191,7 @@ fn selvala_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     if all.iter().any(|&x| epow(g, x) >= pw) {
         return Ok(());
     }
-    if trigger_window(g, p, Some(src), "draw a card (greatest power)", None)? {
+    if crate::engine::stack::may_window(g, p, Some(src), "draw a card (greatest power)", None)? {
         draw(g, p, 1, false)?;
     }
     Ok(())

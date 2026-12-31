@@ -6,12 +6,13 @@
 
 use super::lands::{can_pay_without, pay_without};
 use crate::cards::{CardDb, Colors, Types};
-use crate::engine::cast::{cast_card, castable, discard_worst, on_cast};
+use crate::engine::cast::{cast_card, castable, discard_worst};
 use crate::engine::life::lose_life;
-use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell, total_mana};
+use crate::engine::mana::{can_pay, can_pay_price, cost_of, pay, pay_price, total_mana};
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
-use crate::engine::stack::{ability_window_card, counter_window};
+use crate::engine::stack::ability_window_card;
+use crate::engine::stack::cast_window;
 use crate::engine::tutors::card_worth;
 use crate::engine::values::{etgh, pval, threat, untargetable};
 use crate::engine::zones::max_by;
@@ -149,6 +150,7 @@ pub fn eiganjo_cost(g: &Game, p: PlayerId) -> u32 {
 fn eiganjo_channel(g: &mut Game, c: CardId, who: PlayerId, t: PermId) -> Res<bool> {
     let gn = eiganjo_cost(g, who);
     if !crate::engine::values::hand_proper(g, who).contains(&c)
+        || !crate::engine::cast::use_allowed(g, who, c, "hand", Some(crate::hooks::CardUse::Ability))
         || !can_pay(g, who, gn, "W", false)
         || !pay(g, who, gn, "W", false)?
     {
@@ -156,8 +158,15 @@ fn eiganjo_channel(g: &mut Game, c: CardId, who: PlayerId, t: PermId) -> Res<boo
     }
     crate::engine::zones::channel_discard(g, who, c)?; // a discard: one event, before the ability
     crate::glog!(g, "  {} channels Eiganjo: 4 damage to {}", g.player(who).name, g.perm(t).name);
-    if ability_window_card(g, who, c, "4 damage to an attacking or blocking creature", None, Some(t))?
-        && g.perm(t).on_bf
+    let mut t = t;
+    if ability_window_card(
+        g,
+        who,
+        c,
+        "4 damage to an attacking or blocking creature",
+        None,
+        crate::engine::stack::aim(&mut t, crate::engine::stack::rule::combatant),
+    )? && g.perm(t).on_bf
     {
         apply_removal(g, Some(who), t, "dmg4", None)?;
     }
@@ -380,8 +389,8 @@ pub fn emergence_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 // ================================================================== Forbidden Orchard
 /// **Forbidden Orchard**: {T}: one mana of any colour (tag c=A). Whenever you tap it for mana, target opponent creates a
 /// 1/1 colorless Spirit creature token: the AI gives it to the opponent who threatens it least
-fn orchard_tap(g: &mut Game, p: PlayerId, _l: PermId, _n: u32) -> Res {
-    let opps: Vec<PlayerId> = g.opps(p).filter(|&q| g.player(q).alive).collect();
+fn orchard_tap(g: &mut Game, p: PlayerId, l: PermId, _n: u32) -> Res {
+    let opps = crate::engine::values::target_opponents(g, p, crate::engine::values::colors_of(g, l));
     let Some(q) = min_by(&opps, |q| threat(g, p, q)) else { return Ok(()) };
     crate::glog!(g, "    Forbidden Orchard: {} creates a 1/1 Spirit", g.player(q).name);
     make_tokens(g, q, Tokens { color: Some(Colors::NONE), types: vec!["spirit".into()], ..Tokens::new(1, 1) })?;
@@ -395,7 +404,6 @@ fn orchard_tap(g: &mut Game, p: PlayerId, _l: PermId, _n: u32) -> Res {
 /// utility land), most copies first. The chosen card is kept on the Hamlet (`DataKey::Imprint`, a `Val::Card`).
 /// Nothing yet stops the named lands' abilities, or gives them {T}: Add {C}: engine-needs-lands.md
 fn hamlet_etb(g: &mut Game, p: PlayerId, l: PermId) -> Res {
-    traitors_check(g, p, l)?; // caused by a land being played, not by this one entering
     // "When this land enters, choose a land card name": a triggered ability
     if crate::engine::hooks::enters_trigger_times(g, p, Some(l), Some(l)) == 0 {
         return Ok(());
@@ -441,21 +449,6 @@ pub fn hamlet_names(g: &Game) -> Vec<CardId> {
 }
 
 // ================================================================== Fomori Vault
-/// the artifacts p controls (cards with the artifact type, and Treasure / Clue / Food / Blood tokens)
-fn artifacts(g: &Game, p: PlayerId) -> u32 {
-    g.player(p)
-        .perms
-        .iter()
-        .filter(|&&m| {
-            let x = g.perm(m);
-            let card_art = x.cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT));
-            let token_art =
-                x.token && x.ttypes.iter().any(|t| ["treasure", "clue", "food", "blood", "artifact"].contains(&&**t));
-            x.on_bf && (card_art || token_art)
-        })
-        .count() as u32
-}
-
 /// **Fomori Vault**: {T}: Add {C}. {3},{T}, discard a card: look at the top X cards, X the number of artifacts you
 /// control; put one into your hand and the rest on the bottom in a random order. The AI does it with 3 spare mana at
 /// the end of the turn or after combat, when X is at least 3 (or 2 with a land in hand to throw away)
@@ -463,9 +456,9 @@ fn vault_options(g: &mut Game, l: PermId, p: PlayerId, post: Option<bool>) -> Re
     if post == Some(false) || g.perm(l).tapped || !can_pay_without(g, p, l, 3, "") || g.player(p).hand.is_empty() {
         return Ok(vec![]);
     }
-    let x = artifacts(g, p);
+    let x = crate::engine::values::artifact_count(g, p);
     let spare_land = g.player(p).hand.iter().any(|&c| g.db.get(c).land);
-    if x < 3 && !(x == 2 && spare_land) || g.player(p).library.len() < x as usize {
+    if x < 3 && !(x == 2 && spare_land) || !crate::ai::guards::may_draw_keeping(g, p, 1, x as usize) {
         return Ok(vec![]);
     }
     Ok(vec![Opt {
@@ -490,7 +483,7 @@ fn vault_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !ability_window_card(g, p, g.perm(l).card(), "look at the top cards, one to hand", None, None)? {
         return Ok(true);
     }
-    let n = (artifacts(g, p) as usize).min(g.player(p).library.len());
+    let n = (crate::engine::values::artifact_count(g, p) as usize).min(g.player(p).library.len());
     let top: Vec<CardId> = (0..n).map(|_| g.player_mut(p).library.pop().unwrap()).collect();
     let Some(pick) = max_by(&top, |c| crate::ai::tutor_value(g, p, c)) else { return Ok(true) };
     let mut rest = top.clone();
@@ -517,7 +510,9 @@ fn mount_artifact(g: &Game, p: PlayerId) -> Option<PermId> {
         .copied()
         .filter(|&m| {
             let x = g.perm(m);
-            x.on_bf && x.cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT) && g.db.get(c).tag(Tag::Leg))
+            x.on_bf
+                && crate::engine::values::ptypes(g, m).has(Types::ARTIFACT)
+                && x.cd.is_some_and(|c| g.db.get(c).tag(Tag::Leg))
         })
         .collect();
     min_by(&cs, |m| pval(g, m))
@@ -636,13 +631,18 @@ pub(crate) fn mdfc_land_opt(g: &Game, c: CardId, p: PlayerId, post: Option<bool>
     if post.is_none() || g.active != Some(p) || pl.lands_played >= allowed || !pl.hand.contains(&c) {
         return None;
     }
-    if pl.lands.len() >= 4 || pl.hand.iter().any(|&x| g.db.get(x).land) {
+    // the AI's rule; a person may play the face whenever a land drop is legal (never in answer to something)
+    let human = crate::human::is_human(g, p);
+    if human && crate::human::legal::sorcery_timing(g, p).is_some() {
+        return None;
+    }
+    if !human && (pl.lands.len() >= 4 || pl.hand.iter().any(|&x| g.db.get(x).land)) {
         return None;
     }
     Some(Opt {
         utility: 2.5,
         label: format!("play {} as a land", g.db.get(c).name),
-        act: Some(Action::Plan { f: mdfc_land_go, arg: c.0 as i64 }),
+        act: Some(Action::Use { how: crate::hooks::CardUse::Land, f: mdfc_land_go, arg: c.0 as i64 }),
     })
 }
 
@@ -650,7 +650,8 @@ pub(crate) fn mdfc_land_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
     let allowed = 1 + crate::cardcode::extra_lands(g, p) + g.player(p).extra_land_now;
     let Some(i) = g.player(p).hand.iter().position(|&x| x == c) else { return Ok(false) };
-    if g.player(p).lands_played >= allowed {
+    let late = crate::human::is_human(g, p) && crate::human::legal::sorcery_timing(g, p).is_some();
+    if g.player(p).lands_played >= allowed || late {
         return Ok(false);
     }
     g.player_mut(p).hand.remove(i);
@@ -675,22 +676,31 @@ fn razorgrass_cast(g: &mut Game, c: CardId, who: PlayerId, t: PermId) -> Res<boo
         return Ok(false);
     }
     let (gn, pips) = cost_of(g, who, c);
-    if !can_pay_spell(g, who, c, gn, &pips, false) || !pay_spell(g, who, c, gn, &pips, false)? {
+    if !can_pay_price(g, who, c, gn, &pips, false) || !pay_price(g, who, c, gn, &pips, false)? {
         return Ok(false);
     }
     let i = g.player(who).hand.iter().position(|&x| x == c).unwrap();
     g.player_mut(who).hand.remove(i);
     crate::glog!(g, "  {} casts Razorgrass Ambush: 3 damage to {}", g.player(who).name, g.perm(t).name);
-    on_cast(g, who, c)?;
-    if !counter_window(g, who, c, 4.0, vec![])? {
-        g.player_mut(who).gy.push(c);
-        return Ok(true);
-    }
-    if g.perm(t).on_bf {
-        apply_removal(g, Some(who), t, "dmg3", Some(c))?;
+    let aimed = Ctx { target: Some(t), ..Ctx::default() };
+    let Some((by, now)) = cast_window(g, who, c, "hand", aimed, 4.0, vec![])? else { return Ok(true) };
+    if let Some(t) = crate::engine::stack::still_aimed(g, by, who, c, &now)
+        && g.perm(t).on_bf
+    {
+        apply_removal(g, Some(by), t, "dmg3", Some(c))?;
     }
     g.player_mut(who).gy.push(c);
     Ok(true)
+}
+
+/// Razorgrass Ambush resolving through the engine (a taker, a copy, a person's cast): 3 damage to target attacking or
+/// blocking creature. The AI's own cast deals it in `razorgrass_cast`
+fn razorgrass_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
+    let cands = super::yoshimaru_p7::combatants(g, p, g.db.get(c).colors);
+    if let Some(t) = ctx.target.filter(|t| cands.contains(t)) {
+        apply_removal(g, Some(p), t, "dmg3", Some(c))?;
+    }
+    Ok("gy")
 }
 
 fn razorgrass_defend(
@@ -702,7 +712,7 @@ fn razorgrass_defend(
     _assign: &mut Vec<(PermId, PermId)>,
 ) -> Res {
     let (gn, pips) = cost_of(g, d, c);
-    if !can_pay_spell(g, d, c, gn, &pips, false) {
+    if !crate::engine::cast::castable(g, d, c, "hand") || !can_pay_price(g, d, c, gn, &pips, false) {
         return Ok(());
     }
     let mine: Vec<PermId> = atk.iter().copied().filter(|&a| g.perm(a).owner == p).collect();
@@ -722,7 +732,7 @@ fn razorgrass_blocks(
     assign: &mut Vec<(PermId, PermId)>,
 ) -> Res {
     let (gn, pips) = cost_of(g, p, c);
-    if !can_pay_spell(g, p, c, gn, &pips, false) {
+    if !can_pay_price(g, p, c, gn, &pips, false) {
         return Ok(());
     }
     let blockers: Vec<PermId> = assign.iter().map(|x| x.1).collect();
@@ -758,13 +768,16 @@ fn smash_need(g: &Game, m: PermId) -> Option<i32> {
     x.loyalty.map(|l| l.max(1))
 }
 
-/// (target, damage it gets, value): the best one or two opposing targets that `dmg` kills, worth at least 3 each
+/// (target, damage it gets, value): the best one or two opposing targets that `dmg` kills, worth at least 3 each,
+/// whose wards can be paid together
 fn smash_targets(g: &Game, p: PlayerId, dmg: i32) -> Vec<(PermId, i32, f64)> {
+    let red = crate::cards::Colors::from_letters("R");
     let cs: Vec<(PermId, i32, f64)> = g
         .opps(p)
         .flat_map(|q| g.player(q).perms.iter().copied())
+        .filter(|&m| crate::engine::values::may_target(g, p, red, m))
         .filter_map(|m| smash_need(g, m).map(|n| (m, n, pval(g, m))))
-        .filter(|&(_, n, v)| n <= dmg && v >= 3.0)
+        .filter(|&(m, n, v)| n <= dmg && v >= 3.0 && crate::engine::ward::pays_all(g, p, &[m]))
         .collect();
     let mut best: Vec<(PermId, i32, f64)> = vec![];
     let mut best_v = 0.0;
@@ -774,7 +787,7 @@ fn smash_targets(g: &Game, p: PlayerId, dmg: i32) -> Vec<(PermId, i32, f64)> {
             best_v = a.2;
         }
         for &b in &cs[i + 1..] {
-            if a.1 + b.1 <= dmg && a.2 + b.2 > best_v {
+            if a.1 + b.1 <= dmg && a.2 + b.2 > best_v && crate::engine::ward::pays_all(g, p, &[a.0, b.0]) {
                 best = vec![a, b];
                 best_v = a.2 + b.2;
             }
@@ -787,7 +800,9 @@ fn smash_plan(g: &Game, p: PlayerId, c: CardId) -> Option<(i32, f64)> {
     let spare = crate::ai::brain::max_x(g, p, c, 1, false); // `cost_of_x`: a reducer applies to the generic part with X
     let mut best: Option<(i32, f64)> = None;
     for x in 1..=spare {
-        let score: f64 = smash_targets(g, p, smash_damage(x)).iter().map(|t| t.2).sum();
+        let paid = crate::engine::ward::once_paid(g, p, |g| crate::ai::brain::pay_x(g, p, c, x, 1, false));
+        let Some(paid) = paid else { continue };
+        let score: f64 = smash_targets(&paid, p, smash_damage(x)).iter().map(|t| t.2).sum();
         if score >= 5.0 && best.is_none_or(|b| score > b.1 + 0.01) {
             best = Some((x, score));
         }
@@ -799,6 +814,7 @@ fn smash_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Re
     let mut o: Vec<Opt> = mdfc_land_opt(g, c, p, post).into_iter().collect();
     if post.is_some()
         && g.active == Some(p)
+        && !crate::human::is_human(g, p)
         && let Some((x, score)) = smash_plan(g, p, c)
     {
         o.push(Opt {
@@ -823,24 +839,76 @@ fn smash_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     Ok(true)
 }
 
-fn smash_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
+/// the AI's targets as it casts Shatterskull Smashing: the best one or two its damage kills (`impls::slotted`)
+pub(crate) fn smash_picks(
+    g: &Game,
+    p: PlayerId,
+    _c: CardId,
+    ctx: &Ctx,
+) -> (Vec<usize>, Vec<crate::impls::slotted::Pick>) {
+    let tg = smash_targets(g, p, smash_damage(ctx.x.max(0)));
+    (vec![], tg.into_iter().map(|t| (Some(t.0), None)).collect())
+}
+
+/// "X damage divided as you choose among up to two targets", chosen as it is cast (CR 601.2d): each gets at least 1.
+/// The AI gives the second what kills it and the first the rest
+pub(crate) fn divide(g: &Game, ctx: &mut Ctx) {
     let dmg = smash_damage(ctx.x.max(0));
-    let tg = smash_targets(g, p, dmg);
-    crate::glog!(g, "    Shatterskull Smashing (X = {}, {dmg} damage)", ctx.x);
-    for (m, need, _) in tg {
-        if !g.perm(m).on_bf {
-            continue;
+    let targets: Vec<usize> = (0..ctx.slots.len()).filter(|&i| ctx.slots[i].0.is_some()).collect();
+    ctx.division = vec![0; ctx.slots.len()];
+    match targets[..] {
+        [a, b] if dmg >= 2 => {
+            let need = ctx.slots[b].0.and_then(|m| smash_need(g, m)).unwrap_or(dmg / 2).clamp(1, dmg - 1);
+            (ctx.division[a], ctx.division[b]) = (dmg - need, need);
         }
-        if g.is_creature(m) {
-            apply_removal(g, Some(p), m, &format!("dmg{need}"), None)?;
-        } else {
-            let l = g.perm(m).loyalty.unwrap_or(0) - need;
-            g.perm_mut(m).loyalty = Some(l.max(0));
-            if l <= 0 {
-                die(g, m, "sba")?;
+        [a, ..] => ctx.division[a] = dmg,
+        [] => {}
+    }
+}
+
+/// ... a person's division
+pub(crate) fn ask_division(g: &Game, p: PlayerId, ctx: &mut Ctx) -> Res {
+    divide(g, ctx);
+    let dmg = smash_damage(ctx.x.max(0));
+    let targets: Vec<usize> = (0..ctx.slots.len()).filter(|&i| ctx.division[i] > 0).collect();
+    if let [a, b] = targets[..] {
+        let m = ctx.slots[a].0.unwrap();
+        let labels: Vec<String> = (1..dmg).map(|n| format!("{n} (the other takes {})", dmg - n)).collect();
+        let what = crate::human::legal::describe_target(g, p, crate::human::Target::Perm(m));
+        let prompt = format!("Shatterskull Smashing: how much of {dmg} damage to {what}?");
+        let n = 1 + crate::human::choices::choose_one(g, p, "choose", &prompt, &labels)? as i32;
+        (ctx.division[a], ctx.division[b]) = (n, dmg - n);
+    }
+    Ok(())
+}
+
+fn smash_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
+    crate::glog!(g, "    Shatterskull Smashing (X = {}, {} damage)", ctx.x, smash_damage(ctx.x.max(0)));
+    let targets: Vec<PermId> = ctx.slots.iter().filter_map(|x| x.0).collect();
+    // every ward is settled before the first damage; the deaths come together
+    crate::engine::damage::with_targets(g, p, &targets, |g| {
+        for (pick, n) in ctx.slots.clone().into_iter().zip(ctx.division.clone()) {
+            let Some(m) = pick.0.filter(|&m| g.perm(m).on_bf) else { continue };
+            if n <= 0 {
+                continue;
+            }
+            if crate::human::is_human(g, p) {
+                crate::human::choices::apply_damage(
+                    g,
+                    p,
+                    crate::human::Target::Perm(m),
+                    n,
+                    "Shatterskull Smashing",
+                    "burn",
+                )?;
+            } else if g.is_creature(m) {
+                apply_removal(g, Some(p), m, &format!("dmg{n}"), None)?;
+            } else {
+                crate::engine::damage::planeswalker(g, p, None, m, n, None)?;
             }
         }
-    }
+        Ok(())
+    })?;
     crate::engine::life::check_state(g)?;
     Ok("gy")
 }
@@ -852,8 +920,30 @@ fn smash_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
 /// does it in its own main phase when the land drop is spent (to phase out a creature before combat), and as the
 /// defender against an attacker worth at least 5 (phasing it out of the attack)
 fn gates_phase(g: &mut Game, p: PlayerId, l: PermId) -> Res<Option<PermId>> {
-    let Some(t) = super::common::best_opp_creature(g, p, |m| pval(g, m) >= 3.0) else { return Ok(None) };
-    if ability_window_card(g, p, g.perm(l).card(), "target creature phases out", None, Some(t))? && g.perm(t).on_bf {
+    let t = if crate::human::is_human(g, p) {
+        // "up to one target creature": anyone's, or none
+        let all: Vec<PermId> = g
+            .players
+            .iter()
+            .filter(|q| q.alive)
+            .flat_map(|q| q.perms.iter().copied())
+            .filter(|&m| g.is_creature(m) && !g.perm(m).phased && crate::impls::vondam_elspeth::may_target(g, p, m))
+            .collect();
+        let ask = "Talon Gates of Madara: which creature phases out?";
+        crate::human::cards::pick_perm(g, p, "target", ask, &all, Some("none"))?
+    } else {
+        super::common::best_opp_creature(g, p, |m| pval(g, m) >= 3.0)
+    };
+    let Some(mut t) = t else { return Ok(None) };
+    if ability_window_card(
+        g,
+        p,
+        g.perm(l).card(),
+        "target creature phases out",
+        None,
+        crate::engine::stack::aim(&mut t, crate::engine::stack::rule::creature),
+    )? && g.perm(t).on_bf
+    {
         g.perm_mut(t).phased = true;
         if !g.control_links.is_empty() {
             crate::engine::control::end_links(g);
@@ -867,7 +957,6 @@ fn gates_phase(g: &mut Game, p: PlayerId, l: PermId) -> Res<Option<PermId>> {
 
 /// played from hand (the land drop): the City of Traitors check and the enter trigger
 fn gates_etb(g: &mut Game, p: PlayerId, l: PermId) -> Res {
-    traitors_check(g, p, l)?; // caused by a land being played, not by this one entering
     for _ in 0..crate::engine::hooks::enters_trigger_times(g, p, Some(l), Some(l)) {
         gates_phase(g, p, l)?;
     }
@@ -875,24 +964,61 @@ fn gates_etb(g: &mut Game, p: PlayerId, l: PermId) -> Res {
 }
 
 /// {4}: put Gates onto the battlefield (not a land play: no land drop, no "play another land" trigger); its enter trigger
-/// phases out `target` when it is still the best choice, else the best opposing creature
-fn gates_put(g: &mut Game, p: PlayerId, c: CardId) -> Res<Option<PermId>> {
+/// phases out `target` when it is still the best choice, else the best opposing creature. False: the cost wasn't paid
+fn gates_put(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !can_pay(g, p, 4, "", false) || !pay(g, p, 4, "", false)? {
-        return Ok(None);
+        return Ok(false);
     }
-    let i = g.player(p).hand.iter().position(|&x| x == c).unwrap();
-    g.player_mut(p).hand.remove(i);
-    let l = g.add_land(p, c, false);
-    crate::glog!(g, "  {} puts Talon Gates of Madara onto the battlefield", g.player(p).name);
-    let mut t = None;
-    for _ in 0..crate::engine::hooks::enters_trigger_times(g, p, Some(l), Some(l)) {
-        t = gates_phase(g, p, l)?;
+    gates_ability(g, p, c)?;
+    Ok(true)
+}
+
+/// the {4} paid: the ability on the stack (it may be answered or copied), then the card from the hand onto the
+/// battlefield
+fn gates_ability(g: &mut Game, p: PlayerId, c: CardId) -> Res {
+    let name = "put it onto the battlefield";
+    crate::engine::stack::ability_run(g, p, None, Some(c), name, None, None, |g| {
+        let Some(i) = g.player(p).hand.iter().position(|&x| x == c) else { return Ok(()) };
+        g.player_mut(p).hand.remove(i);
+        let l = crate::engine::turn::put_land(g, p, c, false)?;
+        crate::glog!(g, "  {} puts Talon Gates of Madara onto the battlefield", g.player(p).name);
+        for _ in 0..crate::engine::hooks::enters_trigger_times(g, p, Some(l), Some(l)) {
+            gates_phase(g, p, l)?;
+        }
+        crate::engine::zones::landfall(g, p)
+    })?;
+    Ok(())
+}
+
+/// q holds Talon Gates and has the {4} to put it onto the battlefield at instant speed (a person's reason to be given
+/// priority)
+pub fn gates_ready(g: &Game, q: PlayerId, c: CardId, have: u32) -> bool {
+    &*g.db.get(c).name == "Talon Gates of Madara" && have >= 4 && g.player(q).hand.contains(&c)
+}
+
+/// a person's "{4}: Put this card from your hand onto the battlefield", paid from their pool
+pub fn gates_person(g: &mut Game, p: PlayerId, c: CardId) -> Res<Option<String>> {
+    if !g.player(p).hand.contains(&c) {
+        return Ok(Some("Talon Gates of Madara is not in your hand.".into()));
     }
-    crate::engine::zones::landfall(g, p)?;
-    Ok(t)
+    if crate::impls::t6_stax::needle_stops(g, &g.db.get(c).name) {
+        return Ok(Some("Pithing Needle names Talon Gates: its activated abilities can't be activated.".into()));
+    }
+    if let Some(why) = crate::human::mana::pay_from_pool(g, p, 4, "") {
+        return Ok(Some(format!("Can't put Talon Gates onto the battlefield. {why}")));
+    }
+    gates_ability(g, p, c)?;
+    Ok(None)
 }
 
 fn gates_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
+    if crate::human::is_human(g, p) {
+        // a person's is `gates_person` (human::cards::hand_ways); offered here too, as the card's use from the hand
+        let act = Some(Action::Use { how: crate::hooks::CardUse::Ability, f: gates_person_go, arg: c.0 as i64 });
+        let held = g.player(p).hand.contains(&c);
+        let label = "put it onto the battlefield ({4}, at instant speed)".into();
+        return Ok(if held { vec![Opt { utility: 0.0, label, act }] } else { vec![] });
+    }
     let pl = g.player(p);
     let allowed = 1 + crate::cardcode::extra_lands(g, p) + pl.extra_land_now;
     if post != Some(false) || g.active != Some(p) || pl.lands_played < allowed || !pl.hand.contains(&c) {
@@ -904,54 +1030,20 @@ fn gates_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Re
     Ok(vec![Opt {
         utility: 1.0,
         label: "put Talon Gates onto the battlefield".into(),
-        act: Some(Action::Plan { f: gates_put_go, arg: c.0 as i64 }),
+        act: Some(Action::Use { how: crate::hooks::CardUse::Ability, f: gates_put_go, arg: c.0 as i64 }),
     }])
 }
 
-fn gates_put_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
-    Ok(gates_put(g, p, CardId(arg as u16))?.is_some() || !g.player(p).hand.contains(&CardId(arg as u16)))
+fn gates_person_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
+    let why = gates_person(g, p, CardId(arg as u16))?;
+    if let Some(w) = &why {
+        crate::human::walkers::tell_info(g, p, w);
+    }
+    Ok(why.is_none())
 }
 
-/// Talon Gates of Madara's {4} from hand as d is attacked, for a person: whether they pay, and which creature (if any)
-/// its enters trigger phases out
-pub(crate) fn gates_defend_person(g: &mut Game, d: PlayerId, p: PlayerId, atk: &mut Vec<PermId>) -> Res {
-    const GATES: &str = "Talon Gates of Madara";
-    let Some(c) = g.player(d).hand.iter().copied().find(|&c| &*g.db.get(c).name == GATES) else { return Ok(()) };
-    let what = "Talon Gates of Madara onto the battlefield";
-    if !atk.iter().any(|&a| g.perm(a).owner == p && g.perm(a).on_bf)
-        || crate::impls::t6_stax::needle_stops(g, GATES)
-        || crate::human::mana::may_pay(g, d, &[(4, "")], what)?.is_none()
-    {
-        return Ok(());
-    }
-    let Some(i) = g.player(d).hand.iter().position(|&x| x == c) else { return Ok(()) };
-    g.player_mut(d).hand.remove(i);
-    let l = g.add_land(d, c, false);
-    crate::glog!(g, "  {} puts {GATES} onto the battlefield", g.player(d).name);
-    for _ in 0..crate::engine::hooks::enters_trigger_times(g, d, Some(l), Some(l)) {
-        let all: Vec<PermId> = g
-            .players
-            .iter()
-            .flat_map(|q| q.perms.iter().copied())
-            .filter(|&m| g.is_creature(m) && !g.perm(m).phased && !untargetable(g, m))
-            .collect();
-        let labels: Vec<String> = all.iter().map(|&m| g.perm(m).name.to_string()).collect();
-        let prompt = "Talon Gates of Madara: which creature phases out?";
-        let Some(k) = crate::human::choices::choose(g, d, "target", prompt, &labels, Some("none"), None)? else {
-            continue;
-        };
-        let m = all[k];
-        if ability_window_card(g, d, c, "target creature phases out", None, Some(m))? && g.perm(m).on_bf {
-            g.perm_mut(m).phased = true;
-            if !g.control_links.is_empty() {
-                crate::engine::control::end_links(g);
-            }
-            g.bf_ver += 1;
-            atk.retain(|&a| a != m);
-            crate::glog!(g, "    {GATES}: {} phases out", g.perm(m).name);
-        }
-    }
-    crate::engine::zones::landfall(g, d)
+fn gates_put_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
+    gates_put(g, p, CardId(arg as u16))
 }
 
 fn gates_defend(
@@ -962,7 +1054,10 @@ fn gates_defend(
     atk: &mut Vec<PermId>,
     _assign: &mut Vec<(PermId, PermId)>,
 ) -> Res {
-    if !g.player(d).hand.contains(&c) || !can_pay(g, d, 4, "", false) {
+    if !g.player(d).hand.contains(&c)
+        || !crate::engine::cast::use_allowed(g, d, c, "hand", Some(crate::hooks::CardUse::Ability))
+        || !can_pay(g, d, 4, "", false)
+    {
         return Ok(());
     }
     let mine: Vec<PermId> =
@@ -973,25 +1068,39 @@ fn gates_defend(
     if !pay(g, d, 4, "", false)? {
         return Ok(());
     }
-    let i = g.player(d).hand.iter().position(|&x| x == c).unwrap();
-    g.player_mut(d).hand.remove(i);
-    let l = g.add_land(d, c, false);
-    crate::glog!(g, "  {} puts Talon Gates of Madara onto the battlefield", g.player(d).name);
-    // "When this land enters, up to one target creature phases out": a triggered ability
-    for _ in 0..crate::engine::hooks::enters_trigger_times(g, d, Some(l), Some(l)) {
-        let remaining: Vec<_> = mine.iter().copied().filter(|&a| !g.perm(a).phased && g.perm(a).on_bf).collect();
-        let Some(big) = max_by(&remaining, |a| pval(g, a)).filter(|&a| pval(g, a) >= 5.0) else { break };
-        if ability_window_card(g, d, c, "target creature phases out", None, Some(big))? && g.perm(big).on_bf {
-            g.perm_mut(big).phased = true;
-            if !g.control_links.is_empty() {
-                crate::engine::control::end_links(g);
+    let mut left = atk.clone();
+    crate::engine::stack::ability_run(g, d, None, Some(c), "put it onto the battlefield", None, None, |g| {
+        let Some(i) = g.player(d).hand.iter().position(|&x| x == c) else { return Ok(()) };
+        g.player_mut(d).hand.remove(i);
+        let l = crate::engine::turn::put_land(g, d, c, false)?;
+        crate::glog!(g, "  {} puts Talon Gates of Madara onto the battlefield", g.player(d).name);
+        // "When this land enters, up to one target creature phases out": a triggered ability
+        for _ in 0..crate::engine::hooks::enters_trigger_times(g, d, Some(l), Some(l)) {
+            let remaining: Vec<_> = mine.iter().copied().filter(|&a| !g.perm(a).phased && g.perm(a).on_bf).collect();
+            let Some(big) = max_by(&remaining, |a| pval(g, a)).filter(|&a| pval(g, a) >= 5.0) else { break };
+            let mut big = big;
+            if ability_window_card(
+                g,
+                d,
+                c,
+                "target creature phases out",
+                None,
+                crate::engine::stack::aim(&mut big, crate::engine::stack::rule::creature),
+            )? && g.perm(big).on_bf
+            {
+                g.perm_mut(big).phased = true;
+                if !g.control_links.is_empty() {
+                    crate::engine::control::end_links(g);
+                }
+                g.bf_ver += 1;
+                left.retain(|&a| a != big);
+                crate::glog!(g, "    Talon Gates of Madara: {} phases out", g.perm(big).name);
             }
-            g.bf_ver += 1;
-            atk.retain(|&a| a != big);
-            crate::glog!(g, "    Talon Gates of Madara: {} phases out", g.perm(big).name);
         }
-    }
-    crate::engine::zones::landfall(g, d)
+        crate::engine::zones::landfall(g, d)
+    })?;
+    *atk = left;
+    Ok(())
 }
 
 // CODE-HERE
@@ -1085,6 +1194,7 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     rz.hand_options = Some(razorgrass_options);
     rz.hand_defend = Some(razorgrass_defend);
     rz.hand_blocks = Some(razorgrass_blocks);
+    rz.resolve = Some(razorgrass_resolve);
     for n in SHATTERSKULL {
         let s = r.card(db, n)?;
         s.land_cols = Some(mdfc_cols);

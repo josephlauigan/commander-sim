@@ -262,8 +262,7 @@ fn minus_two_skips_hexproof_shroud_and_phased_targets() {
 }
 
 #[test]
-#[ignore = "ENGINE LIMIT: ward is paid per target inside engine/removal.rs apply_removal (an unpaid ward skips only that target and returns success), and the AI picks the warded permanent although 'up to one' would let it skip it; shared removal/ward code, not the Theorist"]
-fn unpaid_ward_counters_entire_multi_target_ability_ai() {
+fn the_ai_names_no_unpayable_ward_among_several_targets() {
     let mut g = position(3);
     let w = perm(&mut g, P0, THEORIST);
     let warded = perm(&mut g, P1, "Sauron, the Dark Lord");
@@ -271,12 +270,11 @@ fn unpaid_ward_counters_entire_multi_target_ability_ai() {
     // The only legend P0 controls is a noncreature, nonartifact planeswalker: it cannot pay Sauron's ward.
     ai_use(&mut g, w, "-2");
     assert!(g.perm(warded).on_bf);
-    assert!(g.perm(other).on_bf, "ward counters the whole ability, including its other targets");
+    assert!(!g.perm(other).on_bf, "the targets it can pay for are still named");
     assert_eq!(g.perm(w).loyalty, Some(1));
 }
 
 #[test]
-#[ignore = "ENGINE LIMIT: ward is paid inside engine/removal.rs apply_removal per target, which returns success after an unpaid ward, so the practice -2 (human/cards.rs, a per-target loop) cannot counter the whole ability; shared removal/ward code, not the Theorist"]
 fn unpaid_ward_counters_entire_multi_target_ability_human() {
     let mut g = position(3);
     let w = perm(&mut g, P0, THEORIST);
@@ -289,15 +287,14 @@ fn unpaid_ward_counters_entire_multi_target_ability_human() {
 }
 
 #[test]
-#[ignore = "ENGINE LIMIT: ward is paid per target inside engine/removal.rs apply_removal (an unpaid ward skips only that target and returns success), and the AI picks the warded permanent although 'up to one' would let it skip it; shared removal/ward code, not the Theorist"]
-fn unpaid_ward_on_later_target_prevents_earlier_bounce() {
+fn an_unpayable_ward_on_a_later_opponent_leaves_the_earlier_target() {
     let mut g = position(3);
     let w = perm(&mut g, P0, THEORIST);
     let first = perm(&mut g, P1, "Grave Titan");
     let warded = perm(&mut g, P2, "Sauron, the Dark Lord");
     ai_use(&mut g, w, "-2");
     assert!(g.perm(warded).on_bf);
-    assert!(g.perm(first).on_bf, "ward resolves before any part of the targeted ability");
+    assert!(!g.perm(first).on_bf, "the earlier opponent's creature is named alone");
 }
 
 #[test]
@@ -430,7 +427,11 @@ fn check_ultimate_draw_triggers(human: bool) {
     if human {
         human_use(&mut g, w, "-6");
     } else {
-        ai_use(&mut g, w, "-6");
+        // (`perform` does not make a play that kills its player: the ability is run as `perform` would run it)
+        let a = options(&mut g, w).into_iter().find(|o| o.label.ends_with("-6")).unwrap().act.unwrap();
+        let sim_core::hooks::Action::Ability { src, f, arg } = a else { panic!("the card's own ability") };
+        assert!(!perform(&mut g, P0, &a).unwrap(), "refused: Sheoldred kills P0");
+        assert!(f(&mut g, src, P0, arg).unwrap());
     }
     assert_eq!(g.perm(a).plus, 3, "draw triggers wait until the ultimate finishes drawing and placing counters");
     life::check_state(&mut g).unwrap();
@@ -568,13 +569,11 @@ fn check_extra_turn_loyalty(human: bool) {
 }
 
 #[test]
-#[ignore = "ENGINE LIMIT: loyalty uses are stamped by round and seat (impls/common.rs round_stamp/uses), so a consecutive extra turn of the same seat is not a new turn; shared walker code, not the Theorist"]
 fn loyalty_ability_refreshes_on_consecutive_extra_turns_ai() {
     check_extra_turn_loyalty(false);
 }
 
 #[test]
-#[ignore = "ENGINE LIMIT: loyalty uses are stamped by round and seat (impls/mine.rs pw_use stamp), so a consecutive extra turn of the same seat is not a new turn; shared walker code, not the Theorist"]
 fn loyalty_ability_refreshes_on_consecutive_extra_turns_human() {
     check_extra_turn_loyalty(true);
 }

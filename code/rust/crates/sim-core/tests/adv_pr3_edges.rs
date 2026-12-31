@@ -420,7 +420,8 @@ fn land_ai_life_thirteen_fourteen_boundary_is_shared() {
         for life in [13, 14] {
             let mut g = game();
             g.player_mut(P0).life = life;
-            hand(&mut g, P0, &["Dark Ritual"]); // the new land enables a one-mana play
+            // the new land enables a one-mana play, of its colour
+            hand(&mut g, P0, &[if name == FELL { "Dark Ritual" } else { "Mother of Runes" }]);
             let l = land_play(&mut g, name);
             assert_eq!(g.player(P0).life, if life == 14 { 11 } else { 13 }, "{name}, {life}");
             assert_eq!(g.perm(l).tapped, life == 13, "{name}, {life}");
@@ -825,6 +826,7 @@ fn land_ordinary_pay_land_still_uses_original_none_arm() {
     let mut g = game();
     let c = hand(&mut g, P0, &["Steam Vents"])[0];
     g.player_mut(P0).hand.clear();
+    hand(&mut g, P0, &["Opt"]); // something the untapped land lets P0 cast
     turn::play_land_card(&mut g, P0, c, "plays").unwrap();
     let l = g.player(P0).lands[0];
     assert!(!g.perm(l).tapped);

@@ -17,7 +17,7 @@ const P: PlayerId = PlayerId(0);
 const Q: PlayerId = PlayerId(1);
 
 fn game() -> Game {
-    game_for("arzakon")
+    game_for("arzakon_retired")
 }
 
 fn game_for(key: &str) -> Game {
@@ -146,7 +146,6 @@ fn zirda_offers_cant_block() {
 }
 
 #[test]
-#[ignore = "engine audit: Skullclamp stats, open"]
 fn skullclamp_gives_plus_one_minus_one() {
     let mut g = game();
     let c = perm(&mut g, P, "Skullclamp");
@@ -156,7 +155,6 @@ fn skullclamp_gives_plus_one_minus_one() {
 }
 
 #[test]
-#[ignore = "engine audit: Skullclamp death draw, open"]
 fn skullclamp_draws_two_when_the_equipped_creature_dies() {
     let mut g = game();
     let c = perm(&mut g, P, "Skullclamp");
@@ -169,7 +167,6 @@ fn skullclamp_draws_two_when_the_equipped_creature_dies() {
 }
 
 #[test]
-#[ignore = "engine audit: Skullclamp equip for a person, open"]
 fn skullclamp_can_be_equipped_by_a_person() {
     let mut g = game();
     let c = perm(&mut g, P, "Skullclamp");
@@ -193,14 +190,12 @@ fn drain_pair(pair: [&str; 2]) -> i32 {
 }
 
 #[test]
-#[ignore = "engine audit: Sanguine Bond and Exquisite Blood depth guard, open"]
 fn person_sanguine_bond_and_exquisite_blood_drain_to_death() {
     // Each trigger causes the other; the loop ends only when no opponent is left.
     assert_eq!(drain_pair(["Sanguine Bond", "Exquisite Blood"]), 0, "one life gained kills the opponent");
 }
 
 #[test]
-#[ignore = "engine audit: Sanguine Bond and Exquisite Blood depth guard, open"]
 fn ai_seat_sanguine_bond_and_exquisite_blood_drain_to_death() {
     // The same loop without the combo shortcut, on a seat no person plays.
     let mut g = game();
@@ -272,7 +267,6 @@ fn parallax_wave_exiles_a_creature_until_it_leaves() {
 }
 
 #[test]
-#[ignore = "engine audit: Mondrak doubling, open"]
 fn mondrak_doubles_tokens() {
     let mut g = game();
     perm(&mut g, P, "Mondrak, Glory Dominus");
@@ -281,7 +275,6 @@ fn mondrak_doubles_tokens() {
 }
 
 #[test]
-#[ignore = "engine audit: Ojer Taq tripling, open"]
 fn ojer_taq_triples_creature_tokens() {
     let mut g = game();
     perm(&mut g, P, "Ojer Taq, Deepest Foundation // Temple of Civilization");
@@ -290,7 +283,6 @@ fn ojer_taq_triples_creature_tokens() {
 }
 
 #[test]
-#[ignore = "engine audit: Ojer Taq return as a land, open"]
 fn ojer_taq_returns_as_its_land_when_it_dies() {
     let mut g = game();
     let o = perm(&mut g, P, "Ojer Taq, Deepest Foundation // Temple of Civilization");
@@ -475,7 +467,6 @@ fn abrade_does_not_kill_a_toughness_five_creature() {
 }
 
 #[test]
-#[ignore = "engine audit: Abrade artifact mode for a person, open"]
 fn abrade_can_destroy_a_noncreature_artifact_for_a_person() {
     let mut g = game();
     let m = perm(&mut g, Q, "Sol Ring");
@@ -485,7 +476,6 @@ fn abrade_can_destroy_a_noncreature_artifact_for_a_person() {
 }
 
 #[test]
-#[ignore = "engine audit: Cut Down limit, open"]
 fn cut_down_only_targets_total_five_or_less() {
     let mut g = game();
     let small = tok(&mut g, Q, 2, 3, |_| {});
@@ -540,7 +530,6 @@ fn person_dark_depths_removes_an_ice_counter() {
 }
 
 #[test]
-#[ignore = "engine audit: Mikaeus reads Tag::Human (Priest of Gix), open"]
 fn mikaeus_does_not_affect_priest_of_gix() {
     // Oracle: other non-Human creatures; Priest of Gix is a Phyrexian Human Cleric Minion.
     let mut g = game();
@@ -769,7 +758,6 @@ fn gravecrawler_needs_only_a_zombie() {
 }
 
 #[test]
-#[ignore = "engine audit: win ignores Platinum Angel, open"]
 fn platinum_angel_stops_an_alternate_win() {
     let mut g = game();
     perm(&mut g, Q, "Platinum Angel");
@@ -790,7 +778,6 @@ fn coalition_relic_charge_reaches_the_main_phase() {
 }
 
 #[test]
-#[ignore = "engine audit: Elspeth Tirel -5, open"]
 fn elspeth_tirel_destroys_other_nonland_permanents() {
     let mut g = game();
     let e = perm(&mut g, P, "Elspeth Tirel");
@@ -840,7 +827,6 @@ fn myr_battlesphere_makes_artifact_tokens() {
 }
 
 #[test]
-#[ignore = "engine audit: Skyclave Apparition exiles tokens, open"]
 fn skyclave_apparition_cannot_exile_a_token() {
     let mut g = game();
     let t = token(&mut g, Q, 20);
@@ -922,7 +908,6 @@ fn person_makes_the_choices_the_engine_makes_for_them() {
 }
 
 #[test]
-#[ignore = "engine audit: The Eldest Reborn chapter III choice, open"]
 fn person_picks_the_card_the_eldest_reborn_returns() {
     let mut g = game();
     yard(&mut g, P, "Solemn Simulacrum");
@@ -985,7 +970,6 @@ fn person_has_every_activated_ability() {
 }
 
 #[test]
-#[ignore = "engine audit: Heroic Intervention for a person, open"]
 fn person_heroic_intervention_protects() {
     let mut g = game();
     let m = token(&mut g, P, 2);
@@ -1075,7 +1059,6 @@ fn planar_collapse_wipes_at_upkeep() {
 }
 
 #[test]
-#[ignore = "engine audit: Ulamog, the Defiler cast trigger, open"]
 fn ulamog_the_defiler_exiles_half_a_library_on_cast() {
     let mut g = game();
     let n = g.player(Q).library.len();
@@ -1113,7 +1096,7 @@ fn ai_does_not_cast_resurgent_belief_for_free() {
 
 #[test]
 fn ai_does_not_cast_profane_tutor_for_free() {
-    let mut g = game_for("mikaeus");
+    let mut g = game_for("mikaeus_retired");
     hand(&mut g, P, &["Profane Tutor"]);
     assert!(!offers(&mut g, "Profane Tutor"), "no mana: neither cast nor suspend is legal");
 }
@@ -1141,7 +1124,7 @@ fn ai_offers_replenish_with_a_full_graveyard() {
 #[test]
 #[ignore = "engine audit: AI fires Bag of Holding as a bounce, open"]
 fn ai_bag_of_holding_is_not_a_board_bounce() {
-    let mut g = game_for("mikaeus");
+    let mut g = game_for("mikaeus_retired");
     lands(&mut g, P, "Swamp", 4, false);
     perm(&mut g, P, "Bag of Holding");
     for n in ["Wurmcoil Engine", "Archangel of Thune", "Platinum Angel"] {
@@ -1181,9 +1164,8 @@ fn ai_offers_wipes_and_tutors_with_no_code() {
 }
 
 #[test]
-#[ignore = "engine audit: AI Cut Down limit, open"]
 fn ai_cut_down_does_not_aim_at_a_large_creature() {
-    let mut g = game_for("mikaeus");
+    let mut g = game_for("mikaeus_retired");
     lands(&mut g, P, "Swamp", 1, false);
     perm(&mut g, Q, "Archangel of Thune");
     hand(&mut g, P, &["Cut Down"]);
@@ -1191,7 +1173,6 @@ fn ai_cut_down_does_not_aim_at_a_large_creature() {
 }
 
 #[test]
-#[ignore = "engine audit: AI Skullclamp only on toughness 1, open"]
 fn ai_equips_skullclamp_to_a_larger_creature() {
     let mut g = game_for("lurrus");
     lands(&mut g, P, "Plains", 1, false);
@@ -1459,7 +1440,6 @@ fn clean_paradise_druid_hexproof_only_while_untapped_and_only_against_opponents(
 }
 
 #[test]
-#[ignore = "engine audit: hexproof stops its own controller, open"]
 fn clean_hexproof_does_not_stop_its_controller() {
     // CR 702.11b: hexproof stops only opponents. Paradise Druid and Privileged Position.
     let mut g = game();
@@ -1519,7 +1499,8 @@ fn clean_smaug_the_magnificent_damage_equals_treasures() {
 #[test]
 fn clean_solemn_simulacrum_finds_only_basics_and_draws() {
     let mut g = game();
-    library(&mut g, P, &["Command Tower", "Island"]);
+    // (a card to spare: the AI does not take its last card with a "you may draw")
+    library(&mut g, P, &["Command Tower", "Command Tower", "Island"]);
     let s = perm(&mut g, P, "Solemn Simulacrum");
     assert_eq!(g.player(P).lands.len(), 1, "one basic land");
     assert!(g.perm(g.player(P).lands[0]).tapped);
@@ -1813,7 +1794,7 @@ fn clean_talismans_hurt_only_for_colour() {
 
 #[test]
 fn clean_war_room_costs_life_for_each_commander_colour() {
-    let mut g = game_for("jin_gitaxias");
+    let mut g = game_for("jin_gitaxias_retired");
     let l = lands(&mut g, P, "War Room", 1, false)[0];
     person(&mut g, P);
     pool(&mut g, P, "CCC");
@@ -1895,7 +1876,6 @@ fn clean_dragon_cost_reducers_leave_coloured_mana() {
 }
 
 #[test]
-#[ignore = "engine audit: compiled artifact tokens are not artifacts (Urza's Factory), open"]
 fn clean_urzas_factory_makes_an_artifact_creature_for_a_person() {
     let mut g = game();
     let l = lands(&mut g, P, "Urza's Factory", 1, false)[0];

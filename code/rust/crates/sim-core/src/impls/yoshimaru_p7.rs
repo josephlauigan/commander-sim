@@ -23,7 +23,6 @@
 //! lists the creatures it may aim at (`combatants`) and when the person's declare-blockers stop is worth it
 //! (`eiganjo_ready`).
 
-use super::t3::plan;
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::mana::{can_pay, pay};
 use crate::engine::repl;
@@ -133,7 +132,7 @@ pub fn exile_target(g: &mut Game, o: PlayerId, m: PermId, source: Option<CardId>
 /// the card says (a shock land: p may pay its life, a person is asked, the AI decides as when it plays one), its enters
 /// ability and landfall as for any land that arrives
 pub fn land_enters(g: &mut Game, p: PlayerId, cd: CardId) -> Res<PermId> {
-    let tapped = crate::engine::turn::entry_tapped(g, p, cd)?;
+    let tapped = crate::engine::turn::entering_tapped(g, p, cd)?;
     let l = g.add_land(p, cd, tapped);
     crate::cardcode::land_etb(g, p, l)?;
     crate::engine::turn::land_arrives(g, p, l, cd)?;
@@ -272,7 +271,7 @@ fn takenuma_options(g: &mut Game, _c: CardId, p: PlayerId, post: Option<bool>) -
     let lands = pl.lands.len() + pl.hand.iter().filter(|&&x| g.db.get(x).land).count();
     if post != Some(false)
         || lands < 6
-        || pl.library.len() <= 3
+        || !crate::ai::guards::may_draw_keeping(g, p, 3, 4)
         || super::t6_stax::needle_stops(g, TAKENUMA)
         || !can_pay(g, p, cost, "B", false)
     {
@@ -285,7 +284,13 @@ fn takenuma_options(g: &mut Game, _c: CardId, p: PlayerId, post: Option<bool>) -
     if best < 30.0 {
         return Ok(vec![]);
     }
-    Ok(vec![plan(1.0 + (best / 60.0).min(1.5), "channel Takenuma".into(), takenuma_go, cost as i64)])
+    Ok(vec![Opt::uses(
+        1.0 + (best / 60.0).min(1.5),
+        "channel Takenuma".into(),
+        crate::hooks::CardUse::Ability,
+        takenuma_go,
+        cost as i64,
+    )])
 }
 
 fn takenuma_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {

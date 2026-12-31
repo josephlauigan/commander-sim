@@ -465,13 +465,12 @@ fn genesis_hydra_asks_a_person_which_permanent_card() {
         on_top(&mut g, &["Serra Angel", "Birds of Paradise", "Wall of Omens"]);
         let h = seat_person(&mut g, answer_card("Genesis Hydra", want));
         let n = g.player(P0).library.len() - 1; // (the Hydra itself is taken out of the library)
-        g.last_x = 3;
         let c = take(&mut g, P0, "Genesis Hydra");
         let hydra = sim_core::engine::zones::enter(
             &mut g,
             P0,
             c,
-            sim_core::engine::zones::Enter { was_cast: true, ..Default::default() },
+            sim_core::engine::zones::Enter { was_cast: true, x: 3, ..Default::default() },
         )
         .unwrap();
         assert_eq!(asked(&h, "Genesis Hydra"), 1);
@@ -497,13 +496,12 @@ fn genesis_hydra_asks_a_person_nothing_when_no_card_fits() {
     let mut g = tbl();
     on_top(&mut g, &["Forest", "Serra Angel"]); // X = 2: a land and a 4-drop
     let h = seat_person(&mut g, |_| None);
-    g.last_x = 2;
     let c = take(&mut g, P0, "Genesis Hydra");
     sim_core::engine::zones::enter(
         &mut g,
         P0,
         c,
-        sim_core::engine::zones::Enter { was_cast: true, ..Default::default() },
+        sim_core::engine::zones::Enter { was_cast: true, x: 2, ..Default::default() },
     )
     .unwrap();
     assert_eq!(asked(&h, "Genesis Hydra"), 0);

@@ -108,6 +108,7 @@ Necrosquito | Sacrifice | T | | a Treasure, Food or Clue token (an artifact) put
 Nim Deathmantle | CreatureToGy | T
 Nine-Lives Familiar | SelfDies | T | | 'When this creature dies, if it had a revival counter': a trigger
 Oblivion Ring | Leaves | T | | 'When this enchantment leaves the battlefield, return the exiled card': a trigger
+Ojer Taq, Deepest Foundation // Temple of Civilization | SelfDies | T
 Omnath, Locus of Rage | Dies | T
 Pashalik Mons | Dies | T
 Pawn of Ulamog | Dies | T
@@ -154,3 +155,5 @@ Trail of Crumbs | Sacrifice | N | | 'whenever you sacrifice': a sacrifice is not
 Triplicate Titan | SelfDies | T
 Vindictive Vampire | Dies | T
 Voice of Resurgence | SelfDies | T
+
+Academy Rector | SelfDies | T | fix_shared10_g::rector_searches_only_after_dying_and_exiling_itself

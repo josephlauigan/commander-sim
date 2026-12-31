@@ -65,6 +65,17 @@ fn oracle_trig(text: &str) -> bool {
     }) || text.contains("landfall")
         || text.contains("hideaway")
 }
+/// the two cards the rules let be cast only at some times get such a time: Serra Avenger not on its caster's first three
+/// turns, Mandate of Peace only during combat
+fn legal_window(g: &mut Game, name: &str) {
+    if name == "Serra Avenger" {
+        g.player_mut(P0).turns = 4;
+    }
+    if name == "Mandate of Peace" {
+        let attacker = g.player(P1).perms[0];
+        g.in_combat.push(attacker);
+    }
+}
 fn census_fixture() -> (Game, [PermId; 2]) {
     let mut g = tbl();
     for p in [P0, P1, P2] {
@@ -142,6 +153,7 @@ fn snapshot<const N: usize>(g: &Game, sentinels: [PermId; N], template: &Game) -
             p.perms.retain(|&x| x != m);
         }
         s.hooks.retain(|&x| x != m);
+        s.dmg_marks.retain(|x| x.0 != m);
     }
     // Identical immutable Arcs need not be rendered thousands of times.
     static EMPTY_DB: OnceLock<Arc<sim_core::cards::CardDb>> = OnceLock::new();
@@ -223,7 +235,7 @@ fn every_card_enters_as_its_oracle_text_says_under_an_opponents_elesh() {
                 g.player_mut(p).perms.push(m);
                 g.hooks.push(m);
             }
-            g.last_x = 2;
+            legal_window(&mut g, name);
             let target = template.player(P1).perms[1];
             let ctx =
                 Ctx { x: 2, target: Some(if d.has_subtype("aura") { PermId(0) } else { target }), ..Ctx::default() };
@@ -455,7 +467,7 @@ fn double_modes(
                         _ => unreachable!(),
                     }
                 } else {
-                    g.last_x = 2;
+                    legal_window(&mut g, name);
                     let d = g.db.get(cd);
                     let ctx = Ctx {
                         x: 2,

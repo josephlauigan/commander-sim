@@ -69,10 +69,12 @@ fn a_fetched_shock_land_enters_tapped_when_the_ai_has_no_use_for_the_mana() {
 
 #[test]
 fn a_fetched_shock_land_is_paid_for_when_the_ai_wants_the_mana() {
-    for name in ["Watery Grave", "Breeding Pool"] {
+    // (a one-mana card the fetched land's own colours cast: a shock land is paid for when it buys a cast,
+    // `engine::shock`, not for any card of mana value 1)
+    for (name, spell) in [("Watery Grave", "Stitcher's Supplier"), ("Breeding Pool", "Llanowar Elves")] {
         let mut g = tbl();
         late(&mut g);
-        hand(&mut g, P0, &["Ragavan, Nimble Pilferer"]); // {R}: one mana once the land is in
+        hand(&mut g, P0, &[spell]);
         let l = ai_fetches(&mut g, "Polluted Delta", name);
         assert!(!g.perm(l).tapped, "{name}: paid for");
         assert_eq!(life(&g), 37, "{name}: 1 for the fetch, 2 for the land");
@@ -83,7 +85,7 @@ fn a_fetched_shock_land_is_paid_for_when_the_ai_wants_the_mana() {
 fn a_fetched_shock_land_is_not_paid_for_at_low_life() {
     let mut g = tbl();
     g.player_mut(P0).life = 8;
-    hand(&mut g, P0, &["Ragavan, Nimble Pilferer"]);
+    hand(&mut g, P0, &["Stitcher's Supplier"]);
     let l = ai_fetches(&mut g, "Polluted Delta", "Watery Grave");
     assert!(g.perm(l).tapped);
     assert_eq!(life(&g), 7);

@@ -21,7 +21,7 @@ const NOCTIS: &str = "Noctis, Prince of Lucis";
 const RONA: &str = "Rona, Sheoldred's Faithful";
 
 fn game() -> Game {
-    let mut g = table(&["noctis_retired", "mikaeus", "molecule_man"]);
+    let mut g = table(&["noctis_retired", "mikaeus_retired", "molecule_man"]);
     let mut settings = (*g.settings).clone();
     settings.profile = sim_core::settings::Profile::Loose;
     g.settings = Arc::new(settings);
@@ -497,10 +497,12 @@ fn lurrus_refreshes_on_a_consecutive_extra_turn() {
     let stamp = g.turn_stamp();
     g.step = Step::End;
     turn::end_step(&mut g, P0).unwrap();
-    // an extra turn right after this one: the round and the active player are the same, the stamp repeats
+    // an extra turn right after this one: the round and the active player are the same
     g.step = Step::Start;
     turn::step_start(&mut g, P0).unwrap();
-    assert_eq!(g.turn_stamp(), stamp, "the actual consecutive-turn stamp collision");
+    let now = g.turn_stamp();
+    assert_eq!((now.round, now.active), (stamp.round, stamp.active), "an extra turn: the same round and player");
+    assert_ne!(now, stamp, "and a new turn all the same");
     assert!(!gycast::used_this_turn(&g, l), "a new turn: Lurrus may be used again");
     assert!(gycast::ways(&g, P0, b).iter().any(|w| matches!(w.way, Way::Lurrus(m) if m == l)));
 }
@@ -666,13 +668,16 @@ fn twinned_vision_flashback_pays_thalias_tax() {
 // ------------------------------------------------------------------ the final review's fixes
 
 #[test]
-fn krrik_does_not_drop_the_black_pips_of_an_alternative_cost() {
-    // K'rrik's life is counted against the printed mana cost's pips, so a {B} dropped from an escape cost would be free
+fn krrik_substitutes_life_for_black_pips_of_an_alternative_cost() {
+    // The actual alternative cost, including each substituted black symbol, is paid by the shared helper.
     let mut g = game();
     perm(&mut g, P0, "K'rrik, Son of Yawgmoth");
     let woe = grave(&mut g, P0, "Woe Strider");
     lands(&mut g, P0, "Swamp", 4, false); // {3}{B}{B} is five mana
-    assert_eq!(sim_core::engine::mana::cost_of_alt(&g, P0, woe, 3, "BB"), (3, "BB".to_string()));
+    assert_eq!(sim_core::engine::mana::cost_of_alt(&g, P0, woe, 3, "BB"), (3, "B".to_string()));
+    let life = g.player(P0).life;
+    assert!(sim_core::engine::mana::pay_alternative(&mut g, P0, woe, 3, "BB", 0).unwrap());
+    assert_eq!(g.player(P0).life, life - 2);
 }
 
 #[test]

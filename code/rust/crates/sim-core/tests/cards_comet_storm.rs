@@ -20,10 +20,11 @@ fn game() -> Game {
     g
 }
 
+/// (through the engine: the targets are those of the cast, not chosen by the card's resolver)
 fn storm(g: &mut Game, x: i32, kicks: u32) {
     let c = hand(g, P0, &["Comet Storm"])[0];
-    let f = g.registry.get(c).unwrap().resolve.unwrap();
-    f(g, P0, c, &Ctx { x, kicks, ..Ctx::default() }).unwrap();
+    let ctx = Ctx { x, kicks, ..Ctx::default() };
+    sim_core::engine::cast::resolve(g, P0, c, &ctx, sim_core::sym::intern("copy")).unwrap();
 }
 
 fn opts(g: &mut Game, c: CardId, post: Option<bool>) -> Vec<Opt> {

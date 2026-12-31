@@ -46,20 +46,7 @@ fn named(g: &Game, p: PlayerId, name: &str) -> Option<PermId> {
 }
 
 // ------------------------------------------------------------------ marked damage
-/// the damage a person has dealt to creature m this turn
-pub fn marked(g: &Game, m: PermId) -> i32 {
-    match g.perm(m).data.get(DataKey::Marked) {
-        Some(Val::List(v)) if v.len() == 2 && v[0] == Val::Stamp(g.turn_stamp()) => v[1].int() as i32,
-        _ => 0,
-    }
-}
-
-/// mark n more damage on creature m (it wears off with the turn: the stamp no longer matches)
-pub fn mark(g: &mut Game, m: PermId, n: i32) {
-    let total = marked(g, m) + n;
-    let st = g.turn_stamp();
-    g.perm_mut(m).data.set(DataKey::Marked, Val::List(vec![Val::Stamp(st), Val::Int(total as i64)]));
-}
+pub use crate::engine::life::{mark, marked};
 
 /// n more damage from a person would kill creature m (it already has damage marked on it)
 pub fn lethal_with(g: &Game, m: PermId, n: i32) -> bool {
@@ -93,7 +80,7 @@ pub fn yawgmoth() -> Vec<PermAbility> {
 }
 
 fn yawg_sacrifice(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
-    if g.player(p).life < 1 {
+    if !crate::engine::mana::can_pay_life(g, p, 1) {
         return Ok(Some("You can't pay 1 life.".into()));
     }
     let fodder: Vec<PermId> =
@@ -125,29 +112,40 @@ fn yawg_sacrifice(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
         return Ok(None);
     }
     let what = if target.is_some() { "a -1/-1 counter, draw a card" } else { "draw a card" };
-    stack::ability_run_w(g, p, Some(m), None, what, None, target, 0.0, |g, is_copy| {
-        let mut target = target;
-        if is_copy && target.is_some() {
-            // "you may choose a new target for the copy"
-            let now: Vec<PermId> = tg.iter().copied().filter(|&t| g.perm(t).on_bf && g.is_creature(t)).collect();
-            let prompt = "The copy of Yawgmoth's ability: put a -1/-1 counter on which creature?";
-            if !now.is_empty()
-                && let Some(t) = pick_perm(g, p, "target", prompt, &now, Some("keep the target"))?
-            {
-                target = Some(t);
+    let at = target.map(std::cell::Cell::new);
+    stack::ability_run_w(
+        g,
+        p,
+        Some(m),
+        None,
+        what,
+        None,
+        at.as_ref().and_then(|x| crate::engine::stack::aim_cell(x, crate::engine::stack::rule::creature)),
+        0.0,
+        |g, is_copy| {
+            let mut target = at.as_ref().map(|x| x.get());
+            if is_copy && target.is_some() {
+                // "you may choose a new target for the copy"
+                let now: Vec<PermId> = tg.iter().copied().filter(|&t| g.perm(t).on_bf && g.is_creature(t)).collect();
+                let prompt = "The copy of Yawgmoth's ability: put a -1/-1 counter on which creature?";
+                if !now.is_empty()
+                    && let Some(t) = pick_perm(g, p, "target", prompt, &now, Some("keep the target"))?
+                {
+                    target = Some(t);
+                }
             }
-        }
-        if let Some(t) = target.filter(|&t| g.perm(t).on_bf && g.is_creature(t)) {
-            if zones::minus_counter(g, t, 1) {
-                crate::glog!(g, "    a -1/-1 counter on {}", g.perm(t).name);
+            if let Some(t) = target.filter(|&t| g.perm(t).on_bf && g.is_creature(t)) {
+                if zones::minus_counter(g, t, 1) {
+                    crate::glog!(g, "    a -1/-1 counter on {}", g.perm(t).name);
+                }
+                if g.perm(t).owner != p {
+                    crate::impls::bites::crime(g, p)?; // an opposing target (Forsaken Miner)
+                }
+                die_if_lethal(g, t)?;
             }
-            if g.perm(t).owner != p {
-                crate::impls::bites::crime(g, p)?; // an opposing target (Forsaken Miner)
-            }
-            die_if_lethal(g, t)?;
-        }
-        zones::draw(g, p, 1, false)
-    })?;
+            zones::draw(g, p, 1, false)
+        },
+    )?;
     life::check_state(g)?;
     Ok(None)
 }
@@ -193,7 +191,7 @@ fn fodder_pool(g: &Game, p: PlayerId, yawg: PermId) -> Vec<PermId> {
                 && d.creature
                 && !g.player(p).is_commander(cd)
                 && !d.tag(Tag::Mikaeus)
-                && ((mik && !d.tag(Tag::Human)) || d.has_kw("undying"))
+                && ((mik && !crate::engine::chars::is_human_creature(g, m)) || d.has_kw("undying"))
         })
         .collect()
 }
@@ -262,6 +260,10 @@ fn yawg_loop(g: &mut Game, p: PlayerId) -> Res<Why> {
         };
         if g.perm(x).plus > 0 {
             why = "both creatures have a +1/+1 counter".into();
+            break;
+        }
+        if !crate::engine::mana::can_pay_life(g, p, 1) {
+            why = "you can't pay 1 life".into();
             break;
         }
         if g.player(p).life <= 1 {
@@ -386,7 +388,9 @@ fn trisk_kill_player(g: &mut Game, p: PlayerId, q: PlayerId) -> Res {
             break;
         }
         let before = g.player(q).life;
-        life::lose_life(g, q, free, Some(p), "triggers", None)?;
+        crate::impls::noncombat_damage::dealing(g, Some(t), |g| {
+            life::lose_life(g, q, free, Some(p), "triggers", None)
+        })?;
         zones::die(g, t, "destroy")?; // the rest of the pings hit Triskelion; undying brings it back
         life::check_state(g)?;
         trips += 1;
@@ -411,15 +415,25 @@ fn trisk_kill_player(g: &mut Game, p: PlayerId, q: PlayerId) -> Res {
 }
 
 // ------------------------------------------------------------------ Niv-Mizzet's standing ping target
-fn is_niv(g: &Game, m: PermId) -> bool {
-    card_name(g, m).starts_with("Niv-Mizzet")
+pub(crate) fn is_niv(g: &Game, m: PermId) -> bool {
+    let n = card_name(g, m);
+    n.starts_with("Niv-Mizzet") && n != "Niv-Mizzet, Visionary" // Visionary pings nothing
 }
 
 /// where Niv-Mizzet m's pings go this turn by the person's standing choice
 pub fn standing_ping(g: &Game, m: PermId) -> Option<PlayerId> {
     match g.perm(m).data.get(DataKey::Ping) {
         Some(Val::List(v)) if v.len() == 2 && v[0] == Val::Stamp(g.turn_stamp()) => match v[1] {
-            Val::Player(q) if g.player(q).alive && legal::player_targetable(g, q) => Some(q),
+            Val::Player(q)
+                if crate::engine::values::may_target_player(
+                    g,
+                    g.perm(m).owner,
+                    q,
+                    crate::engine::values::colors_of(g, m),
+                ) =>
+            {
+                Some(q)
+            }
             _ => None,
         },
         _ => None,
@@ -449,7 +463,7 @@ pub fn niv_abilities(g: &Game, m: PermId) -> Vec<PermAbility> {
     vec![ability(
         "choose where all of its pings go this turn (or go back to asking each time)",
         |g: &mut Game, p: PlayerId, m: PermId| {
-            let opps: Vec<PlayerId> = g.opps(p).filter(|&q| legal::player_targetable(g, q)).collect();
+            let opps = crate::engine::values::target_opponents(g, p, crate::engine::values::colors_of(g, m));
             let mut labels: Vec<String> =
                 opps.iter().map(|&q| format!("{} ({} life)", pname(g, q), g.player(q).life)).collect();
             labels.push("ask me each time".into());

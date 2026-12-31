@@ -184,16 +184,16 @@ fn bitterbloom_bearer_the_ai_flashes_it_in_before_its_own_turn() {
 
 // ======================================================== Drana, Liberator of Malakir
 #[test]
-fn drana_counters_after_damage_documented_limit() {
-    // L4 (accepted): combat damage is one step, so Drana's counters arrive after this combat's regular damage and the
-    // other attacker deals its unpumped damage in the combat she connects. With a first-strike step it would be 4.
+fn drana_counters_arrive_before_the_regular_damage() {
+    // CR 510.4: her first-strike damage is a step of its own, so her counters are on the other attacker before it deals
+    // its damage (this was limit GIX-L4 while combat damage was one step)
     let mut g = gix_table();
     g.step = Step::Combat;
     let d = perm(&mut g, P0, DRANA);
     let other = token(&mut g, P0, 3);
     let life = g.player(P1).life;
     combat::combat(&mut g, P0).unwrap();
-    assert_eq!(life - g.player(P1).life, 2 + 3, "Drana 2 and the 3/3 token, the counters not yet there: {:?}", g.log);
+    assert_eq!(life - g.player(P1).life, 2 + 4, "Drana 2 and the pumped token: {:?}", g.log);
     // ... and the trigger itself is right: a +1/+1 counter on each attacking creature of hers, Drana included
     assert_eq!(values::epow(&g, d), 3, "Drana got a counter");
     assert_eq!(values::epow(&g, other), 4, "the other attacker got one");
@@ -539,6 +539,7 @@ fn fell_mire_land_pays_three_or_tapped_ai_and_person() {
     let mut g = gix_table();
     let c = fell_hand(&mut g);
     let o = hand_options(&mut g, c, P0, Some(false));
+    hand(&mut g, P0, &["Dark Ritual"]); // something the untapped land lets P0 cast
     assert!(perform(&mut g, P0, &o[0]));
     let l = land_of(&g, P0, c);
     assert!(!g.perm(l).tapped, "{:?}", g.log);

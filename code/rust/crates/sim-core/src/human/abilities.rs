@@ -60,15 +60,18 @@ fn land_tap_ok(g: &Game, l: PermId) -> Why {
     }
 }
 
-fn pay(g: &mut Game, p: PlayerId, gn: u32, pips: &str, what: &str) -> Why {
-    mana::pay_from_pool(g, p, gn, pips).map(|why| format!("Can't activate {what}. {why}"))
+fn pay(g: &mut Game, p: PlayerId, gn: u32, pips: &str, what: &str) -> Res<Why> {
+    Ok(mana::pay_ability_from_pool(g, p, gn, pips)?.map(|why| format!("Can't activate {what}. {why}")))
 }
 
 // ------------------------------------------------------------------ permanents
 /// abilities.archivist: Jace's Archivist: {U}, {T}: each player discards their hand, then draws as many as the most
 /// discarded
 pub fn archivist(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
-    if let Some(why) = tap_ok(g, m, true).or_else(|| pay(g, p, 0, "U", "Jace's Archivist")) {
+    if let Some(why) = tap_ok(g, m, true) {
+        return Ok(Some(why));
+    }
+    if let Some(why) = pay(g, p, 0, "U", "Jace's Archivist")? {
         return Ok(Some(why));
     }
     g.perm_mut(m).tapped = true;
@@ -99,7 +102,7 @@ pub fn assault(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     if let Some(why) = legal::sorcery_timing(g, p) {
         return Ok(Some(why.replace("do that", "activate Aggravated Assault")));
     }
-    if let Some(why) = pay(g, p, 3, "RR", "Aggravated Assault") {
+    if let Some(why) = pay(g, p, 3, "RR", "Aggravated Assault")? {
         return Ok(Some(why));
     }
     stack::ability_run(g, p, Some(m), None, "untap, an additional combat", Some(7.0), None, |g| {
@@ -134,7 +137,7 @@ pub fn tortured(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     if fodder.is_empty() {
         return Ok(Some("You have no creature card in hand to discard.".into()));
     }
-    if let Some(why) = mana::cost_problem(g, p, 0, "B") {
+    if let Some(why) = mana::ability_cost_problem(g, p, 0, "B") {
         return Ok(Some(format!("Can't activate Tortured Existence. {why}")));
     }
     let labels: Vec<String> = tg.iter().map(|&c| choices::card_label(g, c)).collect();
@@ -150,7 +153,9 @@ pub fn tortured(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     else {
         return Ok(None); // targets first, then the costs
     };
-    mana::pay_from_pool(g, p, 0, "B");
+    if let Some(why) = super::mana::pay_ability_from_pool(g, p, 0, "B")? {
+        return Ok(Some(why));
+    }
     let d = choices::pick_cards(g, p, &fodder, 1, "Tortured Existence: discard a creature card", "choose")?[0];
     zones::discard_cards(g, p, &[d])?;
     let c = tg[k];
@@ -289,7 +294,7 @@ pub fn birthing_pod(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     let Some(f) = cards::pick_perm(g, p, "choose", prompt, &fodder, Some("cancel"))? else {
         return Ok(None); // nothing has been paid yet
     };
-    let mv = g.perm(f).cd.map_or(0, |c| g.db.get(c).cmc); // its last known mana value (CR 608.2h)
+    let mv = crate::engine::values::mv_of(g, f); // its last known mana value (CR 608.2h)
     if engine::mana::pay_phyrexian(g, p, cost, "G", "G", "Birthing Pod")?.is_none() {
         return Ok(None); // cancelled, or the mana is not there: nothing is paid, the creature stays
     }
@@ -323,12 +328,13 @@ pub fn birthing_pod(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
                 && let Some(k) = choices::choose(g, p, "search", &prompt, &labels, Some("find nothing"), None)?
             {
                 let c = cands[k];
-                let lib = &mut g.player_mut(p).library;
-                if let Some(at) = lib.iter().position(|&x| x == c) {
-                    lib.remove(at);
+                let found = zones::take_found(g, p, c);
+                engine::tutors::shuffle_library(g, p); // before the creature's arrival sets anything off
+                if found {
                     crate::glog!(g, "    {} finds {}", g.player(p).name, name(g, c));
                     zones::enter(g, p, c, zones::Enter::default())?;
                 }
+                return Ok(());
             }
             engine::tutors::shuffle_library(g, p);
             Ok(())
@@ -631,7 +637,7 @@ fn weaponry(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     if let Some(why) = tap_ok(g, m, true) {
         return Ok(Some(why));
     }
-    if let Some(why) = pay(g, p, crate::impls::kr_weaponry::weaponry_cost(g, p, m), "", "Thran Weaponry") {
+    if let Some(why) = pay(g, p, crate::impls::kr_weaponry::weaponry_cost(g, p, m), "", "Thran Weaponry")? {
         return Ok(Some(why));
     }
     g.perm_mut(m).tapped = true; // the cost
@@ -679,49 +685,56 @@ fn untap_key(g: &mut Game, p: PlayerId, m: PermId, what: &str, cost: u32) -> Res
         return Ok(None);
     };
     g.perm_mut(m).tapped = true;
-    if let Some(why) = pay(g, p, cost, "", what) {
+    if let Some(why) = pay(g, p, cost, "", what)? {
         g.perm_mut(m).tapped = false;
         return Ok(Some(why));
     }
     crate::glog!(g, "  {} activates {what}: untap {}", g.player(p).name, g.perm(t).name);
     let nm = format!("untap {}", g.perm(t).name);
-    stack::ability_run_w(g, p, Some(m), None, &nm, None, Some(t), 0.0, |g, is_copy| {
-        let mut x = t;
-        if is_copy {
-            // "you may choose new targets for the copy"
-            let cands = key_targets(g, p, m);
-            if let Some(y) = super::cards::pick_perm(
-                g,
-                p,
-                "target",
-                &format!("{what} (copy): untap which artifact?"),
-                &cands,
-                Some("keep the target"),
-            )? {
-                x = y;
+    let at = std::cell::Cell::new(t);
+    stack::ability_run_w(
+        g,
+        p,
+        Some(m),
+        None,
+        &nm,
+        None,
+        crate::engine::stack::aim_cell(&at, crate::engine::stack::rule::artifact),
+        0.0,
+        |g, is_copy| {
+            let mut x = at.get();
+            if is_copy {
+                // "you may choose new targets for the copy"
+                let cands = key_targets(g, p, m);
+                if let Some(y) = super::cards::pick_perm(
+                    g,
+                    p,
+                    "target",
+                    &format!("{what} (copy): untap which artifact?"),
+                    &cands,
+                    Some("keep the target"),
+                )? {
+                    x = y;
+                }
             }
-        }
-        // the target must still be a legal one as the ability resolves (not phased out, not shrouded now)
-        // an opposing artifact with ward: the Key's controller pays it or the ability is countered
-        if g.perm(x).tapped && crate::impls::kr_weaponry::key_target_ok(g, m, x) && engine::ward::pay_ward(g, p, x)? {
-            g.perm_mut(x).tapped = false;
-            crate::impls::kr_weaponry::untapped(g, x); // Thran Weaponry: its pump ends
-            crate::glog!(g, "    {} untaps", g.perm(x).name);
-            engine::life::check_state(g)?; // creatures that only the ended pump kept alive die before anyone acts
-        }
-        Ok(())
-    })?;
+            // the target must still be a legal one as the ability resolves (not phased out, not shrouded now)
+            // an opposing artifact with ward: the Key's controller pays it or the ability is countered
+            if g.perm(x).tapped && crate::impls::kr_weaponry::key_target_ok(g, m, x) && engine::ward::pay_ward(g, p, x)?
+            {
+                g.perm_mut(x).tapped = false;
+                crate::impls::kr_weaponry::untapped(g, x); // Thran Weaponry: its pump ends
+                crate::glog!(g, "    {} untaps", g.perm(x).name);
+                engine::life::check_state(g)?; // creatures that only the ended pump kept alive die before anyone acts
+            }
+            Ok(())
+        },
+    )?;
     Ok(None)
 }
 
-/// the players p can target with Gleaming Splendor: p themselves and every other living player without hexproof
+/// the players p can target with Gleaming Splendor
 fn splendor_targets(g: &Game, p: PlayerId) -> Vec<PlayerId> {
-    g.players
-        .iter()
-        .filter(|q| q.alive)
-        .map(|q| q.id)
-        .filter(|&q| q == p || (legal::player_targetable(g, q) && !engine::values::player_hexproof(g, q)))
-        .collect()
+    engine::values::target_players(g, p, crate::cards::Colors::from_letters("W"))
 }
 
 /// Gleaming Splendor: {2}{W}: two target players each draw a card. The person picks the two players (themselves
@@ -766,7 +779,7 @@ fn splendor(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
         };
         (cands[a], rest[b])
     };
-    if let Some(why) = pay(g, p, 2, "W", "Gleaming Splendor") {
+    if let Some(why) = pay(g, p, 2, "W", "Gleaming Splendor")? {
         return Ok(Some(why));
     }
     let who = |g: &Game, q: PlayerId| g.player(q).name.to_string();
@@ -819,11 +832,274 @@ fn splendor(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     Ok(None)
 }
 
+pub const STORMTAMER: &str = "Siren Stormtamer";
+
+/// the spells and abilities on the stack that target p or a creature of theirs (their item ids, newest first)
+pub fn stormtamer_targets(g: &Game, p: PlayerId) -> Vec<u32> {
+    let mine = |m: PermId| g.player(p).perms.contains(&m) && g.is_creature(m);
+    g.stack
+        .iter()
+        .rev()
+        .filter(|it| !it.countered)
+        .filter(|it| {
+            it.ctx.face == Some(p)
+                || it.ctx.faces.contains(&p)
+                || it.ctx.target.is_some_and(mine)
+                || it.ctx.perms.iter().any(|&m| mine(m))
+        })
+        .map(|it| it.id)
+        .collect()
+}
+
+/// Siren Stormtamer ({U}, sacrifice it: counter target spell or ability that targets you or a creature you control)
+fn stormtamer(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
+    let ids = stormtamer_targets(g, p);
+    if ids.is_empty() {
+        return Ok(Some("No spell or ability on the stack targets you or a creature you control.".into()));
+    }
+    let mut k = 0;
+    if ids.len() > 1 {
+        let labels: Vec<String> =
+            ids.iter().filter_map(|&id| g.stack.iter().find(|x| x.id == id)).map(|x| x.name.clone()).collect();
+        let prompt = format!("{STORMTAMER}: counter which?");
+        let Some(i) = super::choices::choose(g, p, "target", &prompt, &labels, Some("cancel"), None)? else {
+            return Ok(None);
+        };
+        k = i;
+    }
+    let id = ids[k];
+    let Some(card) = g.perm(m).cd else { return Ok(None) };
+    let imp = g.stack.iter().find(|x| x.id == id).map_or(4.0, |x| x.imp);
+    if let Some(why) = crate::human::mana::pay_from_pool(g, p, 0, "U") {
+        return Ok(Some(why));
+    }
+    crate::engine::zones::die(g, m, "sac")?;
+    stormtamer_ability(g, p, card, id, imp)?;
+    Ok(None)
+}
+
+/// Siren Stormtamer's ability, its cost paid: it goes on the stack aimed at item `id`
+pub fn stormtamer_ability(g: &mut Game, p: PlayerId, card: CardId, id: u32, imp: f64) -> Res {
+    crate::engine::stack::ability_run(g, p, None, Some(card), "counter", Some(imp), None, |g| {
+        // the target is checked again as it resolves (CR 608.2b): it may have been changed
+        if !stormtamer_targets(g, p).contains(&id) {
+            return Ok(());
+        }
+        let Some(it) = g.stack.iter().find(|x| x.id == id && !x.countered) else { return Ok(()) };
+        if it.kind == crate::state::StackKind::Spell && !crate::engine::stack::counterable(g, it) {
+            return Ok(()); // the ability resolves and the spell stays
+        }
+        let what = it.name.clone();
+        if let Some(x) = g.stack.iter_mut().find(|x| x.id == id) {
+            x.countered = true;
+            x.countered_by = Some(card);
+        }
+        crate::glog!(g, "    {what} is countered ({STORMTAMER})");
+        Ok(())
+    })?;
+    Ok(())
+}
+
+/// Kozilek, the Great Distortion: the person picks the spell and the card to discard
+fn distortion(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
+    use crate::impls::eldrazi_core::{distort, distortion_fodder, distortion_targets};
+    let spells: Vec<(u32, String)> = distortion_targets(g, p)
+        .into_iter()
+        .filter_map(|id| g.stack.iter().find(|x| x.id == id))
+        .map(|it| {
+            let who =
+                if it.controller == p { "your".to_string() } else { format!("{}'s", g.player(it.controller).name) };
+            let tail = if crate::engine::stack::counterable(g, it) { "" } else { " (can't be countered)" };
+            (it.id, format!("{who} {}{tail}", it.name))
+        })
+        .collect();
+    if spells.is_empty() {
+        return Ok(Some("No spell on the stack has the mana value of a card in your hand.".into()));
+    }
+    let mut k = 0;
+    if spells.len() > 1 {
+        let labels: Vec<String> = spells.iter().map(|s| s.1.clone()).collect();
+        let prompt = "Kozilek: counter which spell?";
+        let Some(i) = super::choices::choose(g, p, "target", prompt, &labels, Some("cancel"), None)? else {
+            return Ok(None);
+        };
+        k = i;
+    }
+    let (id, what) = spells[k].clone();
+    let Some(it) = g.stack.iter().find(|x| x.id == id) else { return Ok(None) };
+    let cards = distortion_fodder(g, p, it);
+    let labels: Vec<String> = cards.iter().map(|&c| name(g, c)).collect();
+    let prompt = format!("Discard which card to counter {what}?");
+    let Some(i) = super::choices::choose(g, p, "card", &prompt, &labels, Some("cancel"), None)? else {
+        return Ok(None);
+    };
+    distort(g, p, m, id, cards[i])?;
+    Ok(None)
+}
+
+/// "{T}: Copy target instant or sorcery spell you control" (Stella Lee, after three spells this turn) and the same for
+/// {2} (Kitsa, at power 3 or more): the generic mana, when m is one of them and its condition holds now
+fn copier_cost(g: &Game, p: PlayerId, m: PermId) -> Option<u32> {
+    let x = g.perm(m);
+    if x.neutered || x.phased || x.tapped || crate::engine::combat::tap_sick(g, m) {
+        return None;
+    }
+    match &*g.db.get(x.cd?).name {
+        STELLA if crate::engine::cast::casts_this_turn(g, p) >= 3 => Some(0),
+        KITSA if crate::engine::values::epow(g, m) >= 3 => Some(2),
+        _ => None,
+    }
+}
+
+const STELLA: &str = "Stella Lee, Wild Card";
+const KITSA: &str = "Kitsa, Otterball Elite";
+
+/// p's own instant and sorcery spells on the stack, the top first
+fn own_spells(g: &Game, p: PlayerId) -> Vec<u32> {
+    let mine = |id: &u32| g.stack.iter().any(|it| it.id == *id && it.controller == p);
+    super::cards::copyable_spells(g).into_iter().filter(mine).collect()
+}
+
+/// p controls a creature that can copy one of their spells on the stack now
+pub fn copier_ready(g: &Game, p: PlayerId) -> bool {
+    !own_spells(g, p).is_empty() && g.player(p).perms.iter().any(|&m| copier_cost(g, p, m).is_some())
+}
+
+fn copy_own_spell(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
+    let what = g.perm(m).name.to_string();
+    let (Some(cost), ids) = (copier_cost(g, p, m), own_spells(g, p)) else {
+        return Ok(Some(format!("{what} can't copy a spell now.")));
+    };
+    if ids.is_empty() {
+        return Ok(Some(format!("{what}: you have no instant or sorcery spell to copy.")));
+    }
+    let Some(id) = super::cards::pick_spell(g, p, &format!("{what}: copy which of your spells?"), &ids)? else {
+        return Ok(None);
+    };
+    if cost > 0
+        && let Some(why) = pay(g, p, cost, "", &what)?
+    {
+        return Ok(Some(why));
+    }
+    g.perm_mut(m).tapped = true;
+    crate::glog!(g, "  {} activates {what}: copy a spell", g.player(p).name);
+    stack::ability_run_w(g, p, Some(m), None, "copy a spell", None, None, 0.0, |g, _| {
+        if let Some((spell, _, ctx)) = super::cards::spell_there(g, id) {
+            crate::engine::cast::copy_spell(g, p, spell, Some(&ctx), false)?;
+        }
+        Ok(())
+    })?;
+    Ok(None)
+}
+
+const SPELLSKITE: &str = "Spellskite";
+
+/// the spells and abilities on the stack with a target that could become Spellskite m: (the item, the target)
+fn skite_targets(g: &Game, m: PermId) -> Vec<(u32, super::redirect::Old)> {
+    use super::redirect::Old;
+    let mut out = vec![];
+    for it in g.stack.iter().rev().filter(|it| !it.countered) {
+        if it.kind == crate::state::StackKind::Ability {
+            // an activated or loyalty ability: its own restriction says whether Spellskite could be its target
+            if let Some(old) = it.ctx.target.map(Old::Perm).or(it.ctx.face.map(Old::Player))
+                && stack::ability_may_retarget(g, it, m)
+            {
+                out.push((it.id, old));
+            }
+            continue;
+        }
+        // a spell: may this target be changed to Spellskite by the spell's own words (CR 115.7a)
+        let olds = super::redirect::old_targets(&it.ctx).into_iter();
+        let olds = olds.filter(|o| matches!(o, Old::Perm(_) | Old::Player(_) | Old::Slot(_)));
+        out.extend(olds.filter(|&o| super::redirect::may_change_to(g, it.id, o, m)).map(|o| (it.id, o)));
+    }
+    out
+}
+
+/// "{U/P}: Change a target of target spell or ability to Spellskite": the person picks which
+fn spellskite(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
+    use super::redirect::{New, Old};
+    let found = skite_targets(g, m);
+    if found.is_empty() {
+        return Ok(Some("Spellskite: nothing on the stack has a target it could take.".into()));
+    }
+    let labels: Vec<String> = found
+        .iter()
+        .filter_map(|&(id, old)| {
+            let it = g.stack.iter().find(|x| x.id == id)?;
+            let at = match super::redirect::held(&it.ctx, old) {
+                Old::Perm(t) => legal::describe_target(g, p, Target::Perm(t)),
+                Old::Player(q) => legal::describe_target(g, p, Target::Player(q)),
+                _ => String::new(),
+            };
+            Some(format!("{} (targeting {at})", it.name))
+        })
+        .collect();
+    let prompt = "Spellskite: change which target to it?";
+    let Some(k) = choices::choose(g, p, "target", prompt, &labels, Some("cancel"), None)? else {
+        return Ok(None);
+    };
+    let (id, old) = found[k];
+    let pay_life = vec!["pay {U}".to_string(), "pay 2 life".to_string()];
+    let can_life = crate::engine::mana::can_pay_life(g, p, 2);
+    let how = if can_life { choices::choose_one(g, p, "choose", "Spellskite: how do you pay?", &pay_life)? } else { 0 };
+    if how == 1 {
+        crate::engine::life::lose_life(g, p, 2, Some(p), "life", None)?;
+    } else if let Some(why) = pay(g, p, 0, "U", SPELLSKITE)? {
+        return Ok(Some(why));
+    }
+    crate::glog!(g, "  {} activates Spellskite", g.player(p).name);
+    stack::ability_run_w(g, p, Some(m), None, "change a target to Spellskite", None, None, 0.0, |g, _| {
+        if g.perm(m).on_bf && g.stack.iter().any(|x| x.id == id && !x.countered) {
+            super::redirect::retarget_from(g, id, old, New::Target(Target::Perm(m)));
+        }
+        Ok(())
+    })?;
+    Ok(None)
+}
+
 /// abilities.permanent_abilities: the abilities of permanent m
 pub fn permanent_abilities(g: &Game, p: PlayerId, m: PermId) -> Vec<PermAbility> {
     let Some(cd) = g.perm(m).cd else { return vec![] };
     let d = g.db.get(cd);
     let mut out = vec![];
+    // --- the abilities the AI takes through hooks (`human::defense`)
+    match &*d.name {
+        "Spore Frog" => {
+            out.push(ability("sacrifice it: prevent all combat damage this turn", super::defense::spore_frog))
+        }
+        "Cromat" => {
+            for (k, label) in [
+                "{W}{B}: destroy target creature blocking or blocked by it",
+                "{U}{R}: flying until end of turn",
+                "{R}{W}: +1/+1 until end of turn",
+                "{G}{U}: put it on top of its owner's library",
+            ]
+            .into_iter()
+            .enumerate()
+            {
+                out.push(ability(label, move |g: &mut Game, p: PlayerId, m: PermId| {
+                    super::defense::cromat(g, p, m, k)
+                }));
+            }
+        }
+        "Sisters of Stone Death" => {
+            out.push(ability("{B}{G}: exile target creature blocking or blocked by it", super::defense::sisters))
+        }
+        "Tajic, Legion's Edge" => out.push(ability("{R}{W}: first strike until end of turn", super::defense::tajic)),
+        "Sensei's Divining Top" => {
+            out.push(ability(
+                "{1}: look at the top three cards of your library and reorder them",
+                super::defense::top_look,
+            ));
+            out.push(ability("{T}: draw a card, then put it on top of your library", super::defense::top_draw));
+        }
+        "Scroll Rack" => out.push(ability(
+            "{1}, {T}: exchange cards in your hand with the top of your library",
+            super::defense::scroll_rack,
+        )),
+        _ => {}
+    }
     if d.tag(Tag::Archivist) {
         out.push(ability("{U}, {T}: each player discards their hand and draws that many", archivist));
     }
@@ -847,6 +1123,19 @@ pub fn permanent_abilities(g: &Game, p: PlayerId, m: PermId) -> Vec<PermAbility>
             "{1}{G/P}, {T}, Sacrifice a creature: search for a creature card with mana value 1 more (sorcery speed)",
             birthing_pod,
         ));
+    }
+    if &*d.name == crate::impls::eldrazi_core::DISTORTION && !g.perm(m).neutered {
+        out.push(ability("Discard a card with mana value X: counter target spell with mana value X", distortion));
+    }
+    if let Some(cost) = copier_cost(g, p, m).filter(|_| !own_spells(g, p).is_empty()) {
+        let cost = if cost == 0 { "{T}".to_string() } else { format!("{{{cost}}}, {{T}}") };
+        out.push(ability(format!("{cost}: copy target instant or sorcery spell you control"), copy_own_spell));
+    }
+    if &*d.name == SPELLSKITE && !g.perm(m).neutered && !skite_targets(g, m).is_empty() {
+        out.push(ability("{U/P}: change a target of a spell or ability to Spellskite", spellskite));
+    }
+    if &*d.name == STORMTAMER && !g.perm(m).neutered {
+        out.push(ability("{U}, sacrifice: counter a spell or ability that targets you or your creature", stormtamer));
     }
     out.extend(loop_abilities(g, p, m));
     // Basalt Monolith + Rings of Brighthearth: the infinite-mana shortcut on each piece
@@ -929,22 +1218,33 @@ fn passage(g: &mut Game, p: PlayerId, l: PermId) -> Res<Why> {
     crate::glog!(g, "  {} activates Rogue's Passage: {} can't be blocked this turn", g.player(p).name, g.perm(m).name);
     let cd = g.perm(l).card();
     let nm = format!("{} can't be blocked", g.perm(m).name);
-    stack::ability_run_w(g, p, None, Some(cd), &nm, None, Some(m), 0.0, |g, is_copy| {
-        let mut t = m;
-        if is_copy {
-            // "you may choose a new target for the copy"
-            let labels: Vec<String> = cre.iter().map(|&x| legal::describe_target(g, p, Target::Perm(x))).collect();
-            let prompt = "Rogue's Passage (copy): which creature can't be blocked this turn?";
-            if let Some(j) = choices::choose(g, p, "target", prompt, &labels, Some("keep the target"), None)? {
-                t = cre[j];
+    let at = std::cell::Cell::new(m);
+    stack::ability_run_w(
+        g,
+        p,
+        None,
+        Some(cd),
+        &nm,
+        None,
+        crate::engine::stack::aim_cell(&at, crate::engine::stack::rule::creature),
+        0.0,
+        |g, is_copy| {
+            let mut t = at.get();
+            if is_copy {
+                // "you may choose a new target for the copy"
+                let labels: Vec<String> = cre.iter().map(|&x| legal::describe_target(g, p, Target::Perm(x))).collect();
+                let prompt = "Rogue's Passage (copy): which creature can't be blocked this turn?";
+                if let Some(j) = choices::choose(g, p, "target", prompt, &labels, Some("keep the target"), None)? {
+                    t = cre[j];
+                }
             }
-        }
-        if g.perm(t).on_bf {
-            let st = g.turn_stamp();
-            g.perm_mut(t).data.set(DataKey::Unbl, Val::Stamp(st));
-        }
-        Ok(())
-    })?;
+            if g.perm(t).on_bf {
+                let st = g.turn_stamp();
+                g.perm_mut(t).data.set(DataKey::Unbl, Val::Stamp(st));
+            }
+            Ok(())
+        },
+    )?;
     Ok(None)
 }
 
@@ -955,7 +1255,7 @@ fn grounds(g: &mut Game, p: PlayerId, l: PermId) -> Res<Why> {
     }
     let deserts: Vec<PermId> =
         g.player(p).lands.iter().copied().filter(|&x| g.db.get(g.perm(x).card()).tag(Tag::Desert)).collect();
-    if let Some(why) = pay(g, p, 2, "", "Scavenger Grounds") {
+    if let Some(why) = pay(g, p, 2, "", "Scavenger Grounds")? {
         return Ok(Some(why));
     }
     g.perm_mut(l).tapped = true;
@@ -985,11 +1285,20 @@ pub fn land_abilities(g: &Game, p: PlayerId, l: PermId) -> Vec<LandAbility> {
     out.extend(super::cloud::land_abilities(g, l));
     out.extend(super::model_gaps::land_abilities(g, l));
     let d = g.db.get(g.perm(l).card());
+    if &*d.name == "Kor Haven" && !engine::mana::moon_land(g, l) {
+        out.push(ability(
+            "{1}{W}, {T}: prevent the combat damage of target attacking creature",
+            super::defense::kor_haven,
+        ));
+    }
     if d.tag(Tag::Passage) {
         out.push(ability("{4}, {T}: target creature can't be blocked this turn", passage));
     }
     if d.tag(Tag::Desert) && &*d.name == "Scavenger Grounds" {
         out.push(ability("{2}, {T}, sacrifice a Desert: exile all graveyards", grounds));
+    }
+    if crate::impls::t12_windgrace::is_stage(g, l) && !engine::mana::moon_land(g, l) {
+        out.push(ability("{2}, {T}: becomes a copy of target land, except it has this ability", stage));
     }
     if &*d.name == crate::impls::mikaeus_cards::STRONGHOLD && !engine::mana::moon_land(g, l) {
         out.push(ability(
@@ -1006,6 +1315,35 @@ pub fn land_abilities(g: &Game, p: PlayerId, l: PermId) -> Vec<LandAbility> {
     out
 }
 
+/// Thespian's Stage: {2}, {T}: it becomes a copy of target land, keeping this ability. The land is chosen as the ability
+/// is activated (cancel: nothing is paid). The AI's use is `impls::t12_windgrace::stage_options`
+fn stage(g: &mut Game, p: PlayerId, l: PermId) -> Res<Why> {
+    use crate::impls::t12_windgrace::{stage_become, stage_targets};
+    if let Some(why) = land_tap_ok(g, l) {
+        return Ok(Some(why));
+    }
+    let cands = stage_targets(g, p, l);
+    if cands.is_empty() {
+        return Ok(Some("There is no other land to copy.".into()));
+    }
+    if let Some(why) = mana::cost_problem(g, p, 2, "") {
+        return Ok(Some(format!("Can't activate Thespian's Stage. {why}")));
+    }
+    let labels: Vec<String> =
+        cands.iter().map(|&t| crate::human::legal::describe_target(g, p, crate::human::Target::Perm(t))).collect();
+    let prompt = "Thespian's Stage: become a copy of which land?";
+    let Some(k) = choices::choose(g, p, "target", prompt, &labels, Some("cancel"), None)? else { return Ok(None) };
+    g.perm_mut(l).tapped = true;
+    if let Some(why) = pay(g, p, 2, "", "Thespian's Stage")? {
+        g.perm_mut(l).tapped = false;
+        return Ok(Some(why));
+    }
+    crate::glog!(g, "  {} activates Thespian's Stage", g.player(p).name);
+    stage_become(g, p, l, cands[k])?;
+    engine::life::check_state(g)?;
+    Ok(None)
+}
+
 /// Volrath's Stronghold: {1}{B}, {T}: put target creature card from your graveyard on top of your library. The creature card
 /// is chosen as the ability is activated (cancel: nothing is paid); it must still be in the graveyard as the ability
 /// resolves. A Rings of Brighthearth copy chooses again (cancel keeps the original's target). The AI's use is
@@ -1019,7 +1357,7 @@ fn stronghold(g: &mut Game, p: PlayerId, l: PermId) -> Res<Why> {
     if cands.is_empty() {
         return Ok(Some("You have no creature card in your graveyard.".into()));
     }
-    if let Some(why) = mana::cost_problem(g, p, 1, "B") {
+    if let Some(why) = mana::ability_cost_problem(g, p, 1, "B") {
         return Ok(Some(format!("Can't activate Volrath's Stronghold. {why}")));
     }
     let prompt = "Volrath's Stronghold: which creature card goes on top of your library?";
@@ -1050,7 +1388,7 @@ fn stronghold(g: &mut Game, p: PlayerId, l: PermId) -> Res<Why> {
             }
         }
     }
-    if let Some(why) = pay(g, p, 1, "B", "Volrath's Stronghold") {
+    if let Some(why) = pay(g, p, 1, "B", "Volrath's Stronghold")? {
         return Ok(Some(why));
     }
     g.perm_mut(l).tapped = true;
@@ -1077,7 +1415,7 @@ fn minas(g: &mut Game, p: PlayerId, l: PermId) -> Res<Why> {
     if !crate::impls::yoshimaru_cards::attacked_with_two(g, p) {
         return Ok(Some("Minas Tirith: activate only if you attacked with two or more creatures this turn.".into()));
     }
-    if let Some(why) = pay(g, p, 1, "W", "Minas Tirith") {
+    if let Some(why) = pay(g, p, 1, "W", "Minas Tirith")? {
         return Ok(Some(why));
     }
     g.perm_mut(l).tapped = true;
@@ -1094,7 +1432,7 @@ fn urza_five(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     if g.player(p).library.is_empty() {
         return Ok(Some("Your library is empty.".into()));
     }
-    if let Some(why) = pay(g, p, 5, "", "Urza") {
+    if let Some(why) = pay(g, p, 5, "", "Urza")? {
         return Ok(Some(why));
     }
     crate::glog!(g, "  {} activates Urza, Lord High Artificer", g.player(p).name);

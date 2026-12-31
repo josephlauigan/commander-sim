@@ -8,11 +8,14 @@
 #   2 bulk-sync     Scryfall's Oracle Cards bulk file, only if its updated_at changed (the previous catalog is kept as
 #                   oracle.prev.json); refuses fewer than 25,000 cards
 #   3 roles         rule roles (roles --rules), then the tracked LLM cache merged in (roles --merge, add-only), so
-#                   roles.json keeps the reviewed LLM roles; the table before the run is kept for the report
+#                   roles.json keeps the reviewed LLM roles; the table before the run is kept for the report. No merge
+#                   when the model can change no role (every [[role]] of roles.toml has llm_add = false and
+#                   keep_rule = true)
 #   4 llm           the local LLM for cards the rules could not read (NoRole or UnknownLine routes) that miss the
 #                   cache, dense Qwen3.6-27B, thinking off, into llm_roles.pending.jsonl ONLY; starts the
 #                   llama-27b user unit only if the GPU is free and port 8080 is not served, stops it only if it
-#                   started it; 90-minute budget, the rest carries over to next week
+#                   started it; 90-minute budget, the rest carries over to next week. Skipped, before any GPU or server
+#                   decision, when the model can change no role (as in stage 3)
 #   5 map-digest    map.md and a digest for every deck of `mine` in data/decks.json
 #   6 report        reports/YYYY-MM-DD.md (the newest 12 are kept)
 #
@@ -59,7 +62,7 @@
 # Scryfall), KNOWLEDGE_BULK_MIN, KNOWLEDGE_NO_SCOPE=1 (no systemd-run), KNOWLEDGE_DATE. Without HOME, the places derived
 # from it (KNOWLEDGE_MAIN, KNOWLEDGE_OUT, KNOWLEDGE_CACHE, KNOWLEDGE_REPO) must be given.
 #
-# needs: bash, git, cargo, flock, jq, curl, systemd-run, ss, timeout. Optional: notify-send.
+# needs: bash, awk, git, cargo, flock, jq, curl, systemd-run, ss, timeout. Optional: notify-send.
 set -euo pipefail
 
 . "$(dirname "${BASH_SOURCE[0]}")/layout.sh"
@@ -327,6 +330,32 @@ publish_map_digest() {
 }
 
 # ------------------------------------------------------------------------------------------------ LLM decisions
+# True only if the model can change no role: every [[role]] table of $OUT/roles.toml has its own `llm_add = false` and
+# `keep_rule = true` line. Anything else (a role with the model on, a table header this line reader does not know, an
+# unterminated multi-line string, no role, no file) is false, and the stages behave as with the model on.
+llm_inert() {
+  awk -v dq='"""' -v sq="'''" '
+    function end_role() { if (in_role && !(off == 1 && kept == 1)) bad = 1; in_role = 0 }
+    delim != "" { if (index($0, delim)) delim = ""; next }
+    /^[ \t]*#/ { next }
+    /^[ \t]*\[/ {
+      end_role()
+      if ($0 ~ /^[ \t]*\[\[role\]\][ \t\r]*$/) { in_role = 1; roles++; off = 0; kept = 0 }
+      else if ($0 !~ /^[ \t]*\[\[clause\]\][ \t\r]*$/) bad = 1
+      next
+    }
+    in_role && /^llm_add[ \t]*=[ \t]*false[ \t\r]*(#.*)?$/ { off++; next }
+    in_role && /^keep_rule[ \t]*=[ \t]*true[ \t\r]*(#.*)?$/ { kept++; next }
+    {
+      a = index($0, dq); b = index($0, sq)
+      if (!a && !b) next
+      d = (a && (!b || a < b)) ? dq : sq
+      if (!index(substr($0, index($0, d) + 3), d)) delim = d
+    }
+    END { end_role(); exit !(roles > 0 && !bad && delim == "") }
+  ' "$OUT/roles.toml" 2>/dev/null
+}
+
 # Plain functions over curl, ss, systemctl and /proc, so a test can put stubs of them first in PATH and a fake /proc tree
 # in $KNOWLEDGE_PROC_ROOT.
 
@@ -605,7 +634,8 @@ stage_bulk_sync() {
 stage_roles() {
   if ((DRY)); then
     echo "  keep roles.json as $CACHE/roles.before.json; in staging: cardgen roles --rules; then, if llm_roles.jsonl has"
-    echo "  rows, cardgen roles --merge --no-think --model $LLM_MODEL_ID (the tracked cache only; pending rows stay out);"
+    echo "  rows and roles.toml lets the model change a role (some llm_add on or keep_rule off),"
+    echo "  cardgen roles --merge --no-think --model $LLM_MODEL_ID (the tracked cache only; pending rows stay out);"
     echo "  only when both succeeded, rename roles.json (and the merge reports) into $OUT"
     return 0
   fi
@@ -627,8 +657,10 @@ stage_roles() {
     note "roles --rules failed; roles.json is the previous table"
     return 1
   }
-  local merged=0
-  if [[ -s $OUT/llm_roles.jsonl ]]; then
+  local merged=0 inert=0
+  if llm_inert; then
+    inert=1
+  elif [[ -s $OUT/llm_roles.jsonl ]]; then
     KDIR=$s cg roles --merge --no-think --model "$LLM_MODEL_ID" || {
       note "roles --merge failed; roles.json is the previous table"
       return 1
@@ -639,12 +671,19 @@ stage_roles() {
     note "roles --rules wrote no roles.json; roles.json is the previous table"
     return 1
   }
-  if ((merged)); then note "rules and the tracked LLM cache merged"; else note "rules only (no tracked LLM rows)"; fi
+  if ((merged)); then
+    note "rules and the tracked LLM cache merged"
+  elif ((inert)); then
+    note "rules only (merge skipped: the model can change no role)"
+  else
+    note "rules only (no tracked LLM rows)"
+  fi
 }
 
 stage_llm() {
   if ((DRY)); then
-    echo "  skipped if KNOWLEDGE_SKIP_LLM=1 or every routed card is cached (roles --llm --dry-run counts them)"
+    echo "  skipped if KNOWLEDGE_SKIP_LLM=1, if the model can change no role (every llm_add off and keep_rule on in"
+    echo "  roles.toml) or if every routed card is cached (roles --llm --dry-run counts them)"
     echo "  else decide: a Qwen3.6-27B server answering on $LLM_URL is used and never stopped; another model on the port"
     echo "  or a GPU ($GPU_DEVICE) whose video memory other processes hold at or above ${KNOWLEDGE_GPU_BUSY_MIB:-1024} MiB, or in an"
     echo "  unknown state, skips the stage; the stage runs only in the night window (hours ${KNOWLEDGE_LLM_HOURS:-0-7}); otherwise start"
@@ -656,6 +695,11 @@ stage_llm() {
   fi
   if [[ $SKIP_LLM == 1 ]]; then
     note "KNOWLEDGE_SKIP_LLM=1"
+    return 10
+  fi
+  # nothing the model says could reach roles.json: no dry run, no GPU or server decision
+  if llm_inert; then
+    note "the model can change no role (every role has llm_add = false and keep_rule = true in roles.toml)"
     return 10
   fi
   # the GPU is JD's during the day: a catch-up run after a missed Sunday 04:00 skips this stage, the rest still runs

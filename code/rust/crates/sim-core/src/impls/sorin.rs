@@ -13,11 +13,11 @@
 
 use crate::cards::{CardDb, Types};
 use crate::engine::chars::card_types;
-use crate::engine::values::{colors_of, player_hexproof_from, protected_from, threat, untargetable};
+use crate::engine::values::{colors_of, protected_from, threat, untargetable};
 use crate::engine::zones::{Enter, enter, max_by};
 use crate::flow::Res;
 use crate::hooks::{Registry, Src};
-use crate::human::{Target, choices, legal};
+use crate::human::{Target, choices};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::impls::common::{WalkerAb, walker};
 use crate::state::{CopyExc, Game};
@@ -38,9 +38,8 @@ fn grant(g: &Game, src: Src, m: PermId, kw: Sym) -> bool {
 /// who the AI's +2 hits: a player at 1 life, an opposing planeswalker at 1 loyalty, else the most threatening opponent
 fn plus_target(g: &Game, p: PlayerId, src: PermId) -> Option<Target> {
     let cols = colors_of(g, src);
-    let players: Vec<PlayerId> =
-        g.opps(p).filter(|&q| legal::player_targetable(g, q) && !player_hexproof_from(g, q, cols)).collect();
-    if let Some(&q) = players.iter().find(|&&q| g.player(q).life <= 1) {
+    let players = crate::engine::values::target_opponents(g, p, cols);
+    if let Some(&q) = players.iter().find(|&&q| crate::engine::life::damage_kills(g, Some(p), Some(src), q, 1)) {
         return Some(Target::Player(q));
     }
     for q in g.opps(p) {
@@ -62,7 +61,7 @@ fn plus_target(g: &Game, p: PlayerId, src: PermId) -> Option<Target> {
 
 fn plus_val(g: &Game, p: PlayerId, src: PermId) -> Option<f64> {
     match plus_target(g, p, src)? {
-        Target::Player(q) if g.player(q).life <= 1 => Some(8.0),
+        Target::Player(q) if crate::engine::life::damage_kills(g, Some(p), Some(src), q, 1) => Some(8.0),
         _ => Some(2.0),
     }
 }
@@ -75,7 +74,7 @@ fn plus_eff(g: &mut Game, p: PlayerId, src: PermId) -> Res {
 
 // ------------------------------------------------------------------ -X
 /// the creature card of p's graveyard with mana value `x` the AI would return: the one it values most
-fn best_card(g: &Game, p: PlayerId, x: i32) -> Option<CardId> {
+pub(crate) fn best_card(g: &Game, p: PlayerId, x: i32) -> Option<CardId> {
     let cs: Vec<CardId> = g
         .player(p)
         .gy
@@ -120,7 +119,7 @@ fn minus_val<const X: i32>(g: &Game, p: PlayerId, src: PermId) -> Option<f64> {
 }
 
 fn minus_eff<const X: i32>(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
-    if let Some(c) = best_card(g, p, X) {
+    if let Some(&c) = super::common::aimed_cards(g, p, |g| best_card(g, p, X).into_iter().collect()).first() {
         return_as_vampire(g, p, c)?;
     }
     Ok(())

@@ -31,7 +31,7 @@ fn hand_opts(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Vec<Op
 fn run(g: &mut Game, p: PlayerId, o: &Opt) -> bool {
     match o.act.clone() {
         Some(Action::Ability { src, f, arg }) => f(g, src, p, arg).unwrap(),
-        Some(Action::Plan { f, arg }) => f(g, p, arg).unwrap(),
+        Some(Action::Plan { f, arg } | Action::Use { f, arg, .. }) => f(g, p, arg).unwrap(),
         _ => panic!("not an ability or plan"),
     }
 }

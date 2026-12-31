@@ -313,7 +313,15 @@ fn actual_blink_cards_exile_a_spirit_and_return_its_card_once() {
             seat(&mut g, P0, vec![by_text("Spirit")]);
             assert!(sim_core::human::cards::cast_from_hand(&mut g, P0, c).unwrap().is_none());
         } else {
-            seat(&mut g, P0, vec![by_text("Spirit")]);
+            // the target is picked as the ability goes on the stack, and Restoration Angel's "you may" is asked as it
+            // resolves (CR 603.3d, 608.2d)
+            let h = std::sync::Arc::new(ScriptHuman::from_fn(|r| {
+                match r.choices.iter().position(|x| x.contains("Spirit")) {
+                    Some(i) => Answer::Pick(i),
+                    None => Answer::Yes,
+                }
+            }));
+            g.humans.add(P0, h);
             assert!(sim_core::engine::cast::cast_card(&mut g, P0, c, "hand", Default::default()).unwrap());
         }
         flush_triggers(&mut g).unwrap();
@@ -361,7 +369,7 @@ fn line_free_plan_loads_and_tutors_only_request_cards_still_in_the_deck() {
     assert!(!loaded.lines.is_empty());
     assert_eq!(loaded.lines.len(), loaded.groups.len());
     assert!(loaded.plan.key_cards.is_empty(), "Heliod, Sun-Crowned left the deck: no key card row");
-    // the wish rows name the loop pieces, the doublers and the finisher, and never an X creature a tutor would put onto the
+    // The wish rows name the untap support, legend payoffs, doublers and finisher, and never an X creature a tutor would put onto the
     // battlefield with X = 0 (Genesis Hydra, Wildwood Scourge die as 0/0)
     let wished: BTreeSet<&str> = loaded.plan.wish.iter().flat_map(|w| w.cards.iter().map(String::as_str)).collect();
     let named: BTreeSet<&str> = wished
@@ -370,10 +378,10 @@ fn line_free_plan_loads_and_tutors_only_request_cards_still_in_the_deck() {
         .chain(loaded.lines.iter().flat_map(|(gs, _)| gs.iter().flatten().map(String::as_str)))
         .collect();
     for want in [
-        "Eyeless Watcher",
-        "Kozilek's Predator",
-        "Doubling Season",
-        "Parallel Lives",
+        "Yoshimaru, Ever Faithful",
+        "Reki, the History of Kamigawa",
+        "Elesh Norn, Mother of Machines",
+        "Elspeth, Storm Slayer",
         "Craterhoof Behemoth",
     ] {
         assert!(wished.contains(want), "a wish row names {want}");
@@ -429,7 +437,6 @@ fn actual_creature_tutors_resolve_with_heliod_and_no_plan_line() {
 }
 
 #[test]
-#[ignore = "The generic Green Sun's Zenith resolver sends the spell to the graveyard instead of shuffling it back"]
 fn creature_tutor_shuffles_itself_back_after_finding_a_creature() {
     let mut g = position();
     lands(&mut g, P0, "Forest", 4, false);
@@ -441,11 +448,23 @@ fn creature_tutor_shuffles_itself_back_after_finding_a_creature() {
     assert!(!g.player(P0).gy.contains(&c));
 }
 
-/// the live deck has no combo lines for its infinite line (EM-L6): when the engine gets them this test is replaced
+/// The former loop remains an engine fixture; the live list's support is checked separately.
 #[test]
 fn emiel_loop_pieces_have_no_combo_lines_yet() {
-    let mut g = live_position();
+    let mut g = position();
     for name in ["Emiel the Blessed", "Eyeless Watcher", "Kozilek's Predator", "Doubling Season", "Parallel Lives"] {
+        perm(&mut g, P0, name);
+    }
+    assert!(sim_core::impls::combos::deck_combos(&g, P0).is_empty());
+    assert!(!sim_core::impls::combos::combo_ready(&g, P0));
+    assert!(sim_core::impls::combos::missing_pieces(&g, P0).is_empty());
+}
+
+#[test]
+fn live_mask_selvala_elixir_support_has_no_catalogue_combo() {
+    let mut g = live_position();
+    for name in ["Mask of Memory", "Selvala, Heart of the Wilds", "Thousand-Year Elixir"] {
+        assert!(deck("captain_sisay").cards.iter().any(|n| n == name));
         perm(&mut g, P0, name);
     }
     assert!(sim_core::impls::combos::deck_combos(&g, P0).is_empty());
@@ -544,7 +563,7 @@ fn bounded_full_ai_turns_against_each_matched_tier_do_not_panic_or_break_zones()
 
 #[test]
 fn guide_import_types_packages_fixture_and_export_agree() {
-    let guide = include_str!("../../../../../decklists/JD/captain_sisay_tokens.md");
+    let guide = include_str!("../../../../../decklists/JD/captain_sisay_legends.md");
     let block = guide.split("## Import list").nth(1).unwrap().split("```").nth(1).unwrap();
     let mut imported = Vec::new();
     for line in block.trim().lines() {
@@ -566,7 +585,7 @@ fn guide_import_types_packages_fixture_and_export_agree() {
         // the matchups name opposing finishers (Walking Ballista), so only the deck's own text is checked
         assert!(!guide.split("### Matchups").next().unwrap().contains(old));
     }
-    // the packages are bullets ("- **Ramp (15):** ...") in "### The packages"; they sum to the 64 spells besides Captain Sisay
+    // the packages are bullets ("- **Ramp (14):** ...") in "### The packages"; they sum to the 64 spells besides Captain Sisay
     let packages: Vec<(&str, usize)> = guide
         .split("### The packages")
         .nth(1)
@@ -583,24 +602,23 @@ fn guide_import_types_packages_fixture_and_export_agree() {
         })
         .collect();
     for (heading, count) in [
-        ("Ramp", 15),
-        ("Loop pieces", 2),
-        ("Blink engine", 1),
-        ("Blink creatures", 3),
-        ("Token engines", 8),
-        ("Backgrounds", 2),
-        ("Finishers", 4),
-        ("Tutors", 7),
-        ("Value and bodies", 10),
-        ("Removal", 5),
-        ("Protection", 6),
-        ("Land engine", 1),
+        ("Extra searches", 3),
+        ("Legend payoffs", 3),
+        ("Ramp", 13),
+        ("Legendary answers", 5),
+        ("Doublers", 2),
+        ("Legendary threats", 5),
+        ("Finishers", 3),
+        ("Tutors", 6),
+        ("Removal", 7),
+        ("Protection", 7),
+        ("Cards and value", 10),
     ] {
         assert!(packages.contains(&(heading, count)), "{heading} ({count})");
     }
     assert_eq!(packages.iter().map(|p| p.1).sum::<usize>(), 64);
-    // the pieces of the one three-card infinite line are in the 99 and the guide says Bracket 3
-    for piece in ["Eyeless Watcher", "Kozilek's Predator", "Doubling Season", "Parallel Lives"] {
+    // Mask of Memory and the mana support are in the 99 and the guide says Bracket 3.
+    for piece in ["Mask of Memory", "Selvala, Heart of the Wilds", "Thousand-Year Elixir"] {
         assert!(exported.iter().any(|n| n == piece), "{piece} is in the deck");
     }
     assert!(guide.contains("Bracket 3"));
@@ -614,7 +632,11 @@ fn guide_import_types_packages_fixture_and_export_agree() {
     let creatures =
         exported.iter().filter(|n| cache[n.to_lowercase()]["type_line"].as_str().unwrap().contains("Creature")).count();
     let walkers = exported.iter().filter(|n| db.get(db.id(n).unwrap()).types.has(Types::PLANESWALKER)).count();
-    assert_eq!((creatures, walkers), (35, 2), "35 creature cards (Captain Sisay and Emiel among them), Elspeth, Sun's Champion and Elspeth, Storm Slayer");
+    assert_eq!(
+        (creatures, walkers),
+        (33, 3),
+        "33 creature cards (Captain Sisay among them), Elspeth, Sun's Champion, Elspeth, Storm Slayer and Karn, Scion of Urza"
+    );
     let normalize =
         |s: &str| s.chars().filter(|c| c.is_alphanumeric()).flat_map(char::to_lowercase).collect::<String>();
     let mut typed = Vec::new();
@@ -622,19 +644,24 @@ fn guide_import_types_packages_fixture_and_export_agree() {
     for line in section.lines().filter(|l| l.starts_with("**")) {
         let (heading, names) = line.split_once(".** ").unwrap();
         let declared: usize = heading.split('(').nth(1).unwrap().trim_end_matches(')').parse().unwrap();
+        // Full card names can contain the same comma used between entries (Boseiju, Who Endures).
+        let mut rest = names;
         let mut count = 0;
-        let entries: Vec<_> =
-            if heading.starts_with("**Commander") { vec![names] } else { names.split(", ").collect() };
-        for name in entries {
-            let (n, name) = if let Some((n, rest)) = name.split_once(' ')
-                && let Ok(n) = n.parse::<usize>()
-            {
-                (n, rest)
-            } else {
-                (1, name)
-            };
+        while !rest.is_empty() {
+            let (n, text) = rest
+                .split_once(' ')
+                .and_then(|(n, text)| n.parse::<usize>().ok().map(|n| (n, text)))
+                .unwrap_or((1, rest));
+            let name = exported
+                .iter()
+                .filter(|name| {
+                    text.strip_prefix(name.as_str()).is_some_and(|tail| tail.is_empty() || tail.starts_with(", "))
+                })
+                .max_by_key(|name| name.len())
+                .unwrap_or_else(|| panic!("unknown type-list entry: {text}"));
             typed.extend(std::iter::repeat_n(normalize(name), n));
             count += n;
+            rest = text.strip_prefix(name.as_str()).unwrap().trim_start_matches(", ");
         }
         assert_eq!(count, declared, "{heading}");
     }

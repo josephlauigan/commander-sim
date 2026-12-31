@@ -8,7 +8,7 @@
 //!   ability): the person picks the spell and its new target; the spell then resolves at it.
 //! - **Teferi's Protection**: resolves with the engine's own effect (`zones::teferis_protection`).
 
-use super::{Target, choices, legal, mana};
+use super::{choices, mana};
 use crate::engine::{self, stack};
 use crate::flow::Res;
 use crate::ids::{CardId, PermId, PlayerId};
@@ -37,6 +37,16 @@ fn targeted(g: &Game) -> Vec<(u32, CardId, PermId)> {
         .collect()
 }
 
+/// the stack items with a target (a permanent, a player, a card, a spell): (item id, its card)
+pub(super) fn swat_items(g: &Game) -> Vec<(u32, CardId)> {
+    g.stack
+        .iter()
+        .rev()
+        .filter(|it| !it.countered && !super::redirect::old_targets(&it.ctx).is_empty())
+        .filter_map(|it| Some((it.id, it.card?)))
+        .collect()
+}
+
 fn pick_item(g: &Game, q: PlayerId, what: &str, items: &[(u32, CardId, PermId)]) -> Res<Option<usize>> {
     if items.len() == 1 {
         return Ok(Some(0));
@@ -46,9 +56,21 @@ fn pick_item(g: &Game, q: PlayerId, what: &str, items: &[(u32, CardId, PermId)])
     choices::choose(g, q, "target", &format!("{what}: which spell or ability?"), &labels, Some("cancel"), None)
 }
 
+/// the stack items that target a permanent q controls
+pub(super) fn notw_items(g: &Game, q: PlayerId) -> Vec<(u32, CardId, PermId)> {
+    targeted(g).into_iter().filter(|&(_, _, t)| mine(g, q, t)).collect()
+}
+
+/// Not of This World's generic cost against the item `id` aimed at q's permanent t
+pub(super) fn notw_cost(g: &Game, id: u32, t: PermId) -> u32 {
+    // {7} less against a spell (not an ability) aimed at a creature of yours with power 7 or more
+    let is_spell = g.stack.iter().any(|x| x.id == id && x.kind == crate::state::StackKind::Spell);
+    if is_spell && g.is_creature(t) && engine::values::epow(g, t) >= 7 { 0 } else { 7 }
+}
+
 /// Not of This World, cast by q in response: None, or why not
 pub fn not_of_this_world(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<String>> {
-    let items: Vec<(u32, CardId, PermId)> = targeted(g).into_iter().filter(|&(_, _, t)| mine(g, q, t)).collect();
+    let items = notw_items(g, q);
     if items.is_empty() {
         return Ok(Some(format!(
             "{NOTW} counters a spell or ability that targets a permanent you control: there is none."
@@ -56,17 +78,13 @@ pub fn not_of_this_world(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<Str
     }
     let Some(k) = pick_item(g, q, NOTW, &items)? else { return Ok(Some("Cancelled.".into())) };
     let (id, _, t) = items[k];
-    // {7} less against a spell (not an ability) aimed at a creature of yours with power 7 or more
-    let is_spell = g.stack.iter().any(|x| x.id == id && x.kind == crate::state::StackKind::Spell);
-    let cost = if is_spell && g.is_creature(t) && engine::values::epow(g, t) >= 7 { 0 } else { 7 };
+    let cost = notw_cost(g, id, t);
     if let Some(why) = mana::card_cost_problem(g, q, c, cost, "") {
         return Ok(Some(format!("Can't cast {NOTW}. {why}")));
     }
     mana::pay_card_from_pool(g, q, c, cost, "");
-    g.free_counter = true; // paid
-    let r = stack::cast_counter_spell(g, q, c, id);
-    g.free_counter = false;
-    if !r? {
+    let mark = g.trig_queue.len();
+    if !stack::cast_counter_spell_paid(g, q, c, id, &[], None, None, mark)? {
         return Ok(Some(format!("{NOTW} couldn't be cast.")));
     }
     Ok(None)
@@ -74,34 +92,46 @@ pub fn not_of_this_world(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<Str
 
 /// Deflecting Swat, cast by q in response: None, or why not
 pub fn deflecting_swat(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<String>> {
-    let items = targeted(g);
+    let items = swat_items(g);
     if items.is_empty() {
         return Ok(Some(format!("{SWAT} changes the target of a spell or ability on the stack: there is none.")));
     }
-    let Some(k) = pick_item(g, q, SWAT, &items)? else { return Ok(Some("Cancelled.".into())) };
-    let (id, spell, old) = items[k];
-    let caster = g.stack.iter().find(|x| x.id == id).map(|x| x.controller).unwrap_or(q);
-    // the new target: one the spell could have targeted (as its caster cast it), other than the old one
-    let news: Vec<PermId> = legal::spell_targets(g, caster, spell)
-        .unwrap_or_default()
-        .into_iter()
-        .filter_map(|t| if let Target::Perm(m) = t { Some(m) } else { None })
-        .filter(|&m| m != old && g.perm(m).on_bf)
-        .collect();
-    if news.is_empty() {
+    let mut k = 0;
+    if items.len() > 1 {
+        let labels: Vec<String> =
+            items.iter().map(|&(id, s)| format!("{}{}", cname(g, s), super::redirect::aimed_text(g, q, id))).collect();
+        let prompt = format!("{SWAT}: which spell or ability?");
+        let Some(i) = choices::choose(g, q, "target", &prompt, &labels, Some("cancel"), None)? else {
+            return Ok(Some("Cancelled.".into()));
+        };
+        k = i;
+    }
+    let (id, spell) = items[k];
+    // the new target: one the spell could have targeted (as its caster cast it, a mode of a modal card included), other
+    // than those it has
+    // (a spell with several targets: each is kept or changed once Swat resolves, none has to be)
+    let many = super::redirect::many_targets(g, q, id);
+    let news = super::redirect::new_targets(g, q, id, None);
+    if !many.unwrap_or(!news.is_empty()) {
         return Ok(Some(format!("{} has no other legal target.", cname(g, spell))));
+    }
+    if !engine::cast::castable(g, q, c, "hand") {
+        return Ok(Some("Something on the battlefield stops you casting that right now.".into()));
     }
     let free = engine::values::commander_out(g, q);
     let (gn, pips) = if free { (engine::altcost::tax(g, q, c), "") } else { (2, "R") };
     if let Some(why) = mana::card_cost_problem(g, q, c, gn, pips) {
         return Ok(Some(format!("Can't cast {SWAT}. {why}")));
     }
-    let labels: Vec<String> = news.iter().map(|&m| legal::describe_target(g, q, Target::Perm(m))).collect();
-    let prompt = format!("{SWAT}: choose a new target for {}", cname(g, spell));
-    let Some(j) = choices::choose(g, q, "target", &prompt, &labels, Some("cancel"), None)? else {
-        return Ok(Some("Cancelled.".into()));
-    };
-    let new = news[j];
+    let mut new = None;
+    if many.is_none() {
+        let labels: Vec<String> = news.iter().map(|n| n.0.clone()).collect();
+        let prompt = format!("{SWAT}: choose a new target for {}", cname(g, spell));
+        let Some(j) = choices::choose(g, q, "target", &prompt, &labels, Some("cancel"), None)? else {
+            return Ok(Some("Cancelled.".into()));
+        };
+        new = Some(news[j].clone());
+    }
     mana::pay_card_from_pool(g, q, c, gn, pips);
     let pl = g.player_mut(q);
     let i = pl.hand.iter().position(|&x| x == c).unwrap();
@@ -109,13 +139,26 @@ pub fn deflecting_swat(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<Strin
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c);
-    engine::cast::on_cast(g, q, c)?;
     crate::glog!(g, "  {} casts {SWAT} at {}", g.player(q).name, cname(g, spell));
-    let resolved = stack::counter_window(g, q, c, 4.0, vec![])?;
+    let Some((who, _)) = stack::cast_window(g, q, c, "hand", crate::state::Ctx::default(), 4.0, vec![])? else {
+        return Ok(None);
+    };
     g.player_mut(q).gy.push(c);
-    if resolved && let Some(it) = g.stack.iter_mut().find(|x| x.id == id && !x.countered) {
-        it.ctx.target = Some(new);
-        crate::glog!(g, "    {} now targets {}", cname(g, spell), g.perm(new).name);
+    if g.stack.iter().any(|x| x.id == id && !x.countered) {
+        if who == q {
+            // (the old target wherever the spell records it)
+            let mut chosen = None;
+            if let Some((label, new)) = new {
+                super::redirect::retarget(g, id, new);
+                crate::glog!(g, "    {} now targets {label}", cname(g, spell));
+                // "new targets": its others may be changed too
+                let item = g.stack.iter().find(|x| x.id == id);
+                chosen = item.and_then(|x| super::redirect::old_targets(&x.ctx).first().copied());
+            }
+            super::redirect::choose_new_targets(g, q, id, SWAT, chosen)?;
+        } else {
+            super::redirect::retarget_by(g, who, id)?; // (taken: the new target is its new controller's choice)
+        }
     }
     Ok(None)
 }

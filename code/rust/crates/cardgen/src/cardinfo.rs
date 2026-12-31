@@ -72,6 +72,55 @@ pub fn xcount(cache: &Cache, cd: &Cd) -> usize {
     cost.matches("{X}").count()
 }
 
+/// whose library a card can take cards from with nothing to choose, read from its Oracle text: "s" its controller's, "o"
+/// another player's, both, or "" (`CardDef::takes_own`, `takes_others`). The library reserve's trial runs only for a board
+/// that holds such a card, so a doubtful text is flagged. Not a taking: an activated ability (it is chosen), a "may", and
+/// reminder text that cannot take a card
+pub fn takes(cache: &Cache, cd: &Cd) -> String {
+    let Some(rec) = rec(cache, &cd.name) else { return String::new() };
+    let faces = rec.get("card_faces").and_then(|f| f.as_arr()).filter(|f| !f.is_empty());
+    let text = match faces {
+        Some(f) => f.iter().filter_map(|x| x.s("oracle_text")).collect::<Vec<_>>().join("\n"),
+        None => rec.s("oracle_text").unwrap_or("").to_string(),
+    };
+    takes_of(&text)
+}
+
+/// `takes` for an Oracle text
+pub fn takes_of(text: &str) -> String {
+    let (mut own, mut others) = (false, false);
+    for line in text.to_lowercase().lines() {
+        // Drawing keywords (recruit, connive, learn, blitz, cycling...) may explain the draw only
+        // in reminder text. Keep it conservatively; an extra flag only requests the exact trial.
+        // "{2}, {t}: ..." and "+1: ...": a person or the AI chooses to
+        let activated = line.find(':').is_some_and(|i| !line[..i].contains(['.', '"']))
+            && !["when", "at ", "if "].iter().any(|w| line.starts_with(w));
+        if activated {
+            continue;
+        }
+        for sentence in line.split('.') {
+            let mut s = sentence.to_string();
+            for chosen in
+                ["may draw", "may mill", "may search", "may exile", "may reveal", "may put", "draw step", "can't draw"]
+            {
+                s = s.replace(chosen, "");
+            }
+            let takes = search(r"\bdraws?\b|\bmills?\b|search(es)? (your|their|its owner's) library", &s).is_some()
+                || search(r"\b(exiles?|puts?|reveals?)\b.*\b(top|bottom|from)\b.*\blibrar", &s).is_some();
+            if !takes {
+                continue;
+            }
+            own = true;
+            others |= search(
+                r"\b(each|that|target|another|other|any|chosen|defending|attacking|enchanted) (player|opponent)|\bopponents?\b|\bcontroller\b|\bowner\b|\bthey\b|\bplayers\b|\btheir\b",
+                &s,
+            )
+            .is_some();
+        }
+    }
+    format!("{}{}", if own { "s" } else { "" }, if others { "o" } else { "" })
+}
+
 /// (basic land types, is basic) from the type line ('Land — Island Swamp')
 pub fn land_types(cache: &Cache, name: &str) -> (Vec<String>, bool) {
     let tl = rec(cache, name).and_then(|r| r.s("type_line")).unwrap_or("").to_lowercase();

@@ -134,6 +134,16 @@ pub(crate) fn targets(g: &Game, p: PlayerId) -> Vec<PermId> {
         .collect()
 }
 
+/// `targets` and the lands: what "target permanent" takes
+fn any_permanent(g: &Game, p: PlayerId) -> Vec<PermId> {
+    let mut v = targets(g, p);
+    let lands = g.players.iter().filter(|q| q.alive).flat_map(|q| q.lands.iter().copied());
+    let lands: Vec<PermId> =
+        lands.filter(|&m| !v.contains(&m) && live(g, m) && !(g.perm(m).owner != p && untargetable(g, m))).collect();
+    v.extend(lands);
+    v
+}
+
 /// the mana in the pool (and floating), the most an X can be paid with
 fn mana_in_pool(g: &Game, p: PlayerId) -> u32 {
     g.player(p).pool.total() + g.player(p).mana.plain_but_white()
@@ -154,7 +164,7 @@ fn art_perm(g: &Game, m: PermId) -> bool {
 }
 
 fn assembly_worker(g: &Game, m: PermId) -> bool {
-    live(g, m) && g.is_creature(m) && g.perm(m).ttypes.contains(&"assembly-worker")
+    live(g, m) && g.is_creature(m) && crate::engine::chars::has_subtype(g, m, "assembly-worker")
 }
 
 // ------------------------------------------------------------------ permanents
@@ -367,10 +377,12 @@ fn bauble(g: &mut Game, p: PlayerId, m: PermId, hand: bool) -> Res<Why> {
     if let Some(why) = tap_ok(g, m, false) {
         return Ok(Some(why));
     }
-    let who: Vec<PlayerId> =
-        g.players.iter().filter(|q| q.alive && (!hand || !q.hand.is_empty())).map(|q| q.id).collect();
+    let who: Vec<PlayerId> = crate::engine::values::target_players(g, p, crate::cards::Colors::NONE)
+        .into_iter()
+        .filter(|&q| !hand || !g.player(q).hand.is_empty())
+        .collect();
     if who.is_empty() {
-        return Ok(Some("No player has a card in hand to look at.".into()));
+        return Ok(Some("No player you can target has a card to look at.".into()));
     }
     let labels: Vec<String> = who.iter().map(|&q| legal::describe_target(g, p, Target::Player(q))).collect();
     let nm = g.perm(m).name.to_string();
@@ -557,7 +569,7 @@ fn forge(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     if let Some(why) = tap_ok(g, m, false) {
         return Ok(Some(why));
     }
-    if g.player(p).life <= 1 {
+    if !crate::engine::mana::can_pay_life(g, p, 1) {
         return Ok(Some("You can't pay 1 life.".into()));
     }
     via_ability(g, p, m, crate::impls::karn_engines::forge_exile, 0, "Mystic Forge")
@@ -575,7 +587,7 @@ fn obelisk(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     if let Some(why) = tap_ok(g, m, false).or_else(|| need(g, p, cost, "", "Unstable Obelisk")) {
         return Ok(Some(why));
     }
-    let tg = targets(g, p);
+    let tg = any_permanent(g, p);
     let Some(t) = cards::pick_perm(g, p, "target", "Unstable Obelisk: destroy which permanent?", &tg, Some("cancel"))?
     else {
         return Ok(None);
@@ -584,23 +596,34 @@ fn obelisk(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     g.perm_mut(m).tapped = true;
     die(g, m, "sac")?;
     crate::glog!(g, "  {} activates Unstable Obelisk", g.player(p).name);
-    stack::ability_run_w(g, p, Some(m), None, "destroy target permanent", Some(6.0), Some(t), 0.0, |g, is_copy| {
-        let mut t = t;
-        if is_copy {
-            // "you may choose a new target for the copy"
-            let now = targets(g, p);
-            let prompt = "The copy of Unstable Obelisk's ability: destroy which permanent?";
-            if !now.is_empty()
-                && let Some(x) = cards::pick_perm(g, p, "target", prompt, &now, Some("keep the target"))?
-            {
-                t = x;
+    let at = std::cell::Cell::new(t);
+    stack::ability_run_w(
+        g,
+        p,
+        Some(m),
+        None,
+        "destroy target permanent",
+        Some(6.0),
+        crate::engine::stack::aim_cell(&at, crate::engine::stack::rule::permanent),
+        0.0,
+        |g, is_copy| {
+            let mut t = at.get();
+            if is_copy {
+                // "you may choose a new target for the copy"
+                let now = any_permanent(g, p);
+                let prompt = "The copy of Unstable Obelisk's ability: destroy which permanent?";
+                if !now.is_empty()
+                    && let Some(x) = cards::pick_perm(g, p, "target", prompt, &now, Some("keep the target"))?
+                {
+                    t = x;
+                }
             }
-        }
-        if live(g, t) && !(g.perm(t).owner != p && untargetable(g, t)) {
-            crate::engine::removal::apply_removal(g, Some(p), t, "destroy", None)?;
-        }
-        Ok(())
-    })?;
+            if live(g, t) && !(g.perm(t).owner != p && untargetable(g, t)) {
+                crate::engine::removal::apply_removal(g, Some(p), t, "destroy", None)?;
+            }
+            Ok(())
+        },
+    )?;
     crate::engine::life::check_state(g)?;
     Ok(None)
 }
@@ -747,23 +770,14 @@ fn ping_once(g: &mut Game, p: PlayerId, m: PermId, t: Target) -> Res {
     g.bf_ver += 1;
     super::combos::die_if_lethal(g, m)?; // 0/0: it dies before anyone has priority, and the ping still resolves
     crate::glog!(g, "  {} removes a counter from Walking Ballista", g.player(p).name);
-    let tp = if let Target::Perm(x) = t { Some(x) } else { None };
-    let mut hit = |g: &mut Game| -> Res {
-        let alive = match t {
-            Target::Player(q) => g.player(q).alive,
-            Target::Perm(x) => live(g, x),
-        };
-        if alive {
+    // (the ability's source is its card once the permanent is gone)
+    let (src, cd) = if live(g, m) { (Some(m), None) } else { (None, g.perm(m).cd) };
+    stack::ability_run_at(g, p, src, cd, "1 damage", None, &[t], stack::any_target(), |g, ts, _| {
+        for &t in ts {
             choices::apply_damage_by(g, p, t, 1, "Walking Ballista", "burn", by)?;
         }
         Ok(())
-    };
-    if live(g, m) {
-        stack::ability_run(g, p, Some(m), None, "1 damage", None, tp, &mut hit)?;
-    } else {
-        let cd = g.perm(m).cd;
-        stack::ability_run(g, p, None, cd, "1 damage", None, tp, &mut hit)?; // the ability, whose source is gone
-    }
+    })?;
     crate::engine::life::check_state(g)
 }
 
@@ -831,25 +845,36 @@ fn pump(
     cands: &[PermId],
 ) -> Res<Why> {
     let what = format!("{} gets +{}/+{}", g.perm(t).name, by.0, by.1);
-    stack::ability_run_w(g, p, src, card, &what, None, Some(t), 0.0, |g, is_copy| {
-        let mut t = t;
-        if is_copy {
-            let now: Vec<PermId> = cands.iter().copied().filter(|&x| live(g, x)).collect();
-            let prompt = format!("The copy of the ability: which Assembly-Worker gets +{}/+{}?", by.0, by.1);
-            if !now.is_empty()
-                && let Some(x) = cards::pick_perm(g, p, "target", &prompt, &now, Some("keep the target"))?
-            {
-                t = x;
+    let at = std::cell::Cell::new(t);
+    stack::ability_run_w(
+        g,
+        p,
+        src,
+        card,
+        &what,
+        None,
+        crate::engine::stack::aim_cell(&at, crate::engine::stack::rule::among(cands)),
+        0.0,
+        |g, is_copy| {
+            let mut t = at.get();
+            if is_copy {
+                let now: Vec<PermId> = cands.iter().copied().filter(|&x| live(g, x)).collect();
+                let prompt = format!("The copy of the ability: which Assembly-Worker gets +{}/+{}?", by.0, by.1);
+                if !now.is_empty()
+                    && let Some(x) = cards::pick_perm(g, p, "target", &prompt, &now, Some("keep the target"))?
+                {
+                    t = x;
+                }
             }
-        }
-        if live(g, t) {
-            g.perm_mut(t).eot_pt.0 += by.0;
-            g.perm_mut(t).eot_pt.1 += by.1;
-            g.bf_ver += 1;
-            crate::glog!(g, "    {} gets +{}/+{} until end of turn", g.perm(t).name, by.0, by.1);
-        }
-        Ok(())
-    })?;
+            if live(g, t) {
+                g.perm_mut(t).eot_pt.0 += by.0;
+                g.perm_mut(t).eot_pt.1 += by.1;
+                g.bf_ver += 1;
+                crate::glog!(g, "    {} gets +{}/+{} until end of turn", g.perm(t).name, by.0, by.1);
+            }
+            Ok(())
+        },
+    )?;
     Ok(None)
 }
 
@@ -972,7 +997,7 @@ fn fair(g: &mut Game, p: PlayerId, l: PermId) -> Res<Why> {
     if let Some(why) = land_tap_ok(g, l) {
         return Ok(Some(why));
     }
-    if crate::impls::karn_engines::artifact_total(g, p) < 3 {
+    if crate::engine::values::artifact_count(g, p) < 3 {
         return Ok(Some("Inventors' Fair: you control fewer than three artifacts.".into()));
     }
     if let Some(why) = need(g, p, 4, "", "Inventors' Fair") {
@@ -986,7 +1011,7 @@ fn war_room(g: &mut Game, p: PlayerId, l: PermId) -> Res<Why> {
         return Ok(Some(why));
     }
     let n = g.player(p).ident.count() as i32;
-    if g.player(p).life < n {
+    if !crate::engine::mana::can_pay_life(g, p, n) {
         return Ok(Some(format!("War Room: you can't pay {n} life.")));
     }
     if let Some(why) = need(g, p, 3, "", "War Room") {
@@ -1109,6 +1134,7 @@ fn thrasios(g: &mut Game, p: PlayerId, m: PermId, times: u32) -> Res<Why> {
         stack::ability_run(g, p, Some(m), None, "scry 1, then a land or a card", None, None, |g| {
             crate::impls::tymna_cards::thrasios_resolve(g, p)
         })?;
+        crate::engine::life::check_state(g)?; // between two activations
         done += 1;
     }
     Ok(None)

@@ -141,7 +141,6 @@ fn entry_x_boundaries_and_inventory() {
 #[test]
 fn put_onto_battlefield_does_not_reuse_last_spells_x() {
     let mut g = tbl(false);
-    g.last_x = 17;
     let before = inventory(&g);
     let src = perm(&mut g, P0, HYDRA);
     life::check_state(&mut g).unwrap();

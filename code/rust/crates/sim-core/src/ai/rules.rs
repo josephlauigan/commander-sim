@@ -236,11 +236,12 @@ fn cname(g: &Game, c: CardId) -> &str {
 }
 
 /// a spent piece: an instant or sorcery (gone once it resolves) that does nothing toward the line alone: it draws no
-/// card, makes no mana and searches for nothing (those dig for the missing piece themselves)
+/// card, makes no mana and searches for nothing (those dig for the missing piece themselves; Ad Nauseam digs too)
 pub fn spent_piece(g: &Game, p: PlayerId, c: CardId) -> bool {
     let d = g.db.get(c);
     !d.perm
         && !d.land
+        && !d.tag(Tag::Adnaus)
         && !super::brain::draws_cards(g, c)
         && crate::engine::mana::ritual_net(g, p, c) <= 0
         && super::planner::tutor_rule(g, c).is_none()
@@ -266,7 +267,7 @@ fn castable_tutors(g: &Game, p: PlayerId, except: CardId) -> Vec<(CardId, Vec<Ca
             continue;
         }
         let (gn, pips) = crate::engine::mana::cost_of(g, p, t);
-        if !crate::engine::mana::can_pay_spell(g, p, t, gn, &pips, false) {
+        if !crate::engine::mana::can_pay_price(g, p, t, gn, &pips, false) {
             continue;
         }
         if let Some((_, finds)) = super::planner::tutor_targets(g, p, t) {

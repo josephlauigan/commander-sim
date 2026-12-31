@@ -17,6 +17,7 @@ pub mod cloud;
 pub mod combat;
 pub mod combos;
 pub mod confluence;
+pub mod defense;
 pub mod fetch;
 pub mod gaps_a;
 pub mod gaps_c;
@@ -29,8 +30,10 @@ pub mod mana;
 pub mod marvin_hooks;
 pub mod model_gaps;
 pub mod model_gaps_a4;
+pub mod modes;
 pub mod proliferate;
 pub mod protect;
+pub mod redirect;
 pub mod script;
 pub mod specs;
 pub mod thanos;
@@ -73,4 +76,19 @@ pub fn humans(g: &Game) -> Vec<PlayerId> {
 pub enum Target {
     Perm(PermId),
     Player(PlayerId),
+}
+
+/// a copy of the game to ask "what could p do" in: p is a person there, one who cancels every question, so that
+/// nothing reaches the real one (code that offers a person more than it would an AI offers it here too)
+pub(crate) fn as_if(g: &Game, p: PlayerId) -> Game {
+    struct NoOne;
+    impl crate::control::Human for NoOne {
+        fn ask(&self, _: &Game, _: PlayerId, _: crate::control::Request) -> crate::control::Answer {
+            crate::control::Answer::Cancel
+        }
+        fn tell(&self, _: PlayerId, _: crate::sym::Sym, _: &str) {}
+    }
+    let mut sim = g.clone();
+    sim.humans.add(p, std::sync::Arc::new(NoOne));
+    sim
 }

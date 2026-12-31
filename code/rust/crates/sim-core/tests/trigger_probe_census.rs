@@ -323,7 +323,10 @@ fn stack_path_probes_change_nothing_and_drop_only_what_the_rules_drop() {
     let games = jobs.len();
     std::thread::scope(|sc| {
         for _ in 0..std::thread::available_parallelism().map_or(4, |n| n.get().min(8)) {
-            sc.spawn(|| {
+            // (the sim workers' stack: a chain of deaths, two Grave Pacts with Tergrid returning an undying creature,
+            // resolves hundreds of triggers deep)
+            let worker = std::thread::Builder::new().stack_size(256 << 20);
+            let run = || {
                 loop {
                     let k = next.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
                     let Some(&(i, seed)) = jobs.get(k) else { break };
@@ -343,7 +346,8 @@ fn stack_path_probes_change_nothing_and_drop_only_what_the_rules_drop() {
                     t.unregistered_choice.extend(a.unregistered_choice);
                     t.choose_passes += a.choose_passes;
                 }
-            });
+            };
+            worker.spawn_scoped(sc, run).unwrap();
         }
     });
     let t = total.into_inner().unwrap();

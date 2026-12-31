@@ -741,6 +741,7 @@ fn the_discard_choice_keeps_a_held_crawler() {
 fn oppression_makes_every_caster_discard_a_card() {
     let mut g = table(&["kefka", "seph", "cloud"]);
     perm(&mut g, P0, "Oppression");
+    token(&mut g, P0, 1); // a creature for Swords to Plowshares (without one it can't be cast, CR 601.2c)
     // an opponent casts a spell with two cards left in hand: one is discarded
     hand(&mut g, P1, &["Swords to Plowshares", "Forest", "Island"]);
     let c = g.player(P1).hand[0];
@@ -760,9 +761,10 @@ fn oppression_makes_every_caster_discard_a_card() {
     assert_eq!(g.player(P0).hand.len(), b0 - 2, "Kefka discards too");
     // an empty hand: nothing to discard, no panic
     g.player_mut(P2).hand.clear();
-    hand(&mut g, P2, &["Counterspell"]);
+    // (a spell with no target: a counterspell can't be cast with nothing on the stack, CR 601.2c)
+    hand(&mut g, P2, &["Dark Ritual"]);
     let e = g.player(P2).hand[0];
-    cast::cast_card(&mut g, P2, e, "hand", Ctx::default()).unwrap();
+    assert!(cast::cast_card(&mut g, P2, e, "hand", Ctx::default()).unwrap(), "the spell is cast");
     assert!(g.player(P2).hand.is_empty());
 }
 

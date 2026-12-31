@@ -2,7 +2,7 @@
 //! Each function says which Oracle sentence it plays; `tests/cards_jd_models.rs` checks them.
 
 use crate::cards::CardDb;
-use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell};
+use crate::engine::mana::{can_pay, pay};
 use crate::engine::stack::{ability_window, trigger_window};
 use crate::engine::tutors::card_worth;
 use crate::engine::values::{etgh, indestructible, pval, threat, untargetable};
@@ -18,16 +18,13 @@ use crate::sym::{Sym, intern};
 // ------------------------------------------------------------------ Baleful Mastery (Sauron)
 const BALEFUL: &str = "Baleful Mastery";
 
-/// "You may pay {1}{B} rather than pay this spell's mana cost."
-fn baleful_ok(g: &Game, p: PlayerId, _c: CardId, _spell: Option<CardId>) -> bool {
-    can_pay_spell(g, p, _c, 1, "B", false)
+/// "You may pay {1}{B} rather than pay this spell's mana cost." (the {1}{B} is `BALEFUL_ALT.mana`)
+fn baleful_ok(_g: &Game, _p: PlayerId, _c: CardId, _spell: Option<CardId>) -> bool {
+    true
 }
 
-/// pays {1}{B} and remembers it for the resolution ("if the {1}{B} cost was paid, an opponent draws a card")
+/// remembers the {1}{B} was paid for the resolution ("if the {1}{B} cost was paid, an opponent draws a card")
 fn baleful_pay(g: &mut Game, p: PlayerId, _c: CardId, _spell: Option<CardId>) -> Res<bool> {
-    if !pay_spell(g, p, _c, 1, "B", false)? {
-        return Ok(false);
-    }
     let st = g.turn_stamp();
     g.player_mut(p).flag_turn.insert(intern("baleful_alt"), st);
     Ok(true)
@@ -35,7 +32,7 @@ fn baleful_pay(g: &mut Game, p: PlayerId, _c: CardId, _spell: Option<CardId>) ->
 
 /// an opponent's card: about half a card of ours. The AI takes the cheap cost only when {3}{B} can't be paid
 /// (altcost::use_alt)
-const BALEFUL_ALT: AltCost = AltCost { ok: baleful_ok, pay: baleful_pay, lost: |_, _, _, _| 0.5 };
+const BALEFUL_ALT: AltCost = AltCost { mana: Some((1, "B")), ok: baleful_ok, pay: baleful_pay, lost: |_, _, _, _| 0.5 };
 
 /// "If the {1}{B} cost was paid, an opponent draws a card. Exile target creature or planeswalker." The opponent who
 /// draws is the one the caster fears least; then the compiled exile resolves
@@ -221,14 +218,14 @@ fn buster_hit(g: &mut Game, src: Src, p: PlayerId, a: PermId, _d: PlayerId, dmg:
         buster_pick(g, p, dmg)
     };
     let Some(x) = pick else { return Ok(()) };
-    g.player_mut(p).hand.retain(|&y| y != x);
-    g.player_mut(p).stat("jr_buster_free", 1);
-    if g.db.get(x).perm {
-        g.last_x = 0;
-        crate::glog!(g, "    {} casts {} free (Buster Sword)", g.player(p).name, g.db.get(x).name);
-        crate::engine::cast::cast_card(g, p, x, "lib", Ctx::default())?;
-    } else {
-        crate::impls::t0_stella::free_cast(g, p, x, false)?;
+    let ctx = if g.db.get(x).perm { Ctx::default() } else { crate::engine::cast::spell_targets(g, p, x, None) };
+    // from the hand: not cast, it stays there
+    let said = |h: &mut Game| {
+        crate::glog!(h, "    {} casts {} free (Buster Sword)", h.player(p).name, h.db.get(x).name);
+        Ok(true)
+    };
+    if crate::engine::cast::cast_held(g, p, x, "hand", "hand", ctx, said)?.was_cast() {
+        g.player_mut(p).stat("jr_buster_free", 1);
     }
     Ok(())
 }
@@ -260,7 +257,9 @@ pub fn bolas_flip(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool
         return Ok(false);
     }
     let Some(back) = g.db.id(ARISEN) else { return Ok(false) };
-    pay(g, p, 4, "UBR", false)?;
+    if !pay(g, p, 4, "UBR", false)? {
+        return Ok(false);
+    }
     g.player_mut(p).stat("jr_bolas_flip", 1);
     crate::glog!(g, "  {} activates Nicol Bolas: exile him, return him transformed", g.player(p).name);
     // (a copy by a person's Rings of Brighthearth / Peter Parker's Camera does it first; the ability itself then finds
@@ -325,9 +324,17 @@ fn tinder_blocks(g: &mut Game, src: Src, _p: PlayerId, _atk: &[PermId], d: Playe
     let cd = g.perm(src).cd;
     crate::engine::zones::die(g, src, "sac")?;
     g.player_mut(d).stat("jr_tinder_wall", 1);
-    if ability_window(g, d, None, "Tinder Wall: 2 damage to the creature it blocks", None, Some(a))? && g.perm(a).on_bf
+    let mut blocked = a;
+    if ability_window(
+        g,
+        d,
+        None,
+        "Tinder Wall: 2 damage to the creature it blocks",
+        None,
+        crate::engine::stack::aim(&mut blocked, crate::engine::stack::rule::among(&[a])),
+    )? && g.perm(a).on_bf
     {
-        crate::engine::removal::apply_removal(g, Some(d), a, "dmg2", cd)?;
+        crate::engine::life::removal_damage(g, d, Some(src), a, 2, cd)?;
     }
     Ok(())
 }

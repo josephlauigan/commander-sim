@@ -109,6 +109,10 @@ fn the_alarm_loop_stays_ready_with_one_low_opponent() {
         perm(&mut g, P0, "Intruder Alarm");
         token(&mut g, P0, 5);
         hand(&mut g, P0, &["Shrieking Drake"]);
+        // (a line is ready only where the loop ends the game: drawing is no win, so there is a finisher to draw to,
+        // `combos::draw_finish`)
+        let oracle = card(&g, "Thassa's Oracle");
+        g.player_mut(P0).library.push(oracle);
         g.player_mut(P1).life = p1;
         let ready = sim_core::impls::combos::ready_lines(&g, P0);
         assert!(

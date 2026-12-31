@@ -4,6 +4,7 @@ Opponent pool deck — **Tier 6: cEDH (Bracket 5)**. Axis: Stax.
 
 - **Commander:** Dack Fayden, Helping Hand
 - **Color identity:** White
+- **Bracket:** 5 under Wizards' 2026-12-14 Brackets update: 13 Game Changers, 9 of them Permanent Fast Mana; Bracket 4 stops at six, three of them Permanent Fast Mana. A cEDH list. The current Game Changers list counts 13: the line below uses the older list, without Gemstone Caverns, Mox Opal.
 - **Game Changers (11):** Ancient Tomb, Chrome Mox, Enlightened Tutor, Grim Monolith, Lion's Eye Diamond, Mana Vault, Mishra's Workshop, Mox Diamond, Smothering Tithe, The One Ring, The Tabernacle at Pendrell Vale
 - **Combos:** written in Stage 2 from the deck's primer.
 - **Lands:** 27 (21 nonbasic + 6 basic)

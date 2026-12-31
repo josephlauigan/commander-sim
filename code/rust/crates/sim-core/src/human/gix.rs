@@ -103,11 +103,13 @@ fn cryptbreaker_token(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     if hand_proper(g, p).is_empty() {
         return Ok(Some("You have no card to discard.".into()));
     }
-    if let Some(why) = mana::cost_problem(g, p, 1, "B") {
+    if let Some(why) = mana::ability_cost_problem(g, p, 1, "B") {
         return Ok(Some(format!("Can't activate Cryptbreaker. {why}")));
     }
     let Some(cs) = pick_hand(g, p, 1, "Cryptbreaker: discard which card?")? else { return Ok(None) };
-    mana::pay_from_pool(g, p, 1, "B");
+    if let Some(why) = super::mana::pay_ability_from_pool(g, p, 1, "B")? {
+        return Ok(Some(why));
+    }
     gix_outlets::cryptbreaker_token(g, m, p, cs[0])?;
     Ok(None)
 }
@@ -132,7 +134,7 @@ fn witch(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     if hand.is_empty() {
         return Ok(Some("You have no card to discard.".into()));
     }
-    if let Some(why) = mana::cost_problem(g, p, 0, "B") {
+    if let Some(why) = mana::ability_cost_problem(g, p, 0, "B") {
         return Ok(Some(format!("Can't activate Bog Witch. {why}")));
     }
     let labels: Vec<String> = hand.iter().map(|&c| choices::card_label(g, c)).collect();
@@ -140,7 +142,9 @@ fn witch(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     else {
         return Ok(None);
     };
-    mana::pay_from_pool(g, p, 0, "B");
+    if let Some(why) = super::mana::pay_ability_from_pool(g, p, 0, "B")? {
+        return Ok(Some(why));
+    }
     g.perm_mut(m).tapped = true;
     crate::impls::t0_captain::became_tapped(g, m);
     crate::glog!(g, "  {} activates Bog Witch: discards {}", g.player(p).name, g.db.get(hand[k]).name);
@@ -169,7 +173,10 @@ pub fn madness_cast(g: &mut Game, p: PlayerId, c: CardId, generic: u32, pips: &s
         crate::glog!(g, "    {} can't cast {name} for its madness cost (something stops it)", g.player(p).name);
         return Ok(false);
     }
-    if !mana::can_tap_to_pay_for(g, p, c, generic, pips) {
+    let Some(left) = super::legal::tap_way(g, p, c, generic, pips, 0) else {
+        return Ok(false);
+    };
+    if !mana::can_tap_to_pay_for(g, p, c, generic, &left) {
         crate::glog!(g, "    {} can't pay {cost} for the madness of {name}", g.player(p).name);
         return Ok(false);
     }
@@ -208,7 +215,10 @@ pub fn madness_cast(g: &mut Game, p: PlayerId, c: CardId, generic: u32, pips: &s
     } else {
         None
     };
-    if !mana::tap_to_pay_for(g, p, c, generic, pips)? || mana::pay_card_from_pool(g, p, c, generic, pips).is_some() {
+    let (base_gn, base_pips) = crate::impls::madness::madness_cost(g, c).expect("madness cost");
+    if !mana::tap_to_pay_for(g, p, c, generic, &left)?
+        || !crate::engine::mana::pay_alternative(g, p, c, base_gn, base_pips, 0)?
+    {
         crate::glog!(g, "    {} can't pay {cost} for the madness of {name}", g.player(p).name);
         return Ok(false);
     }
@@ -235,8 +245,7 @@ fn lantern(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     if g.perm(m).tapped {
         return Ok(Some("Tergrid's Lantern is tapped.".into()));
     }
-    let ps: Vec<PlayerId> =
-        g.players.iter().filter(|q| q.alive && super::legal::player_targetable(g, q.id)).map(|q| q.id).collect();
+    let ps = crate::engine::values::target_players(g, p, crate::cards::Colors::from_letters("B"));
     let labels: Vec<String> =
         ps.iter().map(|&q| super::legal::describe_target(g, p, super::Target::Player(q))).collect();
     let Some(k) =
@@ -266,10 +275,12 @@ fn lantern_untap(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     if !g.perm(m).tapped {
         return Ok(Some("Tergrid's Lantern is untapped.".into()));
     }
-    if let Some(why) = mana::cost_problem(g, p, 3, "B") {
+    if let Some(why) = mana::ability_cost_problem(g, p, 3, "B") {
         return Ok(Some(format!("Can't activate Tergrid's Lantern. {why}")));
     }
-    mana::pay_from_pool(g, p, 3, "B");
+    if let Some(why) = super::mana::pay_ability_from_pool(g, p, 3, "B")? {
+        return Ok(Some(why));
+    }
     crate::engine::stack::ability_run(g, p, Some(m), None, "untap Tergrid's Lantern", None, None, |g| {
         g.perm_mut(m).tapped = false;
         Ok(())

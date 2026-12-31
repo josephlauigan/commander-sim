@@ -27,6 +27,24 @@ pub enum PushKind {
 /// (the card's name in the database, the event of its queued hook, how it chooses, the function whose body calls the
 /// window: `tests/push_choice_coverage.rs` reads its source, so the window is reached before the hook asks anyone)
 pub const PUSH_CHOICE: &[(&str, Event, PushKind, &str)] = &[
+    // the targeted triggers of the owned and cEDH decks that chose as they resolved
+    ("Fiend Hunter", Event::Etb, PushKind::Required, "hunter_etb"),
+    ("All-Fates Stalker", Event::Etb, PushKind::Optional, "stalker_etb"),
+    ("Touch the Spirit Realm", Event::Etb, PushKind::Optional, "touch_etb"),
+    ("Static Prison", Event::Etb, PushKind::Required, "prison"),
+    ("Paladin Class", Event::Attack, PushKind::Required, "paladin_attack"),
+    ("Endurance", Event::Etb, PushKind::Optional, "endurance_etb"),
+    ("Tataru Taru", Event::Etb, PushKind::Required, "tataru_etb"),
+    ("Derevi, Empyrial Tactician", Event::Etb, PushKind::Required, "derevi_etb"),
+    ("Derevi, Empyrial Tactician", Event::CombatDamage, PushKind::Required, "derevi_hit"),
+    ("Silas Renn, Seeker Adept", Event::CombatDamage, PushKind::Required, "silas_damage"),
+    ("Scourge of Valkas", Event::Etb, PushKind::Required, "valkas"),
+    ("Dragon Tempest", Event::Etb, PushKind::Required, "tempest"),
+    ("Vibrance", Event::Etb, PushKind::Required, "vibrance_etb"),
+    ("Zealous Conscripts", Event::Etb, PushKind::Required, "conscripts"),
+    ("Loki's Scepter", Event::Etb, PushKind::Required, "loki_etb"),
+    ("Hullbreaker Horror", Event::Cast, PushKind::Modal, "hullbreaker"),
+    ("Grenzo, Havoc Raiser", Event::CombatDamage, PushKind::Modal, "grenzo_damage"),
     // "Whenever another Scarecrow you control enters, destroy target permanent."
     ("Reaper King", Event::Etb, PushKind::Required, "reaper_king_etb"),
     // "When The Reaper enters, put a -1/-1 counter on each of up to two target creatures."
@@ -64,14 +82,52 @@ pub const PUSH_CHOICE: &[(&str, Event, PushKind, &str)] = &[
     ("Thought-Knot Seer", Event::Leaves, PushKind::Required, "tks_leaves"),
     // "Whenever a Swamp you control enters, choose one: draw a card and lose 1 life; or this creature deals 2 damage to any target and you gain 2 life."
     ("Dread Presence", Event::Etb, PushKind::Modal, "dread_etb"),
+    // "When this creature enters, you may exile another target permanent you control, then return that card ..."
+    ("Felidar Guardian", Event::Etb, PushKind::Required, "felidar"),
+    // "At the beginning of your upkeep, return target creature card from your graveyard to the battlefield."
+    ("The Soul Stone", Event::Upkeep, PushKind::Required, "soul_stone_upkeep"),
+    // "When this creature enters, exile up to one other target creature."
+    ("Solitude", Event::Etb, PushKind::Optional, "solitude"),
+    // "When this creature enters, you may exile target non-Angel creature you control, then return that card ..."
+    ("Restoration Angel", Event::Etb, PushKind::Required, "resto_etb"),
+    // "When this creature enters, return up to one other target nonland permanent you control to its owner's hand."
+    ("Sunpearl Kirin", Event::Etb, PushKind::Optional, "kirin_etb"),
+    // "When this creature enters, return target creature card from your graveyard to the battlefield."
+    ("Phyrexian Delver", Event::Etb, PushKind::Required, "delver_etb"),
+    // "At the beginning of your upkeep, put target creature card from a graveyard onto the battlefield ..."
+    ("Portal to Phyrexia", Event::Upkeep, PushKind::Required, "portal_upkeep"),
+    // "Whenever this creature or another creature or artifact you control dies, target opponent loses 1 life ..."
+    ("Susurian Voidborn", Event::Dies, PushKind::Required, "voidborn_drain"),
+    ("Susurian Voidborn", Event::Sacrifice, PushKind::Required, "voidborn_drain"),
+    // "When Kyodai enters, another target permanent gains indestructible ..."
+    ("Kyodai, Soul of Kamigawa", Event::Etb, PushKind::Required, "kyodai_etb"),
+    // "Whenever Black Panther or another creature you control enters, put a +1/+1 counter on target land you control."
+    ("Black Panther, Wakandan King", Event::Etb, PushKind::Required, "survey_etb"),
+    // "Opus — Whenever you cast an instant or sorcery spell, target player mills three cards."
+    ("Exhibition Tidecaller", Event::Cast, PushKind::Required, "tidecaller_cast"),
+    // "Whenever one or more opponents lose life, you may cast target instant or sorcery card from your graveyard."
+    ("Emet-Selch of the Third Seat", Event::LoseLife, PushKind::Required, "emet_target"),
+    // the read-ahead Sagas whose chapters target: chapters II and III of Braids's Frightful Return, I and III of The
+    // Cruelty of Gix (the chapters run in the enters and lore hooks)
+    ("Braids's Frightful Return", Event::Etb, PushKind::Modal, "braids_chapter"),
+    ("Braids's Frightful Return", Event::Upkeep, PushKind::Modal, "braids_chapter"),
+    ("The Cruelty of Gix", Event::Etb, PushKind::Modal, "gix_chapter"),
+    ("The Cruelty of Gix", Event::Upkeep, PushKind::Modal, "gix_chapter"),
+    // chapter I, in the enters hook (chapter II runs at once from the main-phase hook, choosing before its window)
+    ("Summon: Bahamut", Event::Etb, PushKind::Optional, "bahamut_destroy"),
 ];
+
+/// hooks that run at once only to queue their own trigger for the same event, which chooses as it goes on the stack
+const QUEUES_ITS_OWN: &[&str] = &["Emet-Selch of the Third Seat"];
 
 /// Mark each listed hook. The hook must already be registered (this runs late in `impls::registry`) and be a queued
 /// trigger: marking a card with no such hook is an error, not a new empty `CardImpl`.
 pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     for &(name, e, _, _) in PUSH_CHOICE {
         let id = db.id(name).ok_or_else(|| format!("{name}: not in the card database"))?;
-        let queued = r.get(id).is_some_and(|c| c.handles(e) && e.is_trigger() && !c.runs_at_once(e));
+        let queued = r
+            .get(id)
+            .is_some_and(|c| c.handles(e) && e.is_trigger() && (!c.runs_at_once(e) || QUEUES_ITS_OWN.contains(&name)));
         if !queued {
             return Err(format!("{name}: no queued {e:?} hook to mark"));
         }

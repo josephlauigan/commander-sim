@@ -66,7 +66,7 @@ pub fn restricted_cc(name: &str) -> Option<(Restr, usize)> {
 /// Scryfall omits; the one named exception in `tests/cards_colourless_mana.rs`, `any_colour_and_c_lands_match_scryfall`).
 /// Every other `c=A` land (Mana Confluence, City of Brass, Exotic Orchard, Command Tower) makes mana of any colour
 /// only, never {C}.
-pub const ANY_COLOUR_AND_C_LANDS: [&str; 23] = [
+pub const ANY_COLOUR_AND_C_LANDS: [&str; 24] = [
     "Abstergo Entertainment",
     "Aether Hub",
     "Avengers Tower",
@@ -77,6 +77,7 @@ pub const ANY_COLOUR_AND_C_LANDS: [&str; 23] = [
     "Haven of the Spirit Dragon",
     "Krosan Verge",
     "Maelstrom of the Spirit Dragon",
+    "Mirrex",
     "Myriad Landscape",
     "Nykthos, Shrine to Nyx",
     "Reflecting Pool",
@@ -156,7 +157,7 @@ fn tagless_perm_colourless(g: &Game, m: PermId, name: &str) -> bool {
                 .filter(|&&x| x != m)
                 .filter_map(|&x| {
                     let d = g.db.get(g.perm(x).cd?);
-                    if !d.types.has(Types::ARTIFACT) {
+                    if !crate::engine::values::ptypes(g, x).has(Types::ARTIFACT) {
                         return None;
                     }
                     let rock = d.tags.str(Tag::Rock)?;

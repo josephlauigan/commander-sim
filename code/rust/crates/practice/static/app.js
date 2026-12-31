@@ -30,9 +30,22 @@ function loading(done, total) {
   box.querySelector('.bar').setAttribute('aria-valuenow', pct);
 }
 
+let gameNo = 0, latestState = null, asked = 0, latestAsked = 0;
 async function api(path, body) {
+  if (body !== undefined) body = { ...body, game_no: gameNo };
+  if (body !== undefined && latestState) body.run = latestState.run;
+  const ask = ++asked;
   const r = await fetch(path, body === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-  return { ok: r.ok, data: await r.json() };
+  let data = await r.json();
+  if (path === '/api/state' && r.ok) {
+    // late replies are dropped: an older game or moment of this server run, or a run a later request has found gone
+    const restarted = !!latestState && data.run !== latestState.run;
+    if (latestState && (restarted ? ask < latestAsked : data.game_no < gameNo
+        || (data.game_no === gameNo && data.last_event < latestState.last_event))) data = latestState;
+    else if (restarted) globalThis.location?.reload();     // nothing this page holds is of the new run: start over
+    gameNo = data.game_no; latestState = data; latestAsked = Math.max(latestAsked, ask);
+  }
+  return { ok: r.ok, status: r.status, data };
 }
 
 // ------------------------------------------------------------------ the table
@@ -62,7 +75,16 @@ async function answer(value, where) {
   const id = pending.id;
   pending = null; renderPrompt(null); markChoices(null);
   const r = await api('/api/answer', { id, answer: value });
-  if (!r.ok) logLine(r.data.error, 'invalid');
+  if (!r.ok) {
+    logLine(r.data.error, 'invalid');
+    if (!r.data.old_game) {           // refused, and the decision is still waiting; an old page takes nothing on
+      const st = (await api('/api/state')).data;
+      // A newer stream event may have replaced this decision while the refused answer was on its way.
+      if (!pending && st.game_no === gameNo && st.last_event >= lastId && st.pending) {
+        onEvent({ ...st.pending, view: st.view });
+      }
+    }
+  }
 }
 
 const btn = (label, value, cls = '') => el('button', { class: cls, onclick: () => answer(value) }, label);
@@ -360,7 +382,8 @@ function onEvent(ev, draw = true) {
       return;
     }
     const winner = ev.winner && ev.winner === me.seat ? 'you won' : ((me.names && me.names[ev.winner]) || ev.winner || 'no winner');
-    $('#prompt').replaceChildren(el('h3', {}, `Game over: ${winner}${ev.how ? ` (${ev.how})` : ''}`),
+    const result = ev.how === 'draw' ? 'the game is a draw' : `${winner}${ev.how ? ` (${ev.how})` : ''}`;
+    $('#prompt').replaceChildren(el('h3', {}, `Game over: ${result}`),
       el('div', { class: 'row' }, tools.compare ? el('button', { class: 'primary', onclick: showReview }, 'Review the game') : null,
         me.host && !two() ? el('button', { onclick: sameSeed }, 'Play this seed again') : null,
         me.host ? el('button', { onclick: saveGame }, 'Save game') : null,
@@ -588,6 +611,12 @@ function setupVoice() {
 function connect() {
   if (source) source.close();
   source = new EventSource(`/api/events?since=${lastId}`);
+  // The stream reconnects after a server restart, on screens that don't poll the state too. Read apart from `api`,
+  // which would take on the game number of a game this page isn't showing.
+  source.onopen = async () => {
+    const st = await (await fetch('/api/state')).json();
+    if (latestState && st.run !== latestState.run) location.reload();
+  };
   source.onmessage = (m) => { const ev = JSON.parse(m.data); lastId = Math.max(lastId, ev.id); receive(ev); };
 }
 
@@ -606,7 +635,7 @@ function renderReview() {
   const { summary: m, decisions } = reviewData;
   const rows = decisions.filter((d) => !diffsOnly || d.differs);
   $('#review').replaceChildren(
-    el('h2', {}, m.won ? `You won in round ${m.rounds}` : m.winner ? `${m.winner} won in round ${m.rounds}${m.how ? ` (${m.how})` : ''}` : `No winner after ${m.rounds} rounds`),
+    el('h2', {}, m.won ? `You won in round ${m.rounds}` : m.winner ? `${m.winner} won in round ${m.rounds}${m.how ? ` (${m.how})` : ''}` : m.how === 'draw' ? `A draw in round ${m.rounds}` : `No winner after ${m.rounds} rounds`),
     el('p', { class: 'summary' }, `${m.answers} answers in all; ${m.decisions} decisions the AI weighs, ${m.compared} compared: `,
       el('b', {}, `${m.matched} matched the AI`), `, `, el('b', { class: 'worse' }, `${m.worse} clearly worse`),
       ` (the AI's choice scored ${m.worse_margin} or more higher).`),
@@ -698,7 +727,16 @@ function setMe(st) {
 
 // ------------------------------------------------------------------ two players: waiting for your friend, joining
 let pollTimer = null;
-function poll(fn, ms) { clearTimeout(pollTimer); pollTimer = setTimeout(fn, ms); }
+/** run `fn`, which polls again while its screen is up; a failed request (the network dropped) is tried again */
+function poll(fn, ms) {
+  clearTimeout(pollTimer);
+  const mine = pollTimer = setTimeout(async () => {
+    try { await fn(); } catch (e) { console.warn(e); if (pollTimer === mine) poll(fn, ms); }
+  }, ms);
+}
+
+/** the screen is left: a request still on its way must not poll again when it fails */
+function stopPoll() { clearTimeout(pollTimer); pollTimer = null; }
 
 async function showLobby() {
   const st = (await api('/api/state')).data;
@@ -716,7 +754,12 @@ async function showLobby() {
     el('p', {}, 'and pick their deck. The page asks for this code (the link above fills it in):'),
     el('div', { class: 'code' }, lb.code),
     el('p', { class: 'help' }, "Both computers need to be on the same network. If their page doesn't load, this computer's firewall may be blocking the port."),
-    el('div', { class: 'row' }, el('button', { type: 'button', onclick: async () => { await api('/api/quit', {}); clearTimeout(pollTimer); screen('setup'); } }, 'Cancel')));
+    el('div', { class: 'row' }, el('button', { type: 'button', onclick: async () => {
+      stopPoll();
+      const r = await api('/api/quit', {}).catch(() => ({ ok: false }));
+      if (r.ok) screen('setup');
+      else await showLobby().catch(() => poll(showLobby, 1000));   // refused: the friend has joined, so this shows the game
+    } }, 'Cancel')));
   screen('lobby');
   poll(showLobby, 1000);
 }
@@ -754,12 +797,12 @@ async function showJoin(st) {
       el('button', { type: 'button', class: 'primary big', onclick: async () => {
         const r = await api('/api/join', { code: box.querySelector('input[name=code]').value, deck: joinDeck });
         if (!r.ok) { err.textContent = r.data.error; return; }
-        clearTimeout(pollTimer);
+        stopPoll();
         $('#log').replaceChildren(); logQueue = []; pending = null; inbox = []; skipping = false; renderTable(null); renderPrompt(null); loading(0, 0);
-        await enterGame();
+        await enterGame().catch(() => poll(route, 1000));
       } }, 'Join'), err));
   screen('join');
-  const check = async () => { const s2 = (await api('/api/state')).data; if (s2.game || !s2.lobby) route(s2); else poll(check, 2000); };
+  const check = async () => { const s2 = (await api('/api/state')).data; if (s2.game || !s2.lobby) return route(s2); poll(check, 2000); };
   poll(check, 2000);
 }
 
@@ -830,7 +873,7 @@ function screen(name) {
   $('#review').hidden = name !== 'review';
   $('#lobby').hidden = name !== 'lobby';
   $('#join').hidden = name !== 'join';
-  if (name !== 'lobby' && name !== 'join') clearTimeout(pollTimer);
+  if (name !== 'lobby' && name !== 'join') stopPoll();
   if (name !== 'game') $('#playback').hidden = true;
   $('#to-setup').hidden = name !== 'game' || !me.host;
   $('#undo').hidden = name !== 'game' || !tools.undo;

@@ -578,7 +578,9 @@ fn rivaz_permission_refreshes_on_a_consecutive_extra_turn_without_a_new_round_st
     assert!(cast_gy(&mut g, b).is_some());
     turn::step_start(&mut g, P0).unwrap();
     g.step = Step::Main1;
-    assert_eq!(g.turn_stamp(), stamp);
+    let now = g.turn_stamp();
+    assert_eq!((now.round, now.active), (stamp.round, stamp.active), "an extra turn: the same round and player");
+    assert_ne!(now, stamp, "and a new turn all the same");
     assert!(g.perm(src).data.get(DataKey::T45Dragon).is_none());
     pool(&mut g, P0, &[('A', 10)]);
     assert!(cast_gy(&mut g, b).is_none());
@@ -782,6 +784,9 @@ impl Human for WardObserver {
             Answer::Pick(usize::from(!self.pay))
         } else if r.kind == "target" {
             Answer::Pick(r.choices.iter().position(|s| s.contains("Colossal Skyturtle")).unwrap())
+        } else if r.prompt.contains("choose mode") {
+            // Eldrazi Confluence: the person chooses all three modes
+            Answer::Pick(r.choices.iter().position(|s| s.contains("+3/-3")).unwrap())
         } else if r.kind == "priority" {
             Answer::Action(json!({"do":"pass"}))
         } else {

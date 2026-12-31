@@ -185,8 +185,8 @@ fn plus_eff(g: &mut Game, p: PlayerId, src: PermId) -> Res {
 /// resolves the same creature is shrunk if it is still a legal target, never another one
 fn plus_go(g: &mut Game, src: PermId, p: PlayerId, i: i64) -> Res<bool> {
     let (t, _) = plus_target(g, p, src);
-    walker_pay_run(g, src, p, i as usize, t, &mut |g| {
-        if let Some(t) = t {
+    walker_pay_run(g, src, p, i as usize, t, &mut |g, now| {
+        if let Some(t) = now.or(t) {
             plus_resolve(g, p, src, t)?;
         }
         Ok(())

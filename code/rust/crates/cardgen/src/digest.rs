@@ -409,7 +409,7 @@ impl<'a> Lines<'a> {
         let default = Assignment::default();
         let a = self.index.roles(i).unwrap_or(&default);
         let cost = Some(clean(&c.cost())).filter(|s| !s.is_empty()).unwrap_or_else(|| "-".into());
-        let roles = if a.roles.is_empty() { "-".to_string() } else { a.roles.join(",") };
+        let roles = if a.roles.is_empty() { "-".to_string() } else { a.labels().join(",") };
         let flags = flags(i, c, self.review(i), in_deck, &self.ctx);
         let flags = if flags.is_empty() { "-".to_string() } else { flags.join(" ") };
         let src = clean(&gist_source(c, a, role));
@@ -772,6 +772,7 @@ fn subject(deck: Option<&Deck>, ident: Option<u8>) -> String {
 fn legend() -> Vec<String> {
     vec![
         "# line: Name|{cost}|Type—Subtypes|roles, primary first|gist|flags (- = none)".into(),
+        "# roles: role:sub is a sub-tag, role:a+b two (--role ROLE:SUB keeps only those; --role ROLE keeps all)".into(),
         concat!(
             "# types: Lg legendary; A artifact, E enchantment, L land, C creature, P planeswalker, B battle, ",
             "I instant, S sorcery, O other; faces of a multi-face card are joined with / (C/L: creature, land back)"
@@ -817,7 +818,7 @@ pub fn build_with(index: &Index, table: &Table, spec: &Spec, ctx: &Context) -> R
         return usage("digest needs --deck KEY or --ident LETTERS");
     }
     if let Some(role) = spec.role {
-        roles::check_role(role).map_err(FindError::Usage)?;
+        index.check_role_filter(role).map_err(FindError::Usage)?;
         if spec.view.is_some() {
             return usage("--role and --view are two different pages: give one");
         }
@@ -936,11 +937,10 @@ fn page(
     })
 }
 
-/// `--role R`: every card that has role R in any position, as one list best first; a page of it
+/// `--role R`: every card that has role R (or `ROLE:SUB`) in any position, as one list best first; a page of it
 fn role_page(l: &Lines, spec: &Spec, hits: &[u32], role: &str, mut head: Vec<String>) -> Result<Digest, FindError> {
     let index = l.index;
-    let all: Vec<u32> =
-        hits.iter().copied().filter(|&i| index.roles(i).is_some_and(|a| a.roles.iter().any(|r| r == role))).collect();
+    let all: Vec<u32> = hits.iter().copied().filter(|&i| index.roles(i).is_some_and(|a| a.has_role(role))).collect();
     head.push(format!(
         "# page: role {role}{}; {} cards have it, in any position (the roles field shows where)",
         if spec.deck.is_some() { ", the deck's own cards left out" } else { "" },
@@ -949,7 +949,8 @@ fn role_page(l: &Lines, spec: &Spec, hits: &[u32], role: &str, mut head: Vec<Str
     let title = |range: &str, tail: &str| {
         format!("## B role {role}: {range}, every card that has {role}, best EDHREC rank first, unranked last{tail}")
     };
-    page(l, spec, &all, head, 'B', Some(role), &title)
+    // the gists cite the role's own evidence line, whatever its sub-tag
+    page(l, spec, &all, head, 'B', Some(roles::split_filter(role).0), &title)
 }
 
 /// `--view roleless` or `--view new`: the complete list of such candidates, a page of it
@@ -1264,8 +1265,9 @@ fn full(l: &Lines, spec: &Spec, hits: &[u32], mut head: Vec<String>) -> Result<D
 // ------------------------------------------------------------------------------------------------ the command
 
 pub const USAGE: &str =
-    "usage: cardgen digest (--deck KEY | --ident LETTERS) [--role R | --view roleless|new] [--limit N] [--offset N]
+    "usage: cardgen digest (--deck KEY | --ident LETTERS) [--role R[:SUB] | --view roleless|new] [--limit N] [--offset N]
                       [--out PATH] [--budget-tokens N] [--stdout] [--data-dir DIR]
+  (--role R:SUB pages through the cards with that sub-tag of R, e.g. removal:shrink)
   (the digest is always written to its file; --stdout also prints it, and the one-line summary goes to stderr)";
 
 /// What the command did.
@@ -1388,7 +1390,8 @@ impl Args {
                 "--deck" => a.deck = Some(v.clone()),
                 "--ident" => a.ident = Some(knowledge::parse_ident(v).map_err(FindError::Usage)?),
                 "--role" => {
-                    roles::check_role(v).map_err(FindError::Usage)?;
+                    // the sub-tag of ROLE:SUB is checked against the catalog's taxonomy by `build_with`
+                    roles::check_role(roles::split_filter(v).0).map_err(FindError::Usage)?;
                     a.role = Some(v.clone());
                 }
                 "--view" => a.view = Some(View::parse(v).map_err(FindError::Usage)?),
@@ -1420,7 +1423,7 @@ impl Args {
         };
         if let Some(page) = self.role.as_deref().or(self.view.map(View::name)) {
             s.push('.');
-            s.push_str(page);
+            s.push_str(&page.replace(':', "-"));
             if self.offset > 0 {
                 s.push_str(&format!(".{}", self.offset));
             }

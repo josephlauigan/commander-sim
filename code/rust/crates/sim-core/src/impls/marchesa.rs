@@ -6,7 +6,7 @@
 
 use super::common;
 use super::partials::{at_once, remove_card};
-use crate::cards::{CardDb, Colors, Types};
+use crate::cards::{CardDb, Colors};
 use crate::engine::cast::cast_card;
 use crate::engine::life::check_state;
 use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell};
@@ -239,7 +239,9 @@ fn thief_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, 2, "UB", false) {
         return Ok(false);
     }
-    pay_spell(g, p, c, 2, "UB", false)?;
+    if !pay_spell(g, p, c, 2, "UB", false)? {
+        return Ok(false);
+    }
     cast_card(g, p, c, "hand", Ctx::default())?;
     Ok(true)
 }
@@ -250,10 +252,10 @@ fn tyrant(g: &mut Game, src: Src, p: PlayerId) -> Res {
     if p != g.perm(src).owner || g.perm(src).phased {
         return Ok(());
     }
-    let pl = g.player(p);
-    let arts = pl.perms.iter().filter(|&&m| g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT)));
-    let n = arts.count() as u32 + pl.treasures + pl.clues + pl.foods;
-    if n >= 20 && trigger_window(g, p, Some(src), "win the game", Some(10.0))? {
+    // an intervening "if": twenty artifacts as it triggers and again as it resolves (CR 603.4)
+    let twenty = |g: &Game| crate::engine::values::artifact_count(g, p) >= 20;
+    if twenty(g) && trigger_window(g, p, Some(src), "win the game", Some(10.0))? && twenty(g) {
+        let n = crate::engine::values::artifact_count(g, p);
         crate::glog!(g, "  {} controls {n} artifacts: Hellkite Tyrant wins the game", g.player(p).name);
         crate::ai::win(g, p, "alt", None)?;
     }
@@ -504,7 +506,9 @@ fn stairwell_ai_pays(g: &mut Game, src: PermId, p: PlayerId, age: i64) -> Res<bo
     if !stair_live(g, src) || !can_pay(g, p, n, &pips, false) {
         return Ok(false);
     }
-    pay(g, p, n, &pips, false)?;
+    if !pay(g, p, n, &pips, false)? {
+        return Ok(false);
+    }
     crate::glog!(g, "    {} pays {{{}}}{} for Tombstone Stairwell", g.player(p).name, n, pips.replace('B', "{B}"));
     Ok(true)
 }
@@ -756,7 +760,10 @@ fn mon_tier(g: &Game, p: PlayerId, m: PermId) -> u8 {
             && x.orig == p
             && !g.player(p).is_commander(cd)
             && !repl::no_graveyard(g, p)
-            && ((has(g, p, Tag::Mikaeus) && d.creature && !d.tag(Tag::Human) && !d.tag(Tag::Mikaeus) && !x.undying)
+            && ((has(g, p, Tag::Mikaeus)
+                && d.creature
+                && !crate::engine::chars::is_human_creature(g, m)
+                && !d.tag(Tag::Mikaeus))
                 || d.has_kw("undying"));
         if back {
             return 1;

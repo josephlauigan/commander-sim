@@ -11,7 +11,7 @@
 
 use crate::ai::brain::{open_mana, prob_holding};
 use crate::cards::Types;
-use crate::engine::mana::{can_pay, can_pay_spell, pay_spell};
+use crate::engine::mana::{can_pay, can_pay_price, can_pay_spell, pay_spell};
 use crate::engine::stack::free_counter;
 use crate::engine::values::commander_out;
 use crate::flow::Res;
@@ -283,7 +283,7 @@ fn protect_step(
     // a duel table waits for no Chant it cannot pay for now ({2}{W}): Silence covers the one opponent then
     let chant_usable = prot.iter().any(|&c| {
         let (cg, cp) = crate::engine::mana::cost_of(g, p, c);
-        &*g.db.get(c).name == "Orim's Chant" && can_pay_spell(g, p, c, cg, &cp, false)
+        &*g.db.get(c).name == "Orim's Chant" && can_pay_price(g, p, c, cg, &cp, false)
     });
     for c in prot {
         let d = g.db.get(c);

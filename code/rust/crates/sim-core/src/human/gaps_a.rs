@@ -47,8 +47,8 @@ fn tap_ok(g: &Game, m: PermId, creature: bool) -> Why {
     None
 }
 
-fn pay(g: &mut Game, p: PlayerId, gn: u32, pips: &str, what: &str) -> Why {
-    mana::pay_from_pool(g, p, gn, pips).map(|why| format!("Can't activate {what}. {why}"))
+fn pay(g: &mut Game, p: PlayerId, gn: u32, pips: &str, what: &str) -> Res<Why> {
+    Ok(mana::pay_ability_from_pool(g, p, gn, pips)?.map(|why| format!("Can't activate {what}. {why}")))
 }
 
 fn sorcery(g: &Game, p: PlayerId, what: &str) -> Why {
@@ -58,6 +58,11 @@ fn sorcery(g: &Game, p: PlayerId, what: &str) -> Why {
 /// the abilities of p's permanent m named `nm` that this file provides, or None
 pub fn abilities(g: &Game, p: PlayerId, m: PermId, nm: &str) -> Option<Vec<PermAbility>> {
     Some(match nm {
+        "Koma, Cosmos Serpent" => vec![
+            ability("Sacrifice another Serpent: tap target permanent", koma_tap),
+            ability("Sacrifice another Serpent: Koma gains indestructible until end of turn", koma_shield),
+        ],
+        "Staff of Compleation" => vec![ability("{T}, pay 1 life: destroy target permanent you own", staff_destroy)],
         "Garth One-Eye" => vec![ability(
             "{T}: choose a card name (Disenchant, Braingeyser, Terror, Shivan Dragon, Regrowth, Black Lotus), create a copy and cast it",
             garth_person,
@@ -117,6 +122,93 @@ pub fn abilities(g: &Game, p: PlayerId, m: PermId, nm: &str) -> Option<Vec<PermA
     })
 }
 
+/// the rule of an ability's one target permanent
+fn one_perm(ok: impl Fn(&Game, PermId) -> bool + Send + Sync + 'static) -> crate::state::AimRule {
+    crate::state::AimRule { ok: std::sync::Arc::new(ok), more: false, each: false, any: false, numbered: None }
+}
+
+// ------------------------------------------------------------------ Koma, Cosmos Serpent
+/// the person's Serpent to sacrifice for Koma, sacrificed; false: cancelled
+fn koma_cost(g: &mut Game, p: PlayerId, koma: PermId) -> Res<bool> {
+    let cands = crate::impls::t45_chulane_kinnan::serpents(g, p, koma);
+    let prompt = "Koma: sacrifice which other Serpent?";
+    let Some(s) = super::cards::pick_perm(g, p, "choose", prompt, &cands, Some("cancel"))? else { return Ok(false) };
+    crate::glog!(g, "    {} sacrifices {} (Koma)", pname(g, p), g.perm(s).name);
+    zones::die(g, s, "sac")?;
+    Ok(true)
+}
+
+fn koma_tap(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
+    if crate::impls::t45_chulane_kinnan::serpents(g, p, m).is_empty() {
+        return Ok(Some("There is no other Serpent to sacrifice.".into()));
+    }
+    let cols = crate::engine::values::colors_of(g, m);
+    let cands = super::cards::any_target(g, p, cols, &|_| true);
+    let prompt = "Koma: tap which permanent?";
+    let Some(t) = super::cards::pick_perm(g, p, "target", prompt, &cands, Some("cancel"))? else { return Ok(None) };
+    if !koma_cost(g, p, m)? {
+        return Ok(None);
+    }
+    let what = format!("Koma taps {}", g.perm(t).name);
+    let rule = one_perm(|_, _| true);
+    stack::ability_run_at(g, p, Some(m), None, &what, None, &[Target::Perm(t)], rule, |g, now, _| {
+        for &x in now {
+            if let Target::Perm(x) = x {
+                g.perm_mut(x).tapped = true;
+                crate::glog!(g, "    Koma taps {}", g.perm(x).name);
+            }
+        }
+        Ok(())
+    })?;
+    Ok(None)
+}
+
+fn koma_shield(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
+    if crate::impls::t45_chulane_kinnan::serpents(g, p, m).is_empty() {
+        return Ok(Some("There is no other Serpent to sacrifice.".into()));
+    }
+    if !koma_cost(g, p, m)? {
+        return Ok(None);
+    }
+    stack::ability_run(g, p, Some(m), None, "Koma gains indestructible", Some(5.0), None, |g| {
+        if g.perm(m).on_bf {
+            crate::impls::partials::eot_kw(g, m, "indestructible");
+            crate::glog!(g, "    Koma gains indestructible");
+        }
+        Ok(())
+    })?;
+    Ok(None)
+}
+
+// ------------------------------------------------------------------ Staff of Compleation
+/// {T}, pay 1 life: destroy target permanent you own (one another player controls included)
+fn staff_destroy(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
+    if let Some(why) = tap_ok(g, m, false) {
+        return Ok(Some(why));
+    }
+    if !crate::engine::mana::can_pay_life(g, p, 1) {
+        return Ok(Some("You can't pay 1 life.".into()));
+    }
+    let cols = crate::engine::values::colors_of(g, m);
+    let cands = super::cards::any_target(g, p, cols, &|n| g.perm(n).orig == p);
+    let prompt = "Staff of Compleation: destroy which permanent you own?";
+    let Some(t) = super::cards::pick_perm(g, p, "target", prompt, &cands, Some("cancel"))? else { return Ok(None) };
+    g.perm_mut(m).tapped = true;
+    crate::engine::life::lose_life(g, p, 1, Some(p), "pay", None)?;
+    crate::glog!(g, "  {} activates Staff of Compleation", pname(g, p));
+    let rule = one_perm(move |g, n| g.perm(n).orig == p);
+    stack::ability_run_at(g, p, Some(m), None, "destroy", None, &[Target::Perm(t)], rule, |g, now, _| {
+        for &x in now {
+            if let Target::Perm(x) = x {
+                zones::die(g, x, "destroy")?;
+            }
+        }
+        Ok(())
+    })?;
+    crate::engine::life::check_state(g)?;
+    Ok(None)
+}
+
 // ------------------------------------------------------------------ Garth One-Eye
 /// {T}: the ability goes on the stack; as it resolves the person chooses a name that hasn't been chosen, a copy of
 /// that card is created, and they may cast it, paying its costs from the pool (a target or X is chosen as it is cast)
@@ -151,7 +243,7 @@ fn garth_resolve(g: &mut Game, p: PlayerId, m: PermId) -> Res {
         .map(|&i| {
             let Some(c) = g.db.id(garth::NAMES[i]) else { return garth::NAMES[i].to_string() };
             let (gn, pips) = cost_of(g, p, c);
-            let ok = mana::can_tap_to_pay_for(g, p, c, gn, &pips);
+            let ok = legal::tap_way(g, p, c, gn, &pips, 0).is_some();
             format!(
                 "{} {}{}",
                 garth::NAMES[i],
@@ -219,12 +311,7 @@ fn garth_resolve(g: &mut Game, p: PlayerId, m: PermId) -> Res {
     // Braingeyser: "target player draws X cards" (the person may make an opponent draw out)
     let mut face: Option<PlayerId> = None;
     if name == "Braingeyser" {
-        let ps: Vec<PlayerId> = g
-            .players
-            .iter()
-            .filter(|q| q.alive && (q.id == p || legal::player_targetable(g, q.id)))
-            .map(|q| q.id)
-            .collect();
+        let ps = crate::engine::values::target_players(g, p, crate::cards::Colors::from_letters("U"));
         let labels: Vec<String> = ps.iter().map(|&q| legal::describe_target(g, p, Target::Player(q))).collect();
         let k = choices::choose_one(
             g,
@@ -237,8 +324,13 @@ fn garth_resolve(g: &mut Game, p: PlayerId, m: PermId) -> Res {
     }
     {
         // the costs come out of the pool: tap what it lacks, as the person would at the table
-        let (gn, pips) = cost_of(g, p, c);
-        mana::tap_to_pay_for(g, p, c, gn + x, &pips)?;
+        let (gn, pips) = legal::base_cost_with(g, p, c, x, ""); // X is in the total (601.2f)
+        let left = legal::tap_way(g, p, c, gn, &pips, 0).unwrap_or_else(|| pips.clone());
+        let gn = crate::engine::mana::symbol_generic(g, p, c, gn, &pips, &left);
+        let pips = left;
+        if !mana::tap_to_pay_for(g, p, c, gn, &pips)? {
+            return Ok(());
+        }
     }
     if !garth::cast_copy_at(g, p, c, target, face, x)? {
         crate::glog!(
@@ -273,7 +365,7 @@ fn bolas_flip(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     if let Some(why) = sorcery(g, p, "Nicol Bolas") {
         return Ok(Some(why));
     }
-    if let Some(why) = mana::cost_problem(g, p, 4, "UBR") {
+    if let Some(why) = mana::ability_cost_problem(g, p, 4, "UBR") {
         return Ok(Some(format!("Can't activate Nicol Bolas. {why}")));
     }
     if !card_models::bolas_flip(g, m, p, 0)? {
@@ -289,7 +381,7 @@ fn thanos_power_up(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
         return Ok(Some("Thanos has already powered up (each power-up ability may be activated only once).".into()));
     }
     let (gn, pips) = t6_thanos::cost(g, m);
-    if let Some(why) = mana::cost_problem(g, p, gn, pips) {
+    if let Some(why) = mana::ability_cost_problem(g, p, gn, pips) {
         return Ok(Some(format!("Can't activate Thanos' power-up. {why}")));
     }
     if !t6_thanos::thanos_go(g, m, p, 0)? {
@@ -305,7 +397,7 @@ fn scion_search(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
             "Scion of the Ur-Dragon is a copy of another card and has lost this ability for the turn.".into(),
         ));
     }
-    if let Some(why) = pay(g, p, 2, "", "Scion of the Ur-Dragon") {
+    if let Some(why) = pay(g, p, 2, "", "Scion of the Ur-Dragon")? {
         return Ok(Some(why));
     }
     crate::glog!(g, "  {} activates Scion of the Ur-Dragon", pname(g, p));
@@ -354,7 +446,7 @@ fn hoard_draw(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
 
 // ------------------------------------------------------------------ Faerie Mastermind
 fn mastermind_draw(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
-    if let Some(why) = pay(g, p, 3, "U", "Faerie Mastermind") {
+    if let Some(why) = pay(g, p, 3, "U", "Faerie Mastermind")? {
         return Ok(Some(why));
     }
     crate::glog!(g, "  {} activates Faerie Mastermind: each player draws a card", pname(g, p));
@@ -462,7 +554,7 @@ fn arisen() -> Vec<PermAbility> {
 }
 
 fn sneak_person(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
-    if let Some(why) = pay(g, p, 0, "R", "Sneak Attack") {
+    if let Some(why) = pay(g, p, 0, "R", "Sneak Attack")? {
         return Ok(Some(why));
     }
     crate::glog!(g, "  {} activates Sneak Attack", pname(g, p));
@@ -510,7 +602,7 @@ fn amulet_person(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
         return Ok(Some("You have no creature card in your hand.".into()));
     }
     let cost = crate::impls::t45_urza_yawgmoth::act_cost(g, p, m, 4, 0);
-    if let Some(why) = pay(g, p, cost, "", "Quicksilver Amulet") {
+    if let Some(why) = pay(g, p, cost, "", "Quicksilver Amulet")? {
         return Ok(Some(why));
     }
     g.perm_mut(m).tapped = true; // the cost

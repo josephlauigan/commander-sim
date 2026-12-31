@@ -87,7 +87,7 @@ fn vito_trigger_survives_its_source_leaving_before_resolution() {
     let mut g = game(true, false);
     let src = put(&mut g, P0, "Vito, Thorn of the Dusk Rose");
     g.player_mut(P1).life = 5;
-    let ts = vec![hook(&g, src, Event::GainLife, Call::Life { p: P0, n: 2 })];
+    let ts = vec![hook(&g, src, Event::GainLife, Call::Life { p: P0, n: 2, first: true })];
     run(&mut g, ts, move |g| {
         sim_core::engine::zones::leave(g, src).unwrap();
     });
@@ -98,7 +98,7 @@ fn tenacity_trigger_survives_its_source_leaving_before_resolution() {
     let mut g = game(true, false);
     let src = put(&mut g, P0, "Enduring Tenacity");
     g.player_mut(P1).life = 5;
-    let ts = vec![hook(&g, src, Event::GainLife, Call::Life { p: P0, n: 2 })];
+    let ts = vec![hook(&g, src, Event::GainLife, Call::Life { p: P0, n: 2, first: true })];
     run(&mut g, ts, move |g| {
         sim_core::engine::zones::leave(g, src).unwrap();
     });
@@ -209,7 +209,7 @@ fn lifegain_hooks_do_not_repick_an_opponent_who_gained_hexproof() {
         let mut g = game(true, false);
         let src = put(&mut g, P0, name);
         g.player_mut(P1).life = 3;
-        let ts = vec![hook(&g, src, Event::GainLife, Call::Life { p: P0, n: 3 })];
+        let ts = vec![hook(&g, src, Event::GainLife, Call::Life { p: P0, n: 3, first: true })];
         run(&mut g, ts, |g| {
             put(g, P1, "Shalai, Voice of Plenty");
         });
@@ -485,7 +485,7 @@ fn changed_player_mirror_is_written_back_to_the_trigger_choice() {
     let mut g = game(true, false);
     let src = put(&mut g, P0, "Sanguine Bond");
     g.player_mut(P1).life = 2;
-    let ts = vec![hook(&g, src, Event::GainLife, Call::Life { p: P0, n: 2 })];
+    let ts = vec![hook(&g, src, Event::GainLife, Call::Life { p: P0, n: 2, first: true })];
     run(&mut g, ts, move |g| {
         let item = g.stack.iter_mut().find(|s| s.ctx.source == Some(src)).unwrap();
         assert_eq!(item.ctx.face, Some(P1));

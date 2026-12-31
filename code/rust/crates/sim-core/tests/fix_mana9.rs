@@ -32,9 +32,9 @@ fn game_of(p: &str, q: &str) -> Game {
     g
 }
 
-/// P is five colours (Arzakon), Q is Kraum and Tymna
+/// P is five colours (the retired Arzakon list: the live `arzakon` key is gone), Q is Kraum and Tymna
 fn game() -> Game {
-    game_of("arzakon", "kraum-tymna-blue-breach-midrange")
+    game_of("arzakon_retired", "kraum-tymna-blue-breach-midrange")
 }
 
 fn says(name: &str, clause: &str) {
@@ -394,11 +394,9 @@ fn the_scan_sees_a_new_hook_that_gates_a_person_on_the_pool() {
     assert_eq!(gates_on_the_pool(&["etb".into()], &[src.into()]), vec!["helper".to_string()]);
 }
 
-fn attack(g: &mut Game, attacker: PermId) -> Vec<PermId> {
-    let (mut atk, mut assign) = (vec![attacker], vec![]);
-    sim_core::cardcode::defend_hooks(g, Q, &mut atk, P, &mut assign).unwrap();
-    atk
-}
+// (a person's Kor Haven and Talon Gates are their own abilities at their own priority in the declare blockers step
+// (`human::defense::kor_haven`, `t6_lands::gates_person`), not questions the attack asks: they tap for the price as they
+// would at the table, then activate)
 
 #[test]
 fn a_person_uses_kor_haven_with_untapped_lands() {
@@ -408,9 +406,17 @@ fn a_person_uses_kor_haven_with_untapped_lands() {
         let haven = lands(&mut g, P, "Kor Haven", 1, false)[0];
         let w = lands(&mut g, P, "Plains", 2, false);
         let big = perm(&mut g, Q, "Grave Titan");
-        person(&mut g, P, if yes { "Grave Titan" } else { "none" });
-        assert_eq!(attack(&mut g, big).is_empty(), yes, "the attacker's damage is prevented");
-        assert_eq!([haven, w[0], w[1]].map(|l| g.perm(l).tapped), [yes; 3]);
+        g.in_combat = vec![big];
+        person(&mut g, P, if yes { "Grave Titan" } else { "cancel" });
+        g.perm_mut(haven).tapped = true; // (it can't pay its own {1}{W})
+        assert!(human_mana::tap_to_pay(&mut g, P, 1, "W").unwrap());
+        g.perm_mut(haven).tapped = false;
+        assert!(w.iter().all(|&l| g.perm(l).tapped));
+        assert_eq!(sim_core::human::defense::kor_haven(&mut g, P, haven).unwrap(), None);
+        assert_eq!(g.perm(haven).tapped, yes);
+        assert_eq!(g.player(P).pool.total(), if yes { 0 } else { 2 });
+        let prevented = g.perm(big).eot_kw.contains(&sim_core::engine::repl::NO_COMBAT_DAMAGE);
+        assert_eq!(prevented, yes, "the attacker's damage is prevented");
     }
 }
 
@@ -422,8 +428,11 @@ fn a_person_puts_talon_gates_in_from_hand_and_their_other_cards_stay() {
     let held = hand(&mut g, P, &["Talon Gates of Madara", "Eiganjo, Seat of the Empire"]);
     let big = perm(&mut g, Q, "Grave Titan");
     person(&mut g, P, "Grave Titan");
-    assert!(attack(&mut g, big).is_empty() && g.perm(big).phased);
+    assert!(human_mana::tap_to_pay(&mut g, P, 4, "").unwrap());
     assert!(w.iter().all(|&l| g.perm(l).tapped));
+    assert_eq!(sim_core::impls::t6_lands::gates_person(&mut g, P, held[0]).unwrap(), None);
+    sim_core::engine::stack::settle_stack(&mut g).unwrap();
+    assert!(g.perm(big).phased);
     assert_eq!(g.player(P).hand, vec![held[1]], "Eiganjo is the person's to channel, not the AI's hook's");
 }
 

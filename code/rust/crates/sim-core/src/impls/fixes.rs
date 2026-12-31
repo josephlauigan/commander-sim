@@ -3,18 +3,19 @@
 
 use super::partials::{at_once, best_opp_nonland, first_max, first_min, of_type, on, pack, remove_card, unpack};
 use crate::cards::{CardDb, Colors, Types};
-use crate::engine::cast::{castable, on_cast};
+use crate::engine::cast::castable;
 use crate::engine::hooks::hooked;
 use crate::engine::life::{gain, lose_life};
 use crate::engine::mana::{
-    Source, Unit, can_pay, can_pay_spell, cost_of, pay, pay_spell, total_mana, total_mana_spell,
+    Source, Unit, can_pay, can_pay_price, cost_of, pay, pay_price, total_mana, total_mana_spell,
 };
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
-use crate::engine::stack::{ability_window, counter_window, trigger_window};
+use crate::engine::stack::{ability_window, trigger_window};
 use crate::engine::tutors::{card_worth, shuffle_library, tutor};
 use crate::engine::values::{epow, has_type, pval, threat};
-use crate::engine::zones::{Enter, Tokens, bounce, die, enter, landfall, leave, make_tokens, min_by, searchable};
+use crate::engine::zones::take_found;
+use crate::engine::zones::{Enter, Tokens, bounce, die, enter, leave, make_tokens, min_by, searchable};
 use crate::flow::Res;
 use crate::hooks::{Action, Call, Event, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
@@ -22,6 +23,7 @@ use crate::satsum::SatSum;
 use crate::state::{Ctx, Game};
 use crate::sym::Sym;
 use crate::tag::Tag;
+use std::borrow::Cow;
 
 fn pname(g: &Game, p: PlayerId) -> Sym {
     g.player(p).name
@@ -77,7 +79,7 @@ fn aetherize(
         return Ok(());
     }
     let (gn, pips) = cost_of(g, d, c);
-    if !can_pay_spell(g, d, c, gn, &pips, false) {
+    if !can_pay_price(g, d, c, gn, &pips, false) {
         return Ok(());
     }
     let power: i32 =
@@ -86,12 +88,13 @@ fn aetherize(
     if (power as f64) < (8.0f64).max(g.player(d).life as f64 / 3.0) && toks < 4 {
         return Ok(());
     }
-    pay_spell(g, d, c, gn, &pips, false)?;
+    if !pay_price(g, d, c, gn, &pips, false)? {
+        return Ok(());
+    }
     remove_card(&mut g.player_mut(d).hand, c);
     crate::glog!(g, "  {} casts Aetherize", pname(g, d));
-    on_cast(g, d, c)?;
-    if !counter_window(g, d, c, 5.0, vec![])? {
-        g.player_mut(d).gy.push(c);
+    // ("all attacking creatures": the same whoever controls it)
+    if crate::engine::stack::cast_window(g, d, c, "hand", Ctx::default(), 5.0, vec![])?.is_none() {
         return Ok(());
     }
     for &a in atk.iter() {
@@ -108,28 +111,75 @@ fn aetherize(
 }
 
 // ------------------------------------------------------------------ Casualties of War: every mode with a target
-fn casualties_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
-    let n = g.opps(p).flat_map(|q| g.player(q).perms.iter()).filter(|&&m| pval(g, m) >= 2.0).count();
+fn casualties_prio(g: &Game, p: PlayerId, c: CardId) -> i32 {
+    let worth = |g: &Game, m: PermId| pval(g, m) >= 2.0;
+    let n = match crate::engine::ward::once_cast(g, p, c) {
+        Cow::Borrowed(g) => g.opps(p).flat_map(|q| g.player(q).perms.iter()).filter(|&&m| worth(g, m)).count(),
+        Cow::Owned(paid) => casualties_targets(&paid, p, c).into_iter().filter(|&(_, m)| worth(&paid, m)).count(),
+    };
     if n >= 2 { 58 } else { 0 }
 }
 
-/// destroys the best opposing artifact, creature, enchantment, planeswalker and nonbasic land (each mode that has a
-/// target)
-fn casualties(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
-    for kind in [Types::ARTIFACT, Types::CREATURE, Types::ENCHANTMENT, Types::PLANESWALKER] {
-        let t = if kind == Types::CREATURE {
-            best_opp_nonland(g, p, |g, m| g.is_creature(m))
-        } else {
-            best_opp_nonland(g, p, |g, m| of_type(g, m, kind))
-        };
-        if let Some(t) = t.filter(|&t| g.perm(t).on_bf) {
-            apply_removal(g, Some(p), t, "destroy", None)?;
+/// the opposing permanents of each mode (artifact, creature, enchantment, nonbasic land, planeswalker), one each and
+/// the best of those whose wards can all be paid, with its mode
+fn casualties_targets(g: &Game, p: PlayerId, c: CardId) -> Vec<(usize, PermId)> {
+    let cols = g.db.get(c).colors;
+    let mut ranked: Vec<(PermId, usize)> = vec![];
+    for (i, kind) in [(0, Types::ARTIFACT), (1, Types::CREATURE), (2, Types::ENCHANTMENT), (4, Types::PLANESWALKER)] {
+        ranked.extend(
+            g.opps(p)
+                .flat_map(|q| g.player(q).perms.iter().copied())
+                .filter(|&m| {
+                    crate::engine::values::may_target(g, p, cols, m)
+                        && if kind == Types::CREATURE { g.is_creature(m) } else { of_type(g, m, kind) }
+                })
+                .map(|m| (m, i)),
+        );
+    }
+    ranked.sort_by(|a, b| pval(g, b.0).total_cmp(&pval(g, a.0)));
+    ranked.extend(best_opp_land(g, p).map(|(_, l)| (l, 3)));
+    let mut kept = crate::engine::ward::ward_picks(g, p, &ranked, &[1; 5]);
+    let mut out = vec![];
+    for mode in 0..5 {
+        let found = ranked.iter().filter(|x| x.1 == mode).find_map(|x| kept.iter().position(|&m| m == x.0));
+        if let Some(k) = found {
+            out.push((mode, kept.remove(k)));
         }
     }
-    if let Some((q, l)) = best_opp_land(g, p) {
-        destroy_land(g, q, l)?;
-    }
+    out
+}
+
+/// the AI's modes and targets as it casts Casualties of War (each mode that has a target whose ward it can pay)
+pub(crate) fn casualties_picks(
+    g: &Game,
+    p: PlayerId,
+    c: CardId,
+    _ctx: &Ctx,
+) -> (Vec<usize>, Vec<crate::impls::slotted::Pick>) {
+    casualties_targets(g, p, c).into_iter().map(|(mode, m)| (mode, (Some(m), None))).unzip()
+}
+
+/// destroys the target of each of its modes (`impls::slotted`)
+fn casualties(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
+    let modes = ctx.modes.clone().unwrap_or_default();
+    let all: Vec<PermId> = ctx.slots.iter().filter_map(|x| x.0).collect();
+    // every ward is settled before the first thing is destroyed
+    crate::engine::damage::with_targets(g, p, &all, |g| {
+        for (mode, pick) in modes.into_iter().zip(ctx.slots.clone()) {
+            let Some(t) = pick.0.filter(|&t| g.perm(t).on_bf) else { continue };
+            destroy_target(g, p, t, mode == 3)?;
+        }
+        Ok(())
+    })?;
     Ok("gy")
+}
+
+/// destroy the target chosen as `land` or as a permanent of another type
+fn destroy_target(g: &mut Game, p: PlayerId, t: PermId, land: bool) -> Res {
+    match g.players.iter().find(|q| q.lands.contains(&t)).map(|q| q.id) {
+        Some(q) if land => destroy_land(g, q, t),
+        _ => apply_removal(g, Some(p), t, "destroy", None),
+    }
 }
 
 // ------------------------------------------------------------------ Crackling Doom: the greatest power
@@ -221,8 +271,15 @@ fn drs_pay(g: &mut Game, src: PermId, p: PlayerId, q: PlayerId, x: CardId, pip: 
         g.perm_mut(src).tapped = false;
         return Ok(false);
     }
+    let at = g.player(q).gy.iter().position(|&c| c == x).unwrap_or(0);
     remove_card(&mut g.player_mut(q).gy, x);
-    pay(g, p, 0, pip, false)?;
+    if !pay(g, p, 0, pip, false)? {
+        // cancelled: nothing was paid
+        let gy = &mut g.player_mut(q).gy;
+        gy.insert(at.min(gy.len()), x);
+        g.perm_mut(src).tapped = false;
+        return Ok(false);
+    }
     g.player_mut(q).exile.push(x);
     Ok(true)
 }
@@ -237,7 +294,7 @@ fn drs_drain(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(true);
     }
     for o in g.opps(p).collect::<Vec<_>>() {
-        lose_life(g, o, 2, Some(p), "triggers", None)?;
+        lose_life(g, o, 2, Some(p), "triggers", Some(false))?; // life loss, not damage
     }
     crate::glog!(g, "  {} uses Deathrite Shaman: exiles {}, each opponent loses 2", pname(g, p), g.db.get(x).name);
     Ok(true)
@@ -278,14 +335,22 @@ fn clancaller_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool>
     if g.perm(src).tapped || find(g).is_none() || !can_pay(g, p, 4, "GG", false) {
         return Ok(false);
     }
-    pay(g, p, 4, "GG", false)?;
+    if !pay(g, p, 4, "GG", false)? {
+        return Ok(false);
+    }
     g.perm_mut(src).tapped = true;
     if !ability_window(g, p, Some(src), "search for Elvish Clancaller", None, None)? {
         return Ok(true);
     }
-    let Some(c) = find(g) else { return Ok(true) };
-    remove_card(&mut g.player_mut(p).library, c);
+    let Some(c) = find(g) else {
+        shuffle_library(g, p);
+        return Ok(true);
+    };
+    let found = take_found(g, p, c);
     shuffle_library(g, p);
+    if !found {
+        return Ok(true);
+    }
     enter(g, p, c, Enter::default())?;
     crate::glog!(g, "  {} fetches another Elvish Clancaller", pname(g, p));
     Ok(true)
@@ -362,51 +427,68 @@ fn decimate_ok(_g: &Game, _src: Src, _caster: PlayerId, _c: CardId, _zone: Sym) 
     true
 }
 
-type DecimateTargets = (Option<PermId>, Option<PermId>, Option<PermId>, Vec<(PlayerId, PermId)>);
-
-fn decimate_targets(g: &Game, p: PlayerId) -> DecimateTargets {
-    let a = best_opp_nonland(g, p, |g, m| of_type(g, m, Types::ARTIFACT));
-    let cr = best_opp_nonland(g, p, |g, m| g.is_creature(m));
-    let e = best_opp_nonland(g, p, |g, m| of_type(g, m, Types::ENCHANTMENT));
-    let lands = g.players.iter().filter(|q| q.alive).flat_map(|q| q.lands.iter().map(move |&l| (q.id, l))).collect();
-    (a, cr, e, lands)
+/// what the AI's Decimate can target as an artifact, a creature, an enchantment and a land, the best first of each (its
+/// own land when no opposing nonbasic is worth it)
+fn decimate_groups(g: &Game, p: PlayerId, c: CardId) -> Vec<Vec<PermId>> {
+    let cols = g.db.get(c).colors;
+    let mut groups: Vec<Vec<PermId>> = [Types::ARTIFACT, Types::CREATURE, Types::ENCHANTMENT]
+        .into_iter()
+        .map(|kind| {
+            let mut ms: Vec<PermId> = g
+                .opps(p)
+                .flat_map(|q| g.player(q).perms.iter().copied())
+                .filter(|&m| {
+                    crate::engine::values::may_target(g, p, cols, m)
+                        && if kind == Types::CREATURE { g.is_creature(m) } else { of_type(g, m, kind) }
+                })
+                .collect();
+            ms.sort_by(|&a, &b| pval(g, b).total_cmp(&pval(g, a)));
+            ms
+        })
+        .collect();
+    let lands: Vec<(PlayerId, PermId)> =
+        g.players.iter().filter(|q| q.alive).flat_map(|q| q.lands.iter().map(move |&l| (q.id, l))).collect();
+    let best = best_opp_land(g, p).or_else(|| first_min(&lands, |(q, _)| (q != p, 0))).map(|(_, l)| l);
+    let mut ls: Vec<PermId> = best.into_iter().collect();
+    ls.extend(lands.iter().map(|x| x.1).filter(|&l| Some(l) != best));
+    groups.push(ls);
+    groups
 }
 
-fn decimate_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
-    let (a, cr, e, lands) = decimate_targets(g, p);
-    let (Some(a), Some(cr), Some(e)) = (a, cr, e) else { return 0 };
-    if lands.is_empty() {
-        return 0;
-    }
-    if pval(g, a) + pval(g, cr) + pval(g, e) >= 9.0 { 60 } else { 0 }
+fn decimate_prio(g: &Game, p: PlayerId, c: CardId) -> i32 {
+    let g = crate::engine::ward::once_cast(g, p, c);
+    // all four are mandatory, and so are their wards
+    let Some(t) = crate::engine::ward::ward_picks_each(&g, p, &decimate_groups(&g, p, c)) else { return 0 };
+    if pval(&g, t[0]) + pval(&g, t[1]) + pval(&g, t[2]) >= 9.0 { 60 } else { 0 }
 }
 
-/// Full: needs an artifact, a creature, an enchantment and a land to target; destroys the best of each
+/// the AI's four targets as it casts Decimate: the best opposing artifact, creature, enchantment and nonbasic land
+/// whose wards can all be paid (a kind with no target does not stop the others, CR 608.2b)
+pub(crate) fn decimate_picks(
+    g: &Game,
+    p: PlayerId,
+    c: CardId,
+    _ctx: &Ctx,
+) -> (Vec<usize>, Vec<crate::impls::slotted::Pick>) {
+    let groups = decimate_groups(g, p, c);
+    let full: Vec<Vec<PermId>> = groups.iter().filter(|ms| !ms.is_empty()).cloned().collect();
+    let mut got = crate::engine::ward::ward_picks_each(g, p, &full).unwrap_or_default().into_iter();
+    let picks = groups.iter().map(|ms| (if ms.is_empty() { None } else { got.next() }, None)).collect();
+    (vec![], picks)
+}
+
+/// Full: a target artifact, creature, enchantment and land (`impls::slotted`; the same permanent may be two of them)
 fn decimate(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
-    if crate::human::is_human(g, p) && ctx.perms.len() == 4 {
-        // the person chose an artifact, a creature, an enchantment and a land as they cast it
-        for &t in &ctx.perms[..3] {
-            if g.perm(t).on_bf && !g.perm(t).phased {
-                apply_removal(g, Some(p), t, "destroy", None)?;
-            }
+    let all: Vec<PermId> = ctx.slots.iter().filter_map(|x| x.0).collect();
+    // every ward is settled before the first thing is destroyed
+    crate::engine::damage::with_targets(g, p, &all, |g| {
+        for (i, pick) in ctx.slots.clone().into_iter().enumerate() {
+            let Some(t) = pick.0.filter(|&t| g.perm(t).on_bf) else { continue };
+            destroy_target(g, p, t, i == 3)?;
         }
-        let l = ctx.perms[3];
-        if let Some(q) = g.players.iter().find(|q| q.lands.contains(&l)).map(|q| q.id) {
-            destroy_land(g, q, l)?;
-        }
-        return Ok("gy");
-    }
-    let (a, cr, e, lands) = decimate_targets(g, p);
-    for t in [a, cr, e].into_iter().flatten() {
-        if g.perm(t).on_bf {
-            apply_removal(g, Some(p), t, "destroy", None)?;
-        }
-    }
-    if let Some((q, l)) = best_opp_land(g, p) {
-        destroy_land(g, q, l)?;
-    } else if let Some(&(q, l)) = first_min(&lands, |(q, _)| (q != p, 0)).as_ref() {
-        destroy_land(g, q, l)?;
-    }
+        Ok(())
+    })?;
+
     Ok("gy")
 }
 
@@ -485,7 +567,16 @@ fn trashmaster_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool>
     }
     die(g, f, "sac")?;
     let label = format!("destroy {}", g.perm(t).name);
-    if ability_window(g, p, Some(src), &label, None, Some(t))? && g.perm(t).on_bf {
+    let mut t = t;
+    if ability_window(
+        g,
+        p,
+        Some(src),
+        &label,
+        None,
+        crate::engine::stack::aim(&mut t, crate::engine::stack::rule::artifact),
+    )? && g.perm(t).on_bf
+    {
         apply_removal(g, Some(p), t, "destroy", None)?;
     }
     Ok(true)
@@ -513,9 +604,24 @@ fn reshape_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 fn reshape(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
     let arts: Vec<PermId> =
         g.player(p).perms.iter().copied().filter(|&m| of_type(g, m, Types::ARTIFACT) && !g.perm(m).phased).collect();
-    let Some(sac) = min_by(&arts, |m| pval(g, m)) else { return Ok("gy") };
+    let person = crate::human::is_human(g, p);
+    let sac = if person {
+        crate::human::cards::pick_perm(g, p, "pick", "Reshape: sacrifice an artifact", &arts, None)?
+    } else {
+        min_by(&arts, |m| pval(g, m))
+    };
+    let Some(sac) = sac else { return Ok("gy") };
     die(g, sac, "sac")?;
     let x = ctx.x;
+    if person {
+        let pred = move |g: &Game, y: CardId| g.db.get(y).types.has(Types::ARTIFACT) && g.db.get(y).cmc as i32 <= x;
+        let prompt = format!("Reshape: search your library for an artifact card with mana value {x} or less");
+        for y in crate::human::choices::search(g, p, &pred, 1, &prompt, true)? {
+            g.player_mut(p).stat("tutored", 1);
+            enter(g, p, y, Enter::default())?;
+        }
+        return Ok("gy");
+    }
     let cs: Vec<CardId> = searchable(g, p)
         .into_iter()
         .filter(|&y| g.db.get(y).types.has(Types::ARTIFACT) && g.db.get(y).cmc as i32 <= x)
@@ -524,9 +630,13 @@ fn reshape(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
         let d = g.db.get(y);
         (IC_COMBO_ART.contains(&&*d.name), card_worth(g, p, y, false), d.cmc)
     }) {
-        remove_card(&mut g.player_mut(p).library, y);
+        let found = take_found(g, p, y);
         shuffle_library(g, p);
-        enter(g, p, y, Enter::default())?;
+        if found {
+            enter(g, p, y, Enter::default())?;
+        }
+    } else {
+        shuffle_library(g, p);
     }
     Ok("gy")
 }
@@ -572,7 +682,9 @@ fn foundry_untap(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool>
     if !g.perm(src).tapped || !can_pay(g, p, cost, "", false) {
         return Ok(false);
     }
-    pay(g, p, cost, "", false)?;
+    if !pay(g, p, cost, "", false)? {
+        return Ok(false);
+    }
     if ability_window(g, p, Some(src), "untap", None, None)? {
         g.perm_mut(src).tapped = false;
     }
@@ -592,7 +704,9 @@ fn foundry_make(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     {
         return Ok(false);
     }
-    pay(g, p, cost, "", false)?;
+    if !pay(g, p, cost, "", false)? {
+        return Ok(false);
+    }
     g.perm_mut(src).tapped = true;
     if let Some(f) = fod {
         leave(g, f)?;
@@ -709,19 +823,38 @@ fn crop_rotation(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> 
         keys.push(k);
     }
     let i = first_min(&(0..lands.len()).collect::<Vec<_>>(), |i| keys[i]).unwrap();
-    let sac = lands[i];
-    let (target, _) = crop_target(g, p);
+    let person = crate::human::is_human(g, p);
+    let sac = if person {
+        let picked = crate::human::cards::pick_perm(g, p, "pick", "Crop Rotation: sacrifice a land", &lands, None)?;
+        picked.unwrap_or(lands[i])
+    } else {
+        lands[i]
+    };
+    let (mut target, _) = crop_target(g, p);
     let cd = g.perm(sac).real_card();
     let went = crate::engine::turn::remove_land(g, p, sac, Some(crate::engine::zones::Zone::Gy));
     if went && !g.hooks.is_empty() {
         crate::engine::hooks::fire_trigger_for_land(g, sac, Event::LandGy, Call::Cards { p, cards: vec![cd] })?;
     }
-    let Some(target) = target.filter(|t| g.player(p).library.contains(t)) else { return Ok("gy") };
-    remove_card(&mut g.player_mut(p).library, target);
-    shuffle_library(g, p);
+    if person {
+        let pred = |g: &Game, c: CardId| g.db.get(c).land;
+        let prompt = "Crop Rotation: search your library for a land card";
+        target = crate::human::choices::search(g, p, &pred, 1, prompt, true)?.first().copied();
+    }
+    let Some(target) = target.filter(|t| person || g.player(p).library.contains(t)) else {
+        if !person {
+            shuffle_library(g, p);
+        }
+        return Ok("gy");
+    };
+    if !person {
+        let found = take_found(g, p, target);
+        shuffle_library(g, p);
+        if !found {
+            return Ok("gy");
+        }
+    }
     g.player_mut(p).stat("tutored", 1);
-    let tapped = crate::engine::turn::entry_tapped(g, p, target)?;
-    g.add_land(p, target, tapped);
     crate::glog!(
         g,
         "    Crop Rotation: {} sacrifices {} for {}",
@@ -729,8 +862,8 @@ fn crop_rotation(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> 
         g.db.get(cd).name,
         g.db.get(target).name
     );
-    landfall(g, p)?;
-    if g.db.get(target).tag(Tag::F) {
+    crate::engine::turn::land_put_in(g, p, target, Default::default())?;
+    if !person && g.db.get(target).tag(Tag::F) {
         let l = *g.player(p).lands.last().unwrap(); // `p.lands[-1]`, after the landfall triggers
         crate::engine::turn::crack_fetch(g, p, l)?;
     }
@@ -767,7 +900,9 @@ fn vault_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
     if avail - 1 < need {
         return Ok(());
     }
-    pay(g, o, 4, "", false)?;
+    if !pay(g, o, 4, "", false)? {
+        return Ok(());
+    }
     g.perm_mut(src).tapped = false;
     crate::glog!(g, "    {} pays {{4}} to untap Mana Vault", pname(g, o));
     Ok(())

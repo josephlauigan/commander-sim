@@ -1,0 +1,2895 @@
+{
+ "key": "jin_gitaxias",
+ "name": "Jin-Gitaxias",
+ "commander": "Jin-Gitaxias, Progress Tyrant",
+ "summary": "Ramp hard, find two pieces that make endless mana, and win the same turn. If the combo stalls, attack with big artifacts.",
+ "jobs": [
+  {
+   "id": "land",
+   "name": "Blue lands and recovery",
+   "what": "Make blue mana, and bring back a used spell or a lost artifact.",
+   "feeds": [
+    "tutor",
+    "combo"
+   ]
+  },
+  {
+   "id": "mana",
+   "name": "Fast mana",
+   "what": "Rocks and mana creatures that put you several turns ahead.",
+   "feeds": [
+    "jin",
+    "tutor",
+    "combo",
+    "beat",
+    "flow"
+   ]
+  },
+  {
+   "id": "discount",
+   "name": "Cost reducers",
+   "what": "Make every later spell of one kind cheaper, so they are best early.",
+   "feeds": [
+    "tutor",
+    "combo",
+    "jin"
+   ]
+  },
+  {
+   "id": "jin",
+   "name": "Jin: copy and counter",
+   "what": "Copies your first artifact, instant or sorcery each turn, and counters the first one an opponent casts each turn.",
+   "feeds": [
+    "tutor",
+    "protect"
+   ]
+  },
+  {
+   "id": "tutor",
+   "name": "Tutors",
+   "what": "Find the missing piece, then the finisher.",
+   "feeds": [
+    "combo",
+    "finish",
+    "protect"
+   ]
+  },
+  {
+   "id": "combo",
+   "name": "Infinite mana pieces",
+   "what": "Combine into endless mana or endless draws. Alone, most do little.",
+   "feeds": [
+    "finish"
+   ]
+  },
+  {
+   "id": "finish",
+   "name": "Finishers",
+   "what": "Turn endless mana into a win.",
+   "feeds": []
+  },
+  {
+   "id": "protect",
+   "name": "Protection and answers",
+   "what": "Counter, bounce or shield, so the big turn resolves.",
+   "feeds": [
+    "combo",
+    "finish"
+   ]
+  },
+  {
+   "id": "flow",
+   "name": "Spare-mana engines",
+   "what": "Turn unused mana into cards or bodies while you look for the combo.",
+   "feeds": [
+    "tutor",
+    "combo",
+    "beat"
+   ]
+  },
+  {
+   "id": "beat",
+   "name": "Beatdown threats",
+   "what": "Win by attacking when the combo stalls.",
+   "feeds": []
+  }
+ ],
+ "cards": [
+  {
+   "name": "Jin-Gitaxias, Progress Tyrant",
+   "qty": 1,
+   "cost": "{5}{U}{U}",
+   "mv": 7,
+   "type": "Legendary Creature — Phyrexian Praetor",
+   "text": "Whenever you cast an artifact, instant, or sorcery spell, copy that spell. You may choose new targets for the copy. This ability triggers only once each turn. (A copy of a permanent spell becomes a token.)\nWhenever an opponent casts an artifact, instant, or sorcery spell, counter that spell. This ability triggers only once each turn.",
+   "job": "jin",
+   "also": [
+    "protect"
+   ],
+   "quiz": false,
+   "role": "Doubles your best spell each turn, and counters the first artifact, instant or sorcery an opponent casts each turn.",
+   "partners": [
+    "Fabricate",
+    "Stroke of Genius",
+    "Sol Ring"
+   ],
+   "bad": "The copy goes to your first artifact, instant or sorcery, even a minor one. The counter works once a turn in total, not once per opponent.",
+   "without": "The combo still works without Jin. You lose doubled tutors and a free layer of protection."
+  },
+  {
+   "name": "Academy Ruins",
+   "qty": 1,
+   "cost": "",
+   "mv": 0,
+   "type": "Legendary Land",
+   "text": "{T}: Add {C}.\n{1}{U}, {T}: Put target artifact card from your graveyard on top of your library.",
+   "job": "land",
+   "also": [],
+   "quiz": true,
+   "role": "Puts a destroyed combo piece back on top of your library.",
+   "partners": [
+    "Walking Ballista",
+    "Rings of Brighthearth"
+   ],
+   "bad": "It costs your next draw and makes no blue mana itself.",
+   "without": "A destroyed piece is much harder to get back."
+  },
+  {
+   "name": "Ancient Tomb",
+   "qty": 1,
+   "cost": "",
+   "mv": 0,
+   "type": "Land",
+   "text": "{T}: Add {C}{C}. This land deals 2 damage to you.",
+   "job": "mana",
+   "also": [
+    "land"
+   ],
+   "quiz": true,
+   "role": "A land that taps for two, a full turn ahead from turn one.",
+   "partners": [
+    "Basalt Monolith",
+    "The One Ring"
+   ],
+   "bad": "It costs 2 life per tap and makes no blue.",
+   "without": "Three-mana artifacts arrive a turn later."
+  },
+  {
+   "name": "Arcane Signet",
+   "qty": 1,
+   "cost": "{2}",
+   "mv": 2,
+   "type": "Artifact",
+   "text": "{T}: Add one mana of any color in your commander's color identity.",
+   "job": "mana",
+   "also": [],
+   "quiz": true,
+   "role": "The most reliable two-mana blue rock.",
+   "partners": [
+    "Fabricate",
+    "Jin-Gitaxias, Progress Tyrant",
+    "Isochron Scepter"
+   ],
+   "bad": "It is plain ramp, so it is a weak late draw.",
+   "without": "Blue spells get harder to cast early."
+  },
+  {
+   "name": "Basalt Monolith",
+   "qty": 1,
+   "cost": "{3}",
+   "mv": 3,
+   "type": "Artifact",
+   "text": "This artifact doesn't untap during your untap step.\n{T}: Add {C}{C}{C}.\n{3}: Untap this artifact.",
+   "job": "combo",
+   "also": [
+    "mana"
+   ],
+   "quiz": true,
+   "role": "The most flexible combo piece: endless mana with either of two partners.",
+   "partners": [
+    "Rings of Brighthearth",
+    "Power Artifact"
+   ],
+   "bad": "It does not untap by itself, so alone it is three mana once, or {3} for each later use.",
+   "without": "Two of the infinite mana lines disappear."
+  },
+  {
+   "name": "Batterskull",
+   "qty": 1,
+   "cost": "{5}",
+   "mv": 5,
+   "type": "Artifact — Equipment",
+   "text": "Living weapon (When this Equipment enters, create a 0/0 black Phyrexian Germ creature token, then attach this to it.)\nEquipped creature gets +4/+4 and has vigilance and lifelink.\n{3}: Return this Equipment to its owner's hand.\nEquip {5}",
+   "job": "beat",
+   "also": [
+    "protect"
+   ],
+   "quiz": true,
+   "role": "A 4/4 lifelinker that comes back to hand for {3}.",
+   "partners": [
+    "Whir of Invention",
+    "Tezzeret the Seeker"
+   ],
+   "bad": "Moving it costs {5}.",
+   "without": "You lose a threat that survives removal."
+  },
+  {
+   "name": "Blightsteel Colossus",
+   "qty": 1,
+   "cost": "{12}",
+   "mv": 12,
+   "type": "Artifact Creature — Phyrexian Golem",
+   "text": "Trample, infect, indestructible\nIf Blightsteel Colossus would be put into a graveyard from anywhere, reveal Blightsteel Colossus and shuffle it into its owner's library instead.",
+   "job": "beat",
+   "also": [
+    "finish"
+   ],
+   "quiz": true,
+   "role": "One hit that connects kills a player.",
+   "partners": [
+    "Lightning Greaves",
+    "Whispersilk Cloak",
+    "Whir of Invention"
+   ],
+   "bad": "It is stuck in hand without huge mana, and kills one player at a time.",
+   "without": "You lose the one-card finish."
+  },
+  {
+   "name": "Cyclonic Rift",
+   "qty": 1,
+   "cost": "{1}{U}",
+   "mv": 2,
+   "type": "Instant",
+   "text": "Return target nonland permanent you don't control to its owner's hand.\nOverload {6}{U} (You may cast this spell for its overload cost. If you do, change \"target\" in its text to \"each.\")",
+   "job": "protect",
+   "also": [],
+   "quiz": true,
+   "role": "Bounces one problem for two mana, or every opponent's board for seven.",
+   "partners": [
+    "Jin-Gitaxias, Progress Tyrant",
+    "Wurmcoil Engine"
+   ],
+   "bad": "It only delays: they can cast everything again.",
+   "without": "You lose the one-sided reset you can cast from hand."
+  },
+  {
+   "name": "Dramatic Reversal",
+   "qty": 1,
+   "cost": "{1}{U}",
+   "mv": 2,
+   "type": "Instant",
+   "text": "Untap all nonland permanents you control.",
+   "job": "combo",
+   "also": [],
+   "quiz": true,
+   "role": "The instant Isochron Scepter wants: untaps every nonland permanent you control.",
+   "partners": [
+    "Isochron Scepter",
+    "Urza, Lord High Artificer"
+   ],
+   "bad": "It does not untap lands, so it does little without rocks.",
+   "without": "Isochron Scepter becomes a small value card."
+  },
+  {
+   "name": "Endless Atlas",
+   "qty": 1,
+   "cost": "{2}",
+   "mv": 2,
+   "type": "Artifact",
+   "text": "{2}, {T}: Draw a card. Activate only if you control three or more lands with the same name.",
+   "job": "flow",
+   "also": [],
+   "quiz": true,
+   "role": "Draws a card each turn for {2}.",
+   "partners": [
+    "Island",
+    "Karn, Legacy Reforged",
+    "Unwinding Clock"
+   ],
+   "bad": "It needs three lands with the same name, which in practice means Islands.",
+   "without": "Less to do with spare mana."
+  },
+  {
+   "name": "Etherium Sculptor",
+   "qty": 1,
+   "cost": "{1}{U}",
+   "mv": 2,
+   "type": "Artifact Creature — Vedalken Artificer",
+   "text": "Artifact spells you cast cost {1} less to cast.",
+   "job": "discount",
+   "also": [
+    "combo"
+   ],
+   "quiz": true,
+   "role": "Takes {1} off artifact spells, and can stand in for Foundry Inspector.",
+   "partners": [
+    "Sensei's Divining Top",
+    "Mystic Forge"
+   ],
+   "bad": "It does not discount Jin.",
+   "without": "You lose a backup for the endless-draw line."
+  },
+  {
+   "name": "Everflowing Chalice",
+   "qty": 1,
+   "cost": "{0}",
+   "mv": 0,
+   "type": "Artifact",
+   "text": "Multikicker {2} (You may pay an additional {2} any number of times as you cast this spell.)\nThis artifact enters with a charge counter on it for each time it was kicked.\n{T}: Add {C} for each charge counter on this artifact.",
+   "job": "combo",
+   "also": [
+    "mana"
+   ],
+   "quiz": true,
+   "role": "A rock that grows with the mana you put into it.",
+   "partners": [
+    "Rings of Brighthearth",
+    "Voltaic Key"
+   ],
+   "bad": "Fetched straight onto the battlefield, it has no counters.",
+   "without": "You lose a flexible rock that Trinket Mage, Tolaria West, Urza's Saga and Tezzeret, Cruel Captain can find."
+  },
+  {
+   "name": "Fabricate",
+   "qty": 1,
+   "cost": "{2}{U}",
+   "mv": 3,
+   "type": "Sorcery",
+   "text": "Search your library for an artifact card, reveal it, put it into your hand, then shuffle.",
+   "job": "tutor",
+   "also": [],
+   "quiz": true,
+   "role": "Puts any artifact into your hand. With Jin, puts two.",
+   "partners": [
+    "Jin-Gitaxias, Progress Tyrant",
+    "Rings of Brighthearth",
+    "Walking Ballista"
+   ],
+   "bad": "It cannot find Power Artifact or Dramatic Reversal.",
+   "without": "You lose the simplest tutor for a missing piece."
+  },
+  {
+   "name": "Fellwar Stone",
+   "qty": 1,
+   "cost": "{2}",
+   "mv": 2,
+   "type": "Artifact",
+   "text": "{T}: Add one mana of any color that a land an opponent controls could produce.",
+   "job": "mana",
+   "also": [],
+   "quiz": true,
+   "role": "A two-mana rock that is usually, not always, blue.",
+   "partners": [
+    "Tezzeret, Cruel Captain",
+    "Isochron Scepter"
+   ],
+   "bad": "It only makes colours your opponents' lands could make.",
+   "without": "One fewer cheap rock."
+  },
+  {
+   "name": "Force of Will",
+   "qty": 1,
+   "cost": "{3}{U}{U}",
+   "mv": 5,
+   "type": "Instant",
+   "text": "You may pay 1 life and exile a blue card from your hand rather than pay this spell's mana cost.\nCounter target spell.",
+   "job": "protect",
+   "also": [],
+   "quiz": true,
+   "role": "Counters anything with no mana, on any turn.",
+   "partners": [
+    "Stroke of Genius",
+    "Mystical Tutor"
+   ],
+   "bad": "It costs another blue card, so it can be stuck in a hand of artifacts.",
+   "without": "You lose the counterspell you can cast while tapped out, with no bill next turn."
+  },
+  {
+   "name": "Foundry Inspector",
+   "qty": 1,
+   "cost": "{3}",
+   "mv": 3,
+   "type": "Artifact Creature — Construct",
+   "text": "Artifact spells you cast cost {1} less to cast.",
+   "job": "discount",
+   "also": [
+    "combo"
+   ],
+   "quiz": true,
+   "role": "Takes {1} off artifact spells, which makes Top free.",
+   "partners": [
+    "Sensei's Divining Top",
+    "Mystic Forge"
+   ],
+   "bad": "It does not discount Jin.",
+   "without": "The endless-draw line has only Etherium Sculptor and Ugin, the Ineffable left."
+  },
+  {
+   "name": "Galvanic Key",
+   "qty": 1,
+   "cost": "{2}",
+   "mv": 2,
+   "type": "Artifact",
+   "text": "Flash\n{3}, {T}: Untap target artifact.",
+   "job": "combo",
+   "also": [
+    "mana"
+   ],
+   "quiz": true,
+   "role": "A slower Voltaic Key with flash.",
+   "partners": [
+    "Rings of Brighthearth",
+    "Metalworker",
+    "The One Ring"
+   ],
+   "bad": "At {3} per use it breaks even on a three-mana rock.",
+   "without": "One fewer key for the Rings loops."
+  },
+  {
+   "name": "Grim Monolith",
+   "qty": 1,
+   "cost": "{2}",
+   "mv": 2,
+   "type": "Artifact",
+   "text": "This artifact doesn't untap during your untap step.\n{T}: Add {C}{C}{C}.\n{4}: Untap this artifact.",
+   "job": "combo",
+   "also": [
+    "mana"
+   ],
+   "quiz": true,
+   "role": "Fast mana now, and endless mana with Power Artifact.",
+   "partners": [
+    "Power Artifact",
+    "Voltaic Key"
+   ],
+   "bad": "It does not go infinite with Rings: that loop costs six and makes six.",
+   "without": "Power Artifact has only one Monolith left."
+  },
+  {
+   "name": "Isochron Scepter",
+   "qty": 1,
+   "cost": "{2}",
+   "mv": 2,
+   "type": "Artifact",
+   "text": "Imprint — When this artifact enters, you may exile an instant card with mana value 2 or less from your hand.\n{2}, {T}: You may copy the exiled card. If you do, you may cast the copy without paying its mana cost.",
+   "job": "combo",
+   "also": [],
+   "quiz": true,
+   "role": "With Dramatic Reversal, untaps your rocks as often as you like.",
+   "partners": [
+    "Dramatic Reversal",
+    "Sol Ring",
+    "Urza, Lord High Artificer"
+   ],
+   "bad": "The loop needs at least three mana from nonland sources. The Scepter also needs its instant in hand as it enters.",
+   "without": "You lose a line that does not use a Monolith."
+  },
+  {
+   "name": "Karn Liberated",
+   "qty": 1,
+   "cost": "{7}",
+   "mv": 7,
+   "type": "Legendary Planeswalker — Karn",
+   "text": "+4: Target player exiles a card from their hand.\n−3: Exile target permanent.\n−14: Restart the game, leaving in exile all non-Aura permanent cards exiled with Karn. Then put those cards onto the battlefield under your control.",
+   "job": "beat",
+   "also": [
+    "protect"
+   ],
+   "quiz": true,
+   "role": "Exiles any permanent for seven colourless mana.",
+   "partners": [
+    "Ugin's Binding",
+    "Thran Dynamo"
+   ],
+   "bad": "Karn, Legacy Reforged cannot pay for him.",
+   "without": "You lose an answer to any permanent, lands included."
+  },
+  {
+   "name": "Karn, Legacy Reforged",
+   "qty": 1,
+   "cost": "{5}",
+   "mv": 5,
+   "type": "Legendary Artifact Creature — Golem",
+   "text": "Karn's power and toughness are each equal to the greatest mana value among artifacts you control.\nAt the beginning of your upkeep, add {C} for each artifact you control. This mana can't be spent to cast nonartifact spells. Until end of turn, you don't lose this mana as steps and phases end.",
+   "job": "mana",
+   "also": [
+    "beat"
+   ],
+   "quiz": true,
+   "role": "Makes one mana per artifact each upkeep, and has a big body.",
+   "partners": [
+    "Retrofitter Foundry",
+    "Walking Ballista",
+    "Endless Atlas"
+   ],
+   "bad": "That mana cannot cast nonartifact spells, so not Jin and not blue sorceries or instants.",
+   "without": "Less mana for abilities and artifact spells."
+  },
+  {
+   "name": "Karn, Scion of Urza",
+   "qty": 1,
+   "cost": "{4}",
+   "mv": 4,
+   "type": "Legendary Planeswalker — Karn",
+   "text": "+1: Reveal the top two cards of your library. An opponent chooses one of them. Put that card into your hand and exile the other with a silver counter on it.\n−1: Put a card you own with a silver counter on it from exile into your hand.\n−2: Create a 0/0 colorless Construct artifact creature token with \"This token gets +1/+1 for each artifact you control.\"",
+   "job": "flow",
+   "also": [
+    "beat"
+   ],
+   "quiz": true,
+   "role": "An extra card nearly every turn, with no blue mana.",
+   "partners": [
+    "Sol Ring",
+    "Ancient Tomb"
+   ],
+   "bad": "An opponent picks which card you get first.",
+   "without": "One fewer colourless source of cards."
+  },
+  {
+   "name": "Lightning Greaves",
+   "qty": 1,
+   "cost": "{2}",
+   "mv": 2,
+   "type": "Artifact — Equipment",
+   "text": "Equipped creature has haste and shroud. (It can't be the target of spells or abilities.)\nEquip {0}",
+   "job": "protect",
+   "also": [
+    "beat"
+   ],
+   "quiz": true,
+   "role": "Haste and shroud for free: Metalworker taps at once, Blightsteel attacks at once.",
+   "partners": [
+    "Metalworker",
+    "Blightsteel Colossus",
+    "Jin-Gitaxias, Progress Tyrant"
+   ],
+   "bad": "Shroud also stops your own equipment and Keys from targeting the creature.",
+   "without": "Your key creatures lose haste and cover."
+  },
+  {
+   "name": "Lotus Petal",
+   "qty": 1,
+   "cost": "{0}",
+   "mv": 0,
+   "type": "Artifact",
+   "text": "{T}, Sacrifice this artifact: Add one mana of any color.",
+   "job": "mana",
+   "also": [],
+   "quiz": true,
+   "role": "One free mana of any colour, once.",
+   "partners": [
+    "Mox Opal",
+    "Reshape",
+    "Power Artifact"
+   ],
+   "bad": "It is gone after one use.",
+   "without": "You lose a surprise blue mana on the big turn."
+  },
+  {
+   "name": "Mana Drain",
+   "qty": 1,
+   "cost": "{U}{U}",
+   "mv": 2,
+   "type": "Instant",
+   "text": "Counter target spell. At the beginning of your next main phase, add an amount of {C} equal to that spell's mana value.",
+   "job": "protect",
+   "also": [
+    "mana"
+   ],
+   "quiz": true,
+   "role": "Counters a spell and gives you its mana value next main phase.",
+   "partners": [
+    "Jin-Gitaxias, Progress Tyrant",
+    "Walking Ballista"
+   ],
+   "bad": "It needs {U}{U} held up, and the mana usually comes on a later turn.",
+   "without": "You lose a counterspell that also ramps."
+  },
+  {
+   "name": "Mana Vault",
+   "qty": 1,
+   "cost": "{1}",
+   "mv": 1,
+   "type": "Artifact",
+   "text": "This artifact doesn't untap during your untap step.\nAt the beginning of your upkeep, you may pay {4}. If you do, untap this artifact.\nAt the beginning of your draw step, if this artifact is tapped, it deals 1 damage to you.\n{T}: Add {C}{C}{C}.",
+   "job": "mana",
+   "also": [],
+   "quiz": true,
+   "role": "Three mana for one, for a single explosive turn.",
+   "partners": [
+    "Voltaic Key",
+    "Tezzeret the Seeker",
+    "Jin-Gitaxias, Progress Tyrant"
+   ],
+   "bad": "It stays tapped unless you pay {4} at upkeep, and deals 1 damage at each of your draw steps while tapped.",
+   "without": "You lose a one-turn jump to Jin or a combo turn."
+  },
+  {
+   "name": "Metalworker",
+   "qty": 1,
+   "cost": "{3}",
+   "mv": 3,
+   "type": "Artifact Creature — Construct",
+   "text": "{T}: Reveal any number of artifact cards in your hand. Add {C}{C} for each card revealed this way.",
+   "job": "combo",
+   "also": [
+    "mana"
+   ],
+   "quiz": true,
+   "role": "Two mana for each artifact in your hand, and an infinite line with Staff.",
+   "partners": [
+    "Staff of Domination",
+    "Voltaic Key",
+    "Rings of Brighthearth"
+   ],
+   "bad": "It has to wait a turn, dies easily, and needs artifacts in hand.",
+   "without": "You lose the biggest single burst of mana."
+  },
+  {
+   "name": "Mind Stone",
+   "qty": 1,
+   "cost": "{2}",
+   "mv": 2,
+   "type": "Artifact",
+   "text": "{T}: Add {C}.\n{1}, {T}, Sacrifice this artifact: Draw a card.",
+   "job": "mana",
+   "also": [
+    "flow"
+   ],
+   "quiz": true,
+   "role": "A two-mana rock that becomes a card later.",
+   "partners": [
+    "Isochron Scepter",
+    "Reshape"
+   ],
+   "bad": "It makes no blue.",
+   "without": "One fewer cheap rock that stays useful late."
+  },
+  {
+   "name": "Mox Diamond",
+   "qty": 1,
+   "cost": "{0}",
+   "mv": 0,
+   "type": "Artifact",
+   "text": "If this artifact would enter, you may discard a land card instead. If you do, put this artifact onto the battlefield. If you don't, put it into its owner's graveyard.\n{T}: Add one mana of any color.",
+   "job": "mana",
+   "also": [],
+   "quiz": true,
+   "role": "A blue source on turn one, for a land card from your hand.",
+   "partners": [
+    "Sol Ring",
+    "Sapphire Medallion"
+   ],
+   "bad": "It needs a land to discard, so it hurts when you hold few lands.",
+   "without": "Fewer fast blue starts."
+  },
+  {
+   "name": "Mox Opal",
+   "qty": 1,
+   "cost": "{0}",
+   "mv": 0,
+   "type": "Legendary Artifact",
+   "text": "Metalcraft — {T}: Add one mana of any color. Activate only if you control three or more artifacts.",
+   "job": "mana",
+   "also": [],
+   "quiz": true,
+   "role": "Free mana of any colour once you control three artifacts.",
+   "partners": [
+    "Seat of the Synod",
+    "Lotus Petal",
+    "Sol Ring"
+   ],
+   "bad": "It makes nothing until you have three artifacts.",
+   "without": "You lose a free blue source."
+  },
+  {
+   "name": "Muddle the Mixture",
+   "qty": 1,
+   "cost": "{U}{U}",
+   "mv": 2,
+   "type": "Instant",
+   "text": "Counter target instant or sorcery spell.\nTransmute {1}{U}{U} ({1}{U}{U}, Discard this card: Search your library for a card with the same mana value as this card, reveal it, put it into your hand, then shuffle. Transmute only as a sorcery.)",
+   "job": "protect",
+   "also": [
+    "tutor"
+   ],
+   "quiz": true,
+   "role": "A counterspell for instants and sorceries, or a tutor for mana value 2.",
+   "partners": [
+    "Power Artifact",
+    "Isochron Scepter",
+    "Dramatic Reversal"
+   ],
+   "bad": "It cannot counter creatures, artifacts, enchantments or planeswalkers.",
+   "without": "You lose the only card that finds Power Artifact."
+  },
+  {
+   "name": "Myr Battlesphere",
+   "qty": 1,
+   "cost": "{7}",
+   "mv": 7,
+   "type": "Artifact Creature — Myr Construct",
+   "text": "When this creature enters, create four 1/1 colorless Myr artifact creature tokens.\nWhenever this creature attacks, you may tap X untapped Myr you control. If you do, this creature gets +X/+0 until end of turn and deals X damage to the player or planeswalker it's attacking.",
+   "job": "beat",
+   "also": [],
+   "quiz": true,
+   "role": "Five bodies from one card.",
+   "partners": [
+    "Skullclamp",
+    "Ugin's Binding",
+    "Mox Opal"
+   ],
+   "bad": "Seven mana that does not advance the combo.",
+   "without": "Fewer bodies for blocking and for Skullclamp."
+  },
+  {
+   "name": "Mystic Forge",
+   "qty": 1,
+   "cost": "{4}",
+   "mv": 4,
+   "type": "Artifact",
+   "text": "You may look at the top card of your library any time.\nYou may cast artifact spells and colorless spells from the top of your library.\n{T}, Pay 1 life: Exile the top card of your library.",
+   "job": "flow",
+   "also": [
+    "combo"
+   ],
+   "quiz": true,
+   "role": "Lets you cast artifacts from the top of your library.",
+   "partners": [
+    "Sensei's Divining Top",
+    "Foundry Inspector"
+   ],
+   "bad": "It cannot cast most blue cards from the top, and lands get in the way.",
+   "without": "The endless-draw line is gone."
+  },
+  {
+   "name": "Mystic Sanctuary",
+   "qty": 1,
+   "cost": "",
+   "mv": 0,
+   "type": "Land — Island",
+   "text": "({T}: Add {U}.)\nThis land enters tapped unless you control three or more other Islands.\nWhen this land enters untapped, you may put target instant or sorcery card from your graveyard on top of your library.",
+   "job": "land",
+   "also": [
+    "tutor"
+   ],
+   "quiz": true,
+   "role": "An Island that can put a used tutor or counterspell back on top.",
+   "partners": [
+    "Fabricate",
+    "Force of Will"
+   ],
+   "bad": "It enters tapped and returns nothing before you have three other Islands.",
+   "without": "You lose a second use of your best instant or sorcery."
+  },
+  {
+   "name": "Mystical Tutor",
+   "qty": 1,
+   "cost": "{U}",
+   "mv": 1,
+   "type": "Instant",
+   "text": "Search your library for an instant or sorcery card, reveal it, then shuffle and put that card on top.",
+   "job": "tutor",
+   "also": [
+    "protect"
+   ],
+   "quiz": true,
+   "role": "Puts any instant or sorcery on top of your library for one mana.",
+   "partners": [
+    "Dramatic Reversal",
+    "Force of Will",
+    "Reshape"
+   ],
+   "bad": "You still have to draw the card, and it cannot find artifacts.",
+   "without": "You lose the cheapest way to Dramatic Reversal or Force of Will."
+  },
+  {
+   "name": "Pact of Negation",
+   "qty": 1,
+   "cost": "{0}",
+   "mv": 0,
+   "type": "Instant",
+   "text": "Counter target spell.\nAt the beginning of your next upkeep, pay {3}{U}{U}. If you don't, you lose the game.",
+   "job": "protect",
+   "also": [],
+   "quiz": true,
+   "role": "A free counterspell for the turn you win.",
+   "partners": [
+    "Tolaria West",
+    "Basalt Monolith"
+   ],
+   "bad": "Off the winning turn, you owe {3}{U}{U} at your next upkeep or lose.",
+   "without": "You lose the free counterspell that Tolaria West can find."
+  },
+  {
+   "name": "Power Artifact",
+   "qty": 1,
+   "cost": "{U}{U}",
+   "mv": 2,
+   "type": "Enchantment — Aura",
+   "text": "Enchant artifact\nEnchanted artifact's activated abilities cost {2} less to activate. This effect can't reduce the mana in that cost to less than one mana.",
+   "job": "combo",
+   "also": [
+    "discount"
+   ],
+   "quiz": true,
+   "role": "Makes a Monolith untap for less than it makes.",
+   "partners": [
+    "Basalt Monolith",
+    "Grim Monolith"
+   ],
+   "bad": "It is an Aura, not an artifact, so only Muddle the Mixture can find it.",
+   "without": "Grim Monolith has no two-card infinite line."
+  },
+  {
+   "name": "Reshape",
+   "qty": 1,
+   "cost": "{X}{U}{U}",
+   "mv": 2,
+   "type": "Sorcery",
+   "text": "As an additional cost to cast this spell, sacrifice an artifact.\nSearch your library for an artifact card with mana value X or less, put it onto the battlefield, then shuffle.",
+   "job": "tutor",
+   "also": [],
+   "quiz": true,
+   "role": "Trades a spare artifact for the one you need, onto the battlefield.",
+   "partners": [
+    "Basalt Monolith",
+    "Grim Monolith",
+    "Lotus Petal"
+   ],
+   "bad": "You pay the sacrifice up front, so a counterspell costs you two cards. Ballista found this way dies.",
+   "without": "One fewer way to put a Monolith into play."
+  },
+  {
+   "name": "Retrofitter Foundry",
+   "qty": 1,
+   "cost": "{1}",
+   "mv": 1,
+   "type": "Artifact",
+   "text": "{3}: Untap this artifact.\n{2}, {T}: Create a 1/1 colorless Servo artifact creature token.\n{1}, {T}, Sacrifice a Servo: Create a 1/1 colorless Thopter artifact creature token with flying.\n{T}, Sacrifice a Thopter: Create a 4/4 colorless Construct artifact creature token.",
+   "job": "flow",
+   "also": [
+    "beat"
+   ],
+   "quiz": true,
+   "role": "Turns any amount of spare mana into better bodies.",
+   "partners": [
+    "Karn, Legacy Reforged",
+    "Skullclamp",
+    "Voltaic Key"
+   ],
+   "bad": "One activation at a time is slow.",
+   "without": "You lose the engine that is useful at every mana amount."
+  },
+  {
+   "name": "Rings of Brighthearth",
+   "qty": 1,
+   "cost": "{3}",
+   "mv": 3,
+   "type": "Artifact",
+   "text": "Whenever you activate an ability, if it isn't a mana ability, you may pay {2}. If you do, copy that ability. You may choose new targets for the copy.",
+   "job": "combo",
+   "also": [],
+   "quiz": true,
+   "role": "Copies the untap ability, so Basalt Monolith makes endless mana.",
+   "partners": [
+    "Basalt Monolith",
+    "Voltaic Key",
+    "Metalworker"
+   ],
+   "bad": "It does not copy mana abilities.",
+   "without": "You lose the main two-artifact line."
+  },
+  {
+   "name": "Rocket Launcher",
+   "qty": 1,
+   "cost": "{4}",
+   "mv": 4,
+   "type": "Artifact",
+   "text": "{2}: This artifact deals 1 damage to any target. Destroy this artifact at the beginning of the next end step. Activate only if you've controlled this artifact continuously since the beginning of your most recent turn.",
+   "job": "finish",
+   "also": [],
+   "quiz": true,
+   "role": "{2} per damage, with no blue mana needed.",
+   "partners": [
+    "Basalt Monolith",
+    "Rings of Brighthearth"
+   ],
+   "bad": "It must have been yours since your turn began, so it cannot win the turn it arrives.",
+   "without": "One fewer colourless finisher."
+  },
+  {
+   "name": "Sai, Master Thopterist",
+   "qty": 1,
+   "cost": "{2}{U}",
+   "mv": 3,
+   "type": "Legendary Creature — Human Artificer",
+   "text": "Whenever you cast an artifact spell, create a 1/1 colorless Thopter artifact creature token with flying.\n{1}{U}, Sacrifice two artifacts: Draw a card.",
+   "job": "flow",
+   "also": [
+    "beat"
+   ],
+   "quiz": true,
+   "role": "Every artifact spell also makes a flying body.",
+   "partners": [
+    "Sensei's Divining Top",
+    "Skullclamp",
+    "Mox Opal"
+   ],
+   "bad": "He makes few Thopters if you cast him after your cheap artifacts.",
+   "without": "Fewer chump blockers and spare artifacts."
+  },
+  {
+   "name": "Sapphire Medallion",
+   "qty": 1,
+   "cost": "{2}",
+   "mv": 2,
+   "type": "Artifact",
+   "text": "Blue spells you cast cost {1} less to cast.",
+   "job": "discount",
+   "also": [],
+   "quiz": true,
+   "role": "Takes {1} off Jin and every blue spell with generic mana in its cost.",
+   "partners": [
+    "Jin-Gitaxias, Progress Tyrant",
+    "Fabricate",
+    "Tezzeret the Seeker"
+   ],
+   "bad": "Late in the game it saves too little to matter.",
+   "without": "Jin goes back to seven mana."
+  },
+  {
+   "name": "Sculpting Steel",
+   "qty": 1,
+   "cost": "{3}",
+   "mv": 3,
+   "type": "Artifact",
+   "text": "You may have this artifact enter as a copy of any artifact on the battlefield.",
+   "job": "combo",
+   "also": [
+    "mana"
+   ],
+   "quiz": true,
+   "role": "Copies your best artifact, such as a second Rings or Thran Dynamo.",
+   "partners": [
+    "Rings of Brighthearth",
+    "Thran Dynamo",
+    "Wurmcoil Engine"
+   ],
+   "bad": "It cannot copy Power Artifact, which is not an artifact. A copied legendary artifact leaves you with only one.",
+   "without": "You lose a spare copy of whichever artifact matters."
+  },
+  {
+   "name": "Seat of the Synod",
+   "qty": 1,
+   "cost": "",
+   "mv": 0,
+   "type": "Artifact Land",
+   "text": "{T}: Add {U}.",
+   "job": "land",
+   "also": [],
+   "quiz": false,
+   "role": "A blue land that also counts as an artifact.",
+   "partners": [
+    "Mox Opal",
+    "Urza, Lord High Artificer",
+    "Reshape"
+   ],
+   "bad": "Artifact removal can hit it.",
+   "without": "Mox Opal turns on more slowly."
+  },
+  {
+   "name": "Sensei's Divining Top",
+   "qty": 1,
+   "cost": "{1}",
+   "mv": 1,
+   "type": "Artifact",
+   "text": "{1}: Look at the top three cards of your library, then put them back in any order.\n{T}: Draw a card, then put this artifact on top of its owner's library.",
+   "job": "flow",
+   "also": [
+    "combo"
+   ],
+   "quiz": true,
+   "role": "Improves every draw, and draws your library with Forge and a cost reducer.",
+   "partners": [
+    "Mystic Forge",
+    "Foundry Inspector",
+    "Etherium Sculptor"
+   ],
+   "bad": "It does not add cards by itself: it swaps itself for one.",
+   "without": "The endless-draw line is gone, and Mystical Tutor is slower."
+  },
+  {
+   "name": "Shark Typhoon",
+   "qty": 1,
+   "cost": "{5}{U}",
+   "mv": 6,
+   "type": "Enchantment",
+   "text": "Whenever you cast a noncreature spell, create an X/X blue Shark creature token with flying, where X is that spell's mana value.\nCycling {X}{1}{U} ({X}{1}{U}, Discard this card: Draw a card.)\nWhen you cycle this card, create an X/X blue Shark creature token with flying.",
+   "job": "flow",
+   "also": [
+    "beat"
+   ],
+   "quiz": true,
+   "role": "A Shark for every noncreature spell, or one Shark at instant speed.",
+   "partners": [
+    "Jin-Gitaxias, Progress Tyrant",
+    "Thran Dynamo"
+   ],
+   "bad": "At six mana it is slow, so cycling is often better.",
+   "without": "You lose a flexible use for spare mana that works at instant speed."
+  },
+  {
+   "name": "Skullclamp",
+   "qty": 1,
+   "cost": "{1}",
+   "mv": 1,
+   "type": "Artifact — Equipment",
+   "text": "Equipped creature gets +1/-1.\nWhenever equipped creature dies, draw two cards.\nEquip {1}",
+   "job": "flow",
+   "also": [],
+   "quiz": true,
+   "role": "Turns small tokens into two cards each.",
+   "partners": [
+    "Retrofitter Foundry",
+    "Sai, Master Thopterist",
+    "Myr Battlesphere"
+   ],
+   "bad": "It is slow without creatures that have 1 toughness.",
+   "without": "Your tokens stop turning into cards."
+  },
+  {
+   "name": "Snap",
+   "qty": 1,
+   "cost": "{1}{U}",
+   "mv": 2,
+   "type": "Instant",
+   "text": "Return target creature to its owner's hand. Untap up to two lands.",
+   "job": "protect",
+   "also": [],
+   "quiz": true,
+   "role": "A bounce that pays for itself by untapping two lands.",
+   "partners": [
+    "Jin-Gitaxias, Progress Tyrant",
+    "Tribute Mage",
+    "Ancient Tomb"
+   ],
+   "bad": "It hits only creatures.",
+   "without": "You lose a nearly free answer that also saves or reuses your own creatures."
+  },
+  {
+   "name": "Sol Ring",
+   "qty": 1,
+   "cost": "{1}",
+   "mv": 1,
+   "type": "Artifact",
+   "text": "{T}: Add {C}{C}.",
+   "job": "mana",
+   "also": [],
+   "quiz": true,
+   "role": "Two extra mana every turn for one.",
+   "partners": [
+    "Voltaic Key",
+    "Jin-Gitaxias, Progress Tyrant",
+    "Isochron Scepter"
+   ],
+   "bad": "It makes no blue.",
+   "without": "The fastest starts slow down by a turn or more."
+  },
+  {
+   "name": "Solemn Simulacrum",
+   "qty": 1,
+   "cost": "{4}",
+   "mv": 4,
+   "type": "Artifact Creature — Golem",
+   "text": "When this creature enters, you may search your library for a basic land card, put that card onto the battlefield tapped, then shuffle.\nWhen this creature dies, you may draw a card.",
+   "job": "mana",
+   "also": [
+    "flow"
+   ],
+   "quiz": true,
+   "role": "Fetches a basic, then draws a card when it dies.",
+   "partners": [
+    "Skullclamp",
+    "Reshape"
+   ],
+   "bad": "Four mana for one tapped land is slow.",
+   "without": "One fewer body that replaces itself."
+  },
+  {
+   "name": "Staff of Domination",
+   "qty": 1,
+   "cost": "{3}",
+   "mv": 3,
+   "type": "Artifact",
+   "text": "{1}: Untap this artifact.\n{2}, {T}: You gain 1 life.\n{3}, {T}: Untap target creature.\n{4}, {T}: Tap target creature.\n{5}, {T}: Draw a card.",
+   "job": "combo",
+   "also": [
+    "finish",
+    "flow"
+   ],
+   "quiz": true,
+   "role": "Endless mana with Metalworker, and draws your library with endless mana.",
+   "partners": [
+    "Metalworker",
+    "Walking Ballista"
+   ],
+   "bad": "Without much mana it is slow. It draws to the win but does not deal damage.",
+   "without": "You lose a line, and a way to find Ballista with endless mana."
+  },
+  {
+   "name": "Steel Hellkite",
+   "qty": 1,
+   "cost": "{6}",
+   "mv": 6,
+   "type": "Artifact Creature — Dragon",
+   "text": "Flying\n{2}: This creature gets +1/+0 until end of turn.\n{X}: Destroy each nonland permanent with mana value X whose controller was dealt combat damage by this creature this turn. Activate only once each turn.",
+   "job": "beat",
+   "also": [
+    "protect"
+   ],
+   "quiz": true,
+   "role": "A flying threat that destroys permanents of the player it hits.",
+   "partners": [
+    "Ancient Tomb",
+    "Thran Dynamo"
+   ],
+   "bad": "It has to connect first.",
+   "without": "You lose an answer to whole groups of tokens or cheap permanents."
+  },
+  {
+   "name": "Stroke of Genius",
+   "qty": 1,
+   "cost": "{X}{2}{U}",
+   "mv": 3,
+   "type": "Instant",
+   "text": "Target player draws X cards.",
+   "job": "finish",
+   "also": [
+    "flow"
+   ],
+   "quiz": true,
+   "role": "Makes a player draw their library, or draws you to Ballista.",
+   "partners": [
+    "Jin-Gitaxias, Progress Tyrant",
+    "Walking Ballista"
+   ],
+   "bad": "It needs one real blue mana, and without Jin it takes out one opponent.",
+   "without": "You lose the instant-speed finisher."
+  },
+  {
+   "name": "Sword of Feast and Famine",
+   "qty": 1,
+   "cost": "{3}",
+   "mv": 3,
+   "type": "Artifact — Equipment",
+   "text": "Equipped creature gets +2/+2 and has protection from black and from green.\nWhenever equipped creature deals combat damage to a player, that player discards a card and you untap all lands you control.\nEquip {2}",
+   "job": "beat",
+   "also": [
+    "mana"
+   ],
+   "quiz": true,
+   "role": "Connect, untap all your lands and spend them again.",
+   "partners": [
+    "Whispersilk Cloak",
+    "Jin-Gitaxias, Progress Tyrant"
+   ],
+   "bad": "It needs a creature that can connect.",
+   "without": "You lose the double-mana turns."
+  },
+  {
+   "name": "Talon Gates of Madara",
+   "qty": 1,
+   "cost": "",
+   "mv": 0,
+   "type": "Land — Gate",
+   "text": "When this land enters, up to one target creature phases out.\n{T}: Add {C}.\n{1}, {T}: Add one mana of any color.\n{4}: Put this card from your hand onto the battlefield.",
+   "job": "protect",
+   "also": [
+    "land"
+   ],
+   "quiz": true,
+   "role": "Phases a creature out, even at instant speed by paying {4} from hand.",
+   "partners": [
+    "Jin-Gitaxias, Progress Tyrant",
+    "Metalworker"
+   ],
+   "bad": "Filtering a colour takes an extra mana.",
+   "without": "Jin has one fewer way to dodge removal."
+  },
+  {
+   "name": "Temple of the False God",
+   "qty": 1,
+   "cost": "",
+   "mv": 0,
+   "type": "Land",
+   "text": "{T}: Add {C}{C}. Activate only if you control five or more lands.",
+   "job": "mana",
+   "also": [
+    "land"
+   ],
+   "quiz": true,
+   "role": "Two mana from one land, once you have five lands.",
+   "partners": [
+    "Jin-Gitaxias, Progress Tyrant",
+    "Thran Dynamo"
+   ],
+   "bad": "It does nothing before your fifth land, so it is a poor opening-hand land.",
+   "without": "Slightly less mana late in the game."
+  },
+  {
+   "name": "Tezzeret the Seeker",
+   "qty": 1,
+   "cost": "{3}{U}{U}",
+   "mv": 5,
+   "type": "Legendary Planeswalker — Tezzeret",
+   "text": "+1: Untap up to two target artifacts.\n−X: Search your library for an artifact card with mana value X or less, put it onto the battlefield, then shuffle.\n−5: Artifacts you control become artifact creatures with base power and toughness 5/5 until end of turn.",
+   "job": "tutor",
+   "also": [
+    "mana"
+   ],
+   "quiz": true,
+   "role": "Untaps two artifacts, or puts one onto the battlefield.",
+   "partners": [
+    "Rings of Brighthearth",
+    "Staff of Domination",
+    "Thran Dynamo"
+   ],
+   "bad": "He arrives with 4 loyalty, so he finds mana value 4 or less that turn.",
+   "without": "You lose a tutor that can also stay and make mana."
+  },
+  {
+   "name": "Tezzeret, Cruel Captain",
+   "qty": 1,
+   "cost": "{3}",
+   "mv": 3,
+   "type": "Legendary Planeswalker — Tezzeret",
+   "text": "Whenever an artifact you control enters, put a loyalty counter on Tezzeret.\n0: Untap target artifact or creature. If it's an artifact creature, put a +1/+1 counter on it.\n−3: Search your library for an artifact card with mana value 1 or less, reveal it, put it into your hand, then shuffle.\n−7: You get an emblem with \"At the beginning of combat on your turn, put three +1/+1 counters on target artifact you control. If it's not a creature, it becomes a 0/0 Robot artifact creature.\"",
+   "job": "tutor",
+   "also": [
+    "mana"
+   ],
+   "quiz": true,
+   "role": "Colourless tutor for a cheap artifact, and untaps one each turn.",
+   "partners": [
+    "Walking Ballista",
+    "Sol Ring",
+    "Voltaic Key"
+   ],
+   "bad": "He finds only mana value 1 or less.",
+   "without": "You lose the only tutor spell that needs no blue."
+  },
+  {
+   "name": "The One Ring",
+   "qty": 1,
+   "cost": "{4}",
+   "mv": 4,
+   "type": "Legendary Artifact",
+   "text": "Indestructible\nWhen The One Ring enters, if you cast it, you gain protection from everything until your next turn.\nAt the beginning of your upkeep, you lose 1 life for each burden counter on The One Ring.\n{T}: Put a burden counter on The One Ring, then draw a card for each burden counter on The One Ring.",
+   "job": "flow",
+   "also": [
+    "protect"
+   ],
+   "quiz": true,
+   "role": "One turn of protection, then more cards every turn.",
+   "partners": [
+    "Unwinding Clock",
+    "Voltaic Key",
+    "Thought Vessel"
+   ],
+   "bad": "You lose life each upkeep for each burden counter.",
+   "without": "You lose the strongest draw engine."
+  },
+  {
+   "name": "Thought Vessel",
+   "qty": 1,
+   "cost": "{2}",
+   "mv": 2,
+   "type": "Artifact",
+   "text": "You have no maximum hand size.\n{T}: Add {C}.",
+   "job": "mana",
+   "also": [],
+   "quiz": true,
+   "role": "A two-mana rock that removes your hand-size limit.",
+   "partners": [
+    "The One Ring",
+    "Isochron Scepter"
+   ],
+   "bad": "It makes no blue.",
+   "without": "You discard more after big One Ring draws."
+  },
+  {
+   "name": "Thran Dynamo",
+   "qty": 1,
+   "cost": "{4}",
+   "mv": 4,
+   "type": "Artifact",
+   "text": "{T}: Add {C}{C}{C}.",
+   "job": "mana",
+   "also": [],
+   "quiz": true,
+   "role": "Three mana every turn, and it untaps normally.",
+   "partners": [
+    "Jin-Gitaxias, Progress Tyrant",
+    "Isochron Scepter",
+    "Unwinding Clock"
+   ],
+   "bad": "At four mana it is slow in an opening hand.",
+   "without": "Fewer turns with enough mana for both a tutor and its target."
+  },
+  {
+   "name": "Tolaria West",
+   "qty": 1,
+   "cost": "",
+   "mv": 0,
+   "type": "Land",
+   "text": "This land enters tapped.\n{T}: Add {U}.\nTransmute {1}{U}{U} ({1}{U}{U}, Discard this card: Search your library for a card with mana value 0, reveal it, put it into your hand, then shuffle. Transmute only as a sorcery.)",
+   "job": "tutor",
+   "also": [
+    "land"
+   ],
+   "quiz": true,
+   "role": "A blue land early, and a tutor for mana value 0 late.",
+   "partners": [
+    "Walking Ballista",
+    "Pact of Negation",
+    "Mox Opal"
+   ],
+   "bad": "It enters tapped, and transmuting takes {1}{U}{U} on your own turn.",
+   "without": "You lose a land slot that finds a finisher or a free counterspell."
+  },
+  {
+   "name": "Tribute Mage",
+   "qty": 1,
+   "cost": "{2}{U}",
+   "mv": 3,
+   "type": "Creature — Human Wizard",
+   "text": "When this creature enters, you may search your library for an artifact card with mana value 2, reveal that card, put it into your hand, then shuffle.",
+   "job": "tutor",
+   "also": [],
+   "quiz": true,
+   "role": "Finds a two-mana artifact, such as Isochron Scepter or Grim Monolith.",
+   "partners": [
+    "Isochron Scepter",
+    "Grim Monolith",
+    "Snap"
+   ],
+   "bad": "He cannot find Power Artifact, which is not an artifact.",
+   "without": "You lose a direct route to Isochron Scepter."
+  },
+  {
+   "name": "Trinket Mage",
+   "qty": 1,
+   "cost": "{2}{U}",
+   "mv": 3,
+   "type": "Creature — Human Wizard",
+   "text": "When this creature enters, you may search your library for an artifact card with mana value 1 or less, reveal that card, put it into your hand, then shuffle.",
+   "job": "tutor",
+   "also": [],
+   "quiz": true,
+   "role": "Finds a cheap artifact: early Sol Ring, late Walking Ballista.",
+   "partners": [
+    "Sol Ring",
+    "Walking Ballista",
+    "Skullclamp"
+   ],
+   "bad": "He finds only mana value 1 or less.",
+   "without": "One fewer way to put Ballista in your hand."
+  },
+  {
+   "name": "Ugin's Binding",
+   "qty": 1,
+   "cost": "{2}{U}",
+   "mv": 3,
+   "type": "Instant",
+   "text": "Devoid (This card has no color.)\nReturn target nonland permanent you don't control to its owner's hand.\nWhenever you cast a colorless spell with mana value 7 or greater, you may exile this card from your graveyard. When you do, return each nonland permanent you don't control to its owner's hand.",
+   "job": "protect",
+   "also": [],
+   "quiz": true,
+   "role": "A bounce spell that returns from the graveyard as a one-sided reset.",
+   "partners": [
+    "Myr Battlesphere",
+    "Karn Liberated",
+    "Blightsteel Colossus"
+   ],
+   "bad": "The reset needs a colourless spell of mana value 7 or more to be cast.",
+   "without": "Your seven-drops lose their free board reset."
+  },
+  {
+   "name": "Ugin, the Ineffable",
+   "qty": 1,
+   "cost": "{6}",
+   "mv": 6,
+   "type": "Legendary Planeswalker — Ugin",
+   "text": "Colorless spells you cast cost {2} less to cast.\n+1: Exile the top card of your library face down and look at it. Create a 2/2 colorless Spirit creature token. When that token leaves the battlefield, put the exiled card into your hand.\n−3: Destroy target permanent that's one or more colors.",
+   "job": "flow",
+   "also": [
+    "discount",
+    "protect",
+    "combo"
+   ],
+   "quiz": true,
+   "role": "Destroys a coloured permanent, makes blockers and discounts colourless spells.",
+   "partners": [
+    "Blightsteel Colossus",
+    "Myr Battlesphere"
+   ],
+   "bad": "At six mana he is slow, and he does not discount Jin.",
+   "without": "You lose a repeatable answer to coloured permanents."
+  },
+  {
+   "name": "Umezawa's Jitte",
+   "qty": 1,
+   "cost": "{2}",
+   "mv": 2,
+   "type": "Legendary Artifact — Equipment",
+   "text": "Whenever equipped creature deals combat damage, put two charge counters on Umezawa's Jitte.\nRemove a charge counter from Umezawa's Jitte: Choose one —\n• Equipped creature gets +2/+2 until end of turn.\n• Target creature gets -1/-1 until end of turn.\n• You gain 2 life.\nEquip {2}",
+   "job": "beat",
+   "also": [
+    "protect"
+   ],
+   "quiz": true,
+   "role": "Any creature that connects controls combat and kills small creatures.",
+   "partners": [
+    "Steel Hellkite",
+    "Sai, Master Thopterist"
+   ],
+   "bad": "It needs a creature and combat damage first.",
+   "without": "You lose repeatable removal for small creatures."
+  },
+  {
+   "name": "Unwinding Clock",
+   "qty": 1,
+   "cost": "{4}",
+   "mv": 4,
+   "type": "Artifact",
+   "text": "Untap all artifacts you control during each other player's untap step.",
+   "job": "mana",
+   "also": [
+    "flow"
+   ],
+   "quiz": true,
+   "role": "Untaps your artifacts in every other player's turn.",
+   "partners": [
+    "The One Ring",
+    "Endless Atlas",
+    "Thran Dynamo"
+   ],
+   "bad": "It does nothing without artifacts worth untapping.",
+   "without": "Rocks and engines stop working on opponents' turns."
+  },
+  {
+   "name": "Urza's Mine",
+   "qty": 1,
+   "cost": "",
+   "mv": 0,
+   "type": "Land — Urza's Mine",
+   "text": "{T}: Add {C}. If you control an Urza's Power-Plant and an Urza's Tower, add {C}{C} instead.",
+   "job": "mana",
+   "also": [
+    "land"
+   ],
+   "quiz": true,
+   "role": "One third of the Urza set, which makes seven mana from three lands.",
+   "partners": [
+    "Urza's Power Plant",
+    "Urza's Tower"
+   ],
+   "bad": "Without the other two it is one colourless mana.",
+   "without": "The seven-mana Urza set is gone."
+  },
+  {
+   "name": "Urza's Power Plant",
+   "qty": 1,
+   "cost": "",
+   "mv": 0,
+   "type": "Land — Urza's Power-Plant",
+   "text": "{T}: Add {C}. If you control an Urza's Mine and an Urza's Tower, add {C}{C} instead.",
+   "job": "mana",
+   "also": [
+    "land"
+   ],
+   "quiz": true,
+   "role": "One third of the Urza set, which makes seven mana from three lands.",
+   "partners": [
+    "Urza's Mine",
+    "Urza's Tower"
+   ],
+   "bad": "Without the other two it is one colourless mana.",
+   "without": "The seven-mana Urza set is gone."
+  },
+  {
+   "name": "Urza's Saga",
+   "qty": 1,
+   "cost": "",
+   "mv": 0,
+   "type": "Enchantment Land — Urza's Saga",
+   "text": "(As this Saga enters and after your draw step, add a lore counter. Sacrifice after III.)\nI — This Saga gains \"{T}: Add {C}.\"\nII — This Saga gains \"{2}, {T}: Create a 0/0 colorless Construct artifact creature token with 'This token gets +1/+1 for each artifact you control.'\"\nIII — Search your library for an artifact card with mana cost {0} or {1}, put it onto the battlefield, then shuffle.",
+   "job": "tutor",
+   "also": [
+    "land",
+    "beat"
+   ],
+   "quiz": true,
+   "role": "A land that makes Constructs, then finds a cheap artifact.",
+   "partners": [
+    "Sol Ring",
+    "Mana Vault",
+    "Sensei's Divining Top"
+   ],
+   "bad": "It is sacrificed after chapter III, and it cannot find Walking Ballista, whose cost is {X}{X}.",
+   "without": "You lose a tutor that costs no spell."
+  },
+  {
+   "name": "Urza's Tower",
+   "qty": 1,
+   "cost": "",
+   "mv": 0,
+   "type": "Land — Urza's Tower",
+   "text": "{T}: Add {C}. If you control an Urza's Mine and an Urza's Power-Plant, add {C}{C}{C} instead.",
+   "job": "mana",
+   "also": [
+    "land"
+   ],
+   "quiz": true,
+   "role": "The biggest third of the Urza set: three mana when all are out.",
+   "partners": [
+    "Urza's Mine",
+    "Urza's Power Plant"
+   ],
+   "bad": "Without the other two it is one colourless mana.",
+   "without": "The seven-mana Urza set is gone."
+  },
+  {
+   "name": "Urza, Lord High Artificer",
+   "qty": 1,
+   "cost": "{2}{U}{U}",
+   "mv": 4,
+   "type": "Legendary Creature — Human Artificer",
+   "text": "When Urza enters, create a 0/0 colorless Construct artifact creature token with \"This token gets +1/+1 for each artifact you control.\"\nTap an untapped artifact you control: Add {U}.\n{5}: Shuffle your library, then exile the top card. Until end of turn, you may play that card without paying its mana cost.",
+   "job": "mana",
+   "also": [
+    "beat",
+    "flow",
+    "finish",
+    "combo"
+   ],
+   "quiz": true,
+   "role": "Makes every artifact tap for blue, and brings a large Construct.",
+   "partners": [
+    "Isochron Scepter",
+    "Dramatic Reversal",
+    "The One Ring"
+   ],
+   "bad": "Opponents remove Urza on sight, and the blue mana goes too.",
+   "without": "You lose the best way to turn colourless artifacts into blue mana."
+  },
+  {
+   "name": "Voltaic Key",
+   "qty": 1,
+   "cost": "{1}",
+   "mv": 1,
+   "type": "Artifact",
+   "text": "{1}, {T}: Untap target artifact.",
+   "job": "combo",
+   "also": [
+    "mana"
+   ],
+   "quiz": true,
+   "role": "Untaps your best rock, and loops with Rings and Metalworker.",
+   "partners": [
+    "Mana Vault",
+    "Grim Monolith",
+    "Rings of Brighthearth"
+   ],
+   "bad": "It does nothing without an artifact worth untapping.",
+   "without": "You lose cheap bursts from Mana Vault and Grim Monolith."
+  },
+  {
+   "name": "Walking Ballista",
+   "qty": 1,
+   "cost": "{X}{X}",
+   "mv": 0,
+   "type": "Artifact Creature — Construct",
+   "text": "This creature enters with X +1/+1 counters on it.\n{4}: Put a +1/+1 counter on this creature.\nRemove a +1/+1 counter from this creature: It deals 1 damage to any target.",
+   "job": "finish",
+   "also": [
+    "flow"
+   ],
+   "quiz": true,
+   "role": "The first finisher to look for: endless mana of any colour becomes damage to everyone.",
+   "partners": [
+    "Basalt Monolith",
+    "Fabricate",
+    "Tolaria West"
+   ],
+   "bad": "Put straight onto the battlefield, it has no counters and dies.",
+   "without": "You lose the cleanest win, and the only one that needs no blue and works the turn you cast it."
+  },
+  {
+   "name": "War Room",
+   "qty": 1,
+   "cost": "",
+   "mv": 0,
+   "type": "Land",
+   "text": "{T}: Add {C}.\n{3}, {T}, Pay life equal to the number of colors in your commanders' color identity: Draw a card.",
+   "job": "flow",
+   "also": [
+    "land"
+   ],
+   "quiz": true,
+   "role": "A land that draws a card for {3} and 1 life.",
+   "partners": [
+    "Basalt Monolith",
+    "Thran Dynamo"
+   ],
+   "bad": "It makes no blue, and drawing is slow.",
+   "without": "One fewer use for spare mana."
+  },
+  {
+   "name": "Whir of Invention",
+   "qty": 1,
+   "cost": "{X}{U}{U}{U}",
+   "mv": 3,
+   "type": "Instant",
+   "text": "Improvise (Your artifacts can help cast this spell. Each artifact you tap after you're done activating mana abilities pays for {1}.)\nSearch your library for an artifact card with mana value X or less, put it onto the battlefield, then shuffle.",
+   "job": "tutor",
+   "also": [],
+   "quiz": true,
+   "role": "An artifact onto the battlefield at instant speed, with artifacts helping to pay.",
+   "partners": [
+    "Rings of Brighthearth",
+    "Staff of Domination",
+    "Blightsteel Colossus"
+   ],
+   "bad": "It needs {U}{U}{U}. Ballista found this way dies.",
+   "without": "You lose your only instant-speed artifact tutor."
+  },
+  {
+   "name": "Whispersilk Cloak",
+   "qty": 1,
+   "cost": "{3}",
+   "mv": 3,
+   "type": "Artifact — Equipment",
+   "text": "Equipped creature can't be blocked and has shroud. (It can't be the target of spells or abilities.)\nEquip {2}",
+   "job": "protect",
+   "also": [
+    "beat"
+   ],
+   "quiz": true,
+   "role": "Makes one creature unblockable and hard to target.",
+   "partners": [
+    "Blightsteel Colossus",
+    "Sword of Feast and Famine"
+   ],
+   "bad": "Attach other equipment first, because shroud stops your own equips.",
+   "without": "You lose a way to connect with Blightsteel."
+  },
+  {
+   "name": "Wurmcoil Engine",
+   "qty": 1,
+   "cost": "{6}",
+   "mv": 6,
+   "type": "Artifact Creature — Phyrexian Wurm",
+   "text": "Deathtouch, lifelink\nWhen this creature dies, create a 3/3 colorless Phyrexian Wurm artifact creature token with deathtouch and a 3/3 colorless Phyrexian Wurm artifact creature token with lifelink.",
+   "job": "beat",
+   "also": [],
+   "quiz": true,
+   "role": "A lifelinking wall that leaves two bodies behind.",
+   "partners": [
+    "Lightning Greaves",
+    "Sculpting Steel"
+   ],
+   "bad": "Exile and bounce beat it cleanly.",
+   "without": "Attack decks race you more easily."
+  },
+  {
+   "name": "Island",
+   "qty": 20,
+   "cost": "",
+   "mv": 0,
+   "type": "Basic Land — Island",
+   "text": "({T}: Add {U}.)",
+   "job": "land",
+   "also": [],
+   "quiz": false,
+   "role": "Reliable blue, and the shared name Endless Atlas needs.",
+   "partners": [
+    "Endless Atlas",
+    "Mystic Sanctuary"
+   ],
+   "bad": "A hand of only Islands does nothing.",
+   "without": "Blue tutors, Jin, and Endless Atlas all get harder to use."
+  }
+ ],
+ "checklist": {
+  "blue": [
+   "Island",
+   "Seat of the Synod",
+   "Tolaria West",
+   "Mystic Sanctuary",
+   "Talon Gates of Madara",
+   "Mox Opal",
+   "Mox Diamond",
+   "Lotus Petal",
+   "Fellwar Stone",
+   "Arcane Signet"
+  ],
+  "blue_label": "Blue source",
+  "rock": [
+   "Sol Ring",
+   "Mana Vault",
+   "Grim Monolith",
+   "Basalt Monolith",
+   "Mox Opal",
+   "Mox Diamond",
+   "Lotus Petal",
+   "Fellwar Stone",
+   "Mind Stone",
+   "Thought Vessel",
+   "Arcane Signet",
+   "Everflowing Chalice"
+  ],
+  "tutor": [
+   "Fabricate",
+   "Whir of Invention",
+   "Reshape",
+   "Tezzeret the Seeker",
+   "Tezzeret, Cruel Captain",
+   "Mystical Tutor",
+   "Trinket Mage",
+   "Tribute Mage",
+   "Muddle the Mixture",
+   "Tolaria West",
+   "Urza's Saga"
+  ],
+  "engine": [
+   "The One Ring",
+   "Mystic Forge",
+   "Sensei's Divining Top",
+   "Karn, Scion of Urza",
+   "Sai, Master Thopterist",
+   "Skullclamp",
+   "Ugin, the Ineffable",
+   "Endless Atlas",
+   "Retrofitter Foundry",
+   "Shark Typhoon"
+  ],
+  "combo": [
+   "Basalt Monolith",
+   "Grim Monolith",
+   "Rings of Brighthearth",
+   "Power Artifact",
+   "Isochron Scepter",
+   "Dramatic Reversal",
+   "Metalworker",
+   "Staff of Domination"
+  ],
+  "pairs": [
+   {
+    "piece": "Basalt Monolith",
+    "tutor": "Fabricate"
+   },
+   {
+    "piece": "Basalt Monolith",
+    "tutor": "Whir of Invention"
+   },
+   {
+    "piece": "Basalt Monolith",
+    "tutor": "Reshape"
+   },
+   {
+    "piece": "Basalt Monolith",
+    "tutor": "Tezzeret the Seeker"
+   },
+   {
+    "piece": "Basalt Monolith",
+    "tutor": "Muddle the Mixture"
+   },
+   {
+    "piece": "Rings of Brighthearth",
+    "tutor": "Fabricate"
+   },
+   {
+    "piece": "Rings of Brighthearth",
+    "tutor": "Whir of Invention"
+   },
+   {
+    "piece": "Rings of Brighthearth",
+    "tutor": "Reshape"
+   },
+   {
+    "piece": "Rings of Brighthearth",
+    "tutor": "Tezzeret the Seeker"
+   },
+   {
+    "piece": "Power Artifact",
+    "tutor": "Fabricate"
+   },
+   {
+    "piece": "Power Artifact",
+    "tutor": "Whir of Invention"
+   },
+   {
+    "piece": "Power Artifact",
+    "tutor": "Reshape"
+   },
+   {
+    "piece": "Power Artifact",
+    "tutor": "Tezzeret the Seeker"
+   },
+   {
+    "piece": "Power Artifact",
+    "tutor": "Muddle the Mixture"
+   },
+   {
+    "piece": "Power Artifact",
+    "tutor": "Tribute Mage"
+   },
+   {
+    "piece": "Grim Monolith",
+    "tutor": "Muddle the Mixture"
+   },
+   {
+    "piece": "Isochron Scepter",
+    "tutor": "Muddle the Mixture"
+   },
+   {
+    "piece": "Isochron Scepter",
+    "tutor": "Mystical Tutor"
+   },
+   {
+    "piece": "Dramatic Reversal",
+    "tutor": "Fabricate"
+   },
+   {
+    "piece": "Dramatic Reversal",
+    "tutor": "Whir of Invention"
+   },
+   {
+    "piece": "Dramatic Reversal",
+    "tutor": "Reshape"
+   },
+   {
+    "piece": "Dramatic Reversal",
+    "tutor": "Tezzeret the Seeker"
+   },
+   {
+    "piece": "Dramatic Reversal",
+    "tutor": "Muddle the Mixture"
+   },
+   {
+    "piece": "Dramatic Reversal",
+    "tutor": "Tribute Mage"
+   },
+   {
+    "piece": "Metalworker",
+    "tutor": "Fabricate"
+   },
+   {
+    "piece": "Metalworker",
+    "tutor": "Whir of Invention"
+   },
+   {
+    "piece": "Metalworker",
+    "tutor": "Reshape"
+   },
+   {
+    "piece": "Metalworker",
+    "tutor": "Tezzeret the Seeker"
+   },
+   {
+    "piece": "Staff of Domination",
+    "tutor": "Fabricate"
+   },
+   {
+    "piece": "Staff of Domination",
+    "tutor": "Whir of Invention"
+   },
+   {
+    "piece": "Staff of Domination",
+    "tutor": "Reshape"
+   },
+   {
+    "piece": "Staff of Domination",
+    "tutor": "Tezzeret the Seeker"
+   }
+  ],
+  "lands": {
+   "min": 2,
+   "rocks_for_one": 2,
+   "max": 5
+  },
+  "weak_blue": [
+   "Mox Opal",
+   "Lotus Petal"
+  ],
+  "not_for_one": [
+   "Mox Diamond"
+  ],
+  "no_blue_ok": [
+   [
+    "Urza's Mine",
+    "Urza's Power Plant",
+    "Urza's Tower"
+   ]
+  ],
+  "note": "Land rule: keep two to five lands. Keep one only with two or more cheap rocks."
+ },
+ "hands": [
+  {
+   "id": "h01",
+   "cards": [
+    "Island",
+    "Island",
+    "Ancient Tomb",
+    "Sol Ring",
+    "Sapphire Medallion",
+    "Fabricate",
+    "Sensei's Divining Top"
+   ],
+   "call": "keep",
+   "plan": "Turn 1: Ancient Tomb, Sol Ring, Sapphire Medallion and Top. Turn 2: Island, Fabricate for two mana, and three left to cast what you find.",
+   "why": "It has blue, fast mana, a tutor and Top. This is the shape the deck wants.",
+   "open": false
+  },
+  {
+   "id": "h02",
+   "cards": [
+    "Ancient Tomb",
+    "Urza's Mine",
+    "War Room",
+    "Sol Ring",
+    "Basalt Monolith",
+    "Fabricate",
+    "Whir of Invention"
+   ],
+   "call": "ship",
+   "plan": "You could play the rocks and draw slowly with War Room.",
+   "why": "It looks fast, but no card here makes blue, so both tutors are stuck. This is the classic trap hand.",
+   "open": false
+  },
+  {
+   "id": "h03",
+   "cards": [
+    "Island",
+    "Island",
+    "Island",
+    "Academy Ruins",
+    "Basalt Monolith",
+    "Fabricate",
+    "Snap"
+   ],
+   "call": "keep",
+   "plan": "Turn 3: Basalt Monolith. Turn 4: Fabricate for Rings of Brighthearth.",
+   "why": "You hold a combo piece and a tutor for its partner. You are one finisher away from winning.",
+   "open": false
+  },
+  {
+   "id": "h04",
+   "cards": [
+    "Island",
+    "Island",
+    "Island",
+    "Island",
+    "Ancient Tomb",
+    "Urza's Saga",
+    "Tolaria West"
+   ],
+   "call": "ship",
+   "plan": "Urza's Saga finds Sol Ring a few turns in, and Tolaria West can find a mana value 0 card.",
+   "why": "Seven lands and no spells. Saga and Tolaria West are tutors, but one Sol Ring on turn 4 is not worth keeping no action.",
+   "open": false
+  },
+  {
+   "id": "h05",
+   "cards": [
+    "Urza's Mine",
+    "Urza's Power Plant",
+    "Urza's Tower",
+    "Thran Dynamo",
+    "Wurmcoil Engine",
+    "Steel Hellkite",
+    "Karn Liberated"
+   ],
+   "call": "keep",
+   "plan": "Turn 3: seven mana. Cast Thran Dynamo, then use its three for Wurmcoil Engine. Turn 4: ten mana, for Karn Liberated.",
+   "why": "This is the exception to shipping a hand with no blue. All three Urza lands make seven mana on turn 3, and every card here is colourless, so you cast a huge threat each turn while you draw toward blue.",
+   "open": false
+  },
+  {
+   "id": "h06",
+   "cards": [
+    "Island",
+    "Mox Opal",
+    "Sol Ring",
+    "Mana Vault",
+    "Voltaic Key",
+    "Grim Monolith",
+    "Tribute Mage"
+   ],
+   "call": "keep",
+   "plan": "Turn 1: Island, Sol Ring, Mana Vault, Mox Opal, and Tribute Mage the same turn to find Isochron Scepter.",
+   "why": "One land is enough here: Sol Ring and Mana Vault turn on Mox Opal, which makes your second blue source.",
+   "open": false
+  },
+  {
+   "id": "h07",
+   "cards": [
+    "Island",
+    "Fabricate",
+    "Reshape",
+    "Whir of Invention",
+    "Stroke of Genius",
+    "Force of Will",
+    "Thran Dynamo"
+   ],
+   "call": "ship",
+   "plan": "You need to draw two more lands before anything happens.",
+   "why": "Three tutors look strong, but with one land and no cheap rock you cannot cast them. Keep one land only when cheap rocks make up for it.",
+   "open": false
+  },
+  {
+   "id": "h08",
+   "cards": [
+    "Island",
+    "Island",
+    "Island",
+    "Arcane Signet",
+    "Mind Stone",
+    "Urza, Lord High Artificer",
+    "The One Ring"
+   ],
+   "call": "keep",
+   "plan": "Turn 2: Arcane Signet. Turn 3: Urza or The One Ring. Turn 4: the other.",
+   "why": "Blue, two cheap rocks and a draw engine. You have no tutor, but The One Ring finds one.",
+   "open": false
+  },
+  {
+   "id": "h09",
+   "cards": [
+    "Island",
+    "Island",
+    "Island",
+    "Temple of the False God",
+    "Myr Battlesphere",
+    "Blightsteel Colossus",
+    "Karn Liberated"
+   ],
+   "call": "ship",
+   "plan": "Nothing to cast until turn 6 at best.",
+   "why": "Every spell costs seven or more, and Temple of the False God helps only from your fifth land.",
+   "open": false
+  },
+  {
+   "id": "h10",
+   "cards": [
+    "Island",
+    "Tolaria West",
+    "Ancient Tomb",
+    "Isochron Scepter",
+    "Muddle the Mixture",
+    "Arcane Signet",
+    "Fellwar Stone"
+   ],
+   "call": "keep",
+   "plan": "Turns 1 and 2: lands and rocks. Then transmute Muddle the Mixture for Dramatic Reversal. Keep the Scepter in hand until you have it. You need one more mana from a rock before the loop gains anything.",
+   "why": "A combo piece plus the tutor for its partner. Do not play the Scepter early: it takes its instant as it enters.",
+   "open": false
+  },
+  {
+   "id": "h11",
+   "cards": [
+    "Ancient Tomb",
+    "War Room",
+    "Fellwar Stone",
+    "Mind Stone",
+    "Trinket Mage",
+    "Rings of Brighthearth",
+    "Mystic Forge"
+   ],
+   "call": "keep",
+   "plan": "Turn 1: Ancient Tomb and Fellwar Stone. Turn 2: War Room and four mana, for Mystic Forge, or Trinket Mage if Fellwar makes blue.",
+   "why": "Mystic Forge on turn 2 is strong even if Fellwar Stone never makes blue, because it casts your many artifacts from the top of your library.",
+   "open": false
+  },
+  {
+   "id": "h12",
+   "cards": [
+    "Island",
+    "Island",
+    "Island",
+    "Island",
+    "Mystic Sanctuary",
+    "Force of Will",
+    "Mana Drain"
+   ],
+   "call": "ship",
+   "plan": "Play lands and counter things.",
+   "why": "The counterspells protect a plan this hand does not have: no rock, tutor or engine. Five lands and two answers will not win a four-player game.",
+   "open": false
+  },
+  {
+   "id": "h13",
+   "cards": [
+    "Island",
+    "Island",
+    "Urza's Saga",
+    "Foundry Inspector",
+    "Metalworker",
+    "Retrofitter Foundry",
+    "Sensei's Divining Top"
+   ],
+   "call": "keep",
+   "plan": "Turn 1: Top or Foundry. Turn 2: Urza's Saga. Turn 3: Foundry Inspector or Metalworker, with Saga finding Sol Ring on turn 4.",
+   "why": "There is no rock yet, but Saga finds one. The cheap artifacts also power Metalworker.",
+   "open": false
+  },
+  {
+   "id": "h14",
+   "cards": [
+    "Mox Diamond",
+    "Island",
+    "Island",
+    "Academy Ruins",
+    "Power Artifact",
+    "Reshape",
+    "Etherium Sculptor"
+   ],
+   "call": "keep",
+   "plan": "Discard Academy Ruins to Mox Diamond and cast Etherium Sculptor. Later, Reshape away a spare artifact for a Monolith and enchant it.",
+   "why": "You hold the piece that is hardest to find, Power Artifact, and a tutor for its partner.",
+   "open": false
+  },
+  {
+   "id": "h15",
+   "cards": [
+    "Island",
+    "Blightsteel Colossus",
+    "Batterskull",
+    "Stroke of Genius",
+    "Whispersilk Cloak",
+    "Unwinding Clock",
+    "Karn, Legacy Reforged"
+   ],
+   "call": "ship",
+   "plan": "Nothing to cast for several turns.",
+   "why": "One land, no cheap rock and no tutor. Everything here is for later in the game.",
+   "open": false
+  }
+ ],
+ "third": {
+  "title": "Find the missing piece",
+  "intro": "Decide what this turn needs. If a tutor is involved, check that it can find your pick.",
+  "items": [
+   {
+    "id": "m01",
+    "board": [
+     "Basalt Monolith"
+    ],
+    "hand": [
+     "Walking Ballista"
+    ],
+    "mana": "Plenty of mana, blue included.",
+    "tutor": "Fabricate",
+    "question": "What do you fetch?",
+    "options": [
+     "Power Artifact",
+     "Rings of Brighthearth",
+     "Grim Monolith",
+     "Rocket Launcher"
+    ],
+    "best": "Rings of Brighthearth",
+    "ok": [],
+    "why": "Untapping Basalt Monolith costs {3} and copying that costs {2}. You spend five and make six each pass. Ballista is already in hand to finish.",
+    "wrong": {
+     "Power Artifact": "It is an Aura, not an artifact, so Fabricate cannot find it.",
+     "Grim Monolith": "A second Monolith is more mana, but not a loop.",
+     "Rocket Launcher": "You already hold a finisher. The loop is what is missing."
+    },
+    "open": false
+   },
+   {
+    "id": "m02",
+    "board": [
+     "Basalt Monolith"
+    ],
+    "hand": [
+     "Walking Ballista"
+    ],
+    "mana": "Plenty of mana, blue included.",
+    "tutor": "Muddle the Mixture",
+    "question": "You transmute Muddle. What do you fetch?",
+    "options": [
+     "Power Artifact",
+     "Rings of Brighthearth",
+     "Grim Monolith",
+     "Dramatic Reversal"
+    ],
+    "best": "Power Artifact",
+    "ok": [],
+    "why": "With Power Artifact on it, Basalt Monolith untaps for {1} and makes three.",
+    "wrong": {
+     "Rings of Brighthearth": "Right partner, wrong tutor: Rings has mana value 3, and Muddle finds only 2.",
+     "Grim Monolith": "Legal, but two Monoliths do not loop.",
+     "Dramatic Reversal": "It belongs to the Isochron Scepter line, which you have not started."
+    },
+    "open": false
+   },
+   {
+    "id": "m03",
+    "board": [
+     "Grim Monolith"
+    ],
+    "hand": [
+     "Walking Ballista"
+    ],
+    "mana": "Plenty of mana, blue included.",
+    "tutor": "Muddle the Mixture",
+    "question": "You transmute Muddle. What do you fetch?",
+    "options": [
+     "Power Artifact",
+     "Basalt Monolith",
+     "Rings of Brighthearth",
+     "Isochron Scepter"
+    ],
+    "best": "Power Artifact",
+    "ok": [],
+    "why": "Grim Monolith then untaps for {2} and makes three. Muddle is the only card in the deck that can find Power Artifact.",
+    "wrong": {
+     "Rings of Brighthearth": "Muddle cannot find it, and Grim Monolith with Rings only breaks even: six in, six out.",
+     "Basalt Monolith": "It has mana value 3, and it does not loop with Grim Monolith.",
+     "Isochron Scepter": "That starts a different line that needs another card."
+    },
+    "open": false
+   },
+   {
+    "id": "m04",
+    "board": [
+     "Sol Ring",
+     "Arcane Signet",
+     "Fellwar Stone"
+    ],
+    "hand": [
+     "Isochron Scepter",
+     "Walking Ballista"
+    ],
+    "mana": "You draw the card next turn.",
+    "tutor": "Mystical Tutor",
+    "question": "What do you fetch?",
+    "options": [
+     "Force of Will",
+     "Snap",
+     "Stroke of Genius",
+     "Dramatic Reversal"
+    ],
+    "best": "Dramatic Reversal",
+    "ok": [],
+    "why": "Hold the Scepter until you draw Reversal, then exile it as the Scepter enters. Your rocks make four, and each pass costs two.",
+    "wrong": {
+     "Stroke of Genius": "You already have a finisher. The loop is what is missing.",
+     "Force of Will": "Protection comes after you have something to protect.",
+     "Snap": "It fits on the Scepter, but untaps only lands."
+    },
+    "open": false
+   },
+   {
+    "id": "m05",
+    "board": [
+     "Sol Ring",
+     "Mind Stone",
+     "Thought Vessel"
+    ],
+    "hand": [
+     "Dramatic Reversal",
+     "Walking Ballista"
+    ],
+    "mana": "Plenty of mana, blue included.",
+    "tutor": "Tribute Mage",
+    "question": "What do you fetch?",
+    "options": [
+     "Umezawa's Jitte",
+     "Power Artifact",
+     "Grim Monolith",
+     "Isochron Scepter"
+    ],
+    "best": "Isochron Scepter",
+    "ok": [],
+    "why": "The rocks make four and the Scepter costs two, so each pass gains two.",
+    "wrong": {
+     "Grim Monolith": "Strong mana, but it leaves Dramatic Reversal without its partner.",
+     "Umezawa's Jitte": "A fair-game card when you are one card from winning.",
+     "Power Artifact": "It is not an artifact, so Tribute Mage cannot find it."
+    },
+    "open": false
+   },
+   {
+    "id": "m06",
+    "board": [
+     "Basalt Monolith",
+     "Rings of Brighthearth"
+    ],
+    "hand": [],
+    "mana": "Endless colourless mana. The Mage is on the battlefield.",
+    "tutor": "Trinket Mage",
+    "question": "You want to win this turn. What do you fetch?",
+    "options": [
+     "Walking Ballista",
+     "Rocket Launcher",
+     "Skullclamp",
+     "Sol Ring"
+    ],
+    "best": "Walking Ballista",
+    "ok": [],
+    "why": "In the library, Ballista has mana value 0. It goes to your hand, so you can cast it with a huge X.",
+    "wrong": {
+     "Sol Ring": "You already have endless mana.",
+     "Rocket Launcher": "It has mana value 4, and it could not be used this turn.",
+     "Skullclamp": "Cards are useful, but Ballista wins now."
+    },
+    "open": false
+   },
+   {
+    "id": "m07",
+    "board": [
+     "Basalt Monolith",
+     "Rings of Brighthearth"
+    ],
+    "hand": [],
+    "mana": "Endless colourless mana. Tezzeret has 4 loyalty.",
+    "tutor": "Tezzeret the Seeker",
+    "question": "You want to win this turn. What do you fetch?",
+    "options": [
+     "Staff of Domination",
+     "Walking Ballista",
+     "Rocket Launcher",
+     "Mystic Forge"
+    ],
+    "best": "Staff of Domination",
+    "ok": [],
+    "why": "Pay {5} to draw and {1} to untap the Staff, again and again. Draw until you find Walking Ballista, then cast it from hand.",
+    "wrong": {
+     "Walking Ballista": "Tezzeret puts it straight onto the battlefield with no counters, so it dies.",
+     "Rocket Launcher": "You must control it from the start of your turn, so it wins next turn at best.",
+     "Mystic Forge": "It stops at the first card you cannot cast, so it may not reach a win this turn."
+    },
+    "open": false
+   },
+   {
+    "id": "m08",
+    "board": [
+     "Basalt Monolith",
+     "Rings of Brighthearth"
+    ],
+    "hand": [],
+    "mana": "Endless colourless mana.",
+    "tutor": "Fabricate",
+    "question": "You want to win this turn. What do you fetch?",
+    "options": [
+     "Blightsteel Colossus",
+     "Staff of Domination",
+     "Walking Ballista",
+     "Rocket Launcher"
+    ],
+    "best": "Walking Ballista",
+    "ok": [
+     "Staff of Domination"
+    ],
+    "why": "It goes to your hand, so you cast it with a huge X. It needs no blue mana.",
+    "wrong": {
+     "Rocket Launcher": "You must control it from the start of your turn, so it cannot win now.",
+     "Blightsteel Colossus": "It cannot attack this turn, and it kills only one player."
+    },
+    "open": false
+   },
+   {
+    "id": "m09",
+    "board": [
+     "Basalt Monolith",
+     "Rings of Brighthearth"
+    ],
+    "hand": [],
+    "mana": "Endless colourless mana. You also have {U}{U} for the transmute.",
+    "tutor": "Tolaria West",
+    "question": "You want to win this turn. What do you fetch?",
+    "options": [
+     "Mox Opal",
+     "Walking Ballista",
+     "Pact of Negation",
+     "Stroke of Genius"
+    ],
+    "best": "Walking Ballista",
+    "ok": [],
+    "why": "Its mana value in the library is 0, so a land becomes your finisher.",
+    "wrong": {
+     "Pact of Negation": "It protects a win you do not have yet.",
+     "Mox Opal": "You have mana already.",
+     "Stroke of Genius": "It is a finisher, but its mana value is 3."
+    },
+    "open": false
+   },
+   {
+    "id": "m10",
+    "board": [
+     "Basalt Monolith",
+     "Rings of Brighthearth"
+    ],
+    "hand": [
+     "Walking Ballista",
+     "Trinket Mage"
+    ],
+    "mana": "Enough to transmute and still start the loop.",
+    "tutor": "Tolaria West",
+    "question": "An opponent has blue mana open. What do you fetch?",
+    "options": [
+     "Ancient Tomb",
+     "Mox Opal",
+     "Pact of Negation",
+     "Force of Will"
+    ],
+    "best": "Pact of Negation",
+    "ok": [],
+    "why": "You win this turn, so the bill at your next upkeep never comes. You said you would wait a turn or two for a counterspell, and this finds one now.",
+    "wrong": {
+     "Force of Will": "It has mana value 5, so Tolaria West cannot find it.",
+     "Ancient Tomb": "You have enough mana.",
+     "Mox Opal": "You have enough mana."
+    },
+    "open": false
+   },
+   {
+    "id": "m11",
+    "board": [
+     "Island",
+     "Island"
+    ],
+    "hand": [
+     "Fabricate",
+     "Basalt Monolith"
+    ],
+    "mana": "Chapter III is resolving.",
+    "tutor": "Urza's Saga",
+    "question": "Which one can Urza's Saga not find?",
+    "options": [
+     "Mana Vault",
+     "Sensei's Divining Top",
+     "Walking Ballista",
+     "Everflowing Chalice"
+    ],
+    "best": "Walking Ballista",
+    "ok": [],
+    "why": "Saga looks at the printed cost, which must be {0} or {1}. Ballista costs {X}{X}.",
+    "wrong": {
+     "Everflowing Chalice": "Saga can find it: it costs {0}. But it arrives with no counters.",
+     "Mana Vault": "Saga can find it: it costs {1}.",
+     "Sensei's Divining Top": "Saga can find it: it costs {1}."
+    },
+    "open": false
+   },
+   {
+    "id": "m12",
+    "board": [
+     "Metalworker"
+    ],
+    "hand": [
+     "Wurmcoil Engine",
+     "Steel Hellkite",
+     "Sculpting Steel"
+    ],
+    "mana": "Metalworker can tap this turn, and you can pay for what you find.",
+    "tutor": "Fabricate",
+    "question": "What do you fetch?",
+    "options": [
+     "Staff of Domination",
+     "Rings of Brighthearth",
+     "Thran Dynamo",
+     "Voltaic Key"
+    ],
+    "best": "Staff of Domination",
+    "ok": [],
+    "why": "Metalworker shows three artifacts for six mana. Untapping both costs four, so each pass gains two.",
+    "wrong": {
+     "Voltaic Key": "Key needs Rings of Brighthearth as well.",
+     "Rings of Brighthearth": "Rings needs a Key as well.",
+     "Thran Dynamo": "More mana, but no loop."
+    },
+    "open": false
+   },
+   {
+    "id": "m13",
+    "board": [
+     "Metalworker",
+     "Voltaic Key"
+    ],
+    "hand": [
+     "Wurmcoil Engine",
+     "Myr Battlesphere"
+    ],
+    "mana": "Metalworker can tap this turn, and you can pay for what you find.",
+    "tutor": "Fabricate",
+    "question": "What do you fetch?",
+    "options": [
+     "Staff of Domination",
+     "Basalt Monolith",
+     "Rings of Brighthearth",
+     "Galvanic Key"
+    ],
+    "best": "Rings of Brighthearth",
+    "ok": [],
+    "why": "Metalworker makes four. Key costs {1} and Rings {2}: one untaps Metalworker, the copy untaps Key. Each pass gains one.",
+    "wrong": {
+     "Staff of Domination": "With only two artifacts in hand it breaks even: four in, four out.",
+     "Galvanic Key": "A second Key does not close the loop.",
+     "Basalt Monolith": "It needs Rings or Power Artifact too."
+    },
+    "open": false
+   },
+   {
+    "id": "m14",
+    "board": [
+     "Sensei's Divining Top",
+     "Mystic Forge"
+    ],
+    "hand": [],
+    "mana": "Enough to cast what you find, but not endless mana.",
+    "tutor": "Fabricate",
+    "question": "You want to draw your library. What do you fetch?",
+    "options": [
+     "Foundry Inspector",
+     "Skullclamp",
+     "Etherium Sculptor",
+     "Voltaic Key"
+    ],
+    "best": "Foundry Inspector",
+    "ok": [
+     "Etherium Sculptor"
+    ],
+    "why": "Top costs {0}. Tap it to draw, it goes on top, and Mystic Forge casts it again for free.",
+    "wrong": {
+     "Voltaic Key": "It gives one extra draw, but Top still costs {1} each time and Key stays tapped.",
+     "Skullclamp": "There are no creatures to use it on."
+    },
+    "open": false
+   },
+   {
+    "id": "m15",
+    "board": [
+     "Jin-Gitaxias, Progress Tyrant"
+    ],
+    "hand": [
+     "Walking Ballista"
+    ],
+    "mana": "Plenty of mana, blue included.",
+    "tutor": "Fabricate",
+    "question": "Jin copies Fabricate, so you find two cards. Which two?",
+    "options": [
+     "Rings of Brighthearth and Staff of Domination",
+     "Basalt Monolith and Rings of Brighthearth",
+     "Grim Monolith and Rings of Brighthearth",
+     "Basalt Monolith and Power Artifact"
+    ],
+    "best": "Basalt Monolith and Rings of Brighthearth",
+    "ok": [],
+    "why": "Together they are a complete loop, and Ballista is already in hand.",
+    "wrong": {
+     "Basalt Monolith and Power Artifact": "Power Artifact is not an artifact, so Fabricate cannot find it.",
+     "Grim Monolith and Rings of Brighthearth": "This pair only breaks even: six in, six out.",
+     "Rings of Brighthearth and Staff of Domination": "Neither starts a loop without Basalt Monolith or Metalworker."
+    },
+    "open": false
+   },
+   {
+    "id": "m16",
+    "board": [
+     "Sol Ring",
+     "Mind Stone",
+     "Thought Vessel"
+    ],
+    "hand": [
+     "Fabricate",
+     "Whir of Invention",
+     "Wurmcoil Engine"
+    ],
+    "mana": "Colourless only, and no land in hand.",
+    "tutor": "Tezzeret, Cruel Captain",
+    "question": "You use -3. What do you fetch?",
+    "options": [
+     "Mox Opal",
+     "Mox Diamond",
+     "Lotus Petal",
+     "Skullclamp",
+     "Arcane Signet"
+    ],
+    "best": "Mox Opal",
+    "ok": [
+     "Lotus Petal"
+    ],
+    "why": "You control three artifacts, so it makes blue every turn. Your first need is a blue source.",
+    "wrong": {
+     "Mox Diamond": "You have no land to discard, so it goes to the graveyard.",
+     "Arcane Signet": "It has mana value 2, and this Tezzeret finds 1 or less.",
+     "Skullclamp": "It does not help you cast the blue cards in your hand."
+    },
+    "open": false
+   },
+   {
+    "id": "m17",
+    "board": [
+     "Basalt Monolith",
+     "Rings of Brighthearth"
+    ],
+    "hand": [
+     "Walking Ballista",
+     "Tribute Mage"
+    ],
+    "mana": "It is the end of an opponent's turn, and you draw the card on yours.",
+    "tutor": "Mystical Tutor",
+    "question": "The opponents have blue mana open. What do you fetch?",
+    "options": [
+     "Stroke of Genius",
+     "Dramatic Reversal",
+     "Fabricate",
+     "Force of Will"
+    ],
+    "best": "Force of Will",
+    "ok": [],
+    "why": "You have the loop and the finisher, so protection is what is missing. Tribute Mage is the blue card to exile.",
+    "wrong": {
+     "Stroke of Genius": "You already have a finisher.",
+     "Dramatic Reversal": "It belongs to another line, and yours is complete.",
+     "Fabricate": "You are not missing an artifact."
+    },
+    "open": false
+   },
+   {
+    "id": "m18",
+    "board": [],
+    "hand": [
+     "Jin-Gitaxias, Progress Tyrant",
+     "Fabricate",
+     "Sol Ring"
+    ],
+    "mana": "Enough for all three this turn.",
+    "tutor": "",
+    "question": "In what order do you cast them?",
+    "options": [
+     "Jin, Fabricate, Sol Ring",
+     "Fabricate, Jin, Sol Ring",
+     "Jin, Sol Ring, Fabricate"
+    ],
+    "best": "Jin, Fabricate, Sol Ring",
+    "ok": [],
+    "why": "Jin copies only the first artifact, instant or sorcery you cast after Jin lands. Make it the one you most want twice.",
+    "wrong": {
+     "Fabricate, Jin, Sol Ring": "Fabricate comes too early to be copied, so Jin doubles Sol Ring instead.",
+     "Jin, Sol Ring, Fabricate": "Sol Ring takes the copy, and Fabricate finds only one card."
+    },
+    "open": false
+   },
+   {
+    "id": "m19",
+    "board": [
+     "Lightning Greaves"
+    ],
+    "hand": [],
+    "mana": "Enough for X = 12, with {U}{U}{U}.",
+    "tutor": "Whir of Invention",
+    "question": "One opponent is left, with 35 life and no creatures. What do you fetch?",
+    "options": [
+     "Blightsteel Colossus",
+     "Rings of Brighthearth",
+     "Walking Ballista",
+     "Wurmcoil Engine"
+    ],
+    "best": "Blightsteel Colossus",
+    "ok": [],
+    "why": "Lightning Greaves equips for {0} and gives haste. Eleven infect damage is more than the ten poison you need.",
+    "wrong": {
+     "Wurmcoil Engine": "Six damage is not enough to win now.",
+     "Walking Ballista": "It arrives with no counters and dies.",
+     "Rings of Brighthearth": "You have nothing for it to loop with."
+    },
+    "open": false
+   },
+   {
+    "id": "m20",
+    "board": [
+     "Thran Dynamo",
+     "Arcane Signet"
+    ],
+    "hand": [
+     "Isochron Scepter",
+     "Walking Ballista"
+    ],
+    "mana": "Plenty of mana, blue included.",
+    "tutor": "Muddle the Mixture",
+    "question": "You transmute Muddle. What do you fetch?",
+    "options": [
+     "Mana Drain",
+     "Snap",
+     "Dramatic Reversal",
+     "Power Artifact"
+    ],
+    "best": "Dramatic Reversal",
+    "ok": [],
+    "why": "It goes to your hand, ready to exile when you cast the Scepter. Your rocks make four, and each pass costs two.",
+    "wrong": {
+     "Power Artifact": "You have no Monolith to put it on.",
+     "Mana Drain": "It protects a combo that is still one card short.",
+     "Snap": "It fits on the Scepter, but untaps only lands."
+    },
+    "open": false
+   },
+   {
+    "id": "m21",
+    "board": [
+     "Mind Stone",
+     "Arcane Signet"
+    ],
+    "hand": [
+     "Power Artifact",
+     "Walking Ballista"
+    ],
+    "mana": "X can be up to 3, with {U}{U} left for Power Artifact.",
+    "tutor": "Reshape",
+    "question": "You sacrifice Mind Stone. What do you fetch?",
+    "options": [
+     "Mana Vault",
+     "Basalt Monolith",
+     "Rings of Brighthearth",
+     "Grim Monolith"
+    ],
+    "best": "Basalt Monolith",
+    "ok": [
+     "Grim Monolith"
+    ],
+    "why": "With Power Artifact it gains two mana each pass.",
+    "wrong": {
+     "Rings of Brighthearth": "It needs Basalt Monolith on the battlefield.",
+     "Mana Vault": "Its only untap is an upkeep trigger, so Power Artifact does nothing for it."
+    },
+    "open": false
+   },
+   {
+    "id": "m22",
+    "board": [],
+    "hand": [
+     "Grim Monolith"
+    ],
+    "mana": "The Mage has just entered.",
+    "tutor": "Tribute Mage",
+    "question": "Which one can Tribute Mage not find?",
+    "options": [
+     "Power Artifact",
+     "Sapphire Medallion",
+     "Isochron Scepter",
+     "Galvanic Key"
+    ],
+    "best": "Power Artifact",
+    "ok": [],
+    "why": "It costs two, but it is an Aura and not an artifact. Only Muddle the Mixture finds it.",
+    "wrong": {
+     "Isochron Scepter": "The Mage can find it: an artifact with mana value 2.",
+     "Galvanic Key": "The Mage can find it: an artifact with mana value 2.",
+     "Sapphire Medallion": "The Mage can find it: an artifact with mana value 2."
+    },
+    "open": false
+   },
+   {
+    "id": "m23",
+    "board": [
+     "Karn, Legacy Reforged",
+     "Endless Atlas",
+     "Walking Ballista",
+     "Sol Ring",
+     "Mind Stone",
+     "Thought Vessel"
+    ],
+    "hand": [
+     "Fabricate",
+     "Karn Liberated"
+    ],
+    "mana": "Six mana from Karn, Legacy Reforged's upkeep trigger. Your rocks and lands are tapped.",
+    "tutor": "",
+    "question": "What can you spend it on?",
+    "options": [
+     "Walking Ballista's {4} ability",
+     "Fabricate",
+     "Jin-Gitaxias from the command zone"
+    ],
+    "best": "Walking Ballista's {4} ability",
+    "ok": [],
+    "why": "That mana can pay for artifact spells and any ability. It cannot cast nonartifact spells.",
+    "wrong": {
+     "Fabricate": "It is a sorcery, not an artifact spell.",
+     "Jin-Gitaxias from the command zone": "Jin is not an artifact."
+    },
+    "open": false
+   },
+   {
+    "id": "m24",
+    "board": [
+     "Island",
+     "Island",
+     "Island"
+    ],
+    "hand": [
+     "Stroke of Genius",
+     "Wurmcoil Engine",
+     "Force of Will"
+    ],
+    "mana": "Turn 3, and you have no rocks.",
+    "tutor": "Trinket Mage",
+    "question": "What do you fetch?",
+    "options": [
+     "Sol Ring",
+     "Mana Vault",
+     "Walking Ballista",
+     "Skullclamp"
+    ],
+    "best": "Sol Ring",
+    "ok": [
+     "Mana Vault"
+    ],
+    "why": "Two extra mana every turn: with land drops, five mana on turn 4 and seven on turn 5 for Jin. Mana Vault is close, since it casts Wurmcoil Engine on turn 4, but it gives that mana only once.",
+    "wrong": {
+     "Walking Ballista": "A finisher is the last thing you need, and you have no loop yet.",
+     "Skullclamp": "It wants small creatures, and you have only the Mage."
+    },
+    "open": false
+   },
+   {
+    "id": "m25",
+    "board": [
+     "Basalt Monolith",
+     "Rings of Brighthearth"
+    ],
+    "hand": [
+     "Walking Ballista"
+    ],
+    "mana": "Enough to start the loop.",
+    "tutor": "",
+    "question": "You can win this turn, but an opponent has blue mana open and you have no counterspell. What do you do?",
+    "options": [
+     "Wait a turn or two for a counterspell, then go",
+     "Wait until you have a counterspell, however long it takes",
+     "Go now"
+    ],
+    "best": "Wait a turn or two for a counterspell, then go",
+    "ok": [],
+    "why": "This is your own rule for this deck: wait for protection, but only briefly.",
+    "wrong": {
+     "Go now": "One counterspell on Ballista can cost you the game.",
+     "Wait until you have a counterspell, however long it takes": "You said a turn or two. Waiting longer gives three opponents time to win or break up the loop."
+    },
+    "open": false
+   },
+   {
+    "id": "m26",
+    "board": [
+     "Basalt Monolith",
+     "Rings of Brighthearth"
+    ],
+    "hand": [
+     "Stroke of Genius"
+    ],
+    "mana": "Endless colourless mana. You also have one {U}.",
+    "tutor": "",
+    "question": "Three opponents are left, and Jin is not out. What do you do with Stroke of Genius?",
+    "options": [
+     "Make one opponent draw their library",
+     "Draw most of your own library, find Ballista and win",
+     "Hold it for a later turn"
+    ],
+    "best": "Draw most of your own library, find Ballista and win",
+    "ok": [],
+    "why": "Stop before your library is empty. Then cast Walking Ballista with endless mana and finish all three opponents.",
+    "wrong": {
+     "Make one opponent draw their library": "That leaves two opponents. You said you do this only when it leaves one.",
+     "Hold it for a later turn": "You can win now, and waiting risks losing the loop."
+    },
+    "open": false
+   }
+  ]
+ }
+}

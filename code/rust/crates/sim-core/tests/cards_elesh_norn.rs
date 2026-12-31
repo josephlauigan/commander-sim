@@ -551,9 +551,8 @@ fn blanked_mithril_coat_must_not_prompt_for_target() {
 fn opponent_elesh_does_not_remove_genesis_hydra_as_enters_counters() {
     let mut g = tbl();
     elesh_opp(&mut g);
-    g.last_x = 4;
     let c = take(&mut g, P0, "Genesis Hydra");
-    let hydra = zones::enter(&mut g, P0, c, zones::Enter { was_cast: true, ..Default::default() }).unwrap();
+    let hydra = zones::enter(&mut g, P0, c, zones::Enter { was_cast: true, x: 4, ..Default::default() }).unwrap();
     assert_eq!(g.perm(hydra).plus, 4, "enters with X counters is a replacement, not an enters trigger");
 }
 

@@ -114,9 +114,7 @@ fn siege_fodder(g: &Game, p: PlayerId, src: PermId, any: bool) -> Option<PermId>
 /// protected from the source's colours
 pub fn ping_legal(g: &Game, p: PlayerId, src: PermId, t: Tgt) -> bool {
     match t {
-        Tgt::Player(q) => {
-            g.player(q).alive && (q == p || !crate::engine::values::player_hexproof_from(g, q, colors_of(g, src)))
-        }
+        Tgt::Player(q) => crate::engine::values::may_target_player(g, p, q, colors_of(g, src)),
         Tgt::Perm(m) => {
             live(g, m)
                 && (g.is_creature(m) || g.perm(m).loyalty.is_some() || is_battle(g, m))
@@ -136,11 +134,6 @@ pub fn is_battle(g: &Game, m: PermId) -> bool {
 pub fn ping(g: &mut Game, p: PlayerId, src: PermId, t: Tgt, n: i32) -> Res {
     if !ping_legal(g, p, src, t) {
         return Ok(());
-    }
-    if let Tgt::Perm(m) = t
-        && is_battle(g, m)
-    {
-        return crate::impls::card_models3::battle_damage(g, p, src, m, n);
     }
     let name = g.perm(src).name.to_string();
     let by = crate::human::choices::by(g, Some(src));
@@ -167,7 +160,10 @@ fn siege_plan(g: &Game, p: PlayerId, src: PermId) -> Option<(Tgt, f64)> {
     }
     // a player the pings finish: the one with the least life
     let mut best: Option<(Tgt, f64)> = None;
-    let mut lethal = g.opps(p).filter(|&q| ping_legal(g, p, src, Tgt::Player(q)) && g.player(q).life <= 2 * k as i32);
+    let mut lethal = g.opps(p).filter(|&q| {
+        ping_legal(g, p, src, Tgt::Player(q))
+            && crate::engine::life::damage_kills(g, Some(p), Some(src), q, 2 * k as i32)
+    });
     if let Some(q) =
         lethal.next().map(|first| lethal.fold(first, |a, b| if g.player(b).life < g.player(a).life { b } else { a }))
     {
@@ -233,6 +229,7 @@ pub fn siege_resolve(g: &mut Game, p: PlayerId, src: PermId, t: Tgt, worth_a_cop
     };
     let tp = if let Tgt::Perm(m) = t { Some(m) } else { None };
     let human = crate::human::is_human(g, p);
+    let at = tp.map(std::cell::Cell::new);
     ability_run_w(
         g,
         p,
@@ -240,10 +237,10 @@ pub fn siege_resolve(g: &mut Game, p: PlayerId, src: PermId, t: Tgt, worth_a_cop
         None,
         &format!("2 damage to {what}"),
         Some(6.0),
-        tp,
+        at.as_ref().and_then(|c| crate::engine::stack::aim_cell(c, crate::engine::stack::rule::creature_or_walker)),
         if worth_a_copy { 3.0 } else { 0.0 },
         |g, is_copy| {
-            let mut t = t;
+            let mut t = at.as_ref().map_or(t, |c| Tgt::Perm(c.get()));
             if is_copy && human {
                 // a copy chooses its target anew
                 let cands = crate::human::choices::damage_targets(g, p, colors_of(g, src));
@@ -269,7 +266,7 @@ pub fn siege_resolve(g: &mut Game, p: PlayerId, src: PermId, t: Tgt, worth_a_cop
 /// the AI's value of one mill: the creature cards it expects to put into a graveyard, each 1 damage to every opponent
 /// (Konrad's trigger), and None when milling would hurt (its own library nearly empty)
 fn konrad_value(g: &Game, p: PlayerId) -> Option<f64> {
-    if g.player(p).library.len() < 8 {
+    if !crate::ai::guards::may_draw_keeping(g, p, 1, 8) {
         return None;
     }
     let opps = g.opps(p).count() as f64;
@@ -368,7 +365,7 @@ pub fn face_breaker_resolve(g: &mut Game, p: PlayerId, src: PermId) -> Res {
 /// open, or a nonland card the mana left pays for (colours ignored)
 fn face_breaker_chance(g: &Game, p: PlayerId) -> f64 {
     let pl = g.player(p);
-    if pl.library.len() < 5 || pl.treasures == 0 {
+    if !crate::ai::guards::may_draw_keeping(g, p, 1, 5) || pl.treasures == 0 {
         return 0.0;
     }
     // a tapped Treasure is free to give up; a live one is a mana less
@@ -410,8 +407,8 @@ fn tinybones_options(g: &mut Game, src: Src, p: PlayerId, _post: Option<bool>) -
         return Ok(vec![]);
     }
     let victims = tinybones_victims(g, p);
-    let kills = victims.iter().filter(|&&q| g.player(q).life <= 10).count();
-    let near = victims.iter().filter(|&&q| g.player(q).life <= 20).count();
+    let kills = victims.iter().filter(|&&q| crate::engine::life::would_die(g, q, 10)).count();
+    let near = victims.iter().filter(|&&q| crate::engine::life::would_die(g, q, 20)).count();
     let u = if kills > 0 {
         8.5 + kills as f64 * 0.2
     } else if near > 0 {
@@ -432,7 +429,8 @@ fn tinybones_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> 
 
 /// the ability on the stack, then each opponent with no cards in hand (as it resolves) loses 10 life
 pub fn tinybones_resolve(g: &mut Game, p: PlayerId, src: PermId) -> Res {
-    let worth = if tinybones_victims(g, p).iter().any(|&q| g.player(q).life <= 10) { 3.0 } else { 0.0 };
+    let worth =
+        if tinybones_victims(g, p).iter().any(|&q| crate::engine::life::would_die(g, q, 10)) { 3.0 } else { 0.0 };
     ability_run_w(
         g,
         p,

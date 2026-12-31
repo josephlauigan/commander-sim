@@ -19,10 +19,11 @@
 //! shrouded nor protected from the Panther's colours. A land that is animated (`impls::lands::animate` parks it, a creature
 //! stands in for it in `Player.perms`) is still a land.
 
+use crate::engine::choice::{Slot, Spec, Tgt, TrigChoice};
 use crate::engine::life::gain;
 use crate::engine::mana::{can_pay, pay};
 use crate::engine::repl;
-use crate::engine::stack::{ability_window, trigger_window};
+use crate::engine::stack::target_window;
 use crate::engine::values::{colors_of, has_type, pval, untargetable_by_its_controller};
 use crate::engine::zones::{draw, max_by};
 use crate::flow::Res;
@@ -73,24 +74,15 @@ fn survey_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     if p != crate::engine::hooks::trigger_controller(g, src) || !g.is_creature(m) {
         return Ok(());
     }
-    let cands = lands(g, p, src);
-    if cands.is_empty() {
-        return Ok(());
-    }
+    let cands = |g: &Game| lands(g, p, src).into_iter().map(Tgt::Perm).collect::<Vec<_>>();
+    let legal = |g: &Game, t: Tgt| cands(g).contains(&t);
+    let slot = Slot::one("Black Panther: put a +1/+1 counter on which land?", &cands, &legal);
+    let ai = |g: &Game| best_land(g, p, src).map(|l| TrigChoice::of(Tgt::Perm(l)));
     const NAME: &str = "a +1/+1 counter on target land you control";
-    if g.trig_probe {
-        // only whether the trigger goes on the stack: its target is chosen (and a person asked) once
-        return trigger_window(g, p, Some(src), NAME, Some(2.0)).map(|_| ());
-    }
-    let land = if human(g, p) && cands.len() > 1 {
-        let prompt = "Black Panther: put a +1/+1 counter on which land?";
-        crate::human::cards::pick_perm(g, p, "target", prompt, &cands, None)?.unwrap_or(cands[0])
-    } else {
-        best_land(g, p, src).unwrap_or(cands[0])
+    let Some(ch) = target_window(g, p, Some(src), NAME, Some(2.0), &Spec::single(&slot), &ai)? else {
+        return Ok(()); // no target, countered, or the land gone
     };
-    if !trigger_window(g, p, Some(src), NAME, Some(2.0))? || !lands(g, p, src).contains(&land) {
-        return Ok(()); // (its only target is gone or no longer legal)
-    }
+    let Some(land) = ch.perm(0) else { return Ok(()) };
     let k = repl::put_counters(g, p, land, 1);
     if k > 0 {
         crate::glog!(g, "    {}: {} +1/+1 counter(s) on {}", g.perm(src).name, k, g.perm(land).name);
@@ -181,9 +173,33 @@ fn mine_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
         return Ok(false);
     }
     crate::glog!(g, "  {} activates {}: Mine Vibranium", g.player(p).name, PANTHER);
-    if ability_window(g, p, Some(src), "move all +1/+1 counters from a land onto a creature", None, Some(target))? {
-        mine_resolve(g, src, p, land, target)?;
-    }
+    let rule = crate::state::AimRule {
+        ok: std::sync::Arc::new(crate::engine::stack::rule::creature),
+        more: false,
+        each: false,
+        any: false,
+        numbered: None,
+    };
+    let name = "move all +1/+1 counters from a land onto a creature";
+    let aimed = [crate::human::Target::Perm(target)];
+    crate::engine::stack::ability_run_at(g, p, Some(src), None, name, None, &aimed, rule, |g, ts, is_copy| {
+        let Some(&crate::human::Target::Perm(target)) = ts.first() else { return Ok(()) };
+        let (mut l, mut t) = (land, target);
+        // a copy may take new targets: the person's choice
+        if is_copy && person {
+            let (from, to) = (lands(g, p, src), creature_targets(g, p, src));
+            let prompt = "The copy of Mine Vibranium: move the counters from which land?";
+            let keep = Some("keep the targets");
+            if let Some(x) = crate::human::cards::pick_perm(g, p, "target", prompt, &from, keep)? {
+                let prompt = "The copy of Mine Vibranium: move the counters onto which creature?";
+                if let Some(y) = crate::human::cards::pick_perm(g, p, "target", prompt, &to, keep)? {
+                    (l, t) = (x, y);
+                }
+            }
+        }
+        mine_resolve(g, src, p, l, t).map(drop)
+    })?;
+
     Ok(true)
 }
 

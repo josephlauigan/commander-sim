@@ -359,6 +359,7 @@ fn token_copy_exceptions_replace_types_and_stats_and_drop_legendary() {
 fn sculpting_steel_copies_cursed_mirror_which_becomes_a_hasty_copy_of_godo() {
     let mut g = game();
     perm(&mut g, P0, "Cursed Mirror"); // no creature out yet: it just sits there as an artifact
+    g.player_mut(P1).library.clear(); // Godo's search finds no Equipment (Skullclamp is one) for the Steel to copy instead
     let godo = perm(&mut g, P1, "Godo, Bandit Warlord");
     let _ = godo;
     let c = cast_hand(&mut g, P0, "Sculpting Steel");

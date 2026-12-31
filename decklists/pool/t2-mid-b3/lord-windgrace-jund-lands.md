@@ -4,6 +4,7 @@ Opponent pool deck — **Tier 2: Mid Bracket 3**. Axis: Lands / ramp value.
 
 - **Commander:** Lord Windgrace
 - **Color identity:** Black, Red, Green
+- **Bracket:** 3 under Wizards' 2026-12-14 Brackets update: 1 Game Changer, none of them Permanent Fast Mana, no two-card combos.
 - **Game Changers (1):** Field of the Dead
 - **Combos:** Dark Depths + Thespian's Stage (a 20/20 flying, indestructible Marit Lage; two cards, not infinite). Nothing tutors for a half any more (round 3): Splendid Reclamation and the land recursion bring them back from the graveyard.
 - **Lands:** 40 (27 nonbasic + 13 basic)

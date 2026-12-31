@@ -46,7 +46,7 @@
 
 use crate::cards::{CardDb, Colors};
 use crate::engine::combat::{poison_hit, tap_sick};
-use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay};
+use crate::engine::mana::{can_pay, can_pay_price, cost_of, pay};
 use crate::engine::stack::{abilities_answered, ability_run, drop_held, hold_ability, settle_held, trigger_window};
 use crate::engine::values::{
     cmd_dmg_by, colors_of, epow, hand_proper, is_artifact_perm, protected_from, shielded, stopped, untargetable,
@@ -394,7 +394,7 @@ fn hand_key_locked(g: &Game, p: PlayerId) -> bool {
 fn hand_key(g: &Game, p: PlayerId) -> Option<CardId> {
     let c = hand_proper(g, p).into_iter().find(|&c| &*g.db.get(c).name == GALVANIC)?;
     let (gn, pips) = cost_of(g, p, c);
-    (can_pay_spell(g, p, c, gn, &pips, false)
+    (can_pay_price(g, p, c, gn, &pips, false)
         && (!g.cast_checks() || crate::engine::cast::castable(g, p, c, "hand"))
         && !hand_key_locked(g, p)
         && !crate::engine::repl::enters_tapped(g, p, None)) // an artifact entering tapped (Blind Obedience) can't pay {T}
@@ -424,7 +424,7 @@ pub fn flash_eot(g: &Game, c: CardId) -> bool {
     &*g.db.get(c).name == GALVANIC
 }
 
-/// the AI's cast value of Thran Weaponry (a card-code priority: `data/plans/jin_gitaxias.toml` has no row for it): 40 with
+/// the AI's cast value of Thran Weaponry (a card-code priority: `data/plans/jin_gitaxias_retired.toml` has no row for it): 40 with
 /// its commander on the battlefield and an untapper on the battlefield or in the real hand, else 0 (not cast)
 fn weaponry_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
     if commander_live(g, p) && holds_untapper(g, p) { 40 } else { 0 }
@@ -580,15 +580,26 @@ fn activate_key(g: &mut Game, p: PlayerId, k: PermId, w: PermId) -> Res<bool> {
     }
     g.perm_mut(k).tapped = true; // the cost
     crate::glog!(g, "  {} activates {}: untap Thran Weaponry", g.player(p).name, g.perm(k).name);
-    ability_run(g, p, Some(k), None, "untap Thran Weaponry", Some(4.0), Some(w), |g| {
-        if key_target_ok(g, k, w) && g.perm(w).tapped {
-            g.perm_mut(w).tapped = false;
-            untapped(g, w);
-            crate::glog!(g, "    Thran Weaponry untaps");
-            crate::engine::life::check_state(g)?; // the pump has ended: creatures that need it die now
-        }
-        Ok(())
-    })?;
+    let at = std::cell::Cell::new(w);
+    ability_run(
+        g,
+        p,
+        Some(k),
+        None,
+        "untap Thran Weaponry",
+        Some(4.0),
+        crate::engine::stack::aim_cell(&at, crate::engine::stack::rule::artifact),
+        |g| {
+            let w = at.get();
+            if key_target_ok(g, k, w) && g.perm(w).tapped {
+                g.perm_mut(w).tapped = false;
+                untapped(g, w);
+                crate::glog!(g, "    Thran Weaponry untaps");
+                crate::engine::life::check_state(g)?; // the pump has ended: creatures that need it die now
+            }
+            Ok(())
+        },
+    )?;
     Ok(live(g, w) && !g.perm(w).tapped)
 }
 

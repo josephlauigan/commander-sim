@@ -18,16 +18,20 @@ use super::partials::remove_card;
 use super::yshtola::take_card;
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::{cast_card, copy_spell};
-use crate::engine::life::{check_state, gain, lose_life};
-use crate::engine::mana::{can_pay, can_pay_spell, cost_of_x, pay, pay_spell, phyrexian_life, total_mana};
+use crate::engine::choice::{Slot, Spec, Tgt, TrigChoice};
+use crate::engine::life::{gain, lose_life};
+use crate::engine::mana::{
+    can_pay, can_pay_price, can_pay_spell, cost_of_x, pay, pay_spell, phyrexian_life, total_mana,
+};
 use crate::engine::pool::Kind;
 use crate::engine::removal::{apply_removal, legal_targets};
 use crate::engine::repl;
+use crate::engine::stack::target_window;
 use crate::engine::stack::{may_window, trigger_window};
 use crate::engine::tutors::card_worth;
-use crate::engine::values::{etgh, pval, untargetable};
+use crate::engine::values::{etgh, protected_from, pval, untargetable};
 use crate::engine::zones::{
-    Enter, Tokens, bounce, die, discard_cards, draw, enter, exile_perm, make_tokens, max_by, min_by,
+    Enter, Tokens, bounce, discard_cards, draw, enter, exile_perm, make_tokens, max_by, min_by,
 };
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Sacrificed, Src};
@@ -211,8 +215,16 @@ pub fn gy_left(g: &mut Game, p: PlayerId, n: usize) -> Res {
 // ------------------------------------------------------------------ the spells
 /// a hand-reveal discard: the opponent with the best card `ok` accepts loses it (you choose)
 fn hand_attack(g: &mut Game, p: PlayerId, ok: fn(&Game, CardId) -> bool, what: &str) -> Res {
+    if crate::human::is_human(g, p) {
+        // "target opponent reveals their hand; you choose": a person chooses both
+        let Some(q) = crate::human::defense::pick_opponent(g, p, what, crate::cards::Colors::from_letters("B"))? else {
+            return Ok(());
+        };
+        let cands: Vec<CardId> = crate::engine::values::hand_proper(g, q).into_iter().filter(|&c| ok(g, c)).collect();
+        return crate::human::defense::take_from(g, p, q, &cands, what);
+    }
     let mut best: Option<(PlayerId, CardId, f64)> = None;
-    for q in alive_opps(g, p) {
+    for q in crate::engine::values::target_opponents(g, p, crate::cards::Colors::from_letters("B")) {
         for &c in &g.player(q).hand {
             if !ok(g, c) {
                 continue;
@@ -298,7 +310,12 @@ fn decorum(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
         // the person names the player (a Paradigm copy asks too)
         match ctx.face.filter(|&q| g.player(q).alive) {
             Some(q) => q,
-            None => crate::human::specs::ask_player(g, p, "Decorum Dissertation")?,
+            None => {
+                let Some(q) = crate::human::specs::ask_player(g, p, "Decorum Dissertation")? else {
+                    return Ok("exile");
+                };
+                q
+            }
         }
     } else {
         decorum_target(g, p)
@@ -311,8 +328,8 @@ fn decorum(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
 
 fn decorum_target(g: &Game, p: PlayerId) -> PlayerId {
     if flipped(g, p) {
-        let opps = alive_opps(g, p);
-        if let Some(q) = min_by(&opps, |q| g.player(q).life as f64) {
+        let opps = crate::engine::choice::target_opps(g, p);
+        if let Some(q) = crate::engine::life::lowest_face(g, &opps) {
             return q;
         }
     }
@@ -323,7 +340,7 @@ fn decorum_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
     if flipped(g, p) && !alive_opps(g, p).is_empty() {
         return 70;
     }
-    if g.player(p).life > 12 && g.player(p).library.len() > 12 { 46 } else { 0 }
+    if g.player(p).life > 12 && crate::ai::guards::may_draw_keeping(g, p, 2, 13) { 46 } else { 0 }
 }
 
 /// the Paradigm copy at the beginning of your precombat main phase (called from `turn.rs` once the phase starts)
@@ -333,7 +350,11 @@ pub fn paradigm(g: &mut Game, p: PlayerId) -> Res {
         return Ok(());
     }
     let Some(t) = Some(decorum_target(g, p)) else { return Ok(()) };
-    if t == p && (g.player(p).life <= 6 || g.player(p).library.len() < 8) {
+    // (a person says "may" themselves as they choose the copy's target)
+    if !crate::human::is_human(g, p)
+        && t == p
+        && (g.player(p).life <= 6 || !crate::ai::guards::may_draw_keeping(g, p, 2, 8))
+    {
         return Ok(()); // "may": not when it would hurt
     }
     crate::glog!(g, "  {} casts a copy of Decorum Dissertation (Paradigm)", pname(g, p));
@@ -341,11 +362,20 @@ pub fn paradigm(g: &mut Game, p: PlayerId) -> Res {
 }
 
 /// **Arcane Omens**: converge: target player discards X cards, X the number of colours of mana spent to cast it
-fn omens(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
+fn omens(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
     let x = ctx.x.max(1) as usize;
-    let opps = alive_opps(g, p);
-    // the opponent hurt most: the one holding the most cards
-    let Some(q) = max_by(&opps, |q| g.player(q).hand.len() as f64) else { return Ok("gy") };
+    let cols = g.db.get(c).colors;
+    // "target player": a person names them; the AI takes the opponent hurt most, the one holding the most cards
+    let q = match ctx.face {
+        Some(q) => Some(q),
+        None if crate::human::is_human(g, p) => crate::human::specs::ask_player(g, p, "Arcane Omens")?,
+        None => max_by(&crate::engine::values::target_opponents(g, p, cols), |q| g.player(q).hand.len() as f64),
+    };
+    let Some(q) = q.filter(|&q| crate::engine::values::may_target_player(g, p, q, cols)) else { return Ok("gy") };
+    if crate::human::is_human(g, q) {
+        crate::engine::cast::discard_worst(g, q, x as u32)?; // the person chooses
+        return Ok("gy");
+    }
     for _ in 0..x {
         let hand = g.player(q).hand.clone();
         let Some(c) = min_by(&hand, |c| card_worth(g, q, c, false)) else { break };
@@ -433,7 +463,7 @@ fn slick_hand(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<V
     Ok(vec![Opt {
         utility: if post.is_none() { 1.8 } else { 0.4 },
         label: "Ichor Slick (cycling)".into(),
-        act: Some(Action::Plan { f: slick_cycle, arg: c.0 as i64 }),
+        act: Some(Action::Use { how: crate::hooks::CardUse::Ability, f: slick_cycle, arg: c.0 as i64 }),
     }])
 }
 
@@ -443,7 +473,9 @@ fn slick_cycle(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !can_pay(g, p, 2, "", false) {
         return Ok(false);
     }
-    pay(g, p, 2, "", false)?;
+    if !pay(g, p, 2, "", false)? {
+        return Ok(false);
+    }
     crate::glog!(g, "  {} cycles Ichor Slick", pname(g, p));
     discard_cards(g, p, &[c])?;
     draw(g, p, 1, false)?;
@@ -458,7 +490,7 @@ fn slick_prio(g: &Game, p: PlayerId, c: CardId) -> i32 {
 /// **Extinguish the Light**: destroy target creature or planeswalker; if its mana value was 3 or less, you gain 3 life
 fn extinguish(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
     let Some(t) = ctx.target.filter(|&t| g.perm(t).on_bf) else { return Ok("gy") };
-    let mv = g.perm(t).cd.map_or(0, |cd| g.db.get(cd).cmc);
+    let mv = crate::engine::values::mv_of(g, t);
     apply_removal(g, Some(p), t, "destroy", Some(c))?;
     if !g.perm(t).on_bf {
         if mv <= 3 {
@@ -481,7 +513,7 @@ fn grab_the_prize(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> 
 }
 
 fn grab_hand(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    if post.is_none() || !can_pay_spell(g, p, c, 1, "R", false) || g.player(p).library.len() < 6 {
+    if post.is_none() || !can_pay_spell(g, p, c, 1, "R", false) || !crate::ai::guards::may_draw_keeping(g, p, 2, 6) {
         return Ok(vec![]);
     }
     let hand: Vec<CardId> = g.player(p).hand.iter().copied().filter(|&x| x != c).collect();
@@ -509,7 +541,9 @@ fn grab_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let hand: Vec<CardId> = g.player(p).hand.iter().copied().filter(|&x| x != c).collect();
     let Some(d) = discard_choice(g, p, &hand, 0) else { return Ok(false) };
     let nonland = !g.db.get(d).land;
-    pay_spell(g, p, c, 1, "R", false)?;
+    if !pay_spell(g, p, c, 1, "R", false)? {
+        return Ok(false);
+    }
     discard_cards(g, p, &[d])?;
     cast_card(g, p, c, "hand", Ctx { x: nonland as i32, ..Ctx::default() })?;
     Ok(true)
@@ -535,7 +569,7 @@ fn twinned_gy(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<V
     if twinned_price(g, p, c).is_none() {
         return Ok(vec![]);
     }
-    if g.player(p).hand.is_empty() || g.player(p).library.len() < 4 {
+    if g.player(p).hand.is_empty() || !crate::ai::guards::may_draw_keeping(g, p, 2, 4) {
         return Ok(vec![]);
     }
     let u = if post.is_none() { 2.6 } else { 1.8 };
@@ -563,7 +597,9 @@ fn twinned_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         let Some(d) = discard_choice(g, p, &hand, 0) else { return Ok(false) };
         d
     };
-    pay_spell(g, p, c, gn, &pips, false)?;
+    if !pay_spell(g, p, c, gn, &pips, false)? {
+        return Ok(false);
+    }
     discard_cards(g, p, &[d])?;
     cast_card(g, p, c, "gy", Ctx { x: 1, ..Ctx::default() })?;
     gy_left(g, p, 1)?;
@@ -663,9 +699,9 @@ fn disintegrate_hand(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -
         return Ok(vec![]);
     }
     let mut out = vec![];
-    for q in alive_opps(g, p) {
+    for q in crate::engine::values::target_opponents(g, p, g.db.get(c).colors) {
         let life = g.player(q).life;
-        if life as u32 <= maxx && !crate::engine::values::player_hexproof(g, q) {
+        if life as u32 <= maxx && crate::engine::life::damage_kills(g, Some(p), None, q, life) {
             out.push(Opt {
                 utility: 9.0,
                 label: format!("Disintegrate the face of {}", g.player(q).name),
@@ -731,25 +767,24 @@ fn splatter(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
         return Ok("gy");
     }
     crate::glog!(g, "    Splatter Technique: 4 damage to each creature and planeswalker");
+    let cols = g.db.get(c).colors;
     let all: Vec<PermId> =
         g.players.iter().filter(|q| q.alive).flat_map(|q| q.perms.iter().copied().collect::<Vec<_>>()).collect();
-    for m in all {
-        if !g.perm(m).on_bf || g.perm(m).phased {
-            continue;
-        }
-        if g.is_creature(m) {
-            if etgh(g, m) <= 4 {
-                apply_removal(g, Some(p), m, "dmg4", Some(c))?;
+    crate::engine::removal::at_once(g, |g| {
+        let mut hits = vec![];
+        for m in all {
+            if !g.perm(m).on_bf || g.perm(m).phased || protected_from(g, m, cols) {
+                continue;
             }
-        } else if g.perm(m).cd.is_some_and(|cd| g.db.get(cd).types.has(Types::PLANESWALKER)) {
-            let l = g.perm(m).loyalty.unwrap_or(0) - 4;
-            g.perm_mut(m).loyalty = Some(l.max(0));
-            if l <= 0 {
-                die(g, m, "sba")?;
+            if g.is_creature(m) {
+                hits.push((m, 4));
+            } else if crate::engine::values::ptypes(g, m).has(Types::PLANESWALKER) {
+                crate::engine::damage::walker_hit(g, p, None, m, 4, None)?;
             }
         }
-    }
-    check_state(g)?;
+        crate::engine::life::damage_creatures(g, p, None, &hits)?;
+        Ok(())
+    })?;
     Ok("gy")
 }
 
@@ -758,7 +793,7 @@ fn splatter_hand(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Re
         return Ok(vec![]);
     }
     let mut out = vec![];
-    if g.player(p).library.len() > 8 {
+    if crate::ai::guards::may_draw_keeping(g, p, 4, 9) {
         let hand = g.player(p).hand.len();
         out.push(Opt {
             utility: 3.0 + if hand <= 2 { 1.5 } else { 0.0 } + if flipped(g, p) { 1.0 } else { 0.0 },
@@ -794,9 +829,9 @@ fn splatter_cast(g: &mut Game, p: PlayerId, arg: i64, mode: &'static str) -> Res
     if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, 1, "UURR", false) {
         return Ok(false);
     }
-    pay_spell(g, p, c, 1, "UURR", false)?;
-    cast_card(g, p, c, "hand", Ctx { mode: Some(intern(mode)), ..Ctx::default() })?;
-    Ok(true)
+    let ctx = Ctx { mode: Some(intern(mode)), ..Ctx::default() };
+    let pay = |h: &mut Game| pay_spell(h, p, c, 1, "UURR", false);
+    Ok(crate::engine::cast::cast_held(g, p, c, "hand", "hand", ctx, pay)?.was_cast())
 }
 
 fn splatter_draw(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
@@ -841,7 +876,9 @@ fn embrace_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     }
     let hand = g.player(p).hand.clone();
     let Some(d) = discard_choice(g, p, &hand, 0) else { return Ok(false) };
-    pay_spell(g, p, c, 1, "BB", false)?;
+    if !pay_spell(g, p, c, 1, "BB", false)? {
+        return Ok(false);
+    }
     lose_life(g, p, 3, Some(p), "life", None)?;
     discard_cards(g, p, &[d])?;
     cast_card(g, p, c, "escape", Ctx::default())?;
@@ -907,7 +944,9 @@ pub(crate) fn mayhem_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !can_pay_spell(g, p, c, gn, pip, false) {
         return Ok(false);
     }
-    pay_spell(g, p, c, gn, pip, false)?;
+    if !pay_spell(g, p, c, gn, pip, false)? {
+        return Ok(false);
+    }
     crate::glog!(g, "  {} casts {} from the graveyard (mayhem)", pname(g, p), cname(g, c));
     cast_card(g, p, c, "escape", Ctx::default())?;
     gy_left(g, p, 1)?;
@@ -931,7 +970,7 @@ fn professor_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: Pla
 }
 
 fn professor_gy(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    if post.is_none() || !can_pay_spell(g, p, c, 1, "B", false) {
+    if post.is_none() || !can_pay(g, p, 1, "B", false) {
         return Ok(vec![]);
     }
     let fodder = professor_fodder(g, p);
@@ -941,7 +980,7 @@ fn professor_gy(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res
     Ok(vec![Opt {
         utility: 2.6,
         label: "Postmortem Professor (return)".into(),
-        act: Some(Action::Plan { f: professor_go, arg: c.0 as i64 }),
+        act: Some(Action::Use { how: crate::hooks::CardUse::Ability, f: professor_go, arg: c.0 as i64 }),
     }])
 }
 
@@ -960,21 +999,45 @@ fn professor_fodder(g: &Game, p: PlayerId) -> Option<CardId> {
     min_by(&cs, |x| g.db.get(x).cmc as f64)
 }
 
-fn professor_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
+pub(crate) fn professor_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    let Some(f) = professor_fodder(g, p) else { return Ok(false) };
-    if !g.player(p).gy.contains(&c) || !can_pay_spell(g, p, c, 1, "B", false) {
+    if !g.player(p).gy.contains(&c) || !can_pay(g, p, 1, "B", false) {
         return Ok(false);
     }
-    pay_spell(g, p, c, 1, "B", false)?;
+    let fodder = if crate::human::is_human(g, p) {
+        // which instant or sorcery to exile is theirs
+        let cs: Vec<CardId> =
+            g.player(p).gy.iter().copied().filter(|&x| g.db.get(x).instant || g.db.get(x).sorcery).collect();
+        let labels: Vec<String> = cs.iter().map(|&x| cname(g, x).to_string()).collect();
+        let prompt = "Postmortem Professor: exile which instant or sorcery card?";
+        let k = if cs.is_empty() {
+            None
+        } else {
+            let Some(k) = crate::human::choices::choose(g, p, "choose", prompt, &labels, Some("cancel"), None)? else {
+                return Ok(true);
+            };
+            Some(k)
+        };
+        k.map(|k| cs[k])
+    } else {
+        professor_fodder(g, p)
+    };
+    let Some(f) = fodder else { return Ok(false) };
+    if !pay(g, p, 1, "B", false)? {
+        return Ok(false);
+    }
     remove_card(&mut g.player_mut(p).gy, f);
     g.player_mut(p).exile.push(f);
     crate::glog!(g, "  {} exiles {} to return Postmortem Professor", pname(g, p), cname(g, f));
-    if trigger_window(g, p, None, "Postmortem Professor returns", Some(3.0))? && remove_card(&mut g.player_mut(p).gy, c)
-    {
-        enter(g, p, c, Enter::default())?;
-    }
-    gy_left(g, p, 2)?;
+    let mut back = false;
+    crate::engine::stack::ability_run(g, p, None, Some(c), "return it to the battlefield", Some(3.0), None, |g| {
+        if remove_card(&mut g.player_mut(p).gy, c) {
+            back = true;
+            enter(g, p, c, Enter::default())?;
+        }
+        Ok(())
+    })?;
+    gy_left(g, p, if back { 2 } else { 1 })?;
     Ok(true)
 }
 
@@ -1051,7 +1114,9 @@ fn alpharael_dt(g: &Game, src: Src, m: PermId, kw: Sym) -> bool {
 /// **Stadium Tidalmage**: whenever it enters or attacks, you may draw a card; if you do, discard a card
 fn tidalmage_loot(g: &mut Game, o: PlayerId, src: PermId) -> Res {
     let human = crate::human::is_human(g, o);
-    if (!human && g.player(o).library.len() < 3) || !may_window(g, o, Some(src), "may loot", Some(2.0))? {
+    if (!human && !crate::ai::guards::may_draw_keeping(g, o, 1, 3))
+        || !may_window(g, o, Some(src), "may loot", Some(2.0))?
+    {
         return Ok(());
     }
     draw(g, o, 1, false)?;
@@ -1142,16 +1207,26 @@ fn scamp_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
 /// later turn (`voidborn_exile`).
 fn voidborn_drain(g: &mut Game, src: PermId) -> Res {
     let o = g.perm(src).owner;
-    if !g.player(o).alive || !trigger_window(g, o, Some(src), "target opponent loses 1 life", Some(3.0))? {
+    if !g.player(o).alive {
         return Ok(());
     }
-    let opps = alive_opps(g, o);
-    let q = if crate::human::is_human(g, o) && !opps.is_empty() {
-        crate::human::triggers_t1::voidborn_target(g, o, &opps)? // the person picks the opponent
-    } else {
-        let Some(q) = min_by(&opps, |q| g.player(q).life as f64) else { return Ok(()) };
-        q
+    let cands = |g: &Game| {
+        let mut opps = crate::engine::choice::target_opps(g, o);
+        opps.retain(|&q| g.player(q).alive);
+        opps.into_iter().map(Tgt::Player).collect::<Vec<_>>()
     };
+    let legal = |g: &Game, t: Tgt| cands(g).contains(&t);
+    let slot = Slot::one("Susurian Voidborn: target which opponent loses 1 life?", &cands, &legal);
+    let ai = |g: &Game| {
+        let mut opps = crate::engine::choice::target_opps(g, o);
+        opps.retain(|&q| g.player(q).alive);
+        crate::engine::life::lowest_face(g, &opps).map(TrigChoice::of_player)
+    };
+    let what = "target opponent loses 1 life";
+    let Some(ch) = target_window(g, o, Some(src), what, Some(3.0), &Spec::single(&slot), &ai)? else {
+        return Ok(());
+    };
+    let Some(q) = ch.player(0) else { return Ok(()) };
     lose_life(g, q, 1, Some(o), "drain", None)?;
     gain(g, o, 1)
 }
@@ -1160,7 +1235,7 @@ fn voidborn_dies(g: &mut Game, src: Src, m: PermId, _cause: Sym) -> Res {
     let o = g.perm(src).owner;
     let x = g.perm(m);
     let mine = x.owner == o;
-    let is_art = x.cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT));
+    let is_art = crate::engine::values::ptypes(g, m).has(Types::ARTIFACT);
     if mine && (g.is_creature(m) || is_art) {
         voidborn_drain(g, src)?;
     }
@@ -1204,7 +1279,7 @@ fn voidborn_hand(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Re
     }
     // warp pays when the full cost can't be paid this turn, or there is more to cast than mana
     let (cg, cp) = crate::engine::mana::cost_of(g, p, c);
-    if can_pay_spell(g, p, c, cg, &cp, false) {
+    if can_pay_price(g, p, c, cg, &cp, false) {
         return Ok(vec![]);
     }
     let _ = c;
@@ -1220,7 +1295,9 @@ pub(crate) fn voidborn_warp(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, 0, "B", false) {
         return Ok(false);
     }
-    pay_spell(g, p, c, 0, "B", false)?;
+    if !pay_spell(g, p, c, 0, "B", false)? {
+        return Ok(false);
+    }
     cast_card(g, p, c, "hand", Ctx::default())?;
     let found = g.player(p).perms.iter().copied().find(|&m| g.perm(m).on_bf && g.perm(m).cd == Some(c));
     if let Some(m) = found {
@@ -1246,8 +1323,7 @@ fn dragonstorm_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
             surveil(g, o, 2)?;
         }
     } else {
-        let is_dragon = g.perm(m).cd.is_some_and(|c| g.db.get(c).has_subtype("dragon"))
-            || g.perm(m).ttypes.iter().any(|t| &**t == "dragon");
+        let is_dragon = crate::engine::chars::has_subtype(g, m, "dragon");
         if is_dragon && g.perm(src).on_bf && trigger_window(g, o, Some(src), "return to hand", Some(1.0))? {
             bounce(g, src)?;
         }
@@ -1420,12 +1496,19 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
 fn disintegrate_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
     let n: i32 = ctx.x;
     if let Some(q) = ctx.face {
-        if !crate::engine::values::player_hexproof(g, q) {
+        if crate::engine::values::may_target_player(g, p, q, g.db.get(c).colors) {
             lose_life(g, q, n, Some(p), "burn", Some(true))?;
         }
     } else if let Some(t) = ctx.target.filter(|&t| g.perm(t).on_bf) {
-        if etgh(g, t) > n {
-            return Ok("gy"); // damage that doesn't kill leaves nothing lasting
+        // damage that doesn't kill stays marked, and the creature is exiled if it dies later this turn
+        if g.is_creature(t)
+            && crate::engine::life::creature_damage(g, p, None, t, n) < crate::engine::life::toughness_left(g, t)
+        {
+            if crate::engine::life::aimed_damage(g, p, None, t, n, Some(c))? > 0 && g.perm(t).on_bf {
+                let st = g.turn_stamp();
+                g.perm_mut(t).data.set(crate::state::DataKey::ExileIfDies, crate::state::Val::Stamp(st));
+            }
+            return Ok("gy");
         }
         g.noregen = true;
         let r = apply_removal(g, Some(p), t, &format!("dmg{n}"), Some(c));

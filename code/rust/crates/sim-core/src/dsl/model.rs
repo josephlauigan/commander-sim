@@ -28,6 +28,8 @@ pub struct Filter {
     pub subtype: Option<String>,
     pub min_mv: Option<u32>,
     pub max_mv: Option<u32>,
+    /// "with mana value X or less": the X paid (read by a search)
+    pub max_mv_x: Option<bool>,
     pub legendary: Option<bool>,
     pub nonlegendary: Option<bool>,
     pub max_pow: Option<i32>,
@@ -43,6 +45,14 @@ pub struct Filter {
     pub colorless: Option<bool>,
     /// Tier 3 (aurelia): "attacking creatures you control" (Blade Historian): only creatures in combat as attackers
     pub attacking: Option<bool>,
+    /// "attacking or blocking creature" (Divine Verdict)
+    pub combat: Option<bool>,
+    /// "with toughness N or greater" (Destroy Evil)
+    pub min_tgh: Option<i32>,
+    /// "with total power and toughness N or less" (Cut Down)
+    pub max_total: Option<i32>,
+    /// "artifact, enchantment, or creature with power 4 or greater": any one of these, besides the rest of the filter
+    pub any_of: Option<Vec<Filter>>,
 }
 
 /// A selection: 'self', 'all' matching the filter, a 'target', 'any_target', a 'player', the 'event' permanent.
@@ -68,6 +78,8 @@ pub enum To {
 pub struct Effect {
     #[serde(rename = "do")]
     pub kind: String,
+    /// a blink that returns it under your control, not its owner's (Cloudshift)
+    pub yours: Option<bool>,
     pub n: Option<Num>,
     pub who: Option<String>,
     pub what: Option<Sel>,

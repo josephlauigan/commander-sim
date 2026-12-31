@@ -14,13 +14,14 @@
 //!   one mana (the tapped count lives on the Merchant, DataKey::Burden, reset at its controller's upkeep).
 
 use crate::cards::{CardDb, Colors, Types};
-use crate::engine::cast::on_cast;
-use crate::engine::mana::{Source, Unit, can_pay, can_pay_spell, cost_of, land_colors_added, pay, total_mana_spell};
+use crate::engine::choice::{self, Slot, Spec, Tgt, TrigChoice};
+use crate::engine::mana::{Source, Unit, can_pay, can_pay_price, cost_of, land_colors_added, pay, total_mana_spell};
+use crate::engine::stack::target_window;
 use crate::engine::stack::{ability_window, trigger_window};
-use crate::engine::turn::entry_tapped;
 use crate::engine::tutors::{card_worth, shuffle_library};
+use crate::engine::zones::searchable;
+use crate::engine::zones::take_found;
 use crate::engine::zones::{Enter, die, discard_cards, draw, enter, make_artifact_tokens, max_by, min_by};
-use crate::engine::zones::{landfall, searchable};
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
@@ -76,7 +77,7 @@ fn cloud_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Re
     Ok(vec![Opt {
         utility: 0.9,
         label: "cycle Cloud of Faeries".into(),
-        act: Some(Action::Plan { f: cloud_cycle, arg: c.0 as i64 }),
+        act: Some(Action::Use { how: crate::hooks::CardUse::Ability, f: cloud_cycle, arg: c.0 as i64 }),
     }])
 }
 
@@ -85,7 +86,9 @@ fn cloud_cycle(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !can_pay(g, p, 2, "", false) {
         return Ok(false);
     }
-    pay(g, p, 2, "", false)?;
+    if !pay(g, p, 2, "", false)? {
+        return Ok(false);
+    }
     crate::glog!(g, "  {} cycles Cloud of Faeries", pname(g, p));
     discard_cards(g, p, &[c])?;
     draw(g, p, 1, false)?;
@@ -165,16 +168,17 @@ fn mycospawn_cast(g: &mut Game, p: PlayerId, _c: CardId) -> Res {
     if !trigger_window(g, p, None, "Sowing Mycospawn: search for a land", Some(3.0))? {
         return Ok(());
     }
+    if crate::human::is_human(g, p) {
+        return crate::engine::zones::search_land_mandatory(g, p, &|_, _| true, false);
+    }
     if let Some(c) = mycospawn_pick(g, p) {
-        let lib = &mut g.player_mut(p).library;
-        if let Some(i) = lib.iter().position(|&x| x == c) {
-            lib.remove(i);
+        if !take_found(g, p, c) {
+            shuffle_library(g, p);
+            return Ok(());
         }
-        let tapped = entry_tapped(g, p, c)?;
-        g.add_land(p, c, tapped);
         crate::glog!(g, "    {} fetches {} (Sowing Mycospawn)", pname(g, p), cname(g, c));
         shuffle_library(g, p);
-        landfall(g, p)?;
+        crate::engine::turn::land_put_in(g, p, c, Default::default())?;
     } else {
         shuffle_library(g, p);
     }
@@ -203,10 +207,11 @@ const ENDURANCE: &str = "Endurance";
 /// shuts off their recursion and delve); None otherwise
 pub fn endurance_target(g: &Game, p: PlayerId) -> Option<PlayerId> {
     let mastermind = g.player(p).perms.iter().any(|&m| g.perm(m).on_bf && &*g.perm(m).name == "Faerie Mastermind");
-    if mastermind && !g.player(p).gy.is_empty() {
+    if mastermind && !g.player(p).gy.is_empty() && crate::engine::choice::player_legal(g, p, p, &|_, _| true) {
         return Some(p);
     }
-    let opps: Vec<PlayerId> = g.opps(p).filter(|&q| g.player(q).alive && g.player(q).gy.len() >= 4).collect();
+    let mut opps = crate::engine::choice::target_opps(g, p);
+    opps.retain(|&q| g.player(q).gy.len() >= 4);
     max_by(&opps, |q| g.player(q).gy.len() as f64)
 }
 
@@ -217,10 +222,19 @@ fn endurance_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     if m != src {
         return Ok(());
     }
-    let Some(q) = endurance_target(g, o) else { return Ok(()) };
-    if !trigger_window(g, o, Some(src), "a graveyard goes to the bottom of its library", Some(3.0))? {
-        return Ok(());
-    }
+    let cands = |g: &Game| -> Vec<Tgt> {
+        (0..g.players.len() as u8)
+            .map(PlayerId)
+            .filter(|&q| g.player(q).alive && choice::player_legal(g, o, q, &|_, _| true))
+            .map(Tgt::Player)
+            .collect()
+    };
+    let legal = |g: &Game, t: Tgt| cands(g).contains(&t);
+    let slot = Slot::up_to(1, "Endurance: whose graveyard goes to the bottom of their library?", &cands, &legal);
+    let ai = |g: &Game| endurance_target(g, o).map(TrigChoice::of_player);
+    let what = "a graveyard goes to the bottom of its library";
+    let ch = target_window(g, o, Some(src), what, Some(3.0), &Spec::single(&slot), &ai)?;
+    let Some(q) = ch.and_then(|c| c.player(0)) else { return Ok(()) };
     let mut gy = std::mem::take(&mut g.player_mut(q).gy);
     g.rng.shuffle(&mut gy);
     crate::glog!(
@@ -237,7 +251,7 @@ fn endurance_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
 /// is wanted; the Elemental is sacrificed as it enters.
 fn endurance_evoke(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     let (gn, pips) = cost_of(g, p, c);
-    if post.is_some() && can_pay_spell(g, p, c, gn, &pips, false) {
+    if post.is_some() && can_pay_price(g, p, c, gn, &pips, false) {
         return Ok(vec![]);
     }
     if !g.player(p).hand.contains(&c) || endurance_target(g, p).is_none() || evoke_pitch(g, p, c).is_none() {
@@ -267,8 +281,11 @@ fn endurance_evoke_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     g.player_mut(p).exile.push(x);
     remove_card(&mut g.player_mut(p).hand, c);
     crate::glog!(g, "  {} evokes Endurance (exiling {})", pname(g, p), cname(g, x));
-    on_cast(g, p, c)?;
-    let m = enter(g, p, c, Enter { was_cast: true, ..Enter::default() })?;
+    g.player_mut(p).spells_this_turn += 1;
+    let Some((who, _)) = crate::engine::stack::cast_window(g, p, c, "hand", Ctx::default(), 3.0, vec![])? else {
+        return Ok(true);
+    };
+    let m = enter(g, who, c, Enter { was_cast: true, orig: (who != p).then_some(p), ..Enter::default() })?;
     if g.perm(m).on_bf {
         die(g, m, "sac")?;
     }
@@ -503,10 +520,16 @@ fn woodland_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let was = g.perm(l).tapped;
     if !was && can_pay_besides(g, p, l) {
         g.perm_mut(l).tapped = true;
-        pay(g, p, 2, "GG", false)?;
+        if !pay(g, p, 2, "GG", false)? {
+            g.perm_mut(l).tapped = was;
+            return Ok(false);
+        }
         g.perm_mut(l).tapped = false;
     } else {
-        pay(g, p, 2, "GG", false)?;
+        if !pay(g, p, 2, "GG", false)? {
+            g.perm_mut(l).tapped = was;
+            return Ok(false);
+        }
     }
     let label = format!("Shifting Woodland becomes a copy of {}", cname(g, t));
     if !ability_window(g, p, Some(l), &label, Some(3.0), None)? {
@@ -638,10 +661,15 @@ fn ikoria_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
         times = crate::engine::hooks::enters_trigger_times(g, p, Some(w), Some(w));
     }
     for _ in 0..times {
-        if let Some((c, lib)) = ikoria_pick(g, p, x) {
+        let (picked, searched_library) =
+            if crate::human::is_human(g, p) { ikoria_person(g, p, x)? } else { (ikoria_pick(g, p, x), true) };
+        if let Some((c, lib)) = picked {
             if lib {
-                remove_card(&mut g.player_mut(p).library, c);
+                let found = take_found(g, p, c);
                 shuffle_library(g, p);
+                if !found {
+                    continue;
+                }
                 g.player_mut(p).stat("tutored", 1);
             } else {
                 remove_card(&mut g.player_mut(p).gy, c);
@@ -653,11 +681,46 @@ fn ikoria_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
                 cname(g, c)
             );
             enter(g, p, c, Enter::default())?;
-        } else if g.player(p).library.len() > 1 {
+        } else if searched_library {
             shuffle_library(g, p); // a failed search of the library still shuffles
         }
     }
     Ok(intern(if battle { "handled" } else { "gy" }))
+}
+
+/// The person chooses which hidden zone to search, then the card; a graveyard-only search never shuffles.
+fn ikoria_person(g: &mut Game, p: PlayerId, x: i32) -> Res<(Option<(CardId, bool)>, bool)> {
+    let modes = vec!["library only".to_string(), "graveyard only".to_string(), "library and graveyard".to_string()];
+    let mode = crate::human::choices::choose_one(g, p, "search", "Invasion of Ikoria: search which zones?", &modes)?;
+    let lib = mode != 1;
+    let ok = |c: &CardId| {
+        let d = g.db.get(*c);
+        d.creature && !d.has_subtype("human") && d.cmc as i32 <= x
+    };
+    let mut candidates: Vec<_> =
+        if lib { searchable(g, p).into_iter().filter(ok).map(|c| (c, true)).collect() } else { vec![] };
+    if mode != 0 {
+        candidates.extend(g.player(p).gy.iter().copied().filter(ok).map(|c| (c, false)));
+    }
+    let labels: Vec<_> = candidates
+        .iter()
+        .map(|&(c, l)| format!("{} ({})", g.db.get(c).name, if l { "library" } else { "graveyard" }))
+        .collect();
+    let k = crate::human::choices::choose(
+        g,
+        p,
+        "search",
+        "Invasion of Ikoria: put which non-Human creature onto the battlefield?",
+        &labels,
+        Some("find nothing"),
+        None,
+    )?;
+    let pick = k.map(|k| candidates[k]);
+    // If both zones were searched but the card came from the graveyard, the library was still searched.
+    if lib && pick.is_some_and(|(_, l)| !l) {
+        shuffle_library(g, p);
+    }
+    Ok((pick, lib))
 }
 
 /// cast with enough mana for a two-drop: X = spare mana
@@ -720,7 +783,7 @@ fn rites_end(g: &mut Game, src: Src, p: PlayerId) -> Res {
     // the condition counted the ability's controller; the land comes under the permanent's current controller
     let (cd, tapped, now) = (g.perm(src).cd.expect("Growing Rites is a card"), g.perm(src).tapped, g.perm(src).owner);
     crate::engine::zones::leave(g, src)?;
-    let l = g.add_land(now, cd, tapped);
+    let l = crate::engine::turn::land_in_place(g, now, cd, tapped);
     crate::cardcode::land_etb(g, now, l)?; // the land face: Itlimoc is a land, not the enchantment
     crate::glog!(g, "    Growing Rites of Itlimoc transforms into Itlimoc, Cradle of the Sun");
     Ok(())

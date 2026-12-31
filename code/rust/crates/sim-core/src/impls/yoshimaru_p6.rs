@@ -4,12 +4,14 @@
 //! code.
 
 use crate::cards::CardDb;
+use crate::engine::choice::{Slot, Spec, Tgt, TrigChoice};
+use crate::engine::stack::target_window;
 use crate::engine::stack::trigger_window;
 use crate::engine::values::{colors_of, pval, untargetable_by_its_controller};
 use crate::engine::zones::{bounce, draw};
 use crate::flow::Res;
 use crate::hooks::{Registry, Src};
-use crate::human::{Target, choices, legal};
+
 use crate::ids::{PermId, PlayerId};
 use crate::state::Game;
 
@@ -50,32 +52,15 @@ fn candidates(g: &Game, p: PlayerId, src: PermId) -> Vec<Back> {
     v
 }
 
-fn still_there(g: &Game, p: PlayerId, src: PermId, b: Back) -> bool {
-    match b {
-        Back::Perm(m) => m != src && nonland(g, p, m, src),
-        Back::Token(k) => {
-            let pl = g.player(p);
-            match k {
-                "Treasure" => pl.treasures > 0,
-                "Food" => pl.foods > 0,
-                "Clue" => pl.clues > 0,
-                _ => pl.bloods > 0,
-            }
-        }
-    }
-}
-
 // ================================================================== Sunpearl Kirin
 /// **Sunpearl Kirin** ({1}{W} 2/1 Kirin, flash, flying): "When this creature enters, return up to one other target
 /// nonland permanent you control to its owner's hand. If it was a token, draw a card." The card's tags carry no draw
 /// (data/card_overrides.toml): this code does the whole trigger. A permanent goes back to its owner's hand (a
 /// commander as the engine's bounce does); a token ceases to exist and its controller draws a card; a Treasure, Food,
-/// Clue or Blood token (counters on the player in the engine) is returned the same way. The trigger does not depend on Kirin still being on the battlefield, and the
-/// permanent must be a legal target for it (`values::untargetable_by_its_controller`: shroud, Lightning Greaves,
+/// Clue or Blood token (counters on the player in the engine) is returned the same way. The trigger does not depend on
+/// Kirin still being on the battlefield, and the permanent must be a legal target for it (`values::untargetable_by_its_controller`: shroud, Lightning Greaves,
 /// Whispersilk Cloak, protection from a colour Kirin has now; hexproof does not stop its controller). The target is
-/// chosen as the trigger resolves, after the table's window (the engine
-/// probes a trigger up to its first window, so a question before it would be asked twice; the same order every card with
-/// a chosen target uses): it does nothing if there is nothing to return (the trigger is still put on the stack). A
+/// chosen as the trigger goes on the stack (CR 603.3d) and checked again as it resolves. A
 /// person chooses among every candidate, or none ("up to one"). The AI returns the permanent whose enter effect is worth replaying most (`mine::flicker_worth`, at
 /// least 2, the Displacer Kitten threshold; never a commander, a stolen permanent or one carrying counters it would
 /// lose), or a token worth less than the card it draws (`pval` under 1: a 1/1 or 2/2 token); it never returns a
@@ -84,45 +69,27 @@ fn kirin_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     if m != src {
         return Ok(()); // (p is who controlled Kirin as she entered: the trigger's controller, whoever has her now)
     }
-    let human = crate::human::is_human(g, p);
-    let mut ai_pick = None;
-    if human {
-        if candidates(g, p, src).is_empty() {
-            return empty_trigger(g, p, src);
-        }
-    } else {
-        ai_pick = ai_choice(g, p, src);
-        if ai_pick.is_none() {
-            return empty_trigger(g, p, src);
-        }
+    let nothing =
+        if crate::human::is_human(g, p) { candidates(g, p, src).is_empty() } else { ai_choice(g, p, src).is_none() };
+    if nothing {
+        return empty_trigger(g, p, src);
     }
-    if !trigger_window(
-        g,
-        p,
-        Some(src),
-        "return up to one other nonland permanent you control to its owner's hand",
-        None,
-    )? {
-        return Ok(());
-    }
-    let cands: Vec<Back> = candidates(g, p, src);
-    let pick = if human {
-        if cands.is_empty() {
-            return Ok(());
-        }
-        let labels: Vec<String> = cands
-            .iter()
-            .map(|b| match *b {
-                Back::Perm(m) => legal::describe_target(g, p, Target::Perm(m)),
-                Back::Token(k) => format!("a {k} token"),
-            })
-            .collect();
-        let prompt = "Sunpearl Kirin: return which other nonland permanent you control to its owner's hand?";
-        choices::choose(g, p, "target", prompt, &labels, Some("none"), None)?.map(|i| cands[i])
-    } else {
-        ai_pick.filter(|b| still_there(g, p, src, *b))
+    let tgt = |b: Back| match b {
+        Back::Perm(t) => Tgt::Perm(t),
+        Back::Token(k) => Tgt::Token(k),
     };
-    let Some(b) = pick.filter(|b| still_there(g, p, src, *b)) else { return Ok(()) };
+    let cands = |g: &Game| candidates(g, p, src).into_iter().map(tgt).collect::<Vec<_>>();
+    let legal = |g: &Game, t: Tgt| cands(g).contains(&t);
+    let prompt = "Sunpearl Kirin: return which other nonland permanent you control to its owner's hand?";
+    let slot = Slot::up_to(1, prompt, &cands, &legal);
+    let ai = |g: &Game| Some(ai_choice(g, p, src).map_or_else(TrigChoice::none, |b| TrigChoice::of(tgt(b))));
+    let what = "return up to one other nonland permanent you control to its owner's hand";
+    let Some(ch) = target_window(g, p, Some(src), what, None, &Spec::single(&slot), &ai)? else { return Ok(()) };
+    let b = match ch.targets.first() {
+        Some(&(_, Tgt::Perm(t))) => Back::Perm(t),
+        Some(&(_, Tgt::Token(k))) => Back::Token(k),
+        _ => return Ok(()),
+    };
     let token = match b {
         Back::Perm(t) => {
             let token = g.perm(t).token;

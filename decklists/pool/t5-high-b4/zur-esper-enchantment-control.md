@@ -4,6 +4,7 @@ Opponent pool deck — **Tier 5: High Bracket 4**. Axis: Enchantment stax and co
 
 - **Commander:** Zur the Enchanter
 - **Color identity:** White, Blue, Black
+- **Bracket:** 5 under Wizards' 2026-12-14 Brackets update: 16 Game Changers; Bracket 4 stops at six. The current Game Changers list counts 16: the line below uses the older list, without Mana Drain.
 - **Game Changers (15):** Cyclonic Rift, Demonic Tutor, Drannith Magistrate, Enlightened Tutor, Fierce Guardianship, Force of Will, Grand Arbiter Augustin IV, Mystical Tutor, Narset, Parter of Veils, Necropotence, Opposition Agent, Rhystic Study, Smothering Tithe, Thassa's Oracle, Vampiric Tutor
 - **Combos:** Heliod, Sun-Crowned + Walking Ballista (Heliod gives the Ballista lifelink; each ping gains life and puts a counter back: unbounded damage). Solemnity + Phyrexian Unlife: no poison counters, so damage below 0 life can't kill. Thassa's Oracle is in the list without Demonic Consultation or Tainted Pact: it wins only with a near-empty library.
 - **Lands:** 33 (22 nonbasic + 11 basic)

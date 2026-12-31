@@ -131,7 +131,9 @@ fn dread_pick(g: &Game, o: PlayerId, src: PermId) -> Option<TrigChoice> {
     let damage = match hit {
         Some(Tgt::Perm(_)) => true,
         Some(Tgt::Player(q)) => {
-            g.player(q).life <= 2 || g.player(o).life < DREAD_MIN_LIFE || g.player(o).library.is_empty()
+            crate::engine::life::damage_kills(g, Some(o), Some(src), q, 2)
+                || g.player(o).life < DREAD_MIN_LIFE
+                || g.player(o).library.is_empty()
         }
         _ => false,
     };
@@ -229,7 +231,7 @@ const PRIEST_KEEP: [&str; 6] =
 
 /// the mana value of an artifact permanent (a token, or a copy with no card: 0)
 pub fn artifact_mv(g: &Game, a: PermId) -> u32 {
-    g.perm(a).cd.map_or(0, |c| g.db.get(c).cmc)
+    crate::engine::values::mv_of(g, a)
 }
 
 /// What a Priest of Yawgmoth sacrifices: an artifact permanent (an artifact land too), or one of the Treasure, Food, Clue

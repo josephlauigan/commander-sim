@@ -135,6 +135,9 @@ fn kinnan_table() -> Game {
     let mut g = tbl(&["kinnan-bonder-mana-combo", "seph"]);
     perm(&mut g, P0, "Kinnan, Bonder Prodigy");
     perm(&mut g, P0, "Basalt Monolith");
+    // a finisher for Urza's {5} to find (without Urza it changes nothing): the Oracle. A Ballista found free has X = 0
+    let oracle = card(&g, "Thassa's Oracle");
+    g.player_mut(P0).library.insert(0, oracle);
     g
 }
 
@@ -250,11 +253,18 @@ fn thrasios_finale_needs_unblocked_combat_before_main_two() {
     perm(&mut g, P0, "Thrasios, Triton Hero");
     hand(&mut g, P0, &["Finale of Devastation"]);
     lands(&mut g, P0, "Forest", 2, false);
+    // (CR 509.1a: a creature blocks one attacker. Kinnan, Thrasios and the Finale's flier attack: one Bird stops one of
+    // them, three stop all)
     let blocker = perm(&mut g, P1, "Birds of Paradise");
-    assert!(not_ready(&g, "Thrasios (draw"));
-    g.perm_mut(blocker).tapped = true;
+    assert!(!not_ready(&g, "Thrasios (draw"), "two of the three get through one blocker");
+    let more = [perm(&mut g, P1, "Birds of Paradise"), perm(&mut g, P1, "Birds of Paradise")];
+    assert!(not_ready(&g, "Thrasios (draw"), "a blocker for each attacker");
+    for m in more.into_iter().chain([blocker]) {
+        g.perm_mut(m).tapped = true;
+    }
+    assert!(!not_ready(&g, "Thrasios (draw"), "tapped creatures don't block");
     g.step = sim_core::state::Step::Main2;
-    assert!(not_ready(&g, "Thrasios (draw"));
+    assert!(not_ready(&g, "Thrasios (draw"), "no combat left");
 }
 
 #[test]

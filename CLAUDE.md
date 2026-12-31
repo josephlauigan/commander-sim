@@ -196,22 +196,24 @@ rule file still cites it (the PR text and `decklists/CHANGELOG.md` are the recor
 ## Opponent tiers
 
 Each of JD's decks is simulated only against the opponent tiers listed for it in `code/data/my_decks.toml` (`tiers = [...]`,
-also exported to `code/data/decks.json`). The nine live decks:
+also exported to `code/data/decks.json`). The seven live decks:
 - molecule_man t4-t5 (colourless Eldrazi ramp list, registered 2026-12-11 as `ulamog` with Ulamog, the Infinite Gyre as commander; Molecule Man since 2026-12-14, Ulamog in the 99; renamed to `molecule_man` 2026-12-17, and `--deck ulamog` is now refused);
-- noctis t3-t4 (Noctis, Prince of Lucis Esper artifact-recast list, Bracket 3, W/U/B: every artifact cast once from hand and once from the graveyard; since 2026-12-17 this is the old Emet-Selch deck rebuilt around Noctis; the key was `emet_selch` 12/05-12/17 (the Dimir spells engine, registered 11/26 as a UB sacrifice and recursion list), `thraximundar` until 12/05 and `marchesa` until 12/03; `--deck emet_selch` is now refused and `--deck marchesa` gets the generic unknown-deck error);
-- tymna_esior t5-t6 (Tymna and Esior W/U/B enchantment and Replenish list since 2026-12-08, tiers still placeholders; this key was `tymna_thrasios` until 2026-12-09, and `--deck tymna_thrasios` is now refused);
-- zirda t4-t5 (Zirda, the Dawnwaker R/W Dragon foundry list, Bracket 4, registered 2026-12-19 in the slot of the retired `scion` deck; `--deck scion` and `--deck urdragon` are now refused with a pointer to `zirda`);
-- lurrus t3-t4 (Lurrus of the Dream-Den W/B sacrifice-lock and edicts list, Bracket 3; since 2026-12-17 this is the old Noctis deck rebuilt around Lurrus; the key was `noctis` 12/16-12/17 and `thraximundar` 12/11-12/16 (Thraximundar was its commander until 12/12, Noctis until 12/17), and `--deck thraximundar` is now refused with a pointer to `lurrus`);
-- jin_gitaxias t4-t5 (Jin-Gitaxias, Progress Tyrant blue artifact and infinite-mana list, Bracket 4, mono-blue; since 2026-12-20 this is the old Karn, Legacy Reforged artifact deck rebuilt around Jin-Gitaxias; the key was `karn_reforged` until 2026-12-21 (and so was the guide file name, `karn_reforged_ramp.md`), and `--deck karn_reforged` is now refused with a pointer to `jin_gitaxias`);
-- captain_sisay t3-t4 (Captain Sisay Bracket 3 legends, tokens and blink list, Bracket 3 and tiers t3-t4 since 2026-12-19 (it was Bracket 4, t4-t5); since 2026-12-20 Captain Sisay is the commander and Emiel the Blessed is in the 99; the key was `emiel` 12/08-12/20 (`--deck emiel` is now refused with a pointer to `captain_sisay`) and `trostani` until 2026-12-08 (`--deck trostani` gets the generic unknown-deck error));
-- arzakon t4-t5 (Arzakon Bracket 4 five-colour Doomsday and Near-Death Experience list, registered 2026-12-14 as `garth` with Garth One-Eye as commander, Arzakon since 2026-12-14; the key was `garth` until 2026-12-16, and `--deck garth` is now refused; the key `arzakon` was the Cali Arzakon deck's until 2026-11-29);
-- mikaeus t4-t5 (Mikaeus, the Unhallowed mono-black sacrifice and drain list, registered 2026-12-11 as `mikaeus`, renamed `bontu` later that day and back to `mikaeus` on 2026-12-19; `--deck bontu` is now refused; Bontu the Glorified was its commander from 2026-12-11 later until 2026-12-19 and is now in the 99).
+- noctis t3-t4 (Noctis, Prince of Lucis Esper artifact-recast list, Bracket 4, W/U/B: every artifact cast once from hand and once from the graveyard; since 2026-12-17 this is the old Emet-Selch deck rebuilt around Noctis; the key was `emet_selch` 12/05-12/17 (the Dimir spells engine, registered 11/26 as a UB sacrifice and recursion list), `thraximundar` until 12/05 and `marchesa` until 12/03; `--deck emet_selch` is now refused and `--deck marchesa` gets the generic unknown-deck error);
+- tymna_esior t5-t6 (Tymna and Esior W/U/B enchantment and Replenish list, Bracket 5, since 2026-12-08, tiers still placeholders; this key was `tymna_thrasios` until 2026-12-09, and `--deck tymna_thrasios` is now refused);
+- korvold t4-t5 (Korvold, Fae-Cursed King B/R/G Treasure and sacrifice list, Bracket 4, with three Commander-banned cards under JD's house rule; registered 2026-12-30, built from the broken-up Loot and Arzakon decks; tiers are placeholders. The pool deck `korvold-jund-sacrifice` (t3) is a different deck);
+- lurrus t4-t5 (Lurrus of the Dream-Den sacrifice-loop and drain list, Bracket 5, every card black or colourless; since 2026-12-28 this is the old Mikaeus deck's list and plan with Lurrus as commander and Mikaeus, the Unhallowed in the 99. The W/B sacrifice-lock and edicts list that had the key 2026-12-17 to 2026-12-28 (Bracket 3, t3-t4) is the test seat `lurrus_edicts_retired`; its key was `noctis` 12/16-12/17 and `thraximundar` 12/11-12/16, and `--deck thraximundar` is now refused with a pointer to `lurrus`);
+- captain_sisay t3-t4 (Captain Sisay Bracket 3 legends toolbox list, Bracket 3 and tiers t3-t4 since 2026-12-19 (it was Bracket 4, t4-t5); since 2026-12-20 Captain Sisay is the commander and Emiel the Blessed is in the 99; the key was `emiel` 12/08-12/20 (`--deck emiel` is now refused with a pointer to `captain_sisay`) and `trostani` until 2026-12-08 (`--deck trostani` gets the generic unknown-deck error));
+- vren t3-t4 (Vren, the Relentless U/B control list with Polymorph effects and three giants, Bracket 3; registered 2026-12-30, built from the broken-up Loot and Arzakon decks; tiers are placeholders).
 
 Keys that are no longer in `code/data/my_decks.toml` (retired, not simulated; a retired list that remains is a test seat only,
 and the card code stays in the engine):
+- loot was t4-t5 (Loot, the Pathfinder R/G/U Dragons, Treasure and blink list, Bracket 4; the key was `zirda` 12/19-12/27, and it took the slot of `scion`), retired 2026-12-30 (JD broke the deck up; its cards went to `korvold` and `vren`), list kept as test seat `loot_retired`; `--deck loot`, `--deck zirda`, `--deck scion` and `--deck urdragon` are now refused;
+- arzakon was t4-t5 (Arzakon Bracket 5 five-colour Doomsday list, registered 2026-12-14 as `garth`; the key was `garth` until 2026-12-16), retired 2026-12-30 (JD broke the deck up; its cards went to `korvold` and `vren`), list kept as test seat `arzakon_retired`; `--deck arzakon` and `--deck garth` are now refused;
+- mikaeus was t4-t5 (Mikaeus, the Unhallowed mono-black sacrifice and drain list, registered 2026-12-11; the key was `bontu` 12/11-12/19 while Bontu the Glorified was the commander), retired 2026-12-28 (JD merged it into `lurrus`), list kept as test seat `mikaeus_retired`; `--deck mikaeus` and `--deck bontu` are now refused with a pointer to `lurrus`;
+- jin_gitaxias was t4-t5 (Jin-Gitaxias, Progress Tyrant mono-blue artifact and infinite-mana list; the key was `karn_reforged` until 2026-12-21), retired 2026-12-27 (JD broke the deck up: its real cards replaced proxies in six other decks, and no deck replaces it), list kept as test seat `jin_gitaxias_retired`; `--deck jin_gitaxias` and `--deck karn_reforged` are now refused;
 - sheoldred was t3-t4 (band 2), gix was t4-t5 (registered 12/01) and karn_gilded was t4-t5: all three retired 2026-12-11 (JD; the four-deck reshuffle; their lists remain as test seats);
 - yshtola was t5 (band 1);
-- the Cali Arzakon deck was t5 under the key `arzakon` (Arzakon artifact combo, a Cali Commander list since 11/13; that key was `kyodai` until 11/23 and `thanos` until 11/22, and `--deck kyodai` and `--deck thanos` get the generic unknown-deck error; the deck was replaced in place on 11/29 by `tymna_thrasios`, now `tymna_esior`; the key `arzakon` is live again since 2026-12-16 for the Arzakon Doomsday deck listed above);
+- the Cali Arzakon deck was t5 under the key `arzakon` (Arzakon artifact combo, a Cali Commander list since 11/13; that key was `kyodai` until 11/23 and `thanos` until 11/22, and `--deck kyodai` and `--deck thanos` get the generic unknown-deck error; the deck was replaced in place on 11/29 by `tymna_thrasios`, now `tymna_esior`; the key `arzakon` was live again 2026-12-16 to 2026-12-30 for the Arzakon Doomsday deck listed above);
 - yoshimaru was t4-t5 (Yoshimaru and Tymna blink deck, registered 11/21; it replaced thrasios);
 - ghave retired 11/02;
 - cloud retired 11/21 (JD; its Equipment package moved into the yoshimaru deck); veyran retired 11/01;
@@ -234,7 +236,8 @@ deck's commander changes, the same PR renames the deck everywhere; keeping the o
   `code/rust/crates/sim-cli/src/decks.rs` refuses the old key with "use --deck NEW", and a `rename_NEW.rs` test checks it.
 - **Files named after the key,** moved with `git mv`: the guide `decklists/JD/<key>_<theme>.md` (and `file =`, `name =` and
   `commander =` in `code/data/my_decks.toml`), `code/data/plans/<key>.toml` (and its `deck =`), `code/data/printings/<key>.txt`,
-  `code/data/spellbook/<key>.json`, `documents/audit/<key>/FINDINGS.md`, and the `[deck.<key>]` table in `code/data/ownership.toml`.
+  `code/data/spellbook/<key>.json`, `documents/audit/<key>/FINDINGS.md`, and the `[deck.<key>]` tables in `code/data/ownership.toml` and
+  `code/data/knowledge/deck_invariants.toml` (a key left behind there stops `cardgen census` for every deck).
 - **No live use of the old key is left:** `git grep -n -w OLD` shows only dated history, card names, modules or tests named after a
   card, and the refusal.
 - The cardgen test `deck_names_follow_the_commander` fails when a key or its files do not match the deck's commander.
@@ -263,7 +266,7 @@ Before you propose a card for one of JD's decks (or test, model or buy-advise it
 1. **Commander legality**: `legalities.commander` must be `legal` (Scryfall: `code/data/scryfall_cache.json`, or
    `https://api.scryfall.com/cards/named?exact=<name>`). Banned or not legal: don't propose it (Primeval Titan,
    10/18).
-2. **Colour identity**: the card's `color_identity` must fit the deck's `ident` in `code/data/decks.json` (Mikaeus is mono-B; Noctis is W/U/B; Molecule Man is colourless; jin_gitaxias is mono-U since 2026-12-20, it was colourless; Captain Sisay is G/W).
+2. **Colour identity**: the card's `color_identity` must fit the deck's `ident` in `code/data/decks.json` (Lurrus is W/B; Noctis is W/U/B; Molecule Man is colourless; Captain Sisay is G/W; Korvold is B/R/G; Vren is U/B).
 3. **The cut is in the current list**: fetch origin/main first and check the card out is in that deck's `cards` in
    `code/data/decks.json`; FINDINGS files can name cards that have since left.
 

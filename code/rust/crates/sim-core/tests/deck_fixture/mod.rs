@@ -42,6 +42,7 @@ pub fn table_with(keys: &[&str], seed: u64, life: i32) -> Game {
         .collect();
     let mut g = Game::new(original.db, original.registry, original.settings, players, original.rng);
     g.round = original.round;
+    g.turn_round = original.turn_round; // (testkit's table stands in the first seat's turn of this round)
     g.active = original.active;
     g.step = original.step;
     for p in &mut g.players {

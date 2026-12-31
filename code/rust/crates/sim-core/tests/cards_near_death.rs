@@ -517,10 +517,12 @@ fn other_tp_decks_unchanged() {
     assert!(
         zones::cast_teferis_protection_then(&mut g, P0, 9.0, &mut |g| {
             ran = true;
-            assert!(!g.player(P0).life_locked && g.player(P0).exile.contains(&card(g, TP)), "cast, not yet resolved");
+            // on the stack: it exiles itself as it resolves, not before (a countered one goes to the graveyard)
+            assert!(!g.player(P0).life_locked && g.player(P0).exile.is_empty(), "cast, not yet resolved");
             Ok(())
         })
         .unwrap()
     );
     assert!(ran && g.player(P0).life_locked);
+    assert_eq!(g.player(P0).exile, [card(&g, TP)]);
 }

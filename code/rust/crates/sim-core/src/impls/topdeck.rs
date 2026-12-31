@@ -7,7 +7,7 @@ use crate::cards::CardDb;
 use crate::engine::life::lose_life;
 use crate::engine::mana::{can_pay, pay};
 use crate::engine::stack::{ability_window, trigger_window};
-use crate::engine::tutors::shuffle_library;
+use crate::engine::tutors::shuffle_only;
 use crate::engine::values::once_per_turn;
 use crate::engine::zones::{draw, leave, max_by, min_by};
 use crate::flow::Res;
@@ -61,7 +61,23 @@ pub fn put_back(g: &mut Game, p: PlayerId, n: usize, exclude: Option<CardId>) ->
         return Ok(());
     }
     for _ in 0..n {
-        let rest: Vec<CardId> = g.player(p).hand.iter().copied().filter(|&x| Some(x) != exclude).collect();
+        let mut rest: Vec<CardId> = g.player(p).hand.iter().copied().filter(|&x| Some(x) != exclude).collect();
+        // a loop in progress gives up what it has no use for first, then what it wants least
+        if !g.loop_wants.is_empty() {
+            let wanted = |x: &CardId| crate::impls::urza_loop::wanted(g, p, *x);
+            let least = rest.iter().filter_map(wanted).max();
+            let spare: Vec<CardId> = rest.iter().copied().filter(|x| wanted(x).is_none()).collect();
+            // (an engine it can't cast from the hand is good in the library: that one first)
+            let idle = spare.iter().filter_map(|&x| crate::impls::urza_loop::rank(g, x)).max();
+            if spare.is_empty() {
+                rest.retain(|x| wanted(x) == least);
+            } else {
+                rest = spare;
+                if idle.is_some() {
+                    rest.retain(|&x| crate::impls::urza_loop::rank(g, x) == idle);
+                }
+            }
+        }
         if rest.is_empty() {
             return Ok(());
         }
@@ -93,7 +109,8 @@ pub fn put_back(g: &mut Game, p: PlayerId, n: usize, exclude: Option<CardId>) ->
 
 // ------------------------------------------------------------------ cantrips
 fn cantrip_prio(n: i32) -> impl Fn(&Game, PlayerId) -> i32 {
-    move |g, p| if g.player(p).library.len() > 10 { n } else { 0 }
+    // (Brainstorm takes three before it puts two back)
+    move |g, p| if crate::ai::guards::may_draw_keeping(g, p, 3, 11) { n } else { 0 }
 }
 
 fn prio_40(g: &Game, p: PlayerId, _c: CardId) -> i32 {
@@ -130,6 +147,18 @@ fn ponder(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
         return Ok("gy");
     }
     let top = look(g, p, 3);
+    // a loop in progress takes what it is looking for
+    let takes = |w: &CardId| {
+        top.iter().position(|c| c == w).filter(|&i| crate::impls::urza_loop::wanted(g, p, top[i]).is_some())
+    };
+    if let Some(i) = g.loop_wants.iter().find_map(takes) {
+        let mut rest = top.clone();
+        let found = rest.remove(i);
+        g.player_mut(p).library.extend(rest);
+        g.player_mut(p).library.push(found);
+        draw(g, p, 1, false)?;
+        return Ok("gy");
+    }
     if crate::human::is_human(g, p) {
         // "put them back in any order. You may shuffle." The first pick is the top card.
         let order = if top.len() > 1 {
@@ -149,15 +178,16 @@ fn ponder(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
         };
         g.player_mut(p).library.extend(order.iter().rev().copied());
         if crate::human::choices::yes_no(g, p, "Ponder: shuffle your library?")? {
-            shuffle_library(g, p);
+            shuffle_only(g, p);
         }
         draw(g, p, 1, false)?;
         return Ok("gy");
     }
     let best = top.iter().map(|&x| desire(g, p, x)).fold(f64::NEG_INFINITY, f64::max);
-    if !top.is_empty() && best < KEEP {
+    // (a loop whose card isn't among them shuffles: the draw is then one of the whole library, as its odds count it)
+    if !top.is_empty() && (best < KEEP || !g.loop_wants.is_empty()) {
         g.player_mut(p).library.extend(top);
-        shuffle_library(g, p);
+        shuffle_only(g, p);
     } else {
         arrange(g, p, &top);
     }
@@ -204,7 +234,9 @@ fn top_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
     {
         return Ok(());
     }
-    pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 1, 0), "", false)?;
+    if !pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 1, 0), "", false)? {
+        return Ok(());
+    }
     let top = look(g, p, 3);
     arrange(g, p, &top);
     Ok(())
@@ -214,8 +246,8 @@ fn top_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
 /// combo piece, or with Bolas's Citadel, where Top can be cast again for 1 life)
 fn top_draw(g: &mut Game, src: Src, p: PlayerId, _post: Option<bool>) -> Res<Vec<Opt>> {
     let Some(&c) = g.player(p).library.last() else { return Ok(vec![]) };
-    if p != g.perm(src).owner || g.perm(src).tapped {
-        return Ok(vec![]);
+    if p != g.perm(src).owner || g.perm(src).tapped || crate::human::is_human(g, p) {
+        return Ok(vec![]); // a person's is listed with their abilities (`human::defense`)
     }
     let citadel = g.player(p).perms.iter().any(|&m| g.perm(m).cd.is_some_and(|x| g.db.get(x).tag(Tag::Citadel)));
     if !citadel && desire(g, p, c) < 150.0 {
@@ -229,7 +261,7 @@ fn top_draw(g: &mut Game, src: Src, p: PlayerId, _post: Option<bool>) -> Res<Vec
     }])
 }
 
-fn top_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
+pub(crate) fn top_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     let on = |g: &Game| g.perm(src).on_bf && g.perm(src).owner == p;
     if !on(g) || g.perm(src).tapped {
         return Ok(false);
@@ -238,6 +270,13 @@ fn top_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !ability_window(g, p, Some(src), "draw, then Top goes on top", None, None)? {
         return Ok(true);
     }
+    draw_then_top(g, p, src)?;
+    Ok(true)
+}
+
+/// Sensei's Divining Top's {T} ability as it resolves: draw a card, then put Top on top of its owner's library
+pub fn draw_then_top(g: &mut Game, p: PlayerId, src: PermId) -> Res {
+    let on = |g: &Game| g.perm(src).on_bf && g.perm(src).owner == p;
     draw(g, p, 1, false)?;
     if on(g) {
         leave(g, src)?;
@@ -246,7 +285,7 @@ fn top_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
         }
     }
     crate::glog!(g, "  {} draws with Sensei's Divining Top (Top goes on top)", g.player(p).name);
-    Ok(true)
+    Ok(())
 }
 
 /// Scroll Rack: {1}, {T}: exile any number of cards from hand face down, put that many from the top into hand, then
@@ -270,7 +309,9 @@ fn rack(g: &mut Game, src: Src, p: PlayerId) -> Res {
         if big.is_empty() {
             return Ok(());
         }
-        pay(g, p, 1, "", false)?;
+        if !pay(g, p, 1, "", false)? {
+            return Ok(());
+        }
         g.perm_mut(src).tapped = true;
         let top = look(g, p, big.len());
         let pl = g.player_mut(p);
@@ -291,7 +332,9 @@ fn rack(g: &mut Game, src: Src, p: PlayerId) -> Res {
     if top.is_empty() || top_min <= worst_max {
         return Ok(());
     }
-    pay(g, p, 1, "", false)?;
+    if !pay(g, p, 1, "", false)? {
+        return Ok(());
+    }
     g.perm_mut(src).tapped = true;
     let top = look(g, p, worst.len());
     let pl = g.player_mut(p);
@@ -332,6 +375,9 @@ fn library(g: &mut Game, src: Src, p: PlayerId) -> Res {
     if crate::human::is_human(g, p) {
         return crate::human::triggers_t1::sylvan_library(g, p); // the person chooses (may draw; pay 4 life or put back)
     }
+    if !crate::ai::guards::may_draw(g, p, 2) {
+        return Ok(());
+    }
     let before = g.player(p).hand.len();
     draw(g, p, 2, false)?;
     // the cards just drawn are the end of the hand (Python picked them by identity, and cards are shared per name, so
@@ -339,11 +385,13 @@ fn library(g: &mut Game, src: Src, p: PlayerId) -> Res {
     let new: Vec<CardId> = g.player(p).hand.get(before..).unwrap_or(&[]).to_vec();
     let mut paid = 0u32;
     let order = sorted_by(g, &new, |g, c| -desire(g, p, c));
-    for c in order {
+    for (i, &c) in order.iter().enumerate() {
         // Tier 6: 4 life is a card, but the table kills with damage and drain: pay for one card a turn, only well
         // above the life the table could take, and only for a strong card
         let d = desire(g, p, c);
-        if sylvan_pays(g, p, d, paid) {
+        // (the next draw step needs a card: the last one goes back)
+        let left = g.player(p).library.len() + order.len() - i - 1;
+        if sylvan_pays(g, p, d, paid) && (left > 0 || !crate::ai::guards::empty_is_loss(g, p)) {
             paid += 1;
             lose_life(g, p, 4, Some(p), "other", None)?;
             crate::t6stats::flow_life(g, p, "Sylvan Library", 4); // --- ai-flow

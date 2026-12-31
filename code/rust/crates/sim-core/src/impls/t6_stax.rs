@@ -10,12 +10,12 @@
 //! - Orim's Chant also sets `stax_no_attack` when kicked (`attack_lock`).
 //! - Angel's Grace: the turn flag `grace_active`.
 
-use super::t5::is_artifact;
 use crate::cards::CardDb;
 use crate::engine::cast::{casts_this_turn, lock_this_turn};
 use crate::engine::life::{gain, lose_life};
 use crate::engine::mana::total_mana;
 use crate::engine::stack::trigger_window;
+use crate::engine::values::is_artifact_perm as is_artifact;
 use crate::engine::zones::max_by;
 use crate::flow::Res;
 use crate::hooks::{Event, Registry, Src};
@@ -71,8 +71,13 @@ pub fn attack_lock(g: &Game) -> bool {
 /// reads: no attackers this turn. Its priority is 0: the AI casts it unkicked, before a winning line
 /// (`t6_table::protect_before_go`).
 fn chant_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
-    let opps: Vec<PlayerId> = g.opps(p).collect();
-    let target = ctx.face.or_else(|| max_by(&opps, |o| g.player(o).hand.len() as f64));
+    let opps = crate::engine::choice::target_opps(g, p);
+    // the player it was aimed at, if still a legal target (a spell aimed at yourself stays so)
+    let white = crate::cards::Colors::from_letters("W");
+    let target = match ctx.face {
+        Some(q) => Some(q).filter(|&q| crate::engine::values::may_target_player(g, p, q, white)),
+        None => max_by(&opps, |o| g.player(o).hand.len() as f64),
+    };
     if let Some(t) = target {
         lock_player(g, t);
         crate::glog!(g, "    {} can't cast spells this turn (Orim's Chant)", pname(g, t));

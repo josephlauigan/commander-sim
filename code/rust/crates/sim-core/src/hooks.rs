@@ -23,6 +23,7 @@ use crate::sym::Sym;
 /// a value at once (cost changes, locks, options).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum Event {
+    AllArtifacts,
     Attack,
     AttackCap,
     AttackTax,
@@ -38,6 +39,7 @@ pub enum Event {
     Cost,
     CreatureToGy,
     Crew,
+    DamageOpp,
     Defend,
     Dies,
     Discard,
@@ -90,6 +92,7 @@ pub enum Event {
     NonlandManaBonus,
     Options,
     PlayerHexproof,
+    PlayerShroud,
     PreventDamage,
     ProliferateExtra,
     Proliferated,
@@ -111,7 +114,8 @@ pub enum Event {
     Upkeep,
 }
 
-pub const EVENTS: [(Event, &str); 86] = [
+pub const EVENTS: [(Event, &str); 89] = [
+    (Event::AllArtifacts, "all_artifacts"),
     (Event::Attack, "attack"),
     (Event::AttackCap, "attack_cap"),
     (Event::AttackTax, "attack_tax"),
@@ -127,6 +131,7 @@ pub const EVENTS: [(Event, &str); 86] = [
     (Event::Cost, "cost"),
     (Event::CreatureToGy, "creature_to_gy"),
     (Event::Crew, "crew"),
+    (Event::DamageOpp, "damage_opp"),
     (Event::Defend, "defend"),
     (Event::Dies, "dies"),
     (Event::Discard, "discard"),
@@ -179,6 +184,7 @@ pub const EVENTS: [(Event, &str); 86] = [
     (Event::NonlandManaBonus, "nonland_mana_bonus"),
     (Event::Options, "options"),
     (Event::PlayerHexproof, "player_hexproof"),
+    (Event::PlayerShroud, "player_shroud"),
     (Event::PreventDamage, "prevent_damage"),
     (Event::ProliferateExtra, "proliferate_extra"),
     (Event::Proliferated, "proliferated"),
@@ -201,7 +207,7 @@ pub const EVENTS: [(Event, &str); 86] = [
 ];
 
 /// Python's `engine.TRIGGER_EVENTS`
-pub const TRIGGER_EVENTS: [Event; 28] = [
+pub const TRIGGER_EVENTS: [Event; 29] = [
     Event::Attack,
     Event::Blocks,
     Event::CardsToGy,
@@ -210,6 +216,7 @@ pub const TRIGGER_EVENTS: [Event; 28] = [
     Event::CombatStart,
     Event::Copycast,
     Event::CreatureToGy,
+    Event::DamageOpp,
     Event::Dies,
     Event::Discard,
     Event::DiscardBatch,
@@ -269,6 +276,25 @@ pub type AttackFn = fn(&mut Game, Src, PlayerId, &[PermId], PlayerId) -> Res<Vec
 pub type AttackCountsFn = fn(&Game, Src, PlayerId, PermId) -> bool;
 /// tokens_enter(g, src, p, toks): these tokens entered under p's control (Plumecreed Mentor; run at once)
 pub type TokensFn = fn(&mut Game, Src, PlayerId, &[PermId]) -> Res;
+/// noncombat damage dealt to one player (`impls::noncombat_damage`)
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Damage {
+    /// who controls the source of the damage
+    pub actor: Option<PlayerId>,
+    /// the permanent that dealt it (None: a spell)
+    pub source: Option<PermId>,
+    pub d: PlayerId,
+    pub n: i32,
+}
+/// A "deals noncombat damage to an opponent" ability: `sees` is its trigger condition, read as the damage is dealt;
+/// `run` is the triggered ability.
+#[derive(Debug, Clone, Copy)]
+pub struct DamageWatch {
+    /// its condition counts combat damage too ("whenever this creature deals damage to an opponent")
+    pub combat: bool,
+    pub sees: fn(&Game, Src, &Damage) -> bool,
+    pub run: fn(&mut Game, Src, Damage) -> Res,
+}
 /// combat_damage(g, src, p, a, d, dmg): attacker a dealt dmg combat damage to player d
 pub type CombatDamageFn = fn(&mut Game, Src, PlayerId, PermId, PlayerId, i32) -> Res;
 /// options(g, src, p, post): activated abilities the AI may use (post: None at the end-of-turn window)
@@ -283,7 +309,7 @@ pub type CastCounterFn = fn(&Game, Src, PlayerId, CardId, &Ctx) -> bool;
 pub type AttackLimitFn = fn(&Game, Src, PlayerId, PlayerId) -> Option<i32>;
 /// grant_kw(g, src, m, kw): a static keyword grant
 pub type GrantKwFn = fn(&Game, Src, PermId, Sym) -> bool;
-/// prevent_damage, no_lifegain, player_hexproof (g, src, p): a static that applies to player p
+/// prevent_damage, no_lifegain, player_hexproof, player_shroud (g, src, p): a static that applies to player p
 pub type PlayerStaticFn = fn(&Game, Src, PlayerId) -> bool;
 /// enters_tapped(g, src, p, m): does a permanent entering under p's control enter tapped (a replacement effect: Blind Obedience,
 /// Thalia, Heretic Cathar). m is the permanent (already created, not yet entered); None is an artifact token that is a
@@ -399,6 +425,8 @@ pub type PtFn = fn(&Game, PermId) -> (i32, i32);
 pub type GyHateFn = fn(&mut Game, Src, PlayerId, PlayerId) -> Res<bool>;
 /// blood_moon(g, src): true while src makes nonbasic lands tap for R
 pub type BloodMoonFn = fn(&Game, Src) -> bool;
+/// all_artifacts(g, src): true while src makes every permanent an artifact too
+pub type AllArtifactsFn = fn(&Game, Src) -> bool;
 /// CI.SAGA's wants(g, p, m): proliferate should add a lore counter to Saga m
 pub type SagaWantsFn = fn(&Game, PlayerId, PermId) -> bool;
 /// CI.SAGA's add_lore(g, p, m): a lore counter on Saga m (its chapter triggers)
@@ -407,11 +435,13 @@ pub type SagaLoreFn = fn(&mut Game, PlayerId, PermId) -> Res;
 /// Python passes the copy's effect as a closure; here it is the card code's own number for it (impls::mine).
 pub type CopycastFn = fn(&mut Game, Src, PlayerId, u8) -> Res;
 
-/// A card's alternative cost (engine/altcost.rs). `ok(g, p, card, spell)`: can p pay it now (`spell` is the spell the card
-/// answers, if any); `pay` pays it (false, nothing paid, if it can't be); `lost` is the cards' worth of value it gives up,
-/// which the AI weighs against the mana saved.
+/// A card's alternative cost (engine/altcost.rs). `mana`: the mana it costs, generic and pips (`None`: none); the engine
+/// prices it with every increase and reduction and pays it, so `ok` and `pay` never look at mana. `ok(g, p, card, spell)`:
+/// can p pay the rest now (`spell` is the spell the card answers, if any); `pay` pays the rest (false, nothing paid, if it
+/// can't be); `lost` is the cards' worth of value it gives up, which the AI weighs against the mana saved.
 #[derive(Debug, Clone, Copy)]
 pub struct AltCost {
+    pub mana: Option<(u32, &'static str)>,
     pub ok: fn(&Game, PlayerId, CardId, Option<CardId>) -> bool,
     pub pay: fn(&mut Game, PlayerId, CardId, Option<CardId>) -> Res<bool>,
     pub lost: fn(&Game, PlayerId, CardId, Option<CardId>) -> f64,
@@ -429,7 +459,7 @@ pub enum SlotClass {
 /// Every `CardImpl` slot's class, in field order: the one place a slot is classed. `at_once` is not a slot (it marks
 /// how other slots run). `options` / `gy_options` / `hand_options` / `land_options` build the plays the AI may pick;
 /// `prio`, `spell_imp` and `pval` are numbers it ranks by.
-pub const SLOT_CLASS: [(&str, SlotClass); 107] = [
+pub const SLOT_CLASS: [(&str, SlotClass); 110] = [
     ("etb", SlotClass::Rule),
     ("enter_copy", SlotClass::Rule),
     ("leaves", SlotClass::Rule),
@@ -446,6 +476,7 @@ pub const SLOT_CLASS: [(&str, SlotClass); 107] = [
     ("attack", SlotClass::Rule),
     ("attack_counts", SlotClass::Rule),
     ("combat_damage", SlotClass::Rule),
+    ("damage_opp", SlotClass::Rule),
     ("options", SlotClass::Ai),
     ("alt_cost", SlotClass::Rule),
     ("cost", SlotClass::Rule),
@@ -458,6 +489,7 @@ pub const SLOT_CLASS: [(&str, SlotClass); 107] = [
     ("no_lifegain", SlotClass::Rule),
     ("enters_tapped", SlotClass::Rule),
     ("player_hexproof", SlotClass::Rule),
+    ("player_shroud", SlotClass::Rule),
     ("lose_life", SlotClass::Rule),
     ("gain_life", SlotClass::Rule),
     ("sba", SlotClass::Rule),
@@ -530,6 +562,7 @@ pub const SLOT_CLASS: [(&str, SlotClass); 107] = [
     ("pval", SlotClass::Ai),
     ("gy_hate", SlotClass::Rule),
     ("blood_moon", SlotClass::Rule),
+    ("all_artifacts", SlotClass::Rule),
     ("proliferate_extra", SlotClass::Rule),
     ("saga", SlotClass::Rule),
     ("self_cost", SlotClass::Rule),
@@ -570,6 +603,7 @@ pub struct CardImpl {
     /// card that leaves it empty gets every declared attacker, read at resolution as before
     pub attack_counts: Option<AttackCountsFn>,
     pub combat_damage: Option<CombatDamageFn>,
+    pub damage_opp: Option<DamageWatch>,
     pub options: Option<OptionsFn>,
     /// the card's alternative cost for a spell cast from hand (engine/altcost.rs): Daze, pitch spells
     pub alt_cost: Option<AltCost>,
@@ -584,8 +618,11 @@ pub struct CardImpl {
     pub no_lifegain: Option<PlayerStaticFn>,
     pub enters_tapped: Option<EntersTappedFn>,
     pub player_hexproof: Option<PlayerStaticFn>,
+    pub player_shroud: Option<PlayerStaticFn>,
     pub lose_life: Option<LifeFn>,
     pub gain_life: Option<LifeFn>,
+    /// the `gain_life` hook reads "whenever you gain life for the first time each turn": it triggers on no later gain
+    pub first_gain_only: bool,
     pub sba: Option<SbaFn>,
     pub min_cost: Option<CostFn>,
     pub mana_lock: Option<PlayerCountFn>,
@@ -683,6 +720,8 @@ pub struct CardImpl {
     pub gy_hate: Option<GyHateFn>,
     /// blood_moon(g, src): nonbasic lands tap for R (Magus of the Moon)
     pub blood_moon: Option<BloodMoonFn>,
+    /// all_artifacts(g, src): every permanent is an artifact in addition to its other types (Mycosynth Lattice)
+    pub all_artifacts: Option<AllArtifactsFn>,
     /// proliferate_extra(g, src, p): p proliferates this many more times (Tekuthal), summed
     pub proliferate_extra: Option<PlayerCountFn>,
     /// a Saga's proliferate rule (Python's `CI.SAGA`): (wants another lore counter, add it: that chapter)
@@ -746,7 +785,7 @@ pub struct CardImpl {
 impl CardImpl {
     /// Every slot by name, and whether it is filled. Destructuring the struct makes a new field a compile error here
     /// until it is listed, and the test `every_slot_has_a_class` then needs its class in `SLOT_CLASS`.
-    pub fn slot_fill(&self) -> [(&'static str, bool); 107] {
+    pub fn slot_fill(&self) -> [(&'static str, bool); 110] {
         let CardImpl {
             etb,
             enter_copy,
@@ -764,6 +803,7 @@ impl CardImpl {
             attack,
             attack_counts,
             combat_damage,
+            damage_opp,
             options,
             alt_cost,
             cost,
@@ -776,6 +816,7 @@ impl CardImpl {
             no_lifegain,
             enters_tapped,
             player_hexproof,
+            player_shroud,
             lose_life,
             gain_life,
             sba,
@@ -848,6 +889,7 @@ impl CardImpl {
             pval,
             gy_hate,
             blood_moon,
+            all_artifacts,
             proliferate_extra,
             saga,
             self_cost,
@@ -856,6 +898,7 @@ impl CardImpl {
             aura,
             walker,
             at_once: _,
+            first_gain_only: _,
             enter_trigger: _,
             enter_queues: _,
             enter_setup: _,
@@ -881,6 +924,7 @@ impl CardImpl {
             ("attack", attack.is_some()),
             ("attack_counts", attack_counts.is_some()),
             ("combat_damage", combat_damage.is_some()),
+            ("damage_opp", damage_opp.is_some()),
             ("options", options.is_some()),
             ("alt_cost", alt_cost.is_some()),
             ("cost", cost.is_some()),
@@ -893,6 +937,7 @@ impl CardImpl {
             ("no_lifegain", no_lifegain.is_some()),
             ("enters_tapped", enters_tapped.is_some()),
             ("player_hexproof", player_hexproof.is_some()),
+            ("player_shroud", player_shroud.is_some()),
             ("lose_life", lose_life.is_some()),
             ("gain_life", gain_life.is_some()),
             ("sba", sba.is_some()),
@@ -965,6 +1010,7 @@ impl CardImpl {
             ("pval", pval.is_some()),
             ("gy_hate", gy_hate.is_some()),
             ("blood_moon", blood_moon.is_some()),
+            ("all_artifacts", all_artifacts.is_some()),
             ("proliferate_extra", proliferate_extra.is_some()),
             ("saga", saga.is_some()),
             ("self_cost", self_cost.is_some()),
@@ -1088,6 +1134,7 @@ impl CardImpl {
             Event::Cast => self.cast.is_some(),
             Event::Attack => self.attack.is_some(),
             Event::CombatDamage => self.combat_damage.is_some(),
+            Event::DamageOpp => self.damage_opp.is_some(),
             Event::Options => self.options.is_some(),
             Event::Cost => self.cost.is_some(),
             Event::CanCast => self.can_cast.is_some(),
@@ -1099,6 +1146,7 @@ impl CardImpl {
             Event::NoLifegain => self.no_lifegain.is_some(),
             Event::EntersTapped => self.enters_tapped.is_some(),
             Event::PlayerHexproof => self.player_hexproof.is_some(),
+            Event::PlayerShroud => self.player_shroud.is_some(),
             Event::LoseLife => self.lose_life.is_some(),
             Event::GainLife => self.gain_life.is_some(),
             Event::Sba => self.sba.is_some(),
@@ -1147,6 +1195,7 @@ impl CardImpl {
             Event::Rebound => self.rebound.is_some(),
             Event::GyHate => self.gy_hate.is_some(),
             Event::BloodMoon => self.blood_moon.is_some(),
+            Event::AllArtifacts => self.all_artifacts.is_some(),
             Event::LoyaltyExtra => self.loyalty_extra.is_some(),
             Event::ProliferateExtra => self.proliferate_extra.is_some(),
             Event::CreatureToGy => self.creature_to_gy.is_some(),
@@ -1236,6 +1285,8 @@ pub enum Call {
     Life {
         p: PlayerId,
         n: i32,
+        /// a gain that is p's first this turn
+        first: bool,
     },
     Sacrifice {
         p: PlayerId,
@@ -1280,6 +1331,7 @@ pub enum Call {
         d: PlayerId,
         dmg: i32,
     },
+    DamageOpp(Damage),
     /// copycast: p cast a copy whose effect is the card code's number `effect`
     Copycast {
         p: PlayerId,
@@ -1321,6 +1373,9 @@ pub struct Trigger {
     /// it (CR 707.10). None: nothing was chosen at push (a hook that does not choose on push, or the no-response path's
     /// first trigger, which chooses at its own slot).
     pub choice: Option<Box<crate::engine::choice::TrigChoice>>,
+    /// triggered too deep in a chain of triggers to nest further: it waits for the outermost loop, so the chain unwinds
+    /// and state-based actions are checked
+    pub deferred: bool,
 }
 
 impl Trigger {
@@ -1338,6 +1393,7 @@ impl Trigger {
             repeat: false,
             abs: 0,
             choice: None,
+            deferred: false,
         }
     }
 }
@@ -1345,6 +1401,13 @@ impl Trigger {
 /// What a trigger does when it resolves.
 #[derive(Debug, Clone, PartialEq)]
 pub enum TrigAct {
+    /// Grist's reflexive "when you do" after its -2 sacrifices a creature (CR 603.12).
+    Grist { p: PlayerId, src: PermId },
+    /// Granted combat-damage abilities and emblems, queued before state-based actions.
+    CombatCards { p: PlayerId, a: PermId, d: PlayerId, dmg: i32 },
+    /// The dies draw granted to a token by Jaxis, independent of its creator.
+    JaxisDraw { p: PlayerId },
+
     /// A dies-exile ability granted to a spell by Rivaz.
     RivazExile { m: PermId },
     /// a warped permanent's delayed exile (`generic_paths::warp_exile`), put on the stack with the other
@@ -1367,6 +1430,9 @@ pub enum TrigAct {
     /// ability is the card's, in the graveyard: a thief who controlled it on the battlefield does not control it, CR
     /// 603.3a); `zones::gy_arrival` queues it, `eldrazi_core::gy_shuffle` resolves it.
     GyShuffle { owner: PlayerId, c: CardId },
+    /// "when you cast this spell, counter target spell" (Hope-Ender Coatl, card `c`, cast by `p` meaning to counter the
+    /// stack item `aim`): an ability of its own, so countering the creature spell doesn't stop it. No source permanent
+    CastCounter { p: PlayerId, c: CardId, aim: u32 },
 }
 
 // ------------------------------------------------------------------ AI options
@@ -1413,8 +1479,16 @@ pub enum Action {
     },
     /// crack a Clue
     Clue,
-    /// a deck plan's play (its function and an argument: a card or permanent id, or 0)
+    /// a deck plan's play (its function and an argument: a card or permanent id, or 0). From the hand or graveyard it
+    /// casts the card: a play that doesn't is an `Action::Use`
     Plan {
+        f: PlanFn,
+        arg: i64,
+    },
+    /// a play with a card in hand or graveyard that doesn't cast it: one of its abilities, a special action, or the
+    /// land face of a modal card. `how` is what decides which locks and what timing apply to it
+    Use {
+        how: CardUse,
         f: PlanFn,
         arg: i64,
     },
@@ -1439,6 +1513,43 @@ pub enum Action {
         target: PermId,
         n: u32,
     },
+}
+
+/// What a play with a card is when it doesn't cast it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CardUse {
+    /// an activated ability (cycling, channel, {cost}, discard or exile this card ...): any time you have priority.
+    /// Pithing Needle stops it; nothing that stops casting does
+    Ability,
+    /// an activated ability only as a sorcery (transmute, unearth, encore)
+    SorceryAbility,
+    /// foretell: a special action, any time you have priority in your own turn
+    Foretell,
+    /// plot: a special action, as a sorcery
+    Plot,
+    /// suspend: a special action, only when you could begin to cast the card (CR 702.62a)
+    Suspend,
+    /// the card played as a land (the back face of a modal double-faced card): as a sorcery
+    Land,
+}
+
+impl CardUse {
+    /// an activated ability, which Pithing Needle can stop (a special action and a land drop are not)
+    pub fn activated(self) -> bool {
+        matches!(self, CardUse::Ability | CardUse::SorceryAbility)
+    }
+
+    /// does it take permission to cast the card
+    pub fn needs_cast(self) -> bool {
+        self == CardUse::Suspend
+    }
+}
+
+impl Opt {
+    /// an option that uses a card without casting it
+    pub fn uses(utility: f64, label: String, how: CardUse, f: PlanFn, arg: i64) -> Opt {
+        Opt { utility, label, act: Some(Action::Use { how, f, arg }) }
+    }
 }
 
 /// A card ability chosen from `options`: returns whether it did anything (Python's `fn()` returning a truth value).

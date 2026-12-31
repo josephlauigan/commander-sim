@@ -116,26 +116,13 @@ pub fn put_onto_battlefield(g: &mut Game, p: PlayerId, c: CardId) -> Res<Option<
     crate::glog!(g, "    {} puts {} onto the battlefield (Planar Bridge)", g.player(p).name, cname(g, c));
     if g.db.get(c).land {
         // the land's own "enters tapped" rule applies (it is put in, not played, and not tapped by the Bridge)
-        let tapped = crate::engine::turn::entry_tapped(g, p, c)?;
-        crate::impls::t12_windgrace::land_onto_bf(g, p, c, tapped)?;
+        crate::impls::t12_windgrace::land_onto_bf(g, p, c, false)?;
         check_state(g)?;
         return Ok(g.player(p).lands.last().copied());
     }
     let m = enter(g, p, c, Enter::default())?;
     check_state(g)?;
     Ok(Some(m))
-}
-
-/// take card `c` out of p's library, if it is there
-fn take_from_library(g: &mut Game, p: PlayerId, c: CardId) -> bool {
-    let lib = &mut g.player_mut(p).library;
-    match lib.iter().position(|&x| x == c) {
-        Some(i) => {
-            lib.remove(i);
-            true
-        }
-        None => false,
-    }
 }
 
 // ------------------------------------------------------------------ what the AI wants
@@ -171,7 +158,7 @@ pub fn context(g: &Game, p: PlayerId, eot: bool, spare: u32) -> Ctx {
     let exile_mv = g.players.iter().flat_map(|q| q.exile.iter().copied()).map(|c| g.db.get(c).cmc).max().unwrap_or(0);
     // the deck's own artifact count (Karn's upkeep mana uses it): artifact permanents, artifact tokens (Treasure, Clue,
     // Food, Blood) and artifact lands. A size proxy for Darksteel Forge, not what a destroy sweeper would really spare.
-    let arts = crate::impls::karn::artifacts(g, p) as usize;
+    let arts = crate::engine::values::artifact_count(g, p) as usize;
     Ctx { eot, haste, danger: s.danger >= 0.5 || s.combo_near, wipe, exile_mv, arts, opps: g.opps(p).next().is_some() }
 }
 
@@ -324,7 +311,7 @@ pub fn bridge_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> 
         };
         // the library is shuffled before the card enters: `ability_run` holds no triggers, so an enters trigger that draws
         // or searches would otherwise run on the unshuffled library (CR 603.3: it waits until the search has finished)
-        let got = pick.filter(|&c| take_from_library(g, p, c));
+        let got = pick.filter(|&c| crate::engine::zones::take_found(g, p, c));
         shuffle_library(g, p);
         if let Some(c) = got {
             put_onto_battlefield(g, p, c)?;

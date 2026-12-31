@@ -40,7 +40,7 @@ use crate::engine::repl;
 use crate::engine::stack::{ability_window, trigger_window};
 use crate::engine::tutors::card_worth;
 use crate::engine::values::{epow, etgh, has_type, no_sac, pval, untargetable};
-use crate::engine::zones::{Enter, die, draw, enter, exile_perm, landfall, max_by, min_by, minus_counter, sac_worth};
+use crate::engine::zones::{Enter, die, draw, enter, exile_perm, max_by, min_by, minus_counter, sac_worth};
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
 use crate::human::mana::{could_pay, may_pay};
@@ -157,19 +157,29 @@ fn main_type(g: &Game, p: PlayerId) -> Option<(Sym, i32)> {
 }
 
 // ================================================================== blight (the ability language's "blight N")
-/// q blights n: q puts n -1/-1 counters on a creature it controls, the one it loses least by (a creature that
-/// survives them, else its least valuable). Called by the ability language ("each opponent blights 1": High Perfect
-/// Morcant).
-pub fn blight(g: &mut Game, q: PlayerId, n: i32) -> Res {
-    if n <= 0 || !g.player(q).alive {
+/// each player of `qs` blights n: each puts n -1/-1 counters on a creature they control, the one they lose least by (a
+/// creature that survives them, else their least valuable). All choose, then the counters are put at once and the
+/// creatures left with no toughness die together. Called by the ability language ("each opponent blights 1": High
+/// Perfect Morcant).
+pub fn blight(g: &mut Game, qs: &[PlayerId], n: i32) -> Res {
+    if n <= 0 {
         return Ok(());
     }
-    let cs = creatures_of(g, q);
-    let loss = |m: PermId| if etgh(g, m) > n { 0.4 * n as f64 + 0.1 * pval(g, m) } else { pval(g, m) };
-    let Some(m) = min_by(&cs, loss) else { return Ok(()) };
-    if minus_counter(g, m, n) {
-        crate::glog!(g, "    {} blights {n}: -1/-1 counters on {}", pname(g, q), g.perm(m).name);
+    let mut picks = vec![];
+    for &q in qs.iter().filter(|&&q| g.player(q).alive) {
+        let cs = creatures_of(g, q);
+        let loss = |m: PermId| if etgh(g, m) > n { 0.4 * n as f64 + 0.1 * pval(g, m) } else { pval(g, m) };
+        if let Some(m) = min_by(&cs, loss) {
+            picks.push((q, m));
+        }
     }
+    for &(q, m) in &picks {
+        if minus_counter(g, m, n) {
+            crate::glog!(g, "    {} blights {n}: -1/-1 counters on {}", pname(g, q), g.perm(m).name);
+        }
+    }
+    let ms: Vec<PermId> = picks.iter().map(|x| x.1).collect();
+    crate::engine::life::die_without_toughness(g, &ms)?;
     check_state(g)
 }
 
@@ -222,7 +232,7 @@ fn banner_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 
 // ================================================================== Bounty of Skemfar
 fn bounty_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
-    if g.player(p).library.len() >= 6 { 52 } else { 0 }
+    if crate::ai::guards::may_draw_keeping(g, p, 2, 6) { 52 } else { 0 }
 }
 
 fn bounty(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
@@ -247,8 +257,7 @@ fn bounty(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
     }
     if let Some(l) = land {
         crate::glog!(g, "    {} enters tapped", g.db.get(l).name);
-        g.add_land_entering(p, l, true);
-        landfall(g, p)?;
+        crate::engine::turn::land_put_in(g, p, l, crate::engine::turn::PutIn::TAPPED)?;
     }
     Ok(intern("gy"))
 }
@@ -279,23 +288,27 @@ fn crown_gy(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec
     let opt = Opt {
         utility: 1.2,
         label: "return Crown of Skemfar to hand".into(),
-        act: Some(Action::Plan { f: crown_go, arg: c.0 as i64 }),
+        act: Some(Action::Use { how: crate::hooks::CardUse::Ability, f: crown_go, arg: c.0 as i64 }),
     };
     Ok(vec![opt])
 }
 
-fn crown_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
+pub(crate) fn crown_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
     if !g.player(p).gy.contains(&c) || !can_pay(g, p, 2, "G", false) {
         return Ok(false);
     }
-    pay(g, p, 2, "G", false)?;
-    let gy = &mut g.player_mut(p).gy;
-    if let Some(i) = gy.iter().position(|&x| x == c) {
-        gy.remove(i);
+    if !pay(g, p, 2, "G", false)? {
+        return Ok(false);
     }
-    g.player_mut(p).hand.push(c);
-    crate::glog!(g, "  {} returns Crown of Skemfar to their hand", pname(g, p));
+    crate::engine::stack::ability_run(g, p, None, Some(c), "return it to hand", None, None, |g| {
+        let gy = &mut g.player_mut(p).gy;
+        let Some(i) = gy.iter().position(|&x| x == c) else { return Ok(()) };
+        gy.remove(i);
+        g.player_mut(p).hand.push(c);
+        crate::glog!(g, "  {} returns Crown of Skemfar to their hand", pname(g, p));
+        Ok(())
+    })?;
     Ok(true)
 }
 
@@ -304,11 +317,11 @@ fn crown_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 /// spare)
 fn pact_plan(g: &Game, p: PlayerId) -> Option<(PlayerId, Sym, i32)> {
     for q in g.opps(p) {
-        if crate::engine::values::player_hexproof_from(g, q, crate::cards::Colors::from_letters("B")) {
+        if !crate::engine::values::may_target_player(g, p, q, crate::cards::Colors::from_letters("B")) {
             continue;
         }
         if let Some((t, n)) = main_type(g, q)
-            && n >= g.player(q).life
+            && crate::engine::life::would_die(g, q, n)
         {
             return Some((q, t, n));
         }
@@ -500,7 +513,7 @@ fn miara_draw(g: &mut Game, src: Src, me: PlayerId) -> Res {
     // (the AI keeps its life above 6 and never draws from an empty library)
     let pl = g.player(me);
     let wants = crate::human::is_human(g, me) && pl.life >= 1 || pl.life > 6 && !pl.library.is_empty();
-    if !wants || !could_pay(g, me, 1, "") {
+    if !wants || !crate::engine::mana::can_pay_life(g, me, 1) || !could_pay(g, me, 1, "") {
         return Ok(());
     }
     if trigger_window(g, me, Some(src), "pay {1} and 1 life: draw a card", None)?
@@ -559,7 +572,16 @@ fn shepherd_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     let Some(ts) = tappers(g, p, 4, |_| true) else { return Ok(false) };
     tap_all(g, &ts)?;
     crate::glog!(g, "  {} taps four creatures: destroy {} (Nullmage Shepherd)", pname(g, p), g.perm(t).name);
-    if ability_window(g, p, Some(src), "destroy target artifact or enchantment", None, Some(t))? && live(g, t) {
+    let mut t = t;
+    if ability_window(
+        g,
+        p,
+        Some(src),
+        "destroy target artifact or enchantment",
+        None,
+        crate::engine::stack::aim(&mut t, crate::engine::stack::rule::artifact_or_enchantment),
+    )? && live(g, t)
+    {
         crate::engine::removal::apply_removal(g, Some(p), t, "destroy", None)?;
     }
     Ok(true)
@@ -625,10 +647,19 @@ fn rhys_regen(g: &mut Game, m: PermId) -> Res<bool> {
     }
     crate::glog!(g, "    {} pays {{B}} and sacrifices {} to regenerate Rhys", pname(g, p), g.perm(f).name);
     die(g, f, "sac")?;
-    if !ability_window(g, p, Some(m), "regenerate Rhys the Exiled", Some(3.0), Some(m))? || !g.perm(m).on_bf {
+    let mut itself = m;
+    if !ability_window(
+        g,
+        p,
+        Some(m),
+        "regenerate Rhys the Exiled",
+        Some(3.0),
+        crate::engine::stack::aim(&mut itself, crate::engine::stack::rule::untargeted),
+    )? || !g.perm(m).on_bf
+    {
         return Ok(false);
     }
-    g.perm_mut(m).tapped = true;
+    crate::engine::zones::regenerated(g, m);
     crate::glog!(g, "    Rhys the Exiled regenerates");
     Ok(true)
 }
@@ -687,7 +718,7 @@ fn tyvar_mana(g: &Game, src: Src, p: PlayerId, u: &[Unit]) -> Vec<Unit> {
 }
 
 /// +1: the Elf that gains most: a tapped mana Elf (it untaps for mana), else the strongest
-fn tyvar_target(g: &Game, p: PlayerId) -> Option<PermId> {
+pub(crate) fn tyvar_target(g: &Game, p: PlayerId) -> Option<PermId> {
     let es = elves_of(g, p);
     let tapped: Vec<PermId> = es.iter().copied().filter(|&m| g.perm(m).tapped && dork_mana(g, p, m) > 0).collect();
     if let Some(m) = max_by(&tapped, |m| dork_mana(g, p, m) as f64) {
@@ -703,7 +734,10 @@ fn tyvar_plus_val(g: &Game, p: PlayerId, _src: PermId) -> Option<f64> {
 }
 
 fn tyvar_plus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
-    let Some(t) = tyvar_target(g, p) else { return Ok(()) };
+    let Some(t) = super::common::aimed_perms(g, p, |g| tyvar_target(g, p).into_iter().collect()).first().copied()
+    else {
+        return Ok(());
+    };
     repl::put_plus(g, t, 1);
     let x = g.perm_mut(t);
     x.tapped = false;

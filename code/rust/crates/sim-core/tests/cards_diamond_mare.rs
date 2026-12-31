@@ -239,10 +239,11 @@ fn exquisite_blood_and_sanguine_bond_loop_ends_without_a_panic() {
     perm(&mut g, P0, MARE);
     perm(&mut g, P0, "Exquisite Blood");
     perm(&mut g, P0, "Sanguine Bond");
-    cast_spell(&mut g, P0, "Dark Ritual", Ctx::default());
-    assert!(life_of(&g, P1) < 40, "the black spell started the loop: {}", life_of(&g, P1));
+    let ritual = hand(&mut g, P0, &["Dark Ritual"])[0];
+    cast::cast_card(&mut g, P0, ritual, "hand", Ctx::default()).unwrap(); // (the game ends inside the cast)
+    assert!(!g.player(P1).alive, "the black spell started the loop, and it runs until the opponent is dead");
     assert!(life_of(&g, P0) > 40);
-    assert_eq!(g.bond_depth, 0, "the engine's guard unwound");
+    assert_eq!(g.resolving, 0, "the loop holds nothing back");
 }
 
 #[test]
@@ -307,7 +308,9 @@ fn the_life_is_gained_even_if_the_mare_left_with_the_trigger_on_the_stack() {
     let mut g = game();
     let m = perm(&mut g, P0, MARE);
     g.resolving += 1; // triggers wait on the stack instead of resolving at once
-    cast_spell(&mut g, P0, "Dark Ritual", Ctx::default());
+    // (the cast triggers alone: a whole cast puts them above its spell before it resolves, also here)
+    let ritual = hand(&mut g, P0, &["Dark Ritual"])[0];
+    cast::on_cast(&mut g, P0, ritual).unwrap();
     assert_eq!(g.trig_queue.iter().filter(|t| t.src == Some(m)).count(), 1, "the trigger is waiting");
     zones::die(&mut g, m, "destroy").unwrap();
     assert!(!g.perm(m).on_bf);

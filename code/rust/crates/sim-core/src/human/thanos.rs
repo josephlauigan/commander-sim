@@ -242,8 +242,8 @@ fn storm_prior(g: &Game) -> i32 {
     g.players.iter().map(|q| crate::engine::cast::casts_this_turn(g, q.id)).sum()
 }
 
-fn player_targets(g: &Game) -> Vec<PlayerId> {
-    g.players.iter().filter(|q| q.alive && legal::player_targetable(g, q.id)).map(|q| q.id).collect()
+fn player_targets(g: &Game, p: PlayerId, colours: crate::cards::Colors) -> Vec<PlayerId> {
+    crate::engine::values::target_players(g, p, colours)
 }
 
 /// The targets of a storm spell and its copies, asked as it is cast (a storm trigger copies it then, and each copy
@@ -257,7 +257,7 @@ pub fn storm_asks(g: &Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> Res<bool> 
     ctx.storm = Some(prior);
     let copies = prior.max(0) as usize;
     let tg: Vec<Target> = if brain {
-        player_targets(g).into_iter().map(Target::Player).collect()
+        player_targets(g, p, crate::cards::Colors::from_letters("U")).into_iter().map(Target::Player).collect()
     } else {
         choices::damage_targets(g, p, crate::cards::Colors::from_letters("R"))
     };
@@ -303,13 +303,15 @@ pub fn storm_asks(g: &Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> Res<bool> 
 /// Grapeshot as it resolves: 1 damage from the spell and from each copy, at the targets chosen as it was cast
 fn grapeshot(g: &mut Game, p: PlayerId, ctx: &Ctx) -> Res {
     let n = ctx.perms.len() + ctx.faces.len();
+    let red = crate::cards::Colors::from_letters("R");
     for &q in &ctx.faces {
-        if g.player(q).alive {
+        if crate::engine::values::may_target_player(g, p, q, red) {
             choices::apply_damage(g, p, Target::Player(q), 1, "Grapeshot", "burn")?;
         }
     }
+    let storm = g.db.id("Grapeshot");
     for &m in &ctx.perms {
-        if g.perm(m).on_bf {
+        if storm.is_some_and(|c| crate::engine::cast::still_targetable(g, p, c, m)) {
             choices::apply_damage(g, p, Target::Perm(m), 1, "Grapeshot", "burn")?;
         }
     }

@@ -160,11 +160,6 @@ add = ["tokens"]
 note = "Colourless role review 2026-12-12: blind Opus audit adds tokens."
 
 [[patch]]
-name = "Glimmerpost"
-remove = ["lifegain"]
-note = "Colourless role review 2026-12-12: blind Opus audit removes lifegain."
-
-[[patch]]
 name = "Guardian Automaton"
 remove = ["lifegain"]
 note = "Colourless role review 2026-12-12: blind Opus audit removes lifegain."
@@ -255,19 +250,9 @@ add = ["fixing"]
 note = "Colourless role review 2026-12-12: blind Opus audit adds fixing."
 
 [[patch]]
-name = "Plaza of Harmony"
-remove = ["lifegain"]
-note = "Colourless role review 2026-12-12: blind Opus audit removes lifegain."
-
-[[patch]]
 name = "Prismite"
 remove = ["ramp"]
 note = "Colourless role review 2026-12-12: blind Opus audit removes ramp."
-
-[[patch]]
-name = "Radiant Fountain"
-remove = ["lifegain"]
-note = "Colourless role review 2026-12-12: blind Opus audit removes lifegain."
 
 [[patch]]
 name = "Radiant Lotus"
@@ -347,7 +332,8 @@ note = "Colourless role review 2026-12-12: blind Opus audit adds ramp."
 [[patch]]
 name = "Transmutation Font"
 add = ["tokens"]
-note = "Colourless role review 2026-12-12: blind Opus audit adds tokens."
+remove = ["selection"]
+note = "Colourless role review 2026-12-12: blind Opus audit adds tokens. 2026-12-22: with cheat the rules give four roles; selection (the Blood choice) makes room."
 
 [[patch]]
 name = "Urn of Godfire"
@@ -411,11 +397,6 @@ add = ["removal", "ramp"]
 note = "Hand patch 2026-12-22: '+2: deals 3 damage to any other target' is repeatable damage that can hit a creature (convention 8: removal); '-3: Create a Black Lotus token' makes a three-mana ritual (ramp; its loyalty cost 3 is below the starting loyalty 4, so convention 13 does not apply). The -7 reshuffle is an ultimate and gives no role."
 
 [[patch]]
-name = "Orim's Chant"
-add = ["protection"]
-note = "Hand patch 2026-12-22: 'Target player can't cast spells this turn' and, kicked, 'creatures can't attack this turn' are a one-turn Silence and Fog; roles_gold_regression.toml labels it protection (not stax), and the rules gave no role."
-
-[[patch]]
 name = "Steel Hellkite"
 add = ["wipe", "removal"]
 note = "Hand patch 2026-12-22: '{X}: Destroy each nonland permanent with mana value X whose controller was dealt combat damage by this creature this turn' is a repeatable mass destroy (wipe) that also removes a single permanent when X fits one (removal). The rule class rejected it because the sentence mentions combat damage."
@@ -436,11 +417,6 @@ add = ["tutor"]
 note = "Hand patch 2026-12-22: 'Boast: Target player searches their library for a card, then shuffles and puts that card on top' can target yourself and finds any card (tutor), repeatable each turn it attacks."
 
 [[patch]]
-name = "Pithing Needle"
-add = ["stax"]
-note = "Hand patch 2026-12-22: 'Activated abilities of sources with the chosen name can't be activated unless they're mana abilities' restricts opponents' abilities (stax)."
-
-[[patch]]
 name = "Urborg, Tomb of Yawgmoth"
 add = ["fixing"]
 note = "Hand patch 2026-12-22: 'Each land is a Swamp in addition to its other land types' makes every land tap for {B}, so a deck whose lands lack black gets black mana from them. That is colour fixing by the definition (mana of colours you need) even though it names one colour; it adds no mana beyond the land drop, so not ramp. JD ruled 2026-12-22: a written exception to 'a source of ONE colour is not fixing', because every other land keeps its own colours and gains black."
@@ -453,25 +429,9 @@ note = "Hand patch 2026-12-22: 'Spells your opponents cast that target this crea
 # --- section B
 
 [[patch]]
-name = "Darkstar Augur"
-add = ["draw"]
-remove = ["selection"]
-note = "Hand patch 2026-12-22: 'At the beginning of your upkeep, reveal the top card of your library and put that card into your hand' draws a card every turn (draw), not a filter; the life loss is the cost (convention 16)."
-
-[[patch]]
 name = "Demonic Counsel"
 remove = ["recursion"]
 note = "Hand patch 2026-12-22: both modes search the library for a card (tutor); the delirium clause only checks your graveyard's card types and returns nothing from it, so no recursion."
-
-[[patch]]
-name = "Puppeteer Clique"
-remove = ["removal"]
-note = "Hand patch 2026-12-22: 'put target creature card from an opponent's graveyard onto the battlefield under your control' takes a card from a graveyard (reanimate, kept), not an opposing permanent; the exile is the temporary reanimate's own cleanup."
-
-[[patch]]
-name = "Prowling Geistcatcher"
-remove = ["removal"]
-note = "Hand patch 2026-12-22: it exiles only creatures YOU sacrifice, and returns them when it leaves; nothing opposing is removed. The +1/+1 counter on itself (counters, kept) is a repeatable trigger on the card itself (convention 4)."
 
 [[patch]]
 name = "Vault Plunderer"
@@ -514,11 +474,6 @@ name = "S.S. Botany Bay"
 add = ["gy-hate"]
 remove = ["wipe"]
 note = "Hand patch 2026-12-22: '{T}: Each opponent exiles a card from their graveyard' exiles graveyard cards repeatedly (gy-hate); nothing is swept off the battlefield, so no wipe. Whether the exiled-creature return is reanimate is left open."
-
-[[patch]]
-name = "Epochrasite"
-remove = ["removal"]
-note = "Hand patch 2026-12-22: three +1/+1 counters on entering are a one-time bookkeeping gift (convention 4) and suspend returns the card itself; nothing opposing is removed. No role."
 
 # --- section C
 
@@ -578,3 +533,23 @@ note = "Hand patch 2026-12-22 (3c precision check): 'When this Siege enters, it 
 name = "Mind's Desire"
 add = ["draw"]
 note = "Hand patch 2026-12-22 (3c precision check): 'exile the top card of your library. Until end of turn, you may play that card' with Storm copies the impulse once per earlier spell, so it plays several cards (convention 3); the one-card impulse filter cannot see storm."
+
+[[patch]]
+name = "Mirri, Weatherlight Duelist"
+add = ["evasion"]
+note = "JD's ruling 15 (2026-12-23): Mirri, Weatherlight Duelist is also `evasion`."
+
+[[patch]]
+name = "Unbreakable Formation"
+add = ["anthem"]
+note = "JD's ruling 15 (2026-12-23): Unbreakable Formation is also `anthem`."
+
+[[patch]]
+name = "Beluna Grandsquall // Seek Thrills"
+add = ["draw"]
+note = "JD's ruling 15 (2026-12-23): Beluna Grandsquall is also `draw`."
+
+[[patch]]
+name = "Boiling Rock Rioter"
+add = ["recursion"]
+note = "JD's ruling 15 (2026-12-23): Boiling Rock Rioter is also `recursion`."

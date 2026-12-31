@@ -4,6 +4,7 @@ Opponent pool deck — **Tier 6: cEDH (Bracket 5)**. Axis: Mana combo with creat
 
 - **Commander:** Kinnan, Bonder Prodigy
 - **Color identity:** Blue, Green
+- **Bracket:** 5 under Wizards' 2026-12-14 Brackets update: 14 Game Changers, 9 of them Permanent Fast Mana; Bracket 4 stops at six, three of them Permanent Fast Mana. A cEDH list. The current Game Changers list counts 14: the line below uses the older list, without Gemstone Caverns, Mox Amber, Mox Opal and with Consecrated Sphinx.
 - **Game Changers (12):** Ancient Tomb, Chrome Mox, Consecrated Sphinx, Fierce Guardianship, Force of Will, Gaea's Cradle, Grim Monolith, Mana Vault, Mox Diamond, Rhystic Study, Seedborn Muse, The One Ring
 - **Combos:** written in Stage 2 from the deck's primer.
 - **Lands:** 24 (22 nonbasic + 2 basic)

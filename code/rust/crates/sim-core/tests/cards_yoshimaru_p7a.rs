@@ -788,9 +788,9 @@ fn the_ai_does_not_evoke_when_it_cannot_pay_the_sphere_tax() {
     assert!(f(&mut g, c, P0, Some(false)).unwrap().is_empty(), "no mana for the {{1}}");
 }
 
-/// P1 holds Counterspell with {U}{U} in the pool and passes every priority, so it is asked at each window
+/// P1 holds Brainstorm with {U}{U} in the pool and passes every priority, so it is asked at each window
 fn passing_opponent(g: &mut Game) -> Arc<ScriptHuman> {
-    hand(g, P1, &["Counterspell"]);
+    hand(g, P1, &["Brainstorm"]);
     pool(g, P1, &[('U', 2)]);
     let h = Arc::new(ScriptHuman::from_fn(|r| {
         if r.kind == "priority" { Answer::Action(json!({"do": "pass"})) } else { Answer::Pick(0) }

@@ -608,7 +608,12 @@ fn spark_s14_a_token_garth_is_not_a_candidate_the_card_is() {
     let tok = zones::enter_token_copy(&mut g, P0, cd).unwrap().unwrap();
     assert!(g.perm(tok).token);
     assert_eq!(enter_spark(&mut g), GARTH);
-    assert_eq!(garths_on_bf(&g), 3, "card Garth, the token and Spark Double's copy");
+    // the token's entry makes Terror of the Peaks trigger, and state-based actions are checked once it has resolved
+    // (CR 704.3): the card and its legendary token are two Garths, so one goes (704.5j) and the card stays. Spark
+    // Double's copy is not legendary.
+    assert_eq!(garths_on_bf(&g), 2, "the card Garth and Spark Double's copy");
+    assert!(g.perm(garth).on_bf, "the card stays");
+    assert!(!g.perm(tok).on_bf, "the token goes");
 }
 
 #[test]
@@ -1534,7 +1539,15 @@ fn painful_quandary_kills_caster_before_the_copy_enters() {
     g.player_mut(P0).life = 5;
     g.player_mut(P1).life = 16;
     assert!(sim_core::ai::brain::Situation::new(&g, P0).danger < 1.0);
-    assert_eq!(adv_result(&g), (false, false, false));
+    assert!(adv_hook(&mut g.clone()).is_empty(), "held");
+    // even with the hold out of the way it is not offered: casting it takes the caster's last 5 life, so no play does
+    // (`ai::guards::kills_player`, 2026-12-23)
+    let mut a = g.clone();
+    adv_kill_line(&mut a);
+    let offered = main_options(&mut a, P0, false).unwrap();
+    assert!(!offered.iter().any(|o| o.label.starts_with("Twinflame (")));
+    let own = adv_hook(&mut a).into_iter().find(|o| o.label.starts_with("Twinflame (")).expect("the card offers it");
+    assert!(sim_core::ai::guards::kills_player(&a, P0, own.act.as_ref().unwrap()));
 }
 
 #[test]

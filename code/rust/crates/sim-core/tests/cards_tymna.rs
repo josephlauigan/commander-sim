@@ -937,7 +937,7 @@ fn apostle_blessing_pays_two_life_without_white_mana() {
     g.perm_mut(k).is_cmd = true;
     hand(&mut g, P0, &["Apostle's Blessing"]);
     let bolt = card(&g, "Lightning Bolt");
-    removal::apply_removal(&mut g, Some(P1), k, "dmg3", Some(bolt)).unwrap();
+    removal::apply_removal(&mut g, Some(P1), k, "dmg4", Some(bolt)).unwrap(); // (lethal on the 4/4)
     assert!(on(&g, k));
     assert!(values::protected_from(&g, k, Colors::from_letters("R")));
     assert_eq!(g.player(P0).life, 38);

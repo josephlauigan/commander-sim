@@ -604,6 +604,39 @@ pub fn check(project: &Project, opts: &Options) -> Result<Report, String> {
     Ok(report)
 }
 
+/// one `[deck.KEY]` section as written: the confirmation date and each listed name with its status
+#[derive(Debug, Clone, Default)]
+pub struct DeckRecord {
+    pub confirmed: Option<String>,
+    pub cards: Vec<(String, &'static str)>,
+}
+
+/// Read-only: the deck sections of an ownership file, by deck key (`cardgen census`). It does not check them against
+/// the deck lists (that is [`check`]); a file that cannot be read or parsed, or a malformed entry, is an error.
+pub fn records(path: &std::path::Path) -> Result<BTreeMap<String, DeckRecord>, String> {
+    let bad = |e: String| format!("{}: {e}; run `cardgen ownership --check`", path.display());
+    let text = std::fs::read_to_string(path).map_err(|e| bad(e.to_string()))?;
+    let root: toml::Table = text.parse().map_err(|e: toml::de::Error| bad(format!("malformed TOML: {e}")))?;
+    let mut sink = Sink::default();
+    let mut out = BTreeMap::new();
+    let sections = root.get("deck").and_then(|d| d.as_table());
+    for (key, section) in sections.into_iter().flatten() {
+        let section = section.as_table().ok_or_else(|| bad(format!("deck.{key} must be a table")))?;
+        let confirmed = section.get("confirmed").and_then(|c| c.as_str()).filter(|c| valid_date(c));
+        let mut record = DeckRecord { confirmed: confirmed.map(String::from), cards: vec![] };
+        for status in STATUSES {
+            for e in entries(section.get(status), Some(key), status, &mut sink) {
+                record.cards.push((e.name, status));
+            }
+        }
+        out.insert(key.clone(), record);
+    }
+    match sink.0.first() {
+        Some(p) => Err(bad(p.text())),
+        None => Ok(out),
+    }
+}
+
 /// `cardgen ownership ...`: the text to print and whether the check passed
 pub fn command(project: &Project, args: &[String]) -> Result<(String, bool), String> {
     let mut opts = Options::default();

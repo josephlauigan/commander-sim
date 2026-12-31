@@ -119,6 +119,15 @@ fn offered(key: &str, name: &str, land: bool, active: PlayerId, step: Step) -> R
                 g.player_mut(P0).pool.add(c, n);
             }
         }
+        if name == "Mondrak, Glory Dominus" {
+            // {1}{W/P}{W/P} from the person's pool, and two others to sacrifice
+            for (c, n) in [('W', 2), ('C', 1)] {
+                g.player_mut(P0).pool.add(c, n);
+            }
+            for _ in 0..2 {
+                token(&mut g, P0, 1);
+            }
+        }
         if name == "Wishclaw Talisman" {
             // Its {1} activation is paid from a person's floating pool, not the fixture's untapped lands.
             g.player_mut(P0).pool.add('C', 1);
@@ -206,60 +215,43 @@ fn every_activated_ability_of_the_owned_decks_is_offered_to_a_person() {
     check(&gaps);
 }
 
-/// gaps found on 2026-11-04 and not yet fixed (the four jin_gitaxias entries below were found on 2026-11-26, when the key was karn_reforged): the person
+/// gaps found on 2026-11-04 and not yet fixed: the person
 /// cannot activate these in practice mode (or only when the AI's own conditions say so). Fixing one means taking it
 /// off this list; a new gap fails the test.
 const TO_FIX: &[&str] = &[
-    "lurrus: Cartel Aristocrat", // proposed, not accepted (JD, 2026-12-17: pending): no person activation in the driven state; cause not investigated.
-    "lurrus: Chrome Companion", // found 2026-12-18 (JD put it in the Lurrus list): Partial: the {2},{T} graveyard-to-library activation has no card code (the ability its Partial note names), so a person is offered nothing; open for JD (not accepted).
-    "tymna_esior: Elspeth Tirel", // found 2026-12-14 (JD put it in the Tymna/Esior list): Full-auto (compiled from Oracle text): its loyalty abilities (+2 gain life per creature, -2 three Soldiers) are not offered to a person in the driven state; cause not investigated, open for JD (not accepted).
-    "tymna_esior: Stiltzkin, Moogle Merchant", // found 2026-12-18 (JD put it in the Tymna/Esior list): Approximate from regex tags, no card code: the {2},{T} donate-and-draw activation is not offered to a person; open for JD (not accepted).
     "tymna_esior: Sakashima the Impostor", // found 2026-12-20 (JD put it in the Tymna/Esior list): Partial, body only: the {2}{U}{U} return-to-hand activation is unparsed, so a person is offered nothing to activate; open for JD (not accepted).
     "noctis: Cryogen Relic", // found 2026-12-13 (JD put it in the Noctis list): Full for the AI ({1}{U}, sacrifice: a stun counter on an opponent's tapped creature at the end of their turn, or the card draw with two or fewer in hand), but a person is offered no activation in the driven state; cause not investigated, open for JD (not accepted).
-    "arzakon: Emergence Zone", // found 2026-12-14 (JD put it in the Garth list): Full for the AI (it sacrifices it at an opponent's end step holding a creature spell, t6_lands.rs), but a person is offered no activation in the driven state; cause not investigated, open for JD (not accepted).
     "captain_sisay: Elspeth, Storm Slayer", // found 2026-12-20 (JD put it in the Captain Sisay list): Partial: her loyalty abilities (+1 Soldier token, 0 counters and flying, -3 destroy) are not offered to a person in the driven state; cause not investigated, proposed, not accepted (open for JD).
-    "captain_sisay: Mondrak, Glory Dominus", // found 2026-12-20 (JD put it in the Captain Sisay list): Partial: the {1}{W/P}{W/P}, sacrifice two other artifacts and/or creatures indestructible-counter ability is not offered to a person in the driven state; cause not investigated, proposed, not accepted (open for JD).
-    "captain_sisay: Ojer Taq, Deepest Foundation // Temple of Civilization", // found 2026-12-20 (JD put it in the Captain Sisay list): Partial: the back face's {2}{W}, {T} transform (after attacking with three or more creatures) is not offered to a person in the driven state; cause not investigated, proposed, not accepted (open for JD).
     "captain_sisay: Three Tree City", // found 2026-12-20 (JD put it in the Captain Sisay list): Approximate: the {2}, {T} chosen-type mana ability is not offered to a person in the driven state; cause not investigated, proposed, not accepted (open for JD).
-    "mikaeus: The Soul Stone", // Its harness options explicitly exclude a human seat (common::soul_stone); person activation is pending, not accepted; the ledger has no row for this probe entry (PT-unprobed covers only the trigger-probe row).
-    "noctis: Bösium Strip", // Unmodeled: no graveyard-casting activation; added to the list on 2026-12-12, open for JD (not accepted).
-    "lurrus: Varragoth, Bloodsky Sire", // Partial, body only: Boast is unmodelled; the probe also does not attack; ticket PA-varragoth (documents/engine-limits.md, open).
+    "lurrus: The Soul Stone", // Its harness options explicitly exclude a human seat (common::soul_stone); person activation is pending, not accepted; the ledger has no row for this probe entry (PT-unprobed covers only the trigger-probe row).
     "tymna_esior: Attunement", // Unmodeled: the bounce/draw/discard activation has no person path, open for JD (not accepted).
     "tymna_esior: Parallax Wave", // Unmodeled: fading and the exile/return abilities are absent, open for JD (not accepted).
+    "molecule_man: Belbe's Portal", // found 2026-12-30 (JD put it in the Molecule Man list): Unmodeled: the {3}, {T} ability (a creature card of the chosen type from hand onto the battlefield) is absent; open for JD (not accepted).
+    "noctis: Karn, Living Legacy", // found 2026-12-30 (JD put it in the Noctis list): Unmodeled: its three loyalty abilities are absent; open for JD (not accepted).
     "molecule_man: Helm of Possession", // Unmodeled: the sacrifice/control activation has no person path, open for JD (not accepted).
     "molecule_man: Phyrexian Portal", // Unmodeled: the opponent's piles and search activation are absent; CM-portal (documents/engine-limits.md, accepted by JD 2026-12-12).
-    "molecule_man: Kozilek, the Great Distortion", // [deferred] found 2026-12-11 (JD put it in the Ulamog list): Partial: the discard-to-counter ability is unparsed, so a person is offered no activation; open for JD (not accepted).
-    "molecule_man: Sensei's Divining Top", // [deferred] found 2026-12-11 (JD put it in the Ulamog list): no person activation in the driven state, as for the Karn Reforged copy below: the rearrange and the {T} draw are the AI's automatic path; open for JD (not accepted).
-    "molecule_man: Scroll Rack", // [deferred] found 2026-12-14 (JD put it in the Ulamog list): no person activation in the driven state: the hand-for-top swap is the AI's automatic upkeep path; ticket PA-rack (documents/engine-limits.md, open), now also on the Ulamog deck; open for JD (not accepted).
     "molecule_man: Ugin's Labyrinth", // [deferred] found 2026-12-20 (JD put it in the Molecule Man list; found 2026-12-11 in the Karn Reforged list): Partial: its imprint and {T}: return-the-exiled-card ability are unparsed (land utility ignored), so a person is offered no activation; open for JD (not accepted).
     "molecule_man: Hall of Echoes", // found 2026-12-20 (JD put it in the Molecule Man list; engine4-practice in the Karn Reforged list): no person activation in the driven state.
     "molecule_man: Mutavault", // found 2026-12-20 (JD put it in the Molecule Man list): lands::manland_options retains AI attack/just-played guards; no unrestricted person path.
     "molecule_man: Dark Depths", // found 2026-12-20 (JD put it in the Molecule Man list): no person activation in the driven state: the {3} ice-counter removal is the AI's hand-written path (impls/t12_windgrace.rs), so a person is offered nothing to make Marit Lage with here yet.
-    "molecule_man: Thespian's Stage", // found 2026-12-20 (JD put it in the Molecule Man list): no person activation in the driven state: the {2}, {T} copy of Dark Depths is the AI's hand-written path (impls/t12_windgrace.rs), so a person is offered nothing to copy with here yet.
     "tymna_esior: Hall of Heliod's Generosity", // found 2026-12-09 (JD put it in the Tymna/Esior list): no person activation in the driven state; cause not investigated, open for JD (not accepted).
     "tymna_esior: City of Shadows", // found 2026-12-21 (JD put it in the Tymna/Esior list, the steal-and-exile package): Partial: the {T}, exile-a-creature storage-counter ability is not offered to a person in the driven state (the land taps for {C}); cause not investigated, open for JD (not accepted).
-    "jin_gitaxias: Academy Ruins", // found 2026-12-20 (JD put it in the Jin-Gitaxias list under the karn_reforged key): its {1}{U}, {T} return-an-artifact-to-the-top ability is not offered to a person in the driven state; cause not investigated, open for JD (not accepted).
-    "jin_gitaxias: Isochron Scepter", // found 2026-12-20 (JD put it in the Jin-Gitaxias list under the karn_reforged key): its {2}, {T} copy-the-exiled-card ability is not offered to a person in the driven state; cause not investigated, open for JD (not accepted).
-    "jin_gitaxias: Retrofitter Foundry", // found 2026-12-20 (JD put it in the Jin-Gitaxias list under the karn_reforged key): its {3} untap and Servo, Thopter and Construct abilities are not offered to a person in the driven state; cause not investigated, open for JD (not accepted).
-    "mikaeus: Sorin, Imperious Bloodlord", // engine4-practice: no person activation in the driven state.
-    "zirda: Sarkhan, Dragonsoul",        // engine4-walkers: no person activation in the driven state.
-    "zirda: Belbe's Portal", // found 2026-12-19 (JD put it in the Zirda list): Unmodeled: the {3}, {T} put-onto-the-battlefield ability is unparsed, so a person is offered nothing to activate; open for JD (not accepted).
-    "zirda: Fable of the Mirror-Breaker // Reflection of Kiki-Jiki", // found 2026-12-19 (JD put it in the Zirda list): the Reflection's {1}, {T} copy ability is not offered to a person in the driven state (no nonlegendary copy target); cause not investigated, open for JD (not accepted).
-    "zirda: Purphoros, Bronze-Blooded", // found 2026-12-19 (JD put it in the Zirda list): Partial: the {2}{R} put-onto-the-battlefield ability is unparsed, so a person is offered nothing to activate; open for JD (not accepted).
-    "zirda: Zirda, the Dawnwaker", // found 2026-12-19 (JD put it in the Zirda list): Partial, body only: the {1}, {T} can't-block ability is unparsed, so a person is offered nothing to activate; open for JD (not accepted).
-    "jin_gitaxias: Sensei's Divining Top", // topdeck only offers the AI-desired draw; rearranging is automatic at upkeep.
+    "lurrus: Sorin, Imperious Bloodlord", // engine4-practice: no person activation in the driven state.
+    "captain_sisay: Patriar's Seal", // found 2026-12-27 (JD put it in the Captain Sisay list): the {1}, {T} untap is the AI's hand-written path (impls/t45_krenko.rs), so a person is offered nothing to activate; open for JD (not accepted).
+    "captain_sisay: Shalai, Voice of Plenty", // found 2026-12-27 (JD put it in the Captain Sisay list): no person activation in the driven state: the {4}{G}{G} counter ability is the AI's hand-written path (impls/legends.rs); open for JD (not accepted).
+    "captain_sisay: Thousand-Year Elixir", // found 2026-12-27 (JD put it in the Captain Sisay list): the {1}, {T} untap is the AI's hand-written path (impls/t45_krenko.rs), so a person is offered nothing to activate; open for JD (not accepted).
+    "tymna_esior: Thassa, Deep-Dwelling", // found 2026-12-27 (JD put it in the Loot list): the {3}{U} tap ability is unparsed, so a person is offered nothing to activate; open for JD (not accepted).
+    "vren: Mirrex", // found 2026-12-30 (JD put it in the Vren list): no person activation in the driven state: the {3}, {T} Mite ability is not offered; cause not investigated, open for JD (not accepted).
+    "vren: Proteus Staff", // found 2026-12-30 (JD put it in the Vren list): Unmodeled: the {2}{U}, {T} ability is unparsed, so a person is offered nothing to activate; open for JD (not accepted).
+    "vren: Retrofitter Foundry", // found 2026-12-30 (JD put it in the Vren list): no person activation in the driven state; cause not investigated, open for JD (not accepted).
 ];
 
 /// listed by the probe but not a gap, each with why
 const FALSE_ALARMS: &[(&str, &str)] = &[
-    // Not a clean false alarm: this probe cannot see hand-zone abilities, so the wrong-zone reason below is true, but it
-    // hides a real gap. A person's only path to the {4} hand ability is `gates_options` (impls/t6_lands.rs), which offers
-    // it only under the AI's own conditions (own turn, main phase, land drop already spent, an opposing creature worth
-    // >= 3), while Oracle allows it at any time, at instant speed. That is a gap in the TO_FIX sense above (cannot
-    // activate in practice mode, or only when the AI's own conditions say so); it is kept here only because this probe
-    // reports the card for the wrong-zone reason. Pending for JD, not accepted (review of 15d329d1, finding 1).
+    // (a person uses it from the hand, at instant speed: `gates_person` in impls/t6_lands.rs, offered by
+    // human::cards::hand_ways. This probe cannot see hand-zone abilities)
     (
-        "jin_gitaxias: Talon Gates of Madara",
+        "tymna_esior: Talon Gates of Madara",
         "the {4} ability is used from the hand; this probe puts the land onto the battlefield, where only its mana abilities remain",
     ),
     (
@@ -267,11 +259,7 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
         "harnessing costs {5}{W}: the probe's table does not give that much mana, so nothing is offered in its state",
     ),
     (
-        "mikaeus: Reassembling Skeleton",
-        "the ability works only from the graveyard and the probe puts the card on the battlefield; a person is offered it there (pinned by `reassembling_skeleton_in_the_graveyard_is_offered_to_a_person` below)",
-    ),
-    (
-        "jin_gitaxias: Metalworker",
+        "molecule_man: Metalworker",
         "a mana ability: its Add follows a reveal, so the probe's text filter misses it; the engine taps it as a mana source (impls/t6_mana.rs dyn_mana_perm), not a menu ability",
     ),
 ];

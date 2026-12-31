@@ -4,6 +4,7 @@ Opponent pool deck — **Tier 5: High Bracket 4**. Axis: Mana combo.
 
 - **Commander:** Kinnan, Bonder Prodigy
 - **Color identity:** Blue, Green
+- **Bracket:** 5 under Wizards' 2026-12-14 Brackets update: 11 Game Changers, 4 of them Permanent Fast Mana; Bracket 4 stops at six, three of them Permanent Fast Mana. The current Game Changers list counts 11: the line below uses the older list, without Mana Drain, Mox Amber and with Consecrated Sphinx.
 - **Game Changers (10):** Ancient Tomb, Chrome Mox, Consecrated Sphinx, Cyclonic Rift, Fierce Guardianship, Force of Will, Mana Vault, Rhystic Study, Seedborn Muse, Worldly Tutor
 - **Combos:** Kinnan + Basalt Monolith (unbounded colorless; Thrasios or Mirage Mirror as other outlets). Kinnan + Freed from the Real or Pemmin's Aura on a mana creature. Freed from the Real or Pemmin's Aura + Bloom Tender, + Nyxbloom Ancient and a blue mana creature, or + Badgermole Cub and a blue mana creature. Hullbreaker Horror + Kinnan + two rocks. Finishers: Walking Ballista, Thrasios drawing the deck.
 - **Lands:** 30 (17 nonbasic + 13 basic)
