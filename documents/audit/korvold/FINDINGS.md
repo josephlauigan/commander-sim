@@ -18,7 +18,7 @@ Not measured (no sim has run on this list). Nothing here is a finding yet.
 - **Swaps:** Infernal Grasp => Lash of the Balrog (slot for slot; {B} and a creature, or {4}{B}); Assassin's Trophy => Grub's Command (removal for removal, mana value 2 => 5, so not slot for slot).
 - **Jobs lost:** an instant that destroys any permanent: answers to an enchantment 3 => 2 (33% => 23% to see one in 12 cards); two instants become sorceries. **Jobs gained:** a sacrifice that draws with Korvold; a copy of Dockside Extortionist with a removal in one cast.
 - **Counts:** removal 6 => 6, instants 12 => 10, average mana value 2.94 => 2.97; every draft minimum holds with no number changed.
-- **Ownership:** both out were proxies, both in are JD's own (no printing given yet for Grub's Command). Proxies 29 => 27. **Spellbook:** refetched, 3 included and 176 near-misses, unchanged.
+- **Ownership:** both out were proxies, both in are JD's own. Proxies 29 => 27. **Spellbook:** refetched, 3 included and 176 near-misses, unchanged.
 - **Engine facts (after the verdict):** Grub's Command is Partial (the Goblin copy and the +1/+1 and haste modes are not modeled); open for JD, not accepted.
 - **KB:** `cardgen find --name NAME --full` for the cards in and out; `cardgen census --deck korvold` on the new list (data 2026-12-27, roles rules-only; `?` role tags unreviewed).
 
