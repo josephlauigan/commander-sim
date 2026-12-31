@@ -109,7 +109,6 @@ fn use_own(g: &mut Game, p: PlayerId, m: PermId) {
 /// Ugin's -3 has two legal targets here. The copy keeps the original's one, so it destroys it and the original then does
 /// nothing: {2} for no effect. Either the copy takes the other permanent (CR 707.10c) or nothing is paid.
 #[test]
-#[ignore = "engine audit: the AI pays {2} for a Rings copy that keeps the original's one target (ai_rings_wants)"]
 fn the_ais_rings_are_not_paid_for_a_copy_that_does_nothing() {
     let mut g = game();
     let ugin = walker(&mut g, P1, "Ugin, the Ineffable");
@@ -125,7 +124,6 @@ fn the_ais_rings_are_not_paid_for_a_copy_that_does_nothing() {
 
 /// Tezzeret the Seeker's +1 with only two tapped artifacts: the copy untaps both and the original then untaps nothing
 #[test]
-#[ignore = "engine audit: the AI pays {2} for a Rings copy that keeps the original's one target (ai_rings_wants)"]
 fn the_ais_rings_are_not_paid_to_untap_the_same_two_artifacts_twice() {
     let mut g = game();
     g.active = Some(P1);
@@ -145,7 +143,6 @@ fn the_ais_rings_are_not_paid_to_untap_the_same_two_artifacts_twice() {
 /// "you may sacrifice a creature. When you do, destroy target creature or planeswalker": the only target left in
 /// response, so the sacrifice buys nothing. Before round 12 the AI kept its creature.
 #[test]
-#[ignore = "engine audit: the AI's Grist -2 sacrifices with no legal target for the reflexive trigger (grist_minus)"]
 fn the_ais_grist_keeps_its_creature_when_nothing_can_be_destroyed() {
     let mut g = game();
     let grist = walker(&mut g, P1, "Grist, the Hunger Tide");
@@ -170,7 +167,6 @@ fn grist_minus_two_is_not_offered_against_protection_from_black() {
 
 // ------------------------------------------------------------------ lands a person can now name
 #[test]
-#[ignore = "engine audit: gain_control lists a stolen land in perms and lands; remove_land leaves it in perms"]
 fn a_land_agent_of_treachery_took_leaves_the_battlefield_whole() {
     let mut g = game();
     lands(&mut g, P0, "Island", 1, false);
@@ -185,7 +181,6 @@ fn a_land_agent_of_treachery_took_leaves_the_battlefield_whole() {
 }
 
 #[test]
-#[ignore = "engine audit: Oath of Teferi returns a land with enter(), which lists it in perms: it taps for nothing"]
 fn a_land_oath_of_teferi_returns_taps_for_mana() {
     let mut g = game();
     lands(&mut g, P1, "Forest", 1, false);
@@ -201,7 +196,6 @@ fn a_land_oath_of_teferi_returns_taps_for_mana() {
 }
 
 #[test]
-#[ignore = "engine audit: Flash Photography's token copy of a land is made in perms: it taps for nothing"]
 fn a_token_copy_of_a_land_taps_for_mana() {
     let mut g = game();
     lands(&mut g, P0, "Ancient Tomb", 1, false);
@@ -216,7 +210,6 @@ fn a_token_copy_of_a_land_taps_for_mana() {
 }
 
 #[test]
-#[ignore = "engine audit: the untap step ignores DataKey::Frozen on lands (turn.rs)"]
 fn a_land_frost_titan_taps_stays_tapped() {
     let mut g = game();
     let tomb = lands(&mut g, P0, "Ancient Tomb", 1, false)[0];
@@ -245,7 +238,6 @@ fn answer_swords(g: &mut Game, spell: &'static str, pick: &'static str) -> sim_c
 
 /// CR 119.4 and 119.8: a life total that can't change can't pay 5 life
 #[test]
-#[ignore = "engine audit: bend() offers and takes Redirect Lightning's 5 life under a locked life total"]
 fn a_locked_life_total_cannot_pay_redirect_lightning() {
     let mut g = game();
     perm(&mut g, P0, "Mirran Crusader");
@@ -258,7 +250,6 @@ fn a_locked_life_total_cannot_pay_redirect_lightning() {
 }
 
 #[test]
-#[ignore = "engine audit: Staff of Compleation takes 1 life from a locked life total (staff_destroy)"]
 fn a_locked_life_total_cannot_pay_the_staff() {
     let mut g = game();
     let staff = perm(&mut g, P1, "Staff of Compleation");
@@ -282,7 +273,6 @@ fn a_cancelled_staff_activation_pays_nothing() {
 
 /// Void Winnower: opponents can't cast spells with even mana values (Bolt Bend's is 4)
 #[test]
-#[ignore = "engine audit: bend() asks no lock: Bolt Bend (mana value 4) is cast under Void Winnower"]
 fn void_winnower_stops_bolt_bend() {
     let mut g = game();
     perm(&mut g, P0, "Void Winnower");
@@ -294,8 +284,6 @@ fn void_winnower_stops_bolt_bend() {
 // ------------------------------------------------------------------ Void Winnower and Disrupting Shoal
 /// Shoal's mana value on the stack is X + 2: against a mana value 2 spell X = 2 makes it 4, which Winnower forbids
 #[test]
-#[ignore = "engine audit: the AI casts Disrupting Shoal with an even X under Void Winnower (winnower_cast asks max_x, \
-            counter_cost_base sets X to the spell's mana value)"]
 fn the_ais_shoal_cannot_have_an_even_mana_value() {
     let mut g = blank(table_with(&["tymna_esior", "kinnan-bonder-mana-combo", "loot_retired"], 2, 40));
     g.active = Some(P0);
@@ -323,7 +311,6 @@ fn a_tapped_out_ai_may_still_pitch_an_odd_shoal() {
 
 /// the same for a person: the pitched card's mana value 2 makes X = 2 and the Shoal's mana value 4
 #[test]
-#[ignore = "engine audit: a person's pitched Disrupting Shoal asks Void Winnower nothing about its X (cast_counterspell)"]
 fn a_persons_shoal_cannot_have_an_even_mana_value() {
     let mut g = game();
     perm(&mut g, P1, "Void Winnower");
@@ -339,7 +326,6 @@ fn a_persons_shoal_cannot_have_an_even_mana_value() {
 // ------------------------------------------------------------------ Garth's Braingeyser under a draw limit
 /// Narset, Parter of Veils: opponents draw no more than one card a turn, so no X decks them
 #[test]
-#[ignore = "engine audit: braingeyser_kill asks no draw limit: the AI's Braingeyser at an opponent draws them one card"]
 fn braingeyser_is_no_kill_under_narset() {
     let mut g = game();
     let garth = perm(&mut g, P1, "Garth One-Eye");
@@ -362,7 +348,6 @@ fn earthbend(g: &mut Game, p: PlayerId) -> PermId {
 
 /// "When it dies or is exiled, return it to the battlefield tapped": only `turn::remove_land` does
 #[test]
-#[ignore = "engine audit: an earthbent land that leaves through die() or exile_perm() is not returned"]
 fn an_earthbent_land_destroyed_by_its_owners_staff_returns() {
     let mut g = game();
     let forest = earthbend(&mut g, P1);
@@ -375,7 +360,6 @@ fn an_earthbent_land_destroyed_by_its_owners_staff_returns() {
 
 /// CR 704.5f: under -2/-2 the 1/1 land creature dies (and then returns)
 #[test]
-#[ignore = "engine audit: sba_toughness reads the perms list only: an earthbent land with no toughness stays"]
 fn an_earthbent_land_with_no_toughness_dies() {
     let mut g = game();
     let forest = earthbend(&mut g, P1);
@@ -463,7 +447,6 @@ fn the_ais_stage_leaves_a_legendary_land_it_already_has() {
 /// the Cloak, a second Greaves), pays, and (now that its own Rings send the equip through the ability window) the equip
 /// does nothing. A free equip repeats until its actions run out (jin_gitaxias-716: 32 equips in turn 9, 30 in turn 10).
 #[test]
-#[ignore = "engine audit: the AI offers and pays for an equip onto a shrouded creature, which its Rings window now stops"]
 fn the_ai_does_not_pay_to_equip_a_shrouded_creature() {
     let mut g = game();
     perm(&mut g, P1, "Rings of Brighthearth");
