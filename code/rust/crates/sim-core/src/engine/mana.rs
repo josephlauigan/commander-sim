@@ -1396,7 +1396,8 @@ pub fn spend_unit(g: &mut Game, p: PlayerId, w: Unit, n: u32, col: &str) -> Res 
             if tomb {
                 lose_life(g, p, 2, Some(p), "other", Some(true))?; // Ancient Tomb deals 2 damage to you
             }
-            if !col.is_empty() && pain {
+            // (a {C} pip is the painless {C}: the unit a player at 1 life is left with)
+            if pain && col.chars().any(|c| c != 'C') {
                 lose_life(g, p, 1, Some(p), "other", Some(true))?; // painlands
             }
         }
