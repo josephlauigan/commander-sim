@@ -2412,6 +2412,11 @@ impl Game {
     }
 
     pub fn add_land(&mut self, p: PlayerId, cd: CardId, tapped: bool) -> PermId {
+        self.add_land_of(p, cd, tapped, false)
+    }
+
+    /// `add_land`; `token`: a token copy, which no "nontoken creature" replacement exiles
+    pub(crate) fn add_land_of(&mut self, p: PlayerId, cd: CardId, tapped: bool, token: bool) -> PermId {
         // --- Tiers 1/2 (windgrace): Spelunking, "lands you control enter untapped"
         let tapped = tapped && !crate::impls::t12_windgrace::lands_enter_untapped(self, p);
         // a land is a permanent in the one arena, on the battlefield at once; it is listed in `Player::lands`
@@ -2422,7 +2427,7 @@ impl Game {
         x.on_bf = true;
         // a creature land (Dryad Arbor) put onto the battlefield is a creature that wasn't cast: under a Containment
         // Priest it is exiled instead. What this returns then is a permanent that never entered (`on_bf` false)
-        if self.db.get(cd).creature && self.db.get(cd).land && crate::engine::repl::contained(self) {
+        if !token && self.db.get(cd).creature && self.db.get(cd).land && crate::engine::repl::contained(self) {
             self.perm_mut(id).on_bf = false;
             self.player_mut(p).exile.push(cd);
             self.lands_kept_out.push(p);

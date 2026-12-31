@@ -1227,6 +1227,10 @@ pub fn die(g: &mut Game, m: PermId, cause: Sym) -> Res {
     } else {
         vec![]
     };
+    // an earthbent land's card, and how many of it lie in its owner's graveyard before it goes there
+    let in_gy = |g: &Game, (o, cd): (PlayerId, CardId)| g.player(o).gy.iter().filter(|&&c| c == cd).count();
+    let bent = (!token && g.perm(m).data.truthy(DataKey::Earthbent)).then(|| (g.perm(m).orig, g.perm(m).real_card()));
+    let lay_there = bent.map_or(0, |x| in_gy(g, x));
     let prev = g.dying.replace(m); // Auras that care how their creature left (Gift of Immortality)
     let r = leave(g, m);
     g.dying = prev;
@@ -1238,6 +1242,10 @@ pub fn die(g: &mut Game, m: PermId, cause: Sym) -> Res {
     let r = die_triggers(g, m, p, cause, selfdies.is_some(), creature).and_then(|()| clamp_draws(g, m, &clamps));
     g.resolving -= 1;
     r?;
+    // an earthbent land returns, unless its card never reached the graveyard (undying took it back first)
+    if bent.is_some_and(|x| in_gy(g, x) > lay_there) {
+        crate::engine::turn::earthbent_returns(g, m, Zone::Gy);
+    }
     if g.resolving == 0 && !g.trig_queue.is_empty() && !g.over {
         crate::engine::stack::flush_triggers(g)?;
     }
@@ -1619,6 +1627,9 @@ fn exiled_from_bf_upto(g: &mut Game, m: PermId, last_born: Option<u32>) -> Res {
         }
         queue_triggers(g, entries)?;
     }
+    if last_born.is_none() {
+        crate::engine::turn::earthbent_returns(g, m, Zone::Exile); // (a blink has its card back already)
+    }
     Ok(())
 }
 
@@ -1715,6 +1726,10 @@ struct Entry {
 /// copy, counters), `place_entry` (it is on the battlefield) and `entry_events` (what it triggers); `enter_together` runs
 /// each step for every card before the next, for cards that enter at the same time.
 pub fn enter(g: &mut Game, p: PlayerId, cd: CardId, how: Enter) -> Res<PermId> {
+    // a land card an effect brings back or puts in (a blink's return, Sun Titan) is listed in `Player::lands`, never here
+    if g.db.get(cd).land && !how.token {
+        return enter_land(g, p, cd, how);
+    }
     // what a countering creature was cast to counter is this entry's alone, taken before anything else can enter
     let aim = g.aim_intent.take();
     let e = match make_entry(g, p, cd, how)? {
@@ -1727,6 +1742,30 @@ pub fn enter(g: &mut Game, p: PlayerId, cd: CardId, how: Enter) -> Res<PermId> {
     }
     entry_events(g, &e, false)?;
     held_triggers_go(g, e.m)
+}
+
+/// `enter` for a land card: by the lands' own path (`turn::land_put_in`), with the owner and the counters `how` names
+fn enter_land(g: &mut Game, p: PlayerId, cd: CardId, how: Enter) -> Res<PermId> {
+    g.tick()?;
+    let owner = how.orig.filter(|&o| o != p);
+    let l = crate::engine::turn::land_put_in(g, p, cd, crate::engine::turn::PutIn { tapped: false, owner })?;
+    if g.perm(l).on_bf {
+        let (_, undying, plus) = repl::enter_counters(g, p, l, None, how.plus);
+        let x = g.perm_mut(l);
+        if owner.is_some() {
+            x.data.set(DataKey::EnteredUnder, Val::Player(p));
+        }
+        if how.finality {
+            x.data.set(DataKey::Finality, Val::Bool(true));
+        }
+        if how.undying {
+            (x.plus, x.undying) = (undying, true); // (Dryad Arbor under Mikaeus)
+        }
+        if how.plus != 0 {
+            x.plus = plus;
+        }
+    }
+    held_triggers_go(g, l)
 }
 
 /// The seats in APNAP order (CR 101.4): the active player, then each other seat in turn order; every seat in seat order
@@ -2260,6 +2299,10 @@ pub fn token_copy_of(g: &mut Game, p: PlayerId, src: PermId, marks: &[(DataKey, 
 }
 
 fn enter_token_copy_inner(g: &mut Game, p: PlayerId, cd: CardId, how: Enter) -> Res<Option<PermId>> {
+    // a token copy of a land is a land (Flash Photography, Mirrorworks on an artifact land)
+    if g.db.get(cd).land && !how.exc.is_some_and(|e| e.blank) {
+        return crate::engine::turn::enter_token_land_copy(g, p, cd, how.exc.unwrap_or_default());
+    }
     let have = g.player(p).perms.iter().filter(|&&m| g.perm(m).token).count();
     if have >= TOKEN_CAP {
         return Ok(None);

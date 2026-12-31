@@ -693,7 +693,8 @@ fn sba_toughness(g: &mut Game) -> Res {
         .players
         .iter()
         .filter(|q| q.alive)
-        .flat_map(|q| q.perms.iter().copied())
+        // (a creature land is listed in `lands`; a token one in both)
+        .flat_map(|q| q.perms.iter().chain(q.lands.iter().filter(|l| !q.perms.contains(l))).copied())
         .filter(|&m| {
             let x = g.perm(m);
             // (the Army an amass is still making has no counters yet)

@@ -276,7 +276,7 @@ pub fn leave_game(g: &mut Game, p: PlayerId) {
         x.sick = true;
         x.data.remove(DataKey::Kyodai);
         // a land that is no creature token is listed in `lands` alone
-        let creature_token = land && g.is_creature(m);
+        let creature_token = land && g.perm(m).token && g.is_creature(m);
         if !land || creature_token {
             g.player_mut(to).perms.push(m);
         }

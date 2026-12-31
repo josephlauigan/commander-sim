@@ -685,7 +685,7 @@ pub fn enter_token_land_copy(g: &mut Game, p: PlayerId, cd: CardId, exc: crate::
         return Ok(None);
     }
     let tapped = entering_tapped(g, p, cd)?;
-    let l = g.add_land(p, cd, tapped);
+    let l = g.add_land_of(p, cd, tapped, true);
     g.enter_no += 1;
     let born = g.enter_no;
     let x = g.perm_mut(l);
@@ -699,7 +699,8 @@ pub fn enter_token_land_copy(g: &mut Game, p: PlayerId, cd: CardId, exc: crate::
     if let Some(s) = exc.add_subtype.or(exc.only_subtype) {
         x.ttypes.push(s);
     }
-    let creature = exc.add_types.has(Types::CREATURE);
+    let creature = exc.add_types.has(Types::CREATURE) || g.db.get(cd).creature; // (Dryad Arbor's copy)
+    let x = g.perm_mut(l);
     if creature {
         x.sick = !exc.haste; // a creature land is summoning sick: no attack, no {T} ability (its mana) until next turn
         g.player_mut(p).perms.push(l);
@@ -743,18 +744,16 @@ pub fn enter_token_land_copy(g: &mut Game, p: PlayerId, cd: CardId, exc: crate::
 /// True when a card went to a zone (a "land card put into the graveyard" trigger fires only then).
 pub fn remove_land(g: &mut Game, p: PlayerId, l: PermId, to: Option<crate::engine::zones::Zone>) -> bool {
     g.player_mut(p).lands.retain(|&x| x != l);
+    g.player_mut(p).perms.retain(|&x| x != l); // (an Astral Dragon land is a creature too: listed in both)
     let token = g.perm(l).token;
-    if token {
-        g.player_mut(p).perms.retain(|&x| x != l); // (an Astral Dragon land is a creature too: listed in both)
-    }
     g.perm_mut(l).on_bf = false;
     g.perm_mut(l).data.remove(DataKey::PhaseInWith);
     match to {
         Some(z) if !token => {
             crate::engine::zones::to_zone_card(g, l, z);
             use crate::engine::zones::Zone;
-            if g.perm(l).data.truthy(DataKey::Earthbent) && matches!(z, Zone::Gy | Zone::Exile) {
-                earthbent_returns(g, p, l);
+            if matches!(z, Zone::Gy | Zone::Exile) {
+                earthbent_returns(g, l, z);
             }
             true
         }
@@ -763,16 +762,25 @@ pub fn remove_land(g: &mut Game, p: PlayerId, l: PermId, to: Option<crate::engin
 }
 
 /// "when it dies or is exiled, return it to the battlefield tapped": the earthbent land `l`, just gone to its owner's
-/// graveyard or exile, comes back under p (landfall with the next state check)
-fn earthbent_returns(g: &mut Game, p: PlayerId, l: PermId) {
+/// graveyard or exile (`to`), comes back under its last controller (landfall with the next state check). Once: the mark
+/// goes with the first call
+pub(crate) fn earthbent_returns(g: &mut Game, l: PermId, to: crate::engine::zones::Zone) {
+    let p = g.perm(l).owner;
+    if g.perm(l).token || !g.player(p).alive || g.perm_mut(l).data.remove(DataKey::Earthbent).is_none() {
+        return;
+    }
     let (cd, o) = (g.perm(l).real_card(), g.perm(l).orig);
     let pl = g.player_mut(o);
-    if let Some(i) = pl.gy.iter().rposition(|&c| c == cd) {
-        pl.gy.remove(i);
-    } else if let Some(i) = (0..pl.exile.len()).rev().find(|&i| pl.exile[i] == cd) {
-        pl.exile.remove(i);
-    } else {
-        return; // (it went elsewhere: the command zone)
+    let (in_gy, in_exile) = (pl.gy.iter().rposition(|&c| c == cd), pl.exile.iter().rposition(|&c| c == cd));
+    let exiled = matches!(to, crate::engine::zones::Zone::Exile);
+    match (in_gy, in_exile) {
+        (Some(i), x) if x.is_none() || !exiled => {
+            pl.gy.remove(i);
+        }
+        (_, Some(i)) => {
+            pl.exile.remove(i);
+        }
+        _ => return, // (it went elsewhere: the command zone)
     }
     g.add_land_entering(p, cd, true);
     crate::glog!(g, "    the earthbent {} returns tapped", g.db.get(cd).name);
@@ -1722,8 +1730,20 @@ pub fn step_start(g: &mut Game, p: PlayerId) -> Res {
     phase_in_for(g, p); // before Winter Orb and the other untap locks look at the table
     let orbs = crate::impls::t45_urza_yawgmoth::untap_lock(g, p); // --- Tiers 4/5 (urza-yawgmoth): Winter / Static Orb
     for l in g.player(p).lands.clone() {
+        if g.player(p).perms.contains(&l) {
+            continue; // a creature land token: the permanents' loop below
+        }
         if !g.perm(l).phased || g.perm(l).data.get(DataKey::PhaseInWith).is_none() {
-            g.perm_mut(l).tapped = false;
+            let x = g.perm(l);
+            let (frozen, stun) = (x.data.int(DataKey::Frozen), x.data.int(DataKey::Stun));
+            let x = g.perm_mut(l);
+            if frozen > 0 {
+                x.data.set(DataKey::Frozen, Val::Int(frozen - 1)); // Frost Titan, Tamiyo
+            } else if x.tapped && stun > 0 {
+                x.data.set(DataKey::Stun, Val::Int(stun - 1));
+            } else {
+                x.tapped = false;
+            }
         }
     }
     g.player_mut(p).tapped_treasures = 0; // tapped Treasures untap
