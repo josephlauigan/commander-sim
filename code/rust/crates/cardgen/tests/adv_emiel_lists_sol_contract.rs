@@ -132,9 +132,15 @@ const WED_PAIRS: &[(&str, &str)] = &[("Heroes' Podium", "Aragorn and Arwen, Wed"
 // 2026-12-29 (JD): Mask of Memory (JD's copy) for the Sword (a proxy).
 const MASK_PAIRS: &[(&str, &str)] = &[("Sword of Forge and Frontier", "Mask of Memory")];
 // Relic of Legends is JD's copy from JD's tagged list of 2026-12-27.
-// Flowering of the White Tree since 2026-12-29 (JD is getting it).
-const LEGEND_OWNED: &[&str] =
-    &["Yoshimaru, Ever Faithful", "Minas Tirith", "Relic of Legends", "Flowering of the White Tree"];
+// Flowering of the White Tree since 2026-12-29 (JD is getting it); Thalia and Urza's Ruinous Blast since 2026-12-31 (Getting).
+const LEGEND_OWNED: &[&str] = &[
+    "Yoshimaru, Ever Faithful",
+    "Minas Tirith",
+    "Relic of Legends",
+    "Flowering of the White Tree",
+    "Thalia, Heretic Cathar",
+    "Urza's Ruinous Blast",
+];
 
 // The approved baseline, frozen from 7824f7a8:data/decks.json, not the PR's retired copy or regenerated fixture.
 const BASELINE: &str = r#"Aetherflux Reservoir
@@ -455,9 +461,10 @@ fn incoming_ownership_is_provisional_proxy_and_printings_name_only_current_cards
     for n in ["Delighted Halfling", "Dragonlord Dromoka"] {
         assert_eq!(recorded.get(n), Some(&"have"), "{n}");
     }
-    // JD's tagged list of 2026-12-19 (later): Reclamation Sage and Wood Elves are his copies (Getting), the other three proxies
+    // JD's tagged list of 2026-12-19 (later): Reclamation Sage and Wood Elves are his copies (Getting); his list of 2026-12-31
+    // marks these two Getting as well
     for n in ["Privileged Position", "Eternal Witness"] {
-        assert_eq!(recorded.get(n), Some(&"proxy"), "{n}");
+        assert_eq!(recorded.get(n), Some(&"have"), "{n}");
     }
     assert_eq!(recorded.get("Reclamation Sage"), Some(&"have"));
     // 2026-12-20: Elesh Norn is JD's copy, moved from Tymna/Esior; Final Showdown (a proxy) has no row now
