@@ -177,7 +177,7 @@ pub fn spare_after(g: &Game, p: PlayerId, n: u32) -> bool {
 /// gets a Treasure.
 pub fn tithe_unpaid(g: &mut Game, p: PlayerId) -> Res<bool> {
     let prev = g.pay_for.take();
-    let result = tithe_unpaid_inner(g, p);
+    let result = crate::engine::mana::not_for_ability(g, |g| tithe_unpaid_inner(g, p));
     g.pay_for = prev;
     result
 }
@@ -199,7 +199,7 @@ fn tithe_unpaid_inner(g: &mut Game, p: PlayerId) -> Res<bool> {
 /// rules.rhystic_unpaid, as tithe_unpaid for Rhystic Study's {1}.
 pub fn rhystic_unpaid(g: &mut Game, p: PlayerId) -> Res<bool> {
     let prev = g.pay_for.take();
-    let result = rhystic_unpaid_inner(g, p);
+    let result = crate::engine::mana::not_for_ability(g, |g| rhystic_unpaid_inner(g, p));
     g.pay_for = prev;
     result
 }

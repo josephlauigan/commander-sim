@@ -50,7 +50,7 @@ use crate::engine::values::{epow, etgh, pval, threat};
 use crate::engine::zones::{Enter, die, draw, enter, enter_token_copy, max_by, sac_worth};
 use crate::flow::Res;
 use crate::hooks::{Action, Event, Opt, Registry, Src};
-use crate::human::mana::{could_pay, may_pay};
+use crate::human::mana::{could_pay, may_pay_own_cost};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::impls::common::{AURA, AuraSpec, aura};
 use crate::impls::partials::{at_once, remove_card};
@@ -741,14 +741,16 @@ fn weaver_cast(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
     if caster != o || !live(g, src) || x.tapped || x.sick || !g.db.get(c).types.has(Types::ENCHANTMENT) {
         return Ok(());
     }
-    if !DRAW_ENGINES.iter().any(|n| mine(g, o, n).is_some_and(|m| is_ench(g, m))) || !could_pay(g, o, 0, "G") {
+    if !DRAW_ENGINES.iter().any(|n| mine(g, o, n).is_some_and(|m| is_ench(g, m)))
+        || !crate::engine::mana::for_ability(g, src, |g| could_pay(g, o, 0, "G"))
+    {
         return Ok(());
     }
     if crate::cardcode::ability_locked(g, src, o) {
         return Ok(());
     }
     let what = "Weaver of Harmony: copy the draw trigger";
-    if crate::engine::mana::for_ability(g, src, |g| may_pay(g, o, &[(0, "G")], what))?.is_none() {
+    if may_pay_own_cost(g, src, o, &[(0, "G")], what)?.is_none() {
         return Ok(());
     }
     g.perm_mut(src).tapped = true;

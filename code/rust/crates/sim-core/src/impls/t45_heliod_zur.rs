@@ -182,7 +182,7 @@ fn well_gain(g: &mut Game, src: Src, p: PlayerId, n: i32) -> Res {
         return Ok(());
     }
     let x = x(g);
-    if x == 0 || !pay(g, p, x, "", false)? {
+    if x == 0 || !crate::engine::mana::not_for_ability(g, |g| pay(g, p, x, "", false))? {
         return Ok(());
     }
     crate::glog!(g, "    {} pays {} to draw {} (Well of Lost Dreams)", pname(g, p), x, x);

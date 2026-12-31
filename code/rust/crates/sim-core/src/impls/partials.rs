@@ -22,7 +22,7 @@ use crate::engine::zones::{
 };
 use crate::flow::Res;
 use crate::hooks::{Action, Call, CardImpl, Event, Opt, Registry, Sacrificed, Src};
-use crate::human::mana::{could_pay, may_pay};
+use crate::human::mana::{could_pay, may_pay, may_pay_own_cost};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::pysum::PySum;
 use crate::satsum::SatSum;
@@ -1420,9 +1420,9 @@ fn tajic_fs(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId) -
     if g.perm(src).owner == p
         && !crate::human::is_human(g, p)
         && atk.contains(&src)
-        && could_pay(g, p, 0, "RW")
+        && crate::engine::mana::for_ability(g, src, |g| could_pay(g, p, 0, "RW"))
         && total_mana(g, p, false) >= 4
-        && crate::engine::mana::for_ability(g, src, |g| may_pay(g, p, &[(0, "RW")], "Tajic, first strike"))?.is_some()
+        && may_pay_own_cost(g, src, p, &[(0, "RW")], "Tajic, first strike")?.is_some()
     {
         eot_kw(g, src, "first strike");
     }

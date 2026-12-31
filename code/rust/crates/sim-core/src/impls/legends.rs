@@ -36,7 +36,7 @@ use crate::engine::zones::{
 };
 use crate::flow::Res;
 use crate::hooks::{Action, Assign, Event, Opt, Registry, Src};
-use crate::human::mana::{could_pay, may_pay};
+use crate::human::mana::{could_pay, may_pay, may_pay_own_cost};
 use crate::human::{cards, choices, human_of};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::state::{Ctx, DataKey, Game, PermData, Val};
@@ -1361,7 +1361,7 @@ fn caparocti(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId) 
 pub(crate) fn regen(g: &mut Game, m: PermId, gn: u32, pips: &str) -> Res<bool> {
     let p = owner(g, m);
     let what = format!("{}: regenerate", g.perm(m).name);
-    if crate::engine::mana::for_ability(g, m, |g| may_pay(g, p, &[(gn, pips)], &what))?.is_none() {
+    if may_pay_own_cost(g, m, p, &[(gn, pips)], &what)?.is_none() {
         return Ok(false);
     }
     crate::engine::zones::regenerated(g, m);
@@ -1393,17 +1393,17 @@ fn cromat_combat(g: &mut Game, src: Src, p: PlayerId) -> Res {
         .any(|m| g.perm(m).fly && g.is_creature(m) && !g.perm(m).tapped);
     if !g.perm(src).fly
         && !opp_fly
-        && can_pay(g, p, 0, "UR", false)
+        && crate::engine::mana::for_ability(g, src, |g| can_pay(g, p, 0, "UR", false))
         && total_mana(g, p, false) >= 4
-        && crate::engine::mana::for_ability(g, src, |g| may_pay(g, p, &[(0, "UR")], "Cromat, flying"))?.is_some()
+        && may_pay_own_cost(g, src, p, &[(0, "UR")], "Cromat, flying")?.is_some()
     {
         eot_kw(g, src, "flying");
         g.dsl_on = true;
         crate::glog!(g, "  Cromat gains flying");
     }
     while total_mana(g, p, false) >= 4
-        && can_pay(g, p, 0, "RW", false)
-        && crate::engine::mana::for_ability(g, src, |g| may_pay(g, p, &[(0, "RW")], "Cromat, +1/+1"))?.is_some()
+        && crate::engine::mana::for_ability(g, src, |g| can_pay(g, p, 0, "RW", false))
+        && may_pay_own_cost(g, src, p, &[(0, "RW")], "Cromat, +1/+1")?.is_some()
     {
         let x = g.perm_mut(src);
         x.eot_pt = (x.eot_pt.0 + 1, x.eot_pt.1 + 1);
@@ -1692,10 +1692,7 @@ fn sisters(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], d: PlayerId, ass
     }
     let Some(b) = assign.iter().find(|x| x.0 == src).map(|x| x.1) else { return Ok(()) };
     let what = format!("Sisters of Stone Death, exile {}", g.perm(b).name);
-    if on(g, d, b)
-        && !untargetable(g, b)
-        && crate::engine::mana::for_ability(g, src, |g| may_pay(g, p, &[(0, "BG")], &what))?.is_some()
-    {
+    if on(g, d, b) && !untargetable(g, b) && may_pay_own_cost(g, src, p, &[(0, "BG")], &what)?.is_some() {
         if !crate::engine::ward::pay_ward(g, p, b)? {
             return Ok(());
         }

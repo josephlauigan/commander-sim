@@ -615,7 +615,7 @@ fn tide(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
 /// {B}, sacrifice another Elf (the least valuable, worth less than Rhys): regenerate
 fn rhys_regen(g: &mut Game, m: PermId) -> Res<bool> {
     let p = owner(g, m);
-    if !could_pay(g, p, 0, "B") {
+    if !crate::engine::mana::for_ability(g, m, |g| could_pay(g, p, 0, "B")) {
         return Ok(false);
     }
     let human = crate::human::is_human(g, p);
@@ -638,10 +638,10 @@ fn rhys_regen(g: &mut Game, m: PermId) -> Res<bool> {
         }
         f
     };
-    let paid = crate::engine::mana::for_ability(g, m, |g| match human {
-        true => crate::human::mana::pay_cost_ask(g, p, 0, "B", "Rhys the Exiled", None),
-        false => pay(g, p, 0, "B", false),
-    })?;
+    let paid = match human {
+        true => crate::human::mana::pay_own_cost_ask(g, m, p, 0, "B", "Rhys the Exiled")?,
+        false => crate::engine::mana::for_ability(g, m, |g| pay(g, p, 0, "B", false))?,
+    };
     if !paid {
         return Ok(false);
     }

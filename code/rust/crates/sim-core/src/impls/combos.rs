@@ -1660,6 +1660,37 @@ pub fn combo_imp(g: &Game, p: PlayerId, c: CardId) -> f64 {
     0.0
 }
 
+/// the creatures whose combo taps them the turn they arrive ({T} or {Q}: summoning sickness stops both, rule 302.6).
+/// No modeled combo needs the cast creature itself to attack without haste (the copies that attack are hasty)
+const TAPS_AT_ONCE: [&str; 9] = [
+    "Krenko, Mob Boss",
+    "Brass Squire",
+    "Jaxis, the Troublemaker",
+    "Marwyn, the Nurturer",
+    "Priest of Titania",
+    "Elvish Archdruid",
+    "Circle of Dreams Druid",
+    "Bloom Tender",
+    "Doctor Doom, Unrivaled",
+];
+
+/// Does the creature spell c, paid with `generic` and `pips`, complete a combo that needs it to have haste?
+pub(crate) fn combo_needs_haste(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> bool {
+    let name = name_of(g, c);
+    // (Jaxis blitzed, {1}{R}, has haste as she is)
+    let blitz = name == "Jaxis, the Troublemaker" && generic == 1 && pips == "R";
+    if blitz || !TAPS_AT_ONCE.contains(&name) || combo_imp(g, p, c) < 9.0 {
+        return false;
+    }
+    // (haste from elsewhere: Shang-Chi, a Fervor)
+    let mut h = g.clone();
+    let m = h.new_perm(p, Some(c), crate::sym::intern(""), 0, 0);
+    h.perm_mut(m).on_bf = true;
+    h.player_mut(p).perms.push(m);
+    h.bf_ver += 1;
+    crate::engine::combat::tap_sick(&h, m)
+}
+
 thread_local! {
     /// search._DECK_COMBOS: each deck's combos, by deck key (fixed per deck)
     static DECK_COMBOS: RefCell<HashMap<&'static str, Vec<usize>>> = RefCell::new(HashMap::new());

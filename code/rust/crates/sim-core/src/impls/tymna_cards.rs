@@ -24,7 +24,7 @@ use crate::engine::values::{colors_of, epow, etgh, once_per_turn, pval, silenced
 use crate::engine::zones::{Enter, Tokens, die, draw, enter, make_tokens, max_by};
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
-use crate::human::mana::may_pay;
+use crate::human::mana::may_pay_own_cost;
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::satsum::SatSum;
 use crate::state::{Ctx, DataKey, Game, Val};
@@ -509,7 +509,7 @@ fn surveyor_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
 /// **Spectral Lynx**: protection from green is the card data's; {B}: regenerate (the AI pays when it can)
 fn lynx_regen(g: &mut Game, m: PermId) -> Res<bool> {
     let p = owner(g, m);
-    if crate::engine::mana::for_ability(g, m, |g| may_pay(g, p, &[(0, "B")], "Spectral Lynx, regenerate"))?.is_none() {
+    if may_pay_own_cost(g, m, p, &[(0, "B")], "Spectral Lynx, regenerate")?.is_none() {
         return Ok(false);
     }
     crate::engine::zones::regenerated(g, m);

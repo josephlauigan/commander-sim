@@ -1139,7 +1139,7 @@ fn adversary_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     if !trigger_window(g, p, Some(src), &format!("pay {{2}}{{R}} x{k}: counters and copies"), None)? {
         return Ok(());
     }
-    if !pay(g, p, 2 * k, &"R".repeat(k as usize), false)? {
+    if !crate::engine::mana::not_for_ability(g, |g| pay(g, p, 2 * k, &"R".repeat(k as usize), false))? {
         return Ok(());
     }
     repl::put_plus(g, m, k as i32);

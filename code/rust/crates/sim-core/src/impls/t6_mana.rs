@@ -360,7 +360,7 @@ fn person_spends(g: &mut Game, p: PlayerId) -> Res<Option<&'static str>> {
     };
     let i = have[k];
     let slot = if pool[i] > 0 { i } else { 6 };
-    g.player_mut(p).pool.m[slot] -= 1;
+    g.player_mut(p).pool.spend_on_ability(slot);
     Ok(Some(TYPES[i].0))
 }
 

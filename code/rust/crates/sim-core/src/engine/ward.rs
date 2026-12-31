@@ -27,7 +27,8 @@ pub fn pay_ward(g: &mut Game, actor: PlayerId, m: PermId) -> Res<bool> {
 
 pub(crate) fn pay_ward_once(g: &mut Game, actor: PlayerId, m: PermId) -> Res<bool> {
     let prev = g.pay_for.take();
-    let result = pay_ward_inner(g, actor, m);
+    // (a ward cost is no ability's own: an activation around it keeps its restricted mana for its own cost)
+    let result = crate::engine::mana::not_for_ability(g, |g| pay_ward_inner(g, actor, m));
     g.pay_for = prev;
     result
 }

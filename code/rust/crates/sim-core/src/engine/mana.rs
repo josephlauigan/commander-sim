@@ -1163,8 +1163,7 @@ fn legend_colours(g: &Game, p: PlayerId) -> Colors {
         .filter(|&m| {
             !g.perm(m).phased
                 && crate::impls::legends::legendary(g, m)
-                && (g.is_creature(m)
-                    || crate::engine::values::ptypes(g, m).has(crate::cards::Types::PLANESWALKER))
+                && (g.is_creature(m) || crate::engine::values::ptypes(g, m).has(crate::cards::Types::PLANESWALKER))
         })
         .fold(Colors::NONE, |a, m| a.union(crate::engine::chars::colors(g, m)))
 }
@@ -2049,6 +2048,15 @@ pub(crate) fn ability_of(g: &Game, p: PlayerId) -> Option<PermId> {
 /// `f` with the activated ability of permanent m as what is being paid for
 pub(crate) fn for_ability<T>(g: &mut Game, m: PermId, f: impl FnOnce(&mut Game) -> T) -> T {
     let prev = g.paying_ability.replace((g.perm(m).owner, m));
+    let r = f(g);
+    g.paying_ability = prev;
+    r
+}
+
+/// `f` pays a tax or a trigger, not the activation cost of an ability: no mana kept for abilities pays it (rule 106.6),
+/// and an activation around it is as it was afterwards
+pub(crate) fn not_for_ability<T>(g: &mut Game, f: impl FnOnce(&mut Game) -> T) -> T {
+    let prev = g.paying_ability.take();
     let r = f(g);
     g.paying_ability = prev;
     r
@@ -4692,15 +4700,7 @@ pub fn can_pay_spell_with_life(
 /// the plain payment taps Arena anyway (the exert then costs only the next untap), or the haste wins. The {R} comes from
 /// another source and Arena's {R}{R} floats, marked, for the spell
 #[allow(clippy::too_many_arguments)]
-fn exert_for_haste(
-    g: &mut Game,
-    p: PlayerId,
-    c: CardId,
-    generic: u32,
-    pips: &str,
-    convoke: bool,
-    life: i32,
-) -> Res {
+fn exert_for_haste(g: &mut Game, p: PlayerId, c: CardId, generic: u32, pips: &str, convoke: bool, life: i32) -> Res {
     let d = g.db.get(c);
     if !d.creature || d.has_kw("haste") || g.active != Some(p) || g.step != Step::Main1 {
         return Ok(());
@@ -4721,7 +4721,7 @@ fn exert_for_haste(
         return Ok(());
     }
     let (sent, lethal) = hasty_attack(g, p, c)?;
-    let wins = lethal;
+    let wins = lethal || crate::impls::combos::combo_needs_haste(g, p, c, generic, pips);
     if !wins && !(sent && used[i] > 0) {
         return Ok(());
     }

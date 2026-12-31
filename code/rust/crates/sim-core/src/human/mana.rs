@@ -152,12 +152,20 @@ impl ManaPool {
         self.ktype = Some(ctype);
     }
 
+    /// one mana of the slot i of `m` pays an ability's activation cost: plain mana first, Arena of Glory's haste mana
+    /// only where no other is left (as `pay` spends it on a noncreature spell)
+    pub(crate) fn spend_on_ability(&mut self, i: usize) {
+        self.m[i] -= 1;
+        if i == RED {
+            self.haste = self.haste.min(self.m[RED]);
+        }
+    }
+
     /// one mana of `kind` pays what activates a "{1}, {T}" source
     fn spend_on_activation(&mut self, kind: Kind) {
         let i = kind.letter().chars().next().and_then(idx).unwrap_or(6);
         if self.m[i] > 0 {
-            self.m[i] -= 1;
-            self.haste -= u32::from(kind == Kind::R && self.haste > 0);
+            self.spend_on_ability(i);
         } else if kind == Kind::C && self.art > 0 {
             self.art -= 1;
         } else if let Some(h) =
@@ -1021,7 +1029,7 @@ fn pay_one_of_choice(g: &mut Game, p: PlayerId, symbol: &Symbol) -> Res<bool> {
     };
     let pool = &mut g.player_mut(p).pool;
     match kinds[k].0 {
-        Activates::Plain(i) => pool.m[i] -= 1,
+        Activates::Plain(i) => pool.spend_on_ability(i),
         Activates::Art => pool.art -= 1,
         Activates::Held(i) => pool.held[i].1 -= 1,
     }
@@ -1383,7 +1391,8 @@ pub fn could_pay(g: &Game, p: PlayerId, generic: u32, pips: &str) -> bool {
     }
 }
 
-/// "You may pay ...", as a card's code resolves it. `costs`: the ways to pay it (two for a hybrid symbol), `what`: the
+/// "You may pay ...", as a card's code resolves it: a trigger's cost or a resolving effect's (an ability's own cost is
+/// `may_pay_own_cost`'s). `costs`: the ways to pay it (two for a hybrid symbol), `what`: the
 /// card and what it gets for it. A person who could pay is asked before any mana is spent, their pool's included, and
 /// says which way; the AI pays the first way it can (whether it wants to is the caller's test, made before). Which of
 /// `costs` was paid, or None
@@ -1399,12 +1408,49 @@ pub fn may_pay_asking(
     what: &str,
     ask: Option<&str>,
 ) -> Res<Option<usize>> {
+    may_pay_for(g, p, costs, what, ask, None)
+}
+
+/// `may_pay` where what is paid is the activation cost of an ability of p's permanent src itself: mana kept for abilities
+/// may pay it (`engine::mana::for_ability`)
+pub(crate) fn may_pay_own_cost(
+    g: &mut Game,
+    src: PermId,
+    p: PlayerId,
+    costs: &[(u32, &str)],
+    what: &str,
+) -> Res<Option<usize>> {
+    crate::engine::mana::for_ability(g, src, |g| may_pay_for(g, p, costs, what, None, Some(src)))
+}
+
+/// `may_pay_asking`; `src`: the permanent whose ability's own cost this is (None: a tax or a trigger)
+fn may_pay_for(
+    g: &mut Game,
+    p: PlayerId,
+    costs: &[(u32, &str)],
+    what: &str,
+    ask: Option<&str>,
+    src: Option<PermId>,
+) -> Res<Option<usize>> {
     if !super::is_human(g, p) {
-        let can = |c: &(u32, &str)| crate::engine::mana::can_pay(g, p, c.0, c.1, false);
-        let Some(i) = costs.iter().position(can) else { return Ok(None) };
-        return Ok(crate::engine::mana::pay(g, p, costs[i].0, costs[i].1, false)?.then_some(i));
+        let pay = |g: &mut Game| -> Res<Option<usize>> {
+            let can = |c: &(u32, &str)| crate::engine::mana::can_pay(g, p, c.0, c.1, false);
+            let Some(i) = costs.iter().position(can) else { return Ok(None) };
+            Ok(crate::engine::mana::pay(g, p, costs[i].0, costs[i].1, false)?.then_some(i))
+        };
+        return match src {
+            Some(_) => pay(g),
+            None => crate::engine::mana::not_for_ability(g, pay),
+        };
     }
-    let can: Vec<usize> = (0..costs.len()).filter(|&i| could_pay(g, p, costs[i].0, costs[i].1)).collect();
+    // (what p could pay is read as it is then paid: with the ability's mana, or without any ability's)
+    let could = |g: &mut Game| -> Vec<usize> {
+        (0..costs.len()).filter(|&i| could_pay(g, p, costs[i].0, costs[i].1)).collect()
+    };
+    let can: Vec<usize> = match src {
+        Some(_) => could(g),
+        None => crate::engine::mana::not_for_ability(g, could),
+    };
     if can.is_empty() {
         return Ok(None);
     }
@@ -1419,7 +1465,7 @@ pub fn may_pay_asking(
         0
     };
     let i = can[k.min(can.len() - 1)];
-    Ok(pay_cost_ask(g, p, costs[i].0, costs[i].1, what, None)?.then_some(i))
+    Ok(pay_cost_for(g, p, costs[i].0, costs[i].1, what, None, src)?.then_some(i))
 }
 
 /// `pay_tax` with its own question (None: no question, pay if it can)
@@ -1435,6 +1481,7 @@ pub fn pay_tax_for(g: &mut Game, p: PlayerId, c: CardId, n: u32, what: &str, pro
 
 /// `pay_tax_ask` for a cost with coloured pips too (Tombstone Stairwell's cumulative upkeep: {2}{B}{B}): ask p whether to
 /// pay `generic` and `pips` (None: no question, pay if it can). Paid from p's floating mana first, then by tapping p's sources.
+/// A tax or a trigger's cost: an ability's own is `pay_own_cost_ask`'s.
 pub fn pay_cost_ask(
     g: &mut Game,
     p: PlayerId,
@@ -1443,9 +1490,35 @@ pub fn pay_cost_ask(
     what: &str,
     prompt: Option<String>,
 ) -> Res<bool> {
-    let prev = g.player_mut(p).pool.spending.take();
+    pay_cost_for(g, p, generic, pips, what, prompt, None)
+}
+
+/// `pay_cost_ask` for the activation cost of an ability of p's permanent src itself: mana kept for abilities may pay it
+pub(crate) fn pay_own_cost_ask(
+    g: &mut Game,
+    src: PermId,
+    p: PlayerId,
+    generic: u32,
+    pips: &str,
+    what: &str,
+) -> Res<bool> {
+    crate::engine::mana::for_ability(g, src, |g| pay_cost_for(g, p, generic, pips, what, None, Some(src)))
+}
+
+/// `pay_cost_ask`; `src`: the permanent whose ability's own cost this is (None: a tax or a trigger, which mana kept for
+/// abilities can't pay, rule 106.6)
+fn pay_cost_for(
+    g: &mut Game,
+    p: PlayerId,
+    generic: u32,
+    pips: &str,
+    what: &str,
+    prompt: Option<String>,
+    src: Option<PermId>,
+) -> Res<bool> {
+    let prev = std::mem::replace(&mut g.player_mut(p).pool.spending, src.map(Spending::Perm));
     let prev_pay = g.pay_for.take();
-    let ability = g.paying_ability.take();
+    let ability = std::mem::replace(&mut g.paying_ability, src.map(|m| (p, m)));
     let result = pay_cost_inner(g, p, generic, pips, what, prompt);
     g.player_mut(p).pool.spending = prev;
     g.pay_for = prev_pay;

@@ -2126,12 +2126,14 @@ fn patriarch_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     let (t, n) = unpack(arg);
     let (t, n) = (PermId(t), n as usize);
     let mut did = false;
+    use crate::engine::mana::for_ability;
     for _ in 0..n {
-        if !controls(g, p, src) || !on_bf(g, t) || !can_pay(g, p, 2, "B", false) {
+        // (each activation's cost is an ability's own: the payment before it closed the context)
+        if !controls(g, p, src) || !on_bf(g, t) || !for_ability(g, src, |g| can_pay(g, p, 2, "B", false)) {
             break;
         }
         let Some(cost) = patriarch_costs(g, p, src, 1).and_then(|v| v.first().copied()) else { break };
-        if !pay(g, p, 2, "B", false)? {
+        if !for_ability(g, src, |g| pay(g, p, 2, "B", false))? {
             return Ok(false);
         }
         match cost {
