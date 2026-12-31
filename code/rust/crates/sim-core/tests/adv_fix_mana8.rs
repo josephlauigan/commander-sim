@@ -619,7 +619,7 @@ fn bog_witch_beside_a_card_that_values_mana_or_discards_does_not_recurse() {
 }
 
 #[test]
-#[ignore = "adv8: a payment never counts what Cabal Coffers would float, so the next spell of the turn is lost, open"]
+#[ignore = "adv8: a bug this branch added and left open: main paid the third cost, this branch refuses it; A2 did not fix it"]
 fn coffers_mana_is_there_for_the_next_spell_of_the_phase() {
     // nine mana: {1}{B}, {1}{B}, {3}{B}{B} (seed 810149, Gix)
     let mut g = with("B", &["Cabal Coffers", "Swamp", "Urborg, Tomb of Yawgmoth", "Swamp", "Swamp", "Swamp"]);

@@ -169,29 +169,6 @@ fn with_five_coloured_mana_left_a_rock_keeps_its_own_ability() {
     assert!(!keeps("Coldsteel Heart", 6, Step::Main1));
 }
 
-// ------------------------------------------------------------------ decision A2: floats count in one's main phase
-#[test]
-fn in_their_main_phase_a_payment_floats_what_it_can_still_spend() {
-    for (step, ring) in [(Step::Main1, true), (Step::Combat, false)] {
-        let mut g = bare("G");
-        g.step = step;
-        lands(&mut g, P0, "Forest", 2, false);
-        let sol = perm(&mut g, P0, "Sol Ring");
-        assert!(pay(&mut g, P0, 1, "G", false).unwrap());
-        // {G} and a floating {C} are more than {C}{C}; in combat the float is lost
-        assert_eq!(tapped(&g, sol), ring, "{step:?}");
-    }
-}
-
-#[test]
-fn no_tap_that_could_be_left_out_is_made_for_what_would_float() {
-    let mut g = bare("WUG");
-    let birds = perm(&mut g, P0, "Birds of Paradise");
-    let signet = perm(&mut g, P0, "Azorius Signet");
-    assert!(pay(&mut g, P0, 1, "", false).unwrap());
-    assert!(tapped(&g, birds) && !tapped(&g, signet));
-}
-
 // ------------------------------------------------------------------ Loot's exhaust ability
 #[test]
 fn loot_adds_three_mana_of_one_colour_once() {
