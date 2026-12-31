@@ -376,7 +376,7 @@ fn stage_pick(g: &Game, p: PlayerId, s: PermId) -> Option<PermId> {
     let cands = stage_targets(g, p, s).into_iter().filter(|&t| {
         amt(t) >= 2 && lname(g, t) != DEPTHS && !(g.perm(t).owner == p && crate::cardcode::is_legendary(g, t))
     });
-    super::partials::first_max(&cands.collect::<Vec<_>>(), |t| amt(t))
+    super::partials::first_max(&cands.collect::<Vec<_>>(), amt)
 }
 
 /// the AI copies such a land at an opponent's end step (the Stage untaps as the copy), unless Dark Depths is still to

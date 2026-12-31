@@ -8,6 +8,9 @@ use sim_core::ids::CardId;
 use sim_core::state::{Ctx, DataKey, Step, Val};
 use std::sync::{Arc, Mutex};
 
+/// each permanent the questions named, with the ones offered for it
+type Asked = Vec<(PermId, Vec<PermId>)>;
+
 type Eye = Box<dyn FnMut(&Game, &Request) -> Answer + Send>;
 struct Watch(Mutex<Eye>);
 impl Human for Watch {
@@ -261,7 +264,7 @@ fn a_redirected_calix_target_keeps_its_own_restriction() {
     let other = perm(&mut g, P1, "Rhystic Study");
     let victim = perm(&mut g, P0, "Serra Angel");
     let theirs = perm(&mut g, P0, "Ragavan, Nimble Pilferer");
-    let got: Arc<Mutex<Vec<(PermId, Vec<PermId>)>>> = Arc::default();
+    let got: Arc<Mutex<Asked>> = Arc::default();
     let eye = got.clone();
     watch(&mut g, P2, move |g, r| {
         if priority(r) {
@@ -875,7 +878,7 @@ fn wear_tear_cast_from_exile_is_not_fused() {
         g.player_mut(P1).exile.push(c);
         // (the cost of the first half is the effect's to pay or waive; the fused {W} is what is at stake)
         let aimed = Ctx { target: Some(ring), ..Ctx::default() };
-        cast::cast_held(&mut g, P1, c, "hand", from, aimed, |h| {
+        let _ = cast::cast_held(&mut g, P1, c, "hand", from, aimed, |h| {
             h.player_mut(P1).exile.retain(|&x| x != c);
             h.player_mut(P1).hand.push(c);
             Ok(true)
@@ -1105,7 +1108,7 @@ fn aven_mindcensor_limits_settles_search_to_the_top_four() {
     perm(&mut g, P1, "Aven Mindcensor");
     let filler = g.db.id("Sol Ring").unwrap();
     let plains = take(&mut g, P0, "Plains");
-    g.player_mut(P0).library = vec![plains, filler, filler, filler, filler].into(); // (the top card is the last)
+    g.player_mut(P0).library = vec![plains, filler, filler, filler, filler]; // (the top card is the last)
     let had = g.player(P0).lands.len();
     let a = settle(&mut g);
     assert!(!g.perm(a).on_bf, "{}", log(&g));
@@ -1171,7 +1174,7 @@ fn a_free_fused_wear_tear_under_a_tax_costs_no_white() {
     person(&mut g, P1, &["Phyrexian Arena"]);
     pool(&mut g, P1, &[('W', 1)]);
     let aimed = Ctx { target: Some(ring), ..Ctx::default() };
-    cast::cast_held(&mut g, P1, c, "hand", "hand", aimed, |_| Ok(true)).unwrap();
+    let _ = cast::cast_held(&mut g, P1, c, "hand", "hand", aimed, |_| Ok(true)).unwrap();
     stack::settle_stack(&mut g).unwrap();
     assert!(!g.perm(ring).on_bf && !g.perm(arena).on_bf, "{}", log(&g));
     assert_eq!(g.player(P1).pool.total(), 1, "{}", log(&g));

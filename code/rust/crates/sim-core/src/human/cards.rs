@@ -416,8 +416,11 @@ pub enum Ready {
     At(Vec<Target>, AimRule, Box<dyn Fn(&mut Game, &[Target]) -> Res>),
     /// an ability whose targets are cards in graveyards, each with its owner: announced on its item
     /// (`stack::ability_run_cards`), and the effect gets those still there
-    Grave(Vec<(CardId, PlayerId)>, Box<dyn Fn(&mut Game, &[(CardId, PlayerId)]) -> Res>),
+    Grave(Vec<(CardId, PlayerId)>, Box<GraveEffect>),
 }
+
+/// what an ability does with the graveyard cards still there
+pub type GraveEffect = dyn Fn(&mut Game, &[(CardId, PlayerId)]) -> Res;
 
 pub(super) fn go(f: impl Fn(&mut Game) -> Res + 'static) -> Res<Ready> {
     Ok(Ready::Go(Box::new(f)))
