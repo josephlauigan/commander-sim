@@ -22,6 +22,7 @@ use crate::engine::zones::{
 };
 use crate::flow::Res;
 use crate::hooks::{Action, Call, CardImpl, Event, Opt, Registry, Sacrificed, Src};
+use crate::human::mana::{could_pay, may_pay, may_pay_own_cost};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::pysum::PySum;
 use crate::satsum::SatSum;
@@ -317,7 +318,7 @@ fn druid3_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Re
     if level != 2 || !can_pay(g, p, 4, "G", false) {
         return Ok(vec![]);
     }
-    let n = g.player(p).lands.len();
+    let n = crate::impls::lands::count(g, p);
     if n < 7 {
         return Ok(vec![]);
     }
@@ -346,7 +347,7 @@ fn druid3_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     })
     .unwrap();
     crate::engine::turn::remove_land(g, p, l, None); // (parked: the creature stands in for it)
-    let n = g.player(p).lands.len() as i32 + 1;
+    let n = crate::impls::lands::count(g, p) as i32 + 1;
     let name = intern(&g.db.get(g.perm(l).card()).name);
     let m = g.new_perm(p, None, name, n, n);
     let x = g.perm_mut(m);
@@ -365,7 +366,7 @@ fn druid_size(g: &mut Game, src: Src, p: PlayerId) -> Res {
     if g.perm(src).owner != p {
         return Ok(());
     }
-    let n = g.player(p).lands.len() as i32 + 1;
+    let n = crate::impls::lands::count(g, p) as i32 + 1;
     for m in g.player(p).perms.clone() {
         if g.perm(m).data.truthy(DataKey::DruidClass) {
             let x = g.perm_mut(m);
@@ -524,7 +525,8 @@ pub fn special_unit_paid(g: &mut Game, p: PlayerId, u: Unit) -> Res {
                 }
             }
         }
-        Source::Quirion(src, _dork) => {
+        Source::Quirion(src, dork) => {
+            crate::engine::mana::tapped_again(g, p, dork, u.cols, u.amt)?;
             let now = turn_now(g);
             g.perm_mut(src).data.set(DataKey::Used, now);
             let forest = g.player(p).lands.iter().copied().find(|&l| &*g.db.get(g.perm(l).card()).name == "Forest");
@@ -532,7 +534,8 @@ pub fn special_unit_paid(g: &mut Game, p: PlayerId, u: Unit) -> Res {
                 crate::engine::turn::remove_land(g, p, l, Some(crate::engine::zones::Zone::Hand));
             }
         }
-        Source::Symbiote(src, _dork, elf) => {
+        Source::Symbiote(src, dork, elf) => {
+            crate::engine::mana::tapped_again(g, p, dork, u.cols, u.amt)?;
             let now = turn_now(g);
             g.perm_mut(src).data.set(DataKey::Used, now);
             if on(g, p, elf) {
@@ -1413,15 +1416,15 @@ fn incubate_go(g: &mut Game, p: PlayerId, _arg: i64) -> Res<bool> {
 // ======================================================== Tajic, Legion's Edge
 /// {R}{W}: first strike when it attacks (with the mana to spare)
 fn tajic_fs(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId) -> Res<Vec<PermId>> {
+    // (a person activates it themself: `human::defense`)
     if g.perm(src).owner == p
         && !crate::human::is_human(g, p)
         && atk.contains(&src)
-        && can_pay(g, p, 0, "RW", false)
+        && crate::engine::mana::for_ability(g, src, |g| could_pay(g, p, 0, "RW"))
         && total_mana(g, p, false) >= 4
+        && may_pay_own_cost(g, src, p, &[(0, "RW")], "Tajic, first strike")?.is_some()
     {
-        if pay(g, p, 0, "RW", false)? {
-            eot_kw(g, src, "first strike");
-        }
+        eot_kw(g, src, "first strike");
     }
     Ok(vec![])
 }
@@ -1874,13 +1877,13 @@ fn chain_ai(g: &mut Game, c: PlayerId, recast: Option<u32>) -> Res<Option<Player
 /// may copy this spell and may choose a new target for that copy." The copy bounces another nonland permanent; its
 /// controller is returned (they are offered a copy next).
 fn chain_person(g: &mut Game, q: PlayerId) -> Res<Option<PlayerId>> {
-    if g.player(q).lands.is_empty() {
+    if crate::impls::lands::present(g, q).is_empty() {
         return Ok(None);
     }
     if !crate::human::choices::yes_no(g, q, "Chain of Vapor: sacrifice a land to copy it?")? {
         return Ok(None);
     }
-    let lands = g.player(q).lands.clone();
+    let lands = crate::impls::lands::present(g, q);
     let Some(l) =
         crate::human::cards::pick_perm(g, q, "choose", "Chain of Vapor: sacrifice which land?", &lands, None)?
     else {
@@ -2065,27 +2068,16 @@ fn extort(g: &mut Game, src: Src, caster: PlayerId, _c: CardId) -> Res {
     if caster != g.perm(src).owner || g.perm(src).phased {
         return Ok(());
     }
-    let person = crate::human::is_human(g, caster);
+    // ({W/B}; the AI only with mana to spare)
     let ok = |g: &Game| {
-        if person {
-            ["W", "B"].iter().any(|c| crate::human::defense::can_pay(g, caster, 0, c))
-        } else {
-            total_mana(g, caster, false) >= 3 && can_pay(g, caster, 0, "B", false)
-        }
+        (crate::human::is_human(g, caster) || total_mana(g, caster, false) >= 3)
+            && (could_pay(g, caster, 0, "B") || could_pay(g, caster, 0, "W"))
     };
     if ok(g) {
         if !trigger_window(g, caster, Some(src), "extort", None)? {
             return Ok(());
         }
-        if !ok(g) {
-            return Ok(());
-        }
-        if person {
-            let ask = "Extort: pay {W/B}?";
-            if !crate::human::defense::may_pay_either(g, caster, "W", "B", "extort", ask)? {
-                return Ok(());
-            }
-        } else if !pay(g, caster, 0, "B", false)? {
+        if !ok(g) || may_pay(g, caster, &[(0, "B"), (0, "W")], "extort")?.is_none() {
             return Ok(());
         }
         let mut n = 0;
@@ -2181,7 +2173,7 @@ pub fn domain(g: &Game, p: PlayerId) -> i32 {
     BASIC
         .iter()
         .filter(|(t, n)| {
-            g.player(p).lands.iter().any(|&l| {
+            crate::impls::lands::controlled(g, p).any(|l| {
                 let d = g.db.get(g.perm(l).card());
                 &*d.name == *n || d.has_subtype(t)
             })
@@ -2202,13 +2194,12 @@ fn draco_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
         return Ok(());
     }
     let n = (10 - 2 * domain(g, p)).max(0) as u32;
-    let ask = format!("Draco: pay {{{n}}}? (otherwise it is sacrificed)");
     let paid = if crate::human::is_human(g, p) {
-        crate::human::defense::may_pay(g, p, n, "", "Draco", &ask)?
+        crate::human::choices::pay_tax(g, p, n, "Draco (or sacrifice it)")?
     } else {
         can_pay(g, p, n, "", false) && pay(g, p, n, "", false)?
     };
-    if !paid {
+    if !paid && on(g, p, src) {
         crate::glog!(g, "    {} sacrifices Draco", pname(g, p));
         die(g, src, "sac")?;
     }

@@ -1259,7 +1259,6 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     *c = c.enter_trigger(crate::hooks::Event::LandEtb); // Hideaway 4: "When this land enters"
     c.land_options = Some(windbrisk_options);
     register_x_cards(r, db)?;
-    register_heath(r, db)?;
     register_idol(r, db)?;
     Ok(())
 }
@@ -1326,54 +1325,6 @@ pub fn register_x_cards(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     c.self_dies = Some(devourer_dies);
     *c = c.at_once(crate::hooks::Event::Etb);
     r.card(db, "Thalisse, Reverent Medium")?.end_step = Some(thalisse_end);
-    Ok(())
-}
-
-// ================================================================== Fetid Heath
-/// the filter lands: {T}: Add {C}; {H/H},{T}: add two mana of those colours
-pub const FILTER_LANDS: [&str; 5] = ["Fetid Heath", "Cascade Bluffs", "Twilight Mire", "Rugged Prairie", "Mystic Gate"];
-
-/// **Fetid Heath, Cascade Bluffs, Twilight Mire, Rugged Prairie, Mystic Gate**: {T}: Add {C}. {H/H}, {T}: Add two mana,
-/// each of the land's two colours. A filter land: it makes coloured mana only when an *untapped* land of the player can
-/// make one of its colours to pay for it (no such source: colourless only). A filter can be paid by another filter
-/// that is itself paid for, but two filters with no real source between them make nothing
-fn heath_cols(g: &Game, p: PlayerId, l: crate::ids::PermId) -> Colors {
-    let name_of = |x: crate::ids::PermId| &*g.db.get(g.perm(x).card()).name;
-    let mine_of =
-        |x: crate::ids::PermId| Colors::from_letters(g.db.get(g.perm(x).card()).tags.str(Tag::C).unwrap_or("C"));
-    let mine = mine_of(l);
-    let mut avail = Colors::NONE; // colours the untapped non-filter lands make
-    let mut filters = vec![];
-    for &x in &g.player(p).lands {
-        if x == l || g.perm(x).tapped {
-            continue;
-        }
-        if FILTER_LANDS.contains(&name_of(x)) {
-            filters.push(mine_of(x));
-        } else {
-            avail = avail.union(crate::engine::mana::land_colors_now(g, p, x));
-        }
-    }
-    let shares = |a: Colors, b: Colors| "WUBRG".chars().any(|ch| a.has(ch) && b.has(ch));
-    // a filter fed by a real source can feed the next one
-    loop {
-        let before = avail;
-        for &f in &filters {
-            if shares(f, avail) {
-                avail = avail.union(f);
-            }
-        }
-        if avail == before {
-            break;
-        }
-    }
-    if shares(mine, avail) { mine } else { Colors::NONE }
-}
-
-pub fn register_heath(r: &mut Registry, db: &CardDb) -> Result<(), String> {
-    for name in FILTER_LANDS {
-        r.card(db, name)?.land_cols = Some(heath_cols);
-    }
     Ok(())
 }
 

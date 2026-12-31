@@ -128,11 +128,14 @@ pub type HostOkFn = fn(&Game, PlayerId, PermId) -> bool;
 /// host_pick(g, p, the Aura): the deck's own choice of host (Y'shtola's Curiosity)
 pub type HostPickFn = fn(&mut Game, PlayerId, PermId) -> Res<Option<PermId>>;
 
-/// what an Aura enchants (its "Enchant ..." line): a creature, or (Power Artifact) an artifact
+/// what an Aura enchants (its "Enchant ..." line): a creature, (Power Artifact) an artifact, a land (Wild Growth) or a
+/// Forest (Utopia Sprawl)
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Host {
     Creature,
     Artifact,
+    Land,
+    Forest,
 }
 
 impl Host {
@@ -140,8 +143,22 @@ impl Host {
         match self {
             Host::Creature => "creature",
             Host::Artifact => "artifact",
+            Host::Land => "land",
+            Host::Forest => "Forest",
         }
     }
+}
+
+/// what an Aura on a land does for its mana (`mana::units`)
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LandMana {
+    /// "Whenever enchanted land is tapped for mana, its controller adds an additional ...": these colours ('A': any), this
+    /// many (a `dyn_mana_perm` on the Aura replaces the number: Elvish Guidance's Elves)
+    Extra(&'static str, u32),
+    /// one more mana of the colour chosen as the Aura entered (`DataKey::ChosenColor`)
+    Chosen,
+    /// "Enchanted land has '{T}: Add one mana of any color.'" (Abundant Growth): no extra mana
+    AnyColour,
 }
 
 /// picks the AI's host among the legal ones it controls
@@ -183,6 +200,8 @@ pub struct AuraSpec {
     /// spell fizzles (never enters) when the target is gone. False: the host is picked as the Aura enters (every Aura but
     /// Power Artifact)
     pub cast_target: bool,
+    /// what it does for the mana of the land it enchants (Auras on lands only)
+    pub land_mana: Option<LandMana>,
 }
 
 /// common.aura's defaults
@@ -203,6 +222,7 @@ pub const AURA: AuraSpec = AuraSpec {
     host_exiled: false,
     host: Host::Creature,
     cast_target: false,
+    land_mana: None,
     cast_pick: None,
 };
 
@@ -227,6 +247,20 @@ pub fn host_kind_ok(g: &Game, spec: &AuraSpec, m: PermId) -> bool {
     match spec.host {
         Host::Creature => g.is_creature(m),
         Host::Artifact => crate::engine::values::is_artifact_perm(g, m),
+        Host::Land => is_land_perm(g, m),
+        Host::Forest => is_land_perm(g, m) && crate::engine::chars::land_types(g, m).has('G'),
+    }
+}
+
+fn is_land_perm(g: &Game, m: PermId) -> bool {
+    g.players.iter().any(|q| q.lands.contains(&m))
+}
+
+/// the permanents of p an Aura of spec could sit on: its lands for a land Aura, else its other permanents
+fn host_pool<'a>(g: &'a Game, spec: &AuraSpec, p: PlayerId) -> &'a [PermId] {
+    match spec.host {
+        Host::Land | Host::Forest => &g.player(p).lands,
+        Host::Creature | Host::Artifact => &g.player(p).perms,
     }
 }
 
@@ -257,7 +291,7 @@ pub fn cast_hosts(g: &Game, p: PlayerId, c: CardId, spec: &AuraSpec) -> Vec<Perm
     let order = std::iter::once(p).chain(g.players.iter().map(|q| q.id).filter(|&q| q != p));
     order
         .filter(|&q| g.player(q).alive)
-        .flat_map(|q| g.player(q).perms.iter().copied())
+        .flat_map(|q| host_pool(g, spec, q).iter().copied())
         .filter(|&m| can_target_host(g, spec, p, colors, m))
         .collect()
 }
@@ -273,8 +307,43 @@ pub fn ai_cast_host(g: &Game, p: PlayerId, c: CardId, spec: &AuraSpec) -> Option
     let cands: Vec<PermId> = cast_hosts(g, p, c, spec).into_iter().filter(|&m| g.perm(m).owner == p).collect();
     match spec.cast_pick {
         Some(f) => f(g, p, &cands),
-        None => crate::impls::power_artifact::best_host(g, &cands),
+        None => best_for(g, spec, &cands, &[]),
     }
+}
+
+/// `ai_cast_host` before the spell is paid for: a land the payment is going to tap counts as tapped, so a land Aura goes
+/// on one whose mana is still there to use.
+pub fn ai_cast_host_before_paying(g: &mut Game, p: PlayerId, c: CardId, spec: &AuraSpec) -> Option<PermId> {
+    let spent = if spec.land_mana.is_some() { crate::engine::mana::lands_a_cast_taps(g, p, c) } else { vec![] };
+    let cands: Vec<PermId> = cast_hosts(g, p, c, spec).into_iter().filter(|&m| g.perm(m).owner == p).collect();
+    match spec.cast_pick {
+        Some(f) => f(g, p, &cands),
+        None => best_for(g, spec, &cands, &spent),
+    }
+}
+
+/// is there a land of p's that land Aura c could go on and still make mana this turn, the lands `spent` being tapped?
+pub fn untapped_host(g: &Game, p: PlayerId, c: CardId, spec: &AuraSpec, spent: &[PermId]) -> bool {
+    let colors = g.db.get(c).colors;
+    g.player(p)
+        .lands
+        .iter()
+        .any(|&l| !g.perm(l).tapped && !spent.contains(&l) && can_target_host(g, spec, p, colors, l))
+}
+
+/// the AI's pick among its own legal hosts for an artifact or a land Aura
+fn best_for(g: &Game, spec: &AuraSpec, cands: &[PermId], spent: &[PermId]) -> Option<PermId> {
+    if spec.host == Host::Artifact {
+        return crate::impls::power_artifact::best_host(g, cands);
+    }
+    // a land that makes mana and stays (no fetch land): an untapped one pays at once, a basic is hardest to destroy
+    let score = |m: PermId| {
+        let d = g.db.get(g.perm(m).card());
+        let dead = d.tag(Tag::F) || d.tags.int(Tag::Amt) == Some(0);
+        let used = g.perm(m).tapped || spent.contains(&m);
+        (if dead { -10 } else { 0 }) + if used { 0 } else { 2 } + i32::from(d.basic)
+    };
+    cands.iter().copied().fold(None, |b, m| if b.is_none_or(|b| score(m) > score(b)) { Some(m) } else { b })
 }
 
 /// the flagged-Aura spec of card c, if its host is a target chosen as it is cast
@@ -298,9 +367,7 @@ pub fn cast_host_available(g: &Game, p: PlayerId, c: CardId) -> bool {
 pub fn human_aura_host(g: &Game, p: PlayerId, spec: &AuraSpec, a: PermId) -> Res<Option<PermId>> {
     let cast = g.last_cast_etb && !g.aura_put;
     let colors = g.perm(a).cd.map_or(Colors::NONE, |c| g.db.get(c).colors);
-    let mut cands: Vec<PermId> = g
-        .player(p)
-        .perms
+    let mut cands: Vec<PermId> = host_pool(g, spec, p)
         .iter()
         .copied()
         .filter(|&m| host_kind_ok(g, spec, m) && !g.perm(m).phased && m != a)
@@ -308,7 +375,7 @@ pub fn human_aura_host(g: &Game, p: PlayerId, spec: &AuraSpec, a: PermId) -> Res
     if spec.target != "own" {
         cands.extend(
             g.opps(p)
-                .flat_map(|q| g.player(q).perms.iter().copied())
+                .flat_map(|q| host_pool(g, spec, q).iter().copied())
                 .filter(|&m| host_kind_ok(g, spec, m) && !g.perm(m).phased),
         );
     }
@@ -336,12 +403,12 @@ fn spec_of(g: &Game, a: PermId) -> Option<&'static AuraSpec> {
 
 /// common.own_host: the creature an Aura should go on: the commander in a voltron deck, else the best creature
 pub fn own_host(g: &Game, p: PlayerId, spec: &AuraSpec, aura_perm: Option<PermId>) -> Option<PermId> {
-    if spec.host == Host::Artifact {
-        // an Aura for an artifact (Power Artifact): the best of p's own artifacts that can carry it
+    if spec.host != Host::Creature {
+        // an Aura for an artifact or a land: the best of p's own that can carry it
         let colors = aura_perm.and_then(|a| g.perm(a).cd).map_or(Colors::NONE, |c| g.db.get(c).colors);
         let cands: Vec<PermId> =
-            g.player(p).perms.iter().copied().filter(|&m| can_attach_host(g, spec, colors, aura_perm, m)).collect();
-        return crate::impls::power_artifact::best_host(g, &cands);
+            host_pool(g, spec, p).iter().copied().filter(|&m| can_attach_host(g, spec, colors, aura_perm, m)).collect();
+        return best_for(g, spec, &cands, &[]);
     }
     let mut cands: Vec<PermId> = g
         .player(p)
@@ -543,6 +610,26 @@ pub fn umbra_save(g: &mut Game, m: PermId) -> Res<bool> {
     Ok(false)
 }
 
+/// 704.5m: an Aura on a land goes to the graveyard when that land has left the battlefield (by any path: most land
+/// removals never go through `zones::leave`)
+pub fn sba_land_auras(g: &mut Game) -> Res {
+    let illegal: Vec<(PermId, PermId)> = g
+        .auras
+        .iter()
+        .filter_map(|&a| {
+            let spec = spec_of(g, a).filter(|s| s.land_mana.is_some())?;
+            let h = g.perm(a).attached?;
+            // an animated land is parked while a creature stands in for it: it is the same land still
+            let animated = g.animated.iter().any(|&(_, m, l)| l == h && g.perm(m).on_bf);
+            (!animated && (!g.perm(h).on_bf || !host_kind_ok(g, spec, h))).then_some((a, h))
+        })
+        .collect();
+    for (a, h) in illegal {
+        fall_off(g, a, h)?;
+    }
+    Ok(())
+}
+
 /// common.aura_fall: m left the battlefield: Auras attached to it go to the graveyard (or back to hand). Python's
 /// ON_DETACH and ON_HOST_DIES tables are empty (no list runs Kasmina's Transmutation or Gift of Immortality).
 pub fn aura_fall(g: &mut Game, m: PermId) -> Res {
@@ -557,28 +644,34 @@ pub fn aura_fall(g: &mut Game, m: PermId) -> Res {
             continue;
         }
         if g.perm(a).attached == Some(m) {
-            let back = spec_of(g, a).and_then(|s| s.back);
-            // Bug fix (phase 6): Python's `died = m not in m.owner.perms` is always true here, since aura_fall runs
-            // once m has left, so a 'host_dies' Aura (Angelic Destiny) went back to hand however its creature left
-            // (bounced, exiled ...). It returns only when the creature died: engine.die records it in `g.dying`.
-            let died = g.dying == Some(m);
-            let host_dies = spec_of(g, a).and_then(|s| s.host_dies);
-            let Some(i) = g.auras.iter().position(|&x| x == a) else { continue };
-            g.auras.remove(i);
-            leave(g, a)?;
-            if back == Some("always") || (back == Some("host_dies") && died) {
-                let (o, cd) = (owner(g, a), g.perm(a).cd.unwrap());
-                g.player_mut(o).hand.push(cd);
-            } else {
-                to_zone_card(g, a, Zone::Gy);
-            }
-            let exiled = g.exiling == Some(m) && spec_of(g, a).is_some_and(|s| s.host_exiled);
-            if (died || exiled)
-                && let Some(f) = host_dies
-            {
-                f(g, owner(g, a), a, m)?;
-            }
+            fall_off(g, a, m)?;
         }
+    }
+    Ok(())
+}
+
+/// Aura a, on m, is put into the graveyard (or goes back to hand)
+fn fall_off(g: &mut Game, a: PermId, m: PermId) -> Res {
+    let back = spec_of(g, a).and_then(|s| s.back);
+    // Bug fix (phase 6): Python's `died = m not in m.owner.perms` is always true here, since aura_fall runs once m has
+    // left, so a 'host_dies' Aura (Angelic Destiny) went back to hand however its creature left (bounced, exiled ...).
+    // It returns only when the creature died: engine.die records it in `g.dying`.
+    let died = g.dying == Some(m);
+    let host_dies = spec_of(g, a).and_then(|s| s.host_dies);
+    let Some(i) = g.auras.iter().position(|&x| x == a) else { return Ok(()) };
+    g.auras.remove(i);
+    leave(g, a)?;
+    if back == Some("always") || (back == Some("host_dies") && died) {
+        let (o, cd) = (owner(g, a), g.perm(a).cd.unwrap());
+        g.player_mut(o).hand.push(cd);
+    } else {
+        to_zone_card(g, a, Zone::Gy);
+    }
+    let exiled = g.exiling == Some(m) && spec_of(g, a).is_some_and(|s| s.host_exiled);
+    if (died || exiled)
+        && let Some(f) = host_dies
+    {
+        f(g, owner(g, a), a, m)?;
     }
     Ok(())
 }
@@ -598,6 +691,14 @@ fn cartouche_etb(g: &mut Game, p: PlayerId, a: PermId, _host: PermId) -> Res {
         let spec = Tokens { color: Some(Colors::from_letters("W")), types: vec!["warrior"], ..Tokens::new(1, 1) };
         make_tokens(g, p, spec)?;
     }
+    Ok(())
+}
+
+/// Utopia Sprawl: "As this Aura enters, choose a color." The person is asked; the AI takes the colour its cards want
+fn sprawl_colour(g: &mut Game, p: PlayerId, a: PermId, _host: PermId) -> Res {
+    let k = crate::engine::mana::pick_one_colour_for(g, p, 1, "Utopia Sprawl: choose a color")?;
+    let cols: String = "WUBRG".chars().filter(|&c| k.cols().has(c)).collect();
+    g.perm_mut(a).data.set(DataKey::ChosenColor, Val::Str(crate::sym::intern(&cols)));
     Ok(())
 }
 
@@ -655,8 +756,20 @@ fn empyrial(g: &Game, p: PlayerId, _a: PermId, _m: PermId) -> (i32, i32) {
     (k, k)
 }
 
+/// an Aura that enchants a land for mana: its host is a target chosen as it is cast
+const LAND_AURA: AuraSpec = AuraSpec { host: Host::Land, cast_target: true, target: "either", ..AURA };
+
 /// common.aura(...) calls
 static AURAS: &[(&str, AuraSpec)] = &[
+    ("Wild Growth", AuraSpec { land_mana: Some(LandMana::Extra("G", 1)), ..LAND_AURA }),
+    ("Fertile Ground", AuraSpec { land_mana: Some(LandMana::Extra("A", 1)), ..LAND_AURA }),
+    ("Overgrowth", AuraSpec { land_mana: Some(LandMana::Extra("G", 2)), ..LAND_AURA }),
+    ("Elvish Guidance", AuraSpec { land_mana: Some(LandMana::Extra("G", 1)), ..LAND_AURA }),
+    (
+        "Utopia Sprawl",
+        AuraSpec { host: Host::Forest, on_etb: Some(sprawl_colour), land_mana: Some(LandMana::Chosen), ..LAND_AURA },
+    ),
+    ("Abundant Growth", AuraSpec { land_mana: Some(LandMana::AnyColour), ..LAND_AURA }),
     ("All That Glitters", AuraSpec { bonus: Some(glitters), ..AURA }),
     ("Angelic Destiny", AuraSpec { pow: 4, tgh: 4, kws: &["flying", "first strike"], back: Some("host_dies"), ..AURA }),
     ("Battle Mastery", AuraSpec { kws: &["double strike"], ..AURA }),
@@ -3812,7 +3925,13 @@ fn grass(g: &mut Game, src: Src, p: PlayerId) -> Res {
     }
     let age = g.perm(src).data.get(DataKey::Age).map_or(0, Val::int) + 1;
     g.perm_mut(src).data.set(DataKey::Age, Val::Int(age));
-    if !(age <= 3 && can_pay(g, p, age as u32, "", false) && pay(g, p, age as u32, "", false)?) {
+    // (a person decides for themself, at any age)
+    let paid = if crate::human::is_human(g, p) {
+        crate::human::choices::pay_tax(g, p, age as u32, &format!("Elephant Grass (cumulative upkeep, age {age})"))?
+    } else {
+        age <= 3 && can_pay(g, p, age as u32, "", false) && pay(g, p, age as u32, "", false)?
+    };
+    if !paid && g.perm(src).on_bf {
         die(g, src, "sac")?;
     }
     Ok(())
@@ -4377,16 +4496,6 @@ pub fn proliferate(g: &mut Game, p: PlayerId, times: u32) -> Res {
 }
 
 // ======================================================== mana: Cradle, Nykthos, Coffers, Circle of Dreams, Marwyn
-/// common.devotion: p's devotion to colour col
-fn devotion(g: &Game, p: PlayerId, col: char) -> u32 {
-    g.player(p)
-        .perms
-        .iter()
-        .filter(|&&m| !g.perm(m).phased && def(g, m).is_some_and(|d| d.perm))
-        .map(|&m| def(g, m).unwrap().devotion_to(&col.to_string()) as u32)
-        .sum()
-}
-
 fn creature_count(g: &Game, p: PlayerId) -> u32 {
     g.player(p).perms.iter().filter(|&&m| g.is_creature(m) && !g.perm(m).phased).count() as u32
 }
@@ -4394,12 +4503,6 @@ fn creature_count(g: &Game, p: PlayerId) -> u32 {
 /// Gaea's Cradle (Full): G for each creature you control
 fn cradle(g: &Game, p: PlayerId, _l: PermId) -> u32 {
     creature_count(g, p)
-}
-
-/// Nykthos, Shrine to Nyx (Approximate): taps for devotion minus the {2} activation
-fn nykthos(g: &Game, p: PlayerId, _l: PermId) -> u32 {
-    let best = "WUBRG".chars().map(|c| devotion(g, p, c) as i32).max().unwrap();
-    (best - 2).max(1) as u32
 }
 
 /// Circle of Dreams Druid (Full): G for each creature you control
@@ -4411,25 +4514,14 @@ fn is_swamp(g: &Game, l: PermId) -> bool {
     crate::engine::chars::land_types(g, l).has('B') // Blood Moon, Urborg: layer 4
 }
 
-/// Cabal Coffers: "{2}, {T}: Add {B} for each Swamp you control" as its net mana, B per Swamp minus the {2} (Urborg
-/// makes every land a Swamp, Coffers included). It has no plain {T} ability, so it nets nothing with two Swamps or
-/// fewer (it used to give one {B} there), and nothing when fewer than two other untapped lands could pay the {2}
-/// (floating mana and rocks aren't counted: a rare, conservative miss).
-fn coffers(g: &Game, p: PlayerId, l: PermId) -> u32 {
-    let pl = g.player(p);
-    let n = pl.lands.iter().filter(|&&x| is_swamp(g, x)).count() as i32;
-    let payers = pl.lands.iter().filter(|&&x| x != l && !g.perm(x).tapped).count();
-    if payers < 2 { 0 } else { (n - 2).max(0) as u32 }
-}
-
 /// Marwyn, the Nurturer: G equal to its power
 fn marwyn(g: &Game, _p: PlayerId, m: PermId) -> u32 {
     epow(g, m).max(1) as u32
 }
 
 /// Crypt Ghast (Partial: extort is partials'): Swamps tap for an extra B
-fn ghast(g: &Game, src: Src, p: PlayerId, l: PermId) -> i32 {
-    (p == owner(g, src) && is_swamp(g, l)) as i32
+fn ghast(g: &Game, src: Src, p: PlayerId, l: PermId) -> (i32, Option<char>) {
+    ((p == owner(g, src) && is_swamp(g, l)) as i32, Some('B')) // "add an additional {B}"
 }
 
 /// Collector Ouphe (Approximate): artifact mana (rocks, Treasures) is off for everyone; other artifact abilities
@@ -4530,7 +4622,7 @@ fn abolisher(g: &Game, src: Src, caster: PlayerId, _c: CardId, _zone: Sym) -> bo
 /// mana is countered, `lavinia_counter`; the AI also never casts a free spell it can't pay for, `lavinia_free_off`.)
 fn lavinia(g: &Game, src: Src, caster: PlayerId, c: CardId, _zone: Sym) -> bool {
     let d = g.db.get(c);
-    caster == owner(g, src) || d.creature || d.cmc as usize <= g.player(caster).lands.len()
+    caster == owner(g, src) || d.creature || d.cmc as usize <= crate::impls::lands::count(g, caster)
 }
 
 /// the AI casts no spell with a free cost whose mana cost it can't pay past an opponent's Lavinia (it would be
@@ -4745,7 +4837,7 @@ fn removes_artifacts(g: &Game, c: CardId) -> bool {
 
 /// cardimpl.blood_moon: a Blood Moon effect is on (`bool(list(hooked(g, 'blood_moon')))`)
 pub fn blood_moon(g: &Game) -> bool {
-    !hooked(g, Event::BloodMoon).is_empty()
+    crate::engine::hooks::hooked_iter(g, Event::BloodMoon).next().is_some()
 }
 
 /// common.blood_moon_active
@@ -5034,9 +5126,7 @@ fn register_phase6(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     walker(r, db, "Narset, Parter of Veils", &NARSET)?;
     // mana
     r.card(db, "Gaea's Cradle")?.dyn_mana_land = Some(cradle);
-    r.card(db, "Nykthos, Shrine to Nyx")?.dyn_mana_land = Some(nykthos);
     r.card(db, "Circle of Dreams Druid")?.dyn_mana_perm = Some(circle);
-    r.card(db, "Cabal Coffers")?.dyn_mana_land = Some(coffers);
     r.card(db, "Marwyn, the Nurturer")?.dyn_mana_perm = Some(marwyn);
     r.card(db, "Crypt Ghast")?.land_mana = Some(ghast);
     r.card(db, "Collector Ouphe")?.no_artifact_mana = Some(ouphe);

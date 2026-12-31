@@ -857,12 +857,12 @@ fn land_type_and_mana_color_readers_obey_leyline_and_blood_moon() {
     let ley = perm(&mut g, P0, "Leyline of the Guildpact");
     let l = as_land(&mut g, "Hydroelectric Specimen // Hydroelectric Laboratory");
     assert_eq!(chars::land_types(&g, l), Colors::from_letters("WUBRG"));
-    assert_eq!(sim_core::engine::mana::land_colors_now(&g, P0, l), Colors::from_letters("WUBRG"));
+    assert_eq!(sim_core::engine::mana::land_colors_with_board(&g, P0, l), Colors::from_letters("WUBRG"));
     zones::exile_perm(&mut g, ley).unwrap();
-    assert_eq!(sim_core::engine::mana::land_colors_now(&g, P0, l), Colors::from_letters("U"));
+    assert_eq!(sim_core::engine::mana::land_colors_with_board(&g, P0, l), Colors::from_letters("U"));
     perm(&mut g, P1, "Blood Moon");
     assert_eq!(chars::land_types(&g, l), Colors::from_letters("R"));
-    assert_eq!(sim_core::engine::mana::land_colors_now(&g, P0, l), Colors::from_letters("R"));
+    assert_eq!(sim_core::engine::mana::land_colors_with_board(&g, P0, l), Colors::from_letters("R"));
 }
 
 // Tinybones says "lose 1 life", not damage (CR 119.3 / 120.3); Solitary Confinement prevents damage only.

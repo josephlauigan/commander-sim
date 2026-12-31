@@ -18,8 +18,7 @@
 //!   tapped mana creature that can kill an opposing creature (then taps it again for mana, which floats), and as a
 //!   protection spell (hexproof) through the pool's protectors.
 //! - Three Tree City: names a creature type; taps for {C}, or that many mana of one colour minus its {2} activation.
-//! - Wirewood Lodge: {T}: {C}, or with an Elf mana creature already tapped, {G},{T} untaps it: it taps for that Elf's
-//!   mana less the {G}.
+//! - Wirewood Lodge: {T}: {C}, or {G}, {T}: untap target Elf, which taps again for its mana (`engine::activation`).
 //! - Yavimaya, Cradle of Growth: every land is a Forest (forestwalk, Nissa's Forests).
 //! - Yeva, Nature's Herald: green creature spells as though they had flash.
 //! - Umbral Mantle: the combo with a mana creature making four or more (Marwyn grows by itself) and Ezuri: infinite
@@ -59,7 +58,6 @@ const LEGOLAS: &str = "Legolas's Quick Reflexes";
 const REALMWALKER: &str = "Realmwalker";
 const THREE_TREE: &str = "Three Tree City";
 const MANTLE: &str = "Umbral Mantle";
-const LODGE: &str = "Wirewood Lodge";
 const YEVA: &str = "Yeva, Nature's Herald";
 const EZURI: &str = "Ezuri, Renegade Leader";
 const MARWYN: &str = "Marwyn, the Nurturer";
@@ -577,7 +575,7 @@ fn kick_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 // ================================================================== lands: Three Tree City, Wirewood Lodge, Yavimaya
 /// the creature type Three Tree City named (as it entered as a land drop; else the most common type among p's
 /// creatures)
-fn city_type(g: &Game, p: PlayerId, l: PermId) -> Option<Sym> {
+pub(crate) fn city_type(g: &Game, p: PlayerId, l: PermId) -> Option<Sym> {
     if let Some(Val::Str(s)) = g.perm(l).data.get(DataKey::Ctype) {
         return Some(*s);
     }
@@ -596,42 +594,11 @@ fn city_type(g: &Game, p: PlayerId, l: PermId) -> Option<Sym> {
     counts.iter().max_by_key(|x| x.1).map(|x| x.0)
 }
 
-/// {2},{T}: mana of one colour equal to the creatures of the named type you control: net of the {2} (as Nykthos);
-/// {C} when that is no more
-fn city_amount(g: &Game, p: PlayerId, l: PermId) -> u32 {
-    let Some(t) = city_type(g, p, l) else { return 1 };
-    let n = g.player(p).perms.iter().filter(|&&m| g.is_creature(m) && !g.perm(m).phased && has_type(g, m, t)).count();
-    (n as u32).saturating_sub(2).max(1)
-}
-
-fn city_cols(g: &Game, p: PlayerId, l: PermId) -> Colors {
-    if city_amount(g, p, l) > 1 { g.player(p).ident } else { Colors::NONE }
-}
-
 fn city_etb(g: &mut Game, p: PlayerId, l: PermId) -> Res {
     let t = crate::impls::galadriel::choose_type(g, p, THREE_TREE)?;
     g.perm_mut(l).data.set(DataKey::Ctype, Val::Str(t));
     crate::glog!(g, "    Three Tree City names {t}");
     Ok(())
-}
-
-/// {G},{T}: untap target Elf: with an Elf mana creature already tapped that makes 3 or more, the Lodge taps for that
-/// Elf's mana less the {G} (the Elf taps again); else {C}
-fn lodge_amount(g: &Game, p: PlayerId, _l: PermId) -> u32 {
-    let best = g
-        .player(p)
-        .perms
-        .iter()
-        .copied()
-        .filter(|&m| g.is_creature(m) && g.perm(m).tapped && !g.perm(m).sick && has_type(g, m, "elf"))
-        .map(|m| dork_mana(g, p, m))
-        .max()
-        .unwrap_or(0);
-    if best >= 3 { best - 1 } else { 1 }
-}
-
-fn lodge_cols(g: &Game, p: PlayerId, l: PermId) -> Colors {
-    if lodge_amount(g, p, l) > 1 { Colors::from_letters("G") } else { Colors::NONE }
 }
 
 /// is land l a Forest (by name, by type, or by Yavimaya)?
@@ -758,14 +725,7 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     }
     if has(THREE_TREE) {
         let c = r.card(db, THREE_TREE)?;
-        c.dyn_mana_land = Some(city_amount);
-        c.land_cols = Some(city_cols);
         c.land_etb = Some(city_etb);
-    }
-    if has(LODGE) {
-        let c = r.card(db, LODGE)?;
-        c.dyn_mana_land = Some(lodge_amount);
-        c.land_cols = Some(lodge_cols);
     }
     Ok(())
 }

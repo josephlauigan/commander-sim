@@ -180,7 +180,7 @@ pub fn num(g: &Game, p: PlayerId, n: Option<&Num>, ctx: &DslCtx, src: Option<Per
             .count() as i32,
         "creatures_you_control" => pl.perms.iter().filter(|&&m| g.is_creature(m) && !g.perm(m).phased).count() as i32,
         "cards_in_hand" => crate::engine::values::hand_count(g, p) as i32,
-        "lands_you_control" => pl.lands.len() as i32, // --- Tiers 1/2 (windgrace)
+        "lands_you_control" => crate::impls::lands::count(g, p) as i32, // --- Tiers 1/2 (windgrace)
         "event_player_hand" => ctx.event_player.map_or(0, |q| crate::engine::values::hand_count(g, q) as i32), // that player's hand
         "opponents" => g.opps(p).count() as i32,
         "spells_this_turn" => pl.spells_this_turn as i32,
@@ -401,6 +401,9 @@ pub fn card_matches_except(g: &Game, c: CardId, f: Option<&Filter>, except: Opti
         return false;
     }
     if f.other == Some(true) && except == Some(c) {
+        return false;
+    }
+    if f.colorless == Some(true) && !d.colors.is_empty() {
         return false;
     }
     if f.tapped == Some(true) || f.attacking == Some(true) || f.token == Some(true) {
@@ -1079,7 +1082,7 @@ fn per_player_n(e: &Effect) -> Option<fn(&Game, PlayerId) -> i32> {
 }
 
 fn nonbasic_lands(g: &Game, q: PlayerId) -> i32 {
-    g.player(q).lands.iter().filter(|&&m| g.perm(m).cd.is_some_and(|c| !g.db.get(c).basic)).count() as i32
+    crate::impls::lands::controlled(g, q).filter(|&m| g.perm(m).cd.is_some_and(|c| !g.db.get(c).basic)).count() as i32
 }
 
 /// p has a use for its own graveyard now: a reanimation spell or Yawgmoth's Will in hand, or a graveyard engine out
@@ -1781,7 +1784,7 @@ fn run(
                 let worth = |l| {
                     let t = &g.db.get(g.perm(l).card()).tags;
                     10 * t.int(crate::tag::Tag::Amt).unwrap_or(1) as i32
-                        + crate::engine::mana::land_colors_now(g, p, l).count() as i32
+                        + crate::engine::mana::land_colors_added(g, p, l).count() as i32
                 };
                 tapped.sort_by_key(|&l| -worth(l));
                 for l in tapped.into_iter().take(k) {
@@ -2573,6 +2576,7 @@ pub fn cost_delta(g: &Game, p: PlayerId, c: CardId) -> i32 {
             // --- Tiers 1/2 (lightpaws): Transcendent Envoy, Starnheim Courser
             "aura" => d.has_subtype("aura"),
             "artifact_or_enchantment" => d.types.has(Types::ARTIFACT) || d.types.has(Types::ENCHANTMENT),
+            "colorless_eldrazi" => crate::impls::colourless::colourless_eldrazi(d), // Eye of Ugin
             // --- Tier 3 (marwyn): the Medallions ("green spells you cast cost {1} less")
             "white" => d.colors.has('W'),
             "blue" => d.colors.has('U'),
@@ -2898,7 +2902,7 @@ fn ability_mana_with(g: &Game, p: PlayerId, src: PermId, cost: &model::Cost, aur
 fn pay_ability_cost(g: &mut Game, p: PlayerId, src: PermId, cost: &model::Cost, dry: bool) -> Res<bool> {
     let human = crate::human::is_human(g, p);
     let prev = human.then(|| g.player_mut(p).pool.spending.replace(crate::human::mana::Spending::Perm(src)));
-    let paid = pay_ability_cost_in(g, p, src, cost, dry);
+    let paid = crate::engine::mana::for_ability(g, src, |g| pay_ability_cost_in(g, p, src, cost, dry));
     if let Some(prev) = prev {
         g.player_mut(p).pool.spending = prev;
     }
@@ -3106,6 +3110,13 @@ fn activated_utility(
     }
     if sorcery == Some(true) && !sorcery_ok {
         return Ok(None);
+    }
+    if !g.perm(src).tapped
+        && effects
+            .iter()
+            .all(|e| e.kind == "untap" && e.what.as_ref().is_some_and(|s| s.sel.as_deref() == Some("self")))
+    {
+        return Ok(None); // Basalt Monolith's {3}: untap, on an untapped one, would only spend the mana
     }
     if effects.iter().all(|e| e.kind == "add_mana") && cost.sac.is_some() {
         return Ok(None); // sacrificing for mana nobody is waiting to spend: never proactive
@@ -3531,6 +3542,11 @@ pub fn equip_options(g: &Game, p: PlayerId) -> Vec<crate::hooks::Opt> {
         if crate::engine::values::stopped(g, &d.name) {
             continue; // Disruptor Flute stops equip
         }
+        // an Equipment that lends mana (Paradise Mantle) is for a creature that has none; a non-attacker is welcome
+        let lends_mana = crate::engine::mana::equip_mana(d);
+        if lends_mana && crate::engine::values::has(g, p, Tag::Rite) {
+            continue; // every creature has the ability already
+        }
         let cands: Vec<PermId> = g
             .player(p)
             .perms
@@ -3539,7 +3555,9 @@ pub fn equip_options(g: &Game, p: PlayerId) -> Vec<crate::hooks::Opt> {
             .filter(|&m| {
                 g.is_creature(m)
                     && !g.perm(m).phased
-                    && !g.perm(m).noatk
+                    && (!g.perm(m).noatk || lends_mana)
+                    && !(lends_mana
+                        && g.perm(m).cd.is_some_and(|c| g.db.get(c).tag(Tag::Dork) || g.db.get(c).tag(Tag::Rock)))
                     && !untargetable(g, m)
                     && crate::engine::stack::may_equip(g, p, src, m)
                     && x.attached != Some(m)
@@ -3556,6 +3574,11 @@ pub fn equip_options(g: &Game, p: PlayerId) -> Vec<crate::hooks::Opt> {
         }
         let score = |m: PermId| {
             let y = g.perm(m);
+            if lends_mana {
+                // the creature that loses least by tapping: it does not attack, or hits least; not summoning sick
+                return if y.noatk { 2.0 } else { -0.3 * epow(g, m) as f64 }
+                    - if crate::engine::combat::tap_sick(g, m) { 3.0 } else { 0.0 };
+            }
             let flies = y.fly || has_kw(g, m, "flying");
             (if y.army { 3.0 } else { 0.0 }) + if flies { 2.0 } else { 0.0 } + 0.3 * epow(g, m) as f64
                 - if y.sick { 1.0 } else { 0.0 }

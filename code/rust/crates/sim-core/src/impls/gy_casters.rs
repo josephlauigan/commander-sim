@@ -205,7 +205,7 @@ fn emet_person(g: &mut Game, src: Src, o: PlayerId, cands: Vec<CardId>) -> Res {
             let mut top = 0;
             while top < 30 {
                 let (gn, pips) = quote(g, top + 1);
-                if !mana::can_tap_to_pay(g, o, gn, &pips) {
+                if !mana::can_tap_to_pay_for(g, o, c, gn, &pips) {
                     break;
                 }
                 top += 1;
@@ -218,7 +218,7 @@ fn emet_person(g: &mut Game, src: Src, o: PlayerId, cands: Vec<CardId>) -> Res {
                 price = quote(g, x);
             }
         }
-        if !mana::tap_to_pay(g, o, price.0, &price.1)? {
+        if !mana::tap_to_pay_for(g, o, c, price.0, &price.1)? {
             return Ok(());
         }
         if let Some(why) = crate::human::human::cast(g, o, c, "gy")? {
@@ -238,7 +238,7 @@ fn emet_person_counter(g: &mut Game, src: Src, o: PlayerId, c: CardId) -> Res {
         let left = crate::human::legal::tap_way(g, o, c, gn, &pips, 0).unwrap_or_else(|| pips.clone());
         let gn = crate::engine::mana::symbol_generic(g, o, c, gn, &pips, &left);
         let pips = left;
-        if !crate::human::mana::tap_to_pay(g, o, gn, &pips)? {
+        if !crate::human::mana::tap_to_pay_for(g, o, c, gn, &pips)? {
             return Ok(());
         }
         if let Some(why) = crate::human::human::cast_counterspell(g, o, c)? {

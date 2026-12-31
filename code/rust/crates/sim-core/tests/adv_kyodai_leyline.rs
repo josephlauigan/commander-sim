@@ -450,7 +450,6 @@ fn vibrance_paid_state_is_thread_independent() {
 }
 /// Workshop's gained basic-type abilities do not inherit its printed artifact restriction.
 #[test]
-#[ignore = "FAILS: printed Workshop restriction incorrectly applies to gained basic-type mana"]
 fn workshop_leyline_ability_pays_nonartifact_spell() {
     let mut g = game();
     leyline(&mut g, P0);
@@ -464,7 +463,6 @@ fn workshop_leyline_ability_pays_nonartifact_spell() {
 }
 /// A Karoo retains BG and gains each basic type's one-mana ability.
 #[test]
-#[ignore = "FAILS: Karoo does not gain the Leyline mana alternative"]
 fn karoo_leyline_can_make_blue() {
     let mut g = game();
     leyline(&mut g, P0);
@@ -474,7 +472,6 @@ fn karoo_leyline_can_make_blue() {
 }
 /// A zero-creature Cradle still has basic-type abilities under Leyline.
 #[test]
-#[ignore = "FAILS: zero-creature Cradle loses its gained basic-type ability"]
 fn empty_cradle_still_has_leyline_ability() {
     let mut g = game();
     leyline(&mut g, P0);
@@ -483,7 +480,6 @@ fn empty_cradle_still_has_leyline_ability() {
 }
 /// Coffers can use its Island ability without the printed ability's two-mana activation.
 #[test]
-#[ignore = "FAILS: zero-yield Coffers loses its gained basic-type ability"]
 fn coffers_leyline_free_blue_with_no_other_sources() {
     let mut g = game();
     leyline(&mut g, P0);
@@ -492,7 +488,6 @@ fn coffers_leyline_free_blue_with_no_other_sources() {
 }
 /// Damping Sphere replaces CC but not the separate single-blue ability.
 #[test]
-#[ignore = "FAILS: Damping Sphere removes gained single-colour ability"]
 fn sphere_preserves_tombs_single_blue_ability() {
     let mut g = game();
     leyline(&mut g, P0);
@@ -503,7 +498,6 @@ fn sphere_preserves_tombs_single_blue_ability() {
 }
 /// Nyxbloom triples the gained Island ability: UUU without Tomb damage.
 #[test]
-#[ignore = "FAILS: Alt gained basic-type ability is not tripled"]
 fn nyxbloom_triples_tombs_blue_ability_without_pain() {
     let mut g = game();
     leyline(&mut g, P0);
@@ -514,7 +508,6 @@ fn nyxbloom_triples_tombs_blue_ability_without_pain() {
 }
 /// Crypt Ghast sees the gained Swamp type: one Tomb makes UB without Tomb damage.
 #[test]
-#[ignore = "FAILS: Alt ability omits Crypt Ghast additional black mana"]
 fn crypt_ghast_adds_black_to_leyline_blue() {
     let mut g = game();
     leyline(&mut g, P0);
@@ -560,8 +553,8 @@ fn absent_leyline_random_plans_match_unhooked_control() {
         let b = mana::mana_units(&dormant, P0, false);
         assert_eq!(a.len(), b.len());
         for (x, y) in a.iter().zip(&b) {
-            assert_eq!((x.cols, x.amt, x.shape), (y.cols, y.amt, y.shape));
-            assert!(!matches!(y.shape, Shape::Alt(_)));
+            assert_eq!((x.cols, x.amt, x.shape, x.lent), (y.cols, y.amt, y.shape, y.lent));
+            assert!(y.lent.is_empty() && y.shape != Shape::Lent);
         }
         for _ in 0..80 {
             seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1);
@@ -785,7 +778,6 @@ fn tomb_manual_low_life_blue_then_no_second_tap() {
 
 /// Ghast's extra mana is specifically black, so one Leyline-fixed Island cannot pay UU.
 #[test]
-#[ignore = "FAILS: Crypt Ghast black bonus is treated as arbitrary coloured mana"]
 fn crypt_ghast_bonus_is_black_not_free_colour() {
     let mut g = game();
     leyline(&mut g, P0);
@@ -796,7 +788,6 @@ fn crypt_ghast_bonus_is_black_not_free_colour() {
 }
 /// A feasible payment is Tomb's single U plus Cradle's GGG; land insertion order must not prevent it.
 #[test]
-#[ignore = "FAILS: greedy Alt choice loses feasible Tomb U plus Cradle GGG payment"]
 fn alt_planner_preserves_large_own_ability_for_generic_cost() {
     let mut g = game();
     leyline(&mut g, P0);
@@ -810,7 +801,6 @@ fn alt_planner_preserves_large_own_ability_for_generic_cost() {
 }
 /// A person's selected U ability is tripled by Nyxbloom just like its other mana abilities.
 #[test]
-#[ignore = "FAILS: manual gained basic-type ability is not tripled"]
 fn nyxbloom_manual_tomb_blue_makes_three() {
     let mut g = game();
     leyline(&mut g, P0);

@@ -819,11 +819,12 @@ fn loop_pair(a: &str, b: &str) -> bool {
 }
 
 /// the colours a rock of the loop makes (empty: colourless). Kinnan adds mana of the same kind
-fn rock_colours(g: &Game, c: CardId) -> Colors {
+fn rock_colours(g: &Game, p: PlayerId, c: CardId) -> Colors {
     let cols = g.db.get(c).tags.str(Tag::Rock).and_then(|r| r.split(':').nth(1)).unwrap_or("");
     match cname(g, c) {
         "Mox Amber" => Colors::from_letters("GU"), // the legend here is Kinnan
         _ if cols.contains('A') => Colors::from_letters("WUBRG"),
+        _ if cols.contains('I') => g.player(p).ident, // Arcane Signet: the commander's identity
         _ => Colors::from_letters(cols),
     }
 }
@@ -833,7 +834,7 @@ fn rock_colours(g: &Game, c: CardId) -> Colors {
 fn loop_cast(g: &Game, p: PlayerId, c: CardId, other: CardId) -> bool {
     let (generic, pips) = cost_of(g, p, c);
     let spent = generic + pips.chars().count() as u32;
-    let coloured = spent > 0 && rock_colours(g, other) != Colors::NONE;
+    let coloured = spent > 0 && rock_colours(g, p, other) != Colors::NONE;
     !crate::engine::hooks::would_be_cast_countered(g, p, c, spent, coloured)
 }
 
@@ -864,7 +865,7 @@ fn rock_pair(g: &Game, p: PlayerId) -> Option<(PermId, CardId)> {
 /// but with {G} and {U} without limit the ability finds Thrasios, who is no Human.
 fn horror_takes(g: &Game, p: PlayerId) -> Takes {
     let Some((m, c)) = rock_pair(g, p) else { return Takes::none() };
-    let unlimited = g.perm(m).cd.map_or(Colors::NONE, |out| rock_colours(g, out)).union(rock_colours(g, c));
+    let unlimited = g.perm(m).cd.map_or(Colors::NONE, |out| rock_colours(g, p, out)).union(rock_colours(g, p, c));
     let out = bf(g, p, THRASIOS);
     let found = out.is_none()
         && !crate::engine::repl::contained(g)
@@ -1039,10 +1040,11 @@ fn ready_basalt_kinnan(g: &Game, p: PlayerId) -> Ready {
     if !check::works(g, p, b) || !check::mana_works(g, p, b) {
         return no();
     }
+    let start = if g.perm(b).tapped { 3 } else { 0 }; // a tapped Monolith is untapped with {3} first
     // The copier is paid from lands, and so are Godo's coloured pips: the loop makes only colourless mana (Basalt
     // Monolith {C}{C}{C}, the copy adds one more {C}), which pays Godo's generic part and the equip, never his {R}.
     // the copy and Godo are two spells
-    if !gd::godo_after(g, p, c) || !affordable(g, p, &[cost(g, p, c), gd::extra(0, &godo.1)]) {
+    if !gd::godo_after(g, p, c) || !affordable(g, p, &[cost(g, p, c), gd::extra(start, &godo.1)]) {
         return no();
     }
     ok_ready()
@@ -1052,6 +1054,12 @@ fn copy_kinnan(g: &mut Game, p: PlayerId) -> Res<bool> {
     let Some(k) = opp_kinnan(g, p) else { return Ok(false) };
     // Basalt Monolith is tapped for {C}{C}{C} first and pays the copier's generic cost, so the lands keep the coloured
     // pips (the copier's {R} and Godo's {R}) that `ready_basalt_kinnan` counted on them
+    if let Some(b) = bf(g, p, BASALT).filter(|&b| g.perm(b).tapped) {
+        if !pay(g, p, 3, "", false)? {
+            return Ok(false); // a Monolith tapped on an earlier turn does not untap by itself
+        }
+        g.perm_mut(b).tapped = false;
+    }
     if let Some(b) = bf(g, p, BASALT).filter(|&b| !g.perm(b).tapped) {
         g.perm_mut(b).tapped = true;
         g.player_mut(p).mana.add(Kind::C, 3);

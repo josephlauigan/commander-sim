@@ -166,6 +166,8 @@ pub fn enters_rule(cache: &Cache, cd: &Cd) -> Option<J> {
             return Some(J::Arr(vec![s("legendary")]));
         } else if cond.contains("planeswalker") {
             return Some(J::Arr(vec![s("planeswalker")]));
+        } else if cond.contains("first, second, or third turn of the game") {
+            return Some(J::Arr(vec![s("turn"), 3.into()]));
         } else {
             let ts: Vec<String> =
                 findall(r"an? (\w+)", cond).into_iter().filter(|w| BASIC_TYPES.contains(&w.as_str())).collect();

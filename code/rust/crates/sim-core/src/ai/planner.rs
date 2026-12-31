@@ -1008,7 +1008,7 @@ fn line_colours(g: &Game, p: PlayerId) -> usize {
         .lands
         .iter()
         .filter(|&&l| g.perm(l).on_bf)
-        .map(|&l| crate::engine::mana::land_colors_now(g, p, l))
+        .map(|&l| crate::engine::mana::land_colors_added(g, p, l))
         .collect();
     // the scarcest colour first, each pip from a land that makes the fewest colours
     pips.sort_by_key(|&ch| lands.iter().filter(|c| c.has(ch)).count());

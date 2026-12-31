@@ -721,7 +721,7 @@ const PATHWAY: &str = "Clearwater Pathway // Murkwater Pathway";
 fn pathway_face(g: &Game, p: PlayerId, l: PermId) -> &'static str {
     let pl = g.player(p);
     let src = |ch: char| {
-        pl.lands.iter().filter(|&&x| x != l && crate::engine::mana::land_colors_now(g, p, x).has(ch)).count() as i32
+        pl.lands.iter().filter(|&&x| x != l && crate::engine::mana::land_colors_added(g, p, x).has(ch)).count() as i32
     };
     let pips = |ch: char| pl.hand.iter().map(|&c| g.db.get(c).pips.chars().filter(|&x| x == ch).count() as i32).ssum();
     let (u, b) = (src('U') * 10 - pips('U'), src('B') * 10 - pips('B'));

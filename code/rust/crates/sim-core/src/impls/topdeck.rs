@@ -226,6 +226,7 @@ fn visions(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
 // ------------------------------------------------------------------ permanents
 /// Sensei's Divining Top: {1}: look at the top three and rearrange them (each upkeep, before the draw)
 fn top_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
+    // (a person activates it themselves)
     if p != g.perm(src).owner
         || crate::human::is_human(g, p)
         || g.perm(src).tapped
@@ -292,6 +293,7 @@ pub fn draw_then_top(g: &mut Game, p: PlayerId, src: PermId) -> Res {
 /// upkeep, tapping it (Python never tapped it, so it was free to use again: fixed in Rust).
 fn rack(g: &mut Game, src: Src, p: PlayerId) -> Res {
     let pl = g.player(p);
+    // (a person activates it themselves)
     if p != g.perm(src).owner
         || crate::human::is_human(g, p)
         || g.perm(src).tapped

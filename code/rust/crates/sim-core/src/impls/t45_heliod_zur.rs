@@ -171,6 +171,9 @@ fn well_gain(g: &mut Game, src: Src, p: PlayerId, n: i32) -> Res {
     if p != owner(g, src) || n <= 0 || !live(g, src) {
         return Ok(());
     }
+    if crate::human::is_human(g, p) {
+        return well_person(g, src, p, n);
+    }
     let keep = |g: &Game| {
         if g.active == Some(p) && matches!(g.step, Step::Start | Step::Main1 | Step::Combat) { 3 } else { 0 }
     };
@@ -179,11 +182,29 @@ fn well_gain(g: &mut Game, src: Src, p: PlayerId, n: i32) -> Res {
         return Ok(());
     }
     let x = x(g);
-    if x == 0 || !pay(g, p, x, "", false)? {
+    if x == 0 || !crate::engine::mana::not_for_ability(g, |g| pay(g, p, x, "", false))? {
         return Ok(());
     }
     crate::glog!(g, "    {} pays {} to draw {} (Well of Lost Dreams)", pname(g, p), x, x);
     draw(g, p, x, false)
+}
+
+/// Well of Lost Dreams for a person: the X they choose (up to the life gained) and pay, from their pool or by tapping
+fn well_person(g: &mut Game, src: Src, p: PlayerId, n: i32) -> Res {
+    use crate::human::{choices, mana};
+    let most = (1..=n.max(0) as u32).take_while(|&x| mana::could_pay(g, p, x, "")).count();
+    if most == 0 || !trigger_window(g, p, Some(src), "pay X, draw X", Some(2.5))? {
+        return Ok(());
+    }
+    let labels: Vec<String> = (1..=most).map(|x| format!("X = {x}")).collect();
+    let prompt = "Well of Lost Dreams: pay {X} to draw X cards?";
+    let Some(i) = choices::choose(g, p, "choose", prompt, &labels, Some("no"), None)? else { return Ok(()) };
+    let x = i as u32 + 1;
+    if mana::pay_cost_ask(g, p, x, "", "Well of Lost Dreams", None)? {
+        crate::glog!(g, "    {} pays {} to draw {} (Well of Lost Dreams)", pname(g, p), x, x);
+        draw(g, p, x, false)?;
+    }
+    Ok(())
 }
 
 // ================================================================== Heliod's Intervention

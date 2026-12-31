@@ -208,10 +208,15 @@ pub(crate) fn fuse_second(g: &mut Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -
         .collect();
     // A fused spell cast without paying its mana cost waives both halves (CR 702.102d).
     let free = g.mana_spent == 0 || crate::engine::mana::x_free(g, p, c);
-    if cands.is_empty() || (!free && !can_pay_spell(g, p, c, 0, "W", false)) {
+    let person = crate::human::is_human(g, p);
+    let affordable = |g: &Game| match person {
+        true => crate::human::mana::can_tap_to_pay_for(g, p, c, 0, "W"),
+        false => can_pay_spell(g, p, c, 0, "W", false),
+    };
+    if cands.is_empty() || (!free && !affordable(g)) {
         return Ok(());
     }
-    let second = if crate::human::is_human(g, p) {
+    let second = if person {
         let prompt = "Wear // Tear: fuse it (+{W})? Destroy which with the other half?";
         crate::human::cards::pick_perm(g, p, "target", prompt, &cands, Some("don't fuse"))?
     } else {
@@ -221,7 +226,10 @@ pub(crate) fn fuse_second(g: &mut Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -
     };
     if let Some(second) = second {
         let spent = (g.mana_spent, g.mana_colored);
-        if free || pay_spell(g, p, c, 0, "W", false)? {
+        // (a person's untapped sources are tapped into their pool first, then the cost comes out of it)
+        if free
+            || (!person || crate::human::mana::tap_to_pay_for(g, p, c, 0, "W")?) && pay_spell(g, p, c, 0, "W", false)?
+        {
             if !free {
                 g.mana_spent += spent.0;
                 g.mana_colored |= spent.1;
@@ -388,7 +396,7 @@ fn angels_damage(g: &mut Game, src: Src, p: PlayerId, a: PermId, d: PlayerId, _d
     if most(g, &|g, q| crate::engine::values::hand_count(g, q)) {
         draw(g, p, 1, false)?;
     }
-    if most(g, &|g, q| g.player(q).lands.len()) {
+    if most(g, &|g, q| crate::impls::lands::count(g, q)) {
         crate::engine::zones::add_treasure(g, p, 1)?;
     }
     if most(g, &|g, q| g.player(q).life.max(0) as usize) {

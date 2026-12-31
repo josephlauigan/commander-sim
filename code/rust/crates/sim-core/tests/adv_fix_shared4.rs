@@ -784,9 +784,10 @@ fn the_agent_loop_lists_and_the_rest_of_the_turn() {
     let pl = g.player(P);
     let both: Vec<_> = pl.perms.iter().filter(|m| pl.lands.contains(m)).collect();
     assert!(both.is_empty(), "listed twice: {both:?}");
-    assert!(
-        theirs.iter().chain([&own]).all(|&m| g.perm(m).owner == P && (pl.perms.contains(&m) || pl.lands.contains(&m)))
-    );
+    assert!(theirs.iter().all(|&m| g.perm(m).owner == P && (pl.perms.contains(&m) || pl.lands.contains(&m))));
+    // (p's own Mind Stone came back with the rest; the AI may then sacrifice it to draw with the mana to spare)
+    let stone = card(&g, "Mind Stone");
+    assert!(g.perm(own).owner == P && pl.perms.contains(&own) || pl.gy.contains(&stone));
     assert_eq!(pl.mana.total(), 0, "the mana is gone at the end of the turn");
     assert!(pl.alive && alive(&g) == [true; 3] && !g.over);
 }

@@ -162,6 +162,8 @@ fn a_karoo_paying_generic_floats_nothing() {
 fn golgari_signet_pays_its_pair_not_the_same_colour_twice() {
     let mut g = five_colours();
     perm(&mut g, P0, "Golgari Signet");
+    assert_eq!(total_mana(&g, P0, false), 0, "{{1}}, {{T}}: nothing to activate it with");
+    lands(&mut g, P0, "Island", 1, false);
     assert_eq!(total_mana(&g, P0, false), 2);
     assert!(can_pay(&g, P0, 0, "BG", false));
     assert!(!can_pay(&g, P0, 0, "BB", false));
@@ -175,8 +177,10 @@ fn a_karoo_and_a_signet_together_make_two_pairs() {
     let mut g = five_colours();
     lands(&mut g, P0, "Golgari Rot Farm", 1, false);
     perm(&mut g, P0, "Golgari Signet");
-    assert!(can_pay(&g, P0, 0, "BBGG", false), "a pair from each");
-    assert!(!can_pay(&g, P0, 0, "BBBG", false));
+    assert_eq!(total_mana(&g, P0, false), 3, "one of the Rot Farm's two goes into the Signet");
+    assert!(can_pay(&g, P0, 0, "BBG", false), "a pair from each, less the {{1}}");
+    assert!(can_pay(&g, P0, 0, "BGG", false));
+    assert!(!can_pay(&g, P0, 0, "BBGG", false));
 }
 
 #[test]

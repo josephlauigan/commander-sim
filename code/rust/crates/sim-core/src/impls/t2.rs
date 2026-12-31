@@ -25,6 +25,7 @@ use crate::engine::zones::{
 };
 use crate::flow::Res;
 use crate::hooks::{Action, Assign, Call, Event, Opt, Registry, Src};
+use crate::human::mana::may_pay;
 use crate::human::{choices, human_of};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::state::{Ctx, DataKey, Game, PermData, Val};
@@ -1451,7 +1452,7 @@ fn omnath_dies(g: &mut Game, src: Src, m: PermId, _cause: Sym) -> Res {
 
 /// +1/+1 per land on the battlefield and in the graveyard (common.SELF_PT)
 fn multani_pt(g: &Game, p: PlayerId, _m: PermId) -> (i32, i32) {
-    let k = g.player(p).lands.len() as i32 + gy_lands(g, p) as i32;
+    let k = crate::impls::lands::count(g, p) as i32 + gy_lands(g, p) as i32;
     (k, k)
 }
 
@@ -1547,7 +1548,8 @@ fn mulch_prio(_g: &Game, _p: PlayerId, _c: CardId) -> i32 {
 
 /// kicked when {2} more is available
 fn grow(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
-    let n = if can_pay(g, p, 2, "", false) && pay(g, p, 2, "", false)? { 2 } else { 1 };
+    let kicked = may_pay(g, p, &[(2, "")], "Grow from the Ashes: kick it (two basic lands)")?;
+    let n = if kicked.is_some() { 2 } else { 1 };
     land_ramp(g, p, n, false)?;
     Ok("gy")
 }
@@ -2060,10 +2062,8 @@ fn carpet(g: &mut Game, src: Src, p: PlayerId) -> Res {
     let x = g
         .opps(p)
         .map(|q| {
-            g.player(q)
-                .lands
-                .iter()
-                .filter(|&&l| {
+            crate::impls::lands::controlled(g, q)
+                .filter(|&l| {
                     let d = g.db.get(g.perm(l).card());
                     d.has_subtype("island") || &*d.name == "Island"
                 })

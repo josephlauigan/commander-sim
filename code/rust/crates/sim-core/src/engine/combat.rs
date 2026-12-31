@@ -145,13 +145,13 @@ pub fn can_block(g: &Game, b: PermId, a: PermId) -> bool {
         return false; // Speed, Young Avenger: only creatures with haste can block it
     }
     if cardcode::granted_kw(g, a, "forestwalk")
-        && g.player(xb.owner).lands.iter().any(|&l| crate::impls::t3_marwyn::is_forest(g, l))
+        && crate::impls::lands::controlled(g, xb.owner).any(|l| crate::impls::t3_marwyn::is_forest(g, l))
     // Yavimaya: every land
     {
         return false;
     }
     if ca.is_some_and(|d| d.tag(Tag::Swampwalk))
-        && g.player(xb.owner).lands.iter().any(|&l| {
+        && crate::impls::lands::controlled(g, xb.owner).any(|l| {
             matches!(&*g.db.get(g.perm(l).card()).name, "Swamp" | "Watery Grave" | "Blood Crypt" | "Overgrown Tomb")
         })
     {
@@ -203,6 +203,38 @@ pub fn tap_sick(g: &Game, m: PermId) -> bool {
         && !has_haste(g, m)
         && !crate::impls::t6_legends1b::ability_haste(g, x.owner)
         && !crate::impls::t45_krenko::elixir(g, x.owner)
+}
+
+/// the creatures the AI would attack with now, each with its power: those that can, less the ones it keeps home for
+/// their abilities
+pub fn ai_attackers(g: &Game, p: PlayerId) -> Vec<(PermId, i32)> {
+    let haste_all = g.player(p).haste_all;
+    let mut atk: Vec<(PermId, i32)> = g
+        .player(p)
+        .perms
+        .iter()
+        .copied()
+        .filter_map(|m| {
+            let x = g.perm(m);
+            let can = g.is_creature(m) && !x.tapped && !x.phased && (!x.sick || haste_all || has_haste(g, m));
+            if !can {
+                return None;
+            }
+            let power = epow(g, m);
+            ((!x.noatk || power >= 3 || vig_utility(g, p, m)) // pumped dorks attack (casual speed)
+                && (power > 0 || crate::impls::eldrazi_core::must_attack(g, m)) // CR 508.1d: still has to
+                && !kw(g, m, "defender") // CR 702.3b: a Wall of Omens pumped to power 3 or more still can't attack
+                && !crate::impls::mine::ring_loot_decks(g, p, m))
+            .then_some((m, power))
+        })
+        .collect();
+    if !g.auras.is_empty() {
+        atk.retain(|a| !cardcode::locked(g, a.0, "pacify")); // Arrest
+    }
+    if chasm(g, p) {
+        atk.clear(); // Glacial Chasm: creatures you control can't attack
+    }
+    atk
 }
 
 /// (generic mana per attacker, max attackers or None) for p attacking d
@@ -1879,30 +1911,7 @@ pub fn combat(g: &mut Game, p: PlayerId) -> Res {
             }
             (best, gs)
         } else {
-            let haste_all = g.player(p).haste_all;
-            let mut atk: Vec<PermId> = g
-                .player(p)
-                .perms
-                .iter()
-                .copied()
-                .filter(|&m| {
-                    let x = g.perm(m);
-                    g.is_creature(m)
-                        && !x.tapped
-                        && !x.phased
-                        && (!x.sick || haste_all || has_haste(g, m))
-                        && (!x.noatk || epow(g, m) >= 3 || vig_utility(g, p, m)) // pumped dorks attack (casual speed)
-                        && (epow(g, m) > 0 || crate::impls::eldrazi_core::must_attack(g, m)) // CR 508.1d: still has to
-                        && !kw(g, m, "defender") // CR 702.3b: a Wall of Omens pumped to power 3 or more still can't attack
-                        && !crate::impls::mine::ring_loot_decks(g, p, m)
-                })
-                .collect();
-            if !g.auras.is_empty() {
-                atk.retain(|&m| !cardcode::locked(g, m, "pacify")); // Arrest
-            }
-            if chasm(g, p) {
-                atk.clear(); // Glacial Chasm: creatures you control can't attack
-            }
+            let mut atk: Vec<PermId> = ai_attackers(g, p).into_iter().map(|a| a.0).collect();
             if atk.is_empty() {
                 break;
             }

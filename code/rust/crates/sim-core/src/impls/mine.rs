@@ -956,7 +956,7 @@ pub(crate) fn kefka_ruin_do(g: &mut Game, src: PermId, p: PlayerId) -> Res<bool>
             if crate::human::is_human(g, q) {
                 // their choice: any permanent, a land included
                 let perms: Vec<PermId> = g.player(q).perms.iter().copied().filter(|&m| !g.perm(m).phased).collect();
-                let lands: Vec<_> = g.player(q).lands.clone();
+                let lands = crate::impls::lands::present(g, q);
                 let mut labels: Vec<String> = perms
                     .iter()
                     .map(|&m| crate::human::legal::describe_target(g, q, crate::human::Target::Perm(m)))
@@ -985,13 +985,13 @@ pub(crate) fn kefka_ruin_do(g: &mut Game, src: PermId, p: PlayerId) -> Res<bool>
             if !toks.is_empty() {
                 let m = min_by(&toks, |m| pval(g, m)).unwrap(); // their choice: the cheapest thing
                 die(g, m, "sac")?;
-            } else if g.player(q).lands.len() > 4 {
+            } else if crate::impls::lands::present(g, q).len() > 4 {
                 sac_last_land(g, q);
             } else if !g.player(q).perms.is_empty() {
                 let perms = g.player(q).perms.clone();
                 let m = min_by(&perms, |m| pval(g, m)).unwrap();
                 die(g, m, "sac")?;
-            } else if !g.player(q).lands.is_empty() {
+            } else if !crate::impls::lands::present(g, q).is_empty() {
                 sac_last_land(g, q);
             }
         }
@@ -1017,7 +1017,7 @@ pub(crate) fn kefka_ruin_do(g: &mut Game, src: PermId, p: PlayerId) -> Res<bool>
 
 /// q's last land to the graveyard (Python: `L = q.lands.pop(); q.gy.append(L.cd)`)
 fn sac_last_land(g: &mut Game, q: PlayerId) {
-    let l = *g.player(q).lands.last().unwrap();
+    let l = *crate::impls::lands::present(g, q).last().unwrap();
     crate::engine::turn::remove_land(g, q, l, Some(crate::engine::zones::Zone::Gy));
 }
 
@@ -3341,7 +3341,7 @@ fn ralz_minus7(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
 /// mine.plaza_colors: {C}; any colour for legendary spells; colours among your legendary permanents
 fn plaza_colors(g: &Game, p: PlayerId, _l: PermId) -> crate::cards::Colors {
     if restr_ok(g, p, Restr::Legendary) {
-        return g.player(p).ident; // a legendary spell: any colour
+        return crate::cards::Colors::ALL; // a legendary spell: any colour
     }
     let mut cols = crate::cards::Colors::NONE;
     for &m in &g.player(p).perms {
@@ -3397,7 +3397,7 @@ fn territory_colors(g: &Game, p: PlayerId, l: PermId) -> crate::cards::Colors {
         Some(Val::Str(s)) => *s,
         _ => territory_type(g, p),
     };
-    if restr_ok(g, p, Restr::CreatureType(t)) { g.player(p).ident } else { crate::cards::Colors::NONE }
+    if restr_ok(g, p, Restr::CreatureType(t)) { crate::cards::Colors::ALL } else { crate::cards::Colors::NONE }
 }
 
 // ------------------------------------------------------------------ Andúril, Flame of the West
@@ -4913,7 +4913,7 @@ fn relic_mana(g: &Game, src: Src, p: PlayerId, units: &[Unit]) -> Vec<Unit> {
                 && x.cd.is_some_and(|c| g.db.get(c).tag(Tag::Leg))
                 && (x.sick || free_now)
         })
-        .map(|m| Unit::free(Source::Perm(m), g.player(p).ident, 1))
+        .map(|m| Unit::free(Source::Perm(m), crate::cards::Colors::ALL, 1))
         .collect()
 }
 

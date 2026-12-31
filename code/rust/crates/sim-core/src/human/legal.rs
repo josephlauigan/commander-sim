@@ -229,7 +229,7 @@ pub fn tap_way(g: &Game, p: PlayerId, c: CardId, gn: u32, pips: &str, besides: i
     let phy = life_symbols(g, p, c, pips);
     engine::mana::symbol_payments(g, p, c, gn, pips, &phy, besides)
         .into_iter()
-        .find(|w| mana::can_tap_to_pay(g, p, w.generic, &w.pips))
+        .find(|w| mana::can_tap_to_pay_for(g, p, c, w.generic, &w.pips))
         .map(|w| w.pips)
 }
 
@@ -600,7 +600,7 @@ pub fn check_equip(g: &Game, p: PlayerId, e: PermId, target: PermId) -> Option<S
 /// does p control a land that is a Swamp now (a person's Snuff Out)? The land's current types: Urborg makes every land
 /// one, Blood Moon makes a nonbasic land a Mountain only (`chars::land_types`); a phased-out land is not there
 pub fn human_swamp_land(g: &Game, p: PlayerId) -> bool {
-    g.player(p).lands.iter().any(|&l| {
+    crate::impls::lands::controlled(g, p).any(|l| {
         let x = g.perm(l);
         x.on_bf && !x.phased && engine::chars::land_types(g, l).has('B')
     })

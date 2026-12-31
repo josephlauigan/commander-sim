@@ -36,6 +36,7 @@ use crate::engine::zones::{
 };
 use crate::flow::Res;
 use crate::hooks::{Action, Assign, Event, Opt, Registry, Src};
+use crate::human::mana::{could_pay, may_pay, may_pay_own_cost};
 use crate::human::{cards, choices, human_of};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::state::{Ctx, DataKey, Game, PermData, Val};
@@ -952,7 +953,7 @@ fn kaldra_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
 /// equipped creature +1/+1 per land you control (common.CREATURE_PT)
 fn blackblade_pt(g: &Game, m: PermId) -> (i32, i32) {
     let k = attached_named(g, m, "Blackblade Reforged").len() as i32;
-    let n = k * g.player(owner(g, m)).lands.len() as i32;
+    let n = k * crate::impls::lands::count(g, owner(g, m)) as i32;
     (n, n)
 }
 
@@ -1060,7 +1061,7 @@ static DAKKON: [WalkerAb; 3] = [
 
 /// Dakkon, Shadow Slayer enters with loyalty equal to your lands
 fn dakkon_enters(g: &mut Game, p: PlayerId, m: PermId) -> Res {
-    let n = g.player(p).lands.len() as i32;
+    let n = crate::impls::lands::count(g, p) as i32;
     g.perm_mut(m).loyalty = Some(n);
     Ok(())
 }
@@ -1359,13 +1360,8 @@ fn caparocti(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId) 
 /// (pub(crate) for card-models-2: Skithiryx)
 pub(crate) fn regen(g: &mut Game, m: PermId, gn: u32, pips: &str) -> Res<bool> {
     let p = owner(g, m);
-    if crate::human::is_human(g, p) {
-        let name = g.perm(m).name;
-        let ask = format!("{name} would be destroyed: pay to regenerate it?");
-        if !crate::human::defense::may_pay(g, p, gn, pips, "regeneration", &ask)? {
-            return Ok(false);
-        }
-    } else if !pay(g, p, gn, pips, false)? {
+    let what = format!("{}: regenerate", g.perm(m).name);
+    if may_pay_own_cost(g, m, p, &[(gn, pips)], &what)?.is_none() {
         return Ok(false);
     }
     crate::engine::zones::regenerated(g, m);
@@ -1389,22 +1385,26 @@ fn cromat_combat(g: &mut Game, src: Src, p: PlayerId) -> Res {
     if p != owner(g, src) || g.perm(src).tapped || g.perm(src).sick || crate::human::is_human(g, p) {
         return Ok(());
     }
+    // (the AI pays for flying where no flier can block it, and pumps with spare mana; a person activates Cromat
+    // themself: `human::defense`)
     let opp_fly = g
         .opps(p)
         .flat_map(|q| g.player(q).perms.iter().copied())
         .any(|m| g.perm(m).fly && g.is_creature(m) && !g.perm(m).tapped);
-    if !g.perm(src).fly && !opp_fly && can_pay(g, p, 0, "UR", false) && total_mana(g, p, false) >= 4 {
-        if !pay(g, p, 0, "UR", false)? {
-            return Ok(());
-        }
+    if !g.perm(src).fly
+        && !opp_fly
+        && crate::engine::mana::for_ability(g, src, |g| can_pay(g, p, 0, "UR", false))
+        && total_mana(g, p, false) >= 4
+        && may_pay_own_cost(g, src, p, &[(0, "UR")], "Cromat, flying")?.is_some()
+    {
         eot_kw(g, src, "flying");
         g.dsl_on = true;
         crate::glog!(g, "  Cromat gains flying");
     }
-    while total_mana(g, p, false) >= 4 && can_pay(g, p, 0, "RW", false) {
-        if !pay(g, p, 0, "RW", false)? {
-            return Ok(());
-        }
+    while total_mana(g, p, false) >= 4
+        && crate::engine::mana::for_ability(g, src, |g| can_pay(g, p, 0, "RW", false))
+        && may_pay_own_cost(g, src, p, &[(0, "RW")], "Cromat, +1/+1")?.is_some()
+    {
         let x = g.perm_mut(src);
         x.eot_pt = (x.eot_pt.0 + 1, x.eot_pt.1 + 1);
         g.dsl_on = true;
@@ -1414,11 +1414,8 @@ fn cromat_combat(g: &mut Game, src: Src, p: PlayerId) -> Res {
 
 /// Korlash: power and toughness equal to your Swamps (grandeur needs a second copy: never in a singleton deck)
 fn korlash_pt(g: &Game, p: PlayerId, _m: PermId) -> (i32, i32) {
-    let n = g
-        .player(p)
-        .lands
-        .iter()
-        .filter(|&&l| crate::engine::chars::land_types(g, l).has('B')) // layer 4: Urborg, Leyline, Blood Moon
+    let n = crate::impls::lands::controlled(g, p)
+        .filter(|&l| crate::engine::chars::land_types(g, l).has('B')) // layer 4: Urborg, Leyline, Blood Moon
         .count() as i32;
     (n, n)
 }
@@ -1694,10 +1691,8 @@ fn sisters(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], d: PlayerId, ass
         return Ok(()); // (a person activates it: `human::defense`)
     }
     let Some(b) = assign.iter().find(|x| x.0 == src).map(|x| x.1) else { return Ok(()) };
-    if on(g, d, b) && can_pay(g, p, 0, "BG", false) && !untargetable(g, b) {
-        if !pay(g, p, 0, "BG", false)? {
-            return Ok(());
-        }
+    let what = format!("Sisters of Stone Death, exile {}", g.perm(b).name);
+    if on(g, d, b) && !untargetable(g, b) && may_pay_own_cost(g, src, p, &[(0, "BG")], &what)?.is_some() {
         if !crate::engine::ward::pay_ward(g, p, b)? {
             return Ok(());
         }
@@ -1921,22 +1916,18 @@ const MIRARI_WORTH: [&str; 5] =
 fn mirari(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
     let o = owner(g, src);
     let d = g.db.get(c);
-    if caster != o || !(d.instant || d.sorcery) || !can_pay(g, o, 3, "", false) {
+    if caster != o || !(d.instant || d.sorcery) || !could_pay(g, o, 3, "") {
         return Ok(());
     }
+    // (the AI's value test; a person decides for any spell)
     let worth =
         [Tag::Draw, Tag::Rem, Tag::Tut, Tag::Drawcre].iter().any(|&k| d.tag(k)) || MIRARI_WORTH.contains(&&*d.name);
-    if !worth || d.tag(Tag::Ctr) {
+    if !crate::human::is_human(g, o) && (!worth || d.tag(Tag::Ctr)) {
         return Ok(());
     }
     let label = format!("pay {{3}}: copy {}", d.name);
-    if human_of(g, o).is_some() && !choices::yes_no(g, o, &format!("Mirari: pay {{3}} to copy {}?", d.name))? {
-        return Ok(());
-    }
-    if !trigger_window(g, o, Some(src), &label, None)? {
-        return Ok(());
-    }
-    if !pay(g, o, 3, "", false)? {
+    let what = format!("Mirari: copy {}", d.name);
+    if !trigger_window(g, o, Some(src), &label, None)? || may_pay(g, o, &[(3, "")], &what)?.is_none() {
         return Ok(());
     }
     copy_spell(g, o, c, None, false)
@@ -2086,7 +2077,7 @@ fn elder_mana(_g: &Game, _p: PlayerId, _m: PermId) -> u32 {
 /// permanents (its {C} is the empty set)
 fn plaza_colors(g: &Game, p: PlayerId, _l: PermId) -> Colors {
     if restr_ok(g, p, Restr::Legendary) {
-        return g.player(p).ident;
+        return Colors::ALL;
     }
     let mut cols = Colors::NONE;
     for &m in &g.player(p).perms {
@@ -2136,7 +2127,7 @@ fn territory_colors(g: &Game, p: PlayerId, l: PermId) -> Colors {
         Some(Val::Str(s)) => *s,
         _ => territory_type(g, p),
     };
-    if restr_ok(g, p, Restr::CreatureType(t)) { g.player(p).ident } else { Colors::NONE }
+    if restr_ok(g, p, Restr::CreatureType(t)) { Colors::ALL } else { Colors::NONE }
 }
 
 pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {

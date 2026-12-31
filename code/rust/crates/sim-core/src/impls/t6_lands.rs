@@ -36,47 +36,8 @@ fn brass_tap(g: &mut Game, p: PlayerId, _l: PermId, _n: u32) -> Res {
 }
 
 // ================================================================== Mana Confluence
-/// **Mana Confluence**: {T}, Pay 1 life: Add one mana of any colour (tag c=A). The life is a cost of the mana ability,
-/// paid each time the land taps for its own ability (colourless use included): life loss, not damage, so no damage
-/// prevention applies. A cost can't be paid when the life can't change (Teferi's Protection, Flare of Fortitude), and
-/// the AI does not pay its last life where that loses (as with Mount Doom); `confluence_mana` makes the land make no
-/// mana in those cases.
-/// Not charged when another free ability of the land makes the mana. The shared mana planner budgets the combined
-/// life of every selected land and any reserved symbol/ability life before spending a source.
-fn confluence_tap(g: &mut Game, p: PlayerId, _l: PermId, _n: u32) -> Res {
-    if confluence_free_now(g, p) {
-        return Ok(());
-    }
-    lose_life(g, p, 1, Some(p), "other", Some(false))
-}
-
-fn confluence_mana(g: &Game, p: PlayerId, _l: PermId) -> u32 {
-    (confluence_always_free(g, p) || pays_one_life(g, p)) as u32
-}
-
-/// p has a free "{T}: add one mana of any colour" on its lands whatever is being paid, so a tap of Mana Confluence
-/// pays no life: a Chromatic Lantern or The World Tree (`lands_any_colour`), Leyline of the Guildpact (every land is
-/// every basic type), Dryad of the Ilysian Grove (the same)
-fn confluence_always_free(g: &Game, p: PlayerId) -> bool {
-    crate::engine::mana::lands_any_colour(g, p)
-        || (!g.hooks.is_empty() && (crate::engine::chars::leyline(g, p) || crate::cardcode::dryad_colors(g, p)))
-}
-
-/// `confluence_always_free`, or Urborg / Yavimaya's one-colour ability when the mana being paid is only {B} / {G} (or
-/// generic): `g.tap_cols` is the colour of the payment, set by `spend_unit` before `on_tap_land` runs. The mana
-/// enumeration (`confluence_mana`) cannot know it, so it counts the land as costing life then, which can only make the
-/// AI more careful.
-fn confluence_free_now(g: &Game, p: PlayerId) -> bool {
-    if confluence_always_free(g, p) {
-        return true;
-    }
-    if g.hooks.is_empty() {
-        return false;
-    }
-    let (b, gr) = (crate::engine::chars::lands_are(g, 'B'), crate::engine::chars::lands_are(g, 'G'));
-    let cols = g.tap_cols;
-    (b || gr) && "WUR".chars().all(|c| !cols.has(c)) && (!cols.has('B') || b) && (!cols.has('G') || gr)
-}
+// **Mana Confluence**: {T}, Pay 1 life: Add one mana of any colour (tag c=A). The life is a cost of that ability, not of
+// one another card lends the land: `mana::source_cost` budgets and charges it with every other mana cost.
 
 // ================================================================== City of Traitors
 /// **City of Traitors**: {T}: {C}{C} (tag amt=2). When you play another land, sacrifice it. The engine calls
@@ -103,20 +64,8 @@ pub(crate) fn traitors_check(g: &mut Game, p: PlayerId, l: PermId) -> Res {
 /// clause (begin the game with it on the battlefield with a luck counter, exiling a card) is
 /// `card_models::caverns_opening`, run by `turn::setup_game`. The luck counter is `DataKey::Counters` (an Int) on
 /// the land.
-fn caverns_cols(g: &Game, p: PlayerId, l: PermId) -> Colors {
-    if g.perm(l).data.int(DataKey::Counters) > 0 { g.player(p).ident } else { Colors::NONE }
-}
-
-// ================================================================== the "{1},{T}: any colour" lands
-/// **The Mycosynth Gardens, Talon Gates of Madara, Abstergo Entertainment**: {T}: Add {C}. {1},{T}: Add one mana of any
-/// colour. A filter for one mana: the land makes any colour only when another untapped land (not one of these) pays
-/// the {1}; the count of mana stays right (the land is one mana, the payer another, as if the payer made colourless
-/// mana and the land its own colourless mana). With nothing else to pay, colourless only
-const ANY_FILTER: [&str; 3] = ["The Mycosynth Gardens", "Talon Gates of Madara", "Abstergo Entertainment"];
-
-fn any_filter_cols(g: &Game, p: PlayerId, l: PermId) -> Colors {
-    let payer = g.player(p).lands.iter().any(|&x| x != l && !g.perm(x).tapped && !ANY_FILTER.contains(&name_of(g, x)));
-    if payer { g.player(p).ident } else { Colors::NONE }
+fn caverns_cols(g: &Game, _p: PlayerId, l: PermId) -> Colors {
+    if g.perm(l).data.int(DataKey::Counters) > 0 { Colors::ALL } else { Colors::NONE }
 }
 
 // ================================================================== Abstergo Entertainment
@@ -548,24 +497,10 @@ fn vault_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 }
 
 // ================================================================== Mount Doom
-/// **Mount Doom**: {T}, pay 1 life: Add {B} or {R} (tag c=BR; the life is `mount_tap`, and it is not tapped for mana
-/// at 1 life). {1}{B}{R},{T}: 1 damage to each opponent (the AI pings with spare mana at the end of the turn).
+/// **Mount Doom**: {T}, pay 1 life: Add {B} or {R} (tag c=BR; the life is in `mana::source_cost`). {1}{B}{R},{T}: 1 damage to each opponent (the AI pings with spare mana at the end of the turn).
 /// {5}{B}{R},{T}, sacrifice it and a legendary artifact: choose up to two creatures, destroy the rest (sorcery speed;
 /// the AI keeps its own two best creatures and does it when that kills at least 8 more worth of opposing creatures
 /// than it loses, after the artifact)
-fn mount_mana(g: &Game, p: PlayerId, _l: PermId) -> u32 {
-    u32::from(pays_one_life(g, p))
-}
-
-/// may p pay 1 life for a land's mana (`lands::may_pay`: the total can pay it, and an AI seat doesn't lose by it)
-fn pays_one_life(g: &Game, p: PlayerId) -> bool {
-    crate::impls::lands::may_pay(g, p, 1)
-}
-
-fn mount_tap(g: &mut Game, p: PlayerId, _l: PermId, _n: u32) -> Res {
-    lose_life(g, p, 1, Some(p), "other", None)
-}
-
 /// the legendary artifact the wipe sacrifices: the cheapest in value
 fn mount_artifact(g: &Game, p: PlayerId) -> Option<PermId> {
     let cs: Vec<PermId> = g
@@ -1170,11 +1105,68 @@ fn gates_defend(
 
 // CODE-HERE
 
+// ================================================================== City of Shadows
+/// "{T}: Add {C} for each storage counter on City of Shadows."
+fn shadows_mana(g: &Game, _p: PlayerId, l: PermId) -> u32 {
+    g.perm(l).data.int(DataKey::Counters).max(0) as u32
+}
+
+/// "{T}, Exile a creature you control: Put a storage counter on City of Shadows." The AI offers it when its turn's
+/// attacks are over (the City taps for no mana that turn either way) and it has a creature worth little to give; a
+/// person, whenever they control a creature
+fn shadows_options(g: &mut Game, l: PermId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
+    let human = crate::human::is_human(g, p);
+    let worth = if human { !creatures_of(g, p).is_empty() } else { crate::ai::brain::spare_creature(g, p).is_some() };
+    if g.perm(l).tapped || !worth || (!human && post == Some(false)) {
+        return Ok(vec![]);
+    }
+    let label = "{T}, exile a creature you control: put a storage counter on City of Shadows".to_string();
+    Ok(vec![Opt { utility: 1.0, label, act: Some(Action::Plan { f: shadows_store, arg: l.0 as i64 }) }])
+}
+
+fn creatures_of(g: &Game, p: PlayerId) -> Vec<PermId> {
+    g.player(p).perms.iter().copied().filter(|&m| g.is_creature(m) && !g.perm(m).phased).collect()
+}
+
+fn shadows_store(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
+    let l = PermId(arg as u32);
+    if g.perm(l).tapped || !g.player(p).lands.contains(&l) {
+        return Ok(false);
+    }
+    let m = if crate::human::is_human(g, p) {
+        let cands = creatures_of(g, p);
+        crate::human::cards::pick_perm(
+            g,
+            p,
+            "target",
+            "City of Shadows: exile which creature?",
+            &cands,
+            Some("cancel"),
+        )?
+    } else {
+        crate::ai::brain::spare_creature(g, p)
+    };
+    let Some(m) = m else { return Ok(false) };
+    let cd = g.perm(l).card();
+    g.perm_mut(l).tapped = true;
+    crate::glog!(g, "  {} exiles {} for a storage counter on City of Shadows", g.player(p).name, g.perm(m).name);
+    crate::engine::zones::exile_perm(g, m)?;
+    // it uses the stack (it is no mana ability): answerable, and Rings of Brighthearth may copy it
+    crate::engine::stack::ability_run(g, p, None, Some(cd), "a storage counter", None, None, |g| {
+        if g.player(p).lands.contains(&l) {
+            let n = g.perm(l).data.int(DataKey::Counters) + 1;
+            g.perm_mut(l).data.set(DataKey::Counters, Val::Int(n));
+        }
+        Ok(())
+    })?;
+    Ok(true)
+}
+
 pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
+    let shadows = r.card(db, "City of Shadows")?;
+    shadows.dyn_mana_land = Some(shadows_mana);
+    shadows.land_options = Some(shadows_options);
     r.card(db, "City of Brass")?.on_tap_land = Some(brass_tap);
-    let mc = r.card(db, "Mana Confluence")?;
-    mc.on_tap_land = Some(confluence_tap);
-    mc.dyn_mana_land = Some(confluence_mana);
     // City of Traitors: land_etb on every land that has none yet (the City itself included: playing a second City
     // sacrifices the first, and the new one stays)
     let lands: Vec<String> = db.iter().filter(|d| d.land).map(|d| d.name.to_string()).collect();
@@ -1185,9 +1177,6 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
         }
     }
     r.card(db, "Gemstone Caverns")?.land_cols = Some(caverns_cols);
-    for n in ANY_FILTER {
-        r.card(db, n)?.land_cols = Some(any_filter_cols);
-    }
     r.card(db, "Abstergo Entertainment")?.land_options = Some(abstergo);
     let e = r.card(db, "Eiganjo, Seat of the Empire")?;
     e.hand_defend = Some(eiganjo_defend);
@@ -1199,8 +1188,6 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     r.card(db, "Petrified Hamlet")?.land_etb = Some(hamlet_etb);
     r.card(db, "Fomori Vault")?.land_options = Some(vault_options);
     let m = r.card(db, "Mount Doom")?;
-    m.dyn_mana_land = Some(mount_mana);
-    m.on_tap_land = Some(mount_tap);
     m.land_options = Some(mount_options);
     let rz = r.card(db, RAZORGRASS)?;
     rz.land_cols = Some(mdfc_cols);

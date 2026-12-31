@@ -176,7 +176,7 @@ pub fn madness_cast(g: &mut Game, p: PlayerId, c: CardId, generic: u32, pips: &s
     let Some(left) = super::legal::tap_way(g, p, c, generic, pips, 0) else {
         return Ok(false);
     };
-    if !mana::can_tap_to_pay(g, p, generic, &left) {
+    if !mana::can_tap_to_pay_for(g, p, c, generic, &left) {
         crate::glog!(g, "    {} can't pay {cost} for the madness of {name}", g.player(p).name);
         return Ok(false);
     }
@@ -216,7 +216,7 @@ pub fn madness_cast(g: &mut Game, p: PlayerId, c: CardId, generic: u32, pips: &s
         None
     };
     let (base_gn, base_pips) = crate::impls::madness::madness_cost(g, c).expect("madness cost");
-    if !mana::tap_to_pay(g, p, generic, &left)?
+    if !mana::tap_to_pay_for(g, p, c, generic, &left)?
         || !crate::engine::mana::pay_alternative(g, p, c, base_gn, base_pips, 0)?
     {
         crate::glog!(g, "    {} can't pay {cost} for the madness of {name}", g.player(p).name);

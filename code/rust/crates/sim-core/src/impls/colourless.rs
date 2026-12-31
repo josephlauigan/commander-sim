@@ -45,6 +45,11 @@ pub fn colourless_eldrazi(d: &CardDef) -> bool {
     colourless_spell(d) && (d.has_subtype("eldrazi") || d.has_kw("changeling"))
 }
 
+/// a colourless Eldrazi permanent: its abilities may be paid with Eldrazi Temple's {C}{C}
+pub(crate) fn eldrazi_permanent(g: &Game, m: PermId) -> bool {
+    crate::engine::chars::colors(g, m).is_empty() && crate::engine::values::has_type(g, m, "eldrazi")
+}
+
 /// The restricted second ability of a land: its restriction, and how many lands its controller needs for it (0: none).
 /// Eldrazi Temple and Shrine of the Forsaken Gods only.
 pub fn restricted_cc(name: &str) -> Option<(Restr, usize)> {
@@ -91,7 +96,7 @@ pub const ANY_COLOUR_AND_C_LANDS: [&str; 24] = [
 /// Does the land card `cd` make {C}? Every land does but one tagged `c=A` that makes mana of any colour only.
 fn land_has_c_ability(g: &Game, cd: CardId) -> bool {
     let d = g.db.get(cd);
-    d.tags.str(Tag::C) != Some("A") || ANY_COLOUR_AND_C_LANDS.contains(&&*d.name)
+    !matches!(d.tags.str(Tag::C), Some("A" | "I")) || ANY_COLOUR_AND_C_LANDS.contains(&&*d.name)
 }
 
 /// The rock or dork that makes the mana of permanent `m`'s ability: Marvin's is the creature it copies.

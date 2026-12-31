@@ -202,7 +202,7 @@ pub fn kura_dies(g: &mut Game, p: PlayerId) -> Res {
         }
         crate::engine::tutors::shuffle_library(g, p);
     } else {
-        let x = g.player(p).lands.len() as i32;
+        let x = crate::impls::lands::count(g, p) as i32;
         let mut spec = Tokens::new(1, x);
         spec.tgh = Some(x);
         spec.color = Some(crate::cards::Colors::from_letters("G"));

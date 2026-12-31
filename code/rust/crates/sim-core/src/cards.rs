@@ -53,6 +53,8 @@ pub struct Colors(u8);
 
 impl Colors {
     pub const NONE: Colors = Colors(0);
+    /// "one mana of any color": all five, whatever a commander's identity (CR 106.4)
+    pub const ALL: Colors = Colors(31);
 
     fn bit(ch: char) -> Option<u8> {
         Some(match ch {
@@ -193,6 +195,8 @@ pub enum EnterRule {
     Planeswalker,
     /// pay n life or it enters tapped (shock lands)
     Pay(i32),
+    /// it is one of your first n turns of the game (Starting Town)
+    Turn(u32),
 }
 
 /// basic land type name -> its colour letter
@@ -234,6 +238,7 @@ impl EnterRule {
             "legendary" => EnterRule::Legendary,
             "planeswalker" => EnterRule::Planeswalker,
             "pay" => EnterRule::Pay(n(1)? as i32),
+            "turn" => EnterRule::Turn(n(1)? as u32),
             k => return Err(format!("unknown enters rule {k:?}")),
         })
     }
@@ -253,6 +258,8 @@ pub struct CardDef {
     pub mana_restr: crate::engine::pool::Restr,
     /// what that mana does as it is spent (`engine::mana::rider_of`: Cavern of Souls)
     pub mana_rider: crate::engine::pool::Rider,
+    /// the mana ability whose cost includes mana (`engine::activation`, looked up once at load)
+    pub activation: Option<&'static crate::engine::activation::Spec>,
     pub id: CardId,
     pub name: Box<str>,
     pub types: Types,
@@ -377,6 +384,7 @@ impl CardDef {
             repl: repl::fx_of(&r.name, &tags),
             mana_restr: crate::engine::mana::restr_of(&r.name, &tags),
             mana_rider: crate::engine::mana::rider_of(&r.name),
+            activation: crate::engine::activation::activation(&r.name),
             types,
             generic,
             pips: pips.into(),
@@ -398,6 +406,8 @@ impl CardDef {
                 let other_half = match r.name.as_str() {
                     "Wear // Tear" => "W",
                     "Spite // Malice" => "B",
+                    // a colour indicator (CR 204): red with no mana symbol in its cost, so Mox Amber makes {R} with it
+                    "Rograkh, Son of Rohgahh" => "R",
                     _ => "",
                 };
                 Colors::from_letters(&r.pips)

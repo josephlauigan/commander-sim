@@ -7,7 +7,7 @@ use crate::cards::{EnterRule, Types};
 use crate::engine::combat::{blocked, combat};
 use crate::engine::hooks::fire_trigger;
 use crate::engine::life::{check_state, lose_life};
-use crate::engine::mana::{can_pay, land_colors_now, pay, total_mana};
+use crate::engine::mana::{can_pay, land_colors_added, pay, total_mana};
 use crate::engine::pool::Kind;
 use crate::engine::repl;
 use crate::engine::stack::{step_priority, trigger_window};
@@ -91,7 +91,7 @@ fn printed_tapped(g: &Game, p: PlayerId, cd: CardId) -> bool {
         return true;
     }
     if t.has(Tag::Ck) {
-        return g.player(p).lands.len() < 2;
+        return crate::impls::lands::count(g, p) < 2;
     }
     false
 }
@@ -274,12 +274,14 @@ fn untapped_by_rule(g: &Game, p: PlayerId, cd: CardId, rule: EnterRule) -> bool 
     let pl = g.player(p);
     let lt = |l: PermId| g.db.get(g.perm(l).card());
     match rule {
-        EnterRule::Control(ts) => pl.lands.iter().any(|&l| land_types(g, l).intersects(ts)),
-        EnterRule::Fewer(n) => pl.lands.len() as u32 <= n,
-        EnterRule::More(n) => pl.lands.len() as u32 >= n,
-        EnterRule::Basics(n) => pl.lands.iter().filter(|&&l| lt(l).basic).count() as u32 >= n,
+        EnterRule::Control(ts) => crate::impls::lands::controlled(g, p).any(|l| land_types(g, l).intersects(ts)),
+        EnterRule::Fewer(n) => crate::impls::lands::count(g, p) as u32 <= n,
+        EnterRule::More(n) => crate::impls::lands::count(g, p) as u32 >= n,
+        EnterRule::Basics(n) => crate::impls::lands::controlled(g, p).filter(|&l| lt(l).basic).count() as u32 >= n,
         EnterRule::Opponents(n) => g.opps(p).count() as u32 >= n,
-        EnterRule::TypesMore(t, n) => pl.lands.iter().filter(|&&l| land_types(g, l).intersects(t)).count() as u32 >= n,
+        EnterRule::TypesMore(t, n) => {
+            crate::impls::lands::controlled(g, p).filter(|&l| land_types(g, l).intersects(t)).count() as u32 >= n
+        }
         EnterRule::Reveal(ts) => {
             let cands: Vec<CardId> = pl
                 .hand
@@ -309,6 +311,7 @@ fn untapped_by_rule(g: &Game, p: PlayerId, cd: CardId, rule: EnterRule) -> bool 
             pl.perms.iter().any(|&m| !g.perm(m).phased && g.is_creature(m) && crate::impls::legends::legendary(g, m))
         }
         EnterRule::Pay(n) => pays_for_land(g, p, cd, n),
+        EnterRule::Turn(n) => g.active == Some(p) && pl.turns <= n,
         EnterRule::Planeswalker => {
             pl.perms.iter().any(|&m| !g.perm(m).phased && crate::engine::values::ptypes(g, m).has(Types::PLANESWALKER))
         }
@@ -327,12 +330,12 @@ fn colors_have(g: &Game, p: PlayerId, except: Option<PermId>) -> crate::cards::C
         .lands
         .iter()
         .filter(|&&l| Some(l) != except)
-        .fold(crate::cards::Colors::NONE, |a, &l| a.union(land_colors_now(g, p, l)))
+        .fold(crate::cards::Colors::NONE, |a, &l| a.union(land_colors_added(g, p, l)))
 }
 
 pub(crate) fn tag_cols(g: &Game, p: PlayerId, cd: CardId) -> crate::cards::Colors {
     match g.db.get(cd).tags.str(Tag::C).unwrap_or("") {
-        "A" => g.player(p).ident,
+        "A" | "I" => g.player(p).ident,
         "C" | "" => crate::cards::Colors::NONE,
         c => crate::cards::Colors::from_letters(c),
     }
@@ -572,8 +575,9 @@ pub fn play_land_card_tapped(g: &mut Game, p: PlayerId, c: CardId, how: &str, ta
             }
             g.add_land(p, c, !paid)
         }
+        // (the land's own rule, as for one put in: a fetch land enters untapped whether or not it is cracked)
         (None, _) => {
-            let tapped = land_enters_tapped(g, p, c);
+            let tapped = entering_tapped(g, p, c)?;
             g.add_land(p, c, tapped)
         }
     };
@@ -628,7 +632,7 @@ pub(crate) fn land_entry_triggers(g: &mut Game, p: PlayerId, l: PermId) -> Res {
             let x = if crate::human::is_human(g, p) {
                 choose_entry_land(g, p, "Glacial Chasm: sacrifice a land", true)?
             } else {
-                min_by(&others, |x| (!g.perm(x).tapped) as i32 as f64 * 10.0 + land_colors_now(g, p, x).count() as f64)
+                min_by(&others, |x| (!g.perm(x).tapped) as i32 as f64 * 10.0 + land_colors_added(g, p, x).count() as f64)
                     .or_else(|| g.player(p).lands.contains(&l).then_some(l))
             };
             let Some(x) = x else { break };
@@ -651,7 +655,7 @@ pub(crate) fn land_entry_triggers(g: &mut Game, p: PlayerId, l: PermId) -> Res {
             let x = if crate::human::is_human(g, p) {
                 choose_entry_land(g, p, "Bounce land: return a land you control to its owner's hand", false)?
             } else {
-                min_by(&others, |x| land_colors_now(g, p, x).count() as f64)
+                min_by(&others, |x| land_colors_added(g, p, x).count() as f64)
                     .or_else(|| g.player(p).lands.contains(&l).then_some(l))
             };
             let Some(x) = x else { break };
@@ -903,7 +907,7 @@ pub fn crack_fetch(g: &mut Game, p: PlayerId, l: PermId) -> Res {
         return Ok(());
     }
     // Fabled Passage: untap the new land if you control four or more lands then (the Passage is gone: three others)
-    let tapped = kinds.is_none() && !(name == "Fabled Passage" && g.player(p).lands.len() >= 3);
+    let tapped = kinds.is_none() && !(name == "Fabled Passage" && crate::impls::lands::count(g, p) >= 3);
     if kinds.is_some() {
         lose_life(g, p, 1, Some(p), "other", None)?;
     }
@@ -1025,7 +1029,7 @@ pub fn upkeep(g: &mut Game, p: PlayerId) -> Res {
         .players
         .iter()
         .filter(|q| q.alive)
-        .any(|q| q.lands.iter().any(|&l| g.db.get(g.perm(l).card()).tag(Tag::Tabernacle)));
+        .any(|q| crate::impls::lands::controlled(g, q.id).any(|l| g.db.get(g.perm(l).card()).tag(Tag::Tabernacle)));
     if tabernacle {
         // The Tabernacle at Pendrell Vale: each creature is destroyed unless its controller pays {1}
         let mut cr: Vec<_> =
@@ -1061,7 +1065,9 @@ pub fn upkeep(g: &mut Game, p: PlayerId) -> Res {
             lose_life(g, p, cost, Some(p), "other", None)?;
             crate::glog!(g, "  {} pays {} life for Glacial Chasm", g.player(p).name, cost);
         } else {
-            let l = g.player(p).lands.iter().copied().find(|&l| g.db.get(g.perm(l).card()).tag(Tag::Chasm)).unwrap();
+            let l =
+                crate::impls::lands::controlled(g, p).find(|&l| g.db.get(g.perm(l).card()).tag(Tag::Chasm)).unwrap();
+            crate::impls::lands::unanimate(g, p, l);
             remove_land(g, p, l, Some(Zone::Gy));
             g.player_mut(p).chasm_age = 0;
             crate::glog!(g, "  {} lets Glacial Chasm go", g.player(p).name);
@@ -1263,7 +1269,7 @@ pub fn yawg_cleanup(g: &mut Game, p: PlayerId) {
 /// cleanup step's discard to seven reads it, and so does the AI's valuing of a draw at the end step (`karn_gilded`)
 pub fn no_max_hand(g: &Game, p: PlayerId) -> bool {
     has(g, p, Tag::Nomax)
-        || g.player(p).lands.iter().any(|&l| g.db.get(g.perm(l).card()).tag(Tag::Nomax))
+        || crate::impls::lands::controlled(g, p).any(|l| g.db.get(g.perm(l).card()).tag(Tag::Nomax))
         || g.player(p).nomax_turn == Some(g.player(p).turns)
         || g.player(p).t0s.nomax
         || crate::dsl::statics(g, "no_max_hand").any(|(q, m, ..)| q == p && !g.perm(m).neutered)
@@ -1390,7 +1396,10 @@ pub fn end_step(g: &mut Game, p: PlayerId) -> Res {
         fire_trigger(g, Event::EndStep, Call::Player { p })?;
     }
     crate::engine::stack::flush_triggers(g)?; // (the exiles alone, when no end-step hook triggered)
-    for m in g.player(p).perms.clone() {
+    // (every player's: "the next end step" may be another player's turn, as after a fourth activation of Initiates of
+    // the Ebon Hand then)
+    let all: Vec<PermId> = g.players.iter().flat_map(|x| x.perms.iter().copied()).collect();
+    for m in all {
         if g.perm(m).on_bf && g.perm(m).data.truthy(crate::state::DataKey::EotSac) {
             die(g, m, "sac")?; // Lagomos's Elemental: sacrificed at the beginning of the end step
         }
@@ -1564,7 +1573,7 @@ pub fn phase_in_for(g: &mut Game, p: PlayerId) {
     let phase_in: Vec<_> = g
         .players
         .iter()
-        .flat_map(|q| q.perms.iter().copied())
+        .flat_map(|q| q.perms.iter().chain(&q.lands).copied())
         .filter(|&m| {
             let x = g.perm(m);
             x.on_bf

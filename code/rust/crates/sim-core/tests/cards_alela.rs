@@ -3,6 +3,7 @@
 //! plan's choices (Alela's priorities with the Faerie bonus, the hand plays' timing).
 
 use sim_core::ai::{act, decks};
+use sim_core::cards::Colors;
 use sim_core::engine::hooks::fire_trigger;
 use sim_core::engine::{cast, mana, removal, stack, turn, values, zones};
 use sim_core::hooks::{Call, Event, Opt};
@@ -343,11 +344,11 @@ fn aether_hub_colour_costs_energy() {
     let l = g.add_land(P0, hub, false);
     let f = g.registry.get(hub).unwrap().land_etb.unwrap();
     f(&mut g, P0, l).unwrap();
-    assert_eq!(mana::land_colors_now(&g, P0, l), g.player(P0).ident);
+    assert_eq!(mana::land_colors_with_board(&g, P0, l), Colors::ALL, "\"one mana of any color\"");
     mana::pay(&mut g, P0, 0, "W", false).unwrap();
     assert_eq!(g.player(P0).energy, 0);
     g.perm_mut(l).tapped = false;
-    assert!(mana::land_colors_now(&g, P0, l).is_empty());
+    assert!(mana::land_colors_with_board(&g, P0, l).is_empty());
 }
 
 // ======================================================== creatures

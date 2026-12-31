@@ -385,67 +385,38 @@ fn omens(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
     Ok("gy")
 }
 
-/// the colours of mana p would spend on {4}{B} from its untapped sources: the converge count of Arcane Omens, and the
-/// plan to pay it that way (each source pays one colour, distinct colours first)
-fn converge_plan(
-    g: &Game,
-    p: PlayerId,
-    generic: u32,
-    pip: char,
-) -> Option<(Vec<(crate::engine::mana::Unit, u32, char)>, u32)> {
-    use crate::engine::mana::{Source, mana_units};
-    let units = mana_units(g, p, false);
-    let mut used: Vec<(crate::engine::mana::Unit, u32, char)> = vec![];
-    let mut got = Colors::NONE;
-    // the coloured pip first, from a source that makes it (the one with the fewest other colours)
-    let mut taken = vec![false; units.len()];
-    let i = (0..units.len())
-        .filter(|&i| units[i].cols.has(pip))
-        .min_by_key(|&i| (units[i].src == Source::Treasure, units[i].cols.count()))?;
-    taken[i] = true;
-    got = got.union(Colors::from_letters(&pip.to_string()));
-    used.push((units[i], 1, pip));
-    let mut need = generic;
-    if units[i].amt > 1 {
-        need = need.saturating_sub(units[i].amt - 1);
-        used[0].1 = units[i].amt;
-    }
-    while need > 0 {
-        // a source adding a new colour; else any source (the one wasting least)
-        let mut best: Option<(usize, (i32, u32, i64))> = None;
-        for (j, w) in units.iter().enumerate() {
-            if taken[j] {
-                continue;
-            }
-            let new = "WUBRG".chars().filter(|&c| w.cols.has(c) && !got.has(c)).count() as i32;
-            let key = (-(new.min(1)), w.amt.saturating_sub(need), -(w.amt as i64));
-            if best.is_none_or(|b| key < b.1) {
-                best = Some((j, key));
-            }
+/// How p would pay Arcane Omens ({4}{B}) for the most colours of mana (converge: X), no more than `useful`: the coloured
+/// pips to pay (the generic part is the other 5 minus those), by the planner's payment; among pips for the same X, the
+/// least life
+fn converge_plan(g: &Game, p: PlayerId, c: CardId, useful: usize) -> Option<(String, u32)> {
+    const OTHERS: [char; 4] = ['W', 'U', 'R', 'G'];
+    for n in (0..=useful.clamp(1, 5) - 1).rev() {
+        let best = (0u32..16)
+            .filter(|set| set.count_ones() as usize == n)
+            .filter_map(|set| {
+                let mut pips = String::from("B");
+                pips.extend(OTHERS.iter().enumerate().filter(|(i, _)| set >> i & 1 == 1).map(|(_, &c)| c));
+                crate::engine::mana::spell_life(g, p, c, 4 - n as u32, &pips).map(|life| (life, pips))
+            })
+            .min_by_key(|x| x.0);
+        if let Some((_, pips)) = best {
+            return Some((pips, n as u32 + 1));
         }
-        let (j, _) = best?;
-        taken[j] = true;
-        let w = units[j];
-        let col = "WUBRG".chars().find(|&c| w.cols.has(c) && !got.has(c));
-        let take = w.amt.min(need);
-        if let Some(c) = col {
-            got = got.union(Colors::from_letters(&c.to_string()));
-        }
-        used.push((w, take, col.unwrap_or('-')));
-        need -= take;
     }
-    Some((used, got.count() as u32))
+    None
+}
+
+/// the most cards an opponent of p holds
+fn most_cards(g: &Game, p: PlayerId) -> usize {
+    alive_opps(g, p).iter().map(|&q| g.player(q).hand.len()).max().unwrap_or(0)
 }
 
 fn omens_hand(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     if post.is_none() || crate::human::is_human(g, p) || alive_opps(g, p).iter().all(|&q| g.player(q).hand.is_empty()) {
         return Ok(vec![]);
     }
-    let Some((_, x)) = converge_plan(g, p, 4, 'B') else { return Ok(vec![]) };
-    if !can_pay_spell(g, p, c, 4, "B", false) {
-        return Ok(vec![]);
-    }
-    let best = alive_opps(g, p).iter().map(|&q| g.player(q).hand.len()).max().unwrap_or(0) as u32;
+    let Some((_, x)) = converge_plan(g, p, c, most_cards(g, p)) else { return Ok(vec![]) };
+    let best = most_cards(g, p) as u32;
     let u = 1.5 + x.min(best) as f64 * 1.2;
     Ok(vec![Opt {
         utility: u,
@@ -456,15 +427,13 @@ fn omens_hand(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<V
 
 fn omens_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, 4, "B", false) {
+    if !g.player(p).hand.contains(&c) {
         return Ok(false);
     }
-    let Some((plan, x)) = converge_plan(g, p, 4, 'B') else { return Ok(false) };
-    g.pay_for = Some(c);
-    for (w, n, col) in plan {
-        crate::engine::mana::spend_unit(g, p, w, n, &if col == 'B' { "B".to_string() } else { String::new() })?;
+    let Some((pips, x)) = converge_plan(g, p, c, most_cards(g, p)) else { return Ok(false) };
+    if !crate::engine::mana::pay_spell(g, p, c, 5 - pips.len() as u32, &pips, false)? {
+        return Ok(false);
     }
-    g.pay_for = None;
     cast_card(g, p, c, "hand", Ctx { x: x as i32, ..Ctx::default() })?;
     Ok(true)
 }

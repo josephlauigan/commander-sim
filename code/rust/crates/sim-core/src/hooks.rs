@@ -322,8 +322,9 @@ pub type SbaFn = fn(&mut Game, Src) -> Res;
 /// mana_lock, no_creature_mana, no_artifact_mana, nonland_mana_bonus, treasure_bonus (g, src, p): a count summed
 /// over the hooked permanents (Python's `CI.total`)
 pub type PlayerCountFn = fn(&Game, Src, PlayerId) -> i32;
-/// land_mana(g, src, p, land): extra mana a land of p's makes
-pub type LandManaFn = fn(&Game, Src, PlayerId, crate::ids::PermId) -> i32;
+/// land_mana(g, src, p, land): extra mana a tap of a land of p's adds: how much, and its colour (None: one of a type the
+/// land produced)
+pub type LandManaFn = fn(&Game, Src, PlayerId, crate::ids::PermId) -> (i32, Option<char>);
 /// land_colorless(g, src, p, land, n): a land of p tapped for n mana makes one {C} instead (Damping Sphere)
 pub type LandColorlessFn = fn(&Game, Src, PlayerId, crate::ids::PermId, u32) -> bool;
 /// extra_mana(g, src, p, units): mana sources a card adds (Urza, Kinnan)

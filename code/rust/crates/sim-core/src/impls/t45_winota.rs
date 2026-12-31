@@ -626,7 +626,7 @@ fn pathway_etb(g: &mut Game, p: PlayerId, l: PermId) -> Res {
             .player(p)
             .lands
             .iter()
-            .filter(|&&x| x != l && crate::engine::mana::land_colors_now(g, p, x).has(ch))
+            .filter(|&&x| x != l && crate::engine::mana::land_colors_added(g, p, x).has(ch))
             .count();
         pips as f64 - 0.8 * have as f64
     };
@@ -714,13 +714,8 @@ pub(crate) fn eruption_target(g: &Game, p: PlayerId) -> Option<(PlayerId, PermId
         return Some(x);
     }
     let q = crate::impls::t3::top_threat(g, p)?;
-    g.player(q)
-        .lands
-        .iter()
-        .copied()
-        .find(|&l| !g.perm(l).tapped)
-        .or(g.player(q).lands.first().copied())
-        .map(|l| (q, l))
+    let lands = crate::impls::lands::present(g, q);
+    lands.iter().copied().find(|&l| !g.perm(l).tapped).or(lands.first().copied()).map(|l| (q, l))
 }
 
 /// Destroy target land. Its controller may search their library for a basic land card, put it onto the battlefield

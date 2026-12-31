@@ -998,8 +998,8 @@ static JOURNEY_SPEC: AuraSpec =
     AuraSpec { target: "own", host_pick: Some(journey_host), host_dies: Some(journey_dies), ..AURA };
 
 /// Atzal: {T}: Add one mana of any color.
-fn atzal_cols(g: &Game, p: PlayerId, _l: PermId) -> Colors {
-    g.player(p).ident
+fn atzal_cols(_g: &Game, _p: PlayerId, _l: PermId) -> Colors {
+    Colors::ALL
 }
 
 /// the best creature card in p's graveyard to return

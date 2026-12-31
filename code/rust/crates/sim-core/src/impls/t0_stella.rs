@@ -1117,6 +1117,9 @@ fn adversary_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     if m != src || owner(g, src) != p {
         return Ok(());
     }
+    if crate::human::is_human(g, p) {
+        return adversary_person(g, src, p, m);
+    }
     let mut cands: Vec<(f64, CardId)> = g
         .player(p)
         .gy
@@ -1136,11 +1139,48 @@ fn adversary_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     if !trigger_window(g, p, Some(src), &format!("pay {{2}}{{R}} x{k}: counters and copies"), None)? {
         return Ok(());
     }
-    if !pay(g, p, 2 * k, &"R".repeat(k as usize), false)? {
+    if !crate::engine::mana::not_for_ability(g, |g| pay(g, p, 2 * k, &"R".repeat(k as usize), false))? {
         return Ok(());
     }
     repl::put_plus(g, m, k as i32);
     for (_, x) in cands.into_iter().take(k as usize) {
+        if g.over || !g.player(p).alive || !remove_card(&mut g.player_mut(p).gy, x) {
+            continue;
+        }
+        g.player_mut(p).exile.push(x);
+        copy_spell(g, p, x, None, true)?;
+    }
+    Ok(())
+}
+
+/// Bloodthirsty Adversary for a person: how many times they pay {2}{R}, then which instants and sorceries (mana value
+/// 3 or less) they exile and copy, up to that many
+fn adversary_person(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
+    use crate::human::{choices, mana};
+    let cost = |k: usize| (2 * k as u32, "R".repeat(k));
+    let most = (1..=20).take_while(|&k| mana::could_pay(g, p, cost(k).0, &cost(k).1)).count();
+    if most == 0 || !trigger_window(g, p, Some(src), "pay {2}{R} any number of times", None)? {
+        return Ok(());
+    }
+    let labels: Vec<String> =
+        (1..=most).map(|k| format!("{k} times: {}", mana::cost_text(cost(k).0, &cost(k).1))).collect();
+    let prompt = "Bloodthirsty Adversary: pay {2}{R} how many times?";
+    let Some(i) = choices::choose(g, p, "choose", prompt, &labels, Some("none"), None)? else { return Ok(()) };
+    let k = i + 1;
+    if !mana::pay_cost_ask(g, p, cost(k).0, &cost(k).1, "Bloodthirsty Adversary", None)? {
+        return Ok(());
+    }
+    repl::put_plus(g, m, k as i32);
+    let mut cards: Vec<CardId> = g.player(p).gy.clone();
+    cards.retain(|&x| (g.db.get(x).instant || g.db.get(x).sorcery) && g.db.get(x).cmc <= 3);
+    let mut chosen = vec![];
+    while chosen.len() < k && !cards.is_empty() {
+        let labels: Vec<String> = cards.iter().map(|&x| g.db.get(x).name.to_string()).collect();
+        let prompt = "Bloodthirsty Adversary: exile and copy which card?";
+        let Some(i) = choices::choose(g, p, "choose", prompt, &labels, Some("done"), None)? else { break };
+        chosen.push(cards.remove(i));
+    }
+    for x in chosen {
         if g.over || !g.player(p).alive || !remove_card(&mut g.player_mut(p).gy, x) {
             continue;
         }

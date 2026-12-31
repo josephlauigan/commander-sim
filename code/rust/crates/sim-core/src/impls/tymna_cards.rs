@@ -24,6 +24,7 @@ use crate::engine::values::{colors_of, epow, etgh, once_per_turn, pval, silenced
 use crate::engine::zones::{Enter, Tokens, die, draw, enter, make_tokens, max_by};
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
+use crate::human::mana::may_pay_own_cost;
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::satsum::SatSum;
 use crate::state::{Ctx, DataKey, Game, Val};
@@ -172,7 +173,7 @@ pub fn pile_dig(g: &mut Game, p: PlayerId, rest: (u32, String)) -> Res<bool> {
 fn pay_leaving(g: &mut Game, p: PlayerId, generic: u32, rest: &(u32, String)) -> Res<bool> {
     let units = crate::engine::mana::mana_units(g, p, false);
     let set_aside = crate::engine::mana::plan_pay(g, &units, rest.0, &rest.1);
-    let Some((reserved, _)) = set_aside.filter(|_| units.iter().all(|w| w.amt == 1)) else {
+    let Some((reserved, _)) = set_aside.filter(|_| units.iter().all(|w| w.amt == 1 && w.act.is_none())) else {
         return pay(g, p, generic, "", false);
     };
     let free: Vec<Unit> = units.iter().enumerate().filter(|(i, _)| reserved[*i] == 0).map(|(_, w)| *w).collect();
@@ -184,11 +185,13 @@ fn pay_leaving(g: &mut Game, p: PlayerId, generic: u32, rest: &(u32, String)) ->
         g.mana_spent = 0;
         g.mana_colored = false;
     }
+    let free = crate::engine::mana::as_planned(&free, &col).into_owned();
     for (i, w) in free.iter().enumerate() {
         if used[i] > 0 {
             crate::engine::mana::spend_unit(g, p, *w, used[i], &col[i])?;
         }
     }
+    g.mana_spent = g.mana_spent.saturating_sub(crate::engine::mana::activation_mana(&free, &col));
     Ok(true)
 }
 
@@ -453,9 +456,9 @@ fn elder_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
 /// **Faeburrow Elder**: {T}: for each colour among permanents you control, add one mana of that colour. One unit of
 /// mana per colour, in ONE unit of `Shape::Each`: one source, tapped once, making one mana of each colour (the other
 /// mana are floated when only some pay).
-fn elder_mana(g: &Game, src: Src, p: PlayerId, _u: &[Unit]) -> Vec<Unit> {
+pub(crate) fn elder_mana(g: &Game, src: Src, p: PlayerId) -> Vec<Unit> {
     let x = g.perm(src);
-    if x.owner != p || x.tapped || x.sick || x.phased || !x.on_bf {
+    if x.owner != p || x.tapped || x.sick || x.phased || x.neutered || !x.on_bf {
         return vec![];
     }
     let cols = colors_among(g, p);
@@ -464,7 +467,7 @@ fn elder_mana(g: &Game, src: Src, p: PlayerId, _u: &[Unit]) -> Vec<Unit> {
         return vec![];
     }
     let shape = if n >= 2 { crate::engine::mana::Shape::Each } else { crate::engine::mana::Shape::Free };
-    vec![Unit { src: Source::Perm(src), cols, amt: n, shape }]
+    vec![Unit::shaped(Source::Perm(src), cols, n, shape)]
 }
 
 // ================================================================== Paradox Surveyor
@@ -506,12 +509,7 @@ fn surveyor_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
 /// **Spectral Lynx**: protection from green is the card data's; {B}: regenerate (the AI pays when it can)
 fn lynx_regen(g: &mut Game, m: PermId) -> Res<bool> {
     let p = owner(g, m);
-    if crate::human::is_human(g, p) {
-        let ask = "Spectral Lynx would be destroyed: pay {B} to regenerate it?";
-        if !crate::human::defense::may_pay(g, p, 0, "B", "regeneration", ask)? {
-            return Ok(false);
-        }
-    } else if !pay(g, p, 0, "B", false)? {
+    if may_pay_own_cost(g, m, p, &[(0, "B")], "Spectral Lynx, regenerate")?.is_none() {
         return Ok(false);
     }
     crate::engine::zones::regenerated(g, m);
@@ -700,7 +698,7 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
         c.as_enters = Some(elder_enters);
         c.etb = Some(elder_etb);
         *c = c.at_once(crate::hooks::Event::Etb); // a state registration (its size rule)
-        c.extra_mana = Some(elder_mana);
+        // Its native mana unit is built before granted abilities and mana bonuses (engine::mana).
     }
     if let Some(c) = card_if(r, db, SURVEYOR)? {
         c.etb = Some(surveyor_etb);
@@ -729,7 +727,7 @@ pub const EMBRACE: &str = "Embrace the Paradox";
 
 /// **Dakkon Blackblade**: power and toughness each equal the number of lands you control (a 0/0 base in the card data)
 fn dakkon_pt(g: &Game, p: PlayerId, _m: PermId) -> (i32, i32) {
-    let n = g.player(p).lands.len() as i32;
+    let n = crate::impls::lands::count(g, p) as i32;
     (n, n)
 }
 
@@ -737,7 +735,7 @@ fn dakkon_pt(g: &Game, p: PlayerId, _m: PermId) -> (i32, i32) {
 /// colours; it enters tapped, which is the compiled note)
 pub fn star_compass_cols(g: &Game, p: PlayerId) -> Colors {
     let mut s = Colors::NONE;
-    for &l in &g.player(p).lands {
+    for l in crate::impls::lands::controlled(g, p) {
         let letter = match &*g.db.get(g.perm(l).card()).name {
             "Plains" | "Snow-Covered Plains" => "W",
             "Island" | "Snow-Covered Island" => "U",
@@ -1356,7 +1354,7 @@ fn blocked_by(g: &Game, p: PlayerId, e: Option<&str>, m: PermId) -> usize {
     g.opps(p)
         .filter(|&q| g.player(q).alive)
         .filter(|&q| {
-            let nonbasic = g.player(q).lands.iter().any(|&l| g.perm(l).on_bf && !g.db.get(g.perm(l).card()).basic);
+            let nonbasic = crate::impls::lands::controlled(g, q).any(|l| !g.db.get(g.perm(l).card()).basic);
             g.player(q).perms.iter().any(|&b| {
                 let y = g.perm(b);
                 if !y.on_bf || y.phased || y.tapped || !g.is_creature(b) || !crate::engine::combat::can_block(g, b, m) {

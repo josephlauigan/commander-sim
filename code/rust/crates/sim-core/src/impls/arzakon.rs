@@ -42,7 +42,7 @@ use super::model_gaps_a4::{Tgt, ping, ping_legal};
 use crate::ai::brain::{RITUAL_DISCOUNT, Situation, card_utility, extra_mana_play};
 use crate::cards::{CardDb, Types};
 use crate::engine::cast::castable;
-use crate::engine::mana::{Shape, Source, Unit, cost_of, mana_units, plan_pay, ritual_net, total_mana};
+use crate::engine::mana::{Shape, Source, Unit, can_plan, cost_of, mana_units, ritual_net, total_mana};
 use crate::engine::pool::Kind;
 use crate::engine::values::{artifact_count, artifact_perms, epow, etgh, hand_count, has, indestructible, pval};
 use crate::engine::zones::enter_token_copy;
@@ -163,8 +163,8 @@ fn arz_plus_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
 }
 
 // ------------------------------------------------------------------ -3: a Black Lotus token
-fn lotus_unit(g: &Game, p: PlayerId) -> Unit {
-    Unit { src: Source::float(Kind::Any), cols: g.player(p).ident, amt: 3, shape: Shape::One }
+fn lotus_unit() -> Unit {
+    Unit::shaped(Source::float(Kind::Any), crate::cards::Colors::ALL, 3, Shape::One)
 }
 
 /// Is what the Lotus mana (`with`: p's units and the token's) enables worth a loyalty down to 1 or less? A catalogued line,
@@ -180,7 +180,7 @@ fn worth_the_loyalty(g: &Game, p: PlayerId, s: &Situation, me: crate::ids::CardI
     let cands = hand.map(|x| (x, "hand")).chain(pl.cmds_in_zone().map(|x| (x, "cmd")));
     cands.into_iter().any(|(x, zone)| {
         let (xg, xp) = cost_of(g, p, x);
-        if plan_pay(g, u, xg, &xp).is_some() || plan_pay(g, with, xg, &xp).is_none() || !castable(g, p, x, zone) {
+        if can_plan(g, u, xg, &xp) || !can_plan(g, with, xg, &xp) || !castable(g, p, x, zone) {
             return false; // payable without the token, or not even with it
         }
         let d = g.db.get(x);
@@ -197,7 +197,7 @@ fn lotus_val(g: &Game, p: PlayerId, src: PermId) -> Option<f64> {
     let after = loyalty - 3;
     let u = mana_units(g, p, false);
     let mut with = u.clone();
-    with.push(lotus_unit(g, p));
+    with.push(lotus_unit());
     let s = Situation::new(g, p);
     let me = g.perm(src).cd?;
     if let Some((v, line)) = extra_mana_play(g, p, &s, me, &u, &with)

@@ -1143,10 +1143,6 @@ const UNPROBED: &[(&str, &str)] = &[
         "engine4-practice: no choice fired in the driven moments (found 2026-12-20: JD put it in the Molecule Man list)",
     ),
     (
-        "molecule_man: Eye of Ugin",
-        "not modelled yet: its {7}, {T} tutor is an ability the driven moments never offer (the Karn engine work adds it with its person path)",
-    ),
-    (
         "molecule_man: Ulamog, the Defiler",
         "not modelled yet: its cast trigger (the target opponent exiles half their library) does not exist until the Karn engine work",
     ),

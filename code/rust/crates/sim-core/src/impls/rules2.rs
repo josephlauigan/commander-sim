@@ -31,6 +31,7 @@ use crate::engine::zones::{
 };
 use crate::flow::Res;
 use crate::hooks::{Action, Event, Opt, Registry, Src};
+use crate::human::mana::may_pay;
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::pysum::PySum;
 use crate::satsum::SatSum;
@@ -150,7 +151,7 @@ pub fn annex_life(g: &mut Game, p: PlayerId, d: PlayerId, xs: Vec<PermId>) -> Re
     for m in xs {
         if crate::human::is_human(g, p) {
             let mut labels = vec![];
-            if can_pay(g, p, 0, "W", false) {
+            if crate::human::mana::can_tap_to_pay(g, p, 0, "W") {
                 labels.push("pay {W}".to_string());
             }
             if crate::engine::mana::can_pay_life(g, p, 2) {
@@ -159,7 +160,7 @@ pub fn annex_life(g: &mut Game, p: PlayerId, d: PlayerId, xs: Vec<PermId>) -> Re
             let prompt = format!("Norn's Annex: attacking with {} costs {{W/P}}", g.perm(m).name);
             match crate::human::choices::choose(g, p, "choose", &prompt, &labels, Some("don't attack with it"), None)? {
                 Some(k) if labels[k] == "pay {W}" => {
-                    if pay(g, p, 0, "W", false)? {
+                    if crate::human::mana::pay_cost_ask(g, p, 0, "W", "Norn's Annex", None)? {
                         out.push(m);
                     }
                 }
@@ -354,8 +355,8 @@ fn kotwo(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     }
     let o = g.perm(src).owner;
     let behind = |g: &Game| {
-        let n = g.player(o).lands.len();
-        g.opps(o).any(|q| g.player(q).lands.len() > n)
+        let n = crate::impls::lands::count(g, o);
+        g.opps(o).any(|q| crate::impls::lands::count(g, q) > n)
     };
     if behind(g) && crate::engine::stack::may_window(g, o, Some(src), "search for a Plains", None)? && behind(g) {
         let cs: Vec<CardId> = searchable(g, o)
@@ -1284,7 +1285,12 @@ fn transmute(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
         return Ok("gy");
     }
     let diff = g.db.get(best).cmc.saturating_sub(mv);
-    if can_pay(g, p, diff, "", false) && pay(g, p, diff, "", false)? {
+    let what = format!("Transmute Artifact: put {} onto the battlefield", g.db.get(best).name);
+    let paid = match diff {
+        0 => true,
+        _ => may_pay(g, p, &[(diff, "")], &what)?.is_some(),
+    };
+    if paid {
         enter(g, p, best, Enter::default())?;
     } else {
         g.player_mut(p).gy.push(best);
@@ -1532,12 +1538,13 @@ fn tithes_block(
     }
     let mut kept = vec![];
     for (a, b) in assign.drain(..).collect::<Vec<_>>() {
-        if crate::human::is_human(g, d) {
-            let ask = format!("Archangel of Tithes: pay {{1}} so that {} can block?", g.perm(b).name);
-            if crate::human::defense::may_pay(g, d, 1, "", "Archangel of Tithes", &ask)? {
-                kept.push((a, b));
-            }
-        } else if can_pay(g, d, 1, "", false) && pay(g, d, 1, "", false)? {
+        let paid = if crate::human::is_human(g, d) {
+            let prompt = format!("Archangel of Tithes: pay {{1}} to block {} with {}?", g.perm(a).name, g.perm(b).name);
+            crate::human::mana::pay_tax_ask(g, d, 1, "Archangel of Tithes", Some(prompt))?
+        } else {
+            can_pay(g, d, 1, "", false) && pay(g, d, 1, "", false)?
+        };
+        if paid {
             kept.push((a, b));
         }
     }

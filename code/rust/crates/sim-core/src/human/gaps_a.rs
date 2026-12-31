@@ -243,9 +243,7 @@ fn garth_resolve(g: &mut Game, p: PlayerId, m: PermId) -> Res {
         .map(|&i| {
             let Some(c) = g.db.id(garth::NAMES[i]) else { return garth::NAMES[i].to_string() };
             let (gn, pips) = cost_of(g, p, c);
-            let ok = mana::card_cost_problem(g, p, c, gn, &pips).is_none()
-                || mana::available(g, p) >= gn + pips.chars().count() as u32
-                || legal::tap_way(g, p, c, gn, &pips, 0).is_some();
+            let ok = legal::tap_way(g, p, c, gn, &pips, 0).is_some();
             format!(
                 "{} {}{}",
                 garth::NAMES[i],
@@ -294,8 +292,9 @@ fn garth_resolve(g: &mut Game, p: PlayerId, m: PermId) -> Res {
     }
     if name == "Braingeyser" {
         let (gn, pips) = cost_of(g, p, c);
-        let have = mana::available(g, p); // the pool and every untapped source (tapped into the pool before the cast)
-        let top = have.saturating_sub(gn + pips.chars().count() as u32);
+        // the most X the pool and the untapped sources can pay for this spell (tapped into the pool before the cast)
+        let have = mana::available(g, p).saturating_sub(gn + pips.chars().count() as u32);
+        let top = (1..=have).take_while(|&x| mana::can_tap_to_pay_for(g, p, c, gn + x, &pips)).count() as u32;
         if top > 0 {
             let xs = choices::amount_choices(top);
             let labels: Vec<String> = xs.iter().map(|x| format!("X = {x}")).collect();
@@ -329,7 +328,7 @@ fn garth_resolve(g: &mut Game, p: PlayerId, m: PermId) -> Res {
         let left = legal::tap_way(g, p, c, gn, &pips, 0).unwrap_or_else(|| pips.clone());
         let gn = crate::engine::mana::symbol_generic(g, p, c, gn, &pips, &left);
         let pips = left;
-        if !mana::tap_to_pay(g, p, gn, &pips)? {
+        if !mana::tap_to_pay_for(g, p, c, gn, &pips)? {
             return Ok(());
         }
     }

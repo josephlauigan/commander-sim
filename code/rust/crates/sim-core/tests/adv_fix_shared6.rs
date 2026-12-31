@@ -1286,6 +1286,8 @@ fn sweep(person: bool) -> Vec<String> {
                 let h = Arc::new(ScriptHuman::from_fn(|r| match r.kind {
                     "priority" => Answer::Action(serde_json::json!({"do":"pass"})),
                     _ if r.choices.len() == 2 && r.choices[0] == "yes" => Answer::Pick(1),
+                    // ("how many times?" with "none" as its way out, Bloodthirsty Adversary: declined like the rest)
+                    _ if r.choices.last().is_some_and(|c| c == "none") => Answer::Pick(r.choices.len() - 1),
                     _ => match r.data.get("cancel") {
                         Some(x) if !x.is_null() => Answer::Decline,
                         _ => Answer::Pick(0),

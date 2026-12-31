@@ -30,7 +30,7 @@ fn urborg_lets_every_land_tap_for_black() {
     lands(&mut g, P0, "Urborg, Tomb of Yawgmoth", 1, false);
     assert_eq!(unit(&g, P0, island), (1, true), "an Island is a Swamp too");
     assert_eq!(unit(&g, P0, mountain), (1, true));
-    assert!(mana::land_colors_now(&g, P0, island).has('B'), "Fellwar Stone's read agrees");
+    assert!(mana::land_colors_with_board(&g, P0, island).has('B'), "Fellwar Stone's read agrees");
     // any player's Urborg: the opponent's lands too
     let opp_island = lands(&mut g, P1, "Island", 1, false)[0];
     assert!(unit(&g, P1, opp_island).1);
@@ -60,28 +60,28 @@ fn urborg_lands_get_crypt_ghasts_extra_and_keep_black() {
 
 #[test]
 fn cabal_coffers_nets_black_per_swamp_minus_two() {
-    for (swamps, want) in [(0, 0), (1, 0), (2, 0), (3, 1), (4, 2), (6, 4)] {
+    // {2} of the Swamps' mana buys {B} for each Swamp: the whole board makes that much more than the two it spends
+    for (swamps, want) in [(0, 0), (1, 1), (2, 2), (3, 4), (4, 6), (6, 10)] {
         let mut g = game();
-        let c = lands(&mut g, P1, "Cabal Coffers", 1, false)[0];
+        lands(&mut g, P1, "Cabal Coffers", 1, false);
         lands(&mut g, P1, "Swamp", swamps, false);
-        assert_eq!(unit(&g, P1, c).0, want, "{swamps} Swamps");
+        assert_eq!(mana::total_mana(&g, P1, false), want, "{swamps} Swamps");
     }
 }
 
 #[test]
 fn cabal_coffers_counts_every_land_under_urborg_and_needs_two_lands_to_pay() {
     let mut g = game();
-    let c = lands(&mut g, P1, "Cabal Coffers", 1, false)[0];
+    lands(&mut g, P1, "Cabal Coffers", 1, false);
     lands(&mut g, P1, "Urborg, Tomb of Yawgmoth", 1, false);
     lands(&mut g, P1, "Myriad Landscape", 1, false);
     lands(&mut g, P1, "Swamp", 1, false);
     // four Swamps (Coffers, Urborg and Landscape are Swamps too): {B}x4 for the {2}
-    assert_eq!(unit(&g, P1, c).0, 2);
-    let total: u32 = mana::mana_units(&g, P1, false).iter().map(|u| u.amt).sum();
-    assert_eq!(total, 5, "three lands' mana, two of it paying for Coffers' four");
+    assert_eq!(mana::total_mana(&g, P1, false), 5, "two lands pay the {{2}}: four {{B}}, and the third land's one");
     // the other lands already tapped: nothing pays the {2}
     let mut g = game();
-    let c = lands(&mut g, P1, "Cabal Coffers", 1, false)[0];
+    lands(&mut g, P1, "Cabal Coffers", 1, false);
     lands(&mut g, P1, "Swamp", 4, true);
-    assert_eq!(unit(&g, P1, c).0, 0);
+    assert_eq!(mana::total_mana(&g, P1, false), 0);
+    assert!(!mana::can_pay(&g, P1, 0, "B", false));
 }

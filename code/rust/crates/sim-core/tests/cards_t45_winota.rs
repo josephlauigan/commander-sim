@@ -5,7 +5,7 @@ use sim_core::ai::pool;
 use sim_core::engine::cast::{self, castable};
 use sim_core::engine::combat::can_block;
 use sim_core::engine::life::lose_life;
-use sim_core::engine::mana::land_colors_now;
+use sim_core::engine::mana::land_colors_with_board;
 use sim_core::engine::removal::apply_removal;
 use sim_core::engine::repl::trigger_copies as total_trigger_copies;
 use sim_core::engine::values::{epow, etgh, no_sac};
@@ -347,7 +347,7 @@ fn needleverge_pathway_is_played_as_the_colour_the_hand_needs() {
     let c = take(&mut g, P0, "Needleverge Pathway // Pillarverge Pathway");
     sim_core::engine::turn::play_land_card(&mut g, P0, c, "plays").unwrap();
     let l = *g.player(P0).lands.last().unwrap();
-    let cols = land_colors_now(&g, P0, l);
+    let cols = land_colors_with_board(&g, P0, l);
     assert!(cols.has('W') && !cols.has('R'), "white needed, red already made: the {{W}} face");
     let mut g = tbl();
     lose_all_cards(&mut g, P0);
@@ -356,7 +356,7 @@ fn needleverge_pathway_is_played_as_the_colour_the_hand_needs() {
     let c = take(&mut g, P0, "Needleverge Pathway // Pillarverge Pathway");
     sim_core::engine::turn::play_land_card(&mut g, P0, c, "plays").unwrap();
     let l = *g.player(P0).lands.last().unwrap();
-    let cols = land_colors_now(&g, P0, l);
+    let cols = land_colors_with_board(&g, P0, l);
     assert!(cols.has('R') && !cols.has('W'), "the {{R}} face");
 }
 

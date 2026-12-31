@@ -463,7 +463,9 @@ pub fn lands(g: &mut Game, p: PlayerId, name: &str, n: usize, tapped: bool) -> V
     (0..n)
         .map(|_| {
             let c = take(g, p, name);
-            g.add_land(p, c, tapped)
+            let l = g.add_land(p, c, tapped);
+            g.perm_mut(l).data.remove(crate::state::DataKey::Entered); // there since before this turn
+            l
         })
         .collect()
 }

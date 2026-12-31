@@ -44,6 +44,9 @@ fn pname(g: &Game, p: PlayerId) -> Sym {
 }
 
 // ================================================================== mana sources
+/// the sources whose tap takes another permanent with it (Springleaf Drum's own hooks are in galadriel.rs)
+pub(crate) const SECOND_TAP_SOURCES: [&str; 3] = ["Springleaf Drum", "Jaspera Sentinel", "Gene Pollinator"];
+
 /// Springleaf Drum, Jaspera Sentinel: mana only while another untapped creature can be tapped
 fn drum(g: &Game, p: PlayerId, m: PermId) -> u32 {
     g.player(p).perms.iter().any(|&x| x != m && g.is_creature(x) && !g.perm(x).tapped && !g.perm(x).phased) as u32
@@ -75,7 +78,7 @@ pub fn petal_sac(g: &mut Game, p: PlayerId, m: PermId, _used: u32) -> Res {
 
 /// rules.halfling_colors: Delighted Halfling's coloured mana only pays for legendary spells (None: colourless)
 pub fn halfling_colors(g: &Game, p: PlayerId) -> Option<Colors> {
-    restr_ok(g, p, Restr::Legendary).then(|| g.player(p).ident).filter(|x| !x.is_empty())
+    restr_ok(g, p, Restr::Legendary).then_some(Colors::ALL)
 }
 
 /// rules.dryad_colors: Dryad of the Ilysian Grove: p's lands tap for any colour in its identity
@@ -983,10 +986,9 @@ pub fn ezuri_regen(g: &mut Game, m: PermId) -> Res<bool> {
     if !g.player(p).perms.iter().any(|&x| !g.perm(x).phased && name_of(g, x) == "Ezuri, Renegade Leader") {
         return Ok(false);
     }
-    if pval(g, m) < 3.0 || !can_pay(g, p, 0, "G", false) {
-        return Ok(false);
-    }
-    if !pay(g, p, 0, "G", false)? {
+    let worth = crate::human::is_human(g, p) || pval(g, m) >= 3.0;
+    let what = format!("Ezuri: regenerate {}", g.perm(m).name);
+    if !worth || crate::human::mana::may_pay(g, p, &[(0, "G")], &what)?.is_none() {
         return Ok(false);
     }
     crate::engine::zones::regenerated(g, m);
@@ -1243,7 +1245,7 @@ pub fn stuff_value(g: &Game, q: PlayerId, s: Stuff) -> f64 {
         Stuff::Token(_) => 0.2,
         Stuff::Perm(m) if g.player(q).lands.contains(&m) => {
             let d = g.db.get(g.perm(m).card());
-            let cols = crate::engine::mana::land_colors_now(g, q, m).count() as f64;
+            let cols = crate::engine::mana::land_colors_added(g, q, m).count() as f64;
             1.0 + 0.05 * cols + (d.tags.int(Tag::Amt).unwrap_or(1) - 1).max(0) as f64 + pval(g, m)
         }
         Stuff::Perm(m) => pval(g, m),
@@ -1810,11 +1812,18 @@ fn bloodghast(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     Ok(())
 }
 
-/// Mogg War Marshal: echo is never paid (the sacrifice makes a second Goblin)
+/// Mogg War Marshal: echo {1}{R}; the AI never pays it
 fn mwm_echo(g: &mut Game, src: Src, p: PlayerId) -> Res {
     if p == g.perm(src).owner && g.perm(src).data.get(DataKey::Echo) != Some(&Val::Str("done")) {
         let ok = trigger_window(g, p, Some(src), "echo: sacrifice it unless you pay", Some(1.0))?;
         g.perm_mut(src).data.set(DataKey::Echo, Val::Str("done"));
+        // (the AI never pays: the sacrifice makes a second Goblin; a person is asked)
+        if ok && controls(g, p, src) && crate::human::is_human(g, p) {
+            let prompt = "Mogg War Marshal: pay echo {1}{R}? (or it is sacrificed)".to_string();
+            if crate::human::mana::pay_cost_ask(g, p, 1, "R", "Mogg War Marshal's echo", Some(prompt))? {
+                return Ok(());
+            }
+        }
         if ok && controls(g, p, src) {
             crate::glog!(g, "    {} doesn't pay echo for Mogg War Marshal", pname(g, p));
             die(g, src, "sac")?;

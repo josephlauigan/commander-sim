@@ -29,6 +29,7 @@ use crate::engine::values::{etgh, pval, untargetable};
 use crate::engine::zones::{die, draw};
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
+use crate::human::mana::may_pay;
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::impls::common::proliferate;
 use crate::state::{Ctx, Game};
@@ -51,14 +52,8 @@ fn worth_proliferating(g: &Game, p: PlayerId) -> bool {
 // ================================================================== Ezuri, Stalker of Spheres
 fn ezuri_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     let o = g.perm(src).owner;
-    if m != src {
-        return Ok(());
-    }
-    if crate::human::is_human(g, o) {
-        if !crate::human::defense::may_pay(g, o, 3, "", "Ezuri", "Ezuri: pay {3} to proliferate twice?")? {
-            return Ok(());
-        }
-    } else if !worth_proliferating(g, o) || !pay(g, o, 3, "", false)? {
+    let wants = crate::human::is_human(g, o) || worth_proliferating(g, o);
+    if m != src || !wants || may_pay(g, o, &[(3, "")], "Ezuri, proliferate twice")?.is_none() {
         return Ok(());
     }
     crate::glog!(g, "    Ezuri: pays {{3}} and proliferates twice");
@@ -71,18 +66,8 @@ fn observer_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     if m == src || g.perm(m).owner != o || !g.is_creature(m) || !live(g, src) {
         return Ok(());
     }
-    if crate::human::is_human(g, o) {
-        if !crate::human::defense::may_pay(
-            g,
-            o,
-            2,
-            "",
-            "Tainted Observer",
-            "Tainted Observer: pay {2} to proliferate?",
-        )? {
-            return Ok(());
-        }
-    } else if !worth_proliferating(g, o) || !pay(g, o, 2, "", false)? {
+    let wants = crate::human::is_human(g, o) || worth_proliferating(g, o);
+    if !wants || may_pay(g, o, &[(2, "")], "Tainted Observer, proliferate")?.is_none() {
         return Ok(());
     }
     crate::glog!(g, "    Tainted Observer: pays {{2}} and proliferates");

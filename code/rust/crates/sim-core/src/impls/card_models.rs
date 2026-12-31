@@ -10,6 +10,7 @@ use crate::engine::zones::Enter;
 use crate::engine::zones::{draw, min_by};
 use crate::flow::Res;
 use crate::hooks::{Action, AltCost, Assign, Opt, Registry, Src};
+use crate::human::mana::could_pay;
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::state::{Ctx, DataKey, Game, Val};
 use crate::sym::{Sym, intern};
@@ -299,7 +300,7 @@ fn tinder_blocks(g: &mut Game, src: Src, _p: PlayerId, _atk: &[PermId], d: Playe
         return Ok(());
     }
     let Some(&(a, _)) = assign.iter().find(|x| x.1 == src) else { return Ok(()) };
-    if !g.perm(a).on_bf || !can_pay(g, d, 0, "R", false) || untargetable(g, a) {
+    if !g.perm(a).on_bf || !could_pay(g, d, 0, "R") || untargetable(g, a) {
         return Ok(());
     }
     let go = if crate::human::is_human(g, d) {
@@ -312,7 +313,12 @@ fn tinder_blocks(g: &mut Game, src: Src, _p: PlayerId, _atk: &[PermId], d: Playe
     if !go {
         return Ok(());
     }
-    if !pay(g, d, 0, "R", false)? {
+    // (a person taps for it; the AI's mana is `pay`'s)
+    if crate::human::is_human(g, d) {
+        if !crate::human::mana::pay_cost_ask(g, d, 0, "R", "Tinder Wall", None)? {
+            return Ok(());
+        }
+    } else if !pay(g, d, 0, "R", false)? {
         return Ok(());
     }
     let cd = g.perm(src).cd;

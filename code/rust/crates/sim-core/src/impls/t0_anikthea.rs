@@ -695,8 +695,8 @@ fn khalni_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
 
 /// **Mirari's Wake**: whenever you tap a land for mana, add one mana of any type that land produced: every land of
 /// the controller makes one more of its own mana (the +1/+1 for creatures is the compiled anthem)
-fn wake_mana(g: &Game, src: Src, p: PlayerId, _l: crate::ids::PermId) -> i32 {
-    if p == owner(g, src) && on_bf(g, src) { 1 } else { 0 }
+fn wake_mana(g: &Game, src: Src, p: PlayerId, _l: crate::ids::PermId) -> (i32, Option<char>) {
+    (i32::from(p == owner(g, src) && on_bf(g, src)), None) // "one mana of any type that land produced"
 }
 
 // ------------------------------------------------------------------ Gods
@@ -910,8 +910,9 @@ fn behemoth_cost(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 /// attacker `a` and defending player `d`
 pub fn flyer_barred(g: &Game, a: PermId, d: PlayerId) -> bool {
     let x = g.perm(a);
-    (x.fly || x.eot_kw.contains(&"flying") || crate::engine::combat::kw(g, a, "flying"))
-        && g.player(d).perms.iter().any(|&m| on_bf(g, m) && cname(g, m) == SANDWURM)
+    // (the opponent's board first: it is the cheaper look, and almost always the one that says no)
+    g.player(d).perms.iter().any(|&m| on_bf(g, m) && cname(g, m) == SANDWURM)
+        && (x.fly || x.eot_kw.contains(&"flying") || crate::engine::combat::kw(g, a, "flying"))
 }
 
 // ------------------------------------------------------------------ Anikthea, Hand of Erebos
@@ -1630,7 +1631,7 @@ pub fn register_calix(r: &mut Registry, db: &CardDb) -> Result<(), String> {
 /// **Tainted Field / Tainted Wood**: {T}: Add {C}. {T}: Add {W}/{B} (or {B}/{G}). Activate only if you control a Swamp:
 /// without a Swamp (a land with the Swamp type) it taps for colourless only
 fn tainted_cols(g: &Game, p: PlayerId, l: crate::ids::PermId) -> Colors {
-    let swamp = g.player(p).lands.iter().any(|&x| {
+    let swamp = crate::impls::lands::controlled(g, p).any(|x| {
         let d = g.db.get(g.perm(x).card());
         d.has_subtype("swamp") || &*d.name == "Swamp"
     });

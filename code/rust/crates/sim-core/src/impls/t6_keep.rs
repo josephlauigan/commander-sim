@@ -248,7 +248,7 @@ pub fn bottom_pick(g: &Game, p: PlayerId) -> Option<CardId> {
 /// the colours a land card taps for (`Tag::C`: letters, `A` the player's whole identity, `C` none)
 pub fn tag_cols(g: &Game, p: PlayerId, c: CardId) -> Colors {
     match g.db.get(c).tags.str(Tag::C) {
-        Some("A") => g.player(p).ident,
+        Some("A" | "I") => g.player(p).ident,
         Some(s) => Colors::from_letters(s),
         None => Colors::NONE,
     }
@@ -259,7 +259,7 @@ pub fn tag_cols(g: &Game, p: PlayerId, c: CardId) -> Colors {
 pub fn piece_cols(g: &Game, p: PlayerId, c: CardId) -> Colors {
     let d = g.db.get(c);
     let ident = g.player(p).ident;
-    let letters = |s: &str| if s == "A" { ident } else { Colors::from_letters(s) };
+    let letters = |s: &str| if matches!(s, "A" | "I") { ident } else { Colors::from_letters(s) };
     if let Some(r) = d.tags.str(Tag::Rock) {
         return letters(r.rsplit(':').next().unwrap_or(""));
     }

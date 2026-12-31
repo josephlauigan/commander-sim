@@ -13,12 +13,13 @@
 use crate::cards::CardDb;
 use crate::engine::cast::{casts_this_turn, lock_this_turn};
 use crate::engine::life::{gain, lose_life};
-use crate::engine::mana::{can_pay, pay, total_mana};
+use crate::engine::mana::total_mana;
 use crate::engine::stack::trigger_window;
 use crate::engine::values::is_artifact_perm as is_artifact;
 use crate::engine::zones::max_by;
 use crate::flow::Res;
 use crate::hooks::{Event, Registry, Src};
+use crate::human::mana::{could_pay, may_pay};
 use crate::ids::PermId;
 use crate::ids::{CardId, PlayerId};
 use crate::state::{Ctx, Game};
@@ -159,29 +160,15 @@ fn obedience_extort(g: &mut Game, src: Src, caster: PlayerId, _c: CardId) -> Res
     if caster != owner(g, src) || g.perm(src).phased || !g.perm(src).on_bf {
         return Ok(());
     }
-    let person = crate::human::is_human(g, caster);
-    let hybrid = |g: &Game| -> Option<&'static str> {
-        if person {
-            ["W", "B"].into_iter().find(|c| crate::human::defense::can_pay(g, caster, 0, c))
-        } else if total_mana(g, caster, false) < 3 {
-            None
-        } else if can_pay(g, caster, 0, "W", false) {
-            Some("W")
-        } else if can_pay(g, caster, 0, "B", false) {
-            Some("B")
-        } else {
-            None
-        }
+    // (the AI only with mana to spare)
+    let ok = |g: &Game| {
+        (crate::human::is_human(g, caster) || total_mana(g, caster, false) >= 3)
+            && (could_pay(g, caster, 0, "W") || could_pay(g, caster, 0, "B"))
     };
-    if hybrid(g).is_none() || !trigger_window(g, caster, Some(src), "extort", None)? {
+    if !ok(g) || !trigger_window(g, caster, Some(src), "extort", None)? {
         return Ok(());
     }
-    let Some(sym) = hybrid(g) else { return Ok(()) };
-    if person {
-        if !crate::human::defense::may_pay(g, caster, 0, sym, "extort", "Extort: pay {W/B}?")? {
-            return Ok(());
-        }
-    } else if !pay(g, caster, 0, sym, false)? {
+    if !ok(g) || may_pay(g, caster, &[(0, "W"), (0, "B")], "extort")?.is_none() {
         return Ok(());
     }
     let mut n = 0;

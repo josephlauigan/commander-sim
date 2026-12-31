@@ -16,6 +16,7 @@ use crate::engine::zones::{
 };
 use crate::flow::Res;
 use crate::hooks::{Action, Event, Opt, Registry, Sacrificed, Src};
+use crate::human::mana::{could_pay, may_pay};
 use crate::human::{choices, human_of};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::state::{Ctx, DataKey, Game, PermData, Val};
@@ -310,29 +311,52 @@ fn tilonalli(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId) 
     if g.perm(src).owner != p || !atk.contains(&src) {
         return Ok(vec![]);
     }
+    let human = crate::human::is_human(g, p);
     let spare = |g: &Game| total_mana(g, p, false) as i32 - 1;
-    let x = spare(g);
-    if x < 1 || !can_pay(g, p, x as u32, "R", false) {
+    let x = if human { i32::from(could_pay(g, p, 1, "R")) } else { spare(g) };
+    if x < 1 || !human && !can_pay(g, p, x as u32, "R", false) {
         return Ok(vec![]);
     }
     if !trigger_window(g, p, Some(src), "pay X: X attacking tokens", None)? {
         return Ok(vec![]);
     }
-    let x = spare(g);
-    if x < 1 || !can_pay(g, p, x as u32, "R", false) {
-        return Ok(vec![]);
-    }
-    if !pay(g, p, x as u32, "R", false)? {
+    let x = if human {
+        summoner_x(g, p)?
+    } else {
+        let x = spare(g);
+        if x < 1 || !can_pay(g, p, x as u32, "R", false) {
+            return Ok(vec![]);
+        }
+        if !pay(g, p, x as u32, "R", false)? {
+            return Ok(vec![]);
+        }
+        x
+    };
+    if x < 1 {
         return Ok(vec![]);
     }
     let made = attacking_tokens(g, p, x as u32, 1, "R")?;
-    let city = g.player(p).perms.len() + g.player(p).lands.len() >= 10;
-    if !city {
+    if !crate::impls::lands::city_blessing(g, p) {
         for &m in &made {
             g.perm_mut(m).temp = true; // exiled at the end step
         }
     }
     Ok(made)
+}
+
+/// Tilonalli's Summoner for a person: the X they choose and pay ({X}{R}); 0 if they don't
+fn summoner_x(g: &mut Game, p: PlayerId) -> Res<i32> {
+    let most = (1..=99).take_while(|&x| could_pay(g, p, x, "R")).count();
+    if most == 0 {
+        return Ok(0);
+    }
+    let labels: Vec<String> = (1..=most).map(|x| format!("X = {x}")).collect();
+    let prompt = "Tilonalli's Summoner: pay {X}{R} for X attacking tokens?";
+    let Some(i) = crate::human::choices::choose(g, p, "choose", prompt, &labels, Some("no"), None)? else {
+        return Ok(0);
+    };
+    let paid = crate::human::mana::pay_cost_ask(g, p, i as u32 + 1, "R", "Tilonalli's Summoner", None)?;
+    Ok(if paid { i as i32 + 1 } else { 0 })
 }
 
 /// t1._shares_type: two permanents share a subtype
@@ -730,26 +754,14 @@ fn lys(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
 
 /// Elf lord; pays G to draw on Elf casts when it can
 fn leafcrowned(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
-    if caster != g.perm(src).owner || !g.db.get(c).creature || !card_sub(g, c, "elf") {
-        return Ok(());
-    }
-    let person = crate::human::is_human(g, caster);
-    let ok = |g: &Game| {
-        if person {
-            crate::human::defense::can_pay(g, caster, 0, "G")
-        } else {
-            g.player(caster).hand.len() < 7 && can_pay(g, caster, 0, "G", false)
-        }
-    };
-    if ok(g) && trigger_window(g, caster, Some(src), "pay {G}: draw a card", None)? && ok(g) {
-        if person {
-            if !crate::human::defense::may_pay(g, caster, 0, "G", "a card", "Leaf-Crowned Visionary: pay {G} to draw?")?
-            {
-                return Ok(());
-            }
-        } else if !pay(g, caster, 0, "G", false)? {
-            return Ok(());
-        }
+    if caster == g.perm(src).owner
+        && g.db.get(c).creature
+        && card_sub(g, c, "elf")
+        && could_pay(g, caster, 0, "G")
+        && (crate::human::is_human(g, caster) || g.player(caster).hand.len() < 7)
+        && trigger_window(g, caster, Some(src), "pay {G}: draw a card", None)?
+        && may_pay(g, caster, &[(0, "G")], "Leaf-Crowned Visionary, draw a card")?.is_some()
+    {
         draw(g, caster, 1, false)?;
     }
     Ok(())
@@ -989,7 +1001,7 @@ fn tendershoot(g: &mut Game, src: Src, _p: PlayerId) -> Res {
     if !trigger_window(g, o, Some(src), "create a Saproling", None)? {
         return Ok(());
     }
-    let city = g.player(o).perms.len() + g.player(o).lands.len() >= 10;
+    let city = crate::impls::lands::city_blessing(g, o);
     let spec = Tokens {
         types: vec!["saproling"],
         color: Some(Colors::from_letters("G")),
@@ -1372,8 +1384,8 @@ pub fn tutor_named(
 
 /// some opponent has more lands than p
 fn behind_on_lands(g: &Game, p: PlayerId) -> bool {
-    let n = g.player(p).lands.len();
-    g.opps(p).any(|q| g.player(q).lands.len() > n)
+    let n = crate::impls::lands::count(g, p);
+    g.opps(p).any(|q| crate::impls::lands::count(g, q) > n)
 }
 
 /// three basic lands to hand when an opponent has more lands
@@ -1509,7 +1521,7 @@ fn druidclass_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool>
 fn avenger(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     let o = g.perm(src).owner;
     if m == src && trigger_window(g, o, Some(src), "a 0/1 Plant per land", Some(5.0))? {
-        let n = g.player(o).lands.len() as u32;
+        let n = crate::impls::lands::count(g, o) as u32;
         let spec =
             Tokens { tgh: Some(1), color: Some(Colors::from_letters("G")), types: vec!["plant"], ..Tokens::new(n, 0) };
         make_tokens(g, o, spec)?;
@@ -1542,7 +1554,7 @@ fn scute(g: &mut Game, src: Src, p: PlayerId) -> Res {
     if g.perm(src).owner != p || !trigger_window(g, p, Some(src), "create a token", None)? {
         return Ok(());
     }
-    if g.player(p).lands.len() >= 6 {
+    if crate::impls::lands::count(g, p) >= 6 {
         let cd = g.perm(src).cd.unwrap();
         enter_token_copy(g, p, cd)?;
     } else {
@@ -1827,8 +1839,8 @@ fn zr(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
 }
 
 /// lands tap for double
-fn zr_mana(g: &Game, src: Src, p: PlayerId, _l: PermId) -> i32 {
-    (g.perm(src).owner == p) as i32
+fn zr_mana(g: &Game, src: Src, p: PlayerId, _l: PermId) -> (i32, Option<char>) {
+    ((g.perm(src).owner == p) as i32, None) // "one mana of any type that land produced"
 }
 
 // ======================================================== Teysa Karlov (aristocrats)
@@ -1860,7 +1872,9 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     let c = r.card(db, "Goblin Rabblemaster")?;
     c.attack = Some(rabble_attack); // its upkeep Goblin: rules2's hook (goblin_upkeep is overridden in Python)
     // Legion Warboss: rules2's upkeep hook replaces t1's (goblin_upkeep)
-    r.card(db, "Tilonalli's Summoner")?.attack = Some(tilonalli);
+    let summoner = r.card(db, "Tilonalli's Summoner")?;
+    summoner.attack = Some(tilonalli);
+    summoner.sba = Some(crate::impls::lands::ascend_sba);
     r.card(db, "Shared Animosity")?.attack = Some(animosity);
     r.card(db, "Moonshaker Cavalry")?.etb = Some(moonshaker);
     r.card(db, "Ogre Battledriver")?.etb = Some(battledriver);
@@ -1907,7 +1921,9 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     // Ezuri, Renegade Leader: its options hook is model_gaps_a4.rs (the overrun)
     r.card(db, "Allosaurus Shepherd")?.options = Some(allosaurus);
     r.card(db, "Beastmaster Ascension")?.attack = Some(bma);
-    r.card(db, "Tendershoot Dryad")?.upkeep = Some(tendershoot);
+    let dryad = r.card(db, "Tendershoot Dryad")?;
+    dryad.upkeep = Some(tendershoot);
+    dryad.sba = Some(crate::impls::lands::ascend_sba);
     r.card(db, "Guardian Project")?.etb = Some(guardian);
     let c = r.card(db, "Nath of the Gilt-Leaf")?;
     c.upkeep = Some(nath_up);

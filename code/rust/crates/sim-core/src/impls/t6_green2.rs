@@ -15,7 +15,7 @@
 
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::choice::{self, Slot, Spec, Tgt, TrigChoice};
-use crate::engine::mana::{Source, Unit, can_pay, can_pay_price, cost_of, land_colors_now, pay, total_mana_spell};
+use crate::engine::mana::{Source, Unit, can_pay, can_pay_price, cost_of, land_colors_added, pay, total_mana_spell};
 use crate::engine::stack::target_window;
 use crate::engine::stack::{ability_window, trigger_window};
 use crate::engine::tutors::{card_worth, shuffle_library};
@@ -148,11 +148,11 @@ pub fn mycospawn_pick(g: &Game, p: PlayerId) -> Option<CardId> {
         return Some(w);
     }
     let creatures = g.player(p).perms.iter().filter(|&&m| g.perm(m).on_bf && g.is_creature(m)).count();
-    let have = g.player(p).lands.iter().fold(Colors::NONE, |a, &l| a.union(land_colors_now(g, p, l)));
+    let have = g.player(p).lands.iter().fold(Colors::NONE, |a, &l| a.union(land_colors_added(g, p, l)));
     max_by(&lands, |c| {
         let d = g.db.get(c);
         let cols = match d.tags.str(Tag::C).unwrap_or("") {
-            "A" => g.player(p).ident,
+            "A" | "I" => g.player(p).ident,
             "C" | "" => Colors::NONE,
             s => Colors::from_letters(s),
         };
@@ -207,7 +207,7 @@ const ENDURANCE: &str = "Endurance";
 /// shuts off their recursion and delve); None otherwise
 pub fn endurance_target(g: &Game, p: PlayerId) -> Option<PlayerId> {
     let mastermind = g.player(p).perms.iter().any(|&m| g.perm(m).on_bf && &*g.perm(m).name == "Faerie Mastermind");
-    if mastermind && !g.player(p).gy.is_empty() {
+    if mastermind && !g.player(p).gy.is_empty() && crate::engine::choice::player_legal(g, p, p, &|_, _| true) {
         return Some(p);
     }
     let mut opps = crate::engine::choice::target_opps(g, p);

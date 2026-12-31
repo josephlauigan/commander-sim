@@ -302,9 +302,11 @@ fn courtyard_cols(g: &Game, p: PlayerId, l: PermId) -> Colors {
         _ => None,
     };
     if let Some(t) = t
-        && restr_ok(g, p, Restr::CreatureType(t))
+        && (restr_ok(g, p, Restr::CreatureType(t))
+            || crate::engine::mana::ability_of(g, p)
+                .is_some_and(|m| g.is_creature(m) && crate::engine::values::has_type(g, m, t)))
     {
-        return g.player(p).ident;
+        return Colors::ALL;
     }
     Colors::NONE
 }

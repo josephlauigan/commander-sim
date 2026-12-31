@@ -227,11 +227,12 @@ fn a_changeling_is_an_eldrazi_for_the_temple() {
 /// float_leftover and source_restr: the Temple's second {C} floats keeping the restriction
 #[test]
 fn the_temples_leftover_floats_restricted() {
-    let (mut g, t) = temple_board(4); // four Wastes, then the Temple: the Temple is the last unit, used for one of its two
-    let rs = hand(&mut g, P0, &["Reality Smasher"])[0]; // {4}{C}
-    let (gn, pips) = cost_of(&g, P0, rs);
-    assert!(pay_spell(&mut g, P0, rs, gn, &pips, false).unwrap());
-    assert!(g.perm(t).tapped, "the Temple paid for one of the five");
+    // the Temple alone, {1} left of Reality Smasher's cost (with other lands the planner taps those instead of floating
+    // restricted mana)
+    let (mut g, t) = temple_board(0);
+    let rs = hand(&mut g, P0, &["Reality Smasher"])[0];
+    assert!(pay_spell(&mut g, P0, rs, 1, "", false).unwrap());
+    assert!(g.perm(t).tapped, "the Temple paid the one");
     assert_eq!(floating(&g, Restr::ColorlessEldrazi), 1, "its other {{C}} floats, restricted");
     assert_eq!(floating(&g, Restr::None), 0);
     // the leftover pays for another Eldrazi spell (three more Wastes + 1), not for Sol Ring
@@ -549,17 +550,18 @@ fn emrakuls_grant_makes_an_any_colour_land_pay_c_pips() {
     assert!(payable(&g, "Kozilek's Command"), "the granted {{C}}{{C}} is real {{C}}");
 }
 
-/// what Gilded Lotus leaves floating is mana of any colour, in a colourless deck: it pays no {C} pip, and Sol Ring's
-/// {C}{C} floats as {C}
+/// what Gilded Lotus leaves floating is coloured mana of one colour ("any one color"), in a colourless deck too: it
+/// pays no {C} pip, and Sol Ring's {C}{C} floats as {C}
 #[test]
-fn a_lotus_leftover_floats_as_any_colour_not_c() {
+fn a_lotus_leftover_floats_as_one_colour_not_c() {
     let mut g = tbl();
     perm(&mut g, P0, "Gilded Lotus");
     let sol = hand(&mut g, P0, &["Sol Ring"])[0];
     let (gn, pips) = cost_of(&g, P0, sol);
     assert!(pay_spell(&mut g, P0, sol, gn, &pips, false).unwrap());
-    let any: u32 = g.player(P0).mana.iter().filter(|m| m.key.kind == Kind::Any).map(|m| m.amt).sum();
-    assert_eq!((any, floating(&g, Restr::None)), (2, 0), "two mana of any colour, no {{C}}");
+    let left: Vec<(Kind, u32)> = g.player(P0).mana.iter().map(|m| (m.key.kind, m.amt)).collect();
+    assert_eq!(floating(&g, Restr::None), 0, "no {{C}}");
+    assert!(matches!(left[..], [(k, 2)] if k != Kind::C && k != Kind::Any), "two mana of one colour: {left:?}");
     // a Sol Ring tapped for {C}{C} to pay {1} floats one {C}
     let mut g = tbl();
     perm(&mut g, P0, "Sol Ring");

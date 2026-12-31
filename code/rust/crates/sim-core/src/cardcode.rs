@@ -35,11 +35,18 @@ pub fn land_colors(g: &Game, p: PlayerId, l: PermId) -> Option<crate::cards::Col
 
 /// CI.DYN_MANA, the mana a land makes now (Gaea's Cradle). None: its tag's amount.
 pub fn dyn_mana_land(g: &Game, p: PlayerId, l: PermId) -> Option<u32> {
+    // (a source whose ability costs mana: what one tap of it adds)
+    if let Some(spec) = g.db.get(g.perm(l).card()).activation {
+        return Some(crate::engine::mana::net_tap(g, p, l, spec));
+    }
     imp_of(g, g.perm(l).card())?.dyn_mana_land.map(|f| f(g, p, l))
 }
 
 /// CI.DYN_MANA for a nonland permanent (Priest of Titania)
 pub fn dyn_mana_perm(g: &Game, p: PlayerId, m: PermId) -> Option<u32> {
+    if let Some(spec) = g.perm(m).cd.and_then(|c| g.db.get(c).activation) {
+        return Some(crate::engine::mana::net_tap(g, p, m, spec));
+    }
     imp_of(g, g.perm(m).cd?)?.dyn_mana_perm.map(|f| f(g, p, m))
 }
 
@@ -170,7 +177,7 @@ pub fn spare_after(g: &Game, p: PlayerId, n: u32) -> bool {
 /// gets a Treasure.
 pub fn tithe_unpaid(g: &mut Game, p: PlayerId) -> Res<bool> {
     let prev = g.pay_for.take();
-    let result = tithe_unpaid_inner(g, p);
+    let result = crate::engine::mana::not_for_ability(g, |g| tithe_unpaid_inner(g, p));
     g.pay_for = prev;
     result
 }
@@ -192,7 +199,7 @@ fn tithe_unpaid_inner(g: &mut Game, p: PlayerId) -> Res<bool> {
 /// rules.rhystic_unpaid, as tithe_unpaid for Rhystic Study's {1}.
 pub fn rhystic_unpaid(g: &mut Game, p: PlayerId) -> Res<bool> {
     let prev = g.pay_for.take();
-    let result = rhystic_unpaid_inner(g, p);
+    let result = crate::engine::mana::not_for_ability(g, |g| rhystic_unpaid_inner(g, p));
     g.pay_for = prev;
     result
 }
@@ -676,6 +683,8 @@ pub fn defend_hooks(
     d: PlayerId,
     assign: &mut Vec<(PermId, PermId)>,
 ) -> Res {
+    // (the cards these play by themselves are the AI's: a person casts and activates at their own priority, in the
+    // declare blockers step: `human::defense`, Talon Gates' {4} in `human::cards`)
     let (person_atk, person_def) = (crate::human::is_human(g, p), crate::human::is_human(g, d));
     if !person_atk {
         for c in g.player(p).hand.clone() {
@@ -992,10 +1001,9 @@ pub fn turn_start(g: &mut Game, p: PlayerId) -> Res {
             f(g, l, p)?;
         }
     }
-    use crate::engine::mana::{can_pay, pay};
     let pacts = std::mem::take(&mut g.player_mut(p).pacts);
     for _ in 0..pacts {
-        if !(can_pay(g, p, 3, "UU", false) && pay(g, p, 3, "UU", false)?) {
+        if !pay_pact(g, p, 3, "UU", "Pact of Negation")? {
             crate::glog!(g, "  {} can't pay for Pact of Negation and loses", g.player(p).name);
             lose_to_pact(g, p)?;
             break;
@@ -1003,7 +1011,7 @@ pub fn turn_start(g: &mut Game, p: PlayerId) -> Res {
     }
     let debts = std::mem::take(&mut g.player_mut(p).pact_debts);
     for (generic, pips) in debts {
-        if !(can_pay(g, p, generic, &pips, false) && pay(g, p, generic, &pips, false)?) {
+        if !pay_pact(g, p, generic, &pips, "a pact")? {
             crate::glog!(g, "  {} can't pay for a pact and loses", g.player(p).name);
             lose_to_pact(g, p)?;
             break;
@@ -1019,6 +1027,17 @@ pub fn turn_start(g: &mut Game, p: PlayerId) -> Res {
         }
     }
     Ok(())
+}
+
+/// a pact's "pay at your next upkeep, or lose": a person is asked (and may tap for it); false: not paid
+fn pay_pact(g: &mut Game, p: PlayerId, generic: u32, pips: &str, what: &str) -> Res<bool> {
+    use crate::engine::mana::{can_pay, pay};
+    if crate::human::is_human(g, p) {
+        let cost = crate::human::mana::cost_text(generic, pips);
+        let prompt = format!("{what}: pay {cost}? If you don't, you lose the game.");
+        return crate::human::mana::pay_cost_ask(g, p, generic, pips, what, Some(prompt));
+    }
+    Ok(can_pay(g, p, generic, pips, false) && pay(g, p, generic, pips, false)?)
 }
 
 fn lose_to_pact(g: &mut Game, p: PlayerId) -> Res {

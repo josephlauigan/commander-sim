@@ -29,6 +29,7 @@ use crate::engine::zones::{discard_cards, land_to_hand};
 use crate::engine::zones::{draw, max_by};
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
+use crate::human::mana::{could_pay, may_pay};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::state::{Ctx, DataKey, Game, Val};
 use crate::sym::{Sym, intern};
@@ -243,26 +244,14 @@ pub fn unblockable_by(g: &Game, b: PermId, a: PermId) -> bool {
 
 /// Venomous Brutalizer: when it enters, you may pay {1}{G}; if you do, proliferate
 fn brutalizer_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
-    if m != src {
-        return Ok(());
-    }
-    if crate::human::is_human(g, p) {
-        if crate::human::defense::can_pay(g, p, 1, "G")
-            && trigger_window(g, p, Some(src), "pay {1}{G}: proliferate", None)?
-            && crate::human::defense::may_pay(g, p, 1, "G", "Venomous Brutalizer", "Pay {1}{G} to proliferate?")?
-        {
-            super::common::proliferate(g, p, 1)?;
-        }
-        return Ok(());
-    }
-    if !can_pay(g, p, 1, "G", false) {
+    if m != src || !could_pay(g, p, 1, "G") {
         return Ok(());
     }
     let (total, _) = doubling_gain(g, p);
     let poison = g.opps(p).any(|q| g.player(q).poison > 0);
-    if (total > 0 || poison)
+    if (crate::human::is_human(g, p) || total > 0 || poison)
         && trigger_window(g, p, Some(src), "pay {1}{G}: proliferate", None)?
-        && crate::engine::mana::pay(g, p, 1, "G", false)?
+        && may_pay(g, p, &[(1, "G")], "Venomous Brutalizer, proliferate")?.is_some()
     {
         super::common::proliferate(g, p, 1)?;
     }
@@ -1118,7 +1107,7 @@ fn kura_dies(g: &mut Game, _src: Src, m: PermId, _cause: Sym) -> Res {
         }
         crate::engine::tutors::shuffle_library(g, p);
     } else {
-        let x = g.player(p).lands.len() as i32;
+        let x = crate::impls::lands::count(g, p) as i32;
         let mut spec = crate::engine::zones::Tokens::new(1, x);
         spec.tgh = Some(x);
         spec.color = Some(crate::cards::Colors::from_letters("G"));

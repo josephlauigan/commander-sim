@@ -1,4 +1,5 @@
 # card | [fixture] or [deferred] reason (how to read and extend this list: the header of tests/enters_census.rs)
+Abundant Growth | [fixture] the census casts an Aura at PermId(0), which is no land in this fixture: it does not enter, so its draw-on-enters is not exercised (tests/fix_mana_sources.rs casts it on a land and asserts the draw)
 Aesi, Tyrant of Gyre Strait | [fixture] No land enters after this permanent is installed; its landfall guard is not exercised.
 Animate Dead | [deferred] Generic permanent cast returns before the Rean tag resolver; this entry path models no reanimation payload even without Elesh. Dedicated reanimation-plan coverage is outside this census.
 Archon of Sun's Grace | [fixture] No qualifying subsequent entrant after this source; guard not exercised: Constellation — Whenever an enchantment you control enters, create a 2/2 white Pegasus creature token with flying.

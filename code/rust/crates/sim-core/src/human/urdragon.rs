@@ -86,7 +86,7 @@ pub fn cube_choose(
                 return false;
             }
             let (n, _) = crate::engine::mana::cost_of_free(g, p, c);
-            n == 0 || mana::can_tap_to_pay(g, p, n, "")
+            n == 0 || mana::can_tap_to_pay_for(g, p, c, n, "")
         })
         .collect();
     if ok.is_empty() {
@@ -102,7 +102,7 @@ pub fn cube_choose(
     let (n, _) = crate::engine::mana::cost_of_free(g, p, c);
     if n > 0 {
         let q = format!("Cosmic Cube: pay {{{n}}} (a cost increase) to cast {} free?", cards_name(g, c));
-        if !mana::pay_tax_ask(g, p, n, "a cost increase", Some(q))? {
+        if !mana::pay_tax_for(g, p, c, n, "a cost increase", Some(q))? {
             return Ok(None);
         }
     }

@@ -6,12 +6,13 @@ use crate::engine::choice::{Slot, Spec, Tgt, TrigChoice};
 use crate::engine::mana::{can_pay, pay};
 use crate::engine::repl;
 use crate::engine::stack::may_target_window;
-use crate::engine::stack::may_window_ask;
+use crate::engine::stack::trigger_window;
 use crate::engine::values::colors_of;
 use crate::engine::values::{epow, pval, untargetable};
 use crate::engine::zones::{die, draw, max_by};
 use crate::flow::Res;
 use crate::hooks::{Action, Event, Opt, Registry, Src};
+use crate::human::mana::{could_pay, may_pay_asking};
 use crate::ids::{PermId, PlayerId};
 use crate::state::Game;
 use crate::tag::Tag;
@@ -140,22 +141,21 @@ fn derevi_hit(g: &mut Game, src: Src, p: PlayerId, _a: PermId, d: PlayerId, _dmg
 /// **Emiel the Blessed**: {3}: blink another creature you control (compiled from the Oracle text). Whenever another
 /// creature you control enters, you may pay {G/W} (paid with W, else G) to put a +1/+1 counter on it (two if it is a
 /// Unicorn). The AI pays whenever it can spare the mana.
+const EMIEL_ASK: &str = "Emiel the Blessed: pay {G/W} for a +1/+1 counter?";
+
 fn emiel_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     // (no `live(src)` test: a triggered ability exists apart from its source, CR 113.7a; `hooked` already left out a source that was
     // gone as the creature entered)
     if m == src || p != owner(g, src) || !live(g, m) || !g.is_creature(m) || owner(g, m) != p {
         return Ok(());
     }
-    let col = if can_pay(g, p, 0, "W", false) {
-        "W"
-    } else if can_pay(g, p, 0, "G", false) {
-        "G"
-    } else {
+    if !could_pay(g, p, 0, "W") && !could_pay(g, p, 0, "G") {
         return Ok(());
-    };
-    // ("you may pay": a person is asked at resolution; for the AI this is `trigger_window`, its value test above)
-    let ask = "Emiel the Blessed: pay {G/W} for a +1/+1 counter?";
-    if !may_window_ask(g, p, Some(src), "pay {G/W} for a +1/+1 counter", None, ask)? || !pay(g, p, 0, col, false)? {
+    }
+    // ("you may pay": a person is asked at resolution; the AI pays whenever it can)
+    if !trigger_window(g, p, Some(src), "pay {G/W} for a +1/+1 counter", None)?
+        || may_pay_asking(g, p, &[(0, "W"), (0, "G")], "Emiel the Blessed, a +1/+1 counter", Some(EMIEL_ASK))?.is_none()
+    {
         return Ok(());
     }
     let n = if crate::engine::values::has_type(g, m, "unicorn") { 2 } else { 1 };
@@ -195,12 +195,6 @@ fn selvala_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
         draw(g, p, 1, false)?;
     }
     Ok(())
-}
-
-fn selvala_mana(g: &Game, p: PlayerId, _m: PermId) -> u32 {
-    let x =
-        g.player(p).perms.iter().filter(|&&y| live(g, y) && g.is_creature(y)).map(|&y| epow(g, y)).max().unwrap_or(0);
-    (x - 1).max(0) as u32
 }
 
 // ================================================================== Agatha's Soul Cauldron
@@ -294,7 +288,6 @@ pub fn register(r: &mut Registry, db: &crate::cards::CardDb) -> Result<(), Strin
     *c = c.enter_queues(Event::TokensEnter); // queues the real triggers once per token; blanked as a trigger
     let c = r.card(db, "Selvala, Heart of the Wilds")?;
     c.etb = Some(selvala_etb);
-    c.dyn_mana_perm = Some(selvala_mana);
     r.card(db, "Agatha's Soul Cauldron")?.options = Some(cauldron_options);
     r.card(db, "Deadpool, Trading Card")?.options = Some(deadpool_options);
     Ok(())

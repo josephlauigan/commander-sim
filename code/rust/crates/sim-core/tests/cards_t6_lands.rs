@@ -74,7 +74,7 @@ fn gemstone_caverns_makes_colourless_unless_it_has_a_luck_counter() {
     assert!(u[0].cols.is_empty(), "{{T}}: Add {{C}}");
     g.perm_mut(l).data.set(DataKey::Counters, Val::Int(1)); // a luck counter
     let u = mana::mana_units(&g, P0, false);
-    assert_eq!(u[0].cols, g.player(P0).ident, "with a luck counter: one mana of any colour");
+    assert_eq!(u[0].cols, sim_core::cards::Colors::ALL, "with a luck counter: one mana of any colour");
     assert_eq!(u[0].amt, 1);
 }
 
@@ -89,7 +89,12 @@ fn abstergo_taps_for_colourless_and_filters_one_mana_into_any_colour() {
     let u = mana::mana_units(&g, P0, false);
     assert_eq!(u.len(), 2);
     assert_eq!(u.iter().map(|x| x.amt).sum::<u32>(), 2, "one mana per land");
-    assert!(u.iter().any(|x| x.cols == g.player(P0).ident), "{{1}},{{T}}: one mana of any colour");
+    let l = g.player(P0).lands[0];
+    assert_eq!(
+        mana::land_colors_with_board(&g, P0, l),
+        sim_core::cards::Colors::ALL,
+        "{{1}},{{T}}: one mana of any colour"
+    );
 }
 
 #[test]
@@ -275,7 +280,12 @@ fn mycosynth_gardens_is_colourless_alone_and_filters_with_another_land() {
     lands(&mut g, P0, "Forest", 1, false);
     let u = mana::mana_units(&g, P0, false);
     assert_eq!(u.iter().map(|x| x.amt).sum::<u32>(), 2);
-    assert!(u.iter().any(|x| x.cols == g.player(P0).ident), "{{1}},{{T}}: one mana of any colour");
+    let l = g.player(P0).lands[0];
+    assert_eq!(
+        mana::land_colors_with_board(&g, P0, l),
+        sim_core::cards::Colors::ALL,
+        "{{1}},{{T}}: one mana of any colour"
+    );
     // two filters and no other land: still colourless (nothing real pays the {1})
     let mut g = pod();
     lands(&mut g, P0, "The Mycosynth Gardens", 1, false);

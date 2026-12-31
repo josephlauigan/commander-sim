@@ -939,7 +939,7 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
 // ================================================================== Temple of the False God
 /// **Temple of the False God**: {T}: Add {C}{C}. Activate only if you control five or more lands
 fn temple_mana(g: &Game, p: PlayerId, _l: crate::ids::PermId) -> u32 {
-    if g.player(p).lands.len() >= 5 { 2 } else { 0 }
+    if crate::impls::lands::count(g, p) >= 5 { 2 } else { 0 }
 }
 
 pub fn register_temple(r: &mut Registry, db: &CardDb) -> Result<(), String> {

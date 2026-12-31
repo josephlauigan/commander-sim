@@ -466,7 +466,7 @@ fn is_legend_creature(g: &Game, c: CardId) -> bool {
 /// taps for mana without help: Selvala, or a legendary mana creature (not Shang-Chi: his mana only pays creature abilities)
 fn natural_source(g: &Game, c: CardId) -> bool {
     let d = g.db.get(c);
-    &*d.name == SELVALA || d.tags.str(Tag::Dork).is_some_and(|k| k != "C")
+    &*d.name == SELVALA || (&*d.name != SHANG && d.tags.str(Tag::Dork).is_some_and(|k| k != "C"))
 }
 
 fn pb_cd(g: &Game, m: PermId) -> Option<CardId> {
@@ -1340,7 +1340,7 @@ fn blue_land(g: &Game, p: PlayerId) -> bool {
     g.player(p).lands.iter().any(|&l| {
         g.perm(l).on_bf
             && !matches!(cname(g, g.perm(l).card()), CRADLE | GATES | super::t6_green2::RITES)
-            && crate::engine::mana::land_colors_now(g, p, l).has('U')
+            && crate::engine::mana::land_colors_added(g, p, l).has('U')
     })
 }
 

@@ -823,27 +823,24 @@ static SORIN_ABS: [WalkerAb; 3] = [
 ];
 
 // ------------------------------------------------------------------ Twilight Prophet
-/// p's permanents: the battlefield's, the lands and the Treasure / Clue / Food / Blood tokens
-fn permanents(g: &Game, p: PlayerId) -> u32 {
-    let pl = g.player(p);
-    let lands = pl.lands.iter().filter(|l| !pl.perms.contains(l)); // (an animated land is in both lists)
-    let perms = pl.perms.iter().chain(lands).filter(|&&m| live(g, m)).count() as u32;
-    perms + crate::engine::values::artifact_tokens(g, p)
-}
-
-/// ascend: the city's blessing once you control ten permanents (kept on the Prophet)
+/// ascend: the city's blessing once you control ten permanents (`lands::city_blessing`)
 fn prophet_sba(g: &mut Game, src: Src) -> Res {
-    if live(g, src) && !g.perm(src).data.truthy(DataKey::Blessing) && permanents(g, owner(g, src)) >= 10 {
+    if live(g, src)
+        && !g.perm(src).data.truthy(DataKey::Blessing)
+        && crate::impls::lands::city_blessing(g, owner(g, src))
+    {
         g.perm_mut(src).data.set(DataKey::Blessing, Val::Bool(true));
-        crate::glog!(g, "    {} gets the city's blessing (Twilight Prophet)", g.player(owner(g, src)).name);
     }
     Ok(())
 }
 
 /// your upkeep with the blessing: the top card to hand; each opponent loses its mana value, you gain that much
 fn prophet_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
-    let blessed = g.perm(src).data.truthy(DataKey::Blessing) || permanents(g, p) >= 10;
-    if p != owner(g, src) || !live(g, src) || !blessed || g.player(p).library.is_empty() {
+    if p != owner(g, src)
+        || !live(g, src)
+        || !crate::impls::lands::city_blessing(g, p)
+        || g.player(p).library.is_empty()
+    {
         return Ok(());
     }
     if !trigger_window(g, p, Some(src), "reveal the top card: to hand, drain its mana value", None)? {
@@ -900,21 +897,9 @@ fn socialite_tokens(g: &mut Game, src: Src, p: PlayerId, toks: &[PermId]) -> Res
 }
 
 // ------------------------------------------------------------------ Voldaren Estate
-fn paying_vampire(g: &Game) -> bool {
-    crate::engine::mana::paying(g).is_some_and(|c| vampire_card(g, c))
-}
-
 /// {C}, or (paying 1 life) any colour, spent only on a Vampire spell
 fn estate_cols(g: &Game, p: PlayerId, _l: PermId) -> Colors {
-    let paying = restr_ok(g, p, Restr::Subtype("vampire")) && crate::impls::lands::may_pay(g, p, 1);
-    if paying { g.player(p).ident } else { Colors::NONE }
-}
-
-fn estate_tap(g: &mut Game, p: PlayerId, _l: PermId, _n: u32) -> Res {
-    if paying_vampire(g) {
-        lose_life(g, p, 1, Some(p), "life", Some(false))?;
-    }
-    Ok(())
+    if restr_ok(g, p, Restr::Subtype("vampire")) { Colors::ALL } else { Colors::NONE }
 }
 
 fn estate_cost(g: &Game, p: PlayerId) -> u32 {
@@ -1079,7 +1064,6 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     if has(ESTATE) {
         let c = r.card(db, ESTATE)?;
         c.land_cols = Some(estate_cols);
-        c.on_tap_land = Some(estate_tap);
         c.land_options = Some(estate_options);
     }
     if has(BLOODLETTER) {

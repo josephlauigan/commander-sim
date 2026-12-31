@@ -86,6 +86,12 @@ fn outlet_discards(g: &Game, p: PlayerId, held: u32) -> Vec<CardId> {
     hand_proper(g, p).into_iter().filter(|&c| is_spare_after(g, p, c, held)).collect()
 }
 
+/// the card the AI would discard to Bog Witch's {B} while it pays for `keep`
+pub(crate) fn spare_discard(g: &Game, p: PlayerId, keep: Option<CardId>) -> Option<CardId> {
+    let ok: Vec<CardId> = outlet_discards(g, p, 1).into_iter().filter(|&c| Some(c) != keep).collect();
+    (!ok.is_empty()).then(|| pick_discards(g, p, &ok, 1)[0])
+}
+
 /// the cards Gix's ability discards: the spare cards of the hand, after the {4}{B}{B}{B} is paid, so a madness card is
 /// spare only when the mana left pays for it
 pub fn gix_discards(g: &Game, p: PlayerId) -> Vec<CardId> {

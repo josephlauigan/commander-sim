@@ -23,6 +23,7 @@ use crate::engine::zones::{
 };
 use crate::flow::Res;
 use crate::hooks::{Action, Assign, Event, Opt, Registry, Src};
+use crate::human::mana::may_pay;
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::state::{CopyExc, CopyOf, Ctx, DataKey, Game, PermData, Val};
 use crate::sym::Sym;
@@ -1062,10 +1063,10 @@ pub fn yawg_defend(g: &mut Game, src: Src, d: PlayerId, p: PlayerId, atk: &[Perm
 
 /// shadow; returns for B when another creature of yours dies
 fn traitor(g: &mut Game, c: CardId, p: PlayerId, _m: PermId) -> Res {
-    if g.player(p).gy.contains(&c) && can_pay(g, p, 0, "B", false) {
-        if !pay(g, p, 0, "B", false)? {
-            return Ok(()); // it stays in the graveyard
-        }
+    if g.player(p).gy.contains(&c)
+        && may_pay(g, p, &[(0, "B")], "Nether Traitor, return it")?.is_some()
+        && g.player(p).gy.contains(&c)
+    {
         remove_card(&mut g.player_mut(p).gy, c);
         enter(g, p, c, Enter::default())?;
     }

@@ -1,7 +1,7 @@
 //! The cards of the Vivi Ornitier cEDH benchmark list that the simulator lacked or modelled wrongly (part A: the cards
 //! and rules; no deck plan). Each works for the AI and for a person.
 //!
-//! - **Vivi Ornitier**: her cast trigger (the mana ability is not built).
+//! - **Vivi Ornitier**: her cast trigger (the {0} mana ability is `engine::activation`'s).
 //! - **Ophidian Eye**: Curiosity with flash (`impls::yshtola`'s trigger).
 //! - **Tandem Lookout**: soulbond; the paired creatures draw a card whenever they deal damage to an opponent.
 //! - **Niv-Mizzet, Visionary**: noncombat damage your sources deal to opponents draws that many cards.

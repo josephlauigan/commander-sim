@@ -1485,7 +1485,7 @@ pub fn line_enabled_by(g: &Game, p: PlayerId, r: CardId, after: &[crate::engine:
             continue;
         }
         let (gn, pips) = mana_need(g, p, cmb, &casts);
-        if can_pay(g, p, gn, &pips, false) || crate::engine::mana::plan_pay(g, after, gn, &pips).is_none() {
+        if can_pay(g, p, gn, &pips, false) || !crate::engine::mana::can_plan(g, after, gn, &pips) {
             continue;
         }
         if crate::impls::t6_plans::go_rules(g, p) && !crate::ai::t6_table::go_ok(g, p, cmb.name) {
@@ -1586,7 +1586,10 @@ pub(crate) fn mana_for_lines(g: &Game, p: PlayerId) -> Vec<CardId> {
                 v.push(land_card_unit(g, p, c));
                 if drop_now && units_pay_with_rituals(g, p, &v, gn, &pips, &skip) {
                     now.push(c);
-                } else if !land_in_hand && next < total && next + land_card_unit(g, p, c).amt >= total {
+                } else if !land_in_hand
+                    && next < total
+                    && next + crate::engine::mana::net_amt(g, &v, &v[u.len()]) >= total
+                {
                     later.push(c);
                 }
             } else if rock || ritual_out(g, p, c).is_some() {
@@ -1655,6 +1658,37 @@ pub fn combo_imp(g: &Game, p: PlayerId, c: CardId) -> f64 {
         }
     }
     0.0
+}
+
+/// the creatures whose combo taps them the turn they arrive ({T} or {Q}: summoning sickness stops both, rule 302.6).
+/// No modeled combo needs the cast creature itself to attack without haste (the copies that attack are hasty)
+const TAPS_AT_ONCE: [&str; 9] = [
+    "Krenko, Mob Boss",
+    "Brass Squire",
+    "Jaxis, the Troublemaker",
+    "Marwyn, the Nurturer",
+    "Priest of Titania",
+    "Elvish Archdruid",
+    "Circle of Dreams Druid",
+    "Bloom Tender",
+    "Doctor Doom, Unrivaled",
+];
+
+/// Does the creature spell c, paid with `generic` and `pips`, complete a combo that needs it to have haste?
+pub(crate) fn combo_needs_haste(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> bool {
+    let name = name_of(g, c);
+    // (Jaxis blitzed, {1}{R}, has haste as she is)
+    let blitz = name == "Jaxis, the Troublemaker" && generic == 1 && pips == "R";
+    if blitz || !TAPS_AT_ONCE.contains(&name) || combo_imp(g, p, c) < 9.0 {
+        return false;
+    }
+    // (haste from elsewhere: Shang-Chi, a Fervor)
+    let mut h = g.clone();
+    let m = h.new_perm(p, Some(c), crate::sym::intern(""), 0, 0);
+    h.perm_mut(m).on_bf = true;
+    h.player_mut(p).perms.push(m);
+    h.bf_ver += 1;
+    crate::engine::combat::tap_sick(&h, m)
 }
 
 thread_local! {
@@ -2858,12 +2892,17 @@ fn oracle_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     Ok(())
 }
 
+/// would casting card c win the game by its own enters ability (Thassa's Oracle and a small enough library)?
+pub fn wins_on_its_own(g: &Game, p: PlayerId, c: CardId) -> bool {
+    &*g.db.get(c).name == "Thassa's Oracle" && oracle_devotion(g, p) + 2 >= g.player(p).library.len()
+}
+
 /// Thassa's Oracle: cast when it wins on its own
-fn oracle_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
+fn oracle_prio(g: &Game, p: PlayerId, c: CardId) -> i32 {
     if super::doomsday::hold_oracle(g, p) {
         return 0; // the pile waits for Silence first
     }
-    if oracle_devotion(g, p) + 2 >= g.player(p).library.len() { 85 } else { 0 }
+    if wins_on_its_own(g, p, c) { 85 } else { 0 }
 }
 
 /// a fresh Celebrant each combat: infinite combats

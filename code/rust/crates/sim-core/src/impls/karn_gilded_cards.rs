@@ -709,7 +709,7 @@ fn tiller_lands(g: &Game, p: PlayerId) -> Vec<(CardId, bool)> {
 /// the colours a land card taps for (its tag: 'A' is the deck's whole identity, 'C' none)
 fn tiller_land_colours(g: &Game, p: PlayerId, c: CardId) -> Colors {
     match g.db.get(c).tags.str(Tag::C).unwrap_or("C") {
-        "A" => g.player(p).ident,
+        "A" | "I" => g.player(p).ident,
         "C" => Colors::NONE,
         s => Colors::from_letters(s),
     }
@@ -773,8 +773,11 @@ fn tiller_dies(g: &mut Game, src: Src, m: PermId, _cause: Sym) -> Res {
             None => return Ok(()),
         }
     } else {
-        let made =
-            g.player(p).lands.iter().fold(Colors::NONE, |a, &l| a.union(crate::engine::mana::land_colors_now(g, p, l)));
+        let made = g
+            .player(p)
+            .lands
+            .iter()
+            .fold(Colors::NONE, |a, &l| a.union(crate::engine::mana::land_colors_added(g, p, l)));
         let hand_full = !crate::engine::turn::no_max_hand(g, p)
             && crate::engine::values::hand_proper(g, p).len() > TILLER_HAND_LIMIT;
         let best = lands
@@ -995,13 +998,13 @@ fn rk_land_worth(g: &Game, l: PermId) -> f64 {
     if crate::impls::lands::KEY_LANDS.contains(&&*d.name) || d.tags.int(Tag::Amt).unwrap_or(1) >= 2 {
         v += RK_LAND_KEY;
     }
-    let mine = crate::engine::mana::land_colors_now(g, q, l);
+    let mine = crate::engine::mana::land_colors_with_board(g, q, l);
     let others = g
         .player(q)
         .lands
         .iter()
         .filter(|&&y| y != l)
-        .fold(Colors::NONE, |a, &y| a.union(crate::engine::mana::land_colors_now(g, q, y)));
+        .fold(Colors::NONE, |a, &y| a.union(crate::engine::mana::land_colors_with_board(g, q, y)));
     let ident = g.player(q).ident;
     v + RK_LAND_SOLE * "WUBRG".chars().filter(|&c| ident.has(c) && mine.has(c) && !others.has(c)).count() as f64
 }

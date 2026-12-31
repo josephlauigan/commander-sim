@@ -967,8 +967,11 @@ pub fn teferis_protection(g: &mut Game, p: PlayerId) {
     for m in perms {
         g.perm_mut(m).phased = true;
     }
+    // (lands phase out too; they are left tapped as well, so nothing that only asks whether a land is untapped uses one)
     for l in lands {
-        g.perm_mut(l).tapped = true;
+        let x = g.perm_mut(l);
+        x.phased = true;
+        x.tapped = true;
     }
     if !g.control_links.is_empty() {
         crate::engine::control::end_links(g);
@@ -3249,7 +3252,7 @@ pub fn landfall(g: &mut Game, p: PlayerId) -> Res {
 /// the landfall event of one land of p's, already swept by `lands_entered`; `land` is its cause
 pub(crate) fn landfall_of(g: &mut Game, p: PlayerId, land: Option<PermId>) -> Res {
     let inline =
-        (has(g, p, Tag::Landfall2) || g.player(p).lands.iter().any(|&l| card_tag(g, l, Tag::Fotd))).then_some(p);
+        (has(g, p, Tag::Landfall2) || crate::impls::lands::controlled(g, p).any(|l| card_tag(g, l, Tag::Fotd))).then_some(p);
     let copies = hooks::listener_copies_for(g, Event::Landfall, "landfall", land, inline);
     let passes = 1 + copies.iter().copied().max().unwrap_or(0);
     // one landfall event: no queued trigger of it resolves before every pass has triggered (CR 603.3), so what an
@@ -3302,7 +3305,7 @@ fn landfall_once(g: &mut Game, p: PlayerId, pass: i32, copies: &[i32], land: Opt
         }
         crate::impls::trostani_misc::retreat_ai(g, p)?; // Felidar Retreat: the AI chooses a mode (Cat, or counters)
     }
-    let lands = g.player(p).lands.clone();
+    let lands: Vec<PermId> = crate::impls::lands::controlled(g, p).collect();
     let fields = lands.iter().filter(|&&l| g.db.get(g.perm(l).card()).tag(Tag::Fotd)).count();
     let mut names: Vec<CardId> = lands.iter().map(|&l| g.perm(l).card()).collect();
     names.sort();

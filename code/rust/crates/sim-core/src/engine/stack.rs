@@ -3548,7 +3548,7 @@ fn pact_affordable(g: &Game, q: PlayerId) -> bool {
     if !crate::impls::t6_plans::is_t6(g, q) {
         return lands >= 5;
     }
-    let blue = g.player(q).lands.iter().filter(|&&l| crate::engine::mana::land_colors_now(g, q, l).has('U')).count();
+    let blue = g.player(q).lands.iter().filter(|&&l| crate::engine::mana::land_colors_added(g, q, l).has('U')).count();
     lands >= 5 * (1 + g.player(q).pacts as usize) && blue >= 2
 }
 
@@ -4491,8 +4491,9 @@ fn resolve_counter_with(
     } else {
         soft
     };
-    if soft > 0 && can_pay(g, p, owed as u32, "", false) {
-        // Spell Pierce / Mystic Confluence: pay and it resolves (a person may decline)
+    // Spell Pierce / Mystic Confluence: pay and it resolves (a person may decline, and is asked whenever their pool and
+    // untapped sources can pay: `pay_tax`)
+    if soft > 0 && (crate::human::is_human(g, p) || can_pay(g, p, owed as u32, "", false)) {
         let ctr_name = g.db.get(ctr).name.to_string();
         let paid = if crate::human::is_human(g, p) {
             crate::human::choices::pay_tax(g, p, soft as u32, &ctr_name)?

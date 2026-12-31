@@ -27,7 +27,7 @@ use crate::engine::cast::castable;
 use crate::engine::combat::{can_block, first_strike, has_haste, kw};
 use crate::engine::life::gain;
 use crate::engine::mana::{
-    can_pay, can_pay_price, can_pay_spell, cost_of, cost_of_alt, land_colors_now, pay, pay_price, pay_spell,
+    can_pay, can_pay_price, can_pay_spell, cost_of, cost_of_alt, land_colors_added, pay, pay_price, pay_spell,
 };
 use crate::engine::removal::{apply_removal, legal_targets};
 use crate::engine::repl;
@@ -733,7 +733,7 @@ fn opposition_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
         }
         let d = g.db.get(g.perm(l).card());
         let amt = d.tags.int(Tag::Amt).filter(|&v| v != 0).unwrap_or(1);
-        srcs.push((amt as f64 + 0.1 * land_colors_now(g, p, l).count() as f64, Tapped::Land(l), d.name.to_string()));
+        srcs.push((amt as f64 + 0.1 * land_colors_added(g, p, l).count() as f64, Tapped::Land(l), d.name.to_string()));
     }
     srcs.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap_or(std::cmp::Ordering::Equal)); // stable: Python's key=-x[0]
     for (tapper, (_, what, name)) in use_.into_iter().zip(srcs) {
@@ -870,7 +870,7 @@ fn hub_spare(g: &Game, p: PlayerId) -> i32 {
 
 /// {T}: {C}, or pay {E} for any colour (energy that Static Prison needs is kept)
 fn hub_cols(g: &Game, p: PlayerId, _l: PermId) -> Colors {
-    if hub_spare(g, p) > 0 { g.player(p).ident } else { Colors::NONE }
+    if hub_spare(g, p) > 0 { Colors::ALL } else { Colors::NONE }
 }
 
 fn hub_tap(g: &mut Game, p: PlayerId, _l: PermId, _used: u32) -> Res {
@@ -2126,12 +2126,14 @@ fn patriarch_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     let (t, n) = unpack(arg);
     let (t, n) = (PermId(t), n as usize);
     let mut did = false;
+    use crate::engine::mana::for_ability;
     for _ in 0..n {
-        if !controls(g, p, src) || !on_bf(g, t) || !can_pay(g, p, 2, "B", false) {
+        // (each activation's cost is an ability's own: the payment before it closed the context)
+        if !controls(g, p, src) || !on_bf(g, t) || !for_ability(g, src, |g| can_pay(g, p, 2, "B", false)) {
             break;
         }
         let Some(cost) = patriarch_costs(g, p, src, 1).and_then(|v| v.first().copied()) else { break };
-        if !pay(g, p, 2, "B", false)? {
+        if !for_ability(g, src, |g| pay(g, p, 2, "B", false))? {
             return Ok(false);
         }
         match cost {

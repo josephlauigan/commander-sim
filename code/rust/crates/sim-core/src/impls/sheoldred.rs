@@ -245,10 +245,7 @@ fn fate_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
 /// these lists, so the check at resolution is exact), then each opponent sacrifices a creature, or with the blessing
 /// half the creatures they control, rounded up
 fn vona_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
-    let city = g.player(p).perms.len() + g.player(p).lands.len() >= 10;
-    if city {
-        crate::glog!(g, "    {} has the city's blessing", pname(g, p));
-    }
+    let city = crate::impls::lands::city_blessing(g, p);
     for q in g.opps(p).collect::<Vec<_>>() {
         let n = if city {
             let cr = g.player(q).perms.iter().filter(|&&m| g.is_creature(m) && !g.perm(m).phased).count();

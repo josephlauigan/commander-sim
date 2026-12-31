@@ -865,7 +865,7 @@ fn wave_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 // ------------------------------------------------------------------ Avengers Tower
 /// {T}: {C}, or one mana of any colour spent only on a Hero spell (or an ability of a Hero source)
 fn tower_cols(g: &Game, p: PlayerId, _l: PermId) -> Colors {
-    if restr_ok(g, p, Restr::Subtype("hero")) { g.player(p).ident } else { Colors::NONE }
+    if restr_ok(g, p, Restr::Subtype("hero")) { Colors::ALL } else { Colors::NONE }
 }
 
 /// {4},{T}: look at the top three cards; a Hero card may go to your hand, the rest to the bottom

@@ -56,10 +56,7 @@ pub fn blue_pitch(g: &Game, p: PlayerId, card: CardId) -> Vec<CardId> {
 
 /// the Islands p controls (Daze)
 pub fn islands(g: &Game, p: PlayerId) -> Vec<PermId> {
-    g.player(p)
-        .lands
-        .iter()
-        .copied()
+    crate::impls::lands::controlled(g, p)
         .filter(|&l| crate::engine::chars::land_types(g, l).has('U')) // layer 4: Leyline of the Guildpact
         .collect()
 }
@@ -162,6 +159,7 @@ pub fn pay_alt_cost(g: &mut Game, p: PlayerId, card: CardId, spell: Option<CardI
                 let prompt = "Daze: return which Island to your hand?";
                 l = is[crate::human::choices::choose_one(g, p, "target", prompt, &labels)?];
             }
+            crate::impls::lands::unanimate(g, p, l);
             crate::engine::turn::remove_land(g, p, l, Some(crate::engine::zones::Zone::Hand));
         }
         "Flare of Denial" => {

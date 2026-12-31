@@ -122,7 +122,7 @@ fn lands_pt(g: &Game, m: PermId) -> (i32, i32) {
     if !has_mark(g, m, LANDS_PT) {
         return (0, 0);
     }
-    let n = g.player(owner(g, m)).lands.len() as i32;
+    let n = crate::impls::lands::count(g, owner(g, m)) as i32;
     (n, n)
 }
 
@@ -208,7 +208,7 @@ fn loot_extra(g: &Game, src: Src, p: PlayerId) -> i32 {
 /// the creature cards Loot may put onto the battlefield: mana value up to the lands p controls
 fn loot_fits(g: &Game, p: PlayerId, c: CardId) -> bool {
     let d = g.db.get(c);
-    d.creature && d.cmc as usize <= g.player(p).lands.len()
+    d.creature && d.cmc as usize <= crate::impls::lands::count(g, p)
 }
 
 /// {4}{G}{G}, {T}: used with the mana to spare (a main phase with nothing better, or the end-of-turn window)
@@ -324,8 +324,8 @@ fn wrenn_tree(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
         g,
         "    {} creates a {}/{} Treefolk with reach",
         pname(g, p),
-        g.player(p).lands.len(),
-        g.player(p).lands.len()
+        crate::impls::lands::count(g, p),
+        crate::impls::lands::count(g, p)
     );
     Ok(())
 }

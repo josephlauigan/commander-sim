@@ -10,7 +10,6 @@ use super::partials::{pack, unpack};
 use crate::cards::CardDb;
 use crate::engine::hooks as eh;
 use crate::engine::mana::{can_pay, can_pay_price, can_pay_spell, pay, pay_spell};
-use crate::engine::pool::Kind;
 use crate::engine::stack::trigger_window;
 use crate::engine::turn::remove_land;
 use crate::engine::zones::min_by;
@@ -138,16 +137,12 @@ fn oboro_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
 }
 
 // ================================================================== Badgermole Cub
-/// **Badgermole Cub** ({1}{G}, 2/2): "whenever you tap a creature for mana, add an additional {G}" (a floating {G}
-/// each time one of your creatures is tapped for mana, for each Cub; Gaea's Cradle is a land, not a creature, so it
-/// does not count unless it is earthbent). The planner does not count the extra {G} when it plans a payment; it floats
-/// afterwards. "When this creature enters, earthbend 1": `cub_etb`.
-fn cub_tapped(g: &mut Game, src: Src, p: PlayerId, m: PermId, _n: u32) -> Res {
-    if live(g, src) && owner(g, src) == p && g.is_creature(m) {
-        g.player_mut(p).mana.add(Kind::G, 1);
-        crate::glog!(g, "    Badgermole Cub adds an additional {{G}}");
-    }
-    Ok(())
+/// **Badgermole Cub** ({1}{G}, 2/2): "whenever you tap a creature for mana, add an additional {G}": extra mana on the
+/// creature's mana unit, once per Cub (`mana::adjust_mana`; Gaea's Cradle is a land, not a creature, so it gets none
+/// unless it is earthbent). This hook only keeps the Cub in `g.hooks`. "When this creature enters, earthbend 1":
+/// `cub_etb`.
+fn cub_hooked(_g: &Game, _src: Src, _p: PlayerId, _u: &[crate::engine::mana::Unit]) -> Vec<crate::engine::mana::Unit> {
+    vec![]
 }
 
 /// earthbend 1: target land you control becomes a 0/0 creature with haste that's still a land and gets a +1/+1
@@ -602,7 +597,7 @@ fn nantuko_landfall(g: &mut Game, src: Src, p: PlayerId) -> Res {
 pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     r.card(db, "Oboro Breezecaller")?.options = Some(oboro_options);
     let cub = r.card(db, "Badgermole Cub")?;
-    cub.mana_tapped = Some(cub_tapped);
+    cub.extra_mana = Some(cub_hooked);
     cub.etb = Some(cub_etb);
     r.card(db, "Earthcraft")?.options = Some(earthcraft_options);
     r.card(db, "Candelabra of Tawnos")?.options = Some(candelabra_options);

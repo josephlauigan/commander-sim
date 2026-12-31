@@ -14,6 +14,7 @@
 //! | combat.rs | ais.py: combat |
 //! | turn.rs | ais.py: lands, upkeep, end step, the turn, mulligans, a game |
 
+pub mod activation;
 pub mod altcost;
 pub mod cast;
 pub mod chars;
@@ -28,6 +29,7 @@ pub mod hooks;
 pub mod hybrid;
 pub mod life;
 pub mod mana;
+pub mod mana_search;
 pub mod pool;
 pub mod removal;
 pub mod repl;

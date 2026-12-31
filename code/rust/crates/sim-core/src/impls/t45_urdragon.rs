@@ -586,7 +586,7 @@ pub fn hoard_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> 
 // ================================================================== Haven of the Spirit Dragon
 /// {C}, or one mana of any colour for a Dragon creature spell
 fn haven_colors(g: &Game, p: PlayerId, _l: PermId) -> Colors {
-    if restr_ok(g, p, Restr::DragonCreature) { g.player(p).ident } else { Colors::NONE }
+    if restr_ok(g, p, Restr::DragonCreature) { Colors::ALL } else { Colors::NONE }
 }
 
 // ================================================================== Maelstrom of the Spirit Dragon
@@ -594,7 +594,7 @@ const MAELSTROM: &str = "Maelstrom of the Spirit Dragon";
 
 /// {C}, or one mana of any colour for a Dragon spell (or an Omen spell: none is modeled)
 fn maelstrom_colors(g: &Game, p: PlayerId, _l: PermId) -> Colors {
-    if restr_ok(g, p, Restr::Subtype("dragon")) { g.player(p).ident } else { Colors::NONE }
+    if restr_ok(g, p, Restr::Subtype("dragon")) { Colors::ALL } else { Colors::NONE }
 }
 
 /// the Dragon card in p's library an AI would fetch: the biggest body (`body_worth`) among those of mana value 4 to

@@ -53,7 +53,7 @@ use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::{castable, copy_spell, discard_worst};
 use crate::engine::life::{gain, lose_life};
 use crate::engine::mana::{
-    Source, Unit, can_pay, can_pay_price, can_pay_spell, cost_of, land_colors_now, mana_units, pay, pay_spell, plan_pay,
+    Source, Unit, can_pay, can_pay_price, can_pay_spell, cost_of, land_colors_added, mana_units, pay, pay_spell,
 };
 use crate::engine::removal::apply_removal;
 use crate::engine::stack::cast_window;
@@ -213,7 +213,8 @@ fn alarm_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
 // ================================================================== Mana Breach
 /// the land q returns to hand: a tapped one first, then the one making the fewest colours
 fn breach_land(g: &Game, q: PlayerId) -> Option<PermId> {
-    min_by(&g.player(q).lands, |l| (!g.perm(l).tapped) as i32 as f64 * 10.0 + land_colors_now(g, q, l).count() as f64)
+    let lands = crate::impls::lands::present(g, q);
+    min_by(&lands, |l| (!g.perm(l).tapped) as i32 as f64 * 10.0 + land_colors_added(g, q, l).count() as f64)
 }
 
 /// Whenever a player casts a spell, that player returns a land they control to its owner's hand.
@@ -237,7 +238,7 @@ fn breach_cast(g: &mut Game, src: Src, caster: PlayerId, _c: CardId) -> Res {
 /// more (blue on a tie)
 fn pathway_pick(g: &Game, p: PlayerId, l: PermId) -> char {
     let others: Vec<PermId> = g.player(p).lands.iter().copied().filter(|&x| x != l).collect();
-    let src = |c: char| others.iter().filter(|&&x| land_colors_now(g, p, x).has(c)).count() as i32;
+    let src = |c: char| others.iter().filter(|&&x| land_colors_added(g, p, x).has(c)).count() as i32;
     let need = |c: char| g.player(p).hand.iter().map(|&x| g.db.get(x).pips.chars().filter(|&y| y == c).count()).sum();
     let (u, gr): (i32, i32) = (src('U'), src('G'));
     let (nu, ng): (usize, usize) = (need('U'), need('G'));
@@ -659,7 +660,7 @@ fn creature_units(g: &Game, p: PlayerId) -> Vec<Unit> {
 
 /// p's creatures can pay this cost again and again (they untap each time, Intruder Alarm)
 fn creatures_pay(g: &Game, p: PlayerId, generic: u32, pips: &str) -> bool {
-    plan_pay(g, &creature_units(g, p), generic, pips).is_some()
+    crate::engine::mana::can_plan(g, &creature_units(g, p), generic, pips)
 }
 
 /// Intruder Alarm (on the battlefield, or cast from hand) + Shrieking Drake or Whitemane Lion in hand, whose cost p's
@@ -747,7 +748,7 @@ fn aura_piece(g: &Game, p: PlayerId) -> Option<(Vec<PermId>, Vec<CardId>)> {
 /// a creature of p's that taps for {U} now (not summoning sick)
 fn blue_creature(g: &Game, p: PlayerId, not: Option<PermId>) -> Option<PermId> {
     creature_units(g, p).into_iter().find_map(|w| match w.src {
-        Source::Perm(m) if w.cols.has('U') && Some(m) != not => Some(m),
+        Source::Perm(m) if w.colours().has('U') && Some(m) != not => Some(m),
         _ => None,
     })
 }

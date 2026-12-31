@@ -151,6 +151,8 @@ pub enum DataKey {
     /// Venat, Heart of Hydaelyn has transformed into Hydaelyn, the Mothercrystal
     Hydaelyn,
     Imprint,
+    /// the turn a once-each-turn mana ability was last used in (Foraging Wickermaw)
+    ManaUsed,
     /// a land that entered this turn ("in")
     In,
     Indestr,
@@ -1316,6 +1318,9 @@ pub struct Ctx {
     pub muld_type: Option<Sym>,
     /// Mizzix's Mastery overloaded
     pub overload: bool,
+    /// Arena of Glory's mana paid for it: a creature enters with haste (kept with the spell, gone when it leaves the
+    /// stack any other way; a copy has none)
+    pub hasty: bool,
     /// Toxic Deluge's X when a person chose it
     pub deluge_x: Option<i32>,
     /// Cyclonic Rift-style wipes of one player (rebuke): the player
@@ -1503,7 +1508,7 @@ pub(crate) fn same_for_trial(a: &Game, b: &Game) -> bool {
         garland, control_links, garland_list, marchesa_due, extra_turns, doomed_turn, jar_due, t45_due, beheld,
         t12_due, t12_batch, t12_valg, t12_void, t12_kept, t12_pass, t12_emissary, t12_gy, batch_dead_listeners,
         batch_entered, hooks, stack_pushes, force_stack_path, ttgt_full, discard_events, trig_copies, last_counter,
-        bounced_spell, unc_cast, confluence, chump_policy, trial_of_play, turn_ahead, theorist_drawn, cast_watch,
+        bounced_spell, unc_cast, haste_cast, confluence, chump_policy, trial_of_play, turn_ahead, theorist_drawn, cast_watch,
         jeska_mana, line_no_setup, breach_dry, search_from, dmg_marks, trig_orders, forced_attack,
         release_attack, animated, karn_anim, combo_spell, exile_intent, gifts_intent, plan_for, lattice_lock, coat,
         lineage, hybrid_paid, leyline_deck, monument_deck, deaths_turn, zur_due, resto_target, eot_returns, jailed,
@@ -1514,7 +1519,7 @@ pub(crate) fn same_for_trial(a: &Game, b: &Game) -> bool {
         work_cap, trials, search_n, search_work,
             // the call stack's (`ai::search::copy_of`; `dmg` is put to rest by its own `Clone`)
         resolving, dsl_depth, chatter_depth, blink_depth, sphinx_depth, cur_cast, cast_target, attach_to,
-        pay_for, sac_reserved, cleared, cast_depth, skip_etb, last_cast_etb, aura_put, no_fang, spent_keep, in_rtf,
+        pay_for, paying_ability, sac_reserved, cleared, cast_depth, skip_etb, last_cast_etb, aura_put, no_fang, spent_keep, in_rtf,
         tap_cols, keep_untapped, thief_chain, cur_batch, dying, exiling, leaving, rem_src, destroyer,
         noregen, trig_probe, trig_choosing, probe_chooses, trig_current, trig_ctl, trig_choice, damage_batch,
         t6_going, trig_abs, discard_ev, draw_ord, responding, probe_wins, trig_pending, dmg,
@@ -1569,6 +1574,8 @@ pub struct Game {
     pub spear: Option<TurnStamp>,
     /// the card being paid for now (Mishra's Workshop mana is for artifact spells only): Python's `PAY_FOR`
     pub pay_for: Option<CardId>,
+    /// the permanent whose activated ability is being paid for (`engine::mana::for_ability`): restricted mana reads it
+    pub paying_ability: Option<(PlayerId, PermId)>,
     /// --- gycast: a permission to cast one card from its owner's graveyard that exists only while something resolves: (the
     /// caster, the card, the source). Some source: Emet-Selch's trigger (`Way::Emet`, once each turn); None: a card the AI
     /// weighs as if it were granted (Vohar, Bösium Strip, Dralnu choosing a target: `Way::Grant`)
@@ -1807,6 +1814,8 @@ pub struct Game {
     pub bounced_spell: bool,
     /// a spell made uncounterable by Mistrise Village: (card, turn)
     pub unc_cast: Option<(CardId, TurnStamp)>,
+    /// a creature spell Arena of Glory's mana paid for, which gains haste: (card, turn)
+    pub haste_cast: Option<(CardId, TurnStamp)>,
     /// practice mode: a person's Mystic Confluence modes, set as it is cast and used as it resolves: (counter modes,
     /// creatures to return, cards to draw) (`human::confluence`)
     pub confluence: Option<(u32, Vec<PermId>, u32)>,
@@ -2046,6 +2055,7 @@ impl Game {
             imprint: vec![],
             spear: None,
             pay_for: None,
+            paying_ability: None,
             gy_now: None,
             keep_untapped: vec![],
             tap_cols: Colors::NONE,
@@ -2153,6 +2163,7 @@ impl Game {
             last_counter: None,
             bounced_spell: false,
             unc_cast: None,
+            haste_cast: None,
             confluence: None,
             person_modes: None,
             copy_pass: Vec::new(),
@@ -2421,10 +2432,12 @@ impl Game {
         let tapped = tapped && !crate::impls::t12_windgrace::lands_enter_untapped(self, p);
         // a land is a permanent in the one arena, on the battlefield at once; it is listed in `Player::lands`
         let id = self.new_perm(p, Some(cd), crate::sym::intern(""), 0, 0);
+        let entered = Val::Stamp(self.turn_stamp());
         let x = self.perm_mut(id);
         x.tapped = tapped;
         x.sick = false;
         x.on_bf = true;
+        x.data.set(DataKey::Entered, entered); // (a land that is animated this turn is summoning sick)
         // a creature land (Dryad Arbor) put onto the battlefield is a creature that wasn't cast: under a Containment
         // Priest it is exiled instead. What this returns then is a permanent that never entered (`on_bf` false)
         if !token && self.db.get(cd).creature && self.db.get(cd).land && crate::engine::repl::contained(self) {
@@ -2439,6 +2452,11 @@ impl Game {
         }
         self.player_mut(p).lands.push(id);
         id
+    }
+
+    /// did land l enter the battlefield this turn?
+    pub fn land_entered_this_turn(&self, l: PermId) -> bool {
+        self.perm(l).data.get(DataKey::Entered) == Some(&Val::Stamp(self.turn_stamp()))
     }
 
     /// Is m a creature now (Python's `Perm.creature`): layer 4 of the characteristics pass, `chars::is_creature`.

@@ -1639,6 +1639,18 @@ fn use_perm(g: &mut Game, p: PlayerId, m: PermId) -> Res<Option<String>> {
         return Ok(None);
     };
     let (label, kind) = abil.into_iter().nth(k).unwrap();
+    mana::for_ability_of(g, p, m, |g| perm_ability(g, p, m, &mname, &label, kind))
+}
+
+/// the chosen ability of p's permanent m: what is paid here is paid for it
+fn perm_ability(
+    g: &mut Game,
+    p: PlayerId,
+    m: PermId,
+    mname: &str,
+    label: &str,
+    kind: AbilityKind,
+) -> Res<Option<String>> {
     match kind {
         AbilityKind::Equip => {
             let cre: Vec<PermId> = g
@@ -1686,7 +1698,19 @@ pub fn use_land(g: &mut Game, p: PlayerId, l: PermId) -> Res<Option<String>> {
         return Ok(Some(format!("{lname}'s activated abilities can't be activated.")));
     }
     let abil = abilities::land_abilities(g, p, l);
-    let alts = super::alt::land_alts(g, p, l)?; // the land code's own abilities (the AI's hook)
+    let mut alts = super::alt::land_alts(g, p, l)?; // the land code's own abilities (the AI's hook)
+    if abil.is_empty() && alts.is_empty() && !crate::engine::mana::moon_land(g, l) {
+        // else the card's compiled abilities (Eye of Ugin's search), paid from your pool
+        for (label, idx) in crate::dsl::human_abilities(g, p, l) {
+            if matches!(&g.db.get(g.perm(l).card()).abilities[idx as usize],
+                crate::dsl::model::Ability::Activated { cost, .. } if cost.discard.is_some() && cost.tap != Some(true))
+            {
+                continue; // channel: "discard this card" is an ability of the card in hand
+            }
+            let act = Some(Action::Dsl { src: l, idx });
+            alts.push((label.clone(), crate::hooks::Opt { utility: 0.0, label, act }));
+        }
+    }
     if abil.is_empty() && alts.is_empty() {
         return Ok(Some(format!("{lname} has no ability to activate beyond mana (tap it for mana with tap).")));
     }
@@ -1727,6 +1751,8 @@ fn mockingbird_pick(g: &mut Game, p: PlayerId, spent: u32, ctx: &mut Ctx) -> Res
 /// cast card c from zone (its costs from your pool); restricted mana (Secluded Courtyard) may pay for it if it's a
 /// creature spell of the named type
 pub fn cast(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<String>> {
+    // (haste an earlier, abandoned cast of this card paid for is gone)
+    g.haste_cast.take_if(|x| x.0 == c);
     let previous = (g.mana_spent, g.mana_colored);
     let casts = g.player(p).spells_this_turn;
     (g.mana_spent, g.mana_colored) = (0, false); // what this cast's payments spend

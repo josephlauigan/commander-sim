@@ -790,8 +790,9 @@ fn an_earthbent_land_adds_the_cubs_green_and_returns_tapped() {
             .into_iter()
             .find(|u| matches!(u.src, sim_core::engine::mana::Source::Land(l) if l == forest))
             .expect("it still taps for mana");
+        // (the Cub's {G} is part of the land's own mana, `mana::adjust_mana`, not a trigger that floats it afterwards)
+        assert_eq!(unit.amt, 2, "{human}: {}", log(&g));
         sim_core::engine::mana::spend_unit(&mut g, P1, unit, 1, "G").unwrap();
-        assert!(log(&g).contains("Badgermole Cub adds"), "{human}: {}", log(&g));
         sim_core::impls::lands::sac_land(&mut g, P1, forest).unwrap();
         let back = *g.player(P1).lands.last().unwrap();
         assert!(back != forest && g.perm(back).tapped && !g.is_creature(back), "{human}: {}", log(&g));

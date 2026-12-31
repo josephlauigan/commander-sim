@@ -45,7 +45,9 @@ use crate::cards::{CardDb, Colors};
 use crate::engine::cast::{cast_card, castable};
 use crate::engine::hooks::hooked;
 use crate::engine::life::{gain, lose_life};
-use crate::engine::mana::{can_pay, can_pay_price, land_colors_now, pay, pay_price, total_mana, total_mana_spell};
+use crate::engine::mana::{
+    can_pay, can_pay_price, land_colors_added, pay, pay_price, total_mana, total_mana_spell,
+};
 use crate::engine::repl;
 use crate::engine::stack::{ability_window, ability_window_card, trigger_window};
 use crate::engine::tutors::{card_worth, shuffle_library};
@@ -150,12 +152,13 @@ fn key_land(g: &Game, l: PermId) -> bool {
 
 /// p's least useful land (not `except`): not a key land, tapped first, the fewest colours, a basic first
 fn worst_land(g: &Game, p: PlayerId, except: Option<PermId>) -> Option<PermId> {
-    let ls: Vec<PermId> = g.player(p).lands.iter().copied().filter(|&l| Some(l) != except).collect();
+    let ls: Vec<PermId> =
+        g.player(p).lands.iter().copied().filter(|&l| Some(l) != except && !g.perm(l).phased).collect();
     min_by(&ls, |l| {
         let d = g.db.get(g.perm(l).card());
         100.0 * key_land(g, l) as i32 as f64
             + 10.0 * !g.perm(l).tapped as i32 as f64
-            + land_colors_now(g, p, l).count() as f64
+            + land_colors_added(g, p, l).count() as f64
             + 0.5 * !d.basic as i32 as f64
     })
 }
@@ -202,9 +205,11 @@ fn land_want(g: &Game, p: PlayerId, c: CardId, chosen: &[CardId]) -> f64 {
     if !on_bf(name) {
         v += 1.5; // a new name (Field of the Dead)
     }
-    let have: Colors = g.player(p).lands.iter().fold(Colors::NONE, |a, &l| a.union(land_colors_now(g, p, l)));
-    let cols =
-        d.tags.str(Tag::C).map_or(Colors::NONE, |s| if s == "A" { g.player(p).ident } else { Colors::from_letters(s) });
+    let have: Colors = g.player(p).lands.iter().fold(Colors::NONE, |a, &l| a.union(land_colors_added(g, p, l)));
+    let cols = d
+        .tags
+        .str(Tag::C)
+        .map_or(Colors::NONE, |s| if matches!(s, "A" | "I") { g.player(p).ident } else { Colors::from_letters(s) });
     v += 2.0 * "WUBRG".chars().filter(|&ch| cols.has(ch) && !have.has(ch) && g.player(p).ident.has(ch)).count() as f64;
     v += d.tags.int(Tag::Amt).unwrap_or(1).max(1) as f64 - 1.0;
     if d.tag(Tag::F) {
@@ -883,7 +888,7 @@ fn nissa_plus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
 
 /// the best creature card in p's hand or graveyard with mana value up to p's land count
 fn nissa_pick(g: &Game, p: PlayerId) -> Option<CardId> {
-    let n = g.player(p).lands.len() as u32;
+    let n = crate::impls::lands::count(g, p) as u32;
     let pl = g.player(p);
     let cs: Vec<CardId> =
         pl.hand.iter().chain(&pl.gy).copied().filter(|&c| g.db.get(c).creature && g.db.get(c).cmc <= n).collect();
@@ -1004,7 +1009,7 @@ fn realms_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 /// how many lands Scapeshift should sacrifice (and find): all of them, up to the lands in the library
 fn shift_n(g: &Game, p: PlayerId) -> usize {
     let lib = searchable(g, p).into_iter().filter(|&c| g.db.get(c).land).count();
-    g.player(p).lands.len().min(lib)
+    crate::impls::lands::count(g, p).min(lib)
 }
 
 fn shift_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
@@ -1022,7 +1027,8 @@ fn shift_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 fn shift_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
     let n = shift_n(g, p);
     for _ in 0..n {
-        let Some(l) = worst_land(g, p, None).or_else(|| g.player(p).lands.first().copied()) else { break };
+        let Some(l) = worst_land(g, p, None).or_else(|| crate::impls::lands::controlled(g, p).next()) else { break };
+        crate::impls::lands::unanimate(g, p, l);
         sac_land(g, p, l)?;
     }
     let lib: Vec<CardId> = searchable(g, p).into_iter().filter(|&c| g.db.get(c).land).collect();

@@ -648,7 +648,7 @@ pub fn worth_parts(g: &Game, p: PlayerId, c: CardId, held: bool) -> [f64; 8] {
         if pl.lands.len() >= 2 {
             let mut have = crate::cards::Colors::NONE;
             for &l in &pl.lands {
-                have = have.union(crate::engine::mana::land_colors_now(g, p, l));
+                have = have.union(crate::engine::mana::land_colors_with_board(g, p, l));
             }
             if d.pips.chars().any(|ch| "WUBRG".contains(ch) && !have.has(ch)) {
                 fit -= 1.5;

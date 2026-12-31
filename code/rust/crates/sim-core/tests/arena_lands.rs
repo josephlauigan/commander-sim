@@ -81,7 +81,7 @@ fn a_fetch_land_cracks_once_and_its_compiled_fetch_is_not_offered() {
     turn::play_land_card(&mut g, P0, delta, "plays").unwrap();
     let pl = g.player(P0);
     assert_eq!(pl.gy.iter().filter(|&&c| c == delta).count(), 1, "sacrificed once");
-    assert_eq!(pl.lands.len(), 1, "one basic fetched");
+    assert_eq!(pl.lands.len(), 1, "one land fetched");
     assert_eq!(pl.library.len(), lib - 1);
     // (the land fetched is a shock land, and the AI pays for it untapped: CR 614.1c applies however it enters)
     assert!(!g.perm(pl.lands[0]).tapped);

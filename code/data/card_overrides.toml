@@ -207,6 +207,7 @@ status = "Full"
 note = "counter; the caster draws two and you draw one at the next upkeep"
 
 ["Arcane Signet"]
+add_tags = ["rock=1:I"]
 status = "Full"
 note = "one mana of any colour in your commander's identity"
 
@@ -332,7 +333,7 @@ note = "{2}{W}: taps the creature that would block your attacker, before combat;
 ["Azorius Signet"]
 pool_add_tags = ["rock=1:WU"]
 status = "Full"
-note = "{1},{T}: two mana of its colours (net one coloured mana)"
+note = "{1},{T}: two mana of its colours; any mana may pay the {1}, another such ability's included"
 
 ["Azusa, Lost but Seeking"]
 tags = "leg human pow=1 tgh=2"
@@ -385,8 +386,9 @@ status = "Full"
 note = "enters tapped unless you control a legendary creature (the current characteristics: the Ring-bearer and a legendary token count; a phased-out creature and a nonlegendary copy of a legend do not); {T}: {B}; {X}{X}{B}, {T}: amass Orcs X after a creature died"
 
 ["Basalt Monolith"]
+add_tags = ["nountap"]
 status = "Full"
-note = "combo piece: assembly, casting and responses are simulated; the loop itself resolves as its result"
+note = "does not untap in the untap step; {3}: untap it (the AI pays it with mana that would go unused). Combo piece: assembly, casting and responses are simulated; the loop itself resolves as its result"
 
 ["Bastion Protector"]
 tags = "human pow=3 tgh=3"
@@ -607,7 +609,7 @@ note = "permanents indestructible in response to removal and wipes, or 4 damage 
 ["Boros Signet"]
 pool_add_tags = ["rock=1:WR"]
 status = "Full"
-note = "{1},{T}: two mana of its colours (net one coloured mana)"
+note = "{1},{T}: two mana of its colours; any mana may pay the {1}, another such ability's included"
 
 ["Boseiju, Who Endures"]
 paths_ok = "compiled: the channel ability, never offered from the battlefield (dsl::ability_options skips a land's ability with a discard cost and no {T}); card code: hand_options channels it from the hand; the land_etb slot is City of Traitors' check, set on every land (t6_lands.rs traitors_check)"
@@ -706,7 +708,7 @@ note = "combo piece: assembly, casting and responses are simulated; the loop its
 
 ["Cabal Coffers"]
 status = "Full"
-note = "{2},{T}: B per Swamp, as net mana (nothing with two Swamps or fewer, or without two other untapped lands for the {2})"
+note = "{2},{T}: B per Swamp; the {2} is paid by any other mana"
 
 ["Cabal Ritual"]
 types = "I"
@@ -1292,7 +1294,7 @@ note = "delve; look at the top seven, keep the best two, the rest on the bottom"
 ["Dimir Signet"]
 add_tags = ["rock=1:UB"]  # in JD's decks too: the autotag reads {1},{T}: Add {U}{B} as two mana
 status = "Full"
-note = "{1},{T}: two mana of its colours (net one coloured mana)"
+note = "{1},{T}: two mana of its colours; any mana may pay the {1}, another such ability's included"
 
 ["Disenchant"]
 tags = "rem=destroy tgt=ae"
@@ -1722,7 +1724,14 @@ status = "Full"
 note = "each opponent loses X life and you gain the total; the AI casts it for a kill or a big X (sephfs: option in impls/sephfs.rs, X = all spare mana, when lethal or X >= 4 and the board is safe; plan from impls/yshtola.rs x_drain_go). From the graveyard under a permission (Emet-Selch's trigger, Vohar, Bösium Strip, Yawgmoth's Will, a flashback mark) the AI has the same play as a gy_options twin (yshtola::x_gy_option, scored less the 0.5 of an exiled recast), through engine::gycast::ai_cast_gyp"
 
 ["Eye of Ugin"]
-paths_ok = "compiled: the {7}, {T} tutor, which never runs (a land is no permanent in the sim: dsl::ability_options reads permanents only); card code: the land_etb slot is City of Traitors' check, set on every land (t6_lands.rs traitors_check)"
+tags = "leg c=C amt=0"
+dsl = [
+  { type = "static", static = "cost", who = "you", spell = "colorless_eldrazi", amount = -2 },
+  { type = "activated", cost = { mana = "7", tap = true }, effects = [{ do = "search", filter = { type = "creature", colorless = true }, to = "hand", n = 1 }] },
+]
+status = "Full"
+note = "no mana ability; colorless Eldrazi spells you cast cost {2} less; {7}, {T}: search for a colorless creature card"
+paths_ok = "compiled: the cost reduction and the {7}, {T} search; card code: the land_etb slot is City of Traitors' check, set on every land (t6_lands.rs traitors_check)"
 
 ["Eyeblight Cullers"]
 tags = "pow=3 warrior"
@@ -1838,7 +1847,7 @@ types = "E"
 tags = "rock=1:A"
 dsl = []
 status = "Full"
-note = "the enchanted land taps for an extra mana of any colour"
+note = "an Aura on a land: tapping that land for mana adds one more mana of any colour"
 
 ["Fiery Emancipation"]
 types = "E"
@@ -2186,7 +2195,7 @@ note = "modes: -1/-1 to all creatures (against tokens), destroy an enchantment, 
 ["Golgari Signet"]
 pool_add_tags = ["rock=1:BG"]
 status = "Full"
-note = "{1},{T}: two mana of its colours (net one coloured mana)"
+note = "{1},{T}: two mana of its colours; any mana may pay the {1}, another such ability's included"
 
 ["Gonti, Lord of Luxury"]
 tags = "leg pow=2 tgh=3 dt"
@@ -2286,7 +2295,7 @@ note = "kicked when {2} more is available"
 ["Gruul Signet"]
 pool_add_tags = ["rock=1:RG"]
 status = "Full"
-note = "{1},{T}: two mana of its colours (net one coloured mana)"
+note = "{1},{T}: two mana of its colours; any mana may pay the {1}, another such ability's included"
 
 ["Gryff's Boon"]
 types = "E"
@@ -2495,7 +2504,7 @@ note = "flying, lifelink; creatures entering or dying trigger nothing (everyone'
 
 ["Hydro-Channeler"]
 status = "Full"
-note = "taps for {U} for instant and sorcery spells only (its {1}: any colour filter adds no mana and this list makes both colours)"
+note = "{T}: {U}, or {1},{T}: one mana of any colour, both for instant and sorcery spells only"
 
 ["Hydroid Krasis"]
 tags = "pow=0 tgh=0 krasis fly trample"
@@ -2554,8 +2563,8 @@ status = "Full"
 note = "ninjutsu 0UB"
 
 ["Initiates of the Ebon Hand"]
-status = "Approximate"
-note = "1/1; its {1}: {B} filter is not modeled (it adds no mana, only fixes)"
+status = "Full"
+note = "1/1; {1}: {B}. A fourth activation in a turn has it sacrificed at the next end step (offered to a person; the AI stops at three)"
 
 ["Ink-Eyes, Servant of Oni"]
 dsl = []
@@ -2594,7 +2603,7 @@ note = "attack-caused triggers of your permanents fire twice (hand tags, compile
 ["Izzet Signet"]
 add_tags = ["rock=1:UR"]  # in JD's decks too: the autotag reads {1},{T}: Add {U}{R} as two mana
 status = "Full"
-note = "{1},{T}: two mana of its colours (net one coloured mana)"
+note = "{1},{T}: two mana of its colours; any mana may pay the {1}, another such ability's included"
 
 ["Jace Token"]
 tags = "tokpw"
@@ -3372,7 +3381,7 @@ note = "protection from a colour in response to targeted removal"
 
 ["Mox Amber"]
 status = "Full"
-note = "mana only while you control a legendary creature or planeswalker"
+note = "mana of a colour among the legendary creatures and planeswalkers you control; none without one, or when they are all colorless"
 
 ["Mox Jasper"]
 status = "Full"
@@ -3642,7 +3651,7 @@ note = "1 damage on entry and per extra draw of an opponent, amassing an Orc Arm
 ["Orzhov Signet"]
 pool_add_tags = ["rock=1:WB"]
 status = "Full"
-note = "{1},{T}: two mana of its colours (net one coloured mana)"
+note = "{1},{T}: two mana of its colours; any mana may pay the {1}, another such ability's included"
 
 ["Otawara, Soaring City"]
 paths_ok = "compiled: the channel ability, never offered from the battlefield (dsl::ability_options skips a land's ability with a discard cost and no {T}); card code: hand_options channels it from the hand; the land_etb slot is City of Traitors' check, set on every land (t6_lands.rs traitors_check)"
@@ -3667,7 +3676,7 @@ types = "E"
 tags = "rock=2:G"
 dsl = []
 status = "Full"
-note = "the enchanted land taps for an extra GG"
+note = "an Aura on a land: tapping that land for mana adds {G}{G}"
 
 ["Padeem, Consul of Innovation"]
 # --- Tiers 4/5 (urza-yawgmoth): its upkeep draw is hand-written (impls/t45_urza_yawgmoth.rs), not the tag engine
@@ -3976,7 +3985,7 @@ note = "Oracle verified (cards_fullauto_verify): return target creature card fro
 ["Rakdos Signet"]
 add_tags = ["rock=1:BR"]  # in JD's decks too: the autotag reads {1},{T}: Add {B}{R} as two mana
 status = "Full"
-note = "{1},{T}: two mana of its colours (net one coloured mana)"
+note = "{1},{T}: two mana of its colours; any mana may pay the {1}, another such ability's included"
 
 ["Ral Zarek, Guest Lecturer"]
 loyalty = "3"
@@ -4388,7 +4397,7 @@ note = "bounce land"
 ["Selesnya Signet"]
 pool_add_tags = ["rock=1:WG"]
 status = "Full"
-note = "{1},{T}: two mana of its colours (net one coloured mana)"
+note = "{1},{T}: two mana of its colours; any mana may pay the {1}, another such ability's included"
 
 ["Selfless Spirit"]
 status = "Full"
@@ -4567,7 +4576,7 @@ note = "enters tapped, returns a land to hand, taps for {G}{U}"
 ["Simic Signet"]
 pool_add_tags = ["rock=1:UG"]
 status = "Full"
-note = "{1},{T}: two mana of its colours (net one coloured mana)"
+note = "{1},{T}: two mana of its colours; any mana may pay the {1}, another such ability's included"
 
 ["Siren Stormtamer"]
 types = "C"
@@ -5543,7 +5552,7 @@ note = "{2}{B}, {T}, discard a card: each other player loses 2 life and you gain
 
 ["Urborg, Tomb of Yawgmoth"]
 status = "Full"
-note = "every land is a Swamp, and a land that makes one mana can also tap for {B} (engine::mana granted_cols)"
+note = "every land is a Swamp: each can also tap for one {B} instead of its own mana ability (engine::mana granted_cols, one tap for one ability or the other)"
 
 ["Uro, Titan of Nature's Wrath"]
 tags = "leg pow=6 bomb=6"
@@ -5580,7 +5589,7 @@ types = "E"
 tags = "rock=1:A"
 dsl = []
 status = "Full"
-note = "the enchanted Forest taps for an extra mana of the chosen colour"
+note = "an Aura on a Forest: a colour is chosen as it enters, and tapping that Forest for mana adds one more of it"
 
 ["Valakut Exploration"]
 types = "E"
@@ -5810,7 +5819,7 @@ types = "E"
 tags = "rock=1:G"
 dsl = []
 status = "Full"
-note = "the enchanted land taps for an extra G"
+note = "an Aura on a land: tapping that land for mana adds {G}; it leaves with the land"
 
 ["Windborn Muse"]
 types = "C"
@@ -6624,7 +6633,7 @@ note = "end step, if you gained life this turn: a Blood token; sacrifice two Blo
 
 ["Salvaged Manaworker"]
 status = "Full"
-note = "1/3 artifact creature; {1}: add one mana of any colour (once each turn) is a colour filter: when a colour is missing, one single mana pays as any colour of the deck's identity"
+note = "1/3 artifact creature; {1}: one mana of any colour, once each turn"
 
 ["Sangrophage"]
 status = "Full"
@@ -8453,7 +8462,7 @@ note = "at the beginning of each end step, X 1/1 flying Spirits, X the tokens yo
 ["Sungrass Prairie"]
 tags = "c=WG"
 status = "Full"
-note = "{1},{T}: add {G}{W} is a filter: net one mana of green or white, and only with another untapped land to pay the {1} (lands.rs pay_one_for_two)"
+note = "{1},{T}: add {G}{W}; the {1} is paid by any other mana"
 
 ["Tainted Field"]
 status = "Full"
@@ -8465,16 +8474,16 @@ note = "taps for colourless; {B} or {G} only while you control a Swamp (t0_anikt
 
 ["Fetid Heath"]
 status = "Full"
-note = "filter land: coloured mana ({W}/{B}) only with another land that makes {W} or {B} to pay for it (t0_zurgo land_cols)"
+note = "{T}: {C}, or {W/B},{T}: two mana of {W} and {B} in any mix; the hybrid cost is paid by any other source's {W} or {B}"
 
 ["Ferrous Lake"]
 tags = "c=UR"
 status = "Full"
-note = "{1},{T}: add {U}{R} is a filter: net one mana of blue or red, and only with another untapped land to pay the {1} (lands.rs pay_one_for_two)"
+note = "{1},{T}: add {U}{R}; the {1} is paid by any other mana"
 
 ["Cascade Bluffs"]
 status = "Full"
-note = "filter land: {U}/{R} only with another land that makes {U} or {R} to pay for it (t0_zurgo land_cols)"
+note = "{T}: {C}, or {U/R},{T}: two mana of {U} and {R} in any mix; the hybrid cost is paid by any other source's {U} or {R}"
 
 ["Temple of the False God"]
 status = "Full"
@@ -8604,15 +8613,15 @@ note = "{T}: {C}. The {1},{T}: any colour mode converts one mana into another (n
 
 ["Twilight Mire"]
 status = "Full"
-note = "filter land: coloured mana ({B}/{G}) only with another untapped land that makes {B} or {G} to pay for it (t0_zurgo heath_cols)"
+note = "{T}: {C}, or {B/G},{T}: two mana of {B} and {G} in any mix; the hybrid cost is paid by any other source's {B} or {G}"
 
 ["Rugged Prairie"]
 status = "Full"
-note = "filter land: coloured mana ({R}/{W}) only with another untapped land that makes {R} or {W} to pay for it (t0_zurgo heath_cols)"
+note = "{T}: {C}, or {R/W},{T}: two mana of {R} and {W} in any mix; the hybrid cost is paid by any other source's {R} or {W}"
 
 ["Mystic Gate"]
 status = "Full"
-note = "filter land: coloured mana ({W}/{U}) only with another untapped land that makes {W} or {U} to pay for it (t0_zurgo heath_cols)"
+note = "{T}: {C}, or {W/U},{T}: two mana of {W} and {U} in any mix; the hybrid cost is paid by any other source's {W} or {U}"
 
 ["Cavern of Souls"]
 status = "Full"
@@ -8831,7 +8840,7 @@ types = "A"
 tags = ""
 dsl = []
 status = "Full"
-note = "{1},{T}, sacrifice: one mana of any colour (floating, from the AI's end-of-turn / second-main window); drawing a card when it goes to a graveyard from the battlefield (sacrificed or destroyed); no longer a free mana rock"
+note = "{1},{T}, sacrifice: one mana of any colour, paid for with other mana (also floated from the AI's end-of-turn / second-main window); drawing a card when it goes to a graveyard from the battlefield (sacrificed or destroyed); no longer a free mana rock"
 
 ["Desperate Ritual"]
 dsl = [] # the compiled spell added three mana of any colour, not {R}{R}{R}; the hand-written resolve (impls/t6_mana.rs) adds RRR, ritual_out names it and its prio is hand-written (Phase 2)
@@ -8973,7 +8982,7 @@ note = "{T}: any colour of the identity; whenever it becomes tapped it deals 1 d
 
 ["Mana Confluence"]
 status = "Full"
-note = "{T}, pay 1 life: any colour of the identity. The shared mana planner budgets all selected life-cost lands together with reserved spell/ability life before spending. Life is paid once for the selected own ability, including generic payment; a granted free mana ability pays no life. A locked life total cannot pay; the AI preserves its last life unless a permanent shelters it."
+note = "{T}, pay 1 life: any colour of the identity; the life is paid on every tap of this ability, colourless use included, and not when an ability another card lends the land makes the mana; with the life total locked only a lent ability is left, and the AI preserves its last life unless a permanent shelters it. The planner counts the life of every such source in one payment, with any life the spell or ability has reserved (mana.rs source_cost, within); the AI taps it late like a painland"
 
 ["City of Traitors"]
 status = "Full"
@@ -9308,8 +9317,9 @@ status = "Full"
 note = "{T}: untap another target permanent (a tapped land, mana creature or rock) or untap two other target legendary creatures; the AI taps only for a gain of at least one mana, six times a turn at most (t6_legends1b.rs)"
 
 ["Shang-Chi, Master of Kung Fu"]
-status = "Partial"
-note = "taps for mana as a dork; 'activate abilities as though haste' is honored by the engine's creature mana sources and the card code (ability_haste); missing: the two mana of one colour is not limited to creature abilities (restricted mana, engine-needs-legends1b.md)"
+add_tags = ["dork=A"]
+status = "Full"
+note = "{T}: two mana of any one colour, for abilities of creature sources only; 'activate abilities as though haste' is honored by the engine's creature mana sources and the card code (ability_haste)"
 
 ["Tyvar, Jubilant Brawler"]
 dsl = []
@@ -9327,7 +9337,7 @@ note = "enters and whenever a creature you control deals combat damage to a play
 ["Selvala, Heart of the Wilds"]
 add_tags = ["dork=A"]
 status = "Full"
-note = "{G},{T}: X mana of any colours (X = greatest power among your creatures) is a dork making X-1 (the {G} netted off); whenever another creature enters its controller draws if its power is greater than every other creature's (t6_legends1.rs)"
+note = "{G},{T}: X mana of any colours (X = greatest power among your creatures), the {G} paid by another source; whenever another creature enters its controller draws if its power is greater than every other creature's (t6_legends1.rs)"
 
 ["Emiel the Blessed"]
 paths_ok = "compiled: the {3} blink; card code: the paid +1/+1 counter when another creature enters (t6_legends1.rs)"
@@ -11087,6 +11097,53 @@ note = "taps for {B} only: the {T}, sacrifice a Swamp: add {B}{B}{B}{B} ability 
 ["Foot Headquarters"]
 paths_ok = "compiled: the enter life gain, the one path (zones::lands_entered fires a land's enter trigger through dsl::fire; Phase 3, land_etb_fx is gone); card code: the land_etb slot is City of Traitors' check, set on every land (t6_lands.rs traitors_check)"
 
+# --- fix-mana-sources-2026-12-22
+
+["Starting Town"]
+add_tags = ["pain"]
+pool_remove_tags = ["ck"]
+status = "Full"
+note = "enters tapped unless it is your first, second or third turn; {C} free, a mana of any colour costs 1 life (paid, not damage)"
+
+["Tarnished Citadel"]
+add_tags = ["pain"]
+status = "Full"
+note = "{C} free; a mana of any colour deals 3 damage to you (the AI takes only {C} at 3 life or less)"
+
+["Paradise Mantle"]
+dsl = [
+  { type = "static", static = "equip_cost", mana = 1 },
+  { type = "static", static = "equip_mana" },
+]
+status = "Full"
+note = "the equipped creature has {T}: add one mana of any colour (summoning sickness applies); the Mantle itself never taps for mana"
+
+["City of Shadows"]
+tags = "c=C amt=0"
+status = "Full"
+note = "{T}, exile a creature you control: a storage counter; {T}: {C} for each storage counter (impls/t6_lands.rs). The AI gives only a creature worth little, after combat"
+
+
+["Abundant Growth"]
+status = "Full"
+note = "an Aura on a land: that land can tap for one mana of any colour (no extra mana); draws a card as it enters"
+paths_ok = "compiled: the draw as it enters; card code: the Aura's host and its colours (impls/common.rs AURAS, engine/mana.rs)"
+
+["Command Tower"]
+add_tags = ["c=I"]
+
+["Commander's Sphere"]
+add_tags = ["rock=1:I"]
+
+["Path of Ancestry"]
+add_tags = ["c=I"]
+
+["Master of Dark Rites"]
+pool_remove_tags = ["dork"]
+status = "Full"
+note = "{T}, sacrifice another creature: {B}{B}{B} for Vampire, Cleric and Demon spells (engine::mana, impls::mikaeus_cards::rites_fodder); the AI gives up only a creature token of power 1 or less"
+
+
 # --- fix-counters-2026-12-22: each counterspell's printed restriction
 ["Dispel"]
 types = "I"
@@ -11219,8 +11276,8 @@ note = "both halves for the AI and a person; mana value 7 outside the stack, the
 
 ["Vivi Ornitier"]
 tags = "leg wizard pow=0 tgh=3"
-status = "Partial"
-note = "her cast trigger works (+1/+1 counter and 1 damage to each opponent, above the spell); open: the {0} mana ability"
+status = "Full"
+note = "her cast trigger (+1/+1 counter and 1 damage to each opponent, above the spell) and her {0} mana ability (her power in {U} and/or {R}, once in each of her controller's turns, sick or tapped too)"
 
 ["Blazing Shoal"]
 paths_ok = "card code resolves the pump (X from the card's own payment); the compiled pump is not run"

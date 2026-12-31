@@ -30,6 +30,7 @@ use crate::engine::zones::{
 };
 use crate::flow::Res;
 use crate::hooks::{Action, Assign, Call, Event, Opt, Registry, Sacrificed, Src};
+use crate::human::mana::{could_pay, may_pay};
 use crate::human::{choices, human_of};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::pysum::PySum;
@@ -363,21 +364,14 @@ fn trail(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
 fn trail_sac(g: &mut Game, src: Src, p: PlayerId, what: Sacrificed) -> Res {
     if p != g.perm(src).owner
         || what != Sacrificed::Token("Food")
-        || (!crate::human::is_human(g, p) && !can_pay(g, p, 1, "", false))
+        || !could_pay(g, p, 1, "")
         || !crate::ai::guards::may_draw_keeping(g, p, 1, 6)
     {
         return Ok(());
     }
-    if !trigger_window(g, p, Some(src), "pay 1: look at the top two", Some(2.0))? {
-        return Ok(());
-    }
-    let person = crate::human::is_human(g, p);
-    if person {
-        let ask = "Trail of Crumbs: pay {1} to look at the top two cards?";
-        if !crate::human::defense::may_pay(g, p, 1, "", "Trail of Crumbs", ask)? {
-            return Ok(());
-        }
-    } else if !pay(g, p, 1, "", false)? {
+    if !trigger_window(g, p, Some(src), "pay 1: look at the top two", Some(2.0))?
+        || may_pay(g, p, &[(1, "")], "look at the top two")?.is_none()
+    {
         return Ok(());
     }
     let mut top = vec![];
@@ -385,6 +379,7 @@ fn trail_sac(g: &mut Game, src: Src, p: PlayerId, what: Sacrificed) -> Res {
         top.push(g.player_mut(p).library.pop().unwrap());
     }
     let perm: Vec<CardId> = top.iter().copied().filter(|&c| g.db.get(c).perm || g.db.get(c).land).collect();
+    let person = crate::human::is_human(g, p);
     let pick = if person && !perm.is_empty() {
         let labels: Vec<String> = perm.iter().map(|&c| g.db.get(c).name.to_string()).collect();
         let ask = "Trail of Crumbs: put which card into your hand?";
@@ -1013,8 +1008,9 @@ static FREYALISE: [WalkerAb; 3] = [
 ];
 
 /// Forests tap for an extra G
-fn nissa_wstw(g: &Game, src: Src, p: PlayerId, l: PermId) -> i32 {
-    (p == g.perm(src).owner && crate::impls::t3_marwyn::is_forest(g, l)) as i32 // Yavimaya: every land
+fn nissa_wstw(g: &Game, src: Src, p: PlayerId, l: PermId) -> (i32, Option<char>) {
+    // "add an additional {G}" (Yavimaya: every land is a Forest)
+    ((p == g.perm(src).owner && crate::impls::t3_marwyn::is_forest(g, l)) as i32, Some('G'))
 }
 
 fn nissa_plus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
@@ -1140,9 +1136,9 @@ fn combat_spell_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 /// an additional combat (Relentless Assault, Seize the Day; Savage Beating entwined: double strike)
 fn combat_spell(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
     g.player_mut(p).extra_combats += 1;
-    let db = g.db.clone();
-    match &*db.get(c).name {
-        "Savage Beating" if can_pay_spell(g, p, c, 1, "R", false) && pay_spell(g, p, c, 1, "R", false)? => {
+    let name = g.db.get(c).name.clone();
+    match &*name {
+        "Savage Beating" if entwine(g, p, c)? => {
             for m in creatures(g, p) {
                 eot_kw(g, m, "double strike");
             }
@@ -1154,6 +1150,20 @@ fn combat_spell(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
         _ => {}
     }
     Ok("gy")
+}
+
+/// Savage Beating's entwine ({1}{R}), paid: a person is asked
+fn entwine(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
+    if !crate::human::is_human(g, p) {
+        return Ok(can_pay_spell(g, p, c, 1, "R", false) && pay_spell(g, p, c, 1, "R", false)?);
+    }
+    use crate::human::{choices, mana};
+    if !mana::can_tap_to_pay_for(g, p, c, 1, "R")
+        || !choices::yes_no(g, p, "Savage Beating: entwine for {1}{R} (both effects)?")?
+    {
+        return Ok(false);
+    }
+    mana::tap_to_pay_for(g, p, c, 1, "R")
 }
 
 /// World at War's rebound: cast it again from exile (a real cast), for another additional combat

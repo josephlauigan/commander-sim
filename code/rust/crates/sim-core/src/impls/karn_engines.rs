@@ -486,12 +486,18 @@ fn blueprints_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
         g.perm_mut(src).data.set(DataKey::Echo, Val::Str("done"));
         return Ok(());
     }
-    let total = total_mana(g, p, false);
-    let hand = g.player(p).hand.len();
-    let pays =
-        can_pay(g, p, 6, "", false) && crate::ai::guards::may_draw_keeping(g, p, 1, 13) && (total >= 9 || hand <= 2);
     g.perm_mut(src).data.set(DataKey::Echo, Val::Str("done"));
-    if pays && pay(g, p, 6, "", false)? {
+    let paid = if crate::human::is_human(g, p) {
+        crate::human::choices::pay_tax(g, p, 6, "Urza's Blueprints' echo (or sacrifice it)")?
+    } else {
+        let total = total_mana(g, p, false);
+        let hand = g.player(p).hand.len();
+        let pays = can_pay(g, p, 6, "", false)
+            && crate::ai::guards::may_draw_keeping(g, p, 1, 13)
+            && (total >= 9 || hand <= 2);
+        pays && pay(g, p, 6, "", false)?
+    };
+    if paid {
         crate::glog!(g, "    {} pays {{6}} for Urza's Blueprints' echo", pname(g, p));
     } else if live(g, src) {
         crate::glog!(g, "    {} doesn't pay Urza's Blueprints' echo", pname(g, p));
@@ -568,7 +574,7 @@ fn board_land_want(g: &Game, p: PlayerId, c: CardId) -> f64 {
     let have = pl
         .lands
         .iter()
-        .fold(crate::cards::Colors::NONE, |a, &l| a.union(crate::engine::mana::land_colors_now(g, p, l)));
+        .fold(crate::cards::Colors::NONE, |a, &l| a.union(crate::engine::mana::land_colors_added(g, p, l)));
     let need = pl
         .hand
         .iter()
@@ -830,7 +836,7 @@ fn passage_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 // ================================================================== Endless Atlas
 /// {2}, {T}: draw a card. Activate only if you control three or more lands with the same name.
 pub(crate) fn atlas_ready(g: &Game, p: PlayerId) -> bool {
-    let names: Vec<&str> = g.player(p).lands.iter().map(|&l| lname(g, g.perm(l).card())).collect();
+    let names: Vec<&str> = crate::impls::lands::controlled(g, p).map(|l| lname(g, g.perm(l).card())).collect();
     names.iter().any(|n| names.iter().filter(|&m| m == n).count() >= 3)
 }
 
@@ -1086,7 +1092,8 @@ pub fn infinite_mana(g: &Game, p: PlayerId) -> bool {
     let has = |n: &str| {
         g.player(p).perms.iter().any(|&m| live(g, m) && g.perm(m).cd.is_some_and(|c| &*g.db.get(c).name == n))
     };
-    has("Basalt Monolith") && has("Rings of Brighthearth") && total_mana(g, p, false) >= 2
+    // total_mana already includes an untapped Monolith's three: either start needs five in all.
+    has("Basalt Monolith") && has("Rings of Brighthearth") && total_mana(g, p, false) >= 5
 }
 
 /// How many cards the AI leaves in its library when infinite mana draws it down through Staff of Domination ({1}: untap

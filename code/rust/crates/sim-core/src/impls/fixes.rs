@@ -32,6 +32,7 @@ fn pname(g: &Game, p: PlayerId) -> Sym {
 /// fixes.destroy_land: q's land is destroyed (its card to the graveyard)
 pub fn destroy_land(g: &mut Game, q: PlayerId, l: PermId) -> Res {
     if !g.player(q).lands.contains(&l)
+        || g.perm(l).phased
         || crate::dsl::lands_have_kw(g, q, "indestructible")
         || crate::engine::values::indestructible(g, l)
     {
@@ -52,6 +53,7 @@ pub fn best_opp_land(g: &Game, p: PlayerId) -> Option<(PlayerId, PermId)> {
     let lands: Vec<(PlayerId, PermId)> = g
         .opps(p)
         .flat_map(|q| g.player(q).lands.iter().map(move |&l| (q, l)))
+        .filter(|&(_, l)| !g.perm(l).phased)
         .filter(|&(_, l)| {
             !matches!(&*g.db.get(g.perm(l).card()).name, "Plains" | "Island" | "Swamp" | "Mountain" | "Forest")
         })
