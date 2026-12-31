@@ -11276,8 +11276,8 @@ note = "both halves for the AI and a person; mana value 7 outside the stack, the
 
 ["Vivi Ornitier"]
 tags = "leg wizard pow=0 tgh=3"
-status = "Partial"
-note = "her cast trigger works (+1/+1 counter and 1 damage to each opponent, above the spell); open: the {0} mana ability"
+status = "Full"
+note = "her cast trigger (+1/+1 counter and 1 damage to each opponent, above the spell) and her {0} mana ability (her power in {U} and/or {R}, once in each of her controller's turns, sick or tapped too)"
 
 ["Blazing Shoal"]
 paths_ok = "card code resolves the pump (X from the card's own payment); the compiled pump is not run"

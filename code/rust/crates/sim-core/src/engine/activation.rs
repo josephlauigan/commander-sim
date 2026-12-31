@@ -23,6 +23,10 @@ pub enum Makes {
     ChosenType,
     /// mana in any mix of colours equal to the greatest power among your creatures (Selvala)
     GreatestPower,
+    /// mana in any mix of the two colours equal to the source's own power (Vivi)
+    OwnPower(&'static str),
+    /// this many mana of any one colour (Loot)
+    OneColour(u32),
     /// {U} for each artifact, once the land has that many charge counters (Uthros)
     Artifacts { charge: i64 },
     /// what the own unit of the permanent it untaps makes, that permanent tapped again (Wirewood Lodge, Voltaic Key:
@@ -57,6 +61,8 @@ pub struct Spec {
     pub tap: bool,
     /// at most once each turn
     pub once: bool,
+    /// only during its controller's turn
+    pub own_turn: bool,
     /// how many times it can be activated in one payment (without {T}: Initiates of the Ebon Hand)
     pub times: u8,
     /// the activation of a turn that has the source sacrificed at the next end step (0: none does). Only a person
@@ -78,6 +84,8 @@ pub enum Gives {
     Untap,
     /// a card is discarded (Bog Witch)
     Card,
+    /// an exhaust ability: once for each permanent, ever (Loot)
+    Exhaust,
 }
 
 const fn spec(name: &'static str, generic: u8, makes: Makes, plain: Plain) -> Spec {
@@ -90,6 +98,7 @@ const fn spec(name: &'static str, generic: u8, makes: Makes, plain: Plain) -> Sp
         plain,
         tap: true,
         once: false,
+        own_turn: false,
         times: 1,
         dies_at: 0,
         restr: Restr::None,
@@ -110,7 +119,7 @@ const fn any(name: &'static str) -> Spec {
     spec(name, 1, Makes::Any, Plain::Colorless)
 }
 
-pub static SPECS: [Spec; 45] = [
+pub static SPECS: [Spec; 47] = [
     pair("Azorius Signet", "WU"),
     pair("Dimir Signet", "UB"),
     pair("Rakdos Signet", "BR"),
@@ -166,6 +175,10 @@ pub static SPECS: [Spec; 45] = [
     spec("Three Tree City", 2, Makes::ChosenType, Plain::Colorless),
     Spec { pips: "G", ..spec("Selvala, Heart of the Wilds", 0, Makes::GreatestPower, Plain::None) },
     Spec { pips: "U", ..spec("Uthros, Titanic Godcore", 0, Makes::Artifacts { charge: 12 }, Plain::Tagged("U")) },
+    // (Loot's draw and damage exhaust abilities are the card's own; only this one adds mana)
+    Spec { pips: "G", gives: Gives::Exhaust, ..spec("Loot, the Pathfinder", 0, Makes::OneColour(3), Plain::None) },
+    // ({0}: no {T}, so Vivi may use it summoning sick or tapped)
+    Spec { tap: false, once: true, own_turn: true, ..spec("Vivi Ornitier", 0, Makes::OwnPower("UR"), Plain::None) },
 ];
 
 /// "{G}, {T}: Untap target Elf": the Elf taps again, so the Lodge stands for that second tap

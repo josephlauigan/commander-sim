@@ -560,10 +560,11 @@ fn printed_cols(spec: &Spec) -> Colors {
     match spec.makes {
         Makes::Pair(c) | Makes::Either(c) => Colors::from_letters(c),
         Makes::Fixed(c, _) => Colors::from_letters(&c.to_string()),
+        Makes::OwnPower(c) => Colors::from_letters(c),
         Makes::Swamps { .. } => Colors::from_letters("B"),
         Makes::Artifacts { .. } => Colors::from_letters("U"),
         Makes::Untapped => Colors::NONE,
-        Makes::Any | Makes::Devotion | Makes::ChosenType | Makes::GreatestPower => Colors::ALL,
+        Makes::Any | Makes::Devotion | Makes::ChosenType | Makes::GreatestPower | Makes::OneColour(_) => Colors::ALL,
     }
 }
 
@@ -614,7 +615,7 @@ fn act_of(
     if !manual && !restr_ok_for(g, p, pay_for, spec.restr) {
         return None;
     }
-    if uses_left(g, m, spec) == 0 {
+    if uses_left(g, m, spec) == 0 || spec.own_turn && g.active != Some(p) {
         return None;
     }
     // (a person discards through the card's own ability; the AI only what it can spare, never what it is casting)
@@ -658,6 +659,8 @@ fn act_of(
             let x = creatures().map(|x| crate::engine::values::epow(g, x)).max().unwrap_or(0);
             (Colors::ALL, x.max(0) as u32, Shape::Free)
         }
+        Makes::OwnPower(c) => (Colors::from_letters(c), crate::engine::values::epow(g, m?).max(0) as u32, Shape::Free),
+        Makes::OneColour(n) => (Colors::ALL, n, Shape::One),
         Makes::Artifacts { charge } => {
             if crate::impls::t45_urza_yawgmoth::charge(g, m?) < charge {
                 return None;
@@ -688,6 +691,9 @@ fn turn_key(g: &Game) -> i64 {
 /// how many more times this turn m's ability may be activated, where that is limited: once each turn, or no {T} in
 /// its cost (`Spec::times`); 1 for any other
 fn uses_left(g: &Game, m: Option<PermId>, spec: &Spec) -> u32 {
+    if spec.gives == ActGives::Exhaust && m.is_some_and(|m| g.perm(m).data.truthy(DataKey::Exhausted)) {
+        return 0;
+    }
     let limit = match (spec.once, spec.tap) {
         (true, _) => 1,
         (false, false) if spec.dies_at > 0 && m.is_some_and(|m| !crate::human::is_human(g, g.perm(m).owner)) => {
@@ -5577,6 +5583,7 @@ fn activation_paid(g: &mut Game, p: PlayerId, w: &Unit, m: PermId, used: bool) -
     }
     match act.spec.gives {
         ActGives::Nothing => {}
+        ActGives::Exhaust => g.perm_mut(m).data.set(DataKey::Exhausted, Val::Bool(true)),
         ActGives::Itself => crate::engine::zones::die(g, m, intern("sac"))?,
         ActGives::Untap => {
             g.perm_mut(m).data.set(DataKey::Frozen, Val::Int(1)); // exerted: it skips its next untap
