@@ -9,9 +9,17 @@ The deck's living list of strengths and weaknesses and what was tested.
 **The deck changed on 2026-12-28.** Everything below dated before that day is about the old sacrifice-lock and edicts list (Bracket 3, t3-t4; now the test seat `lurrus_edicts_retired`, `decklists/pool/retired/lurrus_edicts_retired.md`). Findings on the combo plan before that day are in `documents/audit/retired/mikaeus/FINDINGS.md`.
 
 ## Plan (what the deck is meant to do)
-- **Engine:** cheap bodies and free outlets feed death and life-gain drains; Lurrus casts one permanent of mana value 2 or less from the graveyard each turn (19 targets).
+- **Engine:** cheap bodies and free outlets feed death and life-gain drains; Lurrus casts one permanent of mana value 2 or less from the graveyard each turn (20 targets).
 - **Wins:** the loops in the guide (Warren Soultrader with Gravecrawler; Mikaeus with Putrid Goblin, Plague Belcher or Yawgmoth; Nim Deathmantle with Ashnod's Altar; the life-gain pairs), Gray Merchant, Bolas's Citadel, combat.
-- **Rule 0:** 29 included Commander Spellbook combinations and 577 near-misses (fetched 2026-12-29).
+- **Rule 0:** 30 included Commander Spellbook combinations and 589 near-misses (fetched 2026-12-30).
+
+## 2026-12-30: Bontu the Glorified => Vengeful Bloodwitch (JD's choice; list change only, not simulated)
+- **Why:** Bontu was for trade.
+- **Job lost:** an indestructible outlet at {1}{B} a use that drained by itself; it was the drain of the old Loop 5.
+- **Job gained:** a fifth death drain, at two mana, that Lurrus recasts. It drains one opponent at a time.
+- **Counts:** outlets 11 => 10 (the free ones unchanged), death drains 4 => 5, Lurrus targets 19 => 20, Game Changers 11. Every recorded minimum holds with no number changed; Bloodwitch joins the lists "Death drains" and "Lurrus targets".
+- **Ownership:** Bloodwitch is `missing` (to buy); 76 have, 1 proxy, 1 missing. **Spellbook:** refetched; included 29 => 30 (Warren Soultrader, Gravecrawler and Bloodwitch, 2577-5670-6094), near-misses 577 => 589.
+- **KB:** `cardgen find --name NAME --full` for the cards in and out; `cardgen census --deck lurrus` on the new list (data 2026-12-27, roles rules-only; `?` role tags unreviewed).
 
 ## 2026-12-29 (later): Infernal Tribute => Ad Nauseam (JD's choice; list change only, not simulated)
 - **Why:** Necrodominance takes Ad Nauseam's slot in Arzakon, which frees JD's copy; Lurrus has the lowest curve of the other black decks.

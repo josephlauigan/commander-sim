@@ -102,7 +102,7 @@
       "what": "Block, attack and climb toward 50 without needing the graveyard.",
       "feeds": {
         "draw": "Creatures that connect draw cards with Tymna.",
-        "finish": "Elspeth Tirel gains 1 life for each creature, toward 50."
+        "finish": "Lifelink from Tymna, Archon of Sun's Grace and its Pegasi gains life in combat, toward 50."
       }
     }
   ],
@@ -608,7 +608,7 @@
       "partners": [
         "Entomb",
         "Jin-Gitaxias, Progress Tyrant",
-        "Hullbreaker Horror"
+        "Overlord of the Mistmoors"
       ],
       "bad": "With no creature card in a graveyard it does nothing, and the creature does not untap unless you pay.",
       "without": "You lose your early reanimation."
@@ -714,25 +714,25 @@
       "without": "One fewer answer that Replenish can repeat."
     },
     {
-      "name": "Elspeth Tirel",
+      "name": "Overlord of the Mistmoors",
       "qty": 1,
-      "cost": "{3}{W}{W}",
-      "mv": 5,
-      "type": "Legendary Planeswalker — Elspeth",
-      "text": "+2: You gain 1 life for each creature you control.\n−2: Create three 1/1 white Soldier creature tokens.\n−5: Destroy all other permanents except for lands and tokens.",
+      "cost": "{5}{W}{W}",
+      "mv": 7,
+      "type": "Enchantment Creature — Avatar Horror",
+      "text": "Impending 4—{2}{W}{W} (If you cast this spell for its impending cost, it enters with four time counters and isn't a creature until the last is removed. At the beginning of your end step, remove a time counter from it.)\nWhenever this permanent enters or attacks, create two 2/1 white Insect creature tokens with flying.",
       "job": "board",
       "also": [
-        "finish"
+        "payoff"
       ],
       "quiz": true,
-      "role": "Three Soldiers, then 1 life for each creature, to climb toward 50.",
+      "role": "Two 2/1 fliers when it enters and each time it attacks, for four mana with impending, and Replenish returns it as a 6/6.",
       "partners": [
-        "Test of Endurance",
-        "Opalescence",
-        "Teferi's Protection"
+        "Replenish",
+        "Thassa, Deep-Dwelling",
+        "Enduring Innocence"
       ],
-      "bad": "A four-player table attacks her. Her -5 destroys your own enchantments, so use it only as a last resort.",
-      "without": "One fewer way to gain a lot of life late."
+      "bad": "Cast with impending it is not a creature until its fourth end step.",
+      "without": "You lose fliers for Tymna's draw and one of the best cards for Replenish to return."
     },
     {
       "name": "Enduring Innocence",
@@ -1055,26 +1055,26 @@
       "without": "One fewer way to get back a single key enchantment."
     },
     {
-      "name": "Hullbreaker Horror",
+      "name": "Thassa, Deep-Dwelling",
       "qty": 1,
-      "cost": "{5}{U}{U}",
-      "mv": 7,
-      "type": "Creature — Kraken Horror",
-      "text": "Flash\nThis spell can't be countered.\nWhenever you cast a spell, choose up to one —\n• Return target spell you don't control to its owner's hand.\n• Return target nonland permanent to its owner's hand.",
+      "cost": "{3}{U}",
+      "mv": 4,
+      "type": "Legendary Enchantment Creature — God",
+      "text": "Indestructible\nAs long as your devotion to blue is less than five, Thassa isn't a creature.\nAt the beginning of your end step, exile up to one other target creature you control, then return that card to the battlefield under your control.\n{3}{U}: Tap another target creature.",
       "job": "board",
       "also": [
         "answer",
         "protect"
       ],
       "quiz": true,
-      "role": "Each spell you cast returns an opposing spell or a nonland permanent to hand.",
+      "role": "At your end step she blinks another creature, so Skyclave Apparition, Restoration Angel or the Overlord enters again.",
       "partners": [
-        "Dance of the Dead",
-        "Illusions of Grandeur",
-        "Donate"
+        "Skyclave Apparition",
+        "Overlord of the Mistmoors",
+        "Spirited Companion"
       ],
-      "bad": "Seven mana is slow unless you reanimate it, and it does nothing until you cast a spell.",
-      "without": "You lose the way to take back a donated Illusions of Grandeur and cost its holder 20 life."
+      "bad": "With no other creature she does nothing, and she is a creature only with five blue devotion.",
+      "without": "You lose a repeat of your best enters ability each turn, and the way to keep a stolen creature for good."
     },
     {
       "name": "Illusions of Grandeur",
@@ -1838,7 +1838,7 @@
       "partners": [
         "Replenish",
         "Enduring Innocence",
-        "Elspeth Tirel"
+        "Tymna the Weaver"
       ],
       "bad": "You cannot skip the discard. Keep a spare card in hand so you never have to discard Replenish or Teferi's Protection.",
       "without": "One fewer source of cards, discards and blockers."
@@ -2355,8 +2355,8 @@
         "Caves of Koilos",
         "Restoration Angel",
         "Archon of Sun's Grace",
-        "Elspeth Tirel",
-        "Hullbreaker Horror",
+        "Overlord of the Mistmoors",
+        "Thassa, Deep-Dwelling",
         "The Eldest Reborn"
       ],
       "call": "ship",
@@ -3151,31 +3151,33 @@
         "open": false
       },
       {
-        "id": "t27",
+        "id": "t30",
         "board": [
           "Test of Endurance",
-          "Elspeth Tirel"
+          "Underworld Coinsmith"
         ],
         "hand": [
-          "Teferi's Protection"
+          "Teferi's Protection",
+          "Spirited Companion",
+          "Mystic Remora"
         ],
-        "mana": "3 open, with white.",
-        "situation": "Your main phase, at 44. You control six creature tokens, and Elspeth Tirel has 4 loyalty and is unused this turn.",
+        "mana": "6 open, with blue and two white.",
+        "situation": "Your main phase, at 48. The Coinsmith gains you 1 life each time an enchantment you control enters.",
         "tutor": "",
         "question": "How do you finish?",
         "options": [
-          "Elspeth -2 and build up blockers",
-          "Elspeth +2, and keep Teferi's Protection for later",
-          "Elspeth +2, then Teferi's Protection in your end step",
-          "Elspeth -2 for Soldiers, then Teferi's Protection"
+          "Teferi's Protection now, then both enchantments",
+          "Both enchantments, and keep Teferi's Protection for later",
+          "Both enchantments, then Teferi's Protection in your end step",
+          "Spirited Companion, then Teferi's Protection"
         ],
-        "best": "Elspeth +2, then Teferi's Protection in your end step",
+        "best": "Both enchantments, then Teferi's Protection in your end step",
         "ok": [],
-        "why": "Six creatures gain you 6, exactly 50, and Teferi's Protection locks that total until your turn.",
+        "why": "Two enchantments gain you 2, exactly 50, and Teferi's Protection locks that total until your turn.",
         "wrong": {
-          "Elspeth -2 for Soldiers, then Teferi's Protection": "You stay at 44, so Test of Endurance does not trigger.",
-          "Elspeth +2, and keep Teferi's Protection for later": "At exactly 50, any damage or life loss you cannot answer ends the plan.",
-          "Elspeth -2 and build up blockers": "Blockers keep you alive but do not get you to 50 now."
+          "Spirited Companion, then Teferi's Protection": "You stop at 49, so Test of Endurance does not trigger.",
+          "Both enchantments, and keep Teferi's Protection for later": "At exactly 50, any damage or life loss you cannot answer ends the plan.",
+          "Teferi's Protection now, then both enchantments": "Your life total can't change and the Coinsmith is phased out, so you gain nothing."
         },
         "open": false
       },

@@ -1,4 +1,4 @@
-> **Retired 2026-12-19:** replaced by the Zirda, the Dawnwaker deck, now the Loot deck (`decklists/JD/loot_dragon_hoard.md`, key `loot`). This list is kept as the test seat `scion_dragons_retired`; it is not simulated.
+> **Retired 2026-12-19:** replaced by the Zirda, the Dawnwaker deck, later the Loot deck (`decklists/pool/retired/loot_retired.md`, retired 2026-12-30). This list is kept as the test seat `scion_dragons_retired`; it is not simulated.
 
 # Scion of the Ur-Dragon — Five-Colour Dragons (High Bracket 4)
 

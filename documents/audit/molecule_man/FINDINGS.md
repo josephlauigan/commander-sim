@@ -17,6 +17,9 @@ Not measured (no sim has run on this list). Nothing here is a finding yet.
 
 ## Tested
 
+### 2026-12-30: Urza's Incubator printing (no list change)
+- The copy in the deck is now JD's foil from the broken-up Loot deck (dmr 453).
+
 ### 2026-12-27 (later): Surveillance Room => War Room (JD's own tagged list; list change only, not simulated)
 - **Job lost:** a surveil land and one of the lands that filters {1} into any colour.
 - **Job gained:** War Room ({T}: {C}; {3}, {T}, pay life equal to the number of colours in our commander's identity, here none: draw a card), an instant-speed draw, so on an opponent's turn Molecule Man can cast that card for {0}.

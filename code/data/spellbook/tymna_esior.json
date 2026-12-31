@@ -1,15 +1,66 @@
 {
   "source": "Commander Spellbook (https://commanderspellbook.com), find-my-combos API (https://backend.commanderspellbook.com/find-my-combos)",
   "credit": "Combo data by Commander Spellbook, https://commanderspellbook.com. Commander Spellbook is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy.",
-  "fetched": "2026-12-30",
+  "fetched": "2026-12-31",
   "deck": "tymna_esior",
   "commanders": [
     "Tymna the Weaver",
     "Esior, Wardwing Familiar"
   ],
-  "request_sha256": "2d74b7e5cbfd7fdb45c3f1c3c22e6a1629d34726fa3c0538a4af56806fd0295d",
+  "request_sha256": "ab5cb5b6a959a30b3d07957eb7e3bd5c46453e93b7a2141d2089405b63602187",
   "identity": "WUB",
   "included": [
+    {
+      "id": "2517-4608",
+      "cards": [
+        {
+          "name": "Starfield of Nyx",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Parallax Wave",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "You control at least five enchantments.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 1703
+    },
+    {
+      "id": "2517-5299",
+      "cards": [
+        {
+          "name": "Opalescence",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Parallax Wave",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 1640
+    }
+  ],
+  "included_by_changing_commanders": [],
+  "almost_included": [
     {
       "id": "513-5034--46",
       "cards": [
@@ -34,119 +85,11 @@
       ],
       "prerequisites": "",
       "mana": "",
-      "bracket": "E",
+      "bracket": null,
       "legal": true,
-      "popularity": 389037
-    },
-    {
-      "id": "2517-4608",
-      "cards": [
-        {
-          "name": "Starfield of Nyx",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Parallax Wave",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "You control at least five enchantments.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 1699
-    },
-    {
-      "id": "2517-5299",
-      "cards": [
-        {
-          "name": "Opalescence",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Parallax Wave",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 1635
-    }
-  ],
-  "included_by_changing_commanders": [],
-  "almost_included": [
-    {
-      "id": "513-2364--47",
-      "cards": [
-        {
-          "name": "Hullbreaker Horror",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Mana Vault",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana"
-      ],
-      "requires": [
-        "Permanent Castable for {C}{C}"
-      ],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "P",
-      "legal": true,
-      "popularity": 82616,
+      "popularity": 389608,
       "missing": [
-        "Mana Vault"
-      ]
-    },
-    {
-      "id": "513-3682",
-      "cards": [
-        {
-          "name": "Hullbreaker Horror",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Mox Amber",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colored mana"
-      ],
-      "requires": [],
-      "prerequisites": "You control a legendary creature that has a color that matches the mana symbol in the other permanent's mana cost.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 71608,
-      "missing": [
-        "Mox Amber"
+        "Hullbreaker Horror"
       ]
     },
     {
@@ -169,9 +112,9 @@
       "requires": [],
       "prerequisites": "",
       "mana": "{3}{W}",
-      "bracket": "E",
+      "bracket": null,
       "legal": true,
-      "popularity": 58743,
+      "popularity": 58817,
       "missing": [
         "Felidar Guardian"
       ]
@@ -198,9 +141,9 @@
       "requires": [],
       "prerequisites": "You control a nontoken permanent that can be cast using {C} or {0}.",
       "mana": "{1}",
-      "bracket": "S",
+      "bracket": null,
       "legal": true,
-      "popularity": 39469,
+      "popularity": 39492,
       "missing": [
         "Tidespout Tyrant"
       ]
@@ -227,9 +170,9 @@
       "requires": [],
       "prerequisites": "You have a way to draw a card.",
       "mana": "{12}{W}{W}{U}",
-      "bracket": "P",
+      "bracket": null,
       "legal": true,
-      "popularity": 27168,
+      "popularity": 27199,
       "missing": [
         "Approach of the Second Sun"
       ]
@@ -263,41 +206,11 @@
       "requires": [],
       "prerequisites": "",
       "mana": "{4}{W}{W} plus enough mana to pay for command tax, if applicable",
-      "bracket": "S",
+      "bracket": null,
       "legal": true,
-      "popularity": 18082,
+      "popularity": 18098,
       "missing": [
         "Abdel Adrian, Gorion's Ward"
-      ]
-    },
-    {
-      "id": "513-1636",
-      "cards": [
-        {
-          "name": "Hullbreaker Horror",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Intruder Alarm",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite mana creatures you control can produce",
-        "Infinite untap of creatures"
-      ],
-      "requires": [],
-      "prerequisites": "You have a nonland creature card in hand.\nYou control another nontoken nonland reature.\nOther creatures you control can tap to produce enough mana to cast both creatures mentioned above after being tapped twice.",
-      "mana": "",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 13540,
-      "missing": [
-        "Intruder Alarm"
       ]
     },
     {
@@ -323,9 +236,9 @@
       "requires": [],
       "prerequisites": "",
       "mana": "",
-      "bracket": "R",
+      "bracket": null,
       "legal": true,
-      "popularity": 11975,
+      "popularity": 11965,
       "missing": [
         "Secret Arcade // Dusty Parlor"
       ]
@@ -350,9 +263,9 @@
       "requires": [],
       "prerequisites": "",
       "mana": "{3}{W}",
-      "bracket": "E",
+      "bracket": null,
       "legal": true,
-      "popularity": 10707,
+      "popularity": 10721,
       "missing": [
         "Icewind Stalwart"
       ]
@@ -379,9 +292,9 @@
       "requires": [],
       "prerequisites": "",
       "mana": "{13}{W}{W}{B}",
-      "bracket": "P",
+      "bracket": null,
       "legal": true,
-      "popularity": 10513,
+      "popularity": 10518,
       "missing": [
         "Approach of the Second Sun"
       ]
@@ -408,9 +321,9 @@
       "requires": [],
       "prerequisites": "",
       "mana": "{3}{B}{B}",
-      "bracket": "P",
+      "bracket": null,
       "legal": true,
-      "popularity": 8578,
+      "popularity": 8583,
       "missing": [
         "Ad Nauseam"
       ]
@@ -437,9 +350,9 @@
       "requires": [],
       "prerequisites": "",
       "mana": "{1}{B}",
-      "bracket": "R",
+      "bracket": null,
       "legal": true,
-      "popularity": 8314,
+      "popularity": 8318,
       "missing": [
         "Abdel Adrian, Gorion's Ward"
       ]
@@ -466,9 +379,9 @@
       "requires": [],
       "prerequisites": "You have a way to draw a card.",
       "mana": "{12}{W}{W}{B}",
-      "bracket": "P",
+      "bracket": null,
       "legal": true,
-      "popularity": 8204,
+      "popularity": 8211,
       "missing": [
         "Approach of the Second Sun"
       ]
@@ -496,9 +409,9 @@
       "requires": [],
       "prerequisites": "",
       "mana": "",
-      "bracket": "R",
+      "bracket": null,
       "legal": true,
-      "popularity": 4938,
+      "popularity": 4937,
       "missing": [
         "Enchanted Evening"
       ]
@@ -523,9 +436,9 @@
       "requires": [],
       "prerequisites": "",
       "mana": "{1}{B}",
-      "bracket": "E",
+      "bracket": null,
       "legal": true,
-      "popularity": 4444,
+      "popularity": 4446,
       "missing": [
         "Leonin Relic-Warder"
       ]
@@ -550,9 +463,9 @@
       "requires": [],
       "prerequisites": "You have enough mana to cast Sakashima the Impostor.",
       "mana": "",
-      "bracket": "E",
+      "bracket": null,
       "legal": true,
-      "popularity": 3693,
+      "popularity": 3701,
       "missing": [
         "Felidar Guardian"
       ]
@@ -577,9 +490,9 @@
       "requires": [],
       "prerequisites": "You control at least four enchantments.",
       "mana": "{2}{W}",
-      "bracket": "E",
+      "bracket": null,
       "legal": true,
-      "popularity": 3493,
+      "popularity": 3496,
       "missing": [
         "Touch the Spirit Realm"
       ]
@@ -606,7 +519,7 @@
       "requires": [],
       "prerequisites": "",
       "mana": "{2}{W} each turn",
-      "bracket": "S",
+      "bracket": null,
       "legal": true,
       "popularity": 2181,
       "missing": [
@@ -633,9 +546,9 @@
       "requires": [],
       "prerequisites": "There are legal target(s) for Ephemerate.",
       "mana": "{2}{W}{U}{U}",
-      "bracket": "E",
+      "bracket": null,
       "legal": true,
-      "popularity": 2062,
+      "popularity": 2060,
       "missing": [
         "Naru Meha, Master Wizard"
       ]
@@ -660,9 +573,9 @@
       "requires": [],
       "prerequisites": "At least one fade counter on Parallax Wave.",
       "mana": "{3}{W}",
-      "bracket": "E",
+      "bracket": null,
       "legal": true,
-      "popularity": 1939,
+      "popularity": 1940,
       "missing": [
         "Felidar Guardian"
       ]
@@ -693,9 +606,9 @@
       "requires": [],
       "prerequisites": "",
       "mana": "{W}",
-      "bracket": "E",
+      "bracket": null,
       "legal": true,
-      "popularity": 1733,
+      "popularity": 1730,
       "missing": [
         "Lumbering Battlement"
       ]
@@ -722,9 +635,9 @@
       "requires": [],
       "prerequisites": "The first three modes of Demonic Pact have been selected.",
       "mana": "{2}{U}",
-      "bracket": "S",
+      "bracket": null,
       "legal": true,
-      "popularity": 1598,
+      "popularity": 1607,
       "missing": [
         "Demonic Pact"
       ]
@@ -749,9 +662,9 @@
       "requires": [],
       "prerequisites": "",
       "mana": "",
-      "bracket": "R",
+      "bracket": null,
       "legal": true,
-      "popularity": 1561,
+      "popularity": 1563,
       "missing": [
         "Enchanted Evening"
       ]
@@ -778,9 +691,9 @@
       "requires": [],
       "prerequisites": "Spellbinder is attached to a creature that does not have summoning sickness. An opponent cannot block the creature Spellbinder is attached to each turn.",
       "mana": "",
-      "bracket": "S",
+      "bracket": null,
       "legal": true,
-      "popularity": 1531,
+      "popularity": 1532,
       "missing": [
         "Spellbinder"
       ]
@@ -819,9 +732,9 @@
       "requires": [],
       "prerequisites": "",
       "mana": "{W}{W} plus commander tax if applicable",
-      "bracket": "E",
+      "bracket": null,
       "legal": true,
-      "popularity": 1123,
+      "popularity": 1121,
       "missing": [
         "Appa, Steadfast Guardian"
       ]
@@ -848,9 +761,9 @@
       "requires": [],
       "prerequisites": "The first three modes of Demonic Pact have been selected.",
       "mana": "{2}",
-      "bracket": "S",
+      "bracket": null,
       "legal": true,
-      "popularity": 1066,
+      "popularity": 1071,
       "missing": [
         "Demonic Pact"
       ]
@@ -883,9 +796,9 @@
       "requires": [],
       "prerequisites": "",
       "mana": "{4}{W}{B}{B}",
-      "bracket": "S",
+      "bracket": null,
       "legal": true,
-      "popularity": 983,
+      "popularity": 984,
       "missing": [
         "Lethal Vapors"
       ]
@@ -910,11 +823,38 @@
       "requires": [],
       "prerequisites": "",
       "mana": "{4}{W}{W}{W}",
-      "bracket": "R",
+      "bracket": null,
       "legal": true,
-      "popularity": 818,
+      "popularity": 819,
       "missing": [
         "Balancing Act"
+      ]
+    },
+    {
+      "id": "205-4428",
+      "cards": [
+        {
+          "name": "Azor, the Lawbringer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Thassa, Deep-Dwelling",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 778,
+      "missing": [
+        "Azor, the Lawbringer"
       ]
     },
     {
@@ -939,9 +879,9 @@
       "requires": [],
       "prerequisites": "You have 5 or less life.",
       "mana": "{3}{U}{W} each turn",
-      "bracket": "R",
+      "bracket": null,
       "legal": true,
-      "popularity": 702,
+      "popularity": 703,
       "missing": [
         "Second Chance"
       ]
@@ -968,9 +908,9 @@
       "requires": [],
       "prerequisites": "Stiltzkin does not have summoning sickness.\r\nThere is at least one card in your library. All modes but \"Abandon Ship\" have been chosen for Kobayashi Maru Scenario.",
       "mana": "{2}",
-      "bracket": "S",
+      "bracket": null,
       "legal": true,
-      "popularity": 675,
+      "popularity": 693,
       "missing": [
         "Kobayashi Maru Scenario"
       ]
@@ -995,7 +935,7 @@
       "requires": [],
       "prerequisites": "",
       "mana": "{1}{W}{W}",
-      "bracket": "S",
+      "bracket": null,
       "legal": true,
       "popularity": 643,
       "missing": [
@@ -1024,9 +964,9 @@
       "requires": [],
       "prerequisites": "",
       "mana": "{1}{B}",
-      "bracket": "S",
+      "bracket": null,
       "legal": true,
-      "popularity": 593,
+      "popularity": 595,
       "missing": [
         "Kederekt Leviathan"
       ]
@@ -1051,9 +991,9 @@
       "requires": [],
       "prerequisites": "",
       "mana": "{2}{W}",
-      "bracket": "E",
+      "bracket": null,
       "legal": true,
-      "popularity": 523,
+      "popularity": 524,
       "missing": [
         "Touch the Spirit Realm"
       ]
@@ -1080,9 +1020,9 @@
       "requires": [],
       "prerequisites": "All modes but \"Abandon Ship\" have been chosen for Kobayashi Maru Scenario.",
       "mana": "{2}{U}",
-      "bracket": "S",
+      "bracket": null,
       "legal": true,
-      "popularity": 506,
+      "popularity": 523,
       "missing": [
         "Kobayashi Maru Scenario"
       ]
@@ -1115,9 +1055,9 @@
       "requires": [],
       "prerequisites": "",
       "mana": "",
-      "bracket": "R",
+      "bracket": null,
       "legal": true,
-      "popularity": 438,
+      "popularity": 440,
       "missing": [
         "Enchanted Evening"
       ]
@@ -1142,44 +1082,11 @@
       "requires": [],
       "prerequisites": "",
       "mana": "{1}{W}",
-      "bracket": "E",
+      "bracket": null,
       "legal": true,
-      "popularity": 345,
+      "popularity": 346,
       "missing": [
         "Journey to Nowhere"
-      ]
-    },
-    {
-      "id": "513-5034-5282",
-      "cards": [
-        {
-          "name": "Hullbreaker Horror",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Sol Ring",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Wormfang Newt",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "You control a land that enters untapped and that can be tapped to produce at least {U}.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 293,
-      "missing": [
-        "Wormfang Newt"
       ]
     },
     {
@@ -1202,7 +1109,7 @@
       "requires": [],
       "prerequisites": "Any creature type besides \"Angel\" chosen with Conspiracy.",
       "mana": "{3}{W}",
-      "bracket": "E",
+      "bracket": null,
       "legal": true,
       "popularity": 142,
       "missing": [
@@ -1232,7 +1139,7 @@
       "requires": [],
       "prerequisites": "",
       "mana": "{6}{U}{U}",
-      "bracket": "C",
+      "bracket": null,
       "legal": true,
       "popularity": 129,
       "missing": [
@@ -1265,7 +1172,7 @@
       "requires": [],
       "prerequisites": "Sakashima the Impostor is a copy of Mirror-Mad Phantasm.",
       "mana": "{1}{U}",
-      "bracket": "S",
+      "bracket": null,
       "legal": true,
       "popularity": 128,
       "missing": [
@@ -1292,7 +1199,7 @@
       "requires": [],
       "prerequisites": "",
       "mana": "{4}{U}{U}{U}{U} each turn",
-      "bracket": "S",
+      "bracket": null,
       "legal": true,
       "popularity": 119,
       "missing": [
@@ -1319,7 +1226,7 @@
       "requires": [],
       "prerequisites": "You have enough mana to cast Sakashima the Impostor.",
       "mana": "",
-      "bracket": "E",
+      "bracket": null,
       "legal": true,
       "popularity": 114,
       "missing": [
@@ -1348,11 +1255,46 @@
       "requires": [],
       "prerequisites": "",
       "mana": "{4}{U}{U}{U}",
-      "bracket": "C",
+      "bracket": null,
       "legal": true,
       "popularity": 69,
       "missing": [
         "Day of the Dragons"
+      ]
+    },
+    {
+      "id": "804-4428-7009",
+      "cards": [
+        {
+          "name": "The Legend of Kuruk // Avatar Kuruk",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Thassa, Deep-Dwelling",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Sakashima the Impostor",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite turns"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{20} minus {1} for each creature and artifact you control each turn",
+      "bracket": null,
+      "legal": true,
+      "popularity": 67,
+      "missing": [
+        "The Legend of Kuruk // Avatar Kuruk"
       ]
     },
     {
@@ -1377,7 +1319,7 @@
       "requires": [],
       "prerequisites": "You control at least three additional nontoken enchantments.",
       "mana": "{4}{U}{U}{U}",
-      "bracket": "E",
+      "bracket": null,
       "legal": true,
       "popularity": 66,
       "missing": [
@@ -1410,9 +1352,9 @@
       "requires": [],
       "prerequisites": "At least one fade counter on Parallax Wave.",
       "mana": "",
-      "bracket": "R",
+      "bracket": null,
       "legal": true,
-      "popularity": 63,
+      "popularity": 64,
       "missing": [
         "Skybind"
       ]
@@ -1443,7 +1385,7 @@
       "requires": [],
       "prerequisites": "",
       "mana": "{2}{U}{U}",
-      "bracket": "E",
+      "bracket": null,
       "legal": true,
       "popularity": 47,
       "missing": [
@@ -1476,42 +1418,11 @@
       "requires": [],
       "prerequisites": "You control at least three additional enchantments.",
       "mana": "{2}{U}{U}",
-      "bracket": "E",
+      "bracket": null,
       "legal": true,
       "popularity": 17,
       "missing": [
         "Detention Sphere"
-      ]
-    },
-    {
-      "id": "513-1306--47",
-      "cards": [
-        {
-          "name": "Hullbreaker Horror",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Mana Crypt",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana"
-      ],
-      "requires": [
-        "Permanent Castable for {C}{C}"
-      ],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "B",
-      "legal": false,
-      "popularity": 0,
-      "missing": [
-        "Mana Crypt"
       ]
     }
   ]

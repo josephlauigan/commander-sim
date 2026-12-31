@@ -295,25 +295,26 @@
       "without": "Noctis is harder to cast on time."
     },
     {
-      "name": "Archmage of Runes",
+      "name": "Conjurer's Closet",
       "qty": 1,
-      "cost": "{3}{U}{U}",
+      "cost": "{5}",
       "mv": 5,
-      "type": "Creature — Giant Wizard",
-      "text": "Instant and sorcery spells you cast cost {1} less to cast.\nWhenever you cast an instant or sorcery spell, draw a card.",
-      "job": "draw",
+      "type": "Artifact",
+      "text": "At the beginning of your end step, you may exile target creature you control, then return that card to the battlefield under your control.",
+      "job": "recast",
       "also": [
-        "rock"
+        "removal",
+        "draw"
       ],
       "quiz": true,
-      "role": "Instants and sorceries cost {1} less and each one draws a card.",
+      "role": "Blinks a creature every end step: Gearhulk kills again, Solemn and Baleful Strix draw, and a finality counter is gone.",
       "partners": [
-        "Anguished Unmaking",
-        "Exsanguinate",
-        "Snapcaster Mage"
+        "Noxious Gearhulk",
+        "Solemn Simulacrum",
+        "Myr Battlesphere"
       ],
-      "bad": "With no cheap instant or sorcery to follow it.",
-      "without": "Spells stop replacing themselves."
+      "bad": "With no creature worth a second enter it does nothing, and it costs five.",
+      "without": "You lose a way to use an enters ability every turn and to clear finality counters."
     },
     {
       "name": "Baleful Strix",
@@ -380,23 +381,25 @@
       "without": "Less life to pay for Noctis recasts, and fewer Blight-Priest triggers."
     },
     {
-      "name": "Bösium Strip",
+      "name": "Mycosynth Lattice",
       "qty": 1,
-      "cost": "{3}",
-      "mv": 3,
+      "cost": "{6}",
+      "mv": 6,
       "type": "Artifact",
-      "text": "{3}, {T}: Until end of turn, you may cast instant and sorcery spells from the top of your graveyard. If a spell cast this way would be put into a graveyard, exile it instead.",
-      "job": "recast",
-      "also": [],
-      "quiz": true,
-      "role": "Casts instants and sorceries from the top of your graveyard.",
-      "partners": [
-        "Exsanguinate",
-        "Toxic Deluge",
-        "Entomb"
+      "text": "All permanents are artifacts in addition to their other types.\nAll cards that aren't on the battlefield, spells, and permanents are colorless.\nPlayers may spend mana as though it were mana of any color.",
+      "job": "rock",
+      "also": [
+        "drain"
       ],
-      "bad": "It costs {3} a turn and only sees the top card.",
-      "without": "You lose a backup way to reuse spells."
+      "quiz": true,
+      "role": "Makes every permanent an artifact, so Unwinding Clock untaps your lands, Urza taps them for blue and each land you play drains with Pactdoll Terror.",
+      "partners": [
+        "Unwinding Clock",
+        "Urza, Lord High Artificer",
+        "Pactdoll Terror"
+      ],
+      "bad": "Never cast it into Null Rod, Stony Silence or Collector Ouphe: your lands would stop too.",
+      "without": "You lose your biggest mana and drain turns late in the game."
     },
     {
       "name": "Chromatic Star",
@@ -827,7 +830,7 @@
       "quiz": true,
       "role": "A blue land early, and a late sorcery that mills half a library.",
       "partners": [
-        "Archmage of Runes",
+        "Emet-Selch of the Third Seat",
         "Sol Ring"
       ],
       "bad": "It always enters tapped.",
@@ -1068,25 +1071,25 @@
       "without": "One fewer white source."
     },
     {
-      "name": "Rewrite Regrets",
+      "name": "Dread Return",
       "qty": 1,
-      "cost": "{3}{B}",
+      "cost": "{2}{B}{B}",
       "mv": 4,
       "type": "Sorcery",
-      "text": "Return target creature or planeswalker card with mana value 6 or less from your graveyard to the battlefield.\nEmpower Jace 2. (Put two loyalty counters on a Jace token you control. If you don't control one, first create a blue Jace planeswalker token with \"[−1]: Surveil 1\" and \"[−3]: Draw a card.\")",
+      "text": "Return target creature card from your graveyard to the battlefield.\nFlashback—Sacrifice three creatures. (You may cast this card from your graveyard for its flashback cost. Then exile it.)",
       "job": "recast",
       "also": [
         "outlet"
       ],
       "quiz": true,
-      "role": "Returns a creature or planeswalker to the battlefield, and adds loyalty to a Jace token.",
+      "role": "Returns any creature card from your graveyard, and its flashback costs three creatures instead of mana.",
       "partners": [
-        "Pactdoll Terror",
-        "Emet-Selch of the Third Seat",
-        "Imotekh the Stormlord"
+        "Noxious Gearhulk",
+        "Mycosynth Golem",
+        "Emet-Selch of the Third Seat"
       ],
-      "bad": "It cannot take a card with mana value above 6.",
-      "without": "Emet-Selch is much harder to get back."
+      "bad": "With no creature in the graveyard it does nothing, and the flashback exiles it.",
+      "without": "Emet-Selch and your biggest creatures are much harder to get back."
     },
     {
       "name": "Sai, Master Thopterist",
@@ -1702,7 +1705,7 @@
         "Gandalf the White",
         "Urza, Lord High Artificer"
       ],
-      "bad": "Seven mana; Rewrite Regrets cannot return it, though Corpse Dance can. Tezzeret needs seven loyalty to tutor it.",
+      "bad": "Seven mana. Dread Return and Corpse Dance can put it back for less, but Tezzeret needs seven loyalty to tutor it.",
       "without": "One fewer artifact token burst for drain, Urza mana and Tezzeret attacks."
     },
     {
@@ -1718,7 +1721,7 @@
       "role": "Exiles any nonland permanent at instant speed, graveyard hate included.",
       "partners": [
         "Snapcaster Mage",
-        "Archmage of Runes"
+        "Emet-Selch of the Third Seat"
       ],
       "bad": "It costs 3 life and needs white.",
       "without": "You lose the cleanest answer to Rest in Peace and Null Rod."
@@ -1906,7 +1909,6 @@
       "Emry, Lurker of the Loch",
       "Alpharael, Dreaming Acolyte",
       "Kitsa, Otterball Elite",
-      "Archmage of Runes",
       "The Theorist, Jace Beleren",
       "Smothering Tithe",
       "Urza, Lord High Artificer",
@@ -2183,7 +2185,7 @@
       "cards": [
         "Swamp",
         "Island",
-        "Archmage of Runes",
+        "Mycosynth Lattice",
         "Tezzeret the Seeker",
         "Myr Battlesphere",
         "Damnation",
@@ -2491,35 +2493,33 @@
         "situation": "Opponents are each at 10."
       },
       {
-        "id": "s38",
+        "id": "s40",
         "board": [
-          "Marionette Apprentice",
-          "Marauding Blight-Priest",
-          "Talisman of Progress"
+          "Conjurer's Closet",
+          "Noxious Gearhulk",
+          "Pactdoll Terror",
+          "Solemn Simulacrum"
         ],
-        "hand": [
-          "Archmage of Runes",
-          "Deadly Dispute"
-        ],
-        "mana": "From lands: {U}{U}{B} and four more.",
+        "hand": [],
+        "mana": "No untapped mana.",
         "tutor": "",
-        "question": "Which order gets the most cards?",
+        "question": "Which creature does Conjurer's Closet exile and return?",
         "options": [
-          "Deadly Dispute, then Archmage of Runes",
-          "Archmage of Runes, then Deadly Dispute",
-          "Deadly Dispute alone, holding Archmage",
-          "Archmage alone, holding Deadly Dispute"
+          "Noxious Gearhulk",
+          "Solemn Simulacrum",
+          "Pactdoll Terror",
+          "None this turn"
         ],
-        "best": "Archmage of Runes, then Deadly Dispute",
+        "best": "Noxious Gearhulk",
         "ok": [],
-        "why": "With Archmage out, Deadly Dispute costs one mana less and draws a third card. The drain is the same in either order: the Talisman going to the graveyard sets off Marionette Apprentice, and each opponent loses 1.",
+        "why": "Gearhulk enters again: it destroys the 6/6 and you gain 6. It also comes back with no finality counter, so Noctis can cast it from the graveyard another time, and Pactdoll Terror drains 1.",
         "wrong": {
-          "Deadly Dispute, then Archmage of Runes": "Dispute resolves before Archmage is in play: two cards, at full price.",
-          "Deadly Dispute alone, holding Archmage": "Two cards, and five mana goes unused.",
-          "Archmage alone, holding Deadly Dispute": "No cards and no drain this turn, though you have the mana for the Dispute."
+          "Solemn Simulacrum": "You get a land and a drain of 1, but the 6/6 is still there.",
+          "Pactdoll Terror": "It drains 1 as it enters, and nothing else changes.",
+          "None this turn": "The Closet costs nothing to use, so you give up a removal spell."
         },
         "open": false,
-        "situation": "Noctis is in the command zone. The Talisman is tapped, and you can sacrifice it to Deadly Dispute. You are at 30."
+        "situation": "Your end step. Noctis cast Noxious Gearhulk from the graveyard, so it has a finality counter. One opponent has a 6/6, and the others have only small tokens. You are at 14."
       },
       {
         "id": "s12",

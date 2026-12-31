@@ -26,105 +26,6 @@
 # preferred. `min` is a floor and `max` a cap. Any change of a count is reported as "moves"; crossing min or max is
 # reported apart, louder.
 
-[deck.arzakon]
-confirmed = "2026-12-26"
-
-[[deck.arzakon.invariant]]
-name = "Doomsday line pieces"
-count = "cards"
-cards = ["Doomsday", "Near-Death Experience", "Teferi's Protection", "Dark Ritual", "Flare of Fortitude"]
-min = 5
-why = "The win is these cards: Doomsday and four of its pile, none with a named substitute."
-source = "guide: The combo turn (the pile); JD answer 25"
-
-[[deck.arzakon.invariant]]
-name = "Life-for-cards engines"
-count = "cards"
-cards = ["Necropotence", "Yawgmoth's Bargain", "Necrodominance"]
-min = 3
-why = "Each turns life into cards; Bargain and Necrodominance are the other engines if Necropotence is removed."
-source = "guide: At a glance (The engine; Weak to), What to tutor for; floor raised from 2 to 3 by JD 2026-12-29"
-
-[[deck.arzakon.invariant]]
-name = "Tutors that find Doomsday"
-count = "cards"
-cards = ["Demonic Tutor", "Diabolic Intent", "Diabolic Tutor", "Tainted Pact", "Beseech the Mirror", "Vampiric Tutor", "Imperial Seal", "Mystical Tutor", "Lim-Dûl's Vault"]
-min = 9
-why = "The combo needs Doomsday, so the deck keeps tutoring until it has it."
-source = "guide: The packages (Tutors), Game plan; FINDINGS 2026-12-14 (very high tutor density)"
-
-[[deck.arzakon.invariant]]
-name = "Locks on opponents' responses"
-count = "cards"
-cards = ["Silence", "Grand Abolisher", "Conqueror's Flail", "Teferi, Time Raveler"]
-min = 4
-why = "Life is paid down only behind Silence or a static lock."
-source = "guide: The combo turn (setup), Life rules"
-
-[[deck.arzakon.invariant]]
-name = "Flash sources"
-count = "cards"
-cards = ["Emergence Zone", "Borne Upon a Wind"]
-min = 2
-why = "Near-Death Experience is cast in the end step, which needs flash unless Bargain is used."
-source = "guide: The combo turn (setup; Without a flash source)"
-
-[[deck.arzakon.invariant]]
-name = "Cover against a counterspell"
-count = "cards"
-cards = ["Force of Will", "Mana Drain", "Pact of Negation", "Force of Negation", "Swan Song", "Hexing Squelcher"]
-min = 6
-why = "A counterspell on Doomsday or Teferi's Protection is a named weakness."
-source = "guide: At a glance (Weak to), Protecting the combo; JD answer 25"
-
-[[deck.arzakon.invariant]]
-name = "White creatures for Flare"
-count = "cards"
-cards = ["Garth One-Eye", "Academy Rector", "Kyodai, Soul of Kamigawa"]
-min = 2
-why = "They pay for Flare of Fortitude without breaking a lock."
-source = "guide: The packages (Flare of Fortitude)"
-
-[[deck.arzakon.invariant]]
-name = "Tinker into Blightsteel"
-count = "cards"
-cards = ["Tinker", "Blightsteel Colossus"]
-min = 2
-why = "The second win route needs both cards."
-source = "guide: The packages (Second win route); JD answer 27"
-
-[[deck.arzakon.invariant]]
-name = "Artifact mana for Tinker"
-count = "cards"
-cards = ["Sol Ring", "Mana Crypt", "Chrome Mox", "Mox Diamond", "Lotus Petal", "Arcane Signet", "Fellwar Stone", "Chromatic Lantern", "Relic of Sauron", "Basalt Monolith"]
-min = 8
-why = "Tinker sacrifices an artifact, and these also pay for the early turns."
-source = "guide: Mulligans, Second win route"
-
-[[deck.arzakon.invariant]]
-name = "Zirda pile"
-count = "cards"
-cards = ["Zirda, the Dawnwaker", "Basalt Monolith", "Walking Ballista"]
-min = 3
-why = "A Doomsday pile that needs no combat and no life total: every piece is needed."
-source = "guide: The packages (Doomsday piles); JD 2026-12-27 (several piles to choose from)"
-
-[[deck.arzakon.invariant]]
-name = "Kiki-Jiki pile"
-count = "cards"
-cards = ["Kiki-Jiki, Mirror Breaker", "Zealous Conscripts", "Sneak Attack"]
-min = 3
-why = "A Doomsday pile that ignores artifact hate: every piece is needed."
-source = "guide: The packages (Doomsday piles); JD 2026-12-27 (several piles to choose from)"
-
-[[deck.arzakon.invariant]]
-name = "Aggravated Assault pile"
-count = "cards"
-cards = ["Aggravated Assault", "Sword of Feast and Famine"]
-min = 2
-why = "The combat pile for a board with a creature that connects: both pieces are needed."
-source = "guide: The packages (Doomsday piles); JD 2026-12-27 (several piles to choose from)"
-
 [deck.tymna_esior]
 confirmed = "2026-12-26"
 
@@ -294,7 +195,7 @@ source = "guide: How the deck wins (The sacrifice loops), The packages (Sacrific
 [[deck.lurrus.invariant]]
 name = "Death drains"
 count = "cards"
-cards = ["Blood Artist", "Zulaport Cutthroat", "Bastion of Remembrance", "Syr Konrad, the Grim"]
+cards = ["Blood Artist", "Zulaport Cutthroat", "Vengeful Bloodwitch", "Bastion of Remembrance", "Syr Konrad, the Grim"]
 min = 3
 why = "A sacrifice loop wins only when a death drains the table."
 source = "guide: Rule 0 (the loops); JD answer 15"
@@ -372,77 +273,12 @@ source = "guide: Mana; FINDINGS 2026-12-19 (Lake of the Dead)"
 [[deck.lurrus.invariant]]
 name = "Lurrus targets"
 count = "cards"
-cards = ["Animate Dead", "Bitterbloom Bearer", "Bitterblossom", "Blood Artist", "Carrion Feeder", "Chrome Mox", "Dark Confidant", "Gravecrawler", "Jadar, Ghoulcaller of Nephalia", "Jet Medallion", "Mana Vault", "Nim Deathmantle", "Orcish Bowmasters", "Putrid Goblin", "Skullclamp", "Sol Ring", "The Soul Stone", "Viscera Seer", "Zulaport Cutthroat"]
+cards = ["Animate Dead", "Bitterbloom Bearer", "Bitterblossom", "Blood Artist", "Carrion Feeder", "Chrome Mox", "Dark Confidant", "Gravecrawler", "Jadar, Ghoulcaller of Nephalia", "Jet Medallion", "Mana Vault", "Nim Deathmantle", "Orcish Bowmasters", "Putrid Goblin", "Skullclamp", "Sol Ring", "The Soul Stone", "Vengeful Bloodwitch", "Viscera Seer", "Zulaport Cutthroat"]
 min = 15
 why = "Lurrus casts one permanent of mana value 2 or less from the graveyard each turn."
 source = "guide: The commander (Targets)"
 
 # A draft (2026-12-27, the list for the new commander): JD has not confirmed these floors.
-[deck.loot]
-
-[[deck.loot.invariant]]
-name = "Dragons"
-count = "subtype:Dragon"
-min = 12
-why = "Belbe's Portal names Dragon, and Scourge of Valkas, Dragon Tempest and the Dragon discounts need them."
-source = "guide: The packages (Dragons)"
-
-[[deck.loot.invariant]]
-name = "Cheat pieces"
-count = "cards"
-cards = ["Quicksilver Amulet", "Belbe's Portal", "Triple Triad"]
-min = 3
-why = "The ways to get a Dragon out without paying its cost."
-source = "guide: The packages (Cheat)"
-
-[[deck.loot.invariant]]
-name = "Blink pieces"
-count = "cards"
-cards = ["Conjurer's Closet", "Thassa, Deep-Dwelling", "Displacer Kitten", "Deadeye Navigator"]
-min = 3
-why = "Each blink makes Loot's exhaust abilities usable again."
-source = "guide: The packages (Blink); Oracle text (drafter's reading)"
-
-[[deck.loot.invariant]]
-name = "Copy pieces"
-count = "cards"
-cards = ["The Fire Crystal", "Helm of the Host", "Fable of the Mirror-Breaker // Reflection of Kiki-Jiki"]
-min = 3
-why = "They double Dragons; Helm of the Host also makes a fresh Loot each combat."
-source = "guide: The packages (Copy)"
-
-[[deck.loot.invariant]]
-name = "Lattice-Tyrant line"
-count = "cards"
-cards = ["Mycosynth Lattice", "Hellkite Tyrant"]
-min = 2
-why = "A two-card win line; neither piece has a substitute."
-source = "guide: How the deck wins; JD 2026-12-27 (both stay in this deck)"
-
-[[deck.loot.invariant]]
-name = "Enter-damage sources"
-count = "cards"
-cards = ["Scourge of Valkas", "Terror of the Peaks", "Dragon Tempest"]
-min = 2
-why = "Damage as Dragons or copies enter, without needing to attack."
-source = "guide: How the deck wins; Oracle text for Dragon Tempest"
-
-[[deck.loot.invariant]]
-name = "Treasure makers"
-count = "cards"
-cards = ["Smaug the Magnificent", "Goldspan Dragon", "Old Gnawbone", "Big Score", "Unexpected Windfall", "Atsushi, the Blazing Sky", "Fable of the Mirror-Breaker // Reflection of Kiki-Jiki", "Captain Lannery Storm", "Ragavan, Nimble Pilferer"]
-min = 7
-why = "Fuel for the Dragons and for Hellkite Tyrant and Draconic Visitor."
-source = "guide: The packages (Treasure)"
-
-[[deck.loot.invariant]]
-name = "Rocks, mana creatures and discounts"
-count = "cards"
-cards = ["Sol Ring", "Arcane Signet", "Mind Stone", "Fellwar Stone", "Thran Dynamo", "Talisman of Creativity", "Coalition Relic", "Birds of Paradise", "Bloom Tender", "Wood Elves", "Urza's Incubator", "Dragonspeaker Shaman", "Dragonlord's Servant", "The Fire Crystal", "Sarkhan, Soul Aflame"]
-min = 13
-why = "The curve is high, so the deck needs early mana."
-source = "guide: At a glance (Weak to), Mana"
-
 [deck.molecule_man]
 confirmed = "2026-12-26"
 
@@ -596,3 +432,117 @@ count = "subtype:Elf"
 min = 7
 why = "Priest of Titania, Elvish Archdruid and Three Tree City count Elves."
 source = "guide: The packages (ramp), Mana; floor set by JD 2026-12-27"
+
+[deck.vren]
+
+[[deck.vren.invariant]]
+name = "Creature cards"
+count = "type:creature"
+min = 4
+max = 4
+why = "Vren and the three giants: any other creature card in the library makes the switches miss."
+source = "guide: The switch, The giants"
+
+[[deck.vren.invariant]]
+name = "Switches"
+count = "cards"
+cards = ["Polymorph", "Mass Polymorph", "Synthetic Destiny", "Proteus Staff"]
+min = 4
+why = "The ways to turn tokens into giants."
+source = "guide: The switch"
+
+[[deck.vren.invariant]]
+name = "Tutors"
+count = "cards"
+cards = ["Demonic Tutor", "Diabolic Tutor", "Lim-Dûl's Vault", "Solve the Equation", "Personal Tutor"]
+min = 5
+why = "Each one finds a switch or a sweeper."
+source = "guide: The packages (Tutors)"
+
+[[deck.vren.invariant]]
+name = "Gift removal"
+count = "cards"
+cards = ["Pongify", "Rapid Hybridization", "Reality Shift", "Resculpt", "Ravenform", "Curse of the Swine"]
+min = 5
+why = "Cheap removal that also makes Rats with Vren out."
+source = "guide: At a glance (The gift)"
+
+[[deck.vren.invariant]]
+name = "Token makers"
+count = "cards"
+cards = ["Bitterblossom", "Retrofitter Foundry", "Hard Evidence", "Shark Typhoon"]
+min = 3
+why = "Fodder for a switch when Vren is not out."
+source = "guide: The packages (Token makers)"
+
+[[deck.vren.invariant]]
+name = "Ways to use a drawn giant"
+count = "cards"
+cards = ["Brainstorm", "Scroll Rack", "Jace, the Mind Sculptor", "Quicksilver Amulet"]
+min = 3
+why = "A giant in hand is not in the library for a switch."
+source = "guide: When you draw a giant"
+
+[[deck.vren.invariant]]
+name = "Game Changers"
+count = "game-changers"
+max = 3
+why = "Bracket 3 allows three."
+source = "guide: Bracket and Rule 0"
+
+[deck.korvold]
+
+[[deck.korvold.invariant]]
+name = "Treasure makers"
+count = "cards"
+cards = ["Dockside Extortionist", "Ragavan, Nimble Pilferer", "Captain Lannery Storm", "Smaug the Magnificent", "Atsushi, the Blazing Sky", "Pitiless Plunderer", "Tireless Provisioner", "Professional Face-Breaker", "Goldspan Dragon", "Old Gnawbone", "Black Market Connections"]
+min = 9
+why = "Korvold draws from the Treasures they make."
+source = "guide: The packages (Treasure makers)"
+
+[[deck.korvold.invariant]]
+name = "Multipliers"
+count = "cards"
+cards = ["Doubling Season", "Academy Manufactor", "Xorn"]
+min = 2
+why = "They turn each Treasure into more."
+source = "guide: The packages (Multipliers)"
+
+[[deck.korvold.invariant]]
+name = "Kiki-Jiki combo"
+count = "cards"
+cards = ["Kiki-Jiki, Mirror Breaker", "Zealous Conscripts"]
+min = 2
+why = "A two-card win line; neither piece has a substitute."
+source = "guide: How the deck wins"
+
+[[deck.korvold.invariant]]
+name = "Upkeep wins"
+count = "cards"
+cards = ["Revel in Riches", "Hellkite Tyrant"]
+min = 2
+why = "The wins that need no attack or combo."
+source = "guide: How the deck wins"
+
+[[deck.korvold.invariant]]
+name = "Sacrifice payoffs"
+count = "cards"
+cards = ["Mayhem Devil", "Mirkwood Bats"]
+min = 2
+why = "They turn spent Treasures into damage."
+source = "guide: How the deck wins"
+
+[[deck.korvold.invariant]]
+name = "Tutors"
+count = "cards"
+cards = ["Demonic Tutor", "Vampiric Tutor", "Worldly Tutor", "Gamble", "Tainted Pact"]
+min = 4
+why = "They find the missing combo piece or Dockside Extortionist."
+source = "guide: What to tutor for"
+
+[[deck.korvold.invariant]]
+name = "Game Changers"
+count = "game-changers"
+max = 6
+why = "Bracket 4 allows six."
+source = "guide: Bracket and Rule 0"

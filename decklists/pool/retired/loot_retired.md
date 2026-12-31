@@ -1,3 +1,5 @@
+> **Retired 2026-12-30:** the deck is broken up; its real cards went to the Korvold, Vren, Tymna/Esior, Noctis and Molecule Man decks (`decklists/CHANGELOG.md`). This list is kept as the test seat `loot_retired`; it is not simulated.
+
 # Loot, the Pathfinder — Dragon Hoard (Bracket 4)
 
 A Temur (URG) Bracket 4 deck of Dragons, Treasure and blink. Loot's three exhaust abilities can each be used once per object, so every blink or copy of Loot makes them usable again. The deck has 16 Dragons, cheat pieces and discounts to get them out, and damage that happens as they enter.

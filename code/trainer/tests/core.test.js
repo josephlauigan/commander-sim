@@ -521,9 +521,9 @@ const REVIEWED = [
   ['lurrus', '!keep', 'Jet Medallion', 'Plague Belcher', 'Sanguine Bond', 'Diabolic Tutor', 'The Soul Stone', 'Blood Artist', 'Swamp'],
   ['lurrus', '!keep', 'Ancient Tomb', 'Phyrexian Tower', 'Chrome Mox', 'Sol Ring', 'Skullclamp', 'Nim Deathmantle', "Ashnod's Altar"],
   ['lurrus', '!ship', 'Sheoldred, the Apocalypse', 'Dark Ritual', 'Hypnotic Specter', 'Swamp', 'Mana Vault', 'Necropotence', 'Grave Pact'],
-  ['arzakon', '!keep', 'Plains', 'Mox Diamond', 'Arcane Signet', 'Tinker', 'Doomsday', 'Near-Death Experience', 'Pact of Negation'],
-  ['arzakon', '!ship', 'Island', 'Plains', 'Hallowed Fountain', 'Mana Crypt', 'Tinker', 'Pact of Negation', 'Force of Will'],
-  ['arzakon', '!keep', 'Swamp', 'Plains', 'Sol Ring', 'Diabolic Intent', 'Silence', 'Pact of Negation', 'Near-Death Experience'],
+  ['retired_arzakon', '!keep', 'Plains', 'Mox Diamond', 'Arcane Signet', 'Tinker', 'Doomsday', 'Near-Death Experience', 'Pact of Negation'],
+  ['retired_arzakon', '!ship', 'Island', 'Plains', 'Hallowed Fountain', 'Mana Crypt', 'Tinker', 'Pact of Negation', 'Force of Will'],
+  ['retired_arzakon', '!keep', 'Swamp', 'Plains', 'Sol Ring', 'Diabolic Intent', 'Silence', 'Pact of Negation', 'Near-Death Experience'],
   ['tymna_esior', '!keep', 'Talisman of Hierarchy', 'City of Shadows', 'Replenish', 'The Queen of Dale', 'Gifts Ungiven', 'The Eldest Reborn', "Hall of Heliod's Generosity"],
   ['tymna_esior', 'ship', 'City of Shadows', 'Sol Ring', 'Arcane Signet', 'Talisman of Hierarchy', 'Entomb', 'Replenish', 'Test of Endurance'],
   ['tymna_esior', '!ship', 'Talisman of Hierarchy', 'Island', 'Swamp', 'Rhystic Study', "Hall of Heliod's Generosity", 'Cyclonic Rift', 'Elspeth Conquers Death'],
@@ -543,7 +543,7 @@ const REVIEWED = [
   ['molecule_man', 'ship', 'Wastes', 'Everflowing Chalice', 'Mind Stone', 'Thought Vessel', 'Scroll Rack', 'Conduit of Ruin', 'Desolation Twin'],
   ['molecule_man', '!ship', "Ugin's Labyrinth", 'Wastes', 'Eldrazi Temple', 'It That Heralds the End', "Urza's Incubator", 'Desolation Twin', "Ulamog's Crusher"],
   ['molecule_man', '!ship', "Urza's Mine", "Urza's Power Plant", "Urza's Tower", 'Ulamog, the Infinite Gyre', 'Kozilek, Butcher of Truth', 'Desolation Twin', 'All Is Dust'],
-  ['loot', 'ship', 'Mountain', 'Arcane Signet', 'Mind Stone', 'Quicksilver Amulet', "Teeka's Dragon", 'Terror of the Peaks', 'Helm of the Host'],
+  ['retired_loot', 'ship', 'Mountain', 'Arcane Signet', 'Mind Stone', 'Quicksilver Amulet', "Teeka's Dragon", 'Terror of the Peaks', 'Helm of the Host'],
 ];
 for (const [key, want, ...hand] of REVIEWED) {
   test(key + ': reviewed hand, ' + want + ': ' + hand.join(', '), () => {

@@ -37,8 +37,8 @@
 1 Hidden Grotto (blb) 254
 1 Inventors' Fair (eos) 21
 1 It That Heralds the End (mh3) 385
-1 Kozilek, Butcher of Truth (roe) 6
 1 Kozilek's Command (mh3) 11
+1 Kozilek, Butcher of Truth (roe) 6
 1 Kozilek, the Great Distortion (sld) 493
 1 Lavaspur Boots (otj) 243
 1 Library of Leng (3ed) 261
@@ -83,7 +83,7 @@
 1 Ulamog, the Infinite Gyre (2x2) 577
 1 Ur-Golem's Eye (dst) 155
 1 Urza's Factory (tsp) 280
-1 Urza's Incubator (uds) 142
+1 Urza's Incubator (dmr) 453
 1 Urza's Mine (2xm) 370
 1 Urza's Power Plant (2xm) 371
 1 Urza's Tower (2xm) 372

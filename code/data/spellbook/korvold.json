@@ -1,0 +1,6051 @@
+{
+  "source": "Commander Spellbook (https://commanderspellbook.com), find-my-combos API (https://backend.commanderspellbook.com/find-my-combos)",
+  "credit": "Combo data by Commander Spellbook, https://commanderspellbook.com. Commander Spellbook is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy.",
+  "fetched": "2026-12-31",
+  "deck": "korvold",
+  "commanders": [
+    "Korvold, Fae-Cursed King"
+  ],
+  "request_sha256": "d90627f4dab814a80245cacb51b10382f2ecbf6a5097005eb20f284e3684533a",
+  "identity": "BRG",
+  "included": [
+    {
+      "id": "618-1537",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Zealous Conscripts",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite creature tokens with haste"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 29251
+    },
+    {
+      "id": "1800-2429",
+      "cards": [
+        {
+          "name": "Old Gnawbone",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Revel in Riches",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Win the game at the beginning of your next upkeep"
+      ],
+      "requires": [],
+      "prerequisites": "You control creatures with total power ten or greater that can attack this turn and that cannot be blocked and killed by an opponent.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 9058
+    },
+    {
+      "id": "914-2429",
+      "cards": [
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Revel in Riches",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Win the game at the beginning of your next upkeep"
+      ],
+      "requires": [],
+      "prerequisites": "Opponents control at least ten artifacts and/or enchantments.",
+      "mana": "{1}{R}",
+      "bracket": null,
+      "legal": false,
+      "popularity": 0
+    }
+  ],
+  "included_by_changing_commanders": [],
+  "almost_included": [
+    {
+      "id": "3000-4871",
+      "cards": [
+        {
+          "name": "Chatterfang, Squirrel General",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Pitiless Plunderer",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "You control an additional Squirrel.",
+      "mana": "{B}",
+      "bracket": null,
+      "legal": true,
+      "popularity": 66812,
+      "missing": [
+        "Chatterfang, Squirrel General"
+      ]
+    },
+    {
+      "id": "2484-4083",
+      "cards": [
+        {
+          "name": "Blasphemous Act",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Repercussion",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Near-infinite damage to all players"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{8}{R} at most",
+      "bracket": null,
+      "legal": true,
+      "popularity": 42315,
+      "missing": [
+        "Repercussion"
+      ]
+    },
+    {
+      "id": "2292-2577-4871",
+      "cards": [
+        {
+          "name": "Gravecrawler",
+          "zones": [
+            "G"
+          ]
+        },
+        {
+          "name": "Pitiless Plunderer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Viscera Seer",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "You control an additional Zombie.\nYou control another Zombie.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 41964,
+      "missing": [
+        "Gravecrawler"
+      ]
+    },
+    {
+      "id": "900-3750",
+      "cards": [
+        {
+          "name": "Sword of Feast and Famine",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Aggravated Assault",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite combat phases"
+      ],
+      "requires": [],
+      "prerequisites": "Sword of Feast and Famine attached to a creature that can attack this turn.\nAn opponent is unable to block and kill the creature with Sword of Feast and Famine attached.\nLands you control can tap to produce at least {3}{R}{R}.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 39865,
+      "missing": [
+        "Aggravated Assault"
+      ]
+    },
+    {
+      "id": "1800-3750",
+      "cards": [
+        {
+          "name": "Aggravated Assault",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Old Gnawbone",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite combat phases",
+        "Infinite Treasure tokens",
+        "Infinite mana creatures you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "You control creatures that can deal at least 6 combat damage that cannot be blocked by an opponent.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 26046,
+      "missing": [
+        "Aggravated Assault"
+      ]
+    },
+    {
+      "id": "1775-2484",
+      "cards": [
+        {
+          "name": "Toralf, God of Fury // Toralf's Hammer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Blasphemous Act",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Near-infinite damage"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{7}{R} at most",
+      "bracket": null,
+      "legal": true,
+      "popularity": 23139,
+      "missing": [
+        "Toralf, God of Fury // Toralf's Hammer"
+      ]
+    },
+    {
+      "id": "1800-3398",
+      "cards": [
+        {
+          "name": "Old Gnawbone",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Hellkite Charger",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite combat damage",
+        "Infinite combat phases",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "Old Gnawbone does not have summoning sickness.\nAn opponent can not block Old Gnawbone.\nAn opponent can not block Hellkite Charger.",
+      "mana": "{5}{R}{R}",
+      "bracket": null,
+      "legal": true,
+      "popularity": 22030,
+      "missing": [
+        "Hellkite Charger"
+      ]
+    },
+    {
+      "id": "618-2105",
+      "cards": [
+        {
+          "name": "Combat Celebrant",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite combat phases",
+        "Infinite creature tokens with haste"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 19547,
+      "missing": [
+        "Combat Celebrant"
+      ]
+    },
+    {
+      "id": "618-1692",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Helm of the Host",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "Helm of the Host attached to Kiki-Jiki.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 16188,
+      "missing": [
+        "Helm of the Host"
+      ]
+    },
+    {
+      "id": "2645-5168",
+      "cards": [
+        {
+          "name": "Bloom Tender",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Staff of Domination",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite lifegain triggers",
+        "Infinite lifegain",
+        "Infinite card draw",
+        "Infinite mana creatures you control can produce",
+        "Infinite colored mana"
+      ],
+      "requires": [],
+      "prerequisites": "Bloom Tender does not have summoning sickness. You control a permanent of each color.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 16127,
+      "missing": [
+        "Staff of Domination"
+      ]
+    },
+    {
+      "id": "2429-5211",
+      "cards": [
+        {
+          "name": "Brass's Bounty",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Revel in Riches",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Win the game at the beginning of your next upkeep"
+      ],
+      "requires": [],
+      "prerequisites": "You control at least ten lands.",
+      "mana": "{6}{R}",
+      "bracket": null,
+      "legal": true,
+      "popularity": 15726,
+      "missing": [
+        "Brass's Bounty"
+      ]
+    },
+    {
+      "id": "1823-2484",
+      "cards": [
+        {
+          "name": "Fall of Cair Andros",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Blasphemous Act",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Near-infinite +1/+1 counters on a creature"
+      ],
+      "requires": [],
+      "prerequisites": "An opponent controls a creature with toughness less than 13.",
+      "mana": "{7}{R} (at most)",
+      "bracket": null,
+      "legal": true,
+      "popularity": 15082,
+      "missing": [
+        "Fall of Cair Andros"
+      ]
+    },
+    {
+      "id": "523-3263",
+      "cards": [
+        {
+          "name": "Mycosynth Lattice",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Hellkite Tyrant",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Gain control of all permanents an opponent controls during each of your turns",
+        "Win the game at the beginning of your next upkeep"
+      ],
+      "requires": [],
+      "prerequisites": "An opponent cannot block Hellkite Tyrant.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 12539,
+      "missing": [
+        "Mycosynth Lattice"
+      ]
+    },
+    {
+      "id": "1678-7839",
+      "cards": [
+        {
+          "name": "Smaug the Impenetrable",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mayhem Devil",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colored mana"
+      ],
+      "requires": [],
+      "prerequisites": "You control a Treasure.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 11198,
+      "missing": [
+        "Smaug the Impenetrable"
+      ]
+    },
+    {
+      "id": "282-618",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Delina, Wild Mage",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "Delina does not have summoning sickness.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 9987,
+      "missing": [
+        "Delina, Wild Mage"
+      ]
+    },
+    {
+      "id": "618-2178-5147",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Thornbite Staff",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Goblin Bombardment",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite damage"
+      ],
+      "requires": [],
+      "prerequisites": "Thornbite Staff attached to Kiki-Jiki.\nYou control at least one nonlegendary creature.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 9885,
+      "missing": [
+        "Thornbite Staff"
+      ]
+    },
+    {
+      "id": "2429-3340",
+      "cards": [
+        {
+          "name": "Bootleggers' Stash",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Revel in Riches",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Win the game at the beginning of your next upkeep"
+      ],
+      "requires": [],
+      "prerequisites": "You control at least ten in any combination of lands and/or Treasure tokens.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 9460,
+      "missing": [
+        "Bootleggers' Stash"
+      ]
+    },
+    {
+      "id": "997-2577-4871",
+      "cards": [
+        {
+          "name": "Gravecrawler",
+          "zones": [
+            "G"
+          ]
+        },
+        {
+          "name": "Pitiless Plunderer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Woe Strider",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "You control an additional Zombie.\nYou control another Zombie.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 9007,
+      "missing": [
+        "Gravecrawler"
+      ]
+    },
+    {
+      "id": "856-2292-4231-4871",
+      "cards": [
+        {
+          "name": "Academy Manufactor",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Pitiless Plunderer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Cauldron Familiar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Viscera Seer",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite lifegain",
+        "Infinite lifegain triggers",
+        "Infinite lifeloss",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 7033,
+      "missing": [
+        "Cauldron Familiar"
+      ]
+    },
+    {
+      "id": "2612-5035",
+      "cards": [
+        {
+          "name": "Mirkwood Bats",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Plague of Vermin",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Each opponent loses the game",
+        "Near-infinite creature tokens",
+        "Near-infinite lifeloss"
+      ],
+      "requires": [],
+      "prerequisites": "You have the highest life total.",
+      "mana": "{6}{B}",
+      "bracket": null,
+      "legal": true,
+      "popularity": 6788,
+      "missing": [
+        "Plague of Vermin"
+      ]
+    },
+    {
+      "id": "1478-3875-5856",
+      "cards": [
+        {
+          "name": "Hazel's Brewmaster",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Tireless Provisioner",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Sakura-Tribe Elder",
+          "zones": [
+            "E"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "You control a Food.",
+      "mana": "{G}",
+      "bracket": null,
+      "legal": true,
+      "popularity": 6438,
+      "missing": [
+        "Hazel's Brewmaster"
+      ]
+    },
+    {
+      "id": "618-2534",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Coercive Recruiter",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite creature tokens with haste"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 5956,
+      "missing": [
+        "Coercive Recruiter"
+      ]
+    },
+    {
+      "id": "974-2612-4231",
+      "cards": [
+        {
+          "name": "Academy Manufactor",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mirkwood Bats",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "There and Back Again",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Near-infinite lifeloss"
+      ],
+      "requires": [],
+      "prerequisites": "You have a way to kill a creature.\nThere and Back Again has exactly two lore counters on it.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 5865,
+      "missing": [
+        "There and Back Again"
+      ]
+    },
+    {
+      "id": "618-1548",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Port Razer",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite combat damage",
+        "Infinite combat phases",
+        "Infinite creature tokens with haste",
+        "Infinite damage",
+        "Infinite mana creatures you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "An opponent is unable to block Port Razer.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 5861,
+      "missing": [
+        "Port Razer"
+      ]
+    },
+    {
+      "id": "2484-7502",
+      "cards": [
+        {
+          "name": "Expedited Inheritance",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Blasphemous Act",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Each player may exile a portion of their library with the ability to play the exiled cards until the end of their next turn"
+      ],
+      "requires": [],
+      "prerequisites": "There's a creature on the battlefield.",
+      "mana": "{7}{R} at most",
+      "bracket": null,
+      "legal": true,
+      "popularity": 5723,
+      "missing": [
+        "Expedited Inheritance"
+      ]
+    },
+    {
+      "id": "618-6188",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Fear of Missing Out",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite rummaging",
+        "Near-infinite creature tokens with haste",
+        "Near-infinite combat phases"
+      ],
+      "requires": [],
+      "prerequisites": "There are four or more card types among cards in your graveyard.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 5320,
+      "missing": [
+        "Fear of Missing Out"
+      ]
+    },
+    {
+      "id": "2577-4871-5147",
+      "cards": [
+        {
+          "name": "Gravecrawler",
+          "zones": [
+            "G"
+          ]
+        },
+        {
+          "name": "Pitiless Plunderer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Goblin Bombardment",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite damage"
+      ],
+      "requires": [],
+      "prerequisites": "You control an additional Zombie.\nYou control another Zombie.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 5189,
+      "missing": [
+        "Gravecrawler"
+      ]
+    },
+    {
+      "id": "1537-4702",
+      "cards": [
+        {
+          "name": "Splinter Twin",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Zealous Conscripts",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite creature tokens with haste"
+      ],
+      "requires": [],
+      "prerequisites": "Splinter Twin attached to Zealous Conscripts.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 4924,
+      "missing": [
+        "Splinter Twin"
+      ]
+    },
+    {
+      "id": "4871-5147-5544",
+      "cards": [
+        {
+          "name": "Forsaken Miner",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Pitiless Plunderer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Goblin Bombardment",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite damage"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 4662,
+      "missing": [
+        "Forsaken Miner"
+      ]
+    },
+    {
+      "id": "865-2292-2429",
+      "cards": [
+        {
+          "name": "Mahadi, Emporium Master",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Revel in Riches",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Viscera Seer",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Win the game at the beginning of your next upkeep"
+      ],
+      "requires": [],
+      "prerequisites": "You control at least ten in any combination of Treasures and/or creatures.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 4415,
+      "missing": [
+        "Mahadi, Emporium Master"
+      ]
+    },
+    {
+      "id": "876-4944",
+      "cards": [
+        {
+          "name": "Crackdown Construct",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Lightning Greaves",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinitely large creature until end of turn"
+      ],
+      "requires": [],
+      "prerequisites": "You control another creature.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 4279,
+      "missing": [
+        "Crackdown Construct"
+      ]
+    },
+    {
+      "id": "900-3398",
+      "cards": [
+        {
+          "name": "Hellkite Charger",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Sword of Feast and Famine",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite combat damage",
+        "Infinite combat phases",
+        "Infinite damage",
+        "Infinite mana lands you control can produce",
+        "Infinite untap of lands you control"
+      ],
+      "requires": [],
+      "prerequisites": "Sword of Feast and Famine attached to Hellkite Charger.\nYou control lands that can produce at least {5}{R}{R}.\nOpponents cannot block Hellkite Charger.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 4220,
+      "missing": [
+        "Hellkite Charger"
+      ]
+    },
+    {
+      "id": "618-3580-5147",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Lightning Crafter",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Goblin Bombardment",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite damage"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{3}{R}",
+      "bracket": null,
+      "legal": true,
+      "popularity": 3939,
+      "missing": [
+        "Lightning Crafter"
+      ]
+    },
+    {
+      "id": "3356-5147",
+      "cards": [
+        {
+          "name": "Polyraptor",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Goblin Bombardment",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "You have a way to deal damage to Polyraptor.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 3886,
+      "missing": [
+        "Polyraptor"
+      ]
+    },
+    {
+      "id": "618-3259",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Breath of Fury",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite combat damage",
+        "Infinite combat phases",
+        "Infinite mana creatures you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "Breath of Fury attached to another creature you control that can attack this turn.\nYou control at least one nonlegendary creature.\nAn opponent cannot block creatures you control.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 3338,
+      "missing": [
+        "Breath of Fury"
+      ]
+    },
+    {
+      "id": "618-3464",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Hyrax Tower Scout",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite creature tokens with haste"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 2796,
+      "missing": [
+        "Hyrax Tower Scout"
+      ]
+    },
+    {
+      "id": "2292-4871-6291",
+      "cards": [
+        {
+          "name": "Pitiless Plunderer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Viscera Seer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Stridehangar Automaton",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "You control another creature.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 2350,
+      "missing": [
+        "Stridehangar Automaton"
+      ]
+    },
+    {
+      "id": "1678-4767",
+      "cards": [
+        {
+          "name": "Silverclad Ferocidons",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mayhem Devil",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Near-infinite damage"
+      ],
+      "requires": [],
+      "prerequisites": "You have a way to give Silverclad Ferocidons indestructible.\nYou have a way to deal damage to Silverclad Ferocidons.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 2099,
+      "missing": [
+        "Silverclad Ferocidons"
+      ]
+    },
+    {
+      "id": "618-4846",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Worldgorger Dragon",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite mana lands you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{3}{R}{R}{R}",
+      "bracket": null,
+      "legal": true,
+      "popularity": 1921,
+      "missing": [
+        "Worldgorger Dragon"
+      ]
+    },
+    {
+      "id": "5168-5200",
+      "cards": [
+        {
+          "name": "Bloom Tender",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Sword of the Paruns",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite mana creatures you control can produce",
+        "Infinite mana of colors among permanents you control"
+      ],
+      "requires": [],
+      "prerequisites": "There are at least four colors among permanents you control.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 1696,
+      "missing": [
+        "Sword of the Paruns"
+      ]
+    },
+    {
+      "id": "2292-4871-7686",
+      "cards": [
+        {
+          "name": "The Unbeatable Squirrel Girl",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Pitiless Plunderer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Viscera Seer",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite Treasure tokens",
+        "Infinite colored mana",
+        "Infinite creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "You control four or more Squirrels.",
+      "mana": "{1}{G}{G}{G}",
+      "bracket": null,
+      "legal": true,
+      "popularity": 1609,
+      "missing": [
+        "The Unbeatable Squirrel Girl"
+      ]
+    },
+    {
+      "id": "618-1827-2240",
+      "cards": [
+        {
+          "name": "Conspicuous Snoop",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "L"
+          ]
+        },
+        {
+          "name": "Vampiric Tutor",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite creature tokens with haste"
+      ],
+      "requires": [],
+      "prerequisites": "Conspicuous Snoop does not have summoning sickness.\nYour life total is at least three.",
+      "mana": "{B}",
+      "bracket": null,
+      "legal": true,
+      "popularity": 1509,
+      "missing": [
+        "Conspicuous Snoop"
+      ]
+    },
+    {
+      "id": "3760-5147--86",
+      "cards": [
+        {
+          "name": "Broodhatch Nantuko",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Goblin Bombardment",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [
+        "Card That Gives Indestructible"
+      ],
+      "prerequisites": "You control another creature.\nThe card used to grant indestructible is affecting Broodhatch Nantuko.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 1466,
+      "missing": [
+        "Broodhatch Nantuko"
+      ]
+    },
+    {
+      "id": "2292-4871-6705",
+      "cards": [
+        {
+          "name": "Pitiless Plunderer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Viscera Seer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Quina, Qu Gourmet",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite Treasure tokens",
+        "Infinite colored mana"
+      ],
+      "requires": [],
+      "prerequisites": "You control another creature.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 1390,
+      "missing": [
+        "Quina, Qu Gourmet"
+      ]
+    },
+    {
+      "id": "4871-5147-6291",
+      "cards": [
+        {
+          "name": "Pitiless Plunderer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Goblin Bombardment",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Stridehangar Automaton",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite damage",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "You control another creature.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 1271,
+      "missing": [
+        "Stridehangar Automaton"
+      ]
+    },
+    {
+      "id": "2143-4772",
+      "cards": [
+        {
+          "name": "Spawnsire of Ulamog",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Doubling Season",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{4}",
+      "bracket": null,
+      "legal": true,
+      "popularity": 1122,
+      "missing": [
+        "Spawnsire of Ulamog"
+      ]
+    },
+    {
+      "id": "4772-4871-6705",
+      "cards": [
+        {
+          "name": "Quina, Qu Gourmet",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Pitiless Plunderer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Doubling Season",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite +1/+1 counters on a creature",
+        "Infinite creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "You control a Frog.",
+      "mana": "{2}",
+      "bracket": null,
+      "legal": true,
+      "popularity": 1089,
+      "missing": [
+        "Quina, Qu Gourmet"
+      ]
+    },
+    {
+      "id": "856-997-4231-4871",
+      "cards": [
+        {
+          "name": "Academy Manufactor",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Pitiless Plunderer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Cauldron Familiar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Woe Strider",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite lifegain triggers",
+        "Infinite lifegain",
+        "Infinite lifeloss",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 1067,
+      "missing": [
+        "Cauldron Familiar"
+      ]
+    },
+    {
+      "id": "618-4367",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Akki Battle Squad",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite combat phases",
+        "Infinite creature tokens with haste",
+        "Infinite untap of modified creatures you control"
+      ],
+      "requires": [],
+      "prerequisites": "Kiki-Jiki is modified.\nYou control another modified creature that can attack this turn, and that cannot be blocked and killed by an opponent.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 1059,
+      "missing": [
+        "Akki Battle Squad"
+      ]
+    },
+    {
+      "id": "876-4871-7072",
+      "cards": [
+        {
+          "name": "Joo Dee, One of Many",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Pitiless Plunderer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Lightning Greaves",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite surveil"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{B}",
+      "bracket": null,
+      "legal": true,
+      "popularity": 967,
+      "missing": [
+        "Joo Dee, One of Many"
+      ]
+    },
+    {
+      "id": "618-5856",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "E"
+          ]
+        },
+        {
+          "name": "Hazel's Brewmaster",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite creature tokens with haste"
+      ],
+      "requires": [],
+      "prerequisites": "You control a Food.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 886,
+      "missing": [
+        "Hazel's Brewmaster"
+      ]
+    },
+    {
+      "id": "4871-5147-5433",
+      "cards": [
+        {
+          "name": "Krenko, Baron of Tin Street",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Pitiless Plunderer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Goblin Bombardment",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite damage"
+      ],
+      "requires": [],
+      "prerequisites": "You control at least one Treasure.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 856,
+      "missing": [
+        "Krenko, Baron of Tin Street"
+      ]
+    },
+    {
+      "id": "1114-1414-4772",
+      "cards": [
+        {
+          "name": "Wrenn and Realmbreaker",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Doubling Season",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Lotus Petal",
+          "zones": [
+            "G"
+          ]
+        }
+      ],
+      "results": [
+        "Cast all permanent cards in your graveyard",
+        "Infinite colored mana"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{1}{G}{G}",
+      "bracket": null,
+      "legal": true,
+      "popularity": 828,
+      "missing": [
+        "Wrenn and Realmbreaker"
+      ]
+    },
+    {
+      "id": "618-1990-2240",
+      "cards": [
+        {
+          "name": "Conspicuous Snoop",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "L"
+          ]
+        },
+        {
+          "name": "Worldly Tutor",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{G}",
+      "bracket": null,
+      "legal": true,
+      "popularity": 814,
+      "missing": [
+        "Conspicuous Snoop"
+      ]
+    },
+    {
+      "id": "1527-1678",
+      "cards": [
+        {
+          "name": "Magmatic Galleon",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mayhem Devil",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colored mana"
+      ],
+      "requires": [],
+      "prerequisites": "An opponent controls an indestructible creature, or you have a way to give an opponent's creature indestructible.\nYou control a number of Treasure tokens greater than the indestructible creature's toughness.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 802,
+      "missing": [
+        "Magmatic Galleon"
+      ]
+    },
+    {
+      "id": "1645-3809",
+      "cards": [
+        {
+          "name": "Goldspan Dragon",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Crown of Flames",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{R}",
+      "bracket": null,
+      "legal": true,
+      "popularity": 800,
+      "missing": [
+        "Crown of Flames"
+      ]
+    },
+    {
+      "id": "4871-5184-5626",
+      "cards": [
+        {
+          "name": "Chthonian Nightmare",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Pitiless Plunderer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Xorn",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "You control another nontoken creature.\nYou have a creature card in your graveyard.\nThe total mana value of the creature on the battlefield and the creature card in your graveyard is at most 6. You have at least {E}{E}{E}.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 755,
+      "missing": [
+        "Chthonian Nightmare"
+      ]
+    },
+    {
+      "id": "865-997-2429",
+      "cards": [
+        {
+          "name": "Mahadi, Emporium Master",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Revel in Riches",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Woe Strider",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Win the game at the beginning of your next upkeep"
+      ],
+      "requires": [],
+      "prerequisites": "You control at least ten in any combination of Treasures and/or creatures.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 664,
+      "missing": [
+        "Mahadi, Emporium Master"
+      ]
+    },
+    {
+      "id": "2292-3284-3490-4871",
+      "cards": [
+        {
+          "name": "Korvold, Fae-Cursed King",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Animation Module",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Pitiless Plunderer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Viscera Seer",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw",
+        "Near-infinite +1/+1 counters on a creature"
+      ],
+      "requires": [],
+      "prerequisites": "You control an additional creature.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 641,
+      "missing": [
+        "Animation Module"
+      ]
+    },
+    {
+      "id": "3899-4772-4871",
+      "cards": [
+        {
+          "name": "Pitiless Plunderer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Spawning Pit",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Doubling Season",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite creature tokens",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "Spawning Pit has at least two charge counters.",
+      "mana": "{1}",
+      "bracket": null,
+      "legal": true,
+      "popularity": 640,
+      "missing": [
+        "Spawning Pit"
+      ]
+    },
+    {
+      "id": "618-1656",
+      "cards": [
+        {
+          "name": "Necrotic Ooze",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "G"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "Necrotic Ooze does not have summoning sickness.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 626,
+      "missing": [
+        "Necrotic Ooze"
+      ]
+    },
+    {
+      "id": "856-4231-4871-5147",
+      "cards": [
+        {
+          "name": "Academy Manufactor",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Pitiless Plunderer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Cauldron Familiar",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Goblin Bombardment",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite damage",
+        "Infinite lifegain triggers",
+        "Infinite lifegain",
+        "Infinite lifeloss",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 563,
+      "missing": [
+        "Cauldron Familiar"
+      ]
+    },
+    {
+      "id": "997-4871-7686",
+      "cards": [
+        {
+          "name": "The Unbeatable Squirrel Girl",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Pitiless Plunderer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Woe Strider",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite Treasure tokens",
+        "Infinite colored mana",
+        "Infinite creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "You control four or more Squirrels.",
+      "mana": "{1}{G}{G}{G}",
+      "bracket": null,
+      "legal": true,
+      "popularity": 557,
+      "missing": [
+        "The Unbeatable Squirrel Girl"
+      ]
+    },
+    {
+      "id": "397-2292-4871",
+      "cards": [
+        {
+          "name": "Stimulus Package",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Pitiless Plunderer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Viscera Seer",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "You control a Treasure.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 537,
+      "missing": [
+        "Stimulus Package"
+      ]
+    },
+    {
+      "id": "618-729",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Great Oak Guardian",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite creature tokens with haste",
+        "Infinitely large creatures you control until end of turn",
+        "Infinite mana creatures you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 507,
+      "missing": [
+        "Great Oak Guardian"
+      ]
+    },
+    {
+      "id": "3284-3490-4871-5147",
+      "cards": [
+        {
+          "name": "Korvold, Fae-Cursed King",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Animation Module",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Pitiless Plunderer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Goblin Bombardment",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Near-infinite damage",
+        "Infinite card draw",
+        "Near-infinite +1/+1 counters on a creature"
+      ],
+      "requires": [],
+      "prerequisites": "You control an additional creature.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 488,
+      "missing": [
+        "Animation Module"
+      ]
+    },
+    {
+      "id": "618-3457",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Seeker of Skybreak",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens with haste"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 432,
+      "missing": [
+        "Seeker of Skybreak"
+      ]
+    },
+    {
+      "id": "397-4871-5147",
+      "cards": [
+        {
+          "name": "Stimulus Package",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Pitiless Plunderer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Goblin Bombardment",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite damage"
+      ],
+      "requires": [],
+      "prerequisites": "You control a Treasure.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 426,
+      "missing": [
+        "Stimulus Package"
+      ]
+    },
+    {
+      "id": "997-4871-6705",
+      "cards": [
+        {
+          "name": "Pitiless Plunderer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Woe Strider",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Quina, Qu Gourmet",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite Treasure tokens",
+        "Infinite colored mana"
+      ],
+      "requires": [],
+      "prerequisites": "You control another creature.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 422,
+      "missing": [
+        "Quina, Qu Gourmet"
+      ]
+    },
+    {
+      "id": "2143-4871",
+      "cards": [
+        {
+          "name": "Spawnsire of Ulamog",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Pitiless Plunderer",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{4}",
+      "bracket": null,
+      "legal": true,
+      "popularity": 412,
+      "missing": [
+        "Spawnsire of Ulamog"
+      ]
+    },
+    {
+      "id": "2292-3764-4871",
+      "cards": [
+        {
+          "name": "Summoning Station",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Pitiless Plunderer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Viscera Seer",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colored mana"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 408,
+      "missing": [
+        "Summoning Station"
+      ]
+    },
+    {
+      "id": "997-4871-6291",
+      "cards": [
+        {
+          "name": "Pitiless Plunderer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Woe Strider",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Stridehangar Automaton",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "You control another creature.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 404,
+      "missing": [
+        "Stridehangar Automaton"
+      ]
+    },
+    {
+      "id": "1245-4772",
+      "cards": [
+        {
+          "name": "Tooth and Claw",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Doubling Season",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "You control at least two additional creatures",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 400,
+      "missing": [
+        "Tooth and Claw"
+      ]
+    },
+    {
+      "id": "618-2292-3991",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Faceless Butcher",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Viscera Seer",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 385,
+      "missing": [
+        "Faceless Butcher"
+      ]
+    },
+    {
+      "id": "2292-4871-5433",
+      "cards": [
+        {
+          "name": "Krenko, Baron of Tin Street",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Pitiless Plunderer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Viscera Seer",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "You control at least one Treasure.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 378,
+      "missing": [
+        "Krenko, Baron of Tin Street"
+      ]
+    },
+    {
+      "id": "4871-5147-6705",
+      "cards": [
+        {
+          "name": "Pitiless Plunderer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Goblin Bombardment",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Quina, Qu Gourmet",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite Treasure tokens",
+        "Infinite colored mana",
+        "Infinite damage"
+      ],
+      "requires": [],
+      "prerequisites": "You control another creature.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 348,
+      "missing": [
+        "Quina, Qu Gourmet"
+      ]
+    },
+    {
+      "id": "618-4394",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Everquill Phoenix",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 344,
+      "missing": [
+        "Everquill Phoenix"
+      ]
+    },
+    {
+      "id": "5147-5199",
+      "cards": [
+        {
+          "name": "Saber Ants",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Goblin Bombardment",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "You control another creature. Saber Ants is indestructible.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 343,
+      "missing": [
+        "Saber Ants"
+      ]
+    },
+    {
+      "id": "4772-4871-5626",
+      "cards": [
+        {
+          "name": "Chthonian Nightmare",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Pitiless Plunderer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Doubling Season",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "You control another nontoken creature.\nYou have a creature card in your graveyard.\nThe total mana value of the creature on the battlefield and the creature card in your graveyard is at most 6. You have at least {E}{E}{E}.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 336,
+      "missing": [
+        "Chthonian Nightmare"
+      ]
+    },
+    {
+      "id": "618-2292-3305",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Body Launderer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Viscera Seer",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 323,
+      "missing": [
+        "Body Launderer"
+      ]
+    },
+    {
+      "id": "5147-5191",
+      "cards": [
+        {
+          "name": "Goblin Bombardment",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Raptor Hatchling",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "You control at least one additional creature.\nYou have a way to give Raptor Hatchling indestructible.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 288,
+      "missing": [
+        "Raptor Hatchling"
+      ]
+    },
+    {
+      "id": "618-997-3991",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Faceless Butcher",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Woe Strider",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 287,
+      "missing": [
+        "Faceless Butcher"
+      ]
+    },
+    {
+      "id": "618-2292-3580",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Lightning Crafter",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Viscera Seer",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite damage"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{3}{R}",
+      "bracket": null,
+      "legal": true,
+      "popularity": 287,
+      "missing": [
+        "Lightning Crafter"
+      ]
+    },
+    {
+      "id": "252-2292-4871",
+      "cards": [
+        {
+          "name": "Pitiless Plunderer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Displaced Dinosaurs",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Viscera Seer",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "You control another creature.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 281,
+      "missing": [
+        "Displaced Dinosaurs"
+      ]
+    },
+    {
+      "id": "618-4358",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Gemrazer",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 276,
+      "missing": [
+        "Gemrazer"
+      ]
+    },
+    {
+      "id": "618-2514",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Cloudpiercer",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 268,
+      "missing": [
+        "Cloudpiercer"
+      ]
+    },
+    {
+      "id": "618-5062",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Porcuparrot",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 248,
+      "missing": [
+        "Porcuparrot"
+      ]
+    },
+    {
+      "id": "618-2292-2732",
+      "cards": [
+        {
+          "name": "Prowling Geistcatcher",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Viscera Seer",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite +1/+1 counters on a creature"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 240,
+      "missing": [
+        "Prowling Geistcatcher"
+      ]
+    },
+    {
+      "id": "487-5147",
+      "cards": [
+        {
+          "name": "Sporeweb Weaver",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Goblin Bombardment",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite lifegain",
+        "Infinite lifegain triggers"
+      ],
+      "requires": [],
+      "prerequisites": "You have a way to give Sporeweb Weaver indestructible.\nYou control at least one additional creature.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 238,
+      "missing": [
+        "Sporeweb Weaver"
+      ]
+    },
+    {
+      "id": "618-7618",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Migratory Greathorn",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 206,
+      "missing": [
+        "Migratory Greathorn"
+      ]
+    },
+    {
+      "id": "3809-4124",
+      "cards": [
+        {
+          "name": "Goldspan Dragon",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Whip Silk",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{G}",
+      "bracket": null,
+      "legal": true,
+      "popularity": 202,
+      "missing": [
+        "Whip Silk"
+      ]
+    },
+    {
+      "id": "618-7615",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Auspicious Starrix",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 192,
+      "missing": [
+        "Auspicious Starrix"
+      ]
+    },
+    {
+      "id": "618-997-3305",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Body Launderer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Woe Strider",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 192,
+      "missing": [
+        "Body Launderer"
+      ]
+    },
+    {
+      "id": "4871-5147-8168",
+      "cards": [
+        {
+          "name": "Pitiless Plunderer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Draconic Visitor",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Goblin Bombardment",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite damage"
+      ],
+      "requires": [],
+      "prerequisites": "You control another creature.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 191,
+      "missing": [
+        "Draconic Visitor"
+      ]
+    },
+    {
+      "id": "618-7895",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Little Bear",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite creature tokens with haste"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 184,
+      "missing": [
+        "Little Bear"
+      ]
+    },
+    {
+      "id": "618-2075",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Glowstone Recluse",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 168,
+      "missing": [
+        "Glowstone Recluse"
+      ]
+    },
+    {
+      "id": "3593-4359-4871-5147",
+      "cards": [
+        {
+          "name": "Garna, the Bloodflame",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Sneak Attack",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Pitiless Plunderer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Goblin Bombardment",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite damage"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{R}",
+      "bracket": null,
+      "legal": true,
+      "popularity": 167,
+      "missing": [
+        "Garna, the Bloodflame"
+      ]
+    },
+    {
+      "id": "618-997-3580",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Lightning Crafter",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Woe Strider",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite damage"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{3}{R}",
+      "bracket": null,
+      "legal": true,
+      "popularity": 160,
+      "missing": [
+        "Lightning Crafter"
+      ]
+    },
+    {
+      "id": "2292-4871-8168",
+      "cards": [
+        {
+          "name": "Pitiless Plunderer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Draconic Visitor",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Viscera Seer",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "You control another creature.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 153,
+      "missing": [
+        "Draconic Visitor"
+      ]
+    },
+    {
+      "id": "618-7623",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Sawtusk Demolisher",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 148,
+      "missing": [
+        "Sawtusk Demolisher"
+      ]
+    },
+    {
+      "id": "2300-4871",
+      "cards": [
+        {
+          "name": "Pitiless Plunderer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Titania's Song",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Draw the game"
+      ],
+      "requires": [],
+      "prerequisites": "A creature you control can die.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 145,
+      "missing": [
+        "Titania's Song"
+      ]
+    },
+    {
+      "id": "2292-3593-4359-4871",
+      "cards": [
+        {
+          "name": "Garna, the Bloodflame",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Sneak Attack",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Pitiless Plunderer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Viscera Seer",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{R}",
+      "bracket": null,
+      "legal": true,
+      "popularity": 144,
+      "missing": [
+        "Garna, the Bloodflame"
+      ]
+    },
+    {
+      "id": "618-3305-5147",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Body Launderer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Goblin Bombardment",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Near-infinite damage"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 131,
+      "missing": [
+        "Body Launderer"
+      ]
+    },
+    {
+      "id": "618-2292-6132",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Metamorphosis Fanatic",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Viscera Seer",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite creature tokens with haste"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 121,
+      "missing": [
+        "Metamorphosis Fanatic"
+      ]
+    },
+    {
+      "id": "397-997-4871",
+      "cards": [
+        {
+          "name": "Stimulus Package",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Pitiless Plunderer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Woe Strider",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "You control a Treasure.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 118,
+      "missing": [
+        "Stimulus Package"
+      ]
+    },
+    {
+      "id": "997-3284-3490-4871",
+      "cards": [
+        {
+          "name": "Korvold, Fae-Cursed King",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Animation Module",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Pitiless Plunderer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Woe Strider",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw",
+        "Near-infinite +1/+1 counters on a creature"
+      ],
+      "requires": [],
+      "prerequisites": "You control an additional creature.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 118,
+      "missing": [
+        "Animation Module"
+      ]
+    },
+    {
+      "id": "618-3207",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Dirge Bat",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 111,
+      "missing": [
+        "Dirge Bat"
+      ]
+    },
+    {
+      "id": "618-1536",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Insatiable Hemophage",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 110,
+      "missing": [
+        "Insatiable Hemophage"
+      ]
+    },
+    {
+      "id": "222-2292-3809-4871",
+      "cards": [
+        {
+          "name": "Slimefoot and Squee",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Pitiless Plunderer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Goldspan Dragon",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Viscera Seer",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "You control at least one Saproling.\n{B}, {R} or",
+      "mana": "{G}",
+      "bracket": null,
+      "legal": true,
+      "popularity": 106,
+      "missing": [
+        "Slimefoot and Squee"
+      ]
+    },
+    {
+      "id": "2429-3193-3809",
+      "cards": [
+        {
+          "name": "Olivia Voldaren",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Revel in Riches",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Goldspan Dragon",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "You have a way to give Olivia deathtouch.",
+      "mana": "{1}{R}",
+      "bracket": null,
+      "legal": true,
+      "popularity": 98,
+      "missing": [
+        "Olivia Voldaren"
+      ]
+    },
+    {
+      "id": "2429-3193-5184",
+      "cards": [
+        {
+          "name": "Olivia Voldaren",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Revel in Riches",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Xorn",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "You have a way to give Olivia deathtouch.",
+      "mana": "{1}{R}",
+      "bracket": null,
+      "legal": true,
+      "popularity": 97,
+      "missing": [
+        "Olivia Voldaren"
+      ]
+    },
+    {
+      "id": "4776-5147",
+      "cards": [
+        {
+          "name": "Sprouting Phytohydra",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Goblin Bombardment",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "You control at least one additional creature.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 90,
+      "missing": [
+        "Sprouting Phytohydra"
+      ]
+    },
+    {
+      "id": "618-4107",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Chittering Harvester",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 89,
+      "missing": [
+        "Chittering Harvester"
+      ]
+    },
+    {
+      "id": "4871-5147-7686",
+      "cards": [
+        {
+          "name": "The Unbeatable Squirrel Girl",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Pitiless Plunderer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Goblin Bombardment",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite Treasure tokens",
+        "Infinite colored mana",
+        "Infinite creature tokens",
+        "Infinite damage"
+      ],
+      "requires": [],
+      "prerequisites": "You control four or more Squirrels.",
+      "mana": "{1}{G}{G}{G}",
+      "bracket": null,
+      "legal": true,
+      "popularity": 89,
+      "missing": [
+        "The Unbeatable Squirrel Girl"
+      ]
+    },
+    {
+      "id": "618-3579",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mindleecher",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 87,
+      "missing": [
+        "Mindleecher"
+      ]
+    },
+    {
+      "id": "222-3809-4871-5147",
+      "cards": [
+        {
+          "name": "Slimefoot and Squee",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Pitiless Plunderer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Goldspan Dragon",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Goblin Bombardment",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite damage",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "You control at least one Saproling.\n{B}, {R} or",
+      "mana": "{G}",
+      "bracket": null,
+      "legal": true,
+      "popularity": 87,
+      "missing": [
+        "Slimefoot and Squee"
+      ]
+    },
+    {
+      "id": "997-3764-4871",
+      "cards": [
+        {
+          "name": "Summoning Station",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Pitiless Plunderer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Woe Strider",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colored mana"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 86,
+      "missing": [
+        "Summoning Station"
+      ]
+    },
+    {
+      "id": "618-3246",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Cavern Whisperer",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 82,
+      "missing": [
+        "Cavern Whisperer"
+      ]
+    },
+    {
+      "id": "618-2846",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Dominating Vampire",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite creature tokens with haste"
+      ],
+      "requires": [],
+      "prerequisites": "You control at least four Vampires.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 80,
+      "missing": [
+        "Dominating Vampire"
+      ]
+    },
+    {
+      "id": "876-1475-5147",
+      "cards": [
+        {
+          "name": "One with the Kami",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Lightning Greaves",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Goblin Bombardment",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite damage"
+      ],
+      "requires": [],
+      "prerequisites": "One with the Kami attached to any creature you control.\nLightning Greaves attached to any creature you control except the creature with One with the Kami attached.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 77,
+      "missing": [
+        "One with the Kami"
+      ]
+    },
+    {
+      "id": "618-3991-5147",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Faceless Butcher",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Goblin Bombardment",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite damage"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 73,
+      "missing": [
+        "Faceless Butcher"
+      ]
+    },
+    {
+      "id": "618-5147-6132",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Metamorphosis Fanatic",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Goblin Bombardment",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite creature tokens with haste",
+        "Infinite damage"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 72,
+      "missing": [
+        "Metamorphosis Fanatic"
+      ]
+    },
+    {
+      "id": "997-4871-5433",
+      "cards": [
+        {
+          "name": "Krenko, Baron of Tin Street",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Pitiless Plunderer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Woe Strider",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "You control at least one Treasure.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 67,
+      "missing": [
+        "Krenko, Baron of Tin Street"
+      ]
+    },
+    {
+      "id": "618-7616",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Boneyard Lurker",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite tapped creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 67,
+      "missing": [
+        "Boneyard Lurker"
+      ]
+    },
+    {
+      "id": "618-2732-5147",
+      "cards": [
+        {
+          "name": "Prowling Geistcatcher",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Goblin Bombardment",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite +1/+1 counters on a creature",
+        "Infinite damage"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 62,
+      "missing": [
+        "Prowling Geistcatcher"
+      ]
+    },
+    {
+      "id": "1645-3284-3809",
+      "cards": [
+        {
+          "name": "Goldspan Dragon",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Crown of Flames",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Korvold, Fae-Cursed King",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw",
+        "Near-infinitely large creature"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{R}",
+      "bracket": null,
+      "legal": true,
+      "popularity": 55,
+      "missing": [
+        "Crown of Flames"
+      ]
+    },
+    {
+      "id": "3764-4871-5147",
+      "cards": [
+        {
+          "name": "Summoning Station",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Pitiless Plunderer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Goblin Bombardment",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite damage",
+        "Infinite colored mana"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 53,
+      "missing": [
+        "Summoning Station"
+      ]
+    },
+    {
+      "id": "1724-5147",
+      "cards": [
+        {
+          "name": "Sekki, Seasons' Guide",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Goblin Bombardment",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "You control an additional creature.\nThe amount of +1/+1 counters on Sekki plus the number of other Spirits you control is at least eight.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 40,
+      "missing": [
+        "Sekki, Seasons' Guide"
+      ]
+    },
+    {
+      "id": "252-997-4871",
+      "cards": [
+        {
+          "name": "Pitiless Plunderer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Displaced Dinosaurs",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Woe Strider",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "You control another creature.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 39,
+      "missing": [
+        "Displaced Dinosaurs"
+      ]
+    },
+    {
+      "id": "618-5168-5200",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Sword of the Paruns",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Bloom Tender",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite creature tokens with haste",
+        "Infinite mana of colors among permanents you control",
+        "Infinite mana creatures you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "Sword of the Paruns attached to Kiki-Jiki.\nThere are at least four colors among permanents you control.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 39,
+      "missing": [
+        "Sword of the Paruns"
+      ]
+    },
+    {
+      "id": "876-3808-4871",
+      "cards": [
+        {
+          "name": "Halsin, Emerald Archdruid",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Pitiless Plunderer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Lightning Greaves",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "You control a Treasure token.",
+      "mana": "{1}",
+      "bracket": null,
+      "legal": true,
+      "popularity": 34,
+      "missing": [
+        "Halsin, Emerald Archdruid"
+      ]
+    },
+    {
+      "id": "3284-4550-4871-5147",
+      "cards": [
+        {
+          "name": "Korvold, Fae-Cursed King",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Pitiless Plunderer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Zombie Infestation",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Goblin Bombardment",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Near-infinite damage",
+        "Infinite looting",
+        "Near-infinite colored mana",
+        "Near-infinite +1/+1 counters on a creature"
+      ],
+      "requires": [],
+      "prerequisites": "You control at least one additional creature.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 34,
+      "missing": [
+        "Zombie Infestation"
+      ]
+    },
+    {
+      "id": "4871-5184-6074",
+      "cards": [
+        {
+          "name": "Nim Devourer",
+          "zones": [
+            "G"
+          ]
+        },
+        {
+          "name": "Pitiless Plunderer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Xorn",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{B}{B}",
+      "bracket": null,
+      "legal": true,
+      "popularity": 33,
+      "missing": [
+        "Nim Devourer"
+      ]
+    },
+    {
+      "id": "2292-3284-4550-4871",
+      "cards": [
+        {
+          "name": "Korvold, Fae-Cursed King",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Pitiless Plunderer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Zombie Infestation",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Viscera Seer",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite looting",
+        "Near-infinite colored mana",
+        "Near-infinite +1/+1 counters on a creature"
+      ],
+      "requires": [],
+      "prerequisites": "You control at least one additional creature.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 29,
+      "missing": [
+        "Zombie Infestation"
+      ]
+    },
+    {
+      "id": "997-3593-4359-4871",
+      "cards": [
+        {
+          "name": "Garna, the Bloodflame",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Sneak Attack",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Pitiless Plunderer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Woe Strider",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{R}",
+      "bracket": null,
+      "legal": true,
+      "popularity": 28,
+      "missing": [
+        "Garna, the Bloodflame"
+      ]
+    },
+    {
+      "id": "252-4871-5147",
+      "cards": [
+        {
+          "name": "Pitiless Plunderer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Displaced Dinosaurs",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Goblin Bombardment",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite damage"
+      ],
+      "requires": [],
+      "prerequisites": "You control another creature.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 28,
+      "missing": [
+        "Displaced Dinosaurs"
+      ]
+    },
+    {
+      "id": "997-4871-8168",
+      "cards": [
+        {
+          "name": "Pitiless Plunderer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Draconic Visitor",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Woe Strider",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "You control another creature.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 27,
+      "missing": [
+        "Draconic Visitor"
+      ]
+    },
+    {
+      "id": "3284-3809-4124",
+      "cards": [
+        {
+          "name": "Goldspan Dragon",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Whip Silk",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Korvold, Fae-Cursed King",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw",
+        "Near-infinitely large creature"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{G}",
+      "bracket": null,
+      "legal": true,
+      "popularity": 26,
+      "missing": [
+        "Whip Silk"
+      ]
+    },
+    {
+      "id": "2316-4871-5184",
+      "cards": [
+        {
+          "name": "Goblin Warrens",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Pitiless Plunderer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Xorn",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite creature tokens",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "You control at least two Goblins.",
+      "mana": "{2}{R}",
+      "bracket": null,
+      "legal": true,
+      "popularity": 25,
+      "missing": [
+        "Goblin Warrens"
+      ]
+    },
+    {
+      "id": "618-997-6132",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Metamorphosis Fanatic",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Woe Strider",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite creature tokens with haste"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 18,
+      "missing": [
+        "Metamorphosis Fanatic"
+      ]
+    },
+    {
+      "id": "618-1916-5147",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Changeling Titan",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Goblin Bombardment",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite damage"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{4}{G}",
+      "bracket": null,
+      "legal": true,
+      "popularity": 14,
+      "missing": [
+        "Changeling Titan"
+      ]
+    },
+    {
+      "id": "2316-4772-4871",
+      "cards": [
+        {
+          "name": "Goblin Warrens",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Pitiless Plunderer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Doubling Season",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite creature tokens",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "You control at least two Goblins.",
+      "mana": "{2}{R}",
+      "bracket": null,
+      "legal": true,
+      "popularity": 13,
+      "missing": [
+        "Goblin Warrens"
+      ]
+    },
+    {
+      "id": "997-3284-4550-4871",
+      "cards": [
+        {
+          "name": "Korvold, Fae-Cursed King",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Pitiless Plunderer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Zombie Infestation",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Woe Strider",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite looting",
+        "Near-infinite colored mana",
+        "Near-infinite +1/+1 counters on a creature"
+      ],
+      "requires": [],
+      "prerequisites": "You control at least one additional creature.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 11,
+      "missing": [
+        "Zombie Infestation"
+      ]
+    },
+    {
+      "id": "2429-3193-4772",
+      "cards": [
+        {
+          "name": "Olivia Voldaren",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Revel in Riches",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Doubling Season",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "You have a way to give Olivia deathtouch.",
+      "mana": "{1}{R}",
+      "bracket": null,
+      "legal": true,
+      "popularity": 8,
+      "missing": [
+        "Olivia Voldaren"
+      ]
+    },
+    {
+      "id": "4772-4871-6074",
+      "cards": [
+        {
+          "name": "Nim Devourer",
+          "zones": [
+            "G"
+          ]
+        },
+        {
+          "name": "Pitiless Plunderer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Doubling Season",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{B}{B}",
+      "bracket": null,
+      "legal": true,
+      "popularity": 6,
+      "missing": [
+        "Nim Devourer"
+      ]
+    },
+    {
+      "id": "2292-4772-5254",
+      "cards": [
+        {
+          "name": "Warbeast of Gorgoroth",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Doubling Season",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Viscera Seer",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "You control another creature with power 4 or greater.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 2,
+      "missing": [
+        "Warbeast of Gorgoroth"
+      ]
+    },
+    {
+      "id": "618-1916-2292",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Changeling Titan",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Viscera Seer",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{4}{G}",
+      "bracket": null,
+      "legal": true,
+      "popularity": 1,
+      "missing": [
+        "Changeling Titan"
+      ]
+    },
+    {
+      "id": "2498-7844",
+      "cards": [
+        {
+          "name": "Sheoldred, the Apocalypse",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Yawgmoth's Bargain",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw",
+        "Near-infinite lifegain",
+        "Near-infinite lifegain triggers"
+      ],
+      "requires": [],
+      "prerequisites": "Your life total is at least 2.",
+      "mana": "",
+      "bracket": null,
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Sheoldred, the Apocalypse"
+      ]
+    },
+    {
+      "id": "914-4790",
+      "cards": [
+        {
+          "name": "Dino DNA",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "E"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite copies of cards exiled with Dino DNA",
+        "Infinite creature tokens",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "Opponents control at least six artifacts and/or enchantments.",
+      "mana": "{6}",
+      "bracket": null,
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Dino DNA"
+      ]
+    },
+    {
+      "id": "914-2232",
+      "cards": [
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Cloudstone Curio",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "You control a nontoken nonartifact creature.\nOpponents control a number of artifacts and/or enchantments equal to or greater than three plus the mana value of the additional nonartifact creature card.",
+      "mana": "{1}{R}",
+      "bracket": null,
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Cloudstone Curio"
+      ]
+    },
+    {
+      "id": "914-5003-5147",
+      "cards": [
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Goblin Bombardment",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite damage",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "Opponents control at least four artifacts and/or enchantments.",
+      "mana": "{4}",
+      "bracket": null,
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Nim Deathmantle"
+      ]
+    },
+    {
+      "id": "618-914-2645",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Staff of Domination",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite card draw",
+        "Infinite colored mana",
+        "Infinite copies of most creatures you control with haste",
+        "Infinite creature tokens with haste",
+        "Infinite lifegain",
+        "Infinite lifegain triggers",
+        "Infinite mana creatures you control can produce",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "Opponents control at least five artifacts and/or enchantments.",
+      "mana": "",
+      "bracket": null,
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Staff of Domination"
+      ]
+    },
+    {
+      "id": "618-914-5200",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Sword of the Paruns",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite creature tokens with haste",
+        "Infinite Treasure tokens",
+        "Infinite mana creatures you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "Sword of the Paruns attached to Kiki-Jiki.\nOpponents control at least four artifacts and/or enchantments.",
+      "mana": "",
+      "bracket": null,
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Sword of the Paruns"
+      ]
+    },
+    {
+      "id": "618-914-2816",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Umbral Mantle",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite creature tokens with haste",
+        "Infinitely large creature until end of turn",
+        "Infinite Treasure tokens",
+        "Infinite mana creatures you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "Umbral Mantle attached to Kiki-Jiki.\nYour opponents control at least four artifacts and/or enchantments.",
+      "mana": "",
+      "bracket": null,
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Umbral Mantle"
+      ]
+    },
+    {
+      "id": "914-5626",
+      "cards": [
+        {
+          "name": "Chthonian Nightmare",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "G"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "You have at least two energy counters.\nOpponents control at least four artifacts and/or enchantments.\nYou control another nontoken creature with mana value 4 or less.",
+      "mana": "",
+      "bracket": null,
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Chthonian Nightmare"
+      ]
+    },
+    {
+      "id": "215-914",
+      "cards": [
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Temur Sabertooth",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "Opponents control at least four artifacts and/or enchantments.",
+      "mana": "{1}{R}",
+      "bracket": null,
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Temur Sabertooth"
+      ]
+    },
+    {
+      "id": "914-997-3719",
+      "cards": [
+        {
+          "name": "Ruthless Technomancer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Woe Strider",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "Opponents control at least four artifacts and/or enchantments.",
+      "mana": "{1}{R}",
+      "bracket": null,
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Ruthless Technomancer"
+      ]
+    },
+    {
+      "id": "313-914-5147",
+      "cards": [
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Corpse Dance",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Goblin Bombardment",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite damage",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "Opponents control at least five artifacts and/or enchantments.",
+      "mana": "{4}{B}",
+      "bracket": null,
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Corpse Dance"
+      ]
+    },
+    {
+      "id": "4772-5147-5254",
+      "cards": [
+        {
+          "name": "Warbeast of Gorgoroth",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Doubling Season",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Goblin Bombardment",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite damage"
+      ],
+      "requires": [],
+      "prerequisites": "You control another creature with power 4 or greater.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 0,
+      "missing": [
+        "Warbeast of Gorgoroth"
+      ]
+    },
+    {
+      "id": "914-997-5128",
+      "cards": [
+        {
+          "name": "Scampire",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Woe Strider",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "Dockside Extortionist has a sticker on it.\nOpponents control at least five artifacts and/or enchantments.",
+      "mana": "{3}{B}",
+      "bracket": null,
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Scampire"
+      ]
+    },
+    {
+      "id": "914-2292-5128",
+      "cards": [
+        {
+          "name": "Scampire",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Viscera Seer",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "Dockside Extortionist has a sticker on it.\nOpponents control at least five artifacts and/or enchantments.",
+      "mana": "{3}{B}",
+      "bracket": null,
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Scampire"
+      ]
+    },
+    {
+      "id": "914-2292-5003",
+      "cards": [
+        {
+          "name": "Nim Deathmantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Viscera Seer",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "Opponents control at least five artifacts and/or enchantments.",
+      "mana": "{4}",
+      "bracket": null,
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Nim Deathmantle"
+      ]
+    },
+    {
+      "id": "864-914-1235",
+      "cards": [
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Twinflame",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Eternal Witness",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite creature tokens with haste",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "Opponents control at least six artifacts and/or enchantments.",
+      "mana": "{3}{R}{R}",
+      "bracket": null,
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Twinflame"
+      ]
+    },
+    {
+      "id": "914-5128-5147",
+      "cards": [
+        {
+          "name": "Scampire",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "G"
+          ]
+        },
+        {
+          "name": "Goblin Bombardment",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite damage",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "Dockside Extortionist in graveyard with a sticker on it.\nYour opponents control at least four artifacts and/or enchantments.",
+      "mana": "{3}{B}",
+      "bracket": null,
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Scampire"
+      ]
+    },
+    {
+      "id": "914-2292-3719",
+      "cards": [
+        {
+          "name": "Ruthless Technomancer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Viscera Seer",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "Opponents control at least four artifacts and/or enchantments.",
+      "mana": "{1}{R}",
+      "bracket": null,
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Ruthless Technomancer"
+      ]
+    },
+    {
+      "id": "914-3719-5147",
+      "cards": [
+        {
+          "name": "Ruthless Technomancer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Goblin Bombardment",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite damage",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "Opponents control at least four artifacts and/or enchantments.",
+      "mana": "{1}{R}",
+      "bracket": null,
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Ruthless Technomancer"
+      ]
+    },
+    {
+      "id": "401-914-5147",
+      "cards": [
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Decaying Soil",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Goblin Bombardment",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite damage",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "Opponents control at least four artifacts and/or enchantments.\nThere are at least seven cards in your graveyard.",
+      "mana": "{1}{R}",
+      "bracket": null,
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Decaying Soil"
+      ]
+    },
+    {
+      "id": "500-914-2429",
+      "cards": [
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Saw in Half",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Revel in Riches",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Win the game at the beginning of your next upkeep"
+      ],
+      "requires": [],
+      "prerequisites": "Your opponents control at least five artifacts and/or enchantments.",
+      "mana": "{2}{B}",
+      "bracket": null,
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Saw in Half"
+      ]
+    },
+    {
+      "id": "313-914-2292",
+      "cards": [
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Corpse Dance",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Viscera Seer",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "Your opponents control at least six artifacts and/or enchantments.",
+      "mana": "{1}{R}",
+      "bracket": null,
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Corpse Dance"
+      ]
+    },
+    {
+      "id": "914-990-1678",
+      "cards": [
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Recurring Nightmare",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mayhem Devil",
+          "zones": [
+            "G"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "Opponents control at least six artifacts and/or enchantments.",
+      "mana": "{1}{R}",
+      "bracket": null,
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Recurring Nightmare"
+      ]
+    },
+    {
+      "id": "914-2292-2815-5220",
+      "cards": [
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mortuary",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Professional Face-Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Viscera Seer",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "You control at least one Treasure.\nOpponents control at least four artifacts and/or enchantments.",
+      "mana": "{1}{R}",
+      "bracket": null,
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Mortuary"
+      ]
+    },
+    {
+      "id": "914-997-2815-5220",
+      "cards": [
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mortuary",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Professional Face-Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Woe Strider",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "You control at least one Treasure.\nOpponents control at least four artifacts and/or enchantments.",
+      "mana": "{1}{R}",
+      "bracket": null,
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Mortuary"
+      ]
+    },
+    {
+      "id": "914-3593-4359-5147",
+      "cards": [
+        {
+          "name": "Garna, the Bloodflame",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Sneak Attack",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Goblin Bombardment",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite damage",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "Opponents control at least three artifacts and/or enchantments.",
+      "mana": "{R}",
+      "bracket": null,
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Garna, the Bloodflame"
+      ]
+    },
+    {
+      "id": "618-997-1916",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Changeling Titan",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Woe Strider",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{4}{G}",
+      "bracket": null,
+      "legal": true,
+      "popularity": 0,
+      "missing": [
+        "Changeling Titan"
+      ]
+    },
+    {
+      "id": "997-4772-5254",
+      "cards": [
+        {
+          "name": "Warbeast of Gorgoroth",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Doubling Season",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Woe Strider",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "You control another creature with power 4 or greater.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 0,
+      "missing": [
+        "Warbeast of Gorgoroth"
+      ]
+    },
+    {
+      "id": "500-864-914",
+      "cards": [
+        {
+          "name": "Saw in Half",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Dockside Extortionist",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Eternal Witness",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite creature tokens",
+        "Infinite Treasure tokens"
+      ],
+      "requires": [],
+      "prerequisites": "Your opponents control at least five artifacts and/or enchantments.",
+      "mana": "{2}{B}",
+      "bracket": null,
+      "legal": false,
+      "popularity": 0,
+      "missing": [
+        "Saw in Half"
+      ]
+    }
+  ]
+}

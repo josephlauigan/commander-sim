@@ -11,6 +11,15 @@ put it in), and Thassa's Oracle with Demonic Consultation or Tainted Pact (Under
 line). **First sims 2026-11-26 (Cali, final list: t5 23.6%, t6 34.8%): see the entry of that date.** The findings of the artifacts-and-Dragons list are in `FINDINGS-artifacts-and-dragons-list.md`,
 those of the cEDH list in `FINDINGS-old-list.md`.
 
+## 2026-12-30: Thassa, Deep-Dwelling and Overlord of the Mistmoors (JD's choice; list change only, not simulated)
+- **Swaps:** Hullbreaker Horror => Thassa, Deep-Dwelling; Elspeth Tirel => Overlord of the Mistmoors.
+- **Why:** the Horror is one of Vren's three giants; Elspeth goes to spares.
+- **Jobs lost:** a bounce with every spell, and the way to take back a donated Illusions of Grandeur; a planeswalker that gains 1 life for each creature.
+- **Jobs gained:** a blink each end step (Skyclave Apparition, Restoration Angel, Spirited Companion, the Overlord; it also keeps a stolen creature for good); two 2/1 fliers on entering and on each attack. Both are enchantments that Replenish returns.
+- **Counts:** enchantment cards 29 => 31, creatures 15 => 16, planeswalkers 1 => 0, Game Changers 11 (Bracket 5). Every recorded minimum holds with no number changed.
+- **Ownership:** both in are JD's. **Spellbook:** refetched; included 3 => 2 (the false match with Hullbreaker Horror is gone; Parallax Wave with Opalescence or Starfield of Nyx stays), near-misses 48 => 46.
+- **KB:** `cardgen find --name NAME --full` for the cards in and out; `cardgen census --deck tymna_esior` on the new list (data 2026-12-27, roles rules-only; `?` role tags unreviewed).
+
 ## 2026-12-29 (later): Chrome Mox => Oppression (JD's choice; list change only, not simulated)
 - **Why:** JD wanted Oppression in for a proxy and chose the Mox; it is the only nonland proxy whose cut breaks no recorded minimum.
 - **Job lost:** a free coloured mana source (nonland ramp 8 => 7, at least one in 12 of 98 cards 66% => 61%; fixing 4 => 3, 41% => 33%), and the unbounded mana loop of Hullbreaker Horror with Sol Ring. Sol Ring with Arcane Signet or Talisman of Hierarchy still breaks even, so the Shark Typhoon loop stays.

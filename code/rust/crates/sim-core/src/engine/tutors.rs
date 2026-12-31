@@ -57,6 +57,7 @@ pub const REVEALS: &[&str] = &[
     "Mystical Tutor",
     "Open the Armory",
     "Perplex",
+    "Personal Tutor",
     "Plea for Guidance",
     "Ranger-Captain of Eos",
     "Realms Uncharted",

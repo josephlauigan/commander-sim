@@ -24,10 +24,9 @@ Each deck plays only the opponent tiers listed for it in `code/data/my_decks.tom
 
 | Decks | Tiers |
 | --- | --- |
-| loot | t4-t5 |
 | tymna_esior | t5-t6 |
-| noctis, captain_sisay | t3-t4 |
-| lurrus, molecule_man, arzakon | t4-t5 |
+| noctis, captain_sisay, vren | t3-t4 |
+| lurrus, molecule_man, korvold | t4-t5 |
 
 `--pool all`, `--all-decks`, `--analyze`, swap runs and `searchtest` use only these tiers; `--deck X --pool tN` outside
 them is refused. Report averages over the deck's own tiers and label them ("over t3-t4"). `--any-tier` lifts the

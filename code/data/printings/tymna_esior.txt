@@ -19,7 +19,6 @@
 1 Doomwake Giant (jou) 66
 1 Dovin's Veto (p30a) 27
 1 Elspeth Conquers Death (plst) THB-13
-1 Elspeth Tirel (sld) 1585
 1 Enduring Innocence (dsk) 6
 1 Enlightened Tutor (dmr) 412
 1 Entomb (mp2) 23
@@ -37,7 +36,6 @@
 1 Grand Abolisher (cmm) 625
 1 Grim Tutor (m21) 315
 1 Hall of Heliod's Generosity (h1r) 39
-1 Hullbreaker Horror (slz) 19
 1 Illusions of Grandeur (ice) 79
 1 Ishgard, the Holy See // Faith & Grief (fin) 310
 2 Island (mdd) 294
@@ -82,6 +80,7 @@
 1 Teferi's Protection (2x2) 424
 1 Telepathy (usg) 102
 1 Test of Endurance (jud) 29
+1 Thassa, Deep-Dwelling (sld) 1279
 1 The Cruelty of Gix (dmu) 87
 1 The Eldest Reborn (dom) 90
 1 The Queen of Dale (hob) 217

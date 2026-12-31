@@ -452,26 +452,23 @@
       "without": "You lose a finisher and a way to chain cards."
     },
     {
-      "name": "Bontu the Glorified",
+      "name": "Vengeful Bloodwitch",
       "qty": 1,
-      "cost": "{2}{B}",
-      "mv": 3,
-      "type": "Legendary Creature — God",
-      "text": "Menace, indestructible\nBontu can't attack or block unless a creature died under your control this turn.\n{1}{B}, Sacrifice another creature: Scry 1. Each opponent loses 1 life and you gain 1 life.",
-      "job": "outlet",
-      "also": [
-        "drain",
-        "loop"
-      ],
+      "cost": "{1}{B}",
+      "mv": 2,
+      "type": "Creature — Vampire Warlock",
+      "text": "Whenever this creature or another creature you control dies, target opponent loses 1 life and you gain 1 life.",
+      "job": "drain",
+      "also": [],
       "quiz": true,
-      "role": "An indestructible outlet that drains for {1}{B}.",
+      "role": "Cheap payoff: each creature of yours that dies drains one opponent for 1, and Lurrus can cast it back.",
       "partners": [
         "Gravecrawler",
-        "Pitiless Plunderer",
-        "Phyrexian Altar"
+        "Warren Soultrader",
+        "Lurrus of the Dream-Den"
       ],
-      "bad": "Each sacrifice costs mana, so keep {1}{B} open.",
-      "without": "You lose an outlet that survives destroy effects, and a payoff."
+      "bad": "It drains one opponent at a time and sees only your own creatures.",
+      "without": "Fewer ways for a loop to kill."
     },
     {
       "name": "Cabal Coffers",
@@ -1780,7 +1777,6 @@
       "Ashnod's Altar",
       "Phyrexian Altar",
       "Yawgmoth, Thran Physician",
-      "Bontu the Glorified",
       "Bitterblossom",
       "Bitterbloom Bearer",
       "Necropotence",
@@ -2350,13 +2346,13 @@
         "Swamp",
         "Carrion Feeder",
         "Gravecrawler",
-        "Bontu the Glorified",
+        "Vengeful Bloodwitch",
         "Pawn of Ulamog",
         "Infernal Grasp"
       ],
       "call": "keep",
-      "plan": "Turn 1: Carrion Feeder. Turn 2: Gravecrawler. Turn 3: Bontu or Pawn of Ulamog if the third land makes mana that turn. A cycling land enters tapped, and Coffers adds nothing yet.",
-      "why": "Two lands, a one-mana outlet and a body that comes back. A third land makes this strong.",
+      "plan": "Turn 1: Carrion Feeder. Turn 2: Vengeful Bloodwitch. Turn 3: Gravecrawler, or Pawn of Ulamog if the third land makes mana that turn. A cycling land enters tapped, and Coffers adds nothing yet.",
+      "why": "Two lands, a one-mana outlet, a drain and a body that comes back. A third land makes this strong.",
       "open": false
     },
     {
@@ -2408,7 +2404,7 @@
         "tutor": "Diabolic Intent",
         "question": "You sacrifice the Goblin to Diabolic Intent and it comes straight back. What do you fetch?",
         "options": [
-          "Bontu the Glorified",
+          "Vengeful Bloodwitch",
           "Viscera Seer",
           "Skullclamp",
           "Carrion Feeder",
@@ -2420,7 +2416,7 @@
         ],
         "why": "With Mikaeus out the Goblin swaps persist and undying forever. It only needs a free outlet, and Blood Artist kills the table.",
         "wrong": {
-          "Bontu the Glorified": "It costs {2}{B} to cast and {1}{B} for each sacrifice. It is not a free outlet.",
+          "Vengeful Bloodwitch": "It is a second drain. You already have Blood Artist, and nothing here sacrifices the Goblin.",
           "Phyrexian Tower": "It taps to sacrifice, so it works once a turn.",
           "Skullclamp": "The Goblin survives being equipped while Mikaeus is out, so Skullclamp is not an outlet here."
         },
@@ -2847,7 +2843,7 @@
         "options": [
           "Mirkwood Bats",
           "Exquisite Blood",
-          "Bontu the Glorified",
+          "Vengeful Bloodwitch",
           "Sanguine Bond",
           "Zulaport Cutthroat",
           "Blood Artist",
@@ -2856,14 +2852,14 @@
         "best": "Zulaport Cutthroat",
         "ok": [
           "Blood Artist",
-          "Mirkwood Bats"
+          "Mirkwood Bats",
+          "Vengeful Bloodwitch"
         ],
         "why": "Zulaport drains every opponent each time one of your creatures dies. Pay its {B} with the extra mana and the rest with loop {C}. Every Treasure the loop makes is needed to cast Gravecrawler.",
         "wrong": {
           "Gray Merchant of Asphodel": "It drains once, when it enters.",
           "Exquisite Blood": "A gain half with nothing that makes opponents lose life.",
-          "Sanguine Bond": "A drain half, and nothing here gains you life.",
-          "Bontu the Glorified": "Each use needs {B}, and the spare mana here is {C}."
+          "Sanguine Bond": "A drain half, and nothing here gains you life."
         },
         "open": false
       },
@@ -2874,25 +2870,25 @@
           "Carrion Feeder",
           "Phyrexian Altar",
           "Pitiless Plunderer",
-          "Bontu the Glorified"
+          "Vengeful Bloodwitch"
         ],
         "hand": [],
         "mana": "No untapped mana.",
         "tutor": "",
         "question": "No Blood Artist or Zulaport. Is it time to go?",
         "options": [
-          "Skip the Altar and only feed Bontu",
-          "Go: build Treasures, then drain with Bontu",
+          "Go, and feed Carrion Feeder to the Altar first",
+          "Go: feed Gravecrawler to the Altar and recast it each time",
           "Wait until you have {1}{B} open",
           "Wait for Blood Artist or Zulaport"
         ],
-        "best": "Go: build Treasures, then drain with Bontu",
+        "best": "Go: feed Gravecrawler to the Altar and recast it each time",
         "ok": [],
-        "why": "Each Altar pass nets one Treasure. A Bontu drain costs a net two, so neither ever runs out.",
+        "why": "Each pass nets one Treasure and is one death, so Bloodwitch drains one opponent for 1 every time. Repeat until all of them are dead.",
         "wrong": {
-          "Wait for Blood Artist or Zulaport": "Bontu already is the drain.",
-          "Wait until you have {1}{B} open": "The loop makes that mana itself.",
-          "Skip the Altar and only feed Bontu": "Each drain then costs three mana and returns one Treasure."
+          "Wait for Blood Artist or Zulaport": "Bloodwitch already is the drain.",
+          "Wait until you have {1}{B} open": "The loop makes its own mana.",
+          "Go, and feed Carrion Feeder to the Altar first": "Feeder is your other Zombie. Without one you cannot cast Gravecrawler from the graveyard."
         },
         "open": false
       },

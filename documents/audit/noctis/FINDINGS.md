@@ -7,6 +7,15 @@ work. Updated after every run. Newest evidence first; numbers are look-ahead, lo
 tiers (t3, t4: `data/my_decks.toml`) unless noted. The guide is `decklists/JD/noctis_artifact_recursion.md` (`emet_selch_spells.md` until 2026-12-17); the
 plan file is `data/plans/noctis.toml` (`emet_selch.toml` until 2026-12-17).
 
+## 2026-12-30: Conjurer's Closet, Mycosynth Lattice and Dread Return (JD's choice; list change only, not simulated)
+- **Swaps:** Archmage of Runes => Conjurer's Closet; Bösium Strip => Mycosynth Lattice; Rewrite Regrets => Dread Return.
+- **Jobs lost:** a card and {1} off for each instant or sorcery; a repeatable graveyard cast of one instant or sorcery for {3}; a return that also makes a Jace token.
+- **Jobs gained:** a second use of an enters ability each turn, which also clears finality counters; every permanent as an artifact (Unwinding Clock untaps lands, Urza taps them, each land drains with Pactdoll Terror); a return with no size limit, with a flashback that costs three creatures.
+- **Risks:** the Lattice turns off our lands under Null Rod, Stony Silence or Collector Ouphe.
+- **Counts:** artifacts 25 => 26, creatures 28 => 27, Game Changers 3. Every recorded minimum holds with no number changed.
+- **Ownership:** all three in are `have` (Closet and Lattice from JD's cards, Dread Return bought); 84 have, no proxies. **Spellbook:** refetched, 0 included, near-misses 40 => 52 (ten name the Lattice).
+- **KB:** `cardgen find --name NAME --full` for the cards in and out; `cardgen census --deck noctis` on the new list (data 2026-12-27, roles rules-only; `?` role tags unreviewed).
+
 ## 2026-12-29 (later): Karn, Scion of Urza => Mondrak, Glory Dominus (JD's choice; list change only, not simulated)
 - **Why:** JD wanted Mondrak in the deck that makes the most tokens. It was in Captain Sisay; Karn goes there.
 - **Job lost:** a card every turn with no life paid, and a Construct on demand. The Theorist, Archmage of Runes and Gix still draw every turn or nearly so.

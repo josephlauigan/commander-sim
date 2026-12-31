@@ -1,12 +1,12 @@
 {
   "source": "Commander Spellbook (https://commanderspellbook.com), find-my-combos API (https://backend.commanderspellbook.com/find-my-combos)",
   "credit": "Combo data by Commander Spellbook, https://commanderspellbook.com. Commander Spellbook is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy.",
-  "fetched": "2026-12-30",
+  "fetched": "2026-12-31",
   "deck": "noctis",
   "commanders": [
     "Noctis, Prince of Lucis"
   ],
-  "request_sha256": "a58ffa42f6dfcf3939823298d65a7999949ed7c3fda6ef8f8e742439c12368ca",
+  "request_sha256": "30395ee83b7a076ea2c769102898c043f2b9e7ed843d282d5fdff8b41a0e6227",
   "identity": "WUB",
   "included": [],
   "included_by_changing_commanders": [],
@@ -35,9 +35,9 @@
       ],
       "prerequisites": "",
       "mana": "",
-      "bracket": "E",
+      "bracket": null,
       "legal": true,
-      "popularity": 389037,
+      "popularity": 389608,
       "missing": [
         "Hullbreaker Horror"
       ]
@@ -66,9 +66,9 @@
       "requires": [],
       "prerequisites": "You have a way to gain life.",
       "mana": "",
-      "bracket": "S",
+      "bracket": null,
       "legal": true,
-      "popularity": 64785,
+      "popularity": 64855,
       "missing": [
         "Exquisite Blood"
       ]
@@ -97,9 +97,9 @@
       "requires": [],
       "prerequisites": "You have a way to gain life.",
       "mana": "",
-      "bracket": "S",
+      "bracket": null,
       "legal": true,
-      "popularity": 52891,
+      "popularity": 52953,
       "missing": [
         "Bloodthirsty Conqueror"
       ]
@@ -126,9 +126,9 @@
       "requires": [],
       "prerequisites": "You control a nontoken permanent that can be cast using {C} or {0}.",
       "mana": "{1}",
-      "bracket": "S",
+      "bracket": null,
       "legal": true,
-      "popularity": 39469,
+      "popularity": 39492,
       "missing": [
         "Tidespout Tyrant"
       ]
@@ -155,11 +155,38 @@
       "requires": [],
       "prerequisites": "",
       "mana": "{4}{U}{U}",
-      "bracket": "P",
+      "bracket": null,
       "legal": true,
-      "popularity": 25787,
+      "popularity": 25839,
       "missing": [
         "Bruvac the Grandiloquent"
+      ]
+    },
+    {
+      "id": "3263-5089",
+      "cards": [
+        {
+          "name": "Karn, the Great Creator",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mycosynth Lattice",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 23638,
+      "missing": [
+        "Karn, the Great Creator"
       ]
     },
     {
@@ -184,9 +211,9 @@
       "requires": [],
       "prerequisites": "You have not activated Riverchurn Monument's exhaust ability.",
       "mana": "{6}{U}{U}{U}{U}",
-      "bracket": "E",
+      "bracket": null,
       "legal": true,
-      "popularity": 20640,
+      "popularity": 20691,
       "missing": [
         "Riverchurn Monument"
       ]
@@ -213,9 +240,9 @@
       "requires": [],
       "prerequisites": "Fraying Sanity is attached to an opponent.",
       "mana": "{4}{U}{U}",
-      "bracket": "P",
+      "bracket": null,
       "legal": true,
-      "popularity": 14261,
+      "popularity": 14298,
       "missing": [
         "Fraying Sanity"
       ]
@@ -240,9 +267,9 @@
       "requires": [],
       "prerequisites": "You control at least three artifacts.\nYou control a nontoken permanent that can be cast using one colored mana.",
       "mana": "",
-      "bracket": "P",
+      "bracket": null,
       "legal": true,
-      "popularity": 12146,
+      "popularity": 12144,
       "missing": [
         "Tidespout Tyrant"
       ]
@@ -267,38 +294,11 @@
       "requires": [],
       "prerequisites": "You have enough mana to cast Phyrexian Metamorph.",
       "mana": "",
-      "bracket": "E",
+      "bracket": null,
       "legal": true,
-      "popularity": 10747,
+      "popularity": 10763,
       "missing": [
         "Felidar Guardian"
-      ]
-    },
-    {
-      "id": "1025-4682",
-      "cards": [
-        {
-          "name": "Stasis",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Smothering Tithe",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "",
-      "bracket": "R",
-      "legal": true,
-      "popularity": 8823,
-      "missing": [
-        "Stasis"
       ]
     },
     {
@@ -331,11 +331,38 @@
       "requires": [],
       "prerequisites": "At least two opponents cannot pay for Smothering Tithe's trigger.",
       "mana": "{2}{W}",
-      "bracket": "P",
+      "bracket": null,
       "legal": true,
-      "popularity": 8816,
+      "popularity": 8860,
       "missing": [
         "Gleaming Splendor"
+      ]
+    },
+    {
+      "id": "1025-4682",
+      "cards": [
+        {
+          "name": "Stasis",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Smothering Tithe",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 8829,
+      "missing": [
+        "Stasis"
       ]
     },
     {
@@ -360,9 +387,9 @@
       "requires": [],
       "prerequisites": "Kitsa does not have summoning sickness.\nKitsa has power 2 or greater.\nNonland permanents you control can tap to produce at least {2}.",
       "mana": "{1}{U}",
-      "bracket": "S",
+      "bracket": null,
       "legal": true,
-      "popularity": 8485,
+      "popularity": 8478,
       "missing": [
         "Dramatic Reversal"
       ]
@@ -387,9 +414,9 @@
       "requires": [],
       "prerequisites": "",
       "mana": "{3}{U/P}",
-      "bracket": "E",
+      "bracket": null,
       "legal": true,
-      "popularity": 7936,
+      "popularity": 7946,
       "missing": [
         "Sharuum the Hegemon"
       ]
@@ -426,9 +453,9 @@
       "requires": [],
       "prerequisites": "",
       "mana": "",
-      "bracket": "S",
+      "bracket": null,
       "legal": true,
-      "popularity": 7347,
+      "popularity": 7359,
       "missing": [
         "Sword of the Meek"
       ]
@@ -455,9 +482,9 @@
       "requires": [],
       "prerequisites": "Emry does not have summoning sickness.",
       "mana": "{10} each turn",
-      "bracket": "S",
+      "bracket": null,
       "legal": true,
-      "popularity": 7164,
+      "popularity": 7174,
       "missing": [
         "Mindslaver"
       ]
@@ -490,9 +517,9 @@
       "requires": [],
       "prerequisites": "Emry does not have summoning sickness.",
       "mana": "{7} each turn",
-      "bracket": "R",
+      "bracket": null,
       "legal": true,
-      "popularity": 5557,
+      "popularity": 5564,
       "missing": [
         "Time Sieve"
       ]
@@ -517,9 +544,9 @@
       "requires": [],
       "prerequisites": "",
       "mana": "{3}",
-      "bracket": "E",
+      "bracket": null,
       "legal": true,
-      "popularity": 5507,
+      "popularity": 5517,
       "missing": [
         "Sharuum the Hegemon"
       ]
@@ -554,9 +581,9 @@
       ],
       "prerequisites": "",
       "mana": "",
-      "bracket": "E",
+      "bracket": null,
       "legal": true,
-      "popularity": 5225,
+      "popularity": 5227,
       "missing": [
         "Drafna, Founder of Lat-Nam"
       ]
@@ -592,11 +619,65 @@
       "requires": [],
       "prerequisites": "You have at least three opponents. Opponents are unable to pay for Smothering Tithe's trigger.",
       "mana": "{3}{U}",
-      "bracket": "P",
+      "bracket": null,
       "legal": true,
-      "popularity": 4019,
+      "popularity": 4026,
       "missing": [
         "Faerie Mastermind"
+      ]
+    },
+    {
+      "id": "3263-4694",
+      "cards": [
+        {
+          "name": "March of the Machines",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mycosynth Lattice",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 1194,
+      "missing": [
+        "March of the Machines"
+      ]
+    },
+    {
+      "id": "205-933",
+      "cards": [
+        {
+          "name": "Azor, the Lawbringer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Conjurer's Closet",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 1034,
+      "missing": [
+        "Azor, the Lawbringer"
       ]
     },
     {
@@ -630,9 +711,9 @@
       "requires": [],
       "prerequisites": "",
       "mana": "{1}{U}",
-      "bracket": "S",
+      "bracket": null,
       "legal": true,
-      "popularity": 975,
+      "popularity": 979,
       "missing": [
         "Deadeye Navigator"
       ]
@@ -666,9 +747,9 @@
       "requires": [],
       "prerequisites": "",
       "mana": "",
-      "bracket": "S",
+      "bracket": null,
       "legal": true,
-      "popularity": 946,
+      "popularity": 947,
       "missing": [
         "The Peregrine Dynamo"
       ]
@@ -693,11 +774,38 @@
       "requires": [],
       "prerequisites": "",
       "mana": "{4}",
-      "bracket": "E",
+      "bracket": null,
       "legal": true,
-      "popularity": 817,
+      "popularity": 816,
       "missing": [
         "Spawnsire of Ulamog"
+      ]
+    },
+    {
+      "id": "2764-3263",
+      "cards": [
+        {
+          "name": "Mycosynth Lattice",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Hurkyl's Recall",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{1}{U}",
+      "bracket": null,
+      "legal": true,
+      "popularity": 779,
+      "missing": [
+        "Hurkyl's Recall"
       ]
     },
     {
@@ -720,7 +828,7 @@
       "requires": [],
       "prerequisites": "You control at least four artifacts.",
       "mana": "",
-      "bracket": "E",
+      "bracket": null,
       "legal": true,
       "popularity": 752,
       "missing": [
@@ -755,11 +863,38 @@
       "requires": [],
       "prerequisites": "Deadeye Navigator paired with Urza.",
       "mana": "{1}{U}",
-      "bracket": "S",
+      "bracket": null,
       "legal": true,
-      "popularity": 548,
+      "popularity": 550,
       "missing": [
         "Deadeye Navigator"
+      ]
+    },
+    {
+      "id": "3263-4246",
+      "cards": [
+        {
+          "name": "Mycosynth Lattice",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Null Rod",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 477,
+      "missing": [
+        "Null Rod"
       ]
     },
     {
@@ -788,11 +923,100 @@
       "requires": [],
       "prerequisites": "Phyrexian Metamorph is a copy of Mirror-Mad Phantasm.",
       "mana": "{1}{U}",
-      "bracket": "S",
+      "bracket": null,
       "legal": true,
       "popularity": 454,
       "missing": [
         "Mirror-Mad Phantasm"
+      ]
+    },
+    {
+      "id": "1155-3263",
+      "cards": [
+        {
+          "name": "Consulate Crackdown",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Mycosynth Lattice",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Exile all permanents opponents control"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{5}",
+      "bracket": null,
+      "legal": true,
+      "popularity": 362,
+      "missing": [
+        "Consulate Crackdown"
+      ]
+    },
+    {
+      "id": "3263-4325",
+      "cards": [
+        {
+          "name": "Mycosynth Lattice",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Stony Silence",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 340,
+      "missing": [
+        "Stony Silence"
+      ]
+    },
+    {
+      "id": "2636-3263-4787",
+      "cards": [
+        {
+          "name": "Kill Switch",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mycosynth Lattice",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Unwinding Clock",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "You control permanents that can tap for at least {2}.",
+      "mana": "{2}",
+      "bracket": null,
+      "legal": true,
+      "popularity": 252,
+      "missing": [
+        "Kill Switch"
       ]
     },
     {
@@ -815,7 +1039,7 @@
       "requires": [],
       "prerequisites": "",
       "mana": "{3}{U/P}",
-      "bracket": "E",
+      "bracket": null,
       "legal": true,
       "popularity": 235,
       "missing": [
@@ -842,7 +1066,7 @@
       "requires": [],
       "prerequisites": "You have enough mana to cast Phyrexian Metamorph.",
       "mana": "",
-      "bracket": "E",
+      "bracket": null,
       "legal": true,
       "popularity": 191,
       "missing": [
@@ -873,9 +1097,9 @@
       "requires": [],
       "prerequisites": "Kitsa does not have summoning sickness.\nKitsa has power 2 or greater.\nCreatures you control can tap to produce at least {2}.",
       "mana": "{1}{W}",
-      "bracket": "S",
+      "bracket": null,
       "legal": true,
-      "popularity": 181,
+      "popularity": 180,
       "missing": [
         "To Arms!"
       ]
@@ -908,11 +1132,38 @@
       "requires": [],
       "prerequisites": "Deadeye Navigator paired with Urza.",
       "mana": "{1}{U}",
-      "bracket": "S",
+      "bracket": null,
       "legal": true,
       "popularity": 151,
       "missing": [
         "Deadeye Navigator"
+      ]
+    },
+    {
+      "id": "3263-7000",
+      "cards": [
+        {
+          "name": "Mycosynth Lattice",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Clarion Conqueror",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 150,
+      "missing": [
+        "Clarion Conqueror"
       ]
     },
     {
@@ -937,11 +1188,38 @@
       "requires": [],
       "prerequisites": "Kitsa does not have summoning sickness.\nKitsa has power 2 or greater.\nCreatures you control can tap to produce at least {2}.",
       "mana": "{1}{W}",
-      "bracket": "S",
+      "bracket": null,
       "legal": true,
       "popularity": 81,
       "missing": [
         "Rustler Rampage"
+      ]
+    },
+    {
+      "id": "3263-5276",
+      "cards": [
+        {
+          "name": "Leonin Relic-Warder",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Mycosynth Lattice",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{W}{W}",
+      "bracket": null,
+      "legal": true,
+      "popularity": 80,
+      "missing": [
+        "Leonin Relic-Warder"
       ]
     },
     {
@@ -966,7 +1244,7 @@
       "requires": [],
       "prerequisites": "Kitsa does not have summoning sickness.\nKitsa has power 2 or greater.\nCreatures you control can tap to produce at least {2}.",
       "mana": "{W}{U}",
-      "bracket": "S",
+      "bracket": null,
       "legal": true,
       "popularity": 57,
       "missing": [
@@ -993,9 +1271,9 @@
       "requires": [],
       "prerequisites": "You have an artifact creature card in hand with mana value six or greater that can be cast for {0} due to Mycosynth Golem.\nYou control at least eleven artifacts.",
       "mana": "",
-      "bracket": "E",
+      "bracket": null,
       "legal": true,
-      "popularity": 43,
+      "popularity": 44,
       "missing": [
         "Brinelin, the Moon Kraken"
       ]
@@ -1023,9 +1301,9 @@
       "requires": [],
       "prerequisites": "Kitsa does not have summoning sickness.\nKitsa has power 2 or greater.\nCreatures you control can tap to produce at least {2}.",
       "mana": "{1}{W}",
-      "bracket": "S",
+      "bracket": null,
       "legal": true,
-      "popularity": 34,
+      "popularity": 35,
       "missing": [
         "Rally of Wings"
       ]
@@ -1052,7 +1330,7 @@
       "requires": [],
       "prerequisites": "Kitsa does not have summoning sickness.\nKitsa has power 2 or greater.\nCreatures you control can tap to produce at least {2}.",
       "mana": "{1}{W}",
-      "bracket": "S",
+      "bracket": null,
       "legal": true,
       "popularity": 23,
       "missing": [
@@ -1081,11 +1359,52 @@
       "requires": [],
       "prerequisites": "Kitsa does not have summoning sickness.\nKitsa has power 2 or greater.\nCreatures you control can tap to produce at least {2}.",
       "mana": "{4}{W/U}{W/U}",
-      "bracket": "O",
+      "bracket": null,
       "legal": true,
       "popularity": 21,
       "missing": [
         "Thoughtweft Gambit"
+      ]
+    },
+    {
+      "id": "933-1558-1822-4840",
+      "cards": [
+        {
+          "name": "Time Sieve",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Myr Battlesphere",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Conjurer's Closet",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Gandalf the White",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite turns"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 19,
+      "missing": [
+        "Time Sieve"
       ]
     },
     {
@@ -1111,11 +1430,48 @@
       "requires": [],
       "prerequisites": "Kitsa does not have summoning sickness.\nKitsa has power 2 or greater.\nCreatures you control can tap to produce at least {2}.",
       "mana": "{1}{W}",
-      "bracket": "S",
+      "bracket": null,
       "legal": true,
       "popularity": 17,
       "missing": [
         "Call to Glory"
+      ]
+    },
+    {
+      "id": "3263-3401-5803",
+      "cards": [
+        {
+          "name": "Kitsa, Otterball Elite",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Blinkmoth Infusion",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Mycosynth Lattice",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite untap of permanents you control",
+        "Infinite mana permanents you control can produce",
+        "Infinite colored mana"
+      ],
+      "requires": [],
+      "prerequisites": "Kitsa has power 2 or greater and does not have summoning sickness.\nArtifacts you control can tap to produce at least {2}.",
+      "mana": "{2}, plus an additional {11} minus {1} for each other artifact you control",
+      "bracket": null,
+      "legal": true,
+      "popularity": 5,
+      "missing": [
+        "Blinkmoth Infusion"
       ]
     },
     {
@@ -1140,7 +1496,7 @@
       "requires": [],
       "prerequisites": "",
       "mana": "",
-      "bracket": "B",
+      "bracket": null,
       "legal": false,
       "popularity": 0,
       "missing": [
@@ -1163,7 +1519,7 @@
       ],
       "prerequisites": "",
       "mana": "",
-      "bracket": "E",
+      "bracket": null,
       "legal": true,
       "popularity": 0,
       "missing": [
@@ -1205,7 +1561,7 @@
       "requires": [],
       "prerequisites": "",
       "mana": "{7}",
-      "bracket": "E",
+      "bracket": null,
       "legal": true,
       "popularity": 0,
       "missing": [
@@ -1247,7 +1603,7 @@
       "requires": [],
       "prerequisites": "",
       "mana": "{7}",
-      "bracket": "E",
+      "bracket": null,
       "legal": true,
       "popularity": 0,
       "missing": [

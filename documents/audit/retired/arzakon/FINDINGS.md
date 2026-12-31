@@ -1,5 +1,7 @@
 # Arzakon (key `arzakon` since 2026-12-16; it was `garth` 2026-12-14 to 2026-12-16, and the commander was Garth One-Eye until 2026-12-14): findings (living file)
 
+**Retired 2026-12-30 (JD):** the deck is broken up; its cards went to the new Korvold and Vren decks (`decklists/CHANGELOG.md`). The list is `decklists/pool/retired/arzakon_retired.md` (it was `decklists/JD/arzakon_doomsday.md`), the test seat `arzakon_retired`; paths below are as they were.
+
 The key seeds the shuffle, so seeded results of runs before the 2026-12-16 rename do not pair with later ones.
 
 The deck's living list of strengths and weaknesses and what was tested.
