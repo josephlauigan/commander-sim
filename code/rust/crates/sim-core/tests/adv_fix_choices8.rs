@@ -882,7 +882,7 @@ fn choosing_x_from_a_huge_pool_is_quick() {
     assert!(out.is_empty(), "{out:?}");
 }
 
-/// boards of up to 14 lands, 7 rocks and 1,000 Treasures: every search ends well within a second, and more Treasures
+/// boards of up to 14 lands, 7 rocks and 1,000 Treasures: every search ends within 5 seconds, and more Treasures
 /// never make a plan unpayable
 #[test]
 fn a_search_ends_quickly_on_a_huge_board() {
@@ -920,7 +920,8 @@ fn a_search_ends_quickly_on_a_huge_board() {
             could |= yes;
         }
     }
-    assert!(worst < 2000 && bad.is_empty(), "worst {worst} ms, {}: {}", bad.len(), bad.join("\n"));
+    // 5 s, not 2: a slow GitHub machine needs close to 3 s for the worst board; a search that hangs still fails
+    assert!(worst < 5000 && bad.is_empty(), "worst {worst} ms, {}: {}", bad.len(), bad.join("\n"));
 }
 
 // ------------------------------------------------------------------ 10. what is predicted of an alternative cost

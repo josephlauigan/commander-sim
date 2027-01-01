@@ -2962,12 +2962,24 @@ pub(crate) fn draw_finish(g: &Game, p: PlayerId, repeat: Option<(u32, &str)>) ->
                     units.extend(more.iter().copied().cycle().take(40));
                 }
             }
+            // A land that asks for life is paid for while p has life to spare (`turn::pays_for_land`'s limit, one budget
+            // for them all). What it would let p cast is not asked: that estimate (`engine::shock`) reads p's options,
+            // this line among them, and would come back here for every land.
+            let mut spare = if pl.life_locked { 0 } else { pl.life - 11 };
+            let mut untapped = |l: CardId| match crate::engine::turn::shock_cost(g, p, l) {
+                Some(n) if spare >= n => {
+                    spare -= n;
+                    true
+                }
+                Some(_) => false,
+                None => !crate::engine::turn::land_enters_tapped(g, p, l),
+            };
             units.extend(
                 pl.hand
                     .iter()
                     .chain(&pl.library)
                     .copied()
-                    .filter(|&l| g.db.get(l).land && !crate::engine::turn::land_enters_tapped(g, p, l))
+                    .filter(|&l| g.db.get(l).land && untapped(l))
                     .map(|l| crate::engine::mana::land_card_unit(g, p, l)),
             );
             units
