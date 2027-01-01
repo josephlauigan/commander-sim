@@ -1751,9 +1751,10 @@ fn bill_witness(g: &Game, p: PlayerId) -> Vec<Later> {
     bill_piece(g, p, WITNESS)
 }
 
-/// (Snap may still be in the graveyard: Witness returns it)
+/// (Snap may still be in the graveyard: Witness returns it, and it is cast from the hand)
 fn bill_snap(g: &Game, p: PlayerId) -> Vec<Later> {
-    spell_bill(g, p, hand_card(g, p, &[SNAP]).or_else(|| gy_card(g, p, SNAP)))
+    let c = hand_card(g, p, &[SNAP]).or_else(|| gy_card(g, p, SNAP));
+    c.map(|c| Later::spell(c, &cost_of(g, p, c))).into_iter().collect()
 }
 
 fn bill_cub(g: &Game, p: PlayerId) -> Vec<Later> {
