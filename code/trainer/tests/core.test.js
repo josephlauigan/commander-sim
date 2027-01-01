@@ -544,7 +544,7 @@ const REVIEWED = [
   ['molecule_man', '!ship', "Ugin's Labyrinth", 'Wastes', 'Eldrazi Temple', 'It That Heralds the End', "Urza's Incubator", 'Desolation Twin', "Ulamog's Crusher"],
   ['molecule_man', '!ship', "Urza's Mine", "Urza's Power Plant", "Urza's Tower", 'Ulamog, the Infinite Gyre', 'Kozilek, Butcher of Truth', 'Desolation Twin', 'All Is Dust'],
   ['garth', 'keep', 'Forest', 'Mountain', 'Overgrown Tomb', 'Birds of Paradise', 'Captain Lannery Storm', 'Demonic Tutor', 'Terminate'],
-  ['garth', 'ship', 'Forest', 'Mana Crypt', 'Kiki-Jiki, Mirror Breaker', "Yawgmoth's Bargain", 'Deadeye Navigator', 'Blasphemous Act', 'Hellkite Tyrant'],
+  ['garth', 'ship', 'Forest', 'Delighted Halfling', 'Kiki-Jiki, Mirror Breaker', 'Rhystic Study', 'Deadeye Navigator', 'Blasphemous Act', 'Hellkite Tyrant'],
   ['garth', '!keep', 'Swamp', 'Island', 'Mountain', 'Hellkite Tyrant', 'Deadeye Navigator', 'Doubling Season', 'Zealous Conscripts'],
   ['vren', 'keep', 'Island', 'Swamp', 'Watery Grave', 'Arcane Signet', 'Preordain', 'Bitterblossom', 'Counterspell'],
   ['vren', 'ship', 'Swamp', 'Swamp', 'Swamp', 'Polymorph', 'Mystic Confluence', 'Rewind', 'Shark Typhoon'],

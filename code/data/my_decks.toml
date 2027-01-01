@@ -25,7 +25,6 @@ ident = "WUB"
 tiers = ["t5", "t6"]
 
 [garth]
-allow_banned = ["Mana Crypt", "Yawgmoth's Bargain"]
 file = "JD/garth_treasure_blink.md"
 name = "Garth"
 commander = "Garth One-Eye"

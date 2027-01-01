@@ -395,6 +395,7 @@ missing = []
 # 2026-12-12 (JD): Ripples of Undeath, Unmarked Grave and Polluted Cistern // Dim Oubliette (all `proxy`) out for Attunement, Frantic Search and Opalescence. JD has not said whether he owns the three, so they are `proxy` here, PROVISIONAL: move to `have` if he does. Later the same day (JD): Talisman of Dominance (`proxy`) out for Pearl Medallion (`proxy`, PROVISIONAL: JD has not said whether he owns it; move it to `have` if he does). Later the same day (JD): Overlord of the Mistmoors (`proxy`) out for Parallax Wave (`proxy`, PROVISIONAL: JD has not said whether he owns it; move it to `have` if he does).
 
 [deck.tymna_esior]
+# 2027-01-01 (JD; no list change here): lends Rhystic Study to Garth.
 # 2027-01-01 (JD; no list change here): the Garth deck takes the Korvold deck's place; lends it Vampiric Tutor, City of Brass, Mana Confluence, Sunlit Marsh, Thassa, Deep-Dwelling, Caves of Koilos and Glacial Fortress. Restoration Angel and Underground River: Garth has its own copy of each (`copies`).
 # 2026-12-31 (JD, from JD's tagged Archidekt list; no list change): Enlightened Tutor `proxy` => `have`; Overlord of the Mistmoors `missing` => `have` (printing dsk 23). Proxies 16 => 15, nothing missing.
 # 2026-12-31 (JD, from the retagged Archidekt list after the card-sharing plan; `borrow` is new; no list change): lends four (Entomb, Mana Confluence, Urborg, Vampiric Tutor: `have`), borrows four; its own Counterspell is not shared. Proxies 15 => 10.
@@ -664,6 +665,7 @@ proxy = [
 missing = []
 
 [deck.captain_sisay]
+# 2027-01-01 (JD; no list change here): lends Delighted Halfling to Garth.
 # 2027-01-01 (JD; no list change here): the Garth deck takes the Korvold deck's place; lends it Heroic Intervention, Worldly Tutor, Tireless Tracker, Guardian Project and Fortified Village. Restoration Angel, Path of Ancestry and Sunpetal Grove: Garth has its own copy of each (`copies`).
 # 2027-01-01 (JD; list change only, not simulated): Mask of Memory (`have`; no deck now) out for Sword of Feast and Famine (`have`: JD's copy from the retired Korvold deck, printing plst 2XM-296). Proxies 5.
 # 2026-12-31 (JD, from JD's tagged Archidekt list; no list change): Eternal Witness, Privileged Position, Thalia, Heretic Cathar and Urza's Ruinous Blast (all marked Getting) `proxy` => `have`; Thalia's printing is pemn 46. Proxies 15 => 11.
@@ -882,6 +884,7 @@ missing = []
 [deck.garth]
 # 2027-01-01 (JD; new deck, list only, not simulated): Garth One-Eye takes the place of the Korvold deck. Statuses are JD's decision of that day. Borrows twenty-one: Heroic Intervention, Worldly Tutor, Tireless Tracker, Guardian Project and Fortified Village (home Captain Sisay); Toxic Deluge, Marionette Apprentice, Conjurer's Closet, Sakashima the Impostor and Watery Grave (home Noctis); Vampiric Tutor, City of Brass, Mana Confluence, Sunlit Marsh, Thassa, Deep-Dwelling, Caves of Koilos and Glacial Fortress (home Tymna/Esior); Demonic Tutor and Deadly Dispute (home Vren); Mirkwood Bats and Pitiless Plunderer (home Lurrus). Proxies 10, nothing `missing` (Deadeye Navigator and Mulldrifter are bought: `have`). Lends nothing.
 # Printing to come (JD's extra real copies, no printing line yet): Restoration Angel, Path of Ancestry, Arcane Sanctum, Snow-Covered Forest, Sunpetal Grove, Underground River.
+# 2027-01-01 (JD; list change only, not simulated): Mana Crypt and Yawgmoth's Bargain (both `have`; no deck now) out for Delighted Halfling (borrowed, home Captain Sisay) and Rhystic Study (borrowed, home Tymna/Esior). Borrows twenty-three.
 confirmed = "2027-01-01"
 have = [
   { card = "Arcane Sanctum", copies = 2 },
@@ -919,7 +922,6 @@ have = [
   "Lightning Greaves",
   "Llanowar Wastes",
   "Lotus Petal",
-  "Mana Crypt",
   "Mulldrifter",
   "Nadier's Nightblade",
   "Nature's Lore",
@@ -945,7 +947,6 @@ have = [
   "Vernal Fen",
   "Wood Elves",
   "Woodland Cemetery",
-  "Yawgmoth's Bargain",
   "Zealous Conscripts",
 ]
 borrow = [
@@ -953,6 +954,7 @@ borrow = [
   "City of Brass",
   "Conjurer's Closet",
   "Deadly Dispute",
+  "Delighted Halfling",
   "Demonic Tutor",
   "Fortified Village",
   "Glacial Fortress",
@@ -962,6 +964,7 @@ borrow = [
   "Marionette Apprentice",
   "Mirkwood Bats",
   "Pitiless Plunderer",
+  "Rhystic Study",
   "Sakashima the Impostor",
   "Sunlit Marsh",
   "Thassa, Deep-Dwelling",

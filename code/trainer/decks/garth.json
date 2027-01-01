@@ -577,6 +577,26 @@
       "without": "One fewer cheap instant that sacrifices, draws and makes a Treasure."
     },
     {
+      "name": "Delighted Halfling",
+      "qty": 1,
+      "cost": "{G}",
+      "mv": 1,
+      "type": "Creature — Halfling Citizen",
+      "text": "{T}: Add {C}.\n{T}: Add one mana of any color. Spend this mana only to cast a legendary spell, and that spell can't be countered.",
+      "job": "ramp",
+      "also": [
+        "protect"
+      ],
+      "quiz": true,
+      "role": "A mana from turn two, in any colour for a legendary spell, which then cannot be countered.",
+      "partners": [
+        "Garth One-Eye",
+        "Kiki-Jiki, Mirror Breaker"
+      ],
+      "bad": "Its coloured mana casts only legendary spells, not Garth's copies or an ability.",
+      "without": "One fewer early mana creature, and counterspells can stop Garth."
+    },
+    {
       "name": "Demonic Tutor",
       "qty": 1,
       "cost": "{1}{B}",
@@ -1141,24 +1161,6 @@
       "without": "One fewer land that makes any of Garth's colours."
     },
     {
-      "name": "Mana Crypt",
-      "qty": 1,
-      "cost": "{0}",
-      "mv": 0,
-      "type": "Artifact",
-      "text": "At the beginning of your upkeep, flip a coin. If you lose the flip, this artifact deals 3 damage to you.\n{T}: Add {C}{C}.",
-      "job": "ramp",
-      "also": [],
-      "quiz": true,
-      "role": "Two free mana every turn from turn one.",
-      "partners": [
-        "Garth One-Eye",
-        "Yawgmoth's Bargain"
-      ],
-      "bad": "A lost coin flip at your upkeep costs 3 life.",
-      "without": "Fewer turn-three Garths."
-    },
-    {
       "name": "Marionette Apprentice",
       "qty": 1,
       "cost": "{1}{B}",
@@ -1308,7 +1310,7 @@
       "role": "Two cards for two mana and 2 life.",
       "partners": [
         "Swamp",
-        "Mana Crypt"
+        "Sol Ring"
       ],
       "bad": "It is a sorcery and does nothing else.",
       "without": "Fewer early cards."
@@ -1469,6 +1471,24 @@
       ],
       "bad": "It cannot blink an Angel, and it targets, so not through the Greaves' shroud.",
       "without": "You lose a save for Garth and one of Kiki-Jiki's two partners."
+    },
+    {
+      "name": "Rhystic Study",
+      "qty": 1,
+      "cost": "{2}{U}",
+      "mv": 3,
+      "type": "Enchantment",
+      "text": "Whenever an opponent casts a spell, you may draw a card unless that player pays {1}.",
+      "job": "draw",
+      "also": [],
+      "quiz": true,
+      "role": "Draws you a card for each opposing spell whose caster does not pay {1}.",
+      "partners": [
+        "Heroic Intervention",
+        "Eternal Witness"
+      ],
+      "bad": "It draws nothing when opponents pay the {1} or cast no spells.",
+      "without": "You lose the card draw that comes from opponents' spells."
     },
     {
       "name": "Riveteers Overlook",
@@ -2010,24 +2030,6 @@
       "without": "The Navigator and the Kiki-Jiki combos are harder to find."
     },
     {
-      "name": "Yawgmoth's Bargain",
-      "qty": 1,
-      "cost": "{4}{B}{B}",
-      "mv": 6,
-      "type": "Enchantment",
-      "text": "Skip your draw step.\nPay 1 life: Draw a card.",
-      "job": "draw",
-      "also": [],
-      "quiz": true,
-      "role": "Draws a card for each 1 life you pay, at any time.",
-      "partners": [
-        "Mana Crypt",
-        "Eternal Witness"
-      ],
-      "bad": "You skip your draw step, and it costs six mana.",
-      "without": "You lose the refill that needs no creatures."
-    },
-    {
       "name": "Zealous Conscripts",
       "qty": 1,
       "cost": "{4}{R}",
@@ -2078,7 +2080,7 @@
     ],
     "blue_label": "Green source",
     "rock": [
-      "Mana Crypt",
+      "Delighted Halfling",
       "Sol Ring",
       "Lotus Petal",
       "Arcane Signet",
@@ -2110,7 +2112,7 @@
       "Goldspan Dragon",
       "Black Market Connections",
       "Big Score",
-      "Yawgmoth's Bargain",
+      "Rhystic Study",
       "Night's Whisper",
       "Deadly Dispute",
       "Guardian Project",
@@ -2125,9 +2127,6 @@
       "max": 5
     },
     "no_blue_ok": [
-      [
-        "Mana Crypt"
-      ],
       [
         "Sol Ring"
       ],
@@ -2206,16 +2205,16 @@
       "id": "h04",
       "cards": [
         "Forest",
-        "Mana Crypt",
+        "Delighted Halfling",
         "Kiki-Jiki, Mirror Breaker",
-        "Yawgmoth's Bargain",
+        "Rhystic Study",
         "Deadeye Navigator",
         "Blasphemous Act",
         "Hellkite Tyrant"
       ],
       "call": "ship",
-      "plan": "Turn 1: Forest and Mana Crypt. Then you wait for lands while the Crypt damages you.",
-      "why": "Mana Crypt is tempting, but this is one land and five expensive cards.",
+      "plan": "Turn 1: Forest and Delighted Halfling. Then you wait for lands.",
+      "why": "A turn-one mana creature is tempting, but this is one land, expensive cards and no blue for Rhystic Study.",
       "open": false
     },
     {
@@ -2334,7 +2333,7 @@
       "id": "h12",
       "cards": [
         "Lotus Petal",
-        "Mana Crypt",
+        "Delighted Halfling",
         "Sol Ring",
         "Deadly Dispute",
         "Marionette Apprentice",
@@ -2342,8 +2341,8 @@
         "Goldspan Dragon"
       ],
       "call": "ship",
-      "plan": "Turn 1: a pile of rocks, and only the Petal gives a coloured mana, once.",
-      "why": "Three fast rocks are tempting, but there is no land.",
+      "plan": "Turn 1: Lotus Petal and Sol Ring. The Halfling needs {G}, and only the Petal gives a coloured mana, once.",
+      "why": "Fast mana and a mana creature are tempting, but there is no land.",
       "open": false
     },
     {
@@ -3072,26 +3071,25 @@
       {
         "id": "c27",
         "board": [
-          "Yawgmoth's Bargain"
+          "Rhystic Study"
         ],
         "hand": [],
         "mana": "",
         "tutor": "",
-        "question": "Your draw step comes. What happens?",
+        "question": "Your opponents cast three spells, and one caster pays {1} for Rhystic Study. How many cards can you draw?",
         "options": [
-          "You skip it, and you pay life for cards when you want them",
-          "You draw a card, and may pay life for more",
-          "You must pay 1 life to draw"
+          "1",
+          "2",
+          "3"
         ],
-        "best": "You skip it, and you pay life for cards when you want them",
+        "best": "2",
         "ok": [],
-        "why": "Bargain replaces your draw step. Each 1 life is one card, at any time you could cast an instant.",
+        "why": "Rhystic Study triggers on every spell an opponent casts. You may draw for each one that is not paid for.",
         "wrong": {
-          "You draw a card, and may pay life for more": "Bargain says to skip your draw step.",
-          "You must pay 1 life to draw": "Paying is your choice, at any time."
+          "1": "It triggers for each spell, not once a turn.",
+          "3": "The spell that was paid for gives no card."
         },
-        "open": false,
-        "situation": "You are at 25 life."
+        "open": false
       },
       {
         "id": "c28",
