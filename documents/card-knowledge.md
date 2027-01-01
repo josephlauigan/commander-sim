@@ -657,18 +657,21 @@ Standing rule (JD, 2026-11-06): take cards from proxies or cards not owned first
 upgrade. The record is `code/data/ownership.toml` (tracked), a full inventory in this format:
 
 - Each deck in `code/data/my_decks.toml` lists every card of its current list, commanders included, in exactly one of
-  `have`, `proxy`, `missing`. Basic lands are not listed; a basic land cut is judged by the land rule, not ownership.
+  `have`, `borrow`, `proxy`, `missing`. Basic lands are not listed; a basic land cut is judged by the land rule, not ownership.
   `proxy` is a proxy standing in for the card; `missing` is JD's "Don't Have" (not owned, no proxy). Both count as not owned.
+  `borrow` is a card JD owns whose one real copy lives in another deck (its `have` deck) and moves over for a game (JD,
+  2026-12-31). It counts as owned.
 - Ownership is recorded per deck only: there is no list of owned cards that are in no deck, and a card that leaves a deck
   is only removed from that deck's records.
 - An entry is a name or `{ card = "Name", copies = N }`; `copies` defaults to 1.
 - A deck has `confirmed = "<date>"` once JD has checked it. An unconfirmed deck is unknown: ask JD which cards are
   proxies or not owned.
-- Cut order: `missing` or `proxy` first, then `have` (only for a true upgrade). Incoming cards come from another
+- Cut order: `missing` or `proxy` first, then `have` or `borrow` (only for a true upgrade). When a `have` card that other
+  decks borrow leaves its deck, name the new home deck in the same proposal (the check fails without one). Incoming cards come from another
   deck (`d:` in the digest) or a buy. A card taken from another of JD's decks is a cut in that deck: name it there,
   with its replacement, in the same proposal. After a package is adopted, propose the file edit as a diff.
-- Checks (`cardgen ownership --check`): each deck's three lists equal its list in `code/data/decks.json`, every name
-  resolves in the catalog, no card has two statuses in a deck, and a `have` card in two decks is a warning until JD records the confirmed copies
+- Checks (`cardgen ownership --check`): each deck's four lists equal its list in `code/data/decks.json`, every name
+  resolves in the catalog, no card has two statuses in a deck, a `borrow` card is `have` in another deck, and a `have` card in two decks is a warning until JD records the confirmed copies
   (`copies = N` in each of the N decks).
 
 The file is JD's record. Anything seeded from past records is not true until JD confirms the deck.

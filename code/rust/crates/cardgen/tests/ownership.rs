@@ -114,8 +114,8 @@ fn the_summary_and_json_name_every_deck() {
     let env = Env::new();
     let r = env.check(GOOD);
     let t = r.text();
-    assert!(t.contains("alpha: have 3, proxy 1, missing 0; confirmed 2026-11-22"), "{t}");
-    assert!(t.contains("beta: have 3, proxy 0, missing 1; unconfirmed"), "{t}");
+    assert!(t.contains("alpha: have 3, proxy 1, missing 0, borrow 0; confirmed 2026-11-22"), "{t}");
+    assert!(t.contains("beta: have 3, proxy 0, missing 1, borrow 0; unconfirmed"), "{t}");
     assert!(t.contains("spare: 0 cards") && t.contains("0 errors, 1 warnings"), "{t}");
     let j: serde_json::Value = serde_json::from_str(&r.json()).unwrap();
     assert_eq!(j["ok"], true);
@@ -215,7 +215,7 @@ fn a_deck_without_a_section_and_a_deck_that_does_not_exist() {
     assert!(has(&r, Level::Error, &["beta", "no [deck.KEY] section"]), "{}", dump(&r));
     assert!(has(&r, Level::Error, &["gamma", "no such deck"]), "{}", dump(&r));
     assert!(r.decks.iter().any(|d| d.key == "beta" && !d.listed));
-    assert!(r.text().contains("beta: have 0, proxy 0, missing 0; no section"));
+    assert!(r.text().contains("beta: have 0, proxy 0, missing 0, borrow 0; no section"));
 }
 
 #[test]
@@ -337,6 +337,56 @@ fn a_have_card_in_two_decks_warns_until_every_entry_says_copies_equal_to_the_dec
     assert!(r.ok() && has(&r, Level::Warning, &["Sol Ring", "confirm 2 copies"]), "{}", dump(&r));
     // confirmed in both: no warning
     assert!(!has(&env.check(GOOD), Level::Warning, &["Sol Ring"]));
+}
+
+/// GOOD with beta borrowing alpha's Sol Ring
+fn borrowing() -> String {
+    GOOD.replacen("{ card = \"Sol Ring\", copies = 2 }", "\"Sol Ring\"", 1).replace(
+        "have = [{ card = \"Sol Ring\", copies = 2 }, \"Urza's Saga\"",
+        "borrow = [\"Sol Ring\"]\nhave = [\"Urza's Saga\"",
+    )
+}
+
+#[test]
+fn a_borrowed_card_is_counted_and_needs_no_copies() {
+    let e = Env::new();
+    for r in [e.check(&borrowing()), e.check_plain(&borrowing())] {
+        assert!(r.ok(), "{}", dump(&r));
+        assert!(!has(&r, Level::Warning, &["Sol Ring"]), "one copy, one have deck: {}", dump(&r));
+        assert!(r.text().contains("beta: have 2, proxy 0, missing 1, borrow 1;"), "{}", dump(&r));
+        assert!(r.json().contains("\"borrow\": 1"), "{}", r.json());
+    }
+    let beta = &ownership::records(&e.write(&borrowing())).unwrap()["beta"];
+    assert!(beta.cards.contains(&("Sol Ring".to_string(), "borrow")), "{:?}", beta.cards);
+}
+
+#[test]
+fn a_borrowed_card_must_be_have_in_another_deck() {
+    let e = Env::new();
+    let none = "no other deck has it as have";
+    // the home deck's copy became a proxy, or the card is in no other deck
+    let proxy =
+        borrowing().replace("have = [\"Sol Ring\", ", "have = [").replace("proxy = [", "proxy = [\"Sol Ring\", ");
+    assert!(has(&e.check(&proxy), Level::Error, &["beta", "Sol Ring", none]), "{}", dump(&e.check(&proxy)));
+    let only = GOOD.replace("missing = [\"Barad-dûr\"]", "borrow = [\"Barad-dûr\"]");
+    assert!(has(&e.check(&only), Level::Error, &["beta", "Barad-dûr", none]), "{}", dump(&e.check(&only)));
+    // a deck cannot borrow from itself, and both decks borrowing leaves no real copy
+    let own = borrowing().replace("have = [\"Urza's Saga\"", "have = [\"Sol Ring\", \"Urza's Saga\"");
+    assert!(has(&e.check(&own), Level::Error, &["beta", "Sol Ring", "two statuses"]), "{}", dump(&e.check(&own)));
+    let both = borrowing().replace("have = [\"Sol Ring\", ", "borrow = [\"Sol Ring\"]\nhave = [");
+    let r = e.check(&both);
+    for deck in ["alpha", "beta"] {
+        assert!(has(&r, Level::Error, &[deck, "Sol Ring", none]), "{}", dump(&r));
+    }
+}
+
+#[test]
+fn a_borrowed_card_takes_no_copies_and_is_never_a_basic_land() {
+    let e = Env::new();
+    let copies = borrowing().replace("borrow = [\"Sol Ring\"]", "borrow = [{ card = \"Sol Ring\", copies = 2 }]");
+    assert!(has(&e.check(&copies), Level::Error, &["beta", "Sol Ring", "copies on a borrow card"]));
+    let basic = borrowing().replace("borrow = [\"Sol Ring\"]", "borrow = [\"Sol Ring\", \"Plains\"]");
+    assert!(has(&e.check(&basic), Level::Error, &["beta", "Plains", "basic land is never listed (borrow)"]));
 }
 
 #[test]

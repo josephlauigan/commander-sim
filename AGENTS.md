@@ -263,7 +263,7 @@ payoffs, enablers and tutors; a combo with its protection; an answer suite; a ma
    change, proposed as one, with what the deck loses.
 4. Choose cuts by job first, then by evidence or ownership: cut proxy or not-owned cards first, an owned card only for a
    true upgrade (JD, 11-06; standing rule since 11-22). Read `code/data/ownership.toml` when it exists and the deck is
-   marked confirmed there; otherwise ask JD which cards are proxies or not owned.
+   marked confirmed there (`borrow` = owned, shared from another deck); otherwise ask JD which cards are proxies or not owned.
 5. Every card gets the swap checks; all below-Full cards go to JD in one list; the package runs as one paired test (all
    pairs together, the deck's own tiers, explain on) in the plan JD approves. Details: `documents/card-knowledge.md`.
 6. **Count the role, not only the best card in it** (JD, 2026-12-21: "i will not always be drawing a single card in my
