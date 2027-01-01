@@ -414,7 +414,7 @@
       "role": "A rock that lets every land make any colour.",
       "partners": [
         "Kiki-Jiki, Mirror Breaker",
-        "Treasure Vault"
+        "Korvold, Fae-Cursed King"
       ],
       "bad": "At three mana it is your slowest rock.",
       "without": "{R}{R}{R} for Kiki-Jiki gets harder."
@@ -1628,25 +1628,22 @@
       "without": "Farseek loses a target, and Snuff Out is free less often."
     },
     {
-      "name": "Treasure Vault",
+      "name": "Riveteers Overlook",
       "qty": 1,
       "cost": "",
       "mv": 0,
-      "type": "Artifact Land",
-      "text": "{T}: Add {C}.\n{X}{X}, {T}, Sacrifice this land: Create X Treasure tokens.",
+      "type": "Land",
+      "text": "When this land enters, sacrifice it. When you do, search your library for a basic Swamp, Mountain, or Forest card, put it onto the battlefield tapped, then shuffle and you gain 1 life.",
       "job": "land",
-      "also": [
-        "treasure"
-      ],
+      "also": [],
       "quiz": true,
-      "role": "An artifact land that turns spare mana into Treasures late.",
+      "role": "Sacrifices itself for a basic land, which draws with Korvold out.",
       "partners": [
-        "Doubling Season",
-        "Hellkite Tyrant",
-        "Korvold, Fae-Cursed King"
+        "Korvold, Fae-Cursed King",
+        "Forest"
       ],
-      "bad": "X Treasures cost twice X mana, and it makes only {C} until then.",
-      "without": "You lose a land that can finish Hellkite Tyrant's twenty artifacts."
+      "bad": "The basic enters tapped, so it gives no mana the turn you play it.",
+      "without": "One fewer sacrifice that comes with your land drop."
     },
     {
       "name": "Vernal Fen",
@@ -1743,6 +1740,7 @@
   "checklist": {
     "blue": [
       "Forest",
+      "Riveteers Overlook",
       "Cinder Glade",
       "Command Tower",
       "Exotic Orchard",
@@ -1799,7 +1797,7 @@
     ],
     "combo": [],
     "pairs": [],
-    "note": "Keep three lands, or two with a mana creature or a rock, with green or a rock for early ramp, and one card that makes Treasures or draws. Ship hands of five- and six-drops with no ramp. Exotic Orchard and Fellwar Stone depend on your opponents' lands. Smoldering Marsh and Vernal Fen enter tapped unless you control two or more basic lands.",
+    "note": "Keep three lands, or two with a mana creature or a rock, with green or a rock for early ramp, and one card that makes Treasures or draws. Ship hands of five- and six-drops with no ramp. Exotic Orchard and Fellwar Stone depend on your opponents' lands. Riveteers Overlook finds a basic Forest, tapped, so it counts as green. Smoldering Marsh and Vernal Fen enter tapped unless you control two or more basic lands.",
     "lands": {
       "min": 2,
       "rocks_for_one": 2,
@@ -2048,7 +2046,7 @@
       "cards": [
         "Mountain",
         "Mountain",
-        "Treasure Vault",
+        "Swamp",
         "Kiki-Jiki, Mirror Breaker",
         "Seize the Day",
         "Blasphemous Act",
@@ -2063,7 +2061,7 @@
       "id": "h15",
       "cards": [
         "Swamp",
-        "Treasure Vault",
+        "Swamp",
         "Mountain",
         "Conqueror's Flail",
         "Lightning Greaves",

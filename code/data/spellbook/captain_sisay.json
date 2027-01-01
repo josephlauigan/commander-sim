@@ -1,12 +1,12 @@
 {
   "source": "Commander Spellbook (https://commanderspellbook.com), find-my-combos API (https://backend.commanderspellbook.com/find-my-combos)",
   "credit": "Combo data by Commander Spellbook, https://commanderspellbook.com. Commander Spellbook is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy.",
-  "fetched": "2026-12-30",
+  "fetched": "2027-01-01",
   "deck": "captain_sisay",
   "commanders": [
     "Captain Sisay"
   ],
-  "request_sha256": "177cf8a240a14f274f622f5677d59ed7f0746b2dc1bcc50cf3e2607f773ab7de",
+  "request_sha256": "a4c79c16f6b6d0cf3ad437ddad1719225513771feafca591ee6d04b65dc2cfaf",
   "identity": "GW",
   "included": [],
   "included_by_changing_commanders": [],
@@ -31,9 +31,9 @@
       "requires": [],
       "prerequisites": "",
       "mana": "{3}{W}",
-      "bracket": "E",
+      "bracket": null,
       "legal": true,
-      "popularity": 58743,
+      "popularity": 58865,
       "missing": [
         "Felidar Guardian"
       ]
@@ -64,9 +64,9 @@
       "requires": [],
       "prerequisites": "Priest of Titania does not have summoning sickness. There are at least five Elves on the battlefield.",
       "mana": "",
-      "bracket": "S",
+      "bracket": null,
       "legal": true,
-      "popularity": 39532,
+      "popularity": 39642,
       "missing": [
         "Staff of Domination"
       ]
@@ -97,9 +97,9 @@
       "requires": [],
       "prerequisites": "Elvish Archdruid does not have summoning sickness. You control at least five Elves.",
       "mana": "",
-      "bracket": "S",
+      "bracket": null,
       "legal": true,
-      "popularity": 35806,
+      "popularity": 35904,
       "missing": [
         "Staff of Domination"
       ]
@@ -124,44 +124,11 @@
       "requires": [],
       "prerequisites": "You control another land.",
       "mana": "",
-      "bracket": "S",
+      "bracket": null,
       "legal": true,
-      "popularity": 27031,
+      "popularity": 27169,
       "missing": [
         "Glacial Chasm"
-      ]
-    },
-    {
-      "id": "527-2645",
-      "cards": [
-        {
-          "name": "Selvala, Heart of the Wilds",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Staff of Domination",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite card draw",
-        "Infinite colored mana",
-        "Infinite lifegain",
-        "Infinite lifegain triggers",
-        "Infinite mana creatures you control can produce"
-      ],
-      "requires": [],
-      "prerequisites": "Selvala does not have summoning sickness. You control a creature with power 6 or greater.",
-      "mana": "{G}",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 25867,
-      "missing": [
-        "Staff of Domination"
       ]
     },
     {
@@ -188,9 +155,9 @@
       "requires": [],
       "prerequisites": "Umbral Mantle attached to Priest of Titania. Priest of Titania does not have summoning sickness. There are at least three Elves on the battlefield.",
       "mana": "",
-      "bracket": "S",
+      "bracket": null,
       "legal": true,
-      "popularity": 23639,
+      "popularity": 23717,
       "missing": [
         "Umbral Mantle"
       ]
@@ -219,71 +186,11 @@
       "requires": [],
       "prerequisites": "Umbral Mantle attached to Elvish Archdruid. Elvish Archdruid does not have summoning sickness. You control at least three Elves.",
       "mana": "",
-      "bracket": "S",
+      "bracket": null,
       "legal": true,
-      "popularity": 20583,
+      "popularity": 20641,
       "missing": [
         "Umbral Mantle"
-      ]
-    },
-    {
-      "id": "527-2816",
-      "cards": [
-        {
-          "name": "Umbral Mantle",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Selvala, Heart of the Wilds",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colored mana",
-        "Infinitely large creature until end of turn",
-        "Infinite mana creatures you control can produce"
-      ],
-      "requires": [],
-      "prerequisites": "Umbral Mantle attached to Selvala. Selvala does not have summoning sickness.",
-      "mana": "{2}{G} at most",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 16805,
-      "missing": [
-        "Umbral Mantle"
-      ]
-    },
-    {
-      "id": "527-6323",
-      "cards": [
-        {
-          "name": "Jumbo Cactuar",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Selvala, Heart of the Wilds",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Near-infinite colored mana"
-      ],
-      "requires": [],
-      "prerequisites": "Jumbo Cactuar does not have summoning sickness\nSelvala, Heart of the Wilds does not have summoning sickness.",
-      "mana": "{G}",
-      "bracket": "R",
-      "legal": true,
-      "popularity": 12878,
-      "missing": [
-        "Jumbo Cactuar"
       ]
     },
     {
@@ -310,9 +217,9 @@
       "requires": [],
       "prerequisites": "Basking Broodscale does not have a +1/+1 counter on it.",
       "mana": "{1}{G}",
-      "bracket": "S",
+      "bracket": null,
       "legal": true,
-      "popularity": 12340,
+      "popularity": 12372,
       "missing": [
         "Basking Broodscale"
       ]
@@ -337,9 +244,9 @@
       "requires": [],
       "prerequisites": "",
       "mana": "{3}{W}",
-      "bracket": "E",
+      "bracket": null,
       "legal": true,
-      "popularity": 10707,
+      "popularity": 10732,
       "missing": [
         "Icewind Stalwart"
       ]
@@ -367,9 +274,9 @@
       "requires": [],
       "prerequisites": "",
       "mana": "{2}{G}",
-      "bracket": "R",
+      "bracket": null,
       "legal": true,
-      "popularity": 10044,
+      "popularity": 10066,
       "missing": [
         "Scurry Oak"
       ]
@@ -397,9 +304,9 @@
       "requires": [],
       "prerequisites": "",
       "mana": "{8}{W}{W}",
-      "bracket": "E",
+      "bracket": null,
       "legal": true,
-      "popularity": 6206,
+      "popularity": 6224,
       "missing": [
         "Storm Herd"
       ]
@@ -427,9 +334,9 @@
       "requires": [],
       "prerequisites": "",
       "mana": "{3}{G}{G}",
-      "bracket": "P",
+      "bracket": null,
       "legal": true,
-      "popularity": 6105,
+      "popularity": 6107,
       "missing": [
         "Herd Baloth"
       ]
@@ -457,9 +364,9 @@
       "requires": [],
       "prerequisites": "Priest of Titania does not have summoning sickness. There are at least four Elves on the battlefield.\nSword of the Paruns attached to Priest of Titania",
       "mana": "",
-      "bracket": "S",
+      "bracket": null,
       "legal": true,
-      "popularity": 5848,
+      "popularity": 5861,
       "missing": [
         "Sword of the Paruns"
       ]
@@ -487,9 +394,9 @@
       "requires": [],
       "prerequisites": "Elvish Archdruid does not have summoning sickness. You control at least four Elves.\nSword of the Paruns attached to Elvish Archdruid",
       "mana": "",
-      "bracket": "S",
+      "bracket": null,
       "legal": true,
-      "popularity": 5439,
+      "popularity": 5446,
       "missing": [
         "Sword of the Paruns"
       ]
@@ -519,9 +426,9 @@
       ],
       "prerequisites": "You have a land card in hand.\nYou are able to play a land this turn.\nYou control a land that doesn't have summoning sickness and that can tap to produce at least {G}.",
       "mana": "{2}{G} plus enough mana to animate the land",
-      "bracket": "E",
+      "bracket": null,
       "legal": true,
-      "popularity": 5000,
+      "popularity": 5025,
       "missing": [
         "Springheart Nantuko"
       ]
@@ -552,41 +459,11 @@
       "requires": [],
       "prerequisites": "Faeburrow Elder does not have summoning sickness. You control a permanent of each color.",
       "mana": "",
-      "bracket": "S",
+      "bracket": null,
       "legal": true,
-      "popularity": 4313,
+      "popularity": 4339,
       "missing": [
         "Staff of Domination"
-      ]
-    },
-    {
-      "id": "527-5200",
-      "cards": [
-        {
-          "name": "Selvala, Heart of the Wilds",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Sword of the Paruns",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colored mana",
-        "Infinite mana creatures you control can produce"
-      ],
-      "requires": [],
-      "prerequisites": "Selvala does not have summoning sickness. You control a creature with power 5 or greater.\nSword of the Paruns attached to Selvala",
-      "mana": "{G}",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 4285,
-      "missing": [
-        "Sword of the Paruns"
       ]
     },
     {
@@ -617,9 +494,9 @@
       "requires": [],
       "prerequisites": "There are at least four Elves on the battlefield.",
       "mana": "",
-      "bracket": "E",
+      "bracket": null,
       "legal": true,
-      "popularity": 3089,
+      "popularity": 3096,
       "missing": [
         "Temur Sabertooth"
       ]
@@ -652,46 +529,11 @@
       "requires": [],
       "prerequisites": "",
       "mana": "{1}{W}",
-      "bracket": "S",
+      "bracket": null,
       "legal": true,
-      "popularity": 2683,
+      "popularity": 2692,
       "missing": [
         "Abdel Adrian, Gorion's Ward"
-      ]
-    },
-    {
-      "id": "215-527-5295",
-      "cards": [
-        {
-          "name": "Temur Sabertooth",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Thousand-Year Elixir",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Selvala, Heart of the Wilds",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colored mana"
-      ],
-      "requires": [],
-      "prerequisites": "You control a creature with power 6 or greater.",
-      "mana": "{G}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 2392,
-      "missing": [
-        "Temur Sabertooth"
       ]
     },
     {
@@ -722,9 +564,9 @@
       "requires": [],
       "prerequisites": "You control at least five Elves.",
       "mana": "",
-      "bracket": "E",
+      "bracket": null,
       "legal": true,
-      "popularity": 2293,
+      "popularity": 2297,
       "missing": [
         "Temur Sabertooth"
       ]
@@ -758,46 +600,11 @@
       "requires": [],
       "prerequisites": "You control four or more Squirrels.",
       "mana": "{1}{G}{G}{G}",
-      "bracket": "E",
+      "bracket": null,
       "legal": true,
-      "popularity": 1033,
+      "popularity": 1039,
       "missing": [
         "The Unbeatable Squirrel Girl"
-      ]
-    },
-    {
-      "id": "527-4499-5295",
-      "cards": [
-        {
-          "name": "Selvala, Heart of the Wilds",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Thousand-Year Elixir",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Emiel the Blessed",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colored mana"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{G}",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 744,
-      "missing": [
-        "Emiel the Blessed"
       ]
     },
     {
@@ -823,42 +630,11 @@
       "requires": [],
       "prerequisites": "There are at least four colors among permanents you control.",
       "mana": "",
-      "bracket": "S",
+      "bracket": null,
       "legal": true,
-      "popularity": 563,
+      "popularity": 565,
       "missing": [
         "Sword of the Paruns"
-      ]
-    },
-    {
-      "id": "527-2024",
-      "cards": [
-        {
-          "name": "Selvala, Heart of the Wilds",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Seedcradle Witch",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colored mana",
-        "Infinitely large creatures you control until end of turn",
-        "Infinite mana creatures you control can produce"
-      ],
-      "requires": [],
-      "prerequisites": "Selvala does not have summoning sickness.\nYou control a creature with power 4 or greater.",
-      "mana": "{G}, plus an additional {1} available if you do not control a creature with power 5 or greater",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 550,
-      "missing": [
-        "Seedcradle Witch"
       ]
     },
     {
@@ -881,7 +657,7 @@
       "requires": [],
       "prerequisites": "",
       "mana": "{4}",
-      "bracket": "E",
+      "bracket": null,
       "legal": true,
       "popularity": 486,
       "missing": [
@@ -911,38 +687,9 @@
       "requires": [],
       "prerequisites": "Gauntlets of Light attached to Faeburrow Elder.\nFaeburrow Elder does not have summoning sickness.\nThere are at least four colors among permanents you control.",
       "mana": "",
-      "bracket": "S",
+      "bracket": null,
       "legal": true,
       "popularity": 420,
-      "missing": [
-        "Gauntlets of Light"
-      ]
-    },
-    {
-      "id": "527-1995",
-      "cards": [
-        {
-          "name": "Selvala, Heart of the Wilds",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Gauntlets of Light",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colored mana"
-      ],
-      "requires": [],
-      "prerequisites": "Gauntlets of Light attached to Selvala.\nSelvala does not have summoning sickness.\nYou control a creature with power five or greater.",
-      "mana": "{G}",
-      "bracket": "S",
-      "legal": true,
-      "popularity": 221,
       "missing": [
         "Gauntlets of Light"
       ]
@@ -969,9 +716,9 @@
       "requires": [],
       "prerequisites": "An additional creature with flying and indestructible on the battlefield.",
       "mana": "",
-      "bracket": "O",
+      "bracket": null,
       "legal": true,
-      "popularity": 154,
+      "popularity": 155,
       "missing": [
         "Aerie Ouphes"
       ]
@@ -1004,47 +751,11 @@
       "requires": [],
       "prerequisites": "",
       "mana": "",
-      "bracket": "E",
+      "bracket": null,
       "legal": true,
-      "popularity": 104,
+      "popularity": 105,
       "missing": [
         "Pili-Pala"
-      ]
-    },
-    {
-      "id": "527-4790-5295",
-      "cards": [
-        {
-          "name": "Selvala, Heart of the Wilds",
-          "zones": [
-            "E"
-          ]
-        },
-        {
-          "name": "Dino DNA",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Thousand-Year Elixir",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colored mana",
-        "Infinite copies of cards exiled with Dino DNA"
-      ],
-      "requires": [],
-      "prerequisites": "You control a creature with power 7 or greater.",
-      "mana": "{6}{G}",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 41,
-      "missing": [
-        "Dino DNA"
       ]
     },
     {
@@ -1075,7 +786,7 @@
       "requires": [],
       "prerequisites": "",
       "mana": "",
-      "bracket": "E",
+      "bracket": null,
       "legal": true,
       "popularity": 7,
       "missing": [

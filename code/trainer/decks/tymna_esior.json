@@ -492,22 +492,23 @@
       "without": "Your best three-colour land is gone."
     },
     {
-      "name": "Concealed Courtyard",
+      "name": "Sunlit Marsh",
       "qty": 1,
       "cost": "",
       "mv": 0,
-      "type": "Land",
-      "text": "This land enters tapped unless you control two or fewer other lands.\n{T}: Add {W} or {B}.",
+      "type": "Land — Plains Swamp",
+      "text": "({T}: Add {W} or {B}.)\nThis land enters tapped.",
       "job": "land",
       "also": [],
       "quiz": true,
-      "role": "An untapped white or black source early.",
+      "role": "White or black, and a Plains Swamp that every fetchland can find.",
       "partners": [
-        "Underworld Coinsmith",
-        "Enduring Innocence"
+        "Marsh Flats",
+        "Flooded Strand",
+        "Polluted Delta"
       ],
-      "bad": "With three or more other lands it enters tapped.",
-      "without": "One fewer early white source."
+      "bad": "It always enters tapped.",
+      "without": "Raffine's Tower is then the only land your fetchlands find for both white and black."
     },
     {
       "name": "Control Magic",
@@ -881,7 +882,7 @@
       "job": "land",
       "also": [],
       "quiz": true,
-      "role": "Fetches Plains, Island or Raffine's Tower, so it reaches all three colours.",
+      "role": "Fetches Plains, Island, Raffine's Tower or Sunlit Marsh, so it reaches all three colours.",
       "partners": [
         "Raffine's Tower",
         "Plains",
@@ -1185,7 +1186,7 @@
       "job": "land",
       "also": [],
       "quiz": true,
-      "role": "Fetches Plains, Swamp or Raffine's Tower.",
+      "role": "Fetches Plains, Swamp, Raffine's Tower or Sunlit Marsh.",
       "partners": [
         "Raffine's Tower",
         "Plains",
@@ -1345,13 +1346,13 @@
       "job": "land",
       "also": [],
       "quiz": true,
-      "role": "Fetches Island, Swamp or Raffine's Tower, so it still reaches white.",
+      "role": "Fetches Island, Swamp, Raffine's Tower or Sunlit Marsh, so it still reaches white.",
       "partners": [
         "Raffine's Tower",
         "Island",
         "Swamp"
       ],
-      "bad": "It costs 1 life, and finding white means a tapped Tower.",
+      "bad": "It costs 1 life, and finding white means a tapped Tower or Marsh.",
       "without": "Blue and black get less reliable."
     },
     {
@@ -2089,7 +2090,7 @@
       "Caves of Koilos",
       "City of Brass",
       "Command Tower",
-      "Concealed Courtyard",
+      "Sunlit Marsh",
       "Exotic Orchard",
       "Glacial Fortress",
       "Ishgard, the Holy See // Faith & Grief",
@@ -2368,7 +2369,7 @@
     {
       "id": "h13",
       "cards": [
-        "Concealed Courtyard",
+        "Sunlit Marsh",
         "Island",
         "Seachrome Coast",
         "Spirited Companion",
@@ -2377,7 +2378,7 @@
         "Court of Grace"
       ],
       "call": "keep",
-      "plan": "Turn 1: Concealed Courtyard. Turn 2: Island and Spirited Companion, drawing a card. Turn 3: Seachrome Coast and Enduring Innocence, or hold Counterspell. Court of Grace comes with a fourth land.",
+      "plan": "Turn 1: Sunlit Marsh, tapped. Turn 2: Island and Spirited Companion, drawing a card. Turn 3: Seachrome Coast and Enduring Innocence, or hold Counterspell. Court of Grace comes with a fourth land.",
       "why": "Three lands with every colour, two card drawers, a counter and a Court. The midrange plan works while the graveyard fills.",
       "open": false
     },

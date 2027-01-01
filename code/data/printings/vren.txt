@@ -9,11 +9,11 @@
 1 Coalition Relic (m3c) 286
 1 Command Tower (cmm) 659
 1 Counterspell (wc00) tvdl61b
+1 Creeping Tar Pit (wwk) 134
 1 Crippling Fear (khm) 82
 1 Curse of the Swine (khc) 37
 1 Curtains' Call (c16) 13
 1 Cyclonic Rift (2xm) 339
-1 Darkslick Shores (otc) 281
 1 Darkwater Catacombs (c20) 265
 1 Deadly Dispute (sld) 2091
 1 Demonic Tutor (3ed) 105
@@ -21,7 +21,6 @@
 1 Dimir Signet (rav) 260
 1 Disallow (drc) 74
 1 Dreadhorde Invasion (mic) 114
-1 Drowned Catacomb (trc) 525
 1 Duress (sta) 29
 1 Exotic Orchard (brc) 185
 1 Fact or Fiction (cmm) 631
@@ -36,6 +35,7 @@
 1 Innocent Blood (ody) 145
 1 Mastermind's Acquisition (rix) 77
 1 Neutralize (iko) 59
+1 River of Tears (ima) 246
 1 Shark Typhoon (iko) 67
 11 Island (mdd) 294
 1 Jace, the Mind Sculptor (2xm) 56
@@ -65,9 +65,9 @@
 1 Snap (ulg) 43
 1 Sol Ring (trc) 499
 1 Solve the Equation (stx) 54
+1 Spell Pierce (neo) 80
 1 Sunken Hollow (drc) 174
 12 Swamp (mdd) 296
-1 Swan Song (eoc) 46
 1 Swiftfoot Boots (brr) 58
 1 Synthetic Destiny (c15) 15
 1 Talisman of Dominance (mrd) 253

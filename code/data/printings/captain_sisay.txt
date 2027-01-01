@@ -30,6 +30,7 @@
 1 Finale of Devastation (cmm) 700
 1 Flowering of the White Tree (hoc) 14
 11 Forest (3ed) 305
+1 Fortified Village (ncc) 404
 1 Generous Gift (cmr) 620
 1 Guardian Project (rvr) 433
 1 Heroic Intervention (sld) 1750
@@ -37,7 +38,6 @@
 1 Karn's Bastion (onc) 156
 1 Karn, Scion of Urza (dom) 1
 1 Llanowar Elves (4ed) 261
-1 Loran of the Third Path (blc) 143
 1 Mask of Memory (fic) 350
 1 Minas Tirith (hoc) 49
 1 Mirri, Weatherlight Duelist (sld) 26
@@ -47,18 +47,19 @@
 1 Paradise Druid (pwar) 171
 1 Path of Ancestry (p30a) 25
 1 Path to Exile (blc) 147
-1 Patriar's Seal (clb) 332
 11 Plains (3ed) 293
 1 Priest of Titania (mh3) 286
 1 Privileged Position (2x2) 385
+1 Puppet Strings (tmp) 304
 1 Reclamation Sage (khc) 72
 1 Reki, the History of Kamigawa (sld) 263
 1 Relic of Legends (msc) 209
 1 Restoration Angel (j22) 233
 1 Satyr Wayfinder (c15) 201
 1 Seedborn Muse (plst) C19-179
-1 Selvala, Heart of the Wilds (cmm) 571
-1 Shalai, Voice of Plenty (sld) 244
+1 Selvala, Explorer Returned (cns) 51
+1 Shalai, Voice of Plenty (woc) 74
+1 She-Hulk, Jade Defender (msh) 188
 1 Sol Ring (fdc) 286
 1 Song of the Dryads (sld) 2027
 1 Sphere of Safety (sld) 588
@@ -66,7 +67,6 @@
 1 Sunpetal Grove (ltc) 336
 1 Sylvan Library (5ed) 329
 1 Talisman of Unity (mrd) 257
-1 Temple Garden (ecl) 351
 1 Thalia, Heretic Cathar (pemn) 46
 1 The Mind Stone (msh) 21
 1 Thousand-Year Elixir (spg) 148

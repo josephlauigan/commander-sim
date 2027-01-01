@@ -8,7 +8,6 @@
 1 City of Brass (2x2) 403
 1 City of Shadows (drk) 116
 1 Command Tower (sld) 7030
-1 Concealed Courtyard (sld) 1372
 1 Control Magic (3ed) 52
 1 Counterspell (pf26) 5
 1 Court of Grace (cmr) 16
@@ -41,6 +40,7 @@
 1 Ishgard, the Holy See // Faith & Grief (fin) 310
 1 Orim's Chant (mh3) 323
 1 Overlord of the Mistmoors (dsk) 23
+1 Sunlit Marsh (dmu) 257
 1 Tolaria West (fut) 173
 2 Island (mdd) 294
 1 Jin-Gitaxias, Progress Tyrant (neo) 513
