@@ -438,7 +438,7 @@ fn incoming_ownership_is_provisional_proxy_and_printings_name_only_current_cards
     let own: toml::Value = toml::from_str(text).unwrap();
     let table = &own["deck"]["captain_sisay"];
     let mut recorded = BTreeMap::new();
-    for flag in ["have", "proxy", "missing"] {
+    for flag in ["have", "borrow", "proxy", "missing"] {
         for row in table[flag].as_array().unwrap() {
             let name = row.as_str().unwrap_or_else(|| row["card"].as_str().unwrap());
             assert!(d.cards.iter().any(|n| n == name), "stale ownership {name}");
@@ -455,7 +455,9 @@ fn incoming_ownership_is_provisional_proxy_and_printings_name_only_current_cards
             assert_eq!(recorded.get(n), None, "{n} left the list");
             continue;
         }
-        assert_eq!(recorded.get(n), Some(&"have"), "{n}");
+        // Heroic Intervention and Worldly Tutor: JD's one copy of each lives in Korvold since 2026-12-31
+        let status = if matches!(n, "Heroic Intervention" | "Worldly Tutor") { "borrow" } else { "have" };
+        assert_eq!(recorded.get(n), Some(&status), "{n}");
     }
     // the Bracket 3 move (2026-12-19): two incoming cards are his copies (from the retired Scion), five are proxies
     for n in ["Delighted Halfling", "Dragonlord Dromoka"] {

@@ -81,7 +81,7 @@ const USAGE: &str = "usage:
                                                 incoming cards. Counts and flags, no verdict; read-only
   cardgen ownership --check [--file PATH] [--data-dir DIR] [--json] [--strict]
                                                 validate data/ownership.toml (JD's record of which cards of his
-                                                decks he has, plays as a proxy or is missing) against the deck
+                                                decks he has, borrows, proxies or is missing) against the deck
                                                 lists of data/decks.json and the catalog; prints every problem
                                                 with its deck and card, exits 1 on any ERROR; without an
                                                 oracle.json names are compared by spelling (--strict: an error)

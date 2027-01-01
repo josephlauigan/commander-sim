@@ -2,7 +2,7 @@
 1 Altar of Dementia (brr) 3
 1 Ancient Tomb (tmp) 315
 1 Artisan of Kozilek (arc) 123
-1 Ashnod's Altar (cmm) 368
+1 Ashnod's Altar (chr) 92
 1 Bag of Holding (m20) 222
 1 Basalt Monolith (3ed) 235
 1 Belbe's Portal (nem) 127

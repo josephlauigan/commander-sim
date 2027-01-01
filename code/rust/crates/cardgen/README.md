@@ -433,7 +433,7 @@ script offline.
 
 ## Ownership (`cardgen ownership --check`)
 
-`data/ownership.toml` is JD's record of which cards of his decks he has, plays as a proxy or is missing. `--check`
+`data/ownership.toml` is JD's record of which cards of his decks he has, borrows from another of his decks, plays as a proxy or is missing. `--check`
 validates it against the deck lists of `data/decks.json` (`mine`) and the card catalog; it reads and writes nothing
 else.
 
@@ -449,6 +449,7 @@ updated = "2026-11-22"
 [deck.yshtola]                       # a key of `mine` in data/decks.json
 confirmed = "2026-11-22"             # optional; absent = JD has not confirmed the deck yet
 have = ["Sol Ring", { card = "Lightning Bolt", copies = 2 }]
+borrow = []                          # optional; the real copy lives in another deck, which has it as have
 proxy = []
 missing = []
 [spare]
@@ -457,16 +458,16 @@ cards = []                           # owned cards in no deck, or a second copy 
 
 JD keeps no `[spare]` table since 2026-12-03; the validator still accepts one.
 
-Only `have`, `proxy` and `missing` exist. Basic lands are never listed. Names match the catalog (case, accents,
+Only `have`, `borrow`, `proxy` and `missing` exist. Basic lands are never listed. Names match the catalog (case, accents,
 apostrophes and face names fold like `find --name`; the deck lists' names are compared the same way). `copies` is
 optional (default 1).
 
 Exit code 0 when there is no ERROR, 1 otherwise; every problem prints with its deck and card, then one summary line per
-deck (have, proxy and missing counts, confirmed or not) and the spare count (the sum of the copies).
+deck (have, proxy, missing and borrow counts, confirmed or not) and the spare count (the sum of the copies).
 
-- **ERROR**: a deck's have + proxy + missing is not exactly its list in `decks.json` (cards missing from the file and
+- **ERROR**: a deck's have + borrow + proxy + missing is not exactly its list in `decks.json` (cards missing from the file and
   cards in the file that are not in the list, basic lands left out on both sides; the commanders count only if
-  `decks.json` has them in `cards`); a name that is not in the catalog; a card with two statuses in one deck or listed
+  `decks.json` has them in `cards`); a name that is not in the catalog; a `borrow` card that no other deck has as `have`; a card with two statuses in one deck or listed
   twice in one status or twice in `spare`; a basic land listed; an unknown key or table, a bad `copies` (below 1 or not
   an integer), a `[spare]` total of copies above 2^64 - 1, a deck key that is not in `mine`, malformed TOML, a missing
   or wrong `version`, a date that is not a quoted `YYYY-MM-DD` (any real calendar date from year 1000); a deck of `mine` with no section; a wrong `copies` (below).
@@ -477,7 +478,10 @@ deck (have, proxy and missing counts, confirmed or not) and the spare count (the
 Second copies. `[spare]` holds copies owned in no deck, including a second copy of a card a deck plays. A `have` card
 in k >= 2 decks warns until it is confirmed: every deck's entry is `{ card = "X", copies = k }` with k the number of
 decks that hold it as `have`. A `copies` that is written and differs from k is an ERROR, and on a card held in one
-deck `copies` must be 1 or absent (ERROR otherwise); `proxy` and `missing` entries take no `copies` above 1.
+deck `copies` must be 1 or absent (ERROR otherwise); `borrow`, `proxy` and `missing` entries take no `copies` above 1.
+
+Borrowed cards (JD, 2026-12-31: decks share real cards to need fewer proxies). One real copy lives in its home deck as
+`have`; each deck that borrows it lists it as `borrow`. A borrowing deck does not count towards k above.
 
 Without a catalog (`data/knowledge/oracle.json`, from `bulk-sync`; a worktree reads the main checkout's) the names are
 compared by their folded spelling against `decks.json`: a full card name of the deck wins over a face name (so
