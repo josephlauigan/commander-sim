@@ -992,7 +992,6 @@ fn a_person_pays_eliminate_and_deprive() {
 
 /// "exile white cards" (March of Otherworldly Light): asked, and paid
 #[test]
-#[ignore = "after the Vivi branch: March is offered only where f7a4caf21 did until its X is modelled"]
 fn a_person_pays_march() {
     use sim_core::control::{Answer, Request};
     use sim_core::human::script::ScriptHuman;

@@ -702,7 +702,6 @@ fn card_colors_not_mana_symbols_decide_pitch_legality() {
 }
 
 #[test]
-#[ignore = "adv: Kozilek reads only one split half in hand, open"]
 fn split_card_in_hand_has_combined_mana_value_for_kozilek() {
     let mut g = game();
     perm(&mut g, P0, eldrazi_core::DISTORTION);

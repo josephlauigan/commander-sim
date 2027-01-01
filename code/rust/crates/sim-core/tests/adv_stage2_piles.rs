@@ -109,7 +109,6 @@ fn opposition_agent_takes_the_entire_pile_with_ai_searcher() {
 }
 
 #[test]
-#[ignore = "ticket: Opposition Agent does not take the pile on the person-searcher path"]
 fn opposition_agent_also_takes_the_entire_pile_with_person_searcher() {
     let mut g = game(4);
     perm(&mut g, P1, "Opposition Agent");

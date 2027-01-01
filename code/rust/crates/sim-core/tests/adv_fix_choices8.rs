@@ -506,7 +506,7 @@ fn a_plan_is_not_refused_when_a_source_is_split_around_a_ritual() {
 
 /// Kinnan's second mana from a Talisman is blue or black; what is left over floats as mana of any colour
 #[test]
-#[ignore = "advc8: after the mana branch"]
+#[ignore = "advc8: the payment takes the Talisman's {C} (no damage), so the extra mana that floats is {C}, not the {U} or {B} asked for, open"]
 fn leftover_mana_keeps_the_colours_of_its_source() {
     let mut g = game_of(&[KRAUM, SISAY], 1);
     ready_perm(&mut g, P, "Kinnan, Bonder Prodigy");

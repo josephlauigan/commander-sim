@@ -1026,7 +1026,6 @@ fn curiosity_triggers_on_noncombat_damage_from_enchanted_creature() {
 }
 
 #[test]
-#[ignore = "engine audit: finale person can choose graveyard over a legal library creature, open"]
 fn finale_person_can_choose_graveyard_over_a_legal_library_creature() {
     let mut g = game();
     library(&mut g, P, &["Llanowar Elves"]);
@@ -1373,7 +1372,6 @@ fn brain_freeze_storm_copies_survive_countering_the_original() {
 }
 
 #[test]
-#[ignore = "engine audit: person walkers choose their untap targets, open"]
 fn person_walkers_choose_their_untap_targets() {
     let mut missing = vec![];
     for name in ["Teferi, Who Slows the Sunset", "Tyvar, Jubilant Brawler"] {
@@ -1410,7 +1408,6 @@ fn person_beseech_may_decline_bargain() {
 }
 
 #[test]
-#[ignore = "engine audit: person chord can convoke with summoning sick creatures, open"]
 fn person_chord_can_convoke_with_summoning_sick_creatures() {
     let mut g = game();
     for name in ["Llanowar Elves", "Fyndhorn Elves", "Elvish Mystic"] {

@@ -1897,6 +1897,15 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         zone = "lib".into();
     }
     let mut ctx = Ctx::default();
+    // "you may exile any number of white cards from your hand: {2} less for each" (March of Otherworldly Light)
+    let may_exile = d.abilities.iter().any(|a| {
+        matches!(a, crate::dsl::model::Ability::AdditionalCost { text } if text.contains("exile any number of white cards"))
+    });
+    let held: Vec<CardId> = if may_exile {
+        engine::values::hand_proper(g, p).into_iter().filter(|&y| y != c && g.db.get(y).colors.has('W')).collect()
+    } else {
+        vec![]
+    };
     // the price of this cast with `more` generic mana and `syms` of additional cost in its one total (CR 601.2f): the {X}
     // or kicker a target asks, the {X} the person chooses, kickers. Nothing is ever added to a price already worked out
     let from_gy = zone == "gy";
@@ -2176,8 +2185,17 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         if add != (0, String::new()) {
             cost = price(g, add.0, &add.1);
         }
-        if legal::payment_ways(g, p, c, &cost, 0).is_empty()
-            && let Some(why) = mana::card_cost_problem(g, p, c, &cost)
+        // (the white cards that may be exiled, asked below, can still make this target payable)
+        let cheapest = if held.is_empty() {
+            cost.clone()
+        } else {
+            less.set(2 * held.len() as u32);
+            let cheapest = price(g, add.0, &add.1);
+            less.set(0);
+            cheapest
+        };
+        if legal::payment_ways(g, p, c, &cheapest, 0).is_empty()
+            && let Some(why) = mana::card_cost_problem(g, p, c, &cheapest)
             && !(alt_ok && legal::spell_alt_label(g, p, c).is_some())
         {
             return Ok(Some(format!("Can't cast {cname} on that target. {why}")));
@@ -2310,23 +2328,16 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         }
         ctx.x = x as i32;
     }
-    // "you may exile any number of white cards from your hand: {2} less for each" (March of Otherworldly Light)
+    // March: how many of those white cards are exiled
     let mut whites: Vec<CardId> = vec![];
-    let may_exile = d.abilities.iter().any(|a| {
-        matches!(a, crate::dsl::model::Ability::AdditionalCost { text } if text.contains("exile any number of white cards"))
-    });
-    if may_exile {
-        let held: Vec<CardId> =
-            engine::values::hand_proper(g, p).into_iter().filter(|&y| y != c && g.db.get(y).colors.has('W')).collect();
-        if !held.is_empty() {
-            let labels: Vec<String> = (0..=held.len()).map(|k| format!("exile {k}")).collect();
-            let prompt = format!("{cname}: exile how many white cards from your hand ({{2}} less for each)?");
-            let k = pick!(choices::choose(g, p, "choose", &prompt, &labels, Some("cancel"), None)?);
-            let prompt = format!("{cname}: exile a white card from your hand");
-            whites = choices::pick_cards(g, p, &held, k, &prompt, "choose")?;
-            less.set(2 * k as u32);
-            cost = price(g, add.0, &add.1);
-        }
+    if !held.is_empty() {
+        let labels: Vec<String> = (0..=held.len()).map(|k| format!("exile {k}")).collect();
+        let prompt = format!("{cname}: exile how many white cards from your hand ({{2}} less for each)?");
+        let k = pick!(choices::choose(g, p, "choose", &prompt, &labels, Some("cancel"), None)?);
+        let prompt = format!("{cname}: exile a white card from your hand");
+        whites = choices::pick_cards(g, p, &held, k, &prompt, "choose")?;
+        less.set(2 * k as u32);
+        cost = price(g, add.0, &add.1);
     }
     // Corpse Dance's buyback {2}
     if cname == "Corpse Dance" && mana::card_cost_problem(g, p, c, &price(g, add.0 + 2, &add.1)).is_none() {

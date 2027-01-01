@@ -1068,7 +1068,6 @@ fn ulamog_the_defiler_exiles_half_a_library_on_cast() {
 }
 
 #[test]
-#[ignore = "engine audit: Thespian's Stage for a person, open"]
 fn thespians_stage_can_copy_any_land() {
     let mut g = game();
     let l = lands(&mut g, P, "Thespian's Stage", 1, false)[0];

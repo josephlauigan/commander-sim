@@ -514,7 +514,6 @@ fn respond_with_first(g: &mut Game, needle: &'static str) -> Arc<ScriptHuman> {
 }
 
 #[test]
-#[ignore = "needs fix-counters' (who, ctx)"]
 fn desertion_takes_a_creature_cast_through_card_code() {
     let mut g = game();
     let c = hand(&mut g, P, &["Ragavan, Nimble Pilferer"])[0];
