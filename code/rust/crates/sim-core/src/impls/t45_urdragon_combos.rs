@@ -44,13 +44,14 @@ use super::combos::{Combo, Ready, Step, StepKind, done, no_keys, no_src, spell_b
 use super::line_check::{self as check, Takes};
 use super::t6_combos_godo::{affordable, bf, bf_last, cname, cost, in_hand, in_lib, live, nm, no, ok_ready};
 use crate::cards::Colors;
-use crate::engine::cast::{cast_card, castable};
+use crate::engine::cast::castable;
 use crate::engine::life::check_state;
 use crate::engine::mana::cost_of;
-use crate::engine::mana::{can_pay_spell, pay_spell};
+use crate::engine::mana::{can_pay_price, pay_price};
 use crate::engine::repl;
 use crate::engine::reserve::Later;
-use crate::engine::zones::{TOKEN_CAP, Tokens, enter_token_copy_with, make_tokens};
+use crate::engine::stack::cast_window;
+use crate::engine::zones::{TOKEN_CAP, Tokens, make_tokens};
 use crate::flow::Res;
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::state::{CopyExc, Ctx, Game, Step as TurnStep};
@@ -231,17 +232,15 @@ fn cast_from_hand(g: &mut Game, p: PlayerId, name: &str) -> Res<bool> {
     if !castable(g, p, c, "hand") {
         return Ok(false);
     }
-    let cost = cost_of(g, p, c);
-    if !can_pay_spell(g, p, c, &cost, false) {
-        return Ok(false);
-    }
-    if !pay_spell(g, p, c, &cost, false)?.checked() {
+    let (gn, pips) = cost_of(g, p, c).parts();
+    if !can_pay_price(g, p, c, gn, &pips, false) {
         return Ok(false);
     }
     g.combo_spell = true;
-    let r = cast_card(g, p, c, "hand", Ctx::default());
+    let pay = |h: &mut Game| pay_price(h, p, c, gn, &pips, false);
+    let r = crate::engine::cast::cast_held(g, p, c, "hand", "hand", Ctx::default(), pay);
     g.combo_spell = false;
-    r.map(crate::engine::cast::CastOutcome::resolved)
+    Ok(r?.resolved())
 }
 
 // ------------------------------------------------------------------ ready checks
@@ -253,7 +252,7 @@ fn astral_in_hand(g: &Game, p: PlayerId) -> bool {
 
 /// unbounded hasty attackers, one attack with any number of them
 fn swarm_takes(g: &Game, p: PlayerId) -> Takes {
-    check::attacked(g, p, true)
+    check::token_attack(g, p, true)
 }
 
 fn ready_mirror(g: &Game, p: PlayerId) -> Ready {
@@ -289,6 +288,7 @@ pub fn ready_garth(g: &Game, p: PlayerId) -> Ready {
         || plain_garth(g, p).is_none()
         || !spark_garth(g, p).is_some_and(|m| check::works(g, p, m))
         || swarm_takes(g, p).is_empty()
+        || !check::graveyard_works(g, p) // Regrowth takes Twinflame back from it
         || !in_hand(g, p, TWINFLAME).is_some_and(|c| check::recasts(g, p, c, "hand"))
     {
         return no();
@@ -338,11 +338,11 @@ fn miirym_keys(g: &Game, p: PlayerId) -> Vec<PermId> {
 /// the hasty token Garths (twice as many with Doubling Season; not legendary, exiled at the end step)
 fn cast_twinflame(g: &mut Game, p: PlayerId) -> Res<bool> {
     let (Some(c), Some(target)) = (in_hand(g, p, TWINFLAME), spark_garth(g, p)) else { return Ok(false) };
-    let cost = cost_of(g, p, c);
-    if !castable(g, p, c, "hand") || !can_pay_spell(g, p, c, &cost, false) {
+    let (gn, pips) = cost_of(g, p, c).parts();
+    if !castable(g, p, c, "hand") || !can_pay_price(g, p, c, gn, &pips, false) {
         return Ok(false);
     }
-    if !pay_spell(g, p, c, &cost, false)?.checked() {
+    if !pay_price(g, p, c, gn, &pips, false)? {
         return Ok(false);
     }
     let hand = &mut g.player_mut(p).hand;
@@ -354,17 +354,20 @@ fn cast_twinflame(g: &mut Game, p: PlayerId) -> Res<bool> {
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c);
     crate::glog!(g, "  {} casts Twinflame -> {}", g.player(p).name, nm(g, target));
-    let mut through = crate::engine::cast::cast_unstacked(g, p, c)?;
-    if g.over || !through.window(g, p, c, 6.0, vec![])? {
-        crate::engine::cast::countered(g, p, c, "hand", &through)?;
+    let aimed = Ctx { target: Some(target), ..Ctx::default() };
+    let Some((who, now)) = cast_window(g, p, c, "hand", aimed, 6.0, vec![])? else { return Ok(false) };
+    if g.over {
         return Ok(false);
     }
+    let Some(target) = crate::engine::stack::still_aimed(g, who, p, c, &now) else {
+        g.player_mut(p).gy.push(c);
+        return Ok(false);
+    };
     let mut made = 0;
     if live(g, target) {
-        let cd = g.perm(target).cd.unwrap();
         let exc = CopyExc { haste: true, not_legendary: true, ..CopyExc::default() };
-        for _ in 0..repl::creature_tokens(g, p, 1).min(6) {
-            if let Some(t) = enter_token_copy_with(g, p, cd, Some(exc))?
+        for _ in 0..repl::creature_tokens(g, who, 1).min(6) {
+            if let Some(t) = crate::engine::zones::enter_copy_of(g, who, target, Some(exc))?
                 && g.perm(t).on_bf
             {
                 let x = g.perm_mut(t);
@@ -402,27 +405,39 @@ fn cast_regrowth_copy(g: &mut Game, p: PlayerId) -> Res<bool> {
     if !g.player(p).gy.iter().any(|&c| cname(g, c) == TWINFLAME) {
         return Ok(false);
     }
-    let cost = cost_of(g, p, rg);
-    if !can_pay_spell(g, p, rg, &cost, false) {
+    let (gn, pips) = cost_of(g, p, rg).parts();
+    if !can_pay_price(g, p, rg, gn, &pips, false) {
         return Ok(false);
     }
-    if !pay_spell(g, p, rg, &cost, false)?.checked() {
+    if !pay_price(g, p, rg, gn, &pips, false)? {
         return Ok(false);
     }
     if g.over {
         return Ok(false);
     }
-    let mut back = false;
-    crate::impls::mine::cast_copy_with(g, p, None, Some(REGROWTH), false, 6.0, &mut |g| {
-        if let Some(i) = g.player(p).gy.iter().position(|&c| cname(g, c) == TWINFLAME) {
-            let c = g.player_mut(p).gy.remove(i);
-            g.player_mut(p).hand.push(c);
-            crate::glog!(g, "    Regrowth returns {}", cname(g, c));
-            back = true;
+    crate::glog!(g, "  {} casts a copy of Regrowth", g.player(p).name);
+    let Some((who, _)) = cast_window(g, p, rg, "copy", Ctx::default(), 6.0, vec![])? else { return Ok(false) };
+    // taken: "a card in your graveyard" is the new controller's to choose
+    let i = if who == p {
+        g.player(p).gy.iter().position(|&c| cname(g, c) == TWINFLAME)
+    } else if crate::human::is_human(g, who) {
+        let labels: Vec<String> = g.player(who).gy.iter().map(|&c| cname(g, c).to_string()).collect();
+        match labels.is_empty() {
+            true => None,
+            false => {
+                Some(crate::human::choices::choose_one(g, who, "choose", "Regrowth: return which card?", &labels)?)
+            }
         }
-        Ok(())
-    })?;
-    Ok(back)
+    } else {
+        let gy = &g.player(who).gy;
+        let worth = |i: usize| crate::engine::tutors::card_worth(g, who, gy[i], true);
+        (0..gy.len()).max_by(|&a, &b| worth(a).total_cmp(&worth(b)))
+    };
+    let Some(i) = i else { return Ok(false) };
+    let c = g.player_mut(who).gy.remove(i);
+    g.player_mut(who).hand.push(c);
+    crate::glog!(g, "    Regrowth returns {}", cname(g, c));
+    Ok(who == p)
 }
 
 fn garth_keys(g: &Game, p: PlayerId) -> Vec<PermId> {

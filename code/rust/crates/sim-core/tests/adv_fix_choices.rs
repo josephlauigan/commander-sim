@@ -444,10 +444,13 @@ fn derevi_two_creatures_connecting_are_two_choices() {
         &mut g,
         P,
         &[
-            ("Derevi", "Forest"),
-            ("tap or untap", "untap it"),
+            // (main's prompts: the target, the "may", then which of the two)
+            ("Derevi: tap or untap which", "Forest"),
+            ("tap or untap it", "yes"),
+            ("tap or untap ", "untap"),
             ("Derevi: tap or untap which", "Sol Ring"),
-            ("tap or", "tap it"),
+            ("tap or untap it", "yes"),
+            ("tap or untap ", "tap"),
         ],
     );
     hit(&mut g, d, d, Q);
@@ -470,12 +473,12 @@ fn derevi_person_can_untap_an_opposing_permanent_and_tap_their_own() {
     let mut g = game();
     let ring = perm(&mut g, Q, "Sol Ring");
     g.perm_mut(ring).tapped = true;
-    person(&mut g, P, &[("Derevi", "Sol Ring"), ("tap or untap", "untap it")]);
+    person(&mut g, P, &[("Derevi", "Sol Ring"), ("tap or untap it", "yes"), ("tap or untap ", "untap")]);
     perm(&mut g, P, "Derevi, Empyrial Tactician");
     assert!(!g.perm(ring).tapped);
     let mut g = game();
     let mine = lands(&mut g, P, "Forest", 1, false)[0];
-    person(&mut g, P, &[("Derevi", "Forest"), ("tap or untap", "tap it")]);
+    person(&mut g, P, &[("Derevi", "Forest"), ("tap or untap it", "yes"), ("tap or untap ", "tap")]);
     perm(&mut g, P, "Derevi, Empyrial Tactician");
     assert!(g.perm(mine).tapped);
 }
@@ -484,7 +487,7 @@ fn derevi_person_can_untap_an_opposing_permanent_and_tap_their_own() {
 fn derevi_ward_not_paid_leaves_the_permanent() {
     let mut g = game();
     let t = perm(&mut g, Q, "Roaming Throne");
-    person(&mut g, P, &[("Derevi", "Roaming Throne"), ("tap or untap", "tap it")]);
+    person(&mut g, P, &[("Derevi", "Roaming Throne"), ("tap or untap it", "yes"), ("tap or untap ", "tap")]);
     perm(&mut g, P, "Derevi, Empyrial Tactician");
     assert!(!g.perm(t).tapped, "ward {{2}} was not paid");
 }
@@ -1024,7 +1027,8 @@ fn touch_channel_cancelled_keeps_card_and_mana() {
     perm(&mut g, Q, "Sol Ring");
     pool(&mut g, P, "WW");
     let c = hand(&mut g, P, &["Touch the Spirit Realm"])[0];
-    person(&mut g, P, &[("which?", "channel"), ("channel", "")]);
+    // (a person channels through the hand card's own ways, `human::cards`, which asks "which target?")
+    person(&mut g, P, &[("which?", "channel"), ("which target", "")]);
     play(&mut g, P, c);
     assert!(g.player(P).hand.contains(&c) && g.player(P).pool.total() == 2);
 }
@@ -1307,7 +1311,8 @@ fn hullbreaker_returns_an_uncounterable_spell() {
     free(&mut g, P, "Lotus Petal");
     assert!(has(&g, P, "Lotus Petal"), "the triggering spell is kept");
     let it = g.stack.iter().find(|i| i.id == 9000).unwrap();
-    assert!(it.countered && it.countered_by == g.db.id("Venser, Shaper Savant"), "{c:?} goes back to the hand");
+    // (the spell is marked with the card that takes it back, as for Venser: `cast::returns_to_hand` sends it to the hand)
+    assert!(it.countered && it.countered_by == g.db.id("Hullbreaker Horror"), "{c:?} goes back to the hand");
 }
 
 #[test]
@@ -1582,7 +1587,8 @@ fn bowmasters_do_not_target_a_hexproof_player() {
     perm(&mut g, Q, "Metropolis Reformer");
     let life = g.player(Q).life;
     zones::draw(&mut g, Q, 1, false).unwrap();
-    assert_eq!(g.player(Q).life, life, "a player with hexproof can't be the target");
+    // the only opposing target left is Metropolis Reformer itself, and damage dealt to it gains its controller that much
+    assert_eq!(g.player(Q).life, life + 1, "a player with hexproof can't be the target");
 }
 
 #[test]
@@ -1896,7 +1902,7 @@ fn endurance_ai_does_not_target_a_hexproof_player() {
 fn derevi_person_may_do_neither() {
     let mut g = game();
     let ring = perm(&mut g, Q, "Sol Ring");
-    let h = person(&mut g, P, &[("which permanent", "Sol Ring"), ("untap Sol Ring", "neither")]);
+    let h = person(&mut g, P, &[("which permanent", "Sol Ring"), ("tap or untap it", "no")]); // neither: a no to the "may"
     perm(&mut g, P, "Derevi, Empyrial Tactician");
     assert!(!g.perm(ring).tapped && saw(&h, "Derevi"), "{:?}", questions(&h));
 }

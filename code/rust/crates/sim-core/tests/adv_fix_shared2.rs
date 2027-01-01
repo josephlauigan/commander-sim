@@ -40,7 +40,7 @@ fn game_for(key: &str) -> Game {
 }
 
 fn game() -> Game {
-    game_for("arzakon")
+    game_for("arzakon_retired")
 }
 
 fn four_for(key: &str) -> Game {
@@ -48,7 +48,7 @@ fn four_for(key: &str) -> Game {
 }
 
 fn four() -> Game {
-    four_for("arzakon")
+    four_for("arzakon_retired")
 }
 
 /// a person who passes priority and picks the first choice holding one of `want`, else the first
@@ -633,7 +633,7 @@ fn rings(g: &mut Game, islands: usize) {
 fn rings_line_under_an_artifact_lock() {
     let mut bad = vec![];
     for stop in ["Collector Ouphe", "Karn, the Great Creator"] {
-        let mut g = game_for("jin_gitaxias");
+        let mut g = game_for("jin_gitaxias_retired");
         rings(&mut g, 7);
         hand(&mut g, P, &["Stroke of Genius"]);
         assert!(line_ready(&g, P, MONOLITH_LINE), "control");
@@ -650,7 +650,7 @@ fn rings_line_under_an_artifact_lock() {
 fn sink_damage_against_serras_emblem() {
     let mut bad = vec![];
     for sink in ["Walking Ballista", "Rocket Launcher"] {
-        let mut g = game_for("jin_gitaxias");
+        let mut g = game_for("jin_gitaxias_retired");
         rings(&mut g, 5);
         if sink == "Rocket Launcher" {
             perm(&mut g, P, sink);
@@ -674,7 +674,7 @@ fn sink_damage_against_serras_emblem() {
 fn sink_urza_with_nothing_to_win_with() {
     let mut bad = vec![];
     for lib in [&["Island"; 10][..], &[][..], &["Island", "Counterspell", "Sol Ring", "Mind Stone"][..]] {
-        let mut g = game_for("jin_gitaxias");
+        let mut g = game_for("jin_gitaxias_retired");
         rings(&mut g, 5);
         perm(&mut g, P, "Urza, Lord High Artificer");
         g.player_mut(P).hand.clear();
@@ -690,7 +690,7 @@ fn sink_urza_with_nothing_to_win_with() {
 fn sink_oracle_whose_trigger_is_stopped() {
     let mut bad = vec![];
     for stop in ["Hushbringer", "Elesh Norn, Mother of Machines"] {
-        let mut g = game_for("jin_gitaxias");
+        let mut g = game_for("jin_gitaxias_retired");
         rings(&mut g, 5);
         perm(&mut g, P, "Staff of Domination");
         hand_only(&mut g, P, &["Thassa's Oracle"]);
@@ -732,7 +732,7 @@ fn horror_and_plunderer_loops_under_a_one_spell_lock() {
     let mut bad = vec![];
     // Hullbreaker Horror: each round casts two artifacts
     let line = "Hullbreaker Horror + Urza / Sol Ring + free artifacts";
-    let mut g = game_for("jin_gitaxias");
+    let mut g = game_for("jin_gitaxias_retired");
     for n in ["Hullbreaker Horror", "Sol Ring"] {
         perm(&mut g, P, n);
     }
@@ -776,7 +776,7 @@ fn scepter_from_hand_under_an_artifact_lock() {
     // Stroke of Genius is a sink no artifact lock stops
     let mut bad = vec![];
     for stop in ["Collector Ouphe", "Karn, the Great Creator"] {
-        let mut g = game_for("jin_gitaxias");
+        let mut g = game_for("jin_gitaxias_retired");
         lands(&mut g, P, "Island", 6, false);
         for _ in 0..4 {
             perm(&mut g, P, "Llanowar Elves");
@@ -796,7 +796,7 @@ fn scepter_copy_that_is_countered_as_it_is_cast() {
     // the copy is cast for no mana: Boromir, Void Mirror and Lavinia counter it
     let (mut line_bad, mut copy_bad) = (vec![], vec![]);
     for stop in ["Boromir, Warden of the Tower", "Void Mirror", "Lavinia, Azorius Renegade"] {
-        let mut g = game_for("jin_gitaxias");
+        let mut g = game_for("jin_gitaxias_retired");
         scepter_with(&mut g, "Dramatic Reversal");
         perm(&mut g, P, "Sol Ring");
         perm(&mut g, P, "Mind Stone");
@@ -886,7 +886,7 @@ fn every_line_still_wins_at_a_normal_table() {
         }
     };
     for sink in ["ballista out", "ballista in hand", "urza", "staff", "staff in hand", "stroke", "launcher", "tutor"] {
-        let mut g = four_for("jin_gitaxias");
+        let mut g = four_for("jin_gitaxias_retired");
         rings(&mut g, 5);
         lands(&mut g, P, "Swamp", 1, false);
         library(&mut g, P, &["Walking Ballista", "Island", "Counterspell", "Mind Stone", "Island"]);
@@ -909,14 +909,14 @@ fn every_line_still_wins_at_a_normal_table() {
         check(g, MONOLITH_LINE, sink);
     }
     // the Oracle by way of the Staff
-    let mut g = four_for("jin_gitaxias");
+    let mut g = four_for("jin_gitaxias_retired");
     rings(&mut g, 5);
     perm(&mut g, P, "Staff of Domination");
     hand_only(&mut g, P, &["Thassa's Oracle"]);
     check(g, MONOLITH_LINE, "staff and oracle");
     // Scepter
     for from_hand in [false, true] {
-        let mut g = four_for("jin_gitaxias");
+        let mut g = four_for("jin_gitaxias_retired");
         g.player_mut(P).hand.clear();
         if from_hand {
             hand(&mut g, P, &["Isochron Scepter", "Dramatic Reversal"]);
@@ -1014,7 +1014,7 @@ fn yawg_line_counts_the_life_elas_il_kor_gains() {
 #[test]
 fn oracle_sink_wins_past_teferis_protection() {
     // the Oracle's win asks nothing of the opponents' life totals (`ai::win` with through_life false)
-    let mut g = game_for("jin_gitaxias");
+    let mut g = game_for("jin_gitaxias_retired");
     rings(&mut g, 5);
     perm(&mut g, P, "Staff of Domination");
     hand_only(&mut g, P, &["Thassa's Oracle"]);
@@ -1358,7 +1358,7 @@ fn clamp_of_an_earlier_wipe_draws_nothing_later() {
 /// the return cap is per card and turn: a thousand honest returns are allowed
 #[test]
 fn undying_many_honest_returns_in_one_turn() {
-    let mut g = game_for("mikaeus");
+    let mut g = game_for("mikaeus_retired");
     perm(&mut g, P, "Mikaeus, the Unhallowed");
     perm(&mut g, P, "Kitchen Finks");
     for i in 0..200 {
@@ -1615,7 +1615,7 @@ fn scepter_never_removes_a_real_card_of_the_same_name() {
 #[test]
 fn scepter_line_with_tapped_rocks_has_spent_its_lands() {
     let board = |lands_n: &[&str]| {
-        let mut g = game_for("jin_gitaxias");
+        let mut g = game_for("jin_gitaxias_retired");
         g.player_mut(P).hand.clear();
         scepter_with(&mut g, "Dramatic Reversal");
         for n in ["Sol Ring", "Mind Stone"] {
@@ -1639,7 +1639,7 @@ fn scepter_line_with_tapped_rocks_has_spent_its_lands() {
 /// a land is no part of the untap loop: its colour is not unlimited
 #[test]
 fn scepter_line_a_land_makes_its_colour_once() {
-    let mut g = game_for("jin_gitaxias");
+    let mut g = game_for("jin_gitaxias_retired");
     g.player_mut(P).hand.clear();
     scepter_with(&mut g, "Dramatic Reversal");
     perm(&mut g, P, "Sol Ring");
@@ -1654,7 +1654,7 @@ fn scepter_line_a_land_makes_its_colour_once() {
 fn sink_urza_under_a_free_spell_lock() {
     let mut bad = vec![];
     for stop in ["Boromir, Warden of the Tower", "Void Mirror", "Lavinia, Azorius Renegade", "Drannith Magistrate"] {
-        let mut g = game_for("jin_gitaxias");
+        let mut g = game_for("jin_gitaxias_retired");
         rings(&mut g, 5);
         library(&mut g, P, &["Counterspell", "Mind Stone", "Sol Ring", "Thassa's Oracle"]);
         perm(&mut g, P, "Urza, Lord High Artificer");
@@ -1697,7 +1697,7 @@ fn ai_clamp_ends_with_the_creatures() {
 
 #[test]
 fn ai_clamp_and_undying_ends() {
-    let mut g = game_for("mikaeus");
+    let mut g = game_for("mikaeus_retired");
     lands(&mut g, P, "Swamp", 20, false);
     perm(&mut g, P, "Skullclamp");
     perm(&mut g, P, "Butcher Ghoul");
@@ -1812,7 +1812,7 @@ fn open_item_sculpting_steel_takes_skullclamp_over_a_cursed_mirror() {
 
 #[test]
 fn open_item_tutor_sink_under_opposition_agent() {
-    let mut g = game_for("jin_gitaxias");
+    let mut g = game_for("jin_gitaxias_retired");
     rings(&mut g, 5);
     lands(&mut g, P, "Swamp", 1, false);
     library(&mut g, P, &["Walking Ballista", "Island", "Island"]);

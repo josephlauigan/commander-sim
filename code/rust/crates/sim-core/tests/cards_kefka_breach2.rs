@@ -37,7 +37,7 @@ fn gamble_tutors_a_card_and_discards_one_at_random() {
     g.player_mut(P0).deck_names = dn.into();
     let h = hand(&mut g, P0, &["Gamble", "Island", "Island", "Island"]);
     assert!(
-        cast_card(&mut g, P0, h[0], "hand", Ctx::default()).map(sim_core::engine::cast::CastOutcome::resolved).unwrap()
+        cast_card(&mut g, P0, h[0], "hand", Ctx::default()).unwrap()
     );
     let pl = g.player(P0);
     assert_eq!(pl.hand.len() + pl.gy.len(), 5, "one found, one discarded at random");

@@ -71,8 +71,10 @@ fn each_token_pings_every_opponent_for_a_noncreature_spell_only() {
     cast_free(&mut g, P0, "Marvin, Murderous Mimic");
     assert_eq!((g.player(P1).life, g.player(P2).life), (l1, l2), "a creature spell doesn't trigger them");
     // the opponent's own noncreature spell doesn't trigger P0's tokens
+    // (P1 loses 2 life to its own Night's Whisper, as printed: its data took none before 2026-12-23. A ping would have
+    // hit P2 too)
     cast_free(&mut g, P1, "Night's Whisper");
-    assert_eq!(g.player(P1).life, l1);
+    assert_eq!((g.player(P1).life, g.player(P2).life), (l1 - 2, l2));
 }
 
 #[test]

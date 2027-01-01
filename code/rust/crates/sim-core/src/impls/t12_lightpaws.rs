@@ -56,7 +56,8 @@ use crate::engine::zones::{Enter, die, draw, enter, leave, max_by};
 use crate::flow::Res;
 use crate::hooks::{Event, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
-use crate::impls::common::{AURA, AuraSpec, aura, aura_spec, auras_on, oring_exile, oring_return, own_host};
+use crate::impls::common::{AURA, AuraSpec, ExileText, aura, aura_spec, auras_on, oring_exile, oring_return, own_host};
+use crate::satsum::SatSum;
 use crate::state::{Ctx, DataKey, Game, LockEnd, LockKind, Val};
 use crate::sym::Sym;
 
@@ -73,7 +74,7 @@ const RESCUE: &str = "Shardmage's Rescue";
 
 /// The deck's bookkeeping (a field of `Game`): Flickerform's exiles, each (the creature's owner, its card, whether it
 /// was a commander, the Auras exiled with it as (owner, card)), returned at the next end step.
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, PartialEq)]
 pub struct T12 {
     pub flicker: Vec<(PlayerId, CardId, Vec<(PlayerId, CardId)>)>,
 }
@@ -169,7 +170,7 @@ fn chains_etb(g: &mut Game, p: PlayerId, a: PermId, _host: PermId) -> Res {
     if !trigger_window(g, p, Some(a), "exile a nonland permanent", Some(5.0))? || !live(g, a) {
         return Ok(());
     }
-    oring_exile(g, a, p, |g, m| g.perm(m).cd.is_some() || g.perm(m).token, false, false)
+    oring_exile(g, a, p, |g, m| g.perm(m).cd.is_some() || g.perm(m).token, false, false, ExileText::OPPONENTS)
 }
 
 /// the O-Ring Auras left: what they exiled returns (an effect ending, not a trigger)
@@ -304,8 +305,39 @@ pub fn pariah_take(g: &mut Game, p: PlayerId, dmg: i32) -> bool {
     true
 }
 
-/// the creatures under a Pariah that have taken damage equal to their toughness this turn die (after combat damage,
-/// or at once for other damage); one that survives being destroyed (umbra armor, regeneration) loses that damage
+/// the damage Pariahs on `m` have redirected to it this turn
+pub fn pariah_damage(g: &Game, m: PermId) -> i32 {
+    if g.auras.is_empty() {
+        return 0;
+    }
+    let st = g.turn_stamp();
+    g.auras
+        .iter()
+        .filter(|&&a| live(g, a) && name_is(g, a, PARIAH) && g.perm(a).attached == Some(m))
+        .map(|&a| match g.perm(a).data.get(DataKey::T12Pariah) {
+            Some(Val::List(v)) if v.first() == Some(&Val::Stamp(st)) => match v.get(1) {
+                Some(Val::Int(n)) => *n as i32,
+                _ => 0,
+            },
+            _ => 0,
+        })
+        .ssum()
+}
+
+/// `m` survived being destroyed (umbra armor, regeneration): the redirected damage is removed with the rest
+pub fn pariah_forgive(g: &mut Game, m: PermId) {
+    if g.auras.is_empty() {
+        return;
+    }
+    for a in g.auras.clone() {
+        if g.perm(a).on_bf && g.perm(a).attached == Some(m) {
+            g.perm_mut(a).data.remove(DataKey::T12Pariah);
+        }
+    }
+}
+
+/// the creatures under a Pariah that have taken damage equal to their toughness this turn die (other damage than
+/// combat: combat damage is judged with its step, `engine::combat`); one that survives being destroyed (umbra armor, regeneration) loses that damage
 pub fn pariah_finish(g: &mut Game) -> Res {
     if g.auras.is_empty() {
         return Ok(());
@@ -412,12 +444,16 @@ fn flicker_go(g: &mut Game, p: PlayerId, f: PermId, m: PermId) -> Res<bool> {
 }
 
 // ================================================================== answers to removal and wipes
-/// cast a held instant (Blacksmith's Skill, Karametra's Blessing) from p's hand; true if it resolved
-fn cast_held(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
+/// cast a held instant (Blacksmith's Skill, Karametra's Blessing) from p's hand on m. If it resolves: the permanent it
+/// affects (m, unless whoever took it chose another) and whether that is p's own; None if it affects nothing
+fn cast_held(g: &mut Game, p: PlayerId, c: CardId, m: PermId) -> Res<Option<(PermId, bool)>> {
     if !crate::engine::cast::castable(g, p, c, "hand") {
-        return Ok(false);
+        return Ok(None);
     }
-    pay_card(g, p, c, 0)
+    let aimed = Ctx { target: Some(m), ..Ctx::default() };
+    let Some((who, now)) = pay_card(g, p, c, 0, aimed)? else { return Ok(None) };
+    let t = crate::engine::stack::still_aimed(g, who, p, c, &now).filter(|&t| live(g, t));
+    Ok(t.map(|t| (t, who == p)))
 }
 
 /// ai/decks.rs: targeted removal of kind `kind` is aimed at owner's permanent m. In order: Blacksmith's Skill and
@@ -440,28 +476,31 @@ pub fn protect(
     }
     let creature = g.is_creature(m);
     if let Some(c) = in_hand(g, p, SKILL)
-        && cast_held(g, p, c)?
+        && let Some((t, _)) = cast_held(g, p, c, m)?
     {
-        crate::impls::partials::eot_kw(g, m, "hexproof");
-        crate::impls::partials::eot_kw(g, m, "indestructible");
-        if creature && g.perm(m).cd.is_some_and(|d| g.db.get(d).types.has(Types::ARTIFACT)) {
-            eot_pump(g, m, 2, 2);
+        crate::impls::partials::eot_kw(g, t, "hexproof");
+        crate::impls::partials::eot_kw(g, t, "indestructible");
+        if g.is_creature(t) && crate::engine::values::ptypes(g, t).has(Types::ARTIFACT) {
+            eot_pump(g, t, 2, 2);
         }
-        crate::glog!(g, "    Blacksmith's Skill: {} gains hexproof and indestructible", g.perm(m).name);
-        return Ok(true);
+        crate::glog!(g, "    Blacksmith's Skill: {} gains hexproof and indestructible", g.perm(t).name);
+        return Ok(t == m);
     }
-    let enchanted =
-        !auras_on(g, m).is_empty() || g.perm(m).cd.is_some_and(|d| g.db.get(d).types.has(Types::ENCHANTMENT));
+    let enchanted = !auras_on(g, m).is_empty() || crate::engine::values::ptypes(g, m).has(Types::ENCHANTMENT);
     if creature
         && enchanted
         && let Some(c) = in_hand(g, p, KARAMETRA)
-        && cast_held(g, p, c)?
+        && let Some((t, _)) = cast_held(g, p, c, m)?
     {
-        eot_pump(g, m, 2, 2);
-        crate::impls::partials::eot_kw(g, m, "hexproof");
-        crate::impls::partials::eot_kw(g, m, "indestructible");
-        crate::glog!(g, "    Karametra's Blessing: {} gets +2/+2, hexproof and indestructible", g.perm(m).name);
-        return Ok(true);
+        eot_pump(g, t, 2, 2);
+        // (the new controller's choice may not be enchanted: only the +2/+2 then)
+        let enchanted = !auras_on(g, t).is_empty() || crate::engine::values::ptypes(g, t).has(Types::ENCHANTMENT);
+        if enchanted {
+            crate::impls::partials::eot_kw(g, t, "hexproof");
+            crate::impls::partials::eot_kw(g, t, "indestructible");
+        }
+        crate::glog!(g, "    Karametra's Blessing: {} gets +2/+2", g.perm(t).name);
+        return Ok(t == m);
     }
     if creature
         && let Some(ch) = spell_color(g, spell)
@@ -517,12 +556,21 @@ pub fn wipe_response(g: &mut Game, q: PlayerId, kind: Sym, caster: PlayerId) -> 
 // ================================================================== static abilities read by the engine
 /// cardcode::aura_ward: ward {2} from Chains of Custody and Thran Power Suit
 pub fn ward(g: &Game, m: PermId) -> u32 {
-    let chains = if g.auras.is_empty() { 0 } else { auras_on(g, m).iter().filter(|&&a| name_is(g, a, CHAINS)).count() };
+    let chains = if g.auras.is_empty() {
+        0
+    } else {
+        auras_on(g, m)
+            .iter()
+            .filter(|&&a| name_is(g, a, CHAINS) && crate::engine::chars::grants_after_loss(g, a, m))
+            .count()
+    };
     let suits = g
         .player(owner(g, m))
         .perms
         .iter()
-        .filter(|&&e| live(g, e) && g.perm(e).attached == Some(m) && name_is(g, e, SUIT))
+        .filter(|&&e| {
+            crate::engine::chars::grants_after_loss(g, e, m) && g.perm(e).attached == Some(m) && name_is(g, e, SUIT)
+        })
         .count();
     2 * (chains + suits) as u32
 }
@@ -618,9 +666,7 @@ fn fighters(g: &Game, q: PlayerId) -> Vec<PermId> {
         .perms
         .iter()
         .copied()
-        .filter(|&m| {
-            live(g, m) && (g.is_creature(m) || g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::PLANESWALKER)))
-        })
+        .filter(|&m| live(g, m) && (g.is_creature(m) || crate::engine::values::ptypes(g, m).has(Types::PLANESWALKER)))
         .collect()
 }
 

@@ -45,6 +45,11 @@ pub fn colourless_eldrazi(d: &CardDef) -> bool {
     colourless_spell(d) && (d.has_subtype("eldrazi") || d.has_kw("changeling"))
 }
 
+/// a colourless Eldrazi permanent: its abilities may be paid with Eldrazi Temple's {C}{C}
+pub(crate) fn eldrazi_permanent(g: &Game, m: PermId) -> bool {
+    crate::engine::chars::colors(g, m).is_empty() && crate::engine::values::has_type(g, m, "eldrazi")
+}
+
 /// The restricted second ability of a land: its restriction, and how many lands its controller needs for it (0: none).
 /// Eldrazi Temple and Shrine of the Forsaken Gods only.
 pub fn restricted_cc(name: &str) -> Option<(Restr, usize)> {
@@ -61,7 +66,7 @@ pub fn restricted_cc(name: &str) -> Option<(Restr, usize)> {
 /// Scryfall omits; the one named exception in `tests/cards_colourless_mana.rs`, `any_colour_and_c_lands_match_scryfall`).
 /// Every other `c=A` land (Mana Confluence, City of Brass, Exotic Orchard, Command Tower) makes mana of any colour
 /// only, never {C}.
-pub const ANY_COLOUR_AND_C_LANDS: [&str; 23] = [
+pub const ANY_COLOUR_AND_C_LANDS: [&str; 24] = [
     "Abstergo Entertainment",
     "Aether Hub",
     "Avengers Tower",
@@ -72,6 +77,7 @@ pub const ANY_COLOUR_AND_C_LANDS: [&str; 23] = [
     "Haven of the Spirit Dragon",
     "Krosan Verge",
     "Maelstrom of the Spirit Dragon",
+    "Mirrex",
     "Myriad Landscape",
     "Nykthos, Shrine to Nyx",
     "Reflecting Pool",
@@ -90,16 +96,12 @@ pub const ANY_COLOUR_AND_C_LANDS: [&str; 23] = [
 /// Does the land card `cd` make {C}? Every land does but one tagged `c=A` that makes mana of any colour only.
 fn land_has_c_ability(g: &Game, cd: CardId) -> bool {
     let d = g.db.get(cd);
-    d.tags.str(Tag::C) != Some("A") || ANY_COLOUR_AND_C_LANDS.contains(&&*d.name)
+    !matches!(d.tags.str(Tag::C), Some("A" | "I")) || ANY_COLOUR_AND_C_LANDS.contains(&&*d.name)
 }
 
 /// The rock or dork that makes the mana of permanent `m`'s ability: Marvin's is the creature it copies.
 fn mana_card_of(g: &Game, m: PermId) -> Option<CardId> {
     crate::engine::mana::mana_card(g, m)
-}
-
-fn is_filter(g: &Game, l: PermId) -> bool {
-    crate::impls::t0_zurgo::FILTER_LANDS.contains(&&*g.db.get(g.perm(l).card()).name)
 }
 
 /// Is the mana of unit `w` really {C}, when tapped or sacrificed? A unit whose colour set is empty is colourless mana
@@ -116,7 +118,7 @@ fn is_filter(g: &Game, l: PermId) -> bool {
 /// - a Treasure, a hand card, Priest of Yawgmoth, a land sacrificed (Rain of Filth), Quirion Ranger, Wirewood Symbiote:
 ///   never.
 pub fn makes_colourless(g: &Game, w: &Unit) -> bool {
-    if w.convoke {
+    if w.shape == crate::engine::mana::Shape::Convoke {
         return false; // a creature tapped for convoke is no mana: it pays {1} or a pip of its colour, never {C}
     }
     if matches!(w.src, Source::Perm(m) if mana_card_of(g,m).is_some_and(|c| g.db.get(c).tag(Tag::Pain))) {
@@ -126,7 +128,6 @@ pub fn makes_colourless(g: &Game, w: &Unit) -> bool {
     // against opponents that share none of its colours, Fellwar Stone, Lotus Field under Damping Sphere)
     let coloured_owner = |x: PermId| !g.player(g.perm(x).owner).ident.is_empty();
     match w.src {
-        Source::Land(l) | Source::RestrLand(l) if is_filter(g, l) => coloured_owner(l),
         Source::Land(l) | Source::RestrLand(l) => {
             w.cols.is_empty() && (coloured_owner(l) || exigent_grant(g, l) || land_has_c_ability(g, g.perm(l).card()))
         }
@@ -162,7 +163,7 @@ fn tagless_perm_colourless(g: &Game, m: PermId, name: &str) -> bool {
                 .filter(|&&x| x != m)
                 .filter_map(|&x| {
                     let d = g.db.get(g.perm(x).cd?);
-                    if !d.types.has(Types::ARTIFACT) {
+                    if !crate::engine::values::ptypes(g, x).has(Types::ARTIFACT) {
                         return None;
                     }
                     let rock = d.tags.str(Tag::Rock)?;

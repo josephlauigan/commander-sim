@@ -20,7 +20,7 @@ const EXSANGUINATE: &str = "Exsanguinate";
 
 /// P0 is the Y'shtola seat: its plan casts the X drains (`plays`), so the AI's graveyard twin of the hand option is on
 fn game() -> Game {
-    let mut g = table(&["yshtola", "mikaeus", "molecule_man"]);
+    let mut g = table(&["yshtola", "mikaeus_retired", "molecule_man"]);
     let mut settings = (*g.settings).clone();
     settings.profile = sim_core::settings::Profile::Loose;
     g.settings = Arc::new(settings);
@@ -279,7 +279,7 @@ fn emet_spends_its_use_even_when_the_card_is_the_strip_top_or_granted_by_vohar()
     }
 }
 
-/// finding 3: Bösium Strip's permission ends with the turn, also before a consecutive extra turn (the same stamp)
+/// finding 3: Bösium Strip's permission ends with the turn, also before a consecutive extra turn
 #[test]
 fn strip_permission_expires_before_a_consecutive_extra_turn() {
     use sim_core::engine::turn;
@@ -290,7 +290,9 @@ fn strip_permission_expires_before_a_consecutive_extra_turn() {
     let stamp = g.turn_stamp();
     g.step = Step::Start;
     turn::step_start(&mut g, P0).unwrap();
-    assert_eq!(g.turn_stamp(), stamp, "the stamp of a consecutive extra turn is the same");
+    let now = g.turn_stamp();
+    assert_eq!((now.round, now.active), (stamp.round, stamp.active), "an extra turn: the same round and player");
+    assert_ne!(now, stamp, "and a new turn all the same");
     assert_eq!(g.player(P0).strip_turn, None);
     assert!(gycast::ways(&g, P0, ritual).is_empty());
 }

@@ -4,6 +4,7 @@ Opponent pool deck — **Tier 1: High Bracket 2 / Low Bracket 3**. Axis: Aristoc
 
 - **Commander:** Teysa Karlov
 - **Color identity:** White, Black
+- **Bracket:** 2 under Wizards' 2026-12-14 Brackets update: no Game Changers, no two-card combos.
 - **Game Changers (0):** none
 - **Combos:** Pitiless Plunderer + Reassembling Skeleton + Ashnod's Altar or Phyrexian Altar: unbounded deaths (the Treasure pays for the Skeleton's return) → Blood Artist / Zulaport Cutthroat / Cruel Celebrant / Bastion of Remembrance / Syr Konrad drain the table. Three pieces and a payoff; no two-card infinite.
 - **Lands:** 35 (14 nonbasic + 21 basic)

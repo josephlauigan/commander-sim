@@ -413,7 +413,7 @@ fn devotion(g: &Game, p: PlayerId) -> i32 {
 /// it at once; otherwise it climbs with the drain it will make
 fn gray_merchant_prio(g: &Game, p: PlayerId) -> i32 {
     let dev = devotion(g, p);
-    if g.opps(p).any(|q| g.player(q).life <= dev) {
+    if g.opps(p).any(|q| crate::engine::life::would_die(g, q, dev)) {
         return 90;
     }
     (38 + 4 * dev).min(84)
@@ -535,10 +535,15 @@ fn dread_flashback_go(g: &mut Game, p: PlayerId, arg: i64) -> crate::flow::Res<b
     let Some(c) = g.player(p).gy.iter().copied().find(|&x| x.0 as i64 == arg) else { return Ok(false) };
     let Some(&(val, cd, src)) = rean_targets(g, p, "dread").first() else { return Ok(false) };
     let fod = dread_fodder(g, p, val);
-    if fod.len() < 3 {
+    // (the taxes on the cast are paid beside the sacrifice, CR 601.2f)
+    let (gn, pips) = crate::engine::mana::cost_of_alt(g, p, c, 0, "").parts();
+    if fod.len() < 3
+        || !crate::engine::cast::castable(g, p, c, "gy")
+        || !crate::engine::mana::can_pay_price(g, p, c, gn, &pips, false)
+    {
         return Ok(false);
     }
-    // the flashback cost is the sacrifice; the cost increases are still paid (CR 601.2f)
+    // the flashback cost is the sacrifice; the cost increases are still paid (CR 601.2f). Refused: nothing is sacrificed
     if !crate::engine::cast::pay_free(g, p, c, "gy")?.ok() {
         return Ok(false);
     }
@@ -557,11 +562,6 @@ fn dread_flashback_go(g: &mut Game, p: PlayerId, arg: i64) -> crate::flow::Res<b
     gy.remove(i);
     g.player_mut(p).spells_this_turn += 1;
     crate::engine::cast::put_mana_record(g, spent);
-    let mut through = crate::engine::cast::cast_unstacked(g, p, c)?;
-    if g.over || !g.player(p).alive {
-        g.player_mut(p).exile.push(c);
-        return Ok(true);
-    }
     let pl = g.player_mut(p);
     pl.stat("sf_dread_flashback", 1);
     pl.stat("spells_cast", 1);
@@ -572,13 +572,18 @@ fn dread_flashback_go(g: &mut Game, p: PlayerId, arg: i64) -> crate::flow::Res<b
         g.player(p).name,
         g.db.get(cd).name
     );
-    if through.window(g, p, c, val, vec![])? {
-        let still = g.player(src).gy.contains(&cd);
-        if still {
-            let ctx = crate::state::Ctx { rean_target: Some(cd), rean_src: Some(src), ..crate::state::Ctx::default() };
-            crate::ai::seph_rean_resolve(g, p, c, &ctx)?;
-        }
+    let aimed = crate::state::Ctx { rean_target: Some(cd), rean_src: Some(src), ..crate::state::Ctx::default() };
+    // (flashback: countered, it is exiled too)
+    let Some((who, now)) = crate::engine::stack::cast_window(g, p, c, "gy", aimed, val, vec![])? else {
+        return Ok(true);
+    };
+    // "creature card from your graveyard": the new controller's, if it was taken
+    if let (Some(cd), Some(src)) = (now.rean_target, now.rean_src)
+        && g.player(src).gy.contains(&cd)
+        && (who == p || src == who)
+    {
+        crate::ai::seph_rean_resolve(g, who, c, &now)?;
     }
-    g.player_mut(p).exile.push(c); // flashback: exiled whether it resolved or was countered
+    g.player_mut(p).exile.push(c);
     Ok(true)
 }

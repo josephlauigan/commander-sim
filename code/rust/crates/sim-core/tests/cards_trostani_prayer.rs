@@ -85,7 +85,7 @@ fn archangel_of_thune_sees_one_life_gain_for_prayer() {
     let before = g.perm(wall).plus;
     let c = hand(&mut g, P0, &[PRAYER])[0];
     assert!(
-        cast_card(&mut g, P0, c, "hand", Ctx::default()).map(sim_core::engine::cast::CastOutcome::resolved).unwrap()
+        cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap()
     );
     flush_triggers(&mut g).unwrap();
     assert_eq!(g.perm(wall).plus, before + 1, "one gain event, one counter");

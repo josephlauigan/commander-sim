@@ -297,7 +297,6 @@ fn wan_shi_tong_answers_an_opponents_real_search() {
     let tutor = hand(&mut g, P1, &["Demonic Tutor"])[0];
     assert!(
         sim_core::engine::cast::cast_card(&mut g, P1, tutor, "hand", sim_core::state::Ctx::default())
-            .map(sim_core::engine::cast::CastOutcome::resolved)
             .unwrap()
     );
     sim_core::engine::life::check_state(&mut g).unwrap();
@@ -373,7 +372,6 @@ fn mnemonic_betrayal_returns_the_uncast_cards_to_their_owners_graveyards() {
     let mb = hand(&mut g, P0, &["Mnemonic Betrayal"])[0];
     assert!(
         sim_core::engine::cast::cast_card(&mut g, P0, mb, "hand", sim_core::state::Ctx::default())
-            .map(sim_core::engine::cast::CastOutcome::resolved)
             .unwrap()
     );
     assert!(g.player(P0).hand.contains(&theirs[0]), "the nonland card can be cast this turn");
@@ -397,7 +395,6 @@ fn rain_of_filth_lets_lands_be_sacrificed_for_black_mana() {
     assert!(!sim_core::engine::mana::can_pay(&g, P0, 0, "BB", false));
     assert!(
         sim_core::engine::cast::cast_card(&mut g, P0, rain, "hand", sim_core::state::Ctx::default())
-            .map(sim_core::engine::cast::CastOutcome::resolved)
             .unwrap()
     );
     assert!(sim_core::impls::t6_blue::rain_of_filth_active(&g, P0));
@@ -420,7 +417,6 @@ fn lands_are_sacrificed_only_when_other_mana_runs_out() {
     let rain = hand(&mut g, P0, &["Rain of Filth"])[0];
     assert!(
         sim_core::engine::cast::cast_card(&mut g, P0, rain, "hand", sim_core::state::Ctx::default())
-            .map(sim_core::engine::cast::CastOutcome::resolved)
             .unwrap()
     );
     assert!(parts::pay(&mut g, P0, 1, "B", false).unwrap());

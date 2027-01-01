@@ -24,11 +24,11 @@ fn loose(mut g: Game) -> Game {
 }
 
 fn game() -> Game {
-    loose(table(&["arzakon", KRAUM]))
+    loose(table(&["arzakon_retired", KRAUM]))
 }
 
 fn four() -> Game {
-    loose(table(&["arzakon", KRAUM, "krenko-mono-red-goblins", "edgar-markov-mardu-vampires"]))
+    loose(table(&["arzakon_retired", KRAUM, "krenko-mono-red-goblins", "edgar-markov-mardu-vampires"]))
 }
 
 fn settle(g: &mut Game) {

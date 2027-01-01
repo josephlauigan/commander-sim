@@ -40,7 +40,7 @@ fn game_for(key: &str) -> Game {
 }
 
 fn game() -> Game {
-    game_for("arzakon")
+    game_for("arzakon_retired")
 }
 
 fn four_for(key: &str) -> Game {
@@ -48,7 +48,7 @@ fn four_for(key: &str) -> Game {
 }
 
 fn four() -> Game {
-    four_for("arzakon")
+    four_for("arzakon_retired")
 }
 
 /// a person who passes priority and picks the first choice holding one of `want`, else the first
@@ -1083,11 +1083,11 @@ fn rings(g: &mut Game, islands: usize) {
 #[test]
 fn sink_stroke_needs_blue_mana_left_after_the_first_loop() {
     // Rings + Basalt start with Basalt's three and two more: both Islands go into the first loop
-    let mut g = game_for("jin_gitaxias");
+    let mut g = game_for("jin_gitaxias_retired");
     rings(&mut g, 3);
     hand(&mut g, P, &["Stroke of Genius"]);
     assert!(line_ready(&g, P, MONOLITH_LINE), "control: the third Island pays for it");
-    let mut g = game_for("jin_gitaxias");
+    let mut g = game_for("jin_gitaxias_retired");
     rings(&mut g, 2);
     hand(&mut g, P, &["Stroke of Genius"]);
     assert!(!line_ready(&g, P, MONOLITH_LINE), "no blue mana is left for Stroke of Genius");
@@ -1102,7 +1102,7 @@ fn sink_stroke_cannot_make_a_protected_opponent_draw() {
         (P, "Narset, Parter of Veils"), // our own Narset: they draw one card
         (P, "Notion Thief"),            // our own Thief: we draw instead
     ] {
-        let mut g = game_for("jin_gitaxias");
+        let mut g = game_for("jin_gitaxias_retired");
         rings(&mut g, 5);
         hand(&mut g, P, &["Stroke of Genius"]);
         assert!(line_ready(&g, P, MONOLITH_LINE), "control");
@@ -1119,7 +1119,7 @@ fn sink_staff_and_stroke_cannot_draw_past_a_draw_stopper() {
     let mut bad = vec![];
     for sink in ["Staff of Domination", "Stroke of Genius"] {
         for stop in ["Narset, Parter of Veils", "Notion Thief"] {
-            let mut g = four_for("jin_gitaxias");
+            let mut g = four_for("jin_gitaxias_retired");
             rings(&mut g, 5);
             library(&mut g, P, &["Walking Ballista", "Island", "Island", "Island"]); // the bottom card
             if sink == "Staff of Domination" {
@@ -1139,7 +1139,7 @@ fn sink_staff_and_stroke_cannot_draw_past_a_draw_stopper() {
 
 #[test]
 fn sink_ballista_does_nothing_to_an_opponent_whose_damage_is_prevented() {
-    let mut g = game_for("jin_gitaxias");
+    let mut g = game_for("jin_gitaxias_retired");
     rings(&mut g, 5);
     perm(&mut g, Q, "Solitary Confinement");
     hand(&mut g, P, &["Walking Ballista"]);
@@ -1160,7 +1160,7 @@ fn gravecrawler_loop_is_no_loop_under_a_one_spell_lock() {
 
 #[test]
 fn sink_staff_from_hand_and_the_ballista_are_two_spells() {
-    let mut g = game_for("jin_gitaxias");
+    let mut g = game_for("jin_gitaxias_retired");
     rings(&mut g, 5);
     library(&mut g, P, &["Walking Ballista", "Island"]);
     hand(&mut g, P, &["Staff of Domination"]);
@@ -1171,7 +1171,7 @@ fn sink_staff_from_hand_and_the_ballista_are_two_spells() {
 
 #[test]
 fn sink_staff_with_the_oracle_in_hand_library_or_graveyard() {
-    let mut g = game_for("jin_gitaxias");
+    let mut g = game_for("jin_gitaxias_retired");
     rings(&mut g, 5);
     perm(&mut g, P, "Staff of Domination");
     g.player_mut(P).hand.clear();
@@ -1186,7 +1186,7 @@ fn sink_staff_with_the_oracle_in_hand_library_or_graveyard() {
 
 #[test]
 fn sink_launcher_does_nothing_to_an_opponent_whose_damage_is_prevented() {
-    let mut g = game_for("jin_gitaxias");
+    let mut g = game_for("jin_gitaxias_retired");
     rings(&mut g, 5);
     perm(&mut g, P, "Rocket Launcher");
     assert!(line_ready(&g, P, MONOLITH_LINE), "control");
@@ -1196,7 +1196,7 @@ fn sink_launcher_does_nothing_to_an_opponent_whose_damage_is_prevented() {
 
 #[test]
 fn sink_launcher_stolen_this_turn_or_needled_is_not_ready() {
-    let mut g = game_for("jin_gitaxias");
+    let mut g = game_for("jin_gitaxias_retired");
     rings(&mut g, 5);
     let r = perm(&mut g, Q, "Rocket Launcher");
     assert!(!line_ready(&g, P, MONOLITH_LINE), "an opponent's");
@@ -1215,7 +1215,7 @@ fn scepter_with(g: &mut Game, imprint: &str) -> PermId {
 }
 
 fn scepter_ready_board() -> (Game, PermId) {
-    let mut g = game_for("jin_gitaxias");
+    let mut g = game_for("jin_gitaxias_retired");
     let s = scepter_with(&mut g, "Dramatic Reversal");
     perm(&mut g, P, "Sol Ring");
     hand(&mut g, P, &["Walking Ballista"]);
@@ -1316,7 +1316,9 @@ fn scepter_mental_misstep_reads_the_copys_mana_value() {
         hand(&mut g, Q, &["Mental Misstep"]);
         g.player_mut(Q).hand.rotate_right(1);
         pool(&mut g, Q, "U");
-        responder(&mut g, Q, imprint, 2, imprint);
+        // (the first stop that names it is the copy being cast: the Scepter's ability on the stack is no stop, as a
+        // Misstep can't answer an ability)
+        responder(&mut g, Q, imprint, 1, imprint);
         let _ = use_perm(&mut g, P, s);
         settle(&mut g);
         if hit {
@@ -1473,7 +1475,7 @@ fn undying_mikaeus_dying_in_the_same_wipe_still_gives_it() {
 #[test]
 fn undying_and_persist_together_loop_and_read_the_net_counter() {
     // Kitchen Finks under Mikaeus: undying with no +1/+1 counter, persist with one
-    let mut g = game_for("mikaeus");
+    let mut g = game_for("mikaeus_retired");
     perm(&mut g, P, "Mikaeus, the Unhallowed");
     perm(&mut g, P, "Kitchen Finks");
     for i in 0..6 {
@@ -1495,7 +1497,7 @@ fn child_undying_from_mikaeus_without_end() {
     if !in_child("child_undying_from_mikaeus_without_end") {
         return;
     }
-    let mut g = game_for("mikaeus");
+    let mut g = game_for("mikaeus_retired");
     perm(&mut g, P, "Solemnity");
     perm(&mut g, P, "Mikaeus, the Unhallowed");
     perm(&mut g, Q, "Elesh Norn, Grand Cenobite");
@@ -1520,7 +1522,7 @@ fn child_ai_turn_with_a_return_loop() {
     for mode in [AiMode::Adaptive, AiMode::Lookahead] {
         for outlet in ["Viscera Seer", "Carrion Feeder", "Ashnod's Altar", "Goblin Bombardment"] {
             for extra in ["Blood Artist", "Skullclamp", "Swamp"] {
-                let mut g = game_for("mikaeus");
+                let mut g = game_for("mikaeus_retired");
                 set_ai(&mut g, mode);
                 lands(&mut g, P, "Swamp", 4, false);
                 perm(&mut g, P, "Mikaeus, the Unhallowed");

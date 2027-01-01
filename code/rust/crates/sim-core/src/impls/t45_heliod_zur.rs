@@ -45,12 +45,12 @@ use crate::cards::{CardDb, Types};
 use crate::engine::cast::{cast_card, castable};
 use crate::engine::hooks::trigger_controller;
 use crate::engine::life::gain;
-use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, total_mana};
+use crate::engine::mana::{can_pay, can_pay_price, cost_of, pay, total_mana};
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
 use crate::engine::stack::trigger_window;
 use crate::engine::tutors::card_worth;
-use crate::engine::values::{epow, pval, untargetable};
+use crate::engine::values::{epow, pval};
 use crate::engine::zones::{Enter, Tokens, draw, enter, enter_token_copy, exile_perm, make_tokens, max_by};
 use crate::flow::Res;
 use crate::hooks::{Action, Event, Opt, Registry, Src};
@@ -95,13 +95,12 @@ fn named(g: &Game, p: PlayerId, name: &str) -> Vec<PermId> {
 }
 
 fn card_has(g: &Game, m: PermId, t: Types) -> bool {
-    g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(t))
+    crate::engine::values::ptypes(g, m).has(t)
 }
 
 /// a permanent that is an artifact (a card's type, or an artifact token)
 fn is_artifact(g: &Game, m: PermId) -> bool {
-    let x = g.perm(m);
-    card_has(g, m, Types::ARTIFACT) || (x.cd.is_none() && x.ttypes.contains(&"artifact"))
+    card_has(g, m, Types::ARTIFACT)
 }
 
 /// p's live creatures
@@ -172,6 +171,9 @@ fn well_gain(g: &mut Game, src: Src, p: PlayerId, n: i32) -> Res {
     if p != owner(g, src) || n <= 0 || !live(g, src) {
         return Ok(());
     }
+    if crate::human::is_human(g, p) {
+        return well_person(g, src, p, n);
+    }
     let keep = |g: &Game| {
         if g.active == Some(p) && matches!(g.step, Step::Start | Step::Main1 | Step::Combat) { 3 } else { 0 }
     };
@@ -180,21 +182,40 @@ fn well_gain(g: &mut Game, src: Src, p: PlayerId, n: i32) -> Res {
         return Ok(());
     }
     let x = x(g);
-    if x == 0 || !pay(g, p, x, "", false)?.ok() {
+    if x == 0 || !crate::engine::mana::not_for_ability(g, |g| pay(g, p, x, "", false))?.ok() {
         return Ok(());
     }
     crate::glog!(g, "    {} pays {} to draw {} (Well of Lost Dreams)", pname(g, p), x, x);
     draw(g, p, x, false)
 }
 
+/// Well of Lost Dreams for a person: the X they choose (up to the life gained) and pay, from their pool or by tapping
+fn well_person(g: &mut Game, src: Src, p: PlayerId, n: i32) -> Res {
+    use crate::human::{choices, mana};
+    let most = (1..=n.max(0) as u32).take_while(|&x| mana::could_pay(g, p, x, "")).count();
+    if most == 0 || !trigger_window(g, p, Some(src), "pay X, draw X", Some(2.5))? {
+        return Ok(());
+    }
+    let labels: Vec<String> = (1..=most).map(|x| format!("X = {x}")).collect();
+    let prompt = "Well of Lost Dreams: pay {X} to draw X cards?";
+    let Some(i) = choices::choose(g, p, "choose", prompt, &labels, Some("no"), None)? else { return Ok(()) };
+    let x = i as u32 + 1;
+    if mana::pay_cost_ask(g, p, x, "", "Well of Lost Dreams", None)?.ok() {
+        crate::glog!(g, "    {} pays {} to draw {} (Well of Lost Dreams)", pname(g, p), x, x);
+        draw(g, p, x, false)?;
+    }
+    Ok(())
+}
+
 // ================================================================== Heliod's Intervention
 /// the opposing artifacts and enchantments worth destroying, best first
-fn intervention_targets(g: &Game, p: PlayerId) -> Vec<PermId> {
+fn intervention_targets(g: &Game, p: PlayerId, c: CardId) -> Vec<PermId> {
+    let cols = g.db.get(c).colors;
     let mut ts: Vec<PermId> = g
         .opps(p)
         .flat_map(|q| g.player(q).perms.iter().copied())
-        .filter(|&m| live(g, m) && (is_artifact(g, m) || card_has(g, m, Types::ENCHANTMENT)) && !untargetable(g, m))
-        .filter(|&m| pval(g, m) >= 1.5)
+        .filter(|&m| crate::engine::values::may_target(g, p, cols, m))
+        .filter(|&m| (is_artifact(g, m) || card_has(g, m, Types::ENCHANTMENT)) && pval(g, m) >= 1.5)
         .collect();
     ts.sort_by(|&a, &b| pval(g, b).total_cmp(&pval(g, a)));
     ts
@@ -202,8 +223,8 @@ fn intervention_targets(g: &Game, p: PlayerId) -> Vec<PermId> {
 
 /// the most X p can pay for the spell now
 fn intervention_max_x(g: &Game, p: PlayerId, c: CardId) -> i32 {
-    let cost = cost_of(g, p, c);
-    if !can_pay_spell(g, p, c, &cost, false) {
+    let (gn, pips) = cost_of(g, p, c).parts();
+    if !can_pay_price(g, p, c, gn, &pips, false) {
         return -1;
     }
     crate::ai::brain::max_x(g, p, c, 1, false) // `cost_of_x`: a reducer applies to the generic part with X
@@ -220,10 +241,18 @@ fn intervention_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>
         return Ok(vec![]);
     }
     let mut out = vec![];
-    let ts = intervention_targets(g, p);
-    let x = (ts.len() as i32).min(max_x);
+    let cands = intervention_targets(g, p, c);
+    // the most targets (X) whose wards can be paid as well
+    let (x, ts) = (1..=(cands.len() as i32).min(max_x))
+        .rev()
+        .find_map(|x| {
+            let paid = crate::engine::ward::once_paid(g, p, |g| crate::ai::brain::pay_x(g, p, c, x, 1, false))?;
+            let got = crate::engine::ward::pick_n(&paid, p, &cands, x as usize);
+            (got.len() == x as usize).then_some((x, got))
+        })
+        .unwrap_or_default();
     if x >= 2 || (x == 1 && pval(g, ts[0]) >= 4.0) {
-        let worth: f64 = ts.iter().take(x as usize).map(|&m| pval(g, m)).sum();
+        let worth: f64 = ts.iter().map(|&m| pval(g, m)).sum();
         out.push(Opt {
             utility: 0.8 + 0.45 * worth,
             label: format!("{INTERVENTION}: destroy {x}"),
@@ -254,19 +283,40 @@ fn intervention_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     let rem = if life_mode { None } else { Some(intern("destroy")) };
-    cast_card(g, p, c, "hand", Ctx { x, rem_kind: rem, ..Ctx::default() })?.checked();
+    cast_card(g, p, c, "hand", Ctx { x, rem_kind: rem, ..Ctx::default() })?;
     Ok(true)
 }
 
-fn intervention_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
+/// the AI's mode and targets as it casts Heliod's Intervention (`intervention_go` names the mode: `Ctx::rem_kind`)
+pub(crate) fn intervention_picks(
+    g: &Game,
+    p: PlayerId,
+    c: CardId,
+    ctx: &Ctx,
+) -> (Vec<usize>, Vec<crate::impls::slotted::Pick>) {
     if ctx.rem_kind == Some("destroy") {
-        for m in intervention_targets(g, p).into_iter().take(ctx.x.max(0) as usize) {
-            if live(g, m) {
-                apply_removal(g, Some(p), m, "destroy", Some(c))?;
-            }
-        }
+        let cands = intervention_targets(g, p, c);
+        let ts = crate::engine::ward::pick_n(g, p, &cands, ctx.x.max(0) as usize);
+        (vec![0], ts.into_iter().map(|m| (Some(m), None)).collect())
     } else {
-        gain(g, p, 2 * ctx.x.max(0))?;
+        (vec![1], vec![(None, Some(p))])
+    }
+}
+
+fn intervention_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
+    if ctx.modes.as_deref() == Some(&[0]) {
+        let targets: Vec<PermId> = ctx.slots.iter().filter_map(|x| x.0).collect();
+        // every ward is settled before the first thing is destroyed
+        crate::engine::damage::with_targets(g, p, &targets, |g| {
+            for &m in &targets {
+                if live(g, m) {
+                    apply_removal(g, Some(p), m, "destroy", Some(c))?;
+                }
+            }
+            Ok(())
+        })?;
+    } else if let Some(q) = ctx.slots.iter().find_map(|x| x.1) {
+        gain(g, q, 2 * ctx.x.max(0))?;
     }
     Ok(intern("gy"))
 }
@@ -452,7 +502,7 @@ fn cleric_level_up(g: &mut Game, src: PermId, p: PlayerId, level: i64) -> Res<bo
     if !live(g, src) || owner(g, src) != p || class_level(g, src) != level - 1 || !can_pay(g, p, generic, "W", false) {
         return Ok(false);
     }
-    if !pay(g, p, generic, "W", false)?.checked() {
+    if !pay(g, p, generic, "W", false)?.ok() {
         return Ok(false);
     }
     g.perm_mut(src).data.set(DataKey::Level, Val::Int(level));
@@ -679,8 +729,8 @@ fn haliya_hand(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<
     {
         return Ok(vec![]);
     }
-    let cost = cost_of(g, p, c);
-    let full = can_pay_spell(g, p, c, &cost, false);
+    let (cg, cp) = cost_of(g, p, c).parts();
+    let full = can_pay_price(g, p, c, cg, &cp, false);
     let enters = haliya_warp_enters(g, p, c);
     if !(enters >= 3 || (!full && enters >= 2)) {
         return Ok(vec![]);
@@ -702,7 +752,7 @@ pub(crate) fn haliya_warp(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     let mark = g.enter_no;
-    cast_card(g, p, c, "hand", Ctx::default())?.checked();
+    cast_card(g, p, c, "hand", Ctx::default())?;
     // the permanent the spell became: the first of this card to enter since the cast (a blink in response to its enters
     // trigger makes a newer object, which was not cast for its warp cost), if it is still there
     let found = (0..g.perms.len() as u32)

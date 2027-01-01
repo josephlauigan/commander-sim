@@ -7,7 +7,7 @@ use crate::cards::{EnterRule, Types};
 use crate::engine::combat::{blocked, combat};
 use crate::engine::hooks::fire_trigger;
 use crate::engine::life::{check_state, lose_life};
-use crate::engine::mana::{can_pay, land_colors_now, pay, total_mana};
+use crate::engine::mana::{can_pay, land_colors_added, pay, total_mana};
 use crate::engine::pool::Kind;
 use crate::engine::repl;
 use crate::engine::stack::{step_priority, trigger_window};
@@ -54,6 +54,7 @@ pub(crate) fn modal_land_pay3_tapped(g: &mut Game, p: PlayerId, c: CardId, face:
         };
     if paid {
         lose_life(g, p, 3, Some(p), "other", None)?;
+        crate::glog!(g, "  {} pays 3 life for an untapped {}", g.player(p).name, face);
     }
     Ok(!paid && !free)
 }
@@ -69,6 +70,13 @@ pub fn land_enters_tapped(g: &Game, p: PlayerId, cd: CardId) -> bool {
         // the AI cracks it at once, so it counts as tapped; a person keeps it untapped to activate it (`human::fetch`)
         return !(crate::human::is_human(g, p) && crate::human::fetch::person_fetch(&d.name));
     }
+    printed_tapped(g, p, cd)
+}
+
+/// the card's own condition, and what makes it enter tapped or untapped whatever it is
+fn printed_tapped(g: &Game, p: PlayerId, cd: CardId) -> bool {
+    let d = g.db.get(cd);
+    let t = &d.tags;
     if crate::impls::t12_windgrace::lands_enter_untapped(g, p) {
         return false; // --- Tiers 1/2 (windgrace): Spelunking
     }
@@ -83,9 +91,178 @@ pub fn land_enters_tapped(g: &Game, p: PlayerId, cd: CardId) -> bool {
         return true;
     }
     if t.has(Tag::Ck) {
-        return g.player(p).lands.len() < 2;
+        return crate::impls::lands::count(g, p) < 2;
     }
     false
+}
+
+/// Does land c enter tapped for p as it comes in now? Its own condition applies however it enters (CR 614.1c), and a
+/// shock land's controller chooses now whether to pay, and pays here. (For a fetch land the AI's "counts as tapped" is
+/// for choosing a land drop only: what is printed decides, as for Myriad Landscape.)
+pub fn entering_tapped(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
+    entering_tapped_beside(g, p, c, &[])
+}
+
+/// `entering_tapped` for a land put in at once with others, `beside` being those already settled (card, tapped). What
+/// the land's own rule asks about is the board as it was (CR 614.12); the AI's choice to pay also counts what comes
+/// with it, which will be there when the mana is spent
+fn entering_tapped_beside(g: &mut Game, p: PlayerId, c: CardId, beside: &[(CardId, bool)]) -> Res<bool> {
+    if let Some(n) = shock_cost(g, p, c) {
+        if g.player(p).life_locked {
+            return Ok(true);
+        }
+        let pay = if crate::human::is_human(g, p) {
+            g.player(p).life >= n && {
+                let prompt = format!("{}: pay {n} life so it enters untapped?", g.db.get(c).name);
+                crate::human::choices::yes_no(g, p, &prompt)?
+            }
+        } else if beside.is_empty() {
+            pays_for_land(g, p, c, n)
+        } else {
+            let mut view = crate::ai::search::clone(g);
+            for &(other, tapped) in beside {
+                view.add_land(p, other, tapped);
+            }
+            view.bf_ver += 1;
+            pays_for_land(&view, p, c, n)
+        };
+        if pay {
+            lose_life(g, p, n, Some(p), "other", None)?;
+            crate::glog!(g, "  {} pays {} life for an untapped {}", g.player(p).name, n, g.db.get(c).name);
+        }
+        return Ok(!pay);
+    }
+    Ok(!crate::engine::mana::moon_card(g, c) && printed_tapped(g, p, c))
+}
+
+/// An effect puts land card c (already out of its zone) onto the battlefield under p's control, `tapped` if the effect
+/// says so. Every "put onto the battlefield" comes here or asks `entering_tapped`; the enter effects and landfall are
+/// the caller's.
+pub fn put_land(g: &mut Game, p: PlayerId, c: CardId, tapped: bool) -> Res<PermId> {
+    let tapped = tapped || entering_tapped(g, p, c)?;
+    Ok(g.add_land(p, c, tapped))
+}
+
+/// how an effect puts a land card onto the battlefield (`land_put_in`)
+#[derive(Clone, Copy, Default)]
+pub struct PutIn {
+    /// the effect says "tapped"
+    pub tapped: bool,
+    /// the card is this player's: it goes back to their zones
+    pub owner: Option<PlayerId>,
+}
+
+impl PutIn {
+    pub const TAPPED: PutIn = PutIn { tapped: true, owner: None };
+}
+
+/// An effect puts land card `c` (already out of its zone) onto the battlefield under p's control: with the land's own
+/// enters-tapped rule, its own enters ability and landfall. Every effect that puts a land in comes here, apart from one
+/// that plays it
+pub fn land_put_in(g: &mut Game, p: PlayerId, c: CardId, how: PutIn) -> Res<PermId> {
+    let l = put_land(g, p, c, how.tapped)?;
+    arrived(g, p, l, how)?;
+    landfall(g, p)?;
+    Ok(l)
+}
+
+/// `land_put_in` for lands put in at once. Each is tapped or not by the board as it was before any of them (CR 614.12),
+/// all are on the battlefield before the first enters ability or landfall, and each is a landfall of its own
+pub fn lands_put_in(g: &mut Game, p: PlayerId, cs: &[CardId], how: PutIn) -> Res {
+    if let [c] = cs {
+        return land_put_in(g, p, *c, how).map(|_| ());
+    }
+    crate::engine::repl::resolving_with(g, |g| {
+        let mut tapped = vec![how.tapped; cs.len()];
+        if !how.tapped {
+            if crate::human::is_human(g, p) {
+                for (i, &c) in cs.iter().enumerate() {
+                    tapped[i] = entering_tapped(g, p, c)?;
+                }
+            } else {
+                // Start with all affordable companions, then remove redundant payments. This is bounded by the
+                // number of entrants; no subset search. Printed entry conditions always read the original board.
+                let costs: Vec<_> = cs.iter().map(|&c| shock_cost(g, p, c)).collect();
+                let mut budget = (g.player(p).life - 11).max(0);
+                for (i, &c) in cs.iter().enumerate() {
+                    tapped[i] = if let Some(n) = costs[i] {
+                        let pay = !g.player(p).life_locked && budget >= n;
+                        if pay {
+                            budget -= n;
+                        }
+                        !pay
+                    } else {
+                        entering_tapped(g, p, c)?
+                    };
+                }
+                for i in 0..cs.len() {
+                    if let Some(n) = costs[i].filter(|_| !tapped[i]) {
+                        let mut view = g.clone();
+                        view.log = None;
+                        view.humans = Default::default();
+                        for j in 0..cs.len() {
+                            if i != j {
+                                view.add_land(p, cs[j], tapped[j]);
+                                if !tapped[j] {
+                                    view.player_mut(p).life -= costs[j].unwrap_or(0);
+                                }
+                            }
+                        }
+                        view.bf_ver += 1;
+                        tapped[i] = !pays_for_land(&view, p, cs[i], n);
+                    }
+                }
+                for (i, cost) in costs.iter().enumerate() {
+                    if let Some(n) = cost.filter(|_| !tapped[i]) {
+                        lose_life(g, p, n, Some(p), "other", None)?;
+                        crate::glog!(
+                            g,
+                            "  {} pays {} life for an untapped {}",
+                            g.player(p).name,
+                            n,
+                            g.db.get(cs[i]).name
+                        );
+                    }
+                }
+            }
+        }
+        let put: Vec<PermId> = cs.iter().zip(tapped).map(|(&c, t)| g.add_land(p, c, t)).collect();
+        for &l in &put {
+            arrived(g, p, l, how)?;
+        }
+        let entered = crate::engine::zones::lands_entered(g, p)?;
+        for l in put {
+            if g.over {
+                break;
+            }
+            if entered.contains(&l) {
+                crate::engine::zones::landfall_of(g, p, Some(l))?;
+            } else if let Some(i) = g.lands_kept_out.iter().position(|&q| q == p) {
+                g.lands_kept_out.remove(i); // exiled instead of entering: no landfall
+            }
+        }
+        Ok(())
+    })
+}
+
+/// a land an effect put in, before its landfall: whose card it is, and its own "enters" ability (Bojuka Bog, a bounce
+/// land, Mystic Sanctuary, a Saga's first lore counter)
+fn arrived(g: &mut Game, p: PlayerId, l: PermId, how: PutIn) -> Res {
+    if let Some(o) = how.owner {
+        g.owners_exile(l, p, o);
+        g.perm_mut(l).orig = o;
+    }
+    if g.perm(l).on_bf {
+        cardcode::land_etb(g, p, l)?;
+    }
+    Ok(())
+}
+
+/// a permanent that turns into a land (a transform, Song of the Dryads) has not entered: no sweep treats it as new
+pub fn land_in_place(g: &mut Game, p: PlayerId, c: CardId, tapped: bool) -> PermId {
+    let l = g.add_land(p, c, tapped);
+    g.perm_mut(l).data.set(DataKey::In, Val::Bool(true));
+    l
 }
 
 /// the basic land types of a land on the battlefield (Blood Moon, Yavimaya, Urborg): layer 4 of the characteristics pass
@@ -97,12 +274,14 @@ fn untapped_by_rule(g: &Game, p: PlayerId, cd: CardId, rule: EnterRule) -> bool 
     let pl = g.player(p);
     let lt = |l: PermId| g.db.get(g.perm(l).card());
     match rule {
-        EnterRule::Control(ts) => pl.lands.iter().any(|&l| land_types(g, l).intersects(ts)),
-        EnterRule::Fewer(n) => pl.lands.len() as u32 <= n,
-        EnterRule::More(n) => pl.lands.len() as u32 >= n,
-        EnterRule::Basics(n) => pl.lands.iter().filter(|&&l| lt(l).basic).count() as u32 >= n,
+        EnterRule::Control(ts) => crate::impls::lands::controlled(g, p).any(|l| land_types(g, l).intersects(ts)),
+        EnterRule::Fewer(n) => crate::impls::lands::count(g, p) as u32 <= n,
+        EnterRule::More(n) => crate::impls::lands::count(g, p) as u32 >= n,
+        EnterRule::Basics(n) => crate::impls::lands::controlled(g, p).filter(|&l| lt(l).basic).count() as u32 >= n,
         EnterRule::Opponents(n) => g.opps(p).count() as u32 >= n,
-        EnterRule::TypesMore(t, n) => pl.lands.iter().filter(|&&l| land_types(g, l).intersects(t)).count() as u32 >= n,
+        EnterRule::TypesMore(t, n) => {
+            crate::impls::lands::controlled(g, p).filter(|&l| land_types(g, l).intersects(t)).count() as u32 >= n
+        }
         EnterRule::Reveal(ts) => {
             let cands: Vec<CardId> = pl
                 .hand
@@ -132,26 +311,17 @@ fn untapped_by_rule(g: &Game, p: PlayerId, cd: CardId, rule: EnterRule) -> bool 
             pl.perms.iter().any(|&m| !g.perm(m).phased && g.is_creature(m) && crate::impls::legends::legendary(g, m))
         }
         EnterRule::Pay(n) => pays_for_land(g, p, cd, n),
-        EnterRule::Planeswalker => pl
-            .perms
-            .iter()
-            .any(|&m| !g.perm(m).phased && g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::PLANESWALKER))),
+        EnterRule::Turn(n) => g.active == Some(p) && pl.turns <= n,
+        EnterRule::Planeswalker => {
+            pl.perms.iter().any(|&m| !g.perm(m).phased && crate::engine::values::ptypes(g, m).has(Types::PLANESWALKER))
+        }
     }
 }
 
-/// the AI: pay n life so land cd enters untapped? Yes when the extra mana casts something this turn (or it's an
-/// early turn) and life is comfortable
+/// the AI: pay n life so land cd enters untapped? Yes when life is comfortable and the untapped land lets p cast or
+/// activate something this turn (or keep an answer up) that it could not with the land tapped (`engine::shock`)
 pub fn pays_for_land(g: &Game, p: PlayerId, cd: CardId, n: i32) -> bool {
-    let pl = g.player(p);
-    if pl.life <= n + 10 {
-        return false;
-    }
-    let mana_after = total_mana(g, p, false) + 1;
-    let fits = pl.hand.iter().filter(|&&c| !g.db.get(c).land && c != cd).any(|&c| {
-        let cost = crate::engine::mana::cost_of(g, p, c);
-        cost.total() == mana_after
-    });
-    fits || (pl.turns <= 3 && pl.life >= 30)
+    !g.player(p).life_locked && g.player(p).life > n + 10 && crate::engine::shock::untapped_land_casts(g, p, cd)
 }
 
 /// the colours p's lands make (for land choice: which new colours a land adds)
@@ -160,12 +330,12 @@ fn colors_have(g: &Game, p: PlayerId, except: Option<PermId>) -> crate::cards::C
         .lands
         .iter()
         .filter(|&&l| Some(l) != except)
-        .fold(crate::cards::Colors::NONE, |a, &l| a.union(land_colors_now(g, p, l)))
+        .fold(crate::cards::Colors::NONE, |a, &l| a.union(land_colors_added(g, p, l)))
 }
 
 pub(crate) fn tag_cols(g: &Game, p: PlayerId, cd: CardId) -> crate::cards::Colors {
     match g.db.get(cd).tags.str(Tag::C).unwrap_or("") {
-        "A" => g.player(p).ident,
+        "A" | "I" => g.player(p).ident,
         "C" | "" => crate::cards::Colors::NONE,
         c => crate::cards::Colors::from_letters(c),
     }
@@ -236,6 +406,11 @@ fn land_candidates(g: &Game, p: PlayerId) -> Vec<CardId> {
     if lands.iter().any(|&c| chasm_card(c)) && !(g.player(p).lands.len() >= 4 && chasm_threatened(g, p) && !chasm(g, p))
     {
         lands.retain(|&c| !chasm_card(c)); // hold Glacial Chasm until it's needed
+    }
+    // a fetch land whose life can't or must not be paid is not cracked: another land goes first
+    let fetch = |c: CardId| true_fetch(&g.db.get(c).name).is_some();
+    if !crate::impls::lands::may_pay(g, p, 1) && lands.iter().any(|&c| !fetch(c)) {
+        lands.retain(|&c| !fetch(c));
     }
     lands
 }
@@ -384,15 +559,13 @@ pub fn play_land_card(g: &mut Game, p: PlayerId, c: CardId, how: &str) -> Res {
 /// tapped.
 pub fn play_land_card_tapped(g: &mut Game, p: PlayerId, c: CardId, how: &str, tapped: Option<bool>) -> Res {
     trim_play_marks(g, p, c); // (a land taken out of the hand by card code: no stale mark left behind)
-    let rule = g.db.get(c).enters_rule;
-    let l = match (tapped, rule) {
+    let l = match (tapped, shock_cost(g, p, c)) {
         (Some(t), _) => g.add_land(p, c, t),
-        (None, Some(EnterRule::Pay(n)))
-            if !crate::engine::mana::moon_card(g, c) && !(!g.hooks.is_empty() && opp_taps_nonbasic(g, p)) =>
-        {
+        (None, Some(n)) => {
             let paid = if crate::human::is_human(g, p) {
                 let prompt = format!("{}: pay {n} life so it enters untapped?", g.db.get(c).name);
-                crate::human::choices::yes_no(g, p, &prompt)?
+                // (life can't be paid beyond what there is, CR 119.4)
+                crate::engine::mana::can_pay_life(g, p, n) && crate::human::choices::yes_no(g, p, &prompt)?
             } else {
                 pays_for_land(g, p, c, n)
             };
@@ -402,11 +575,21 @@ pub fn play_land_card_tapped(g: &mut Game, p: PlayerId, c: CardId, how: &str, ta
             }
             g.add_land(p, c, !paid)
         }
+        // (the land's own rule, as for one put in: a fetch land enters untapped whether or not it is cracked)
         (None, _) => {
-            let tapped = land_enters_tapped(g, p, c);
+            let tapped = entering_tapped(g, p, c)?;
             g.add_land(p, c, tapped)
         }
     };
+    // an opponent's land card played from exile (Praetor's Grasp) is still theirs
+    if g.player(p).stolen.contains_key(&c)
+        && !g.player(p).hand.contains(&c)
+        && let Some(o) = g.player_mut(p).stolen.swap_remove(&c)
+        && o != p
+    {
+        crate::engine::zones::played_from_hand(g, p, c);
+        g.owners_exile(l, p, o);
+    }
     let pl = g.player_mut(p);
     pl.land_turn = pl.turns as i32;
     cardcode::land_etb(g, p, l)?; // CI.LAND_ETB (Bojuka Bog ...)
@@ -428,6 +611,17 @@ pub fn play_land_card_tapped(g: &mut Game, p: PlayerId, c: CardId, how: &str, ta
 pub(crate) fn land_arrives(g: &mut Game, p: PlayerId, l: PermId, c: CardId) -> Res {
     // Blood Moon: a plain Mountain has no enters abilities (Glacial Chasm, bouncelands, fetch lands ...)
     let t = if crate::engine::mana::moon_land(g, l) { Default::default() } else { g.db.get(c).tags.clone() };
+    landfall(g, p)?;
+    if t.has(Tag::F) && g.player(p).lands.last() == Some(&l) && !crate::impls::titania::hold_fetch(g, p) {
+        crack_fetch(g, p, l)?;
+    }
+    Ok(())
+}
+
+/// The land's own enters triggers, shared by plays, effect entries, fetches and copies through `cardcode::land_etb`.
+pub(crate) fn land_entry_triggers(g: &mut Game, p: PlayerId, l: PermId) -> Res {
+    let c = g.perm(l).card();
+    let t = g.db.get(c).tags.clone();
     // Glacial Chasm's and a bounceland's "When this land enters": triggered abilities (an opponent's Elesh Norn stops them)
     let times = crate::engine::hooks::enters_trigger_times(g, p, Some(l), Some(l));
     if t.has(Tag::Chasm) {
@@ -435,9 +629,12 @@ pub(crate) fn land_arrives(g: &mut Game, p: PlayerId, l: PermId, c: CardId) -> R
         for _ in 0..times {
             // Glacial Chasm: when it enters, sacrifice a land
             let others: Vec<PermId> = g.player(p).lands.iter().copied().filter(|&x| g.perm(x).card() != c).collect();
-            let x =
-                min_by(&others, |x| (!g.perm(x).tapped) as i32 as f64 * 10.0 + land_colors_now(g, p, x).count() as f64)
-                    .or_else(|| g.player(p).lands.contains(&l).then_some(l));
+            let x = if crate::human::is_human(g, p) {
+                choose_entry_land(g, p, "Glacial Chasm: sacrifice a land", true)?
+            } else {
+                min_by(&others, |x| (!g.perm(x).tapped) as i32 as f64 * 10.0 + land_colors_added(g, p, x).count() as f64)
+                    .or_else(|| g.player(p).lands.contains(&l).then_some(l))
+            };
             let Some(x) = x else { break };
             let cd = g.perm(x).card();
             remove_land(g, p, x, Some(Zone::Gy));
@@ -455,17 +652,31 @@ pub(crate) fn land_arrives(g: &mut Game, p: PlayerId, l: PermId, c: CardId) -> R
                 .filter(|&x| g.perm(x).card() != c && !g.db.get(g.perm(x).card()).tag(Tag::Bounceland))
                 .collect();
             // with no other land to return it returns itself (a first-turn bounceland is a wasted land drop)
-            let x = min_by(&others, |x| land_colors_now(g, p, x).count() as f64)
-                .or_else(|| g.player(p).lands.contains(&l).then_some(l));
+            let x = if crate::human::is_human(g, p) {
+                choose_entry_land(g, p, "Bounce land: return a land you control to its owner's hand", false)?
+            } else {
+                min_by(&others, |x| land_colors_added(g, p, x).count() as f64)
+                    .or_else(|| g.player(p).lands.contains(&l).then_some(l))
+            };
             let Some(x) = x else { break };
             remove_land(g, p, x, Some(Zone::Hand));
         }
     }
-    landfall(g, p)?;
-    if t.has(Tag::F) && g.player(p).lands.last() == Some(&l) && !crate::impls::titania::hold_fetch(g, p) {
-        crack_fetch(g, p, l)?;
-    }
     Ok(())
+}
+fn choose_entry_land(g: &Game, p: PlayerId, prompt: &str, sacrifice: bool) -> Res<Option<PermId>> {
+    let lands: Vec<_> = g
+        .player(p)
+        .lands
+        .iter()
+        .copied()
+        .filter(|&m| g.perm(m).on_bf && !g.perm(m).phased && (!sacrifice || !no_sac(g, m)))
+        .collect();
+    if lands.is_empty() {
+        return Ok(None);
+    }
+    let labels: Vec<_> = lands.iter().map(|&m| g.db.get(g.perm(m).card()).name.to_string()).collect();
+    Ok(Some(lands[crate::human::choices::choose_one(g, p, "choose", prompt, &labels)?]))
 }
 
 /// A token that is a copy of land card cd with the exceptions `exc` (Astral Dragon: a 3/3 flying Dragon creature in addition).
@@ -477,8 +688,8 @@ pub fn enter_token_land_copy(g: &mut Game, p: PlayerId, cd: CardId, exc: crate::
     if have >= crate::engine::zones::TOKEN_CAP {
         return Ok(None);
     }
-    let tapped = land_enters_tapped(g, p, cd);
-    let l = g.add_land(p, cd, tapped);
+    let tapped = entering_tapped(g, p, cd)?;
+    let l = g.add_land_of(p, cd, tapped, true);
     g.enter_no += 1;
     let born = g.enter_no;
     let x = g.perm_mut(l);
@@ -492,7 +703,8 @@ pub fn enter_token_land_copy(g: &mut Game, p: PlayerId, cd: CardId, exc: crate::
     if let Some(s) = exc.add_subtype.or(exc.only_subtype) {
         x.ttypes.push(s);
     }
-    let creature = exc.add_types.has(Types::CREATURE);
+    let creature = exc.add_types.has(Types::CREATURE) || g.db.get(cd).creature; // (Dryad Arbor's copy)
+    let x = g.perm_mut(l);
     if creature {
         x.sick = !exc.haste; // a creature land is summoning sick: no attack, no {T} ability (its mana) until next turn
         g.player_mut(p).perms.push(l);
@@ -536,19 +748,46 @@ pub fn enter_token_land_copy(g: &mut Game, p: PlayerId, cd: CardId, exc: crate::
 /// True when a card went to a zone (a "land card put into the graveyard" trigger fires only then).
 pub fn remove_land(g: &mut Game, p: PlayerId, l: PermId, to: Option<crate::engine::zones::Zone>) -> bool {
     g.player_mut(p).lands.retain(|&x| x != l);
+    g.player_mut(p).perms.retain(|&x| x != l); // (an Astral Dragon land is a creature too: listed in both)
     let token = g.perm(l).token;
-    if token {
-        g.player_mut(p).perms.retain(|&x| x != l); // (an Astral Dragon land is a creature too: listed in both)
-    }
     g.perm_mut(l).on_bf = false;
     g.perm_mut(l).data.remove(DataKey::PhaseInWith);
     match to {
         Some(z) if !token => {
             crate::engine::zones::to_zone_card(g, l, z);
+            use crate::engine::zones::Zone;
+            if matches!(z, Zone::Gy | Zone::Exile) {
+                earthbent_returns(g, l, z);
+            }
             true
         }
         _ => false,
     }
+}
+
+/// "when it dies or is exiled, return it to the battlefield tapped": the earthbent land `l`, just gone to its owner's
+/// graveyard or exile (`to`), comes back under its last controller (landfall with the next state check). Once: the mark
+/// goes with the first call
+pub(crate) fn earthbent_returns(g: &mut Game, l: PermId, to: crate::engine::zones::Zone) {
+    let p = g.perm(l).owner;
+    if g.perm(l).token || !g.player(p).alive || g.perm_mut(l).data.remove(DataKey::Earthbent).is_none() {
+        return;
+    }
+    let (cd, o) = (g.perm(l).real_card(), g.perm(l).orig);
+    let pl = g.player_mut(o);
+    let (in_gy, in_exile) = (pl.gy.iter().rposition(|&c| c == cd), pl.exile.iter().rposition(|&c| c == cd));
+    let exiled = matches!(to, crate::engine::zones::Zone::Exile);
+    match (in_gy, in_exile) {
+        (Some(i), x) if x.is_none() || !exiled => {
+            pl.gy.remove(i);
+        }
+        (_, Some(i)) => {
+            pl.exile.remove(i);
+        }
+        _ => return, // (it went elsewhere: the command zone)
+    }
+    g.add_land_entering(p, cd, true);
+    crate::glog!(g, "    the earthbent {} returns tapped", g.db.get(cd).name);
 }
 
 /// fetch lands' basic land types (Prismatic Vista fetches a basic)
@@ -575,7 +814,9 @@ pub fn true_fetch(name: &str) -> Option<&'static str> {
 pub fn shock_cost(g: &Game, p: PlayerId, c: CardId) -> Option<i32> {
     match g.db.get(c).enters_rule {
         Some(EnterRule::Pay(n))
-            if !crate::engine::mana::moon_card(g, c) && !(!g.hooks.is_empty() && opp_taps_nonbasic(g, p)) =>
+            if !crate::engine::mana::moon_card(g, c)
+                && !crate::impls::t12_windgrace::lands_enter_untapped(g, p) // nothing to pay for under Spelunking
+                && !(!g.hooks.is_empty() && opp_taps_nonbasic(g, p)) =>
         {
             Some(n)
         }
@@ -605,9 +846,13 @@ pub fn crack_fetch(g: &mut Game, p: PlayerId, l: PermId) -> Res {
     // the other fetch-style lands (Blighted Woodland, Krosan Verge ...) are still cracked at once, by the AI's pick
     crate::human::auto_note(g, p, &format!("{name} is cracked at once and the land it finds is picked for you"));
     let kinds = true_fetch(&name);
+    if kinds.is_some() && !crate::impls::lands::may_pay(g, p, 1) {
+        return Ok(()); // its 1 life can't be paid, or is the last: it stays on the battlefield
+    }
     let cands: Vec<CardId> = searchable(g, p).into_iter().filter(|&c| fetch_legal(g, c, kinds)).collect();
     if cands.is_empty() {
         if crate::impls::titania::is_deck(g.player(p).key) {
+            crate::engine::tutors::shuffle_library(g, p); // it searched, and shuffles
             // the sacrifice is a cost: the land goes to the graveyard even with nothing to find (Titania)
             let fetch = g.perm(l).card();
             if remove_land(g, p, l, Some(Zone::Gy)) {
@@ -643,26 +888,46 @@ pub fn crack_fetch(g: &mut Game, p: PlayerId, l: PermId) -> Res {
         let ncols = g.db.get(c).tags.str(Tag::C).map_or(0, |s| s.chars().count()) as f64;
         scored.push((c, new_cols * 1000.0 + ncols * 10.0 + g.rng.random()));
     }
-    let c = scored
-        .iter()
-        .copied()
-        .fold(None, |b: Option<(CardId, f64)>, x| if b.is_none_or(|b| x.1 > b.1) { Some(x) } else { b })
-        .unwrap()
-        .0;
+    let best = |cs: &[(CardId, f64)]| {
+        cs.iter()
+            .copied()
+            .fold(None, |b: Option<(CardId, f64)>, x| if b.is_none_or(|b| x.1 > b.1) { Some(x) } else { b })
+    };
+    let mut c = best(&scored).unwrap().0;
+    // where that one would come in tapped (a shock land not paid for, a tapped dual), one that comes in untapped and
+    // lets p cast something this turn goes first
+    if kinds.is_some() && land_enters_tapped(g, p, c) {
+        let now: Vec<_> = scored
+            .iter()
+            .copied()
+            .filter(|&(x, _)| {
+                // (a shock land that comes in untapped has just been asked the same question)
+                !land_enters_tapped(g, p, x)
+                    && (shock_cost(g, p, x).is_some() || crate::engine::shock::untapped_land_casts(g, p, x))
+            })
+            .collect();
+        c = best(&now).map_or(c, |x| x.0);
+    }
     let fetch = g.perm(l).card();
     let went = remove_land(g, p, l, Some(Zone::Gy));
-    let lib = &mut g.player_mut(p).library;
-    let i = lib.iter().position(|&x| x == c).unwrap();
-    lib.remove(i);
+    let found = take_found(g, p, c);
     crate::engine::tutors::shuffle_library(g, p);
+    if !found {
+        if went && !g.hooks.is_empty() {
+            crate::engine::hooks::fire_trigger_for_land(g, l, Event::LandGy, Call::Cards { p, cards: vec![fetch] })?;
+        }
+        return Ok(());
+    }
     // Fabled Passage: untap the new land if you control four or more lands then (the Passage is gone: three others)
-    let tapped = kinds.is_none() && !(name == "Fabled Passage" && g.player(p).lands.len() >= 3);
+    let tapped = kinds.is_none() && !(name == "Fabled Passage" && crate::impls::lands::count(g, p) >= 3);
     if kinds.is_some() {
         lose_life(g, p, 1, Some(p), "other", None)?;
     }
-    let t = g.db.get(c).tag(Tag::T);
-    g.add_land(p, c, tapped || t);
+    let found = put_land(g, p, c, tapped)?;
     crate::glog!(g, "    cracks {} for {}", name, g.db.get(c).name);
+    if g.perm(found).on_bf {
+        cardcode::land_etb(g, p, found)?; // the found land's own "enters" ability
+    }
     if went && !g.hooks.is_empty() {
         crate::engine::hooks::fire_trigger_for_land(g, l, Event::LandGy, Call::Cards { p, cards: vec![fetch] })?;
     }
@@ -673,7 +938,9 @@ pub fn crack_fetch(g: &mut Game, p: PlayerId, l: PermId) -> Res {
 pub fn loam_dredge(g: &mut Game, p: PlayerId) -> Res<bool> {
     let pl = g.player(p);
     let Some(c) = pl.gy.iter().copied().find(|&x| g.db.get(x).tag(Tag::Loam)) else { return Ok(false) };
-    if pl.library.len() < 25 || pl.hand.iter().filter(|&&x| g.db.get(x).land).count() >= 2 {
+    // (dredging mills three: it needs three cards; the margin of play is kept only where an empty library loses)
+    let short = pl.library.len() < 3 || pl.library.len() < 25 && crate::ai::guards::library_reserve(g, p) > 0;
+    if short || g.sizing || pl.hand.iter().filter(|&&x| g.db.get(x).land).count() >= 2 {
         return Ok(false);
     }
     mill(g, p, 3)?;
@@ -703,8 +970,14 @@ pub fn more_lands(g: &mut Game, p: PlayerId) -> Res {
     let allowed = 1 + cardcode::extra_lands(g, p) + g.player(p).extra_land_now;
     let top_ok = cardcode::lands_from_top(g, p);
     let gy_ok = cardcode::lands_from_gy(g, p);
-    let safe = 12 + 4 * landfall_draws(g, p) as usize; // optional land drops stop before they deck you
-    while g.player(p).lands_played < allowed && !g.over && g.player(p).library.len() > safe {
+    // optional land drops stop before they deck you (the margin of play only where an empty library loses)
+    let draws = landfall_draws(g, p) as usize;
+    let safe = 12 + 4 * draws;
+    while g.player(p).lands_played < allowed
+        && !g.over
+        && g.player(p).library.len() >= draws
+        && (g.player(p).library.len() > safe || crate::ai::guards::library_reserve(g, p) == 0)
+    {
         let pl = g.player(p);
         if top_ok && pl.library.last().is_some_and(|&c| g.db.get(c).land) {
             let c = g.player_mut(p).library.pop().unwrap();
@@ -759,7 +1032,9 @@ pub fn upkeep(g: &mut Game, p: PlayerId) -> Res {
         g.player_mut(p).ring_prot = false; // The One Ring's protection ends as its controller's turn starts
         crate::glog!(g, "  {} no longer has protection from everything", g.player(p).name);
     }
-    g.player_mut(p).life_locked = false; // Teferi's Protection
+    if !g.player(p).life_lock_eot {
+        g.player_mut(p).life_locked = false; // Teferi's Protection ends as this turn begins, unlike a current-turn lock.
+    }
     if !g.player(p).suspended.is_empty() {
         cardcode::suspend_upkeep(g, p)?; // suspend (Profane Tutor)
     }
@@ -767,7 +1042,7 @@ pub fn upkeep(g: &mut Game, p: PlayerId) -> Res {
         .players
         .iter()
         .filter(|q| q.alive)
-        .any(|q| q.lands.iter().any(|&l| g.db.get(g.perm(l).card()).tag(Tag::Tabernacle)));
+        .any(|q| crate::impls::lands::controlled(g, q.id).any(|l| g.db.get(g.perm(l).card()).tag(Tag::Tabernacle)));
     if tabernacle {
         // The Tabernacle at Pendrell Vale: each creature is destroyed unless its controller pays {1}
         let mut cr: Vec<_> =
@@ -792,11 +1067,20 @@ pub fn upkeep(g: &mut Game, p: PlayerId) -> Res {
         // Glacial Chasm: cumulative upkeep, pay 2 life per age counter
         g.player_mut(p).chasm_age += 1;
         let cost = 2 * g.player(p).chasm_age;
-        if g.player(p).life - cost >= 10 && chasm_threatened(g, p) {
+        let pay = if crate::human::is_human(g, p) {
+            // (a person decides: life is never paid unasked)
+            crate::engine::mana::can_pay_life(g, p, cost)
+                && crate::human::choices::yes_no(g, p, &format!("Glacial Chasm: pay {cost} life to keep it?"))?
+        } else {
+            crate::engine::mana::can_pay_life(g, p, cost) && g.player(p).life - cost >= 10 && chasm_threatened(g, p)
+        };
+        if pay {
             lose_life(g, p, cost, Some(p), "other", None)?;
             crate::glog!(g, "  {} pays {} life for Glacial Chasm", g.player(p).name, cost);
         } else {
-            let l = g.player(p).lands.iter().copied().find(|&l| g.db.get(g.perm(l).card()).tag(Tag::Chasm)).unwrap();
+            let l =
+                crate::impls::lands::controlled(g, p).find(|&l| g.db.get(g.perm(l).card()).tag(Tag::Chasm)).unwrap();
+            crate::impls::lands::unanimate(g, p, l);
             remove_land(g, p, l, Some(Zone::Gy));
             g.player_mut(p).chasm_age = 0;
             crate::glog!(g, "  {} lets Glacial Chasm go", g.player(p).name);
@@ -827,6 +1111,9 @@ pub fn upkeep(g: &mut Game, p: PlayerId) -> Res {
         if x.phased || !x.on_bf || x.owner != p {
             continue;
         }
+        if x.neutered {
+            continue; // it lost its abilities: nothing at its controller's upkeep
+        }
         let d = g.db.get(c);
         let t = d.tags.clone();
         let name = d.name.to_string();
@@ -842,7 +1129,8 @@ pub fn upkeep(g: &mut Game, p: PlayerId) -> Res {
                 g.player_mut(p).gy.push(c);
                 continue;
             }
-            if name == "Sylvan Library" && g.player(p).life <= 20 {
+            // ("you may draw two additional cards": not when the card cannot be spared)
+            if name == "Sylvan Library" && (g.player(p).life <= 20 || !crate::ai::guards::may_draw(g, p, 1)) {
                 continue;
             }
             if !trigger_window(g, p, Some(m), "draw a card", None)? {
@@ -949,7 +1237,14 @@ pub fn upkeep(g: &mut Game, p: PlayerId) -> Res {
 fn random_discards(g: &mut Game, p: PlayerId) -> Res {
     for q in g.opps(p).collect::<Vec<_>>() {
         let n = crate::engine::values::hand_count(g, q) as u64;
-        if n > 0 {
+        if crate::human::is_human(g, q) {
+            // the person chooses (Nicol Bolas: "exiles a card from their hand or a permanent they control")
+            if g.player(p).perms.iter().any(|&m| g.perm(m).cd.is_some_and(|c| g.db.get(c).tag(Tag::Bolas))) {
+                crate::human::defense::exile_own(g, q, "Nicol Bolas")?;
+            } else {
+                crate::engine::cast::discard_worst(g, q, 1)?;
+            }
+        } else if n > 0 {
             let i = g.rng.below(n) as usize;
             discard_index(g, q, i)?;
         }
@@ -963,10 +1258,18 @@ pub fn erebos_draw(g: &mut Game, p: PlayerId) -> Res<bool> {
         return Ok(false);
     }
     let st = g.turn_stamp();
-    if g.player(p).life < 16 || g.player(p).erebos_t == Some(st) || !can_pay(g, p, 1, "B", false) {
+    let human = crate::human::is_human(g, p);
+    if !crate::engine::mana::can_pay_life(g, p, 2)
+        || g.player(p).erebos_t == Some(st)
+        || !can_pay(g, p, 1, "B", false)
+        || !human && (g.player(p).life < 16 || !crate::ai::guards::may_draw(g, p, 1))
+    {
         return Ok(false);
     }
-    if !pay(g, p, 1, "B", false)?.checked() {
+    if human && !crate::human::choices::yes_no(g, p, "Erebos: pay {1}{B} and 2 life to draw a card?")? {
+        return Ok(false);
+    }
+    if !pay(g, p, 1, "B", false)?.ok() {
         return Ok(false);
     }
     lose_life(g, p, 2, Some(p), "other", None)?;
@@ -999,9 +1302,10 @@ pub fn yawg_cleanup(g: &mut Game, p: PlayerId) {
 /// cleanup step's discard to seven reads it, and so does the AI's valuing of a draw at the end step (`karn_gilded`)
 pub fn no_max_hand(g: &Game, p: PlayerId) -> bool {
     has(g, p, Tag::Nomax)
-        || g.player(p).lands.iter().any(|&l| g.db.get(g.perm(l).card()).tag(Tag::Nomax))
+        || crate::impls::lands::controlled(g, p).any(|l| g.db.get(g.perm(l).card()).tag(Tag::Nomax))
         || g.player(p).nomax_turn == Some(g.player(p).turns)
         || g.player(p).t0s.nomax
+        || crate::dsl::statics(g, "no_max_hand").any(|(q, m, ..)| q == p && !g.perm(m).neutered)
 }
 
 /// The Fire Crystal's token copies ("sacrifice it at the beginning of the next end step", `DataKey::CopySac`) that this end
@@ -1027,7 +1331,12 @@ pub fn sacrifice_copies(g: &mut Game, due: Vec<(PlayerId, PermId)>) -> Res {
         if !g.perm(m).on_bf || g.perm(m).phased || g.perm(m).owner != q {
             continue;
         }
-        let name = format!("The Fire Crystal: sacrifice {}", g.perm(m).name);
+        let creator = if g.perm(m).data.truthy(DataKey::JaxisCopy) || g.perm(m).data.truthy(DataKey::Blitz) {
+            "Jaxis"
+        } else {
+            "The Fire Crystal"
+        };
+        let name = format!("{creator}: sacrifice {}", g.perm(m).name);
         if trigger_window(g, q, None, &name, Some(1.0))? && g.perm(m).on_bf && !g.perm(m).phased && g.perm(m).owner == q
         {
             die(g, m, "sac")?;
@@ -1148,7 +1457,10 @@ pub fn end_step(g: &mut Game, p: PlayerId) -> Res {
         fire_trigger(g, Event::EndStep, Call::Player { p })?;
     }
     crate::engine::stack::flush_triggers(g)?; // (the exiles alone, when no end-step hook triggered)
-    for m in g.player(p).perms.clone() {
+    // (every player's: "the next end step" may be another player's turn, as after a fourth activation of Initiates of
+    // the Ebon Hand then)
+    let all: Vec<PermId> = g.players.iter().flat_map(|x| x.perms.iter().copied()).collect();
+    for m in all {
         if g.perm(m).on_bf && g.perm(m).data.truthy(crate::state::DataKey::EotSac) {
             die(g, m, "sac")?; // Lagomos's Elemental: sacrificed at the beginning of the end step
         }
@@ -1200,17 +1512,6 @@ pub fn end_step(g: &mut Game, p: PlayerId) -> Res {
     for m in g.player(p).perms.clone() {
         if g.perm(m).temp {
             leave(g, m)?;
-        }
-    }
-    if has(g, p, Tag::Pvprolif) {
-        // Atraxa, Praetors' Voice
-        let src = find(g, p, Tag::Pvprolif)[0];
-        if trigger_window(g, p, Some(src), "proliferate", None)? {
-            for m in g.player(p).perms.clone() {
-                if g.perm(m).plus > 0 {
-                    repl::put_plus(g, m, 1);
-                }
-            }
         }
     }
     let nomax = |g: &Game| no_max_hand(g, p);
@@ -1274,6 +1575,9 @@ pub fn run_extra_turns(g: &mut Game) -> Res {
         g.doomed_turn = doomed.then_some(q);
         take_turn(g, q)?;
         g.doomed_turn = None;
+        if doomed {
+            g.player_mut(q).played_out = false;
+        }
     }
     Ok(())
 }
@@ -1332,7 +1636,7 @@ pub fn phase_in_for(g: &mut Game, p: PlayerId) {
     let phase_in: Vec<_> = g
         .players
         .iter()
-        .flat_map(|q| q.perms.iter().copied())
+        .flat_map(|q| q.perms.iter().chain(&q.lands).copied())
         .filter(|&m| {
             let x = g.perm(m);
             x.on_bf
@@ -1360,6 +1664,85 @@ fn skips_first_draw(g: &Game, p: PlayerId) -> bool {
     !g.settings.rules.first_player_draws && p.index() == 0 && g.round == 1 && g.player(p).turns == 1
 }
 
+/// p's draw step: its turn-based draw and what goes with it, then priority
+pub fn draw_step(g: &mut Game, p: PlayerId) -> Res {
+    g.theorist_drawn.clear();
+    if skips_first_draw(g, p) {
+        // CR 103.8a: the player who goes first skips the draw step of their first turn (Mana Vault, Howling Mine, the
+        // Theorist and the draw-step priority go with it); a Commander game never gets here
+        crate::glog!(g, "  {} skips the draw step of the first turn", g.player(p).name);
+    } else {
+        for m in find(g, p, Tag::Vaultping) {
+            // Mana Vault: at the beginning of your draw step, 1 damage if tapped
+            if g.perm(m).tapped && !g.perm(m).neutered {
+                lose_life(g, p, 1, Some(p), "other", Some(true))?;
+            }
+        }
+        // Necropotence and Solitary Confinement skip the whole step (no beginning-of-draw-step trigger); a dredge only
+        // replaces the draw, so the step still happens
+        let skipped = has(g, p, Tag::Necro) || cardcode::skip_draw(g, p);
+        if !skipped {
+            crate::impls::sheoldred::howling_mines(g, p)?; // Howling Mine: an additional card at the beginning of the draw step
+        }
+        // the turn's draw is being made: what its triggers may draw (Sylvan Library) is over and above it
+        g.turn_ahead = 1;
+        if has(g, p, Tag::Necro) {
+            // Necropotence: skip your draw step
+        } else if loam_dredge(g, p)? || cardcode::dakmor_dredge(g, p)? || cardcode::skip_draw(g, p) {
+            // Life from the Loam, Dakmor Salvage dredged; Solitary Confinement
+        } else {
+            if crate::human::is_human(g, p) {
+                if !crate::human::cards::dredge(g, p)? {
+                    draw(g, p, 1, true)?;
+                }
+            } else {
+                draw(g, p, 1, true)?;
+            }
+        }
+        check_state(g)?;
+        if g.over || !g.player(p).alive {
+            return Ok(());
+        }
+        if !skipped {
+            // The Theorist, Jace Beleren: its controller draws on an opponent's draw step; the trigger resolves after the
+            // active player's draw and the state-based actions that follow it
+            crate::impls::common::theorist_draws(g, p)?;
+            if g.over || !g.player(p).alive {
+                return Ok(());
+            }
+        }
+        if !g.sizing {
+            step_priority(g, "draw", None, &[])?;
+        }
+        if g.over || !g.player(p).alive {
+            return Ok(());
+        }
+    }
+    g.turn_ahead = 1;
+    Ok(())
+}
+
+/// what of p's draw step is still to come once the turn's draw is being made (the trial of the turns ahead plays it:
+/// `ai::guards`): the Theorists that have not drawn yet
+pub(crate) fn rest_of_draw_step(g: &mut Game, p: PlayerId) -> Res {
+    if skips_first_draw(g, p) || has(g, p, Tag::Necro) || cardcode::skip_draw(g, p) {
+        return Ok(());
+    }
+    crate::impls::common::theorist_draws(g, p)
+}
+
+/// the beginning of p's first main phase: the draw step ends, then its triggers (Sagas, paradigm)
+pub fn main1_begins(g: &mut Game, p: PlayerId) -> Res {
+    end_step_pools(g); // the draw step ends (rule 500.4): the upkeep's and draw step's mana is gone
+    g.turn_ahead = 0; // the main phase has begun: what is drawn from here on, its triggers' draws too, is this turn's
+    mana_drain_due(g, p);
+    if !g.hooks.is_empty() {
+        fire_trigger(g, Event::Main1, Call::Player { p })?; // at the beginning of your precombat main phase (Sagas)
+    }
+    crate::impls::kefka::paradigm(g, p)?; // Decorum Dissertation
+    Ok(())
+}
+
 /// the start of p's turn: untap, upkeep, draw, the land drop (Python's `_step_start`)
 pub fn step_start(g: &mut Game, p: PlayerId) -> Res {
     // End land copies before the stamp changes or any other reversion can run SBAs (a Hall copying Karn).
@@ -1367,12 +1750,24 @@ pub fn step_start(g: &mut Game, p: PlayerId) -> Res {
     for q in &mut g.players {
         q.flag_turn.shift_remove("hall_no_legend");
     }
+    // a second turn of p's in one round (an extra turn: right after p's own, or after another player's): a new turn
+    // stamp, though the round and the player are the same
+    let round = g.round;
+    let follows_its_own = g.active == Some(p) && g.turn_round == round;
     g.active = Some(p);
-    g.turn_round = g.round;
+    g.turn_ahead = 3;
+    g.turn_round = round;
+    let pl = g.player_mut(p);
+    if pl.begun_round.replace(round) == Some(round) || follows_its_own {
+        pl.extra_begun += 1;
+    }
     g.turn_enter = g.enter_no; // t0-zurgo: tokens born after this entered this turn
+    g.out_of_combat.clear();
     for m in &mut g.perms {
         m.eot_pt = (0, 0);
         m.eot_kw.clear();
+        (m.eot_switch, m.eot_base, m.eot_type) = (false, None, None);
+        m.data.remove(DataKey::Marked); // damage wears off at cleanup (an extra turn can carry the same turn stamp)
         // Rivaz refreshes each turn, including consecutive extra turns with the same round/active stamp.
         if matches!(m.data.get(DataKey::T45Dragon), Some(Val::Stamp(_))) {
             m.data.remove(DataKey::T45Dragon);
@@ -1407,8 +1802,20 @@ pub fn step_start(g: &mut Game, p: PlayerId) -> Res {
     phase_in_for(g, p); // before Winter Orb and the other untap locks look at the table
     let orbs = crate::impls::t45_urza_yawgmoth::untap_lock(g, p); // --- Tiers 4/5 (urza-yawgmoth): Winter / Static Orb
     for l in g.player(p).lands.clone() {
+        if g.player(p).perms.contains(&l) {
+            continue; // a creature land token: the permanents' loop below
+        }
         if !g.perm(l).phased || g.perm(l).data.get(DataKey::PhaseInWith).is_none() {
-            g.perm_mut(l).tapped = false;
+            let x = g.perm(l);
+            let (frozen, stun) = (x.data.int(DataKey::Frozen), x.data.int(DataKey::Stun));
+            let x = g.perm_mut(l);
+            if frozen > 0 {
+                x.data.set(DataKey::Frozen, Val::Int(frozen - 1)); // Frost Titan, Tamiyo
+            } else if x.tapped && stun > 0 {
+                x.data.set(DataKey::Stun, Val::Int(stun - 1));
+            } else {
+                x.tapped = false;
+            }
         }
     }
     g.player_mut(p).tapped_treasures = 0; // tapped Treasures untap
@@ -1495,63 +1902,19 @@ pub fn step_start(g: &mut Game, p: PlayerId) -> Res {
     if g.over || !g.player(p).alive {
         return Ok(());
     }
-    step_priority(g, "upkeep", None, &[])?;
+    if !g.sizing {
+        step_priority(g, "upkeep", None, &[])?;
+    }
     if g.over || !g.player(p).alive {
         return Ok(());
     }
-    if skips_first_draw(g, p) {
-        // CR 103.8a: the player who goes first skips the draw step of their first turn (Mana Vault, Howling Mine, the
-        // Theorist and the draw-step priority go with it); a Commander game never gets here
-        crate::glog!(g, "  {} skips the draw step of the first turn", g.player(p).name);
-    } else {
-        for m in find(g, p, Tag::Vaultping) {
-            // Mana Vault: at the beginning of your draw step, 1 damage if tapped
-            if g.perm(m).tapped {
-                lose_life(g, p, 1, Some(p), "other", Some(true))?;
-            }
-        }
-        crate::impls::sheoldred::howling_mines(g, p)?; // Howling Mine: an additional card at the beginning of the draw step
-        // Necropotence and Solitary Confinement skip the whole step (no beginning-of-draw-step trigger); a dredge only
-        // replaces the draw, so the step still happens
-        let skipped = has(g, p, Tag::Necro) || cardcode::skip_draw(g, p);
-        if has(g, p, Tag::Necro) {
-            // Necropotence: skip your draw step
-        } else if loam_dredge(g, p)? || cardcode::dakmor_dredge(g, p)? || cardcode::skip_draw(g, p) {
-            // Life from the Loam, Dakmor Salvage dredged; Solitary Confinement
-        } else {
-            if crate::human::is_human(g, p) {
-                if !crate::human::cards::dredge(g, p)? {
-                    draw(g, p, 1, true)?;
-                }
-            } else {
-                draw(g, p, 1, true)?;
-            }
-        }
-        check_state(g)?;
-        if g.over || !g.player(p).alive {
-            return Ok(());
-        }
-        if !skipped {
-            // The Theorist, Jace Beleren: its controller draws on an opponent's draw step; the trigger resolves after the
-            // active player's draw and the state-based actions that follow it
-            crate::impls::common::theorist_draws(g, p)?;
-            if g.over || !g.player(p).alive {
-                return Ok(());
-            }
-        }
-        step_priority(g, "draw", None, &[])?;
-        if g.over || !g.player(p).alive {
-            return Ok(());
-        }
-    }
-    end_step_pools(g); // the draw step ends (rule 500.4): the upkeep's and draw step's mana is gone
-    let drain = std::mem::take(&mut g.player_mut(p).drain_mana);
-    g.player_mut(p).mana.add(Kind::C, drain); // Mana Drain: at the beginning of your next main phase
-    if !g.hooks.is_empty() {
-        fire_trigger(g, Event::Main1, Call::Player { p })?; // at the beginning of your precombat main phase (Sagas)
-    }
-    crate::impls::kefka::paradigm(g, p)?; // Decorum Dissertation
+    g.turn_ahead = 2;
+    draw_step(g, p)?;
     if g.over || !g.player(p).alive {
+        return Ok(());
+    }
+    main1_begins(g, p)?;
+    if g.sizing || g.over || !g.player(p).alive {
         return Ok(());
     }
     let nl = g.player(p).lands.len();
@@ -1603,7 +1966,20 @@ fn step_main1(g: &mut Game, p: PlayerId) -> Res {
     Ok(())
 }
 
+/// Mana Drain's delayed trigger: at the beginning of p's next main phase, this turn's second one included
+fn mana_drain_due(g: &mut Game, p: PlayerId) {
+    let drain = std::mem::take(&mut g.player_mut(p).drain_mana);
+    if crate::human::is_human(g, p) {
+        g.player_mut(p).pool.add('C', drain); // a person's mana is in their pool, where they see it
+    } else {
+        g.player_mut(p).mana.add(Kind::C, drain);
+    }
+}
+
 fn step_main2(g: &mut Game, p: PlayerId) -> Res {
+    if !g.over && g.player(p).alive {
+        mana_drain_due(g, p);
+    }
     if !g.hooks.is_empty() {
         fire_trigger(g, Event::Main2, Call::Player { p })?; // at the beginning of your postcombat main phase (Tymna)
     }

@@ -547,7 +547,6 @@ fn line_by_casting(g: &Game, line: &[(CardId, i32)]) -> (u32, String) {
         );
         assert!(
             cast_card(&mut g2, P, c, "hand", Ctx { x: x / 2, ..Default::default() })
-                .map(sim_core::engine::cast::CastOutcome::resolved)
                 .unwrap()
         );
         assert_eq!(casts_this_turn(&g2, P), before + 1, "a cast is counted once");
@@ -749,16 +748,14 @@ fn heliod_line_pays_what_mana_need_said_and_never_when_one_mana_short() {
 
 #[test]
 fn last_x_is_left_alone_by_a_line_without_an_x_piece() {
-    // the Aura line with the Ballista already out casts nothing: last_x is not touched
+    // the Aura line with the Ballista already out casts nothing
     let mut g = table(&["kinnan-simic-mana-combo", "seph", "sauron"]);
     perm(&mut g, P, "Freed from the Real");
     perm(&mut g, P, "Bloom Tender");
     ballista_out(&mut g);
     lands(&mut g, P, "Forest", 4, false);
-    g.last_x = 77;
     let i = combos::combo_index("Aura + Bloom Tender").unwrap();
     assert!(combos::attempt(&mut g, P, i as i64).unwrap());
-    assert_eq!(g.last_x, 77);
     assert_eq!(tapped(&g), 0, "the Ballista on the battlefield is not cast again");
 }
 

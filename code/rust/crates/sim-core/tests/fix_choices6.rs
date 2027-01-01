@@ -56,7 +56,7 @@ fn on_stack(g: &mut Game, p: PlayerId, name: &str, ctx: Ctx) -> sim_core::state:
 #[test]
 fn a_drain_is_rated_by_whom_it_takes_out() {
     // four players: the loop takes out R; Q and the fourth player can't lose and are both still left against P
-    let mut g = game_of(&[SISAY, KRAUM, "yshtola", "arzakon"], 1);
+    let mut g = game_of(&[SISAY, KRAUM, "yshtola", "arzakon_retired"], 1);
     ready_perm(&mut g, P, "Exquisite Blood");
     perm(&mut g, Q, "Platinum Angel");
     perm(&mut g, PlayerId(3), "Platinum Angel");
@@ -68,7 +68,7 @@ fn a_drain_is_rated_by_whom_it_takes_out() {
 /// with R already gone, Q is the only player left against P: taking everyone else out leaves P the likely winner
 #[test]
 fn a_protected_player_still_stops_what_leaves_the_caster_alone_with_them() {
-    let mut g = game_of(&[SISAY, KRAUM, "yshtola", "arzakon"], 1);
+    let mut g = game_of(&[SISAY, KRAUM, "yshtola", "arzakon_retired"], 1);
     g.player_mut(PlayerId(3)).alive = false;
     ready_perm(&mut g, P, "Exquisite Blood");
     perm(&mut g, Q, "Platinum Angel");
@@ -80,7 +80,7 @@ fn a_protected_player_still_stops_what_leaves_the_caster_alone_with_them() {
 /// Grapeshot takes out whom its copies reach: the player at 3 life reads a win, the player at 40 its ordinary value
 #[test]
 fn grapeshot_is_rated_by_reach() {
-    let mut g = game_of(&[SISAY, KRAUM, "yshtola", "arzakon"], 1);
+    let mut g = game_of(&[SISAY, KRAUM, "yshtola", "arzakon_retired"], 1);
     g.player_mut(R).life = 3;
     let c = card(&g, "Grapeshot");
     g.player_mut(P).turn_casts = Some((g.turn_stamp(), vec![c; 4]));
@@ -158,7 +158,7 @@ fn a_sunforger_find_that_may_not_be_cast_stays_in_the_library() {
 #[test]
 fn the_ai_does_not_cast_doomsday_into_an_agent() {
     for agent in [false, true] {
-        let mut g = game_of(&["arzakon", KRAUM], 1);
+        let mut g = game_of(&["arzakon_retired", KRAUM], 1);
         if agent {
             perm(&mut g, Q, "Opposition Agent");
         }
@@ -172,7 +172,7 @@ fn the_ai_does_not_cast_doomsday_into_an_agent() {
 /// rest of the caster's library and graveyard is exiled, and half the caster's life goes
 #[test]
 fn a_persons_agent_chooses_the_doomsday_five() {
-    let mut g = game_of(&["arzakon", KRAUM], 1);
+    let mut g = game_of(&["arzakon_retired", KRAUM], 1);
     perm(&mut g, Q, "Opposition Agent");
     let names = ["Thassa's Oracle", "Brainstorm", "Island", "Swamp", "Ponder", "Opt", "Plains", "Forest"];
     let h = Arc::new(ScriptHuman::from_fn(move |r: &Request| {
@@ -334,13 +334,13 @@ fn no_window_opens_once_the_game_is_over() {
         lands(&mut g, Q, "Island", 2, false);
         hand(&mut g, Q, &["Counterspell"]);
         let c = card(&g, "Night's Whisper");
-        let mut through = cast::cast_unstacked(&mut g, P, c).unwrap();
+        let through = sim_core::engine::stack::cast_begin(&mut g, P, c, sim_core::sym::intern("hand"), Ctx::default(), cast::WIN_IMP, vec![]).unwrap();
         if over {
             g.over = true;
         } else {
             g.player_mut(P).alive = false;
         }
-        assert!(!through.window(&mut g, P, c, cast::WIN_IMP, vec![]).unwrap());
+        assert!(sim_core::engine::stack::cast_finish(&mut g, P, through).unwrap().is_none());
         assert_eq!(asked.load(std::sync::atomic::Ordering::SeqCst), 0, "over {over}");
     }
 }
@@ -512,15 +512,15 @@ const CEDH_AND_OWNED: [&str; 15] = [
     "rograkh-silas-turbo-breach",
     "rograkh-thrasios-creature-combo",
     "sisay-legends-toolbox",
-    "arzakon",
+    "arzakon_retired",
     "captain_sisay",
-    "jin_gitaxias",
+    "jin_gitaxias_retired",
     "lurrus",
-    "mikaeus",
+    "mikaeus_retired",
     "molecule_man",
     "noctis",
     "tymna_esior",
-    "zirda",
+    "loot_retired",
 ];
 
 /// For every two-card line of those decks and every counterspell of theirs that hits only one of its two parts: the part
@@ -557,11 +557,16 @@ fn a_counter_that_hits_one_part_of_a_line_is_used_on_it() {
             for &(ctr, qkey) in &counters {
                 let probe = game_of(&[pkey, qkey], 1);
                 let hit = |c: CardId| !db.get(c).land && stack::counter_ok(&probe, ctr, c);
-                let (x, y) = match (hit(a), hit(b)) {
-                    (true, false) => (a, b),
-                    (false, true) => (b, a),
+                let (x, y, other) = match (hit(a), hit(b)) {
+                    (true, false) => (a, b, 1),
+                    (false, true) => (b, a, 0),
                     _ => continue,
                 };
+                // (with another card of the list for that part that the counter does hit, this is no line it hits in one
+                // part only: which of the two `part` found is the list's order)
+                if cards.iter().any(|&c| cmb.groups[other].iter().any(|n| *n == name(c)) && hit(c)) {
+                    continue;
+                }
                 let board = |y_out: bool| {
                     let mut g = game_of(&[pkey, qkey], 1);
                     lands(&mut g, Q, "Command Tower", 6, false);
@@ -708,6 +713,8 @@ fn a_caster_who_leaves_mid_cast_resolves_nothing() {
     let c = hand(&mut g, P, &["Brainstorm"])[0];
     let hand_before = g.player(P).library.len();
     assert!(parts::pay_spell(&mut g, P, c, 0, "U", false).unwrap());
+    // (the AI would not make a cast that kills it: this one is made for it)
+    g.cleared = Some(c);
     let _ = cast::cast_card(&mut g, P, c, "hand", Ctx::default()).unwrap();
     assert!(!g.player(P).alive);
     assert!(g.stack.is_empty());
@@ -720,7 +727,6 @@ fn x_with_a_counter_doubler_enters_with_twice_the_counters() {
     let mut g = game_of(&[KRAUM, SISAY], 1);
     perm(&mut g, P, "Doubling Season");
     let c = hand(&mut g, P, &["Walking Ballista"])[0];
-    g.last_x = 6; // the {X}{X} mana a cast with X = 3 leaves here
     let _ = cast::cast_card(&mut g, P, c, "hand", Ctx { x: 3, ..Ctx::default() }).unwrap();
     let m = g.player(P).perms.iter().copied().find(|&m| g.perm(m).name == "Walking Ballista").unwrap();
     assert_eq!(g.perm(m).plus, 6);
@@ -737,7 +743,6 @@ fn angels_grace_on_the_stack_cannot_be_copied_by_a_spell() {
     let twincast = hand(&mut g, Q, &["Twincast"])[0];
     assert!(
         !cast::cast_card(&mut g, Q, twincast, "hand", Ctx::default())
-            .map(sim_core::engine::cast::CastOutcome::resolved)
             .unwrap()
     );
     let brainstorm = card(&g, "Brainstorm");
@@ -746,7 +751,6 @@ fn angels_grace_on_the_stack_cannot_be_copied_by_a_spell() {
     g.stack.push(it);
     assert!(
         cast::cast_card(&mut g, Q, twincast, "hand", Ctx::default())
-            .map(sim_core::engine::cast::CastOutcome::resolved)
             .unwrap(),
         "the control: Brainstorm can be copied"
     );

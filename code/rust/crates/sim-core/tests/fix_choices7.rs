@@ -136,7 +136,9 @@ fn answers_at(
         }
         let c = hand(&mut g, Q, &[answer])[0];
         lands(&mut g, Q, land, n, false);
-        assert_eq!(mana::cost_of(&g, Q, c).total() as usize, price, "{answer} under {changers:?}");
+        // (a split card is priced as the half cast: in the hand the card has both halves' colours, CR 709.4)
+        let spell = if answer == "Wear // Tear" { sim_core::impls::faces::face(&g, "Wear") } else { c };
+        assert_eq!(mana::cost_of(&g, Q, spell).total() as usize, price, "{answer} under {changers:?}");
         run(&mut g, c);
         let held = g.player(Q).hand.contains(&c);
         let left = g.player(Q).lands.iter().filter(|&&l| !g.perm(l).tapped).count();
@@ -246,7 +248,7 @@ fn after_any_free_play_the_card_is_in_one_zone() {
         for from in ["hand", "exile", "mgy", "held"] {
             for how in MEETS {
                 for seed in 1..3 {
-                    let mut g = game_of(&[SISAY, KRAUM, "jin_gitaxias", "krenko-mono-red-goblins"], seed);
+                    let mut g = game_of(&[SISAY, KRAUM, "jin_gitaxias_retired", "krenko-mono-red-goblins"], seed);
                     let c = card(&g, name);
                     for p in &mut g.players {
                         p.library.retain(|&x| x != c);
@@ -270,10 +272,10 @@ fn after_any_free_play_the_card_is_in_one_zone() {
                     let went = if !cast::pay_free(&mut g, P, c, zone).unwrap().ok() {
                         CastOutcome::NotCast
                     } else if from == "held" {
-                        cast::cast_held(&mut g, P, c, owner, ctx).unwrap()
+                        sim_core::testkit::parts::cast_held(&mut g, P, c, owner, ctx).unwrap()
                     } else {
                         let ctx = Ctx { owner: (owner != P).then_some(owner), ..ctx };
-                        cast::cast_card(&mut g, P, c, sim_core::sym::intern(zone), ctx).unwrap()
+                        cast::cast_outcome(&mut g, P, c, sim_core::sym::intern(zone), ctx).unwrap()
                     };
                     let z = zones_of(&g, c);
                     let right = if went.was_cast() {
@@ -322,9 +324,8 @@ fn a_creature_entering_in_response_does_not_change_what_was_spent_on_the_spell()
         lands(&mut g, Q, "Island", 2, false);
         let x = card(&g, "Freestrider Commando");
         cast::clear_mana_record(&mut g);
-        let mut through = cast::cast_unstacked(&mut g, P, x).unwrap();
-        assert!(through.resolves);
-        if !through.window(&mut g, P, x, 10.0, vec![]).unwrap() {
+        let through = sim_core::engine::stack::cast_begin(&mut g, P, x, sim_core::sym::intern("hand"), Ctx::default(), 10.0, vec![]).unwrap();
+        if sim_core::engine::stack::cast_finish(&mut g, P, through).unwrap().is_none() {
             continue;
         }
         let snake = g.player(P).perms.iter().any(|&m| name(&g, m) == "Mystic Snake");
@@ -770,7 +771,8 @@ fn one_grace_stops_a_win_and_the_second_is_kept() {
         hand(&mut g, q, &["Angel's Grace"]);
         lands(&mut g, q, "Plains", 1, false);
     }
-    let takes = sim_core::impls::line_check::Takes { who: vec![Q, R], alt: true, alt_who: vec![Q, R], outright: true };
+    let mut takes = sim_core::impls::line_check::Takes::default();
+    (takes.who, takes.alt, takes.alt_who, takes.outright) = (vec![Q, R], true, vec![Q, R], true);
     sim_core::ai::win_over(&mut g, P, &takes, "combo").unwrap();
     assert!(!g.over && g.player(Q).alive && g.player(R).alive);
     let held = [Q, R].iter().filter(|&&q| !g.player(q).hand.is_empty()).count();

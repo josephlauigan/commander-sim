@@ -77,7 +77,6 @@ fn castable_from_the_command_zone_with_w_u_b_and_four_colourless_lands() {
     assert!(pay_spell(&mut g, P0, c, gn, &pips, false).unwrap(), "seven lands pay it");
     assert!(
         sim_core::engine::cast::cast_card(&mut g, P0, c, "cmd", Ctx::default())
-            .map(sim_core::engine::cast::CastOutcome::resolved)
             .unwrap()
     );
     assert_eq!(perms_named(&g, P0, KARN).len(), 1, "Karn is on the battlefield");

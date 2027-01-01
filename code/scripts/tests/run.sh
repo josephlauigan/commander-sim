@@ -577,6 +577,9 @@ has "record goldfish: kills" '"kills": 490' "$tmp/rec/gf-base/goldfish.json"
 expect "test-select: unit tests" 0 bash -c 'cd "$1/../.." && python3 -m unittest discover -s code/scripts/tests -p test_select.py' _ "$scripts"
 expect "test-impact-gen: unit tests" 0 bash -c 'cd "$1/../.." && python3 -m unittest discover -s code/scripts/tests -p test_impact_gen.py' _ "$scripts"
 
+# engine-guard: the pre-commit hook, plan-approve and install.sh (python unittest; real git in throwaway repositories)
+expect "engine-guard: unit tests" 0 bash -c 'cd "$1/../.." && python3 -m unittest discover -s code/scripts/tests -p test_engine_guard.py' _ "$scripts"
+
 echo
 echo "$npass passed, $nfail failed"
 ((nfail == 0))

@@ -21,7 +21,7 @@ fn opp_casts(g: &mut Game, q: PlayerId, name: &str) -> bool {
     let c = hand(g, q, &[name])[0];
     let (generic, pips) = parts::cost_of(g, q, c);
     parts::pay(g, q, generic, &pips, false).unwrap();
-    engine::cast::cast_card(g, q, c, "hand", Ctx::default()).map(sim_core::engine::cast::CastOutcome::resolved).unwrap()
+    engine::cast::cast_card(g, q, c, "hand", Ctx::default()).unwrap()
 }
 
 #[test]

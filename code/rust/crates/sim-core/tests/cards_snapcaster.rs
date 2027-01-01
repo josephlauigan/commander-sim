@@ -249,7 +249,6 @@ fn a_countered_flashback_spell_is_exiled_not_put_in_the_graveyard() {
     pool(&mut g, P0, &[('B', 1)]);
     let c = card(&g, "Dark Ritual");
     let ok = cast::cast_card(&mut g, P0, c, sim_core::sym::intern("gy"), Ctx::default())
-        .map(sim_core::engine::cast::CastOutcome::resolved)
         .unwrap();
     assert!(!ok, "countered");
     assert!(in_exile(&g, P0, "Dark Ritual"), "exiled");
@@ -372,7 +371,6 @@ fn hexing_squelcher_makes_the_flashback_spell_uncounterable() {
     assert!(!stack::counterable(&g, &it), "spells you control can't be countered, the flashback cast too");
     lands(&mut g, P0, "Island", 2, false);
     let ok = cast::cast_card(&mut g, P0, c, sim_core::sym::intern("gy"), Ctx::default())
-        .map(sim_core::engine::cast::CastOutcome::resolved)
         .unwrap();
     assert!(ok, "it resolved");
     assert!(in_exile(&g, P0, "Cyclonic Rift"), "exiled after resolving");

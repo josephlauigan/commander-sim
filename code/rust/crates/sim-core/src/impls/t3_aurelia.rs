@@ -5,7 +5,7 @@
 //! - Chance for Glory: your creatures gain indestructible; an extra turn you lose at the end of. Cast only for a win.
 //! - Trouble in Pairs: opponents' extra turns are skipped (`skips_extra_turn`, read by `turn::run_extra_turns`); the
 //!   draw on an opponent's two-creature attack at you, second draw or second spell each turn.
-//! - Wear // Tear: destroy an artifact or an enchantment; fused, both (the {W} paid as it resolves).
+//! - Wear // Tear: destroy an artifact or an enchantment; fused, both (the {W} paid as it is cast from the hand).
 //! - Angelic Skirmisher: each combat, first strike, vigilance or lifelink for your creatures until end of turn.
 //! - Battle Angels of Tyr: the three "more than each other player" rewards on combat damage (myriad is the engine's).
 //! - Bruna, the Fading Light: the cast trigger returns an Angel or Human creature card from your graveyard.
@@ -20,13 +20,13 @@
 //! - Sunforger: {R}{W}, unattach: cast a red or white instant with mana value 4 or less from the library, free.
 
 use crate::cards::{CardDb, Types};
-use crate::engine::cast::{cast_card, spell_targets};
+use crate::engine::cast::spell_targets;
 use crate::engine::combat::{can_block, first_strike, has_haste};
 use crate::engine::life::gain;
 use crate::engine::mana::{can_pay, pay};
 use crate::engine::removal::apply_removal;
 use crate::engine::stack::{ability_window, ability_window_card, trigger_window};
-use crate::engine::tutors::card_worth;
+use crate::engine::tutors::{card_worth, shuffle_library};
 use crate::engine::values::{epow, etgh, has_type, indestructible, once_per_turn, ptypes, pval, untargetable};
 use crate::engine::zones::{Enter, draw, enter, max_by, searchable};
 use crate::flow::Res;
@@ -194,6 +194,10 @@ fn weartear_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym>
         Some(split::FUSE) => vec![(split::WEAR, ctx.target), (split::TEAR, ctx.perms.first().copied())],
         Some(split::TEAR) => vec![(split::TEAR, ctx.target)],
         Some(split::WEAR) => vec![(split::WEAR, ctx.target)],
+        // two targets and no half named: fused
+        None if !ctx.perms.is_empty() => {
+            vec![(split::WEAR, ctx.target), (split::TEAR, ctx.perms.first().copied())]
+        }
         // no half named: by what the target is
         _ => vec![(
             if ctx.target.is_some_and(|t| live(g, t) && is_art(g, t)) { split::WEAR } else { split::TEAR },
@@ -348,7 +352,7 @@ fn angels_damage(g: &mut Game, src: Src, p: PlayerId, a: PermId, d: PlayerId, _d
     if most(g, &|g, q| crate::engine::values::hand_count(g, q)) {
         draw(g, p, 1, false)?;
     }
-    if most(g, &|g, q| g.player(q).lands.len()) {
+    if most(g, &|g, q| crate::impls::lands::count(g, q)) {
         crate::engine::zones::add_treasure(g, p, 1)?;
     }
     if most(g, &|g, q| g.player(q).life.max(0) as usize) {
@@ -455,7 +459,7 @@ fn fighter_level_up(g: &mut Game, src: PermId, p: PlayerId, level: i64) -> Res<b
     if !live(g, src) || owner(g, src) != p || class_level(g, src) != level - 1 || !can_pay(g, p, generic, "RW", false) {
         return Ok(false);
     }
-    if !pay(g, p, generic, "RW", false)?.checked() {
+    if !pay(g, p, generic, "RW", false)?.ok() {
         return Ok(false);
     }
     if ability_window(g, p, Some(src), &format!("level {level}"), None, None)? && live(g, src) {
@@ -486,11 +490,11 @@ fn fighter_blocks(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], d: Player
                     && !forced.contains(&b)
                     && !untargetable(g, b)
                     && can_block(g, b, a)
-                    && (epow(g, a) >= etgh(g, b) || g.perm(a).dt)
+                    && (epow(g, a) >= etgh(g, b) || crate::engine::combat::deathtouch_bites(g, a))
                     && !indestructible(g, b)
                     && (indestructible(g, a)
                         || (first_strike(g, a) && !first_strike(g, b))
-                        || (epow(g, b) < etgh(g, a) && !g.perm(b).dt))
+                        || (epow(g, b) < etgh(g, a) && !crate::engine::combat::deathtouch_bites(g, b)))
             })
             .collect();
         let Some(b) = max_by(&cands, |b| pval(g, b)) else { continue };
@@ -509,23 +513,22 @@ fn fighter_blocks(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], d: Player
 }
 
 // ================================================================== Gisela, Blade of Goldnight
+/// does `victim` control a Gisela that halves damage to them and theirs?
+pub fn has_gisela(g: &Game, victim: PlayerId) -> bool {
+    !g.hooks.is_empty()
+        && g.db.id(GISELA).is_some_and(|gc| {
+            g.player(victim)
+                .perms
+                .iter()
+                .any(|&m| live(g, m) && crate::engine::chars::abilities_on(g, m) && g.perm(m).cd == Some(gc))
+        })
+}
+
 /// damage n about to be dealt to player `victim` or a permanent they control, after every Gisela: doubled once per
 /// Gisela an opponent of theirs controls, half prevented (rounded up) once per Gisela they control. The affected
 /// player orders the replacements: halves first, then doubles.
 pub fn gisela_scale(g: &Game, victim: PlayerId, n: i32) -> i32 {
-    if n <= 0 || g.hooks.is_empty() {
-        return n;
-    }
-    let Some(gc) = g.db.id(GISELA) else { return n };
-    let (mut halve, mut double) = (0u32, 0u32);
-    for q in g.players.iter().filter(|q| q.alive) {
-        let k = q.perms.iter().filter(|&&m| live(g, m) && g.perm(m).cd == Some(gc)).count() as u32;
-        if q.id == victim {
-            halve += k;
-        } else {
-            double += k;
-        }
-    }
+    let (halve, double) = gisela_effects(g, victim);
     let mut n = n;
     if !g.unpreventable() {
         for _ in 0..halve {
@@ -533,6 +536,28 @@ pub fn gisela_scale(g: &Game, victim: PlayerId, n: i32) -> i32 {
         }
     }
     n.saturating_mul(1 << double.min(20))
+}
+
+/// Each independently applicable Gisela effect (CR 616.1).
+pub(crate) fn gisela_effects(g: &Game, victim: PlayerId) -> (u32, u32) {
+    if g.hooks.is_empty() {
+        return (0, 0);
+    }
+    let Some(gc) = g.db.id(GISELA) else { return (0, 0) };
+    let (mut halve, mut double) = (0u32, 0u32);
+    for q in g.players.iter().filter(|q| q.alive) {
+        let k = q
+            .perms
+            .iter()
+            .filter(|&&m| live(g, m) && crate::engine::chars::abilities_on(g, m) && g.perm(m).cd == Some(gc))
+            .count() as u32;
+        if q.id == victim {
+            halve += k;
+        } else {
+            double += k;
+        }
+    }
+    (halve, double)
 }
 
 // ================================================================== Iroas, God of Victory
@@ -611,7 +636,16 @@ fn stronghold_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     g.perm_mut(l).tapped = true;
-    if ability_window_card(g, p, g.perm(l).card(), "+2/+0, vigilance and haste", None, Some(m))? && live(g, m) {
+    let mut m = m;
+    if ability_window_card(
+        g,
+        p,
+        g.perm(l).card(),
+        "+2/+0, vigilance and haste",
+        None,
+        crate::engine::stack::aim(&mut m, crate::engine::stack::rule::creature),
+    )? && live(g, m)
+    {
         let x = g.perm_mut(m);
         x.eot_pt = (x.eot_pt.0 + 2, x.eot_pt.1);
         grant(g, m, "vigilance");
@@ -658,7 +692,16 @@ fn sunhome_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     g.perm_mut(l).tapped = true;
-    if ability_window_card(g, p, g.perm(l).card(), "double strike", None, Some(m))? && live(g, m) {
+    let mut m = m;
+    if ability_window_card(
+        g,
+        p,
+        g.perm(l).card(),
+        "double strike",
+        None,
+        crate::engine::stack::aim(&mut m, crate::engine::stack::rule::creature),
+    )? && live(g, m)
+    {
         grant(g, m, "double strike");
         crate::glog!(g, "    {} gains double strike (Sunhome)", g.perm(m).name);
     }
@@ -721,21 +764,27 @@ fn sunforger_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !live(g, src) || g.perm(src).attached.is_none() || !can_pay(g, p, 0, "RW", false) {
         return Ok(false);
     }
-    if !pay(g, p, 0, "RW", false)?.checked() {
+    if !pay(g, p, 0, "RW", false)?.ok() {
         return Ok(false);
     }
     g.perm_mut(src).attached = None; // the unattach is a cost
     if !ability_window(g, p, Some(src), "search for an instant and cast it", None, None)? {
         return Ok(true);
     }
+    if !g.player(p).library.contains(&c) {
+        return Ok(true);
+    }
+    let mut ctx = spell_targets(g, p, c, None);
+    if !crate::engine::cast::will_cast(g, p, c, "lib", "lib", &mut ctx)? {
+        shuffle_library(g, p); // not cast: it stays in the library
+        return Ok(true);
+    }
     let it = |_: &Game, x: CardId| x == c;
     let got = crate::engine::zones::search_cards(g, p, 1, "Sunforger", &it, &mut |_, cs| cs.to_vec())?;
     let Some(&c) = got.first() else { return Ok(true) };
-    g.last_x = 0;
-    let ctx = spell_targets(g, p, c, None);
     crate::glog!(g, "    {} casts {} without paying its mana cost (Sunforger)", pname(g, p), cname(g, c));
     let cast =
-        crate::engine::cast::pay_free_resolving(g, p, c, "lib")?.ok() && cast_card(g, p, c, "lib", ctx)?.was_cast();
+        crate::engine::cast::pay_free_resolving(g, p, c, "lib")?.ok() && crate::engine::cast::cast_outcome(g, p, c, "lib", ctx)?.was_cast();
     // not cast (forbidden, a cost increase unpaid, no target): the card stays in the library (the search shuffled it)
     if !cast {
         g.player_mut(p).library.push(c);
@@ -752,7 +801,9 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     c.attack = Some(trouble_attack);
     c.draw = Some(trouble_draw);
     c.cast = Some(trouble_cast);
-    r.card(db, "Wear // Tear")?.resolve = Some(weartear_resolve);
+    for name in ["Wear // Tear", "Wear", "Tear"] {
+        r.card(db, name)?.resolve = Some(weartear_resolve);
+    }
     r.card(db, "Angelic Skirmisher")?.each_combat = Some(skirmisher_combat);
     let c = r.card(db, "Odric, Lunarch Marshal")?;
     c.each_combat = Some(odric_combat);

@@ -4,6 +4,7 @@ Opponent pool deck — **Tier 4: Low Bracket 4**. Axis: Vampire tribal aggro.
 
 - **Commander:** Edgar Markov
 - **Color identity:** White, Black, Red
+- **Bracket:** 4 under Wizards' 2026-12-14 Brackets update: two-card combos, which Bracket 3 does not allow: Exquisite Blood or Bloodthirsty Conqueror with Sanguine Bond, Vito or Marauding Blight-Priest.
 - **Game Changers (2):** Bolas's Citadel, Teferi's Protection
 - **Combos:** A life-gain drain and a life-loss gain loop for any life change: Sanguine Bond, Vito, Thorn of the Dusk Rose or Marauding Blight-Priest with Exquisite Blood or Bloodthirsty Conqueror. Bloodletter of Aclazotz doubles every point of it on its own turn.
 - **Lands:** 35 (22 nonbasic + 13 basic)

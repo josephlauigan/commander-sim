@@ -197,7 +197,9 @@ fn defiler_draws_on_a_blue_permanent_spell_and_the_life_buys_a_blue_mana() {
     assert_eq!(cost_of(&g, P0, c), (3, String::new()), "{{U}} less with the life");
     let life = g.player(P0).life;
     let n = g.player(P0).hand.len();
-    cast_paid(&mut g, P0, "Aven Fisher");
+    g.player_mut(P0).hand.push(c);
+    assert!(brain::pay_x(&mut g, P0, c, 0, 1, false).unwrap());
+    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     assert!(has_perm(&g, P0, "Aven Fisher"));
     assert_eq!(g.player(P0).life, life - 2);
     assert_eq!(g.player(P0).hand.len(), n + 1, "drew a card");

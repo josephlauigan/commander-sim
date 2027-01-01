@@ -19,7 +19,7 @@ const Q: PlayerId = PlayerId(1);
 const R: PlayerId = PlayerId(2);
 const S: PlayerId = PlayerId(3);
 const KR: &str = "kraum-tymna-blue-breach-midrange";
-const JIN: &str = "jin_gitaxias";
+const JIN: &str = "jin_gitaxias_retired";
 const CHU: &str = "chulane-bant-value-combo";
 const BRAGO: &str = "brago-azorius-blink-control";
 const YW: &str = "yawgmoth-mono-black-aristocrats";
@@ -230,7 +230,7 @@ fn random_boards_follow_the_rules_of_combat_damage() {
         let mut pairs: Vec<(Body, Option<Body>)> =
             (0..1 + rng.below(5)).map(|_| (roll(&mut rng), (rng.below(3) > 0).then(|| roll(&mut rng)))).collect();
         let start = if rng.below(4) == 0 { 1 + rng.below(12) as i32 } else { 40 };
-        let mut g = seats(&["arzakon", KR, KRENKO]);
+        let mut g = seats(&["arzakon_retired", KR, KRENKO]);
         g.player_mut(Q).life = start;
         let ms: Vec<(PermId, Option<PermId>)> =
             pairs.iter().map(|(a, b)| (spawn(&mut g, P, a), b.as_ref().map(|b| spawn(&mut g, Q, b)))).collect();
@@ -268,11 +268,10 @@ fn random_boards_follow_the_rules_of_combat_damage() {
 /// combat damage is dealt at once (CR 510.2): a 5/5 trampler and its 5/1 blocker kill each other and 4 go to the player,
 /// with and without a first striker elsewhere in the combat
 #[test]
-#[ignore = "adv4: a trampler that dies loses the damage past its blocker, open"]
 fn a_trampler_that_dies_in_the_step_still_tramples_over() {
     let mut seen = vec![];
     for other in [false, true] {
-        let mut g = seats(&["arzakon", KR]);
+        let mut g = seats(&["arzakon_retired", KR]);
         let (a, b) = (body(&mut g, P, 5, 5), body(&mut g, Q, 5, 1));
         give(&mut g, a, "trample");
         let mut atk = vec![a];
@@ -290,17 +289,16 @@ fn a_trampler_that_dies_in_the_step_still_tramples_over() {
 
 /// Hercules counts the damage each step dealt to him, not the power of a creature that struck in the other step
 #[test]
-#[ignore = "adv4: Hercules counts damage not yet dealt, open"]
 fn hercules_counts_first_strike_damage_once() {
     // Hercules strikes first (3 damage to a 5/4): the 5/4 has dealt him nothing yet, so he has no counters when it kills him
-    let mut g = seats(&["arzakon", KR]);
+    let mut g = seats(&["arzakon_retired", KR]);
     let h = perm(&mut g, Q, "Hercules, Olympian Hero");
     give(&mut g, h, "first strike");
     let a = body(&mut g, P, 5, 4);
     fight(&mut g, &[a], &[(a, h)]);
     assert!(!g.perm(h).on_bf, "a 3/3 dealt 5 damage dies: {} counters", g.perm(h).plus);
     let marks = |first: bool| {
-        let mut g = seats(&["arzakon", KR]);
+        let mut g = seats(&["arzakon_retired", KR]);
         let h = perm(&mut g, Q, "Hercules, Olympian Hero");
         let a = body(&mut g, P, 1, 30);
         if first {
@@ -316,9 +314,8 @@ fn hercules_counts_first_strike_damage_once() {
 
 /// CR 702.2c, 702.19b: with deathtouch one damage is lethal, so a 5/5 trampler sends 4 past a 3/3 blocker
 #[test]
-#[ignore = "adv4: trample ignores deathtouch, open"]
 fn deathtouch_and_trample_assign_one() {
-    let mut g = seats(&["arzakon", KR]);
+    let mut g = seats(&["arzakon_retired", KR]);
     let (a, b) = (body(&mut g, P, 5, 5), body(&mut g, Q, 3, 3));
     give(&mut g, a, "trample");
     g.perm_mut(a).dt = true;
@@ -329,9 +326,8 @@ fn deathtouch_and_trample_assign_one() {
 /// a double striker attacks a planeswalker its first strike kills: it is still attacking that planeswalker, not the
 /// player, so the regular step deals nothing (CR 506.4c, 510.1b)
 #[test]
-#[ignore = "adv4: the second strike goes to the player, open"]
 fn a_double_striker_that_killed_its_planeswalker_does_not_hit_the_player() {
-    let mut g = seats(&["arzakon", KR]);
+    let mut g = seats(&["arzakon_retired", KR]);
     let w = perm(&mut g, Q, "Karn, the Great Creator");
     g.perm_mut(w).loyalty = Some(3);
     let a = body(&mut g, P, 4, 4);
@@ -344,16 +340,17 @@ fn a_double_striker_that_killed_its_planeswalker_does_not_hit_the_player() {
 
 /// the same with two attackers: the first striker kills the planeswalker, the other one was attacking it too
 #[test]
-#[ignore = "adv4: damage for a dead planeswalker goes to the player, open"]
 fn a_regular_attacker_whose_planeswalker_died_to_first_strike_deals_nothing() {
-    let mut g = seats(&["arzakon", KR]);
+    let mut g = seats(&["arzakon_retired", KR]);
     let w = perm(&mut g, Q, "Karn, the Great Creator");
     g.perm_mut(w).loyalty = Some(5);
     let (a, b) = (body(&mut g, P, 3, 3), body(&mut g, P, 4, 4));
     give(&mut g, a, "first strike");
     assert_eq!(combat::walker_attacks(&g, P, &[a, b], Q, &[]).len(), 2, "control: both attack Karn");
     g.perm_mut(a).eot_pt = (3, 0); // pumped after the declaration: it kills Karn alone
-    assert_eq!(combat::walker_attacks(&g, P, &[a, b], Q, &[]).len(), 2, "control: still both");
+    assert_eq!(combat::walker_attacks(&g, P, &[a, b], Q, &[]), vec![(a, w)], "the AI keeps the other off Karn");
+    attacks_as(&mut g, &[]); // so a person declares both at Karn
+    g.human_walker_atk = vec![(a, w), (b, w)];
     fight(&mut g, &[a, b], &[]);
     assert_eq!(g.player(Q).life, 40);
 }
@@ -382,11 +379,10 @@ fn attacks_as(g: &mut Game, at: &'static [&'static str]) -> Arc<ScriptHuman> {
 /// first-strike damage is one step for the whole combat: Drana hits R before a creature attacking Q deals its damage,
 /// whichever defender comes first (CR 510.4)
 #[test]
-#[ignore = "adv4: the damage steps run defender by defender, open"]
 fn first_strike_is_one_step_for_every_defender() {
     let mut seen = vec![];
     for at in [&["Krenko", "Kraum"], &["Kraum", "Krenko"]] {
-        let mut g = seats(&["mikaeus", KR, KRENKO]);
+        let mut g = seats(&["mikaeus_retired", KR, KRENKO]);
         let d = perm(&mut g, P, "Drana, Liberator of Malakir");
         let t = body(&mut g, P, 3, 3);
         for m in [d, t] {
@@ -404,9 +400,8 @@ fn first_strike_is_one_step_for_every_defender() {
 
 /// Teferi's Protection between the steps phases the blocker out: it deals and is dealt no regular damage (CR 506.4)
 #[test]
-#[ignore = "adv4: a phased blocker still fights, open"]
 fn a_blocker_phased_out_between_the_steps_fights_no_more() {
-    let mut g = seats(&["mikaeus", KR, KRENKO]);
+    let mut g = seats(&["mikaeus_retired", KR, KRENKO]);
     let d = perm(&mut g, P, "Drana, Liberator of Malakir");
     let a = body(&mut g, P, 3, 3);
     let b = body(&mut g, Q, 9, 9);
@@ -432,9 +427,8 @@ fn a_blocker_phased_out_between_the_steps_fights_no_more() {
 
 /// Pariah: the creature that takes the first-strike damage dies before the regular step, whose damage reaches the player
 #[test]
-#[ignore = "adv4: redirected damage is judged after the second step, open"]
 fn a_pariah_dies_between_the_steps() {
-    let mut g = seats(&["arzakon", "light-paws-aura-voltron"]);
+    let mut g = seats(&["arzakon_retired", "light-paws-aura-voltron"]);
     let host = body(&mut g, Q, 1, 2);
     g.attach_to = Some(host);
     let aura = perm(&mut g, Q, "Pariah");
@@ -449,9 +443,8 @@ fn a_pariah_dies_between_the_steps() {
 
 /// CR 510.3: after first-strike damage the players get priority before the regular damage
 #[test]
-#[ignore = "adv4: no priority between the damage steps, open"]
 fn a_person_gets_priority_between_the_damage_steps() {
-    let mut g = seats(&["arzakon", KR]);
+    let mut g = seats(&["arzakon_retired", KR]);
     let a = body(&mut g, P, 2, 2);
     give(&mut g, a, "double strike");
     lands(&mut g, Q, "Plains", 1, false);
@@ -476,7 +469,7 @@ fn a_person_gets_priority_between_the_damage_steps() {
 
 #[test]
 fn each_step_triggers_once_and_counts_commander_damage() {
-    let mut g = seats(&["arzakon", KR, KRENKO]);
+    let mut g = seats(&["arzakon_retired", KR, KRENKO]);
     let a = perm(&mut g, P, "Drana, Liberator of Malakir");
     g.perm_mut(a).is_cmd = true;
     give(&mut g, a, "double strike");
@@ -488,7 +481,7 @@ fn each_step_triggers_once_and_counts_commander_damage() {
 
 #[test]
 fn a_first_striker_strikes_once_and_the_others_after_it() {
-    let mut g = seats(&["arzakon", KR, KRENKO]);
+    let mut g = seats(&["arzakon_retired", KR, KRENKO]);
     let a = body(&mut g, P, 3, 3);
     give(&mut g, a, "first strike");
     let b = body(&mut g, P, 2, 2);
@@ -498,7 +491,7 @@ fn a_first_striker_strikes_once_and_the_others_after_it() {
 
 #[test]
 fn a_defender_dead_in_the_first_step_ends_its_combat() {
-    let mut g = seats(&["arzakon", KR, KRENKO]);
+    let mut g = seats(&["arzakon_retired", KR, KRENKO]);
     g.player_mut(Q).life = 3;
     let (a, b) = (body(&mut g, P, 3, 3), body(&mut g, P, 2, 2));
     let block = body(&mut g, Q, 9, 9);
@@ -541,7 +534,6 @@ fn rings() -> Game {
 
 /// Angel's Grace cast by a person in the loop's window: they can't lose the game this turn
 #[test]
-#[ignore = "adv4: win_over ignores every answer but a locked life total, open"]
 fn a_persons_angels_grace_in_the_loop_window_saves_them() {
     let mut g = rings();
     hand(&mut g, R, &["Angel's Grace"]);
@@ -555,7 +547,6 @@ fn a_persons_angels_grace_in_the_loop_window_saves_them() {
 
 /// the drain loop asks before it is shortened: the person exiles the creature that feeds it
 #[test]
-#[ignore = "adv4: the drain goes on after its feeder is exiled in the window, open"]
 fn a_person_who_removes_the_feeder_stops_the_drain() {
     let mut g = four(YW);
     ps(&mut g, &["Vito, Thorn of the Dusk Rose", "Bloodthirsty Conqueror"]);
@@ -569,7 +560,6 @@ fn a_person_who_removes_the_feeder_stops_the_drain() {
 
 /// before a loop runs, `interrupted` lets each opponent answer a piece with removal: a person chooses whether to
 #[test]
-#[ignore = "adv4: a combo's removal window casts a person's card without asking, open"]
 fn a_persons_removal_is_not_cast_for_them() {
     let mut cast = vec![];
     for (key, line, names) in [
@@ -600,9 +590,8 @@ fn a_persons_removal_is_not_cast_for_them() {
 
 /// a 0/3 with deathtouch deals no damage, so it kills nothing (CR 702.2b)
 #[test]
-#[ignore = "adv4: a 0-power deathtoucher kills, open"]
 fn deathtouch_without_damage_kills_nothing() {
-    let mut g = seats(&["arzakon", KR]);
+    let mut g = seats(&["arzakon_retired", KR]);
     let (a, b) = (body(&mut g, P, 4, 4), body(&mut g, Q, 0, 3));
     g.perm_mut(b).dt = true;
     fight(&mut g, &[a], &[(a, b)]);
@@ -637,7 +626,6 @@ fn a_person_is_asked_once_before_the_drain_loop() {
 /// Aluren's casts are free, but the loop makes no mana: Finale of Devastation for X = 10 gives +10/+10, and one unblocked
 /// attacker does not take an opponent from 40
 #[test]
-#[ignore = "adv4: draw_finish never compares Finale's damage with life, open"]
 fn a_finale_for_ten_does_not_kill_from_forty_with_one_attacker_each() {
     let mut g = four(CHU);
     ps(&mut g, &["Aluren", "Chulane, Teller of Tales"]);
@@ -654,7 +642,6 @@ fn a_finale_for_ten_does_not_kill_from_forty_with_one_attacker_each() {
 
 /// Craterhoof's attackers trample over blockers, whose toughness counts
 #[test]
-#[ignore = "adv4: draw_finish ignores blockers' toughness, open"]
 fn craterhoof_counts_the_blockers_it_tramples_over() {
     let mut g = four(CHU);
     ps(&mut g, &["Aluren", "Chulane, Teller of Tales"]);
@@ -671,12 +658,12 @@ fn craterhoof_counts_the_blockers_it_tramples_over() {
     for q in [Q, R, S] {
         body(&mut g, q, 0, 300);
     }
-    assert_eq!(show(&g, "Aluren + Chulane"), "-", "a 0/300 stops each attacker");
+    // five attackers, one 0/300 each: every blocker stops one attacker only, so two opponents still die
+    assert_eq!(show(&g, "Aluren + Chulane"), "12", "a 0/300 stops one attacker");
 }
 
 /// Solitary Confinement on one opponent (shroud, damage prevented): the loop is offered and takes the other two
 #[test]
-#[ignore = "adv4: the drain counts a shrouded player, open"]
 fn the_drain_starts_at_an_opponent_it_can_reach() {
     let mut g = four(YW);
     ps(&mut g, &["Sanguine Bond", "Exquisite Blood", "Goblin Bombardment"]);
@@ -690,7 +677,6 @@ fn the_drain_starts_at_an_opponent_it_can_reach() {
 /// Urza's {5} casts cards from exile for nothing; a coloured card in hand still costs its coloured mana, which the loop
 /// does not make
 #[test]
-#[ignore = "adv4: urza_reservoir counts coloured cards in hand as free, open"]
 fn the_reservoir_does_not_count_a_hand_it_cannot_pay_for() {
     let mut g = four(JIN);
     ps(&mut g, &["Rings of Brighthearth", "Basalt Monolith", "Urza, Lord High Artificer", "Aetherflux Reservoir"]);
@@ -749,7 +735,6 @@ const DEADEYE: &str = "Peregrine Drake + Deadeye";
 
 /// Treasures, Food, Clues and Blood are permanents too
 #[test]
-#[ignore = "adv4: steal_finish leaves Treasures, open"]
 fn the_agent_loop_takes_the_token_artifacts() {
     let mut g = agent();
     zones::add_treasure(&mut g, Q, 3).unwrap();
@@ -760,7 +745,6 @@ fn the_agent_loop_takes_the_token_artifacts() {
 
 /// Hexing Squelcher gives the others "ward, pay 2 life": the Agent takes the Squelcher first, for 2 life in all
 #[test]
-#[ignore = "adv4: steal_finish pays Hexing Squelcher's ward each time, open"]
 fn the_agent_loop_does_not_pay_a_ward_it_can_remove() {
     let mut g = agent();
     for _ in 0..15 {
@@ -774,7 +758,6 @@ fn the_agent_loop_does_not_pay_a_ward_it_can_remove() {
 
 /// an Aura stays on its creature when its controller changes (CR 303.4e)
 #[test]
-#[ignore = "adv4: a control change detaches an Aura, open"]
 fn a_stolen_aura_stays_attached() {
     let mut g = agent();
     let elf = perm(&mut g, Q, "Llanowar Elves");
@@ -801,9 +784,10 @@ fn the_agent_loop_lists_and_the_rest_of_the_turn() {
     let pl = g.player(P);
     let both: Vec<_> = pl.perms.iter().filter(|m| pl.lands.contains(m)).collect();
     assert!(both.is_empty(), "listed twice: {both:?}");
-    assert!(
-        theirs.iter().chain([&own]).all(|&m| g.perm(m).owner == P && (pl.perms.contains(&m) || pl.lands.contains(&m)))
-    );
+    assert!(theirs.iter().all(|&m| g.perm(m).owner == P && (pl.perms.contains(&m) || pl.lands.contains(&m))));
+    // (p's own Mind Stone came back with the rest; the AI may then sacrifice it to draw with the mana to spare)
+    let stone = card(&g, "Mind Stone");
+    assert!(g.perm(own).owner == P && pl.perms.contains(&own) || pl.gy.contains(&stone));
     assert_eq!(pl.mana.total(), 0, "the mana is gone at the end of the turn");
     assert!(pl.alive && alive(&g) == [true; 3] && !g.over);
 }
@@ -826,7 +810,6 @@ fn the_agent_loop_takes_what_it_can_target() {
 
 /// CR 800.4a: when P leaves, what P only controlled goes back; when its owner leaves, it leaves too
 #[test]
-#[ignore = "adv4: eliminate keeps stolen permanents with the wrong player, open"]
 fn stolen_permanents_follow_their_owner_when_a_player_leaves() {
     let mut bad = vec![];
     for who in ["thief", "owner"] {
@@ -852,7 +835,7 @@ fn stolen_permanents_follow_their_owner_when_a_player_leaves() {
 // ================================================================== lands that change hands
 #[test]
 fn lands_are_listed_once_through_every_change_of_control() {
-    let mut g = four("arzakon");
+    let mut g = four("arzakon_retired");
     let l = lands(&mut g, Q, "Forest", 1, false)[0];
     let at = |g: &Game| -> Vec<(u8, usize, usize)> {
         g.players
@@ -883,9 +866,9 @@ fn lands_are_listed_once_through_every_change_of_control() {
 
 /// a creature land that changed hands while it was animated is still that land when the turn ends
 #[test]
-#[ignore = "adv4: a stolen animated land never reverts, open"]
+#[ignore = "adv4: after the copy-effects branch"]
 fn a_stolen_animated_land_becomes_a_land_again() {
-    let mut g = four("arzakon");
+    let mut g = four("arzakon_retired");
     let l = lands(&mut g, Q, "Mishra's Factory", 1, false)[0];
     let m = sim_core::impls::lands::animate(&mut g, Q, l, 2, 2, &[], false);
     control::gain_control(&mut g, P, m, control::Duration::Permanent);
@@ -928,7 +911,7 @@ fn every_creature_half_is_sacrificed_to_break_the_drain() {
     let mut g = endless(&["Sanguine Bond", "Exquisite Blood", "Goblin Bombardment"]);
     token(&mut g, P, 1);
     start(&mut g);
-    assert_eq!((g.over, g.winner, g.wintype), (true, None, Some("timeout")));
+    assert_eq!((g.over, g.winner, g.wintype), (true, None, Some("draw")));
 }
 
 #[test]
@@ -954,12 +937,11 @@ fn a_drawn_game_leaves_nobody_out_that_was_in() {
     assert!(g.over && g.winner.is_none() && g.player(P).alive && g.player(Q).alive);
     // (the turn loop stops there, and declares nobody afterwards)
     life::check_state(&mut g).unwrap();
-    assert_eq!((g.winner, g.wintype), (None, Some("timeout")));
+    assert_eq!((g.winner, g.wintype), (None, Some("draw")));
 }
 
 /// Veil of Summer gives hexproof from black: Sanguine Bond can't target that player
 #[test]
-#[ignore = "adv4: the drain ignores Veil of Summer, open"]
 fn a_black_drain_cannot_target_a_player_under_veil_of_summer() {
     let mut g = seats(&[YW, KR]);
     ps(&mut g, &["Sanguine Bond"]);

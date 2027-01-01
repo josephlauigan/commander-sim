@@ -264,7 +264,7 @@ fn uthros_stations_with_a_creature_and_taps_for_each_artifact_at_twelve() {
     let mut g = urza();
     let l = lands(&mut g, P0, "Uthros, Titanic Godcore", 1, false)[0];
     let f = g.registry.get(card(&g, "Uthros, Titanic Godcore")).copied().unwrap();
-    assert_eq!((f.dyn_mana_land.unwrap())(&g, P0, l), 1);
+    assert_eq!(sim_core::cardcode::dyn_mana_land(&g, P0, l), Some(1));
     let big = token(&mut g, P0, 12);
     g.active = Some(P0);
     g.step = Step::Main2;
@@ -276,7 +276,7 @@ fn uthros_stations_with_a_creature_and_taps_for_each_artifact_at_twelve() {
     for n in ["Sol Ring", "Ornithopter", "Mox Opal", "Arcane Signet"] {
         perm(&mut g, P0, n);
     }
-    assert_eq!((f.dyn_mana_land.unwrap())(&g, P0, l), 3, "four artifacts, less the {{U}} it costs");
+    assert_eq!(sim_core::cardcode::dyn_mana_land(&g, P0, l), Some(3), "four artifacts, less the {{U}} it costs");
 }
 
 // ------------------------------------------------------------------ Entomb
@@ -441,11 +441,13 @@ fn hullbreaker_horror_loops_free_artifacts_with_urza() {
     hand(&mut g, P0, &["Mox Opal"]);
     assert!(!combos::ready(&g, P0, i), "no Urza, no Sol Ring");
     perm(&mut g, P0, "Urza, Lord High Artificer");
-    // (the deck's Ballista has X = 0 when Urza's {5} finds it, and the One Ring may be found after it: no sure finisher)
-    assert!(!combos::ready(&g, P0, i));
+    // (the deck's Ballista has X = 0 when Urza's {5} finds it, and the One Ring may be found after it: no sure finisher,
+    // so the line is the random loop of the {5}, offered at its odds)
+    let odds = |g: &Game| combos::all()[i].takes.unwrap()(g, P0).chance;
+    assert!(combos::ready(&g, P0, i) && odds(&g).is_some_and(|c| c > 0.0 && c < 1.0), "{:?}", odds(&g));
     let oracle = card(&g, "Thassa's Oracle");
     g.player_mut(P0).library.push(oracle);
-    assert!(combos::ready(&g, P0, i));
+    assert!(combos::ready(&g, P0, i) && odds(&g).is_none(), "certain with the Oracle");
 }
 
 #[test]

@@ -21,7 +21,6 @@ fn unsummon(g: &mut Game, m: PermId) {
     let c = hand(g, P0, &[UNSUMMON])[0];
     assert!(
         cast::cast_card(g, P0, c, "hand", Ctx { target: Some(m), ..Ctx::default() })
-            .map(sim_core::engine::cast::CastOutcome::resolved)
             .unwrap()
     );
 }
@@ -221,6 +220,13 @@ fn an_opponents_commander_goes_to_the_command_zone_and_keeps_its_tax() {
     assert_eq!(g.player(P1).tax_of(cmd), 2);
 }
 
+/// P0 casts Unsummon at a target that is illegal as it resolves: it does not resolve (CR 608.2b) and goes to the graveyard
+fn fizzled_unsummon(g: &mut Game, m: PermId) {
+    let c = hand(g, P0, &[UNSUMMON])[0];
+    assert!(!cast::cast_card(g, P0, c, "hand".into(), Ctx { target: Some(m), ..Ctx::default() }).unwrap());
+    assert!(gy_names(g, P0).contains(&UNSUMMON.to_string()));
+}
+
 // ------------------------------------------------------------------ (6) illegal targets: the spell fizzles
 #[test]
 fn it_fizzles_on_a_shroud_or_hexproof_creature() {
@@ -229,12 +235,12 @@ fn it_fizzles_on_a_shroud_or_hexproof_creature() {
     let k = perm(&mut g, P1, "Kaervek the Merciless");
     let greaves = perm(&mut g, P1, "Lightning Greaves");
     g.perm_mut(greaves).attached = Some(k);
-    unsummon(&mut g, k);
+    fizzled_unsummon(&mut g, k);
     assert!(g.perm(k).on_bf, "shroud: Greaves stops the bounce");
     // hexproof
     let mut g = tbl();
     let c = perm(&mut g, P1, "Sylvan Caryatid");
-    unsummon(&mut g, c);
+    fizzled_unsummon(&mut g, c);
     assert!(g.perm(c).on_bf, "hexproof: an opponent's spell cannot target it");
 }
 

@@ -60,7 +60,7 @@ fn has(g: &Game) -> (usize, usize, usize, u32, usize, i32) {
 /// the card cast from P's hand by a path that pays nothing but the mana (here none): a free cast, a card's own cast
 fn bare_cast(g: &mut Game, name: &str) -> (CastOutcome, CardId) {
     let c = hand(g, P, &[name])[0];
-    (cast::cast_card(g, P, c, "hand", Ctx::default()).unwrap(), c)
+    (cast::cast_outcome(g, P, c, sim_core::sym::intern("hand"), Ctx::default()).unwrap(), c)
 }
 
 /// every card of the decks with a mandatory additional cost, with what it can take and the deck that plays it
@@ -70,20 +70,20 @@ const COSTS: [(&str, &str, &str); 20] = [
     ("Village Rites", "Memnite", "teysa-orzhov-aristocrats"),
     ("Corrupted Conviction", "Memnite", "teysa-orzhov-aristocrats"),
     ("Ritual of the Machine", "Memnite", "lurrus"),
-    ("Diabolic Intent", "Memnite", "mikaeus"),
-    ("Lash of the Balrog", "Memnite", "mikaeus"),
+    ("Diabolic Intent", "Memnite", "mikaeus_retired"),
+    ("Lash of the Balrog", "Memnite", "mikaeus_retired"),
     ("Eldritch Evolution", "Llanowar Elves", "captain_sisay"),
     ("Natural Order", "Llanowar Elves", "captain_sisay"),
     ("Deadly Dispute", "Sol Ring", "teysa-orzhov-aristocrats"),
-    ("Tinker", "Sol Ring", "arzakon"),
+    ("Tinker", "Sol Ring", "arzakon_retired"),
     ("Rite of Oblivion", "Sol Ring", "teysa-orzhov-aristocrats"),
-    ("Bone Shards", "Memnite", "mikaeus"),
+    ("Bone Shards", "Memnite", "mikaeus_retired"),
     ("Deprive", "Island", "tatyova-simic-landfall"),
     ("Harrow", "Forest", "lord-windgrace-jund-lands"),
     ("New Blood", "Vampire Nighthawk", "edgar-markov-mardu-vampires"),
     ("Champions of the Perfect", "Llanowar Elves", "lathril-golgari-elves"),
-    ("Unexpected Windfall", "Mountain card", "zirda"),
-    ("Big Score", "Mountain card", "zirda"),
+    ("Unexpected Windfall", "Mountain card", "loot_retired"),
+    ("Big Score", "Mountain card", "loot_retired"),
     ("Louisoix's Sacrifice", "Captain Sisay", "rograkh-thrasios-creature-combo"),
 ];
 
@@ -108,6 +108,14 @@ fn every_cast_path_pays_the_additional_cost() {
     for (name, what, deck) in COSTS {
         let mut g = board(deck);
         give(&mut g, what);
+        // it needs its target too (CR 601.2c): a creature to take, a spell to counter
+        match name {
+            "Ritual of the Machine" => {
+                ready_perm(&mut g, Q, "Serra Angel");
+            }
+            "Deprive" | "Louisoix's Sacrifice" => spell_item(&mut g, Q, "Sol Ring"),
+            _ => {}
+        }
         let before = has(&g);
         let (out, _) = bare_cast(&mut g, name);
         let p = g.player(P);
@@ -145,7 +153,7 @@ fn a_spell_whose_additional_cost_cannot_be_paid_is_not_cast() {
         let cost = mana::cost_of(&g, P, c);
         let (castable, payable) = (cast::castable(&g, P, c, "hand"), mana::can_pay_spell(&g, P, c, &cost, false));
         let out = cast::cast_card(&mut g, P, c, "hand", Ctx::default()).unwrap();
-        if castable || payable || out.was_cast() {
+        if castable || payable || out {
             bad.push(format!("{name}: castable {castable}, payable {payable}, {out:?}"));
         }
     }
@@ -156,7 +164,7 @@ fn a_spell_whose_additional_cost_cannot_be_paid_is_not_cast() {
 #[test]
 fn the_mana_leaves_what_the_additional_cost_takes() {
     for islands in [2, 3] {
-        let mut g = board("arzakon");
+        let mut g = board("arzakon_retired");
         lands(&mut g, P, "Island", islands, false);
         g.player_mut(P).treasures = 1;
         let c = hand(&mut g, P, &["Tinker"])[0];
@@ -166,7 +174,7 @@ fn the_mana_leaves_what_the_additional_cost_takes() {
     }
     // a Scion that convokes nothing: its one mana or the sacrifice, not both
     for swamps in [0, 1] {
-        let mut g = board("mikaeus");
+        let mut g = board("mikaeus_retired");
         lands(&mut g, P, "Swamp", swamps, false);
         scion(&mut g);
         let c = hand(&mut g, P, &["Village Rites"])[0];
@@ -631,7 +639,7 @@ fn lash_of_the_balrog_takes_a_creature_or_four_mana() {
     for human in [false, true] {
         for (swamps, creature, casts) in [(4, false, false), (5, false, true), (1, true, true)] {
             let at = format!("human {human}, {swamps} Swamps, creature {creature}");
-            let mut g = board("mikaeus");
+            let mut g = board("mikaeus_retired");
             lands(&mut g, P, "Swamp", swamps, false);
             let fodder = creature.then(|| ready_perm(&mut g, P, "Memnite"));
             let t = ready_perm(&mut g, Q, "Grave Titan");
@@ -671,7 +679,7 @@ fn a_face_down_creature_convokes_as_colourless() {
 #[test]
 fn a_flashback_with_buyback_is_exiled() {
     for flashback in [true, false] {
-        let mut g = board("arzakon");
+        let mut g = board("arzakon_retired");
         lands(&mut g, P, "Swamp", 5, false);
         let t = card(&g, "Grave Titan");
         g.player_mut(P).gy.push(t);
@@ -703,7 +711,7 @@ fn arzakons_lines_beside_own_reducers_are_paid_to_their_end() {
         for beside in BESIDE {
             let mut started = 0;
             for (swamps, plains) in (3..=5).flat_map(|s| (2..=7).map(move |w| (s, w))) {
-                let mut g = table(&["arzakon", "krenko-mono-red-goblins"]);
+                let mut g = table(&["arzakon_retired", "krenko-mono-red-goblins"]);
                 g.active = Some(P);
                 g.step = Step::Main1;
                 for q in [P, Q] {

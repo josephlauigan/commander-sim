@@ -451,7 +451,6 @@ fn rivaz_common_cast_grant_survives_removal_during_its_cast_trigger() {
     );
     assert!(
         cast::cast_card(&mut g, P0, dragon, "escape", Ctx::default())
-            .map(sim_core::engine::cast::CastOutcome::resolved)
             .unwrap()
     );
     assert!(!g.perm(src).on_bf);
@@ -469,7 +468,6 @@ fn rivaz_dies_exile_can_be_countered_and_obeys_the_trigger_probe() {
     g.player_mut(P0).gy = vec![dragon];
     assert!(
         cast::cast_card(&mut g, P0, dragon, "mgy", Ctx::default())
-            .map(sim_core::engine::cast::CastOutcome::resolved)
             .unwrap()
     );
     let m = perms_named(&g, P0, "Shivan Dragon")[0];
@@ -587,7 +585,9 @@ fn rivaz_permission_refreshes_on_a_consecutive_extra_turn_without_a_new_round_st
     assert!(cast_gy(&mut g, b).is_some());
     turn::step_start(&mut g, P0).unwrap();
     g.step = Step::Main1;
-    assert_eq!(g.turn_stamp(), stamp);
+    let now = g.turn_stamp();
+    assert_eq!((now.round, now.active), (stamp.round, stamp.active), "an extra turn: the same round and player");
+    assert_ne!(now, stamp, "and a new turn all the same");
     assert!(g.perm(src).data.get(DataKey::T45Dragon).is_none());
     pool(&mut g, P0, &[('A', 10)]);
     assert!(cast_gy(&mut g, b).is_none());
@@ -606,7 +606,6 @@ fn rivaz_with_no_abilities_grants_no_mana_permission_or_dies_trigger() {
     assert!(hm::sources(&g, P0).iter().all(|s| s.perm.is_none()));
     assert!(
         cast::cast_card(&mut g, P0, dragon, "escape", Ctx::default())
-            .map(sim_core::engine::cast::CastOutcome::resolved)
             .unwrap()
     );
     let m = perms_named(&g, P0, "Shivan Dragon")[0];
@@ -742,7 +741,6 @@ fn spell_helpers_restore_context_and_do_not_enable_ability_payments() {
     g.player_mut(P0).hand.push(spell);
     assert!(
         cast::cast_card(&mut g, P0, spell, "hand", Ctx::default())
-            .map(sim_core::engine::cast::CastOutcome::resolved)
             .unwrap()
     );
     assert!(has_perm(&g, P0, "Sol Ring"));
@@ -767,7 +765,6 @@ fn rivaz_does_not_offer_graveyard_casts_that_rule_of_law_forbids() {
     g.player_mut(P0).hand.push(ring);
     assert!(
         cast::cast_card(&mut g, P0, ring, "hand", Ctx::default())
-            .map(sim_core::engine::cast::CastOutcome::resolved)
             .unwrap()
     );
     assert!(!cast::castable(&g, P0, dragon, "mgy"));
@@ -785,7 +782,7 @@ fn twilight_diviner_sees_rivaz_and_escape_graveyard_casts() {
         sim_core::impls::t12_brago_meren::note_gy(&mut g, dragon);
         let ctx = Ctx { rivaz_permission: (zone == "mgy").then_some(src), ..Default::default() };
         assert!(
-            cast::cast_card(&mut g, P0, dragon, zone, ctx).map(sim_core::engine::cast::CastOutcome::resolved).unwrap()
+            cast::cast_card(&mut g, P0, dragon, zone, ctx).unwrap()
         );
         let dragons = perms_named(&g, P0, "Shivan Dragon");
         assert_eq!(dragons.len(), 2, "{zone}: original plus Diviner token");
@@ -805,6 +802,9 @@ impl Human for WardObserver {
             Answer::Pick(usize::from(!self.pay))
         } else if r.kind == "target" {
             Answer::Pick(r.choices.iter().position(|s| s.contains("Colossal Skyturtle")).unwrap())
+        } else if r.prompt.contains("choose mode") {
+            // Eldrazi Confluence: the person chooses all three modes
+            Answer::Pick(r.choices.iter().position(|s| s.contains("+3/-3")).unwrap())
         } else if r.kind == "priority" {
             Answer::Action(json!({"do":"pass"}))
         } else {
@@ -869,16 +869,18 @@ fn rivaz_second_colour_cancel_reports_failure_without_tapping_or_adding_mana() {
     assert_eq!(g.player(P0).pool.total(), 0);
 }
 
+/// "any combination of colors" is all five, whoever plays it
 #[test]
-fn rivaz_controlled_by_a_colourless_player_refuses_mana_without_panicking() {
+fn rivaz_controlled_by_a_colourless_player_offers_every_colour_without_panicking() {
     let mut g = tbl();
     g.player_mut(P0).ident = sim_core::cards::Colors::NONE;
     let src = perm(&mut g, P0, RIVAZ);
     g.perm_mut(src).sick = false;
-    passes(&mut g);
+    seat(&mut g, P0, vec![cancel()]);
     let source =
         hm::sources(&g, P0).into_iter().find(|s| s.perm.is_some_and(|i| g.player(P0).perms[i] == src)).unwrap();
-    assert!(hm::tap(&mut g, P0, source.id as i64, None).unwrap().unwrap().contains("coloured mana"));
+    assert_eq!(source.colours, "WUBRG");
+    assert!(hm::tap(&mut g, P0, source.id as i64, None).unwrap().unwrap().contains("Cancelled"));
     assert!(!g.perm(src).tapped);
     assert_eq!(g.player(P0).pool.total(), 0);
 }

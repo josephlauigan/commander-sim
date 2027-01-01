@@ -32,7 +32,7 @@ fn do_option(g: &mut Game, label: &str, post: bool) {
         .find(|o| o.label.starts_with(label))
         .unwrap_or_else(|| panic!("no option {label:?}"));
     match o.act.unwrap() {
-        Action::Plan { f, arg } => assert!(f(g, P0, arg).unwrap(), "{label} did nothing"),
+        Action::Plan { f, arg } | Action::Use { f, arg, .. } => assert!(f(g, P0, arg).unwrap(), "{label} did nothing"),
         Action::Ability { src, f, arg } => assert!(f(g, src, P0, arg).unwrap(), "{label} did nothing"),
         other => panic!("unexpected action {other:?}"),
     }

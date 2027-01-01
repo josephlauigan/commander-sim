@@ -570,12 +570,13 @@ fn deck_exports_match_fixture_and_only_the_intended_deck_changed() {
         assert_eq!(deck["cards"], fixture[key], "{key}");
     }
     let emiel = data["mine"].as_array().unwrap().iter().find(|d| d["key"] == "captain_sisay").unwrap();
-    // since 2026-12-20 Captain Sisay is the commander and Emiel the Blessed is one of the 99 (both in the 100)
+    // since 2026-12-20 Captain Sisay is the commander; since 2026-12-27 Emiel the Blessed is out (for the Sword, then Mask of Memory)
     assert_eq!(emiel["commander"], "Captain Sisay");
     let cards = emiel["cards"].as_array().unwrap();
     assert_eq!(cards.len(), 100);
-    // Emiel is in the 100; Trostani left the list for Mirri, Weatherlight Duelist on 2026-12-14
-    assert!(cards.iter().any(|c| c == "Mirri, Weatherlight Duelist") && cards.iter().any(|c| c == "Emiel the Blessed"));
+    // Trostani left the list for Mirri, Weatherlight Duelist on 2026-12-14
+    assert!(cards.iter().any(|c| c == "Mirri, Weatherlight Duelist"));
+    assert!(cards.iter().any(|c| c == "Mask of Memory") && !cards.iter().any(|c| c == "Emiel the Blessed"));
     assert!(!cards.iter().any(|c| c == "Trostani, Selesnya's Voice"));
     // Call of the Conclave left the list with the faster Bracket 4 package (Call of the Conclave => Fyndhorn Elves, 2026-12-13)
     assert_eq!(cards.iter().filter(|c| *c == CALL).count(), 0);

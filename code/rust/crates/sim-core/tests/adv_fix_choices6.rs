@@ -59,7 +59,8 @@ fn zone_of(g: &Game, c: CardId) -> Vec<String> {
         add(pl.gy.iter().filter(|&&x| x == c).count(), "gy");
         add(pl.exile.iter().filter(|&&x| x == c).count(), "exile");
         add(pl.library.iter().filter(|&&x| x == c).count(), "library");
-        add(pl.perms.iter().chain(&pl.lands).filter(|&&m| g.perm(m).cd == Some(c)).count(), "field");
+        // (the card itself: a permanent that is a copy of c, a Sculpting Steel played free after it, is another card)
+        add(pl.perms.iter().chain(&pl.lands).filter(|&&m| g.perm(m).phys.or(g.perm(m).cd) == Some(c)).count(), "field");
     }
     v
 }
@@ -102,7 +103,7 @@ fn stop(g: &mut Game, how: &str) {
 
 /// a permanent card of Q's that P plays free off Dauthi Voidwalker, Fallen Shinobi, Silent-Blade Oni or Triple Triad
 fn free_play(who: &str, name: &str, how: &str, seed: u64) -> Vec<String> {
-    let mut g = game_of(&[SISAY, KRAUM, "jin_gitaxias", "krenko-mono-red-goblins"], seed);
+    let mut g = game_of(&[SISAY, KRAUM, "jin_gitaxias_retired", "krenko-mono-red-goblins"], seed);
     no_copies(&mut g, &[name]);
     let c = card(&g, name);
     let src = ready_perm(&mut g, P, who);
@@ -527,7 +528,8 @@ fn the_record_is_the_mana_that_left_the_lands() {
             // (the Dragon can die to the spell itself: a wipe, a sacrifice; and some spells untap or fetch lands)
             // Winds of Abandon's overload and Gitaxian Probe's {U} are paid as they resolve (the Probe has its own test)
             const PAID_LATE: [&str; 2] = ["Gitaxian Probe", "Winds of Abandon"];
-            const LANDS_BACK: [&str; 9] = [
+            const LANDS_BACK: [&str; 10] = [
+                "Genesis Wave", // (it puts untapped lands onto the battlefield)
                 "Snap",
                 "Frantic Search",
                 "Treachery",

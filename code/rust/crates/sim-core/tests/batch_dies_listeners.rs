@@ -18,7 +18,7 @@ use sim_core::state::Ctx;
 use std::sync::Arc;
 
 fn game() -> Game {
-    let mut g = table(&["noctis_retired", "mikaeus", "molecule_man"]);
+    let mut g = table(&["noctis_retired", "mikaeus_retired", "molecule_man"]);
     let mut settings = (*g.settings).clone();
     settings.profile = sim_core::settings::Profile::Loose;
     g.settings = Arc::new(settings);
@@ -448,16 +448,13 @@ fn rest_in_peace_means_nothing_dies_so_nothing_is_recorded_or_triggered() {
 
 #[test]
 fn a_listener_with_its_abilities_off_gets_no_look_back_triggers() {
-    // Butcher turned into an Elk (Kenrith's Transformation: `neutered`): the look-back adds nothing for the creatures
-    // that die after it. (Its own death still fires as it did before T3b: the dying-permanent path ignores `neutered`,
-    // like every live listener; reported as a noticed defect, not changed here.)
+    // An abilityless listener sees neither its own death nor another creature's death, including look-back.
     for first in [true, false] {
         let mut g = game();
         let (butcher, order) = differential_board(&mut g, "Butcher of Malakir", first);
         g.perm_mut(butcher).neutered = true;
         wipe(&mut g, &order);
-        let own_death_and_earlier = if first { 1 } else { 4 };
-        assert_eq!(queued(&g, butcher), own_death_and_earlier, "first={first}");
+        assert_eq!(queued(&g, butcher), 0, "first={first}");
     }
 }
 
@@ -538,10 +535,10 @@ fn seeded_games_digest() {
     let pods: Vec<(&str, Vec<&str>, bool)> = vec![
         ("t1", sim_core::testkit::tier("t1").into_iter().take(4).collect(), true),
         ("t2", sim_core::testkit::tier("t2").into_iter().take(4).collect(), true),
-        ("mine-ordinary", vec!["jin_gitaxias", "captain_sisay", "scion_dragons_retired", "tymna_esior"], true),
+        ("mine-ordinary", vec!["jin_gitaxias_retired", "captain_sisay", "scion_dragons_retired", "tymna_esior"], true),
         (
             "listeners",
-            vec!["noctis_retired", "mikaeus", "yawgmoth-mono-black-aristocrats", "korvold-jund-sacrifice"],
+            vec!["noctis_retired", "mikaeus_retired", "yawgmoth-mono-black-aristocrats", "korvold-jund-sacrifice"],
             false,
         ),
     ];

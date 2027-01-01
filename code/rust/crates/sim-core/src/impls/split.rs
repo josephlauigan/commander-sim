@@ -2,15 +2,15 @@
 //! targets, mana value and colours of what was cast. The engine's `CardDef` holds the first half's cost; this is the
 //! rest. Which half a spell is goes with it in `Ctx::mode` (the half's name, or `FUSE`); None is the first half.
 //!
-//! Modeled: Wear // Tear (both halves and fused, `t3_aurelia` resolves it) and Spite // Malice (Spite is the counter the
-//! card's tags make it, Malice is here and in `alela`). Expansion // Explosion and Polluted Cistern // Dim Oubliette
-//! have no effect modeled for either half.
+//! Modeled here: Wear // Tear (both halves and fused, `t3_aurelia` resolves it). A person's Spite // Malice is
+//! `human::modes`, the AI's Malice `alela`; Expansion // Explosion and Polluted Cistern // Dim Oubliette have no effect
+//! modeled for either half.
 
 use crate::cards::Types;
 use crate::engine::cost::Cost;
 use crate::engine::mana::cost_of_alt;
 use crate::engine::values::indestructible;
-use crate::engine::values::{colors_of, protected_from, ptypes, untargetable};
+use crate::engine::values::ptypes;
 use crate::flow::Res;
 use crate::human::choices;
 use crate::ids::{CardId, PermId, PlayerId};
@@ -18,11 +18,9 @@ use crate::state::{Ctx, Game};
 use crate::sym::intern;
 
 pub const WEAR_TEAR: &str = "Wear // Tear";
-pub const SPITE_MALICE: &str = "Spite // Malice";
 pub const WEAR: &str = "wear";
 pub const TEAR: &str = "tear";
 pub const FUSE: &str = "fuse";
-pub const MALICE: &str = "malice";
 
 /// one way to cast a split card from the hand: its name in `Ctx::mode`, its mana cost and its mana value
 pub struct Way {
@@ -38,22 +36,28 @@ const WEAR_TEAR_WAYS: [Way; 3] = [
     Way { mode: TEAR, label: "Tear (destroy target enchantment)", generic: 0, pips: "W", mv: 1 },
     Way { mode: FUSE, label: "Wear // Tear fused (both)", generic: 1, pips: "RW", mv: 3 },
 ];
-/// Spite, the counter half, is cast by the counterspell code; here is what else the card can be cast as
-const MALICE_WAY: [Way; 1] =
-    [Way { mode: MALICE, label: "Malice (destroy target nonblack creature)", generic: 3, pips: "B", mv: 4 }];
 
-/// the ways to cast c as something other than a counter; empty for a card that is not one of these split cards
+/// the ways to cast c; empty for a card that is not split here
 pub fn ways(g: &Game, c: CardId) -> &'static [Way] {
     match &*g.db.get(c).name {
         WEAR_TEAR => &WEAR_TEAR_WAYS,
-        SPITE_MALICE => &MALICE_WAY,
         _ => &[],
     }
 }
 
 /// what casting it this way costs p now, cost increases and reductions included
 pub fn cost(g: &Game, p: PlayerId, c: CardId, w: &Way) -> Cost {
-    cost_of_alt(g, p, c, w.generic, w.pips)
+    // priced as the spell it will be (CR 601.2f, 709.3): a half has its own colour, so that a reducer or tax for the
+    // other colour does not apply; fused, it is the card. (A card playable with any colour or type is priced as the card,
+    // which the permission names)
+    let pl = g.player(p);
+    let lent = pl.agent_ids.contains(&c) || pl.any_type_ids.contains(&c);
+    let spell = match w.mode {
+        WEAR if !lent => crate::impls::faces::face(g, "Wear"),
+        TEAR if !lent => crate::impls::faces::face(g, "Tear"),
+        _ => c,
+    };
+    cost_of_alt(g, p, spell, w.generic, w.pips)
 }
 
 /// may p's spell c of this half target m: the type, and hexproof, shroud and protection from that half's colour
@@ -62,21 +66,14 @@ pub fn legal(g: &Game, p: PlayerId, mode: &str, m: PermId) -> bool {
     if x.phased || !x.on_bf {
         return false;
     }
-    let colour = match mode {
-        WEAR => "R",
-        TEAR => "W",
-        _ => "B",
+    let (colour, types) = match mode {
+        WEAR => ("R", Types::ARTIFACT),
+        TEAR => ("W", Types::ENCHANTMENT),
+        _ => return false,
     };
-    let right = match mode {
-        WEAR => ptypes(g, m).has(Types::ARTIFACT),
-        TEAR => ptypes(g, m).has(Types::ENCHANTMENT),
-        _ => g.is_creature(m) && !colors_of(g, m).has('B'),
-    };
+    let right = ptypes(g, m).has(types);
     let col = crate::cards::Colors::from_letters(colour);
-    right
-        && !untargetable(g, m)
-        && !(x.owner != p && crate::impls::tymna_cards::hexproof_from(g, m, col))
-        && !protected_from(g, m, col)
+    right && crate::engine::values::may_target(g, p, col, m)
 }
 
 /// every permanent this half may target (p's own included)
@@ -95,6 +92,40 @@ fn has_targets(g: &Game, p: PlayerId, mode: &str) -> bool {
         FUSE => !targets(g, p, WEAR).is_empty() && !targets(g, p, TEAR).is_empty(),
         _ => !targets(g, p, mode).is_empty(),
     }
+}
+
+/// Wear // Tear cast from the hand without paying its mana cost, no half named (card code's free cast): both halves may
+/// be cast, and nothing is paid to fuse them (CR 702.102d). `ctx.target` is the half already chosen
+pub(crate) fn free_fuse(g: &mut Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> Res {
+    let free = g.mana_spent == 0 || crate::engine::mana::x_free(g, p, c);
+    let Some(t) = ctx.target.filter(|_| free && ctx.mode.is_none() && ctx.perms.is_empty()) else { return Ok(()) };
+    let (first, other) = match legal(g, p, WEAR, t) {
+        true => (WEAR, TEAR),
+        false if legal(g, p, TEAR, t) => (TEAR, WEAR),
+        false => return Ok(()),
+    };
+    let cands: Vec<PermId> = targets(g, p, other).into_iter().filter(|&m| m != t).collect();
+    if cands.is_empty() {
+        return Ok(());
+    }
+    let second = if crate::human::is_human(g, p) {
+        let prompt = "Wear // Tear: fuse it (free)? Destroy which with the other half?";
+        crate::human::cards::pick_perm(g, p, "target", prompt, &cands, Some("don't fuse"))?
+    } else {
+        cands
+            .into_iter()
+            .filter(|&m| g.perm(m).owner != p && !indestructible(g, m))
+            .max_by(|&a, &b| crate::engine::values::pval(g, a).total_cmp(&crate::engine::values::pval(g, b)))
+            .filter(|&m| crate::engine::values::pval(g, m) >= 2.0)
+    };
+    let Some(second) = second else { return Ok(()) };
+    // fused, `target` is Wear's (the artifact) and the other is Tear's
+    let (wear, tear) = if first == WEAR { (t, second) } else { (second, t) };
+    ctx.target = Some(wear);
+    ctx.perms = vec![tear];
+    ctx.mode = Some(intern(FUSE));
+    ctx.mv = Some(WEAR_TEAR_WAYS[2].mv);
+    Ok(())
 }
 
 /// may p fuse c: only a card really in the hand (CR 702.102a), not one held there as an exiled card with a permission

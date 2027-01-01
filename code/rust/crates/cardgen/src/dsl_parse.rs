@@ -113,6 +113,15 @@ fn is_numw(s: &str) -> bool {
     )
 }
 
+/// the blink effect: back under its owner's control, or under yours
+fn blink(what: Obj, yours: bool) -> Obj {
+    let mut e = obj! {"do" => "blink", "what" => what};
+    if yours {
+        e.set("yours", true);
+    }
+    e
+}
+
 /// an int from a regex group that matched `\d+`
 fn int(s: &str) -> i64 {
     s.parse().unwrap()
@@ -162,12 +171,32 @@ const TYPE_WORDS: [(&str, &str); 17] = [
 
 pub fn filt(phrase: &str) -> Obj {
     let p = phrase.to_lowercase();
+    // "artifact, enchantment, or creature with power 4 or greater" (Exorcise): any of the three
+    if let Some(m) = search(r"artifact, enchantment, or (creature with .*)$", &p) {
+        let alts = [obj! {"type" => "artifact"}, obj! {"type" => "enchantment"}, filt(m.gs(1))];
+        let alts: Vec<J> = alts.into_iter().map(J::from).collect();
+        return obj! {"type" => "permanent", "any_of" => alts};
+    }
     let mut f = Obj::new();
     for (w, t) in TYPE_WORDS {
         if p.contains(w) {
             f.set("type", t);
             break;
         }
+    }
+    // "destroy all other permanents except for lands and tokens" (Elspeth Tirel): the word "lands" is what is left out
+    if p.contains("permanents except for lands and tokens") {
+        f.set("type", "nonland");
+        f.set("nontoken", true);
+    }
+    // "destroy all artifacts and enchantments" (Cleansing Nova): both
+    if p.contains("artifacts and enchantments") {
+        f.set("type", "ae");
+    }
+    // "noncreature artifact or noncreature enchantment" (Haywire Mite): one of the two, not any noncreature permanent
+    if p.contains("noncreature artifact or noncreature enchantment") {
+        let alts = [obj! {"type" => "artifact"}, obj! {"type" => "enchantment"}];
+        f.set("any_of", alts.into_iter().map(J::from).collect::<Vec<J>>());
     }
     if p.contains("you don't control")
         || p.contains("an opponent controls")
@@ -193,13 +222,31 @@ pub fn filt(phrase: &str) -> Obj {
     if let Some(m) = search(r"power (\d+) or greater", &p) {
         f.set("min_pow", int(m.gs(1)));
     }
+    if let Some(m) = search(r"toughness (\d+) or greater", &p)
+        && !p.contains("power or toughness")
+    {
+        f.set("min_tgh", int(m.gs(1)));
+    }
+    if let Some(m) = search(r"total power and toughness (\d+) or less", &p) {
+        f.set("max_total", int(m.gs(1)));
+    }
+    if let Some(m) = search(r"power or toughness (\d+) or greater", &p) {
+        let n = int(m.gs(1));
+        f.set("any_of", vec![J::from(obj! {"min_pow" => n}), J::from(obj! {"min_tgh" => n})]);
+    }
+    if p.contains("attacking or blocking") {
+        f.set("combat", true);
+    }
+    if p.contains("with defender") {
+        f.set("keyword", "defender");
+    }
     if p.contains("nontoken") {
         f.set("nontoken", true);
     }
-    if p.contains("nonlegendary") {
+    // "nonland permanents that aren't legendary" (Urza's Ruinous Blast) is nonlegendary too
+    if ["nonlegendary", "that aren't legendary", "that isn't legendary"].iter().any(|w| p.contains(w)) {
         f.set("nonlegendary", true);
-    }
-    if p.contains("legendary") && !p.contains("nonlegendary") {
+    } else if p.contains("legendary") {
         f.set("legendary", true);
     }
     if p.contains("tapped") {
@@ -417,7 +464,9 @@ static EFFECT_RULES: &[(&str, RuleFn)] = &[
         |m| {
             let n = n_(m.gs(1));
             let t = m.gs(2);
-            let to = if matches!(t, "any target" | "any other target" | "target player or planeswalker") {
+            let to = if t == "target player or planeswalker" {
+                obj! {"sel" => "any_target", "filter" => obj!{"type" => "planeswalker"}}
+            } else if matches!(t, "any target" | "any other target") {
                 obj! {"sel" => "any_target"}
             } else if matches!(t, "target player" | "target opponent" | "each opponent" | "each player") {
                 obj! {"sel" => "player", "who" => who(t)}
@@ -508,7 +557,17 @@ static EFFECT_RULES: &[(&str, RuleFn)] = &[
                 "top"
             };
             let n = if m.gs(1).contains("two") { 2 } else { 1 };
-            let filter = if !what.is_empty() && what != "a" { filt(what) } else { Obj::new() };
+            let mut filter = if !what.is_empty() && what != "a" { filt(what) } else { Obj::new() };
+            // the limit on mana value follows the noun ("a creature card with mana value 1 or less"). A limit on
+            // the total of several cards bounds each of them.
+            if let Some(w) = search(r"\bcards? with (?:total )?mana value (\d+|x) or (less|greater)", m.all()) {
+                let less = w.gs(2) == "less";
+                match w.gs(1) {
+                    "x" if less => filter.set("max_mv_x", true),
+                    "x" => {}
+                    v => filter.set(if less { "max_mv" } else { "min_mv" }, int(v)),
+                }
+            }
             let mut e = obj! {"do" => "search", "filter" => filter, "to" => to, "n" => n, "tapped" => dest.contains("tapped") || rest.contains("tapped")};
             if what.contains("basic land") || search(r"\b(forest|plains|island|swamp|mountain|land)\b", what).is_some()
             {
@@ -708,12 +767,12 @@ static EFFECT_RULES: &[(&str, RuleFn)] = &[
         |m| Some(eff(obj! {"do" => "phase_out", "what" => selector(m.gs(1))})),
     ),
     (
-        r"^exile (target creature you control|another target creature you control|up to one target creature you control|target nonland permanent you control)(?:,)? then return (?:it|that card) to the battlefield under (?:its owner's|your) control$",
-        |m| Some(eff(obj! {"do" => "blink", "what" => selector(m.gs(1))})),
+        r"^exile (target creature you control|another target creature you control|up to one target creature you control|target nonland permanent you control)(?:,)? then return (?:it|that card) to the battlefield under (its owner's|your) control$",
+        |m| Some(eff(blink(selector(m.gs(1)), m.gs(2) == "your"))),
     ),
     (
-        r"^blink (up to one target creature you (?:control|own)|target creature you (?:control|own)|another target creature you (?:control|own))$",
-        |m| Some(eff(obj! {"do" => "blink", "what" => selector(&m.gs(1).replace("you own", "you control"))})),
+        r"^blink (up to one target creature you (?:control|own)|target creature you (?:control|own)|another target creature you (?:control|own))( under your control)?$",
+        |m| Some(eff(blink(selector(&m.gs(1).replace("you own", "you control")), !m.gs(2).is_empty()))),
     ),
     (
         r"^after this (?:main )?phase, there is an additional combat phase(?: followed by an additional main phase)?$|^there is an additional combat phase after this phase$",
@@ -809,6 +868,8 @@ static EFFECT_RULES: &[(&str, RuleFn)] = &[
             let t = m.gs(1);
             let to = if t == "any target" {
                 obj! {"sel" => "any_target"}
+            } else if t == "target player or planeswalker" {
+                obj! {"sel" => "any_target", "filter" => obj!{"type" => "planeswalker"}}
             } else if t == "target creature" {
                 selector(t)
             } else {
@@ -1070,8 +1131,13 @@ pub fn parse_effects(text: &str) -> (Fx, Vec<String>) {
     // the engine keeps its mana all turn (sim-core dsl add_mana: `Pool::add_kept`)
     text = sub(r"\.? ?until end of turn, you don't lose this mana as steps and phases end\.?", "", &text);
     text = sub(
-        r"exile ((?:up to one |another )?target creature you (?:control|own)),? then return (?:it|that card) to the battlefield under (?:its owner's|your) control",
+        r"exile ((?:up to one |another )?target creature you (?:control|own)),? then return (?:it|that card) to the battlefield under its owner's control",
         r"blink \1",
+        &text,
+    );
+    text = sub(
+        r"exile ((?:up to one |another )?target creature you (?:control|own)),? then return (?:it|that card) to the battlefield under your control",
+        r"blink \1 under your control",
         &text,
     );
     text = sub(
@@ -1976,6 +2042,31 @@ mod tests {
         assert!(!rules().is_empty());
         let _ = parse_trigger("x");
         let _ = compile_card("X", "~ enters the battlefield", "C", None);
+    }
+
+    #[test]
+    fn legendary_filters_distinguish_excluded_legends() {
+        for phrase in [
+            "nonlegendary creatures",
+            "nonland permanents that aren't legendary",
+            "target creature that isn't legendary",
+        ] {
+            let f = filt(phrase);
+            assert_eq!(f.get("nonlegendary"), Some(&J::Bool(true)), "{phrase}");
+            assert_eq!(f.get("legendary"), None, "{phrase}");
+        }
+        let f = filt("legendary creatures");
+        assert_eq!(f.get("legendary"), Some(&J::Bool(true)));
+        assert_eq!(f.get("nonlegendary"), None);
+        let (abilities, bad) =
+            compile_card("Urza's Ruinous Blast", "Exile all nonland permanents that aren't legendary.", "S", None);
+        assert!(bad.is_empty());
+        let text = crate::json::dumps(&arr(abilities), None, false);
+        let parsed: serde_json::Value = serde_json::from_str(&text).unwrap();
+        assert_eq!(
+            parsed[0]["effects"][0]["what"]["filter"],
+            serde_json::json!({"type": "nonland", "nonlegendary": true})
+        );
     }
 
     #[test]

@@ -293,7 +293,7 @@ fn mandatory_return_and_tap_costs_are_paid_before_the_spell_enters() {
             let a = token(&mut g, P, 1);
             let b = token(&mut g, P, 1);
             let c = hand(&mut g, P, &[name])[0];
-            assert!(cast::cast_card(&mut g, P, c, "hand", Ctx::default()).unwrap().was_cast());
+            assert!(cast::cast_card(&mut g, P, c, "hand", Ctx::default()).unwrap());
             if name == "Fear of Isolation" {
                 assert_eq!(usize::from(g.perm(a).on_bf) + usize::from(g.perm(b).on_bf), 1, "human {human}");
             } else {
@@ -326,17 +326,20 @@ fn mandatory_sacrifice_legality_is_shared_by_ai_and_person() {
                     "Diabolic Intent"
                 }
                 "planeswalker" => {
+                    perm(&mut g, PlayerId(1), "Llanowar Elves"); // (a target that is not what is sacrificed)
                     food = Some(perm(&mut g, P, "Liliana of the Veil"));
                     "Silence the Echo"
                 }
                 _ => {
                     g.player_mut(P).treasures = 1;
+                    perm(&mut g, PlayerId(1), "Llanowar Elves"); // (it destroys a creature: there must be one)
                     "Stir Up Trouble"
                 }
             };
             let c = hand(&mut g, P, &[name])[0];
             let result = cast::cast_card(&mut g, P, c, "hand", Ctx::default()).unwrap();
-            assert_eq!(result.was_cast(), kind != "no_sac", "{kind}, human {human}");
+            // (this person's first target is the walker they then sacrifice: the spell is cast and fizzles)
+            assert_eq!(result, kind != "no_sac" && !(human && kind == "planeswalker"), "{kind}, human {human}");
             if let Some(m) = food {
                 assert_eq!(g.perm(m).on_bf, kind == "no_sac", "{kind}, human {human}");
             } else {
@@ -344,6 +347,29 @@ fn mandatory_sacrifice_legality_is_shared_by_ai_and_person() {
             }
         }
     }
+}
+
+/// a spell of seat 1's aimed at a creature, on the stack: what Redirect Lightning needs to be cast at all (CR 601.2c)
+fn aimed_spell(g: &mut Game) {
+    use sim_core::state::{StackItem, StackKind};
+    let q = PlayerId(1);
+    let target = perm(g, q, "Llanowar Elves");
+    let c = card(g, "Lightning Bolt");
+    g.stack.push(StackItem {
+        id: 9_000,
+        controller: q,
+        card: Some(c),
+        ctx: Ctx { target: Some(target), ..Ctx::default() },
+        zone: "hand",
+        imp: 8.0,
+        aff: vec![],
+        generic: false,
+        kind: StackKind::Spell,
+        name: "Lightning Bolt".into(),
+        passed: vec![],
+        countered: false,
+        countered_by: None,
+    });
 }
 
 #[test]
@@ -356,8 +382,11 @@ fn compiled_life_costs_are_paid_before_a_counter() {
             let chalice = perm(&mut g, PlayerId(1), "Chalice of the Void");
             let mv = g.db.get(c).cmc as i64;
             g.perm_mut(chalice).data.set(DataKey::Charge, Val::Int(mv));
+            if name == "Redirect Lightning" {
+                aimed_spell(&mut g);
+            }
             let life = g.player(P).life;
-            let outcome = cast::cast_card(&mut g, P, c, "hand", Ctx { x: 3, ..Ctx::default() }).unwrap();
+            let outcome = cast::cast_outcome(&mut g, P, c, "hand", Ctx { x: 3, ..Ctx::default() }).unwrap();
             assert_eq!(outcome, cast::CastOutcome::Countered, "{name}, human {human}");
             assert_eq!(g.player(P).life, life - if name == "Redirect Lightning" { 5 } else { 3 });
         }
@@ -404,7 +433,7 @@ fn an_unknown_mandatory_cost_is_refused_by_every_shared_entry() {
             hand(&mut g, P, &["Mountain"]);
             let c = hand(&mut g, P, &["Memnite"])[0];
             assert!(!cast::extra_payable(&g, P, c), "{text}");
-            assert_eq!(cast::cast_card(&mut g, P, c, "hand", Ctx::default()).unwrap(), cast::CastOutcome::NotCast);
+            assert_eq!(cast::cast_outcome(&mut g, P, c, "hand", Ctx::default()).unwrap(), cast::CastOutcome::NotCast);
             assert!(g.player(P).hand.contains(&c));
         }
     }
@@ -425,7 +454,7 @@ fn uncompiled_mandatory_costs_are_paid_and_never_free() {
             let mut g = board(human);
             let c = hand(&mut g, P, &[name])[0];
             assert_eq!(
-                cast::cast_card(&mut g, P, c, "hand", Ctx { x: 1, ..Ctx::default() }).unwrap(),
+                cast::cast_outcome(&mut g, P, c, "hand", Ctx { x: 1, ..Ctx::default() }).unwrap(),
                 cast::CastOutcome::NotCast,
                 "{name}, human {human}"
             );
@@ -448,7 +477,7 @@ fn uncompiled_mandatory_costs_are_paid_and_never_free() {
             assert!(
                 cast::cast_card(&mut g, P, c, "hand", Ctx { target: Some(target), ..Ctx::default() })
                     .unwrap()
-                    .was_cast(),
+                    ,
                 "{way}, human {human}"
             );
             assert_eq!(g.player(P).foods, 0);
@@ -490,7 +519,7 @@ fn delve_is_paid_during_casting_for_person_and_ai_even_if_countered() {
             let mv = g.db.get(c).cmc;
             let chalice = perm(&mut g, PlayerId(1), "Chalice of the Void");
             g.perm_mut(chalice).data.set(DataKey::Charge, Val::Int(mv as i64));
-            assert_eq!(cast::cast_card(&mut g, P, c, "hand", Ctx::default()).unwrap(), cast::CastOutcome::Countered);
+            assert_eq!(cast::cast_outcome(&mut g, P, c, "hand", Ctx::default()).unwrap(), cast::CastOutcome::Countered);
             assert_eq!(g.player(P).exile.len(), generic as usize, "{name}, human {human}");
         }
     }
@@ -517,7 +546,7 @@ fn convoke_matches_all_creatures_and_floating_mana() {
             let c = hand(&mut g, P, &["March of the Multitudes"])[0];
             let cost = sim_core::engine::mana::cost_of(&g, P, c);
             if human {
-                assert_eq!(sim_core::human::mana::card_cost_problem(&g, P, c, &cost), None, "pooled {pooled}");
+                assert_eq!(sim_core::human::mana::card_cost_problem(&g, P, c, cost.generic(), cost.pips()), None, "pooled {pooled}");
                 assert_eq!(sim_core::human::human::cast(&mut g, P, c, "hand").unwrap(), None);
             } else {
                 assert!(sim_core::engine::mana::can_pay_spell(&g, P, c, &cost, true), "pooled {pooled}");
@@ -557,7 +586,7 @@ fn elf_spells_count_elves_and_keep_both_types() {
             perm(&mut g, P, elf);
         }
         let c = hand(&mut g, P, &[name])[0];
-        assert!(cast::cast_card(&mut g, P, c, "hand", Ctx::default()).unwrap().resolved());
+        assert!(cast::cast_card(&mut g, P, c, "hand", Ctx::default()).unwrap());
         let made: Vec<_> = g.player(P).perms.iter().copied().filter(|&m| g.perm(m).token).collect();
         assert_eq!(made.len(), 3, "{name}");
         for m in made {
@@ -604,7 +633,7 @@ fn eris_makes_a_dragon_elemental_with_flying_and_prowess() {
     perm(&mut g, P, "Eris, Roar of the Storm");
     g.player_mut(P).spells_this_turn = 1;
     let c = hand(&mut g, P, &["Memnite"])[0];
-    assert!(cast::cast_card(&mut g, P, c, "hand", Ctx::default()).unwrap().was_cast());
+    assert!(cast::cast_card(&mut g, P, c, "hand", Ctx::default()).unwrap());
     let m = g.player(P).perms.iter().copied().find(|&m| g.perm(m).token).unwrap();
     for ty in ["dragon", "elemental"] {
         assert!(sim_core::engine::values::has_type(&g, m, ty));
@@ -735,7 +764,8 @@ fn additional_mana_counts_as_mana_spent_on_the_spell() {
     lands(&mut g, P, "Mountain", 4, false);
     perm(&mut g, P, "Manaform Hellkite");
     let c = hand(&mut g, P, &["Redirect Lightning"])[0];
-    assert!(cast::cast_card(&mut g, P, c, "hand", Ctx::default()).unwrap().was_cast());
+    aimed_spell(&mut g);
+    assert!(cast::cast_card(&mut g, P, c, "hand", Ctx::default()).unwrap());
     assert!(g.player(P).perms.iter().any(|&m| g.perm(m).token && g.perm(m).pow == 2));
 }
 
@@ -782,7 +812,7 @@ fn crop_rotation_prefers_a_spare_land_to_a_key_mana_engine() {
     let cradle = lands(&mut g, P, "Gaea's Cradle", 1, true)[0];
     let forest = lands(&mut g, P, "Forest", 1, false)[0];
     let c = hand(&mut g, P, &["Crop Rotation"])[0];
-    assert!(cast::cast_card(&mut g, P, c, "hand", Ctx::default()).unwrap().was_cast());
+    assert!(cast::cast_card(&mut g, P, c, "hand", Ctx::default()).unwrap());
     assert!(g.perm(cradle).on_bf);
     assert!(!g.perm(forest).on_bf);
 }
@@ -796,7 +826,7 @@ fn shared_sacrifice_preferences_spare_a_commander_without_making_it_illegal() {
         let other = spare.then(|| perm(&mut g, P, "Avacyn, Angel of Hope"));
         let c = hand(&mut g, P, &["Culling the Weak"])[0];
         assert!(cast::extra_payable(&g, P, c));
-        assert!(cast::cast_card(&mut g, P, c, "hand", Ctx::default()).unwrap().was_cast());
+        assert!(cast::cast_card(&mut g, P, c, "hand", Ctx::default()).unwrap());
         assert_eq!(g.perm(commander).on_bf, spare);
         if let Some(m) = other {
             assert!(!g.perm(m).on_bf);
@@ -812,7 +842,7 @@ fn mandatory_life_payments_are_refused_when_life_cannot_change() {
             g.player_mut(P).life_locked = true;
             let c = hand(&mut g, P, &[name])[0];
             assert_eq!(
-                cast::cast_card(&mut g, P, c, "hand", Ctx { x: 3, deluge_x: Some(3), ..Ctx::default() }).unwrap(),
+                cast::cast_outcome(&mut g, P, c, "hand", Ctx { x: 3, deluge_x: Some(3), ..Ctx::default() }).unwrap(),
                 cast::CastOutcome::NotCast,
                 "{name}, human {human}"
             );
@@ -826,7 +856,7 @@ fn a_creature_land_can_pay_a_creature_sacrifice_for_ai_and_person() {
         let mut g = board(human);
         let arbor = lands(&mut g, P, "Dryad Arbor", 1, false)[0];
         let c = hand(&mut g, P, &["Culling the Weak"])[0];
-        assert!(cast::cast_card(&mut g, P, c, "hand", Ctx::default()).unwrap().was_cast(), "human {human}");
+        assert!(cast::cast_card(&mut g, P, c, "hand", Ctx::default()).unwrap(), "human {human}");
         assert!(!g.perm(arbor).on_bf);
         assert!(!g.player(P).lands.contains(&arbor));
     }
@@ -843,7 +873,7 @@ fn bitter_triumph_pays_its_life_before_a_counter_for_ai_and_person() {
         let c = hand(&mut g, P, &["Bitter Triumph"])[0];
         let life = g.player(P).life;
         assert_eq!(
-            cast::cast_card(&mut g, P, c, "hand", Ctx { target: Some(target), ..Ctx::default() }).unwrap(),
+            cast::cast_outcome(&mut g, P, c, "hand", Ctx { target: Some(target), ..Ctx::default() }).unwrap(),
             cast::CastOutcome::Countered
         );
         assert_eq!(g.player(P).life, life - 3);

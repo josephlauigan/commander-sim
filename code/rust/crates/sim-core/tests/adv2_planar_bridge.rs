@@ -10,7 +10,7 @@ use sim_core::state::{DataKey, Val};
 use std::sync::{Arc, Mutex};
 
 fn board(names: &[&str]) -> (Game, PermId) {
-    let mut g = table(&["jin_gitaxias", "sauron", "seph", "kefka"]);
+    let mut g = table(&["jin_gitaxias_retired", "sauron", "seph", "kefka"]);
     let mut s = (*g.settings).clone();
     s.profile = sim_core::settings::Profile::Loose;
     g.settings = Arc::new(s);
@@ -256,7 +256,6 @@ fn real_main_options_keep_an_end_to_end_no_cast_trigger_test() {
     control.player_mut(P0).mana.add_art(8);
     assert!(
         sim_core::engine::cast::cast_card(&mut control, P0, c, "hand", Default::default())
-            .map(sim_core::engine::cast::CastOutcome::resolved)
             .unwrap()
     );
     assert_eq!(control.player(P0).hand.len(), 1, "positive control must see the cast trigger");
@@ -338,7 +337,7 @@ fn bridge_cannot_be_tapped_for_urza_mana_and_its_own_activation() {
 
 #[test]
 fn a_copied_bridge_uses_its_controllers_library_and_mana() {
-    let mut g = table(&["jin_gitaxias", "sauron", "seph", "kefka"]);
+    let mut g = table(&["jin_gitaxias_retired", "sauron", "seph", "kefka"]);
     let original = perm(&mut g, P1, BRIDGE);
     let b = perm(&mut g, P0, "Sculpting Steel");
     assert_eq!(g.perm(b).name, BRIDGE);

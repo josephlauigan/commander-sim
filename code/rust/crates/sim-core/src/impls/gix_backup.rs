@@ -67,7 +67,7 @@ pub fn whisperer_usable(g: &Game, p: PlayerId, src: PermId) -> bool {
 fn whisperer_ai_ready(g: &Game, p: PlayerId, src: PermId) -> bool {
     whisperer_usable(g, p, src)
         && g.player(p).life >= WHISPERER_LIFE_FLOOR
-        && g.player(p).library.len() >= WHISPERER_MIN_LIBRARY
+        && crate::ai::guards::may_draw_keeping(g, p, 1, WHISPERER_MIN_LIBRARY)
         && g.player(p).act_uses.get(&(src, WHISPERER_SLOT)).is_none_or(|&(st, _)| st != g.turn_stamp())
 }
 
@@ -108,7 +108,10 @@ fn fell_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res
         // the AI's rule for when to play such a card as a land, but this card's own land play (`fell_go`)
         let opt = super::t6_lands::mdfc_land_opt(g, c, p, post);
         return Ok(opt
-            .map(|o| Opt { act: Some(Action::Plan { f: fell_go, arg: c.0 as i64 }), ..o })
+            .map(|o| Opt {
+                act: Some(Action::Use { how: crate::hooks::CardUse::Land, f: fell_go, arg: c.0 as i64 }),
+                ..o
+            })
             .into_iter()
             .collect());
     }
@@ -120,7 +123,7 @@ fn fell_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res
     Ok(vec![Opt {
         utility: 2.5,
         label: "play Fell the Profane as a land (Fell Mire)".into(),
-        act: Some(Action::Plan { f: fell_go, arg: c.0 as i64 }),
+        act: Some(Action::Use { how: crate::hooks::CardUse::Land, f: fell_go, arg: c.0 as i64 }),
     }])
 }
 

@@ -27,10 +27,11 @@ use super::line_check::{self as check, Takes, TakesFn};
 use crate::engine::cast::castable;
 use crate::engine::cost::Cost;
 use crate::engine::life::check_state;
-use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell, seq_cost};
+use crate::engine::mana::{can_pay, can_pay_price, cost_of, pay, pay_price, seq_cost};
 use crate::engine::pool::Kind;
 use crate::engine::repl;
 use crate::engine::reserve::Later;
+use crate::engine::stack::cast_window;
 use crate::engine::stack::{ability_window, ability_window_card};
 use crate::engine::values::colors_of;
 use crate::flow::Res;
@@ -132,16 +133,18 @@ pub(crate) fn cast_abstract(g: &mut Game, p: PlayerId, c: CardId, free: bool) ->
     cast_abstract_for(g, p, c, &cost, free)
 }
 
-/// `cast_abstract` with the total cost given (an X tutor's, X included)
 fn cast_abstract_for(g: &mut Game, p: PlayerId, c: CardId, cost: &Cost, free: bool) -> Res<bool> {
-    if !g.player(p).hand.contains(&c) || !castable(g, p, c, "hand") || (!free && !can_pay_spell(g, p, c, cost, false)) {
+    if !g.player(p).hand.contains(&c)
+        || !castable(g, p, c, "hand")
+        || (!free && !can_pay_price(g, p, c, cost.generic(), cost.pips(), false))
+    {
         return Ok(false);
     }
     if free {
         // the infinite mana (or the earthbent lands) pays the cost: it is mana spent, to what counters free spells
         let spent = cost.total();
         crate::engine::cast::put_mana_record(g, (spent, !cost.pips().is_empty()));
-    } else if !pay_spell(g, p, c, cost, false)?.checked() {
+    } else if !pay_price(g, p, c, cost.generic(), cost.pips(), false)? {
         return Ok(false);
     }
     let hand = &mut g.player_mut(p).hand;
@@ -154,17 +157,20 @@ fn cast_abstract_for(g: &mut Game, p: PlayerId, c: CardId, cost: &Cost, free: bo
     pl.cast_names.insert(c);
     crate::glog!(g, "  {} casts {}", g.player(p).name, cname(g, c));
     // Finale of Devastation is cast for X = 10
-    let d = g.db.get(c);
-    let (mv, x) = (d.cmc + 10 * d.xcount, if d.xcount > 0 { 10 } else { 0 });
-    let mut through = crate::engine::cast::cast_unstacked_as(g, p, c, mv)?;
-    let imp = crate::engine::cast::spell_imp(g, p, c, &crate::state::Ctx { x, ..Default::default() }).0.max(6.0);
-    if g.over || !through.window(g, p, c, imp, vec![])? {
-        crate::engine::cast::countered(g, p, c, "hand", &through)?;
+    let x = if g.db.get(c).xcount > 0 { 10 } else { 0 };
+    let aimed = crate::state::Ctx { x, ..Default::default() };
+    let imp = crate::engine::cast::spell_imp(g, p, c, &aimed).0.max(6.0);
+    let Some((who, now)) = cast_window(g, p, c, "hand", aimed, imp, vec![])? else { return Ok(false) };
+    if g.over {
         return Ok(false);
+    }
+    if who != p {
+        // taken: its new controller does what the card's tags say; the line this cast was a step of gets nothing
+        crate::engine::cast::resolve(g, who, c, &now, crate::sym::intern("copy"))?;
     }
     g.player_mut(p).gy.push(c);
     check_state(g)?;
-    Ok(true)
+    Ok(who == p)
 }
 
 const fn step(label: &'static str, kind: StepKind, run: fn(&mut Game, PlayerId) -> Res<bool>) -> Step {
@@ -233,7 +239,8 @@ fn flicker_spell(g: &Game, p: PlayerId) -> Option<CardId> {
 
 /// the engine's Preston loop cap was hit this turn: the loop is unbounded (`t6_dack::preston_etb`)
 fn preston_loop_capped(g: &Game, p: PlayerId) -> bool {
-    let stamp = (g.round as f64) * 8.0 + g.active.map_or(0.0, |a| a.0 as f64);
+    let st = g.turn_stamp();
+    let stamp = f64::from(st.extra) * 65536.0 + f64::from(st.round) * 8.0 + st.active.map_or(0.0, |a| f64::from(a.0));
     let pl = g.player(p);
     pl.grudge.get(&intern("preston_cap_round")).copied() == Some(stamp)
         && pl.grudge.get(&intern("preston_cap_n")).copied().unwrap_or(0.0) > super::t6_dack::PRESTON_CAP
@@ -248,6 +255,7 @@ fn dack_takes(g: &Game, p: PlayerId) -> Takes {
 fn ready_dack_spell(g: &Game, p: PlayerId) -> Ready {
     ready_with(
         dack_pieces(g, p).is_some()
+            && !repl::contained(g)
             && flicker_spell(g, p).is_some_and(|c| casts_in_a_row(g, p, &[(c, "hand")]))
             && !dack_takes(g, p).is_empty(),
     )
@@ -256,6 +264,7 @@ fn ready_dack_spell(g: &Game, p: PlayerId) -> Ready {
 fn ready_dack_running(g: &Game, p: PlayerId) -> Ready {
     ready_with(
         dack_pieces(g, p).is_some()
+            && !repl::contained(g)
             && flicker_spell(g, p).is_none()
             && preston_loop_capped(g, p)
             && !dack_takes(g, p).is_empty(),
@@ -379,7 +388,8 @@ pub fn dack_line(pile: u32, left: Option<usize>, spell_ok: bool) -> Option<DackL
 
 /// this turn's first flip: (pile bits, card left in the library)
 fn dack_flip(g: &Game, p: PlayerId) -> Option<(u32, Option<usize>)> {
-    let stamp = (g.round as f64) * 8.0 + g.active.map_or(0.0, |a| a.0 as f64);
+    let st = g.turn_stamp();
+    let stamp = f64::from(st.extra) * 65536.0 + f64::from(st.round) * 8.0 + st.active.map_or(0.0, |a| f64::from(a.0));
     let pl = g.player(p);
     if pl.grudge.get(&intern(super::t6_dack::FLIP_STAMP_KEY)).copied() != Some(stamp) {
         return None;
@@ -398,7 +408,9 @@ fn current_line(g: &Game, p: PlayerId, spell_ok: bool) -> Option<DackLine> {
 
 fn ready_dack_flip(g: &Game, p: PlayerId) -> Ready {
     let spell = flicker_spell(g, p);
-    let Some(line) = current_line(g, p, spell.is_some()) else { return ready_with(false) };
+    let Some(line) = current_line(g, p, spell.is_some()).filter(|_| !repl::contained(g)) else {
+        return ready_with(false); // the flip puts its creatures onto the battlefield uncast
+    };
     let ok = match (line.spell, spell) {
         (true, Some(c)) => {
             let cost = cost_of(g, p, c);
@@ -445,7 +457,7 @@ fn preston_fetch(g: &mut Game, p: PlayerId) -> Res<bool> {
             if !can_pay(g, p, 1, "W", false) {
                 return Ok(false);
             }
-            if !pay(g, p, 1, "W", false)?.checked() {
+            if !pay(g, p, 1, "W", false)?.ok() {
                 return Ok(false);
             }
             let src = preston_src(g, p);
@@ -499,7 +511,7 @@ fn is_legend_creature(g: &Game, c: CardId) -> bool {
 /// taps for mana without help: Selvala, or a legendary mana creature (not Shang-Chi: his mana only pays creature abilities)
 fn natural_source(g: &Game, c: CardId) -> bool {
     let d = g.db.get(c);
-    &*d.name == SELVALA || d.tags.str(Tag::Dork).is_some_and(|k| k != "C")
+    &*d.name == SELVALA || (&*d.name != SHANG && d.tags.str(Tag::Dork).is_some_and(|k| k != "C"))
 }
 
 fn pb_cd(g: &Game, m: PermId) -> Option<CardId> {
@@ -563,7 +575,8 @@ fn get_piece(g: &Game, p: PlayerId, names: &[&str]) -> Option<Src> {
         return None; // --- c1-t6-lines: Cursed Totem, a Pithing Needle naming Sisay, Arrest: the fetch can't be activated
     }
     let power = crate::engine::values::epow(g, sis);
-    names.iter().filter_map(|n| lib_card(g, p, n)).find(|&c| (g.db.get(c).cmc as i32) < power).map(Src::Fetch)
+    let fits = |c: CardId| (g.db.get(c).cmc as i32) < power && !(g.db.get(c).creature && repl::contained(g));
+    names.iter().filter_map(|n| lib_card(g, p, n)).find(|&c| fits(c)).map(Src::Fetch)
 }
 
 impl Plan {
@@ -654,7 +667,13 @@ fn ddr_plan(g: &Game, p: PlayerId, in_line: bool) -> Option<Plan> {
     // Selvala, fetched, or another legend with what makes it tap for mana: the first way that can be paid. A line
     // running keeps a way it can pay (Sisay grows with each legend, and Selvala comes within her reach mid-line)
     let ways = [true, false].map(|fetch| ddr_plan_with(g, p, fetch));
-    let paid = ways.iter().position(|x| x.as_ref().is_some_and(|x| x.affordable(g, p, 0)));
+    // (an Ioreth already out stays out of the payment, as the steps pay: `keeping_ioreth`)
+    let held = bf(g, p, IORETH).map(|m| {
+        let mut h = g.clone();
+        h.keep_untapped = vec![m];
+        h
+    });
+    let paid = ways.iter().position(|x| x.as_ref().is_some_and(|x| x.affordable(held.as_ref().unwrap_or(g), p, 0)));
     let [first, second] = ways;
     match paid {
         Some(0) => first,
@@ -670,7 +689,7 @@ fn ddr_plan_with(g: &Game, p: PlayerId, fetch_source: bool) -> Option<Plan> {
     if ioreth.is_none() {
         // an Ioreth still to come enters tapped under Blind Obedience (and the like): its untap can't start the loop
         // this turn (the line went, fetched Ioreth tapped and stopped)
-        if repl::enters_tapped(g, p, None) {
+        if repl::would_enter_tapped(g, p, false) {
             return None;
         }
         plan.add(get_piece(g, p, &[IORETH])?);
@@ -842,6 +861,9 @@ fn colors_among(g: &Game, p: PlayerId, casts: &[CardId]) -> u32 {
 /// enter trigger untaps it again, so a tapped Tender no longer makes the line not ready (it stopped Unicorn "for no
 /// game reason" after the first fetch)
 fn uni_plan(g: &Game, p: PlayerId, in_line: bool) -> Option<Plan> {
+    if repl::contained(g) {
+        return None; // Emiel's blinks: Derevi does not come back
+    }
     let mut plan = Plan::default();
     if bf(g, p, DEREVI).is_none() {
         plan.add(get_piece(g, p, &[DEREVI])?);
@@ -963,6 +985,13 @@ fn finish_ok(g: &Game, p: PlayerId, casts: &[CardId], again: &[CardId]) -> bool 
     for &c in again {
         line.extend([(c, "hand"); 2]);
     }
+    // the finisher is one more spell, wherever the line takes it from
+    let finale = hand_card(g, p, &[FINALE]).or_else(|| gy_card(g, p, FINALE)).or_else(|| lib_card(g, p, FINALE));
+    let finisher_card = match finisher(g, p) {
+        Some(Fin::Mastermind) if bf(g, p, MASTERMIND).is_some() => None,
+        Some(Fin::Mastermind) => hand_card(g, p, &[MASTERMIND]).or_else(|| lib_card(g, p, MASTERMIND)),
+        _ => finale,
+    };
     if hand_card(g, p, &[FINALE]).is_none() && !finale_in_gy(g, p) {
         match bf(g, p, THRASIOS) {
             Some(m) => {
@@ -979,6 +1008,7 @@ fn finish_ok(g: &Game, p: PlayerId, casts: &[CardId], again: &[CardId]) -> bool 
             }
         }
     }
+    line.extend(finisher_card.map(|c| (c, "hand")));
     casts_in_a_row(g, p, &line)
 }
 
@@ -1107,6 +1137,9 @@ fn x_tutor(g: &Game, p: PlayerId, piece: &str) -> Option<(CardId, Cost)> {
     }
     let c = lib_card(g, p, piece)?;
     let d = g.db.get(c);
+    if repl::contained(g) && d.creature {
+        return None; // the tutor puts it onto the battlefield uncast
+    }
     let (green, human) = (d.colors.has('G'), d.has_subtype("human"));
     X_TUTORS.iter().find_map(|&(t, any, humans)| {
         if (!any && !green) || (!humans && human) {
@@ -1221,7 +1254,7 @@ fn gates_loop(g: &mut Game, p: PlayerId) -> Res<bool> {
             if let Some(i) = hand.iter().position(|&x| x == c) {
                 hand.remove(i);
             }
-            g.add_land(p, c, false)
+            crate::engine::turn::land_put_in(g, p, c, Default::default())?
         }
     };
     if !ability_window_card(g, p, g.perm(l).card(), "target creature phases out (every time)", None, None)? {
@@ -1395,7 +1428,7 @@ fn blue_land(g: &Game, p: PlayerId) -> bool {
     g.player(p).lands.iter().any(|&l| {
         g.perm(l).on_bf
             && !matches!(cname(g, g.perm(l).card()), CRADLE | GATES | super::t6_green2::RITES)
-            && crate::engine::mana::land_colors_now(g, p, l).has('U')
+            && crate::engine::mana::land_colors_added(g, p, l).has('U')
     })
 }
 

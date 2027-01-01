@@ -271,6 +271,48 @@ fn retired_decks() -> Vec<RawDeck> {
             "WUBRG",
             include_str!("../../../../../decklists/pool/retired/scion_dragons_retired.md"),
         ),
+        // JD's Jin-Gitaxias, Progress Tyrant deck (key `jin_gitaxias` until then), broken up 2026-12-27 with no replacement:
+        // the tests of its card code still seat it with its real list, and its plan file
+        // data/plans/jin_gitaxias_retired.toml stays with `retired = true`
+        listed(
+            "jin_gitaxias_retired",
+            "Jin-Gitaxias",
+            "Jin-Gitaxias, Progress Tyrant",
+            "U",
+            include_str!("../../../../../decklists/pool/retired/jin_gitaxias_retired.md"),
+        ),
+        // 2026-12-28: JD merged the Mikaeus deck into Lurrus (key `lurrus`: the Mikaeus combo plan with Lurrus as commander).
+        // The tests of their card code still seat both old lists.
+        listed(
+            "mikaeus_retired",
+            "Mikaeus",
+            "Mikaeus, the Unhallowed",
+            "B",
+            include_str!("../../../../../decklists/pool/retired/mikaeus_retired.md"),
+        ),
+        listed(
+            "lurrus_edicts_retired",
+            "Lurrus",
+            "Lurrus of the Dream-Den",
+            "WB",
+            include_str!("../../../../../decklists/pool/retired/lurrus_edicts_retired.md"),
+        ),
+        // 2026-12-30: JD broke up the Loot, the Pathfinder and Arzakon decks (keys `loot` and `arzakon` until then); their
+        // cards went to the Korvold and Vren decks. The tests of their card code still seat both old lists.
+        listed(
+            "loot_retired",
+            "Loot",
+            "Loot, the Pathfinder",
+            "URG",
+            include_str!("../../../../../decklists/pool/retired/loot_retired.md"),
+        ),
+        listed(
+            "arzakon_retired",
+            "Arzakon",
+            "Arzakon",
+            "WUBRG",
+            include_str!("../../../../../decklists/pool/retired/arzakon_retired.md"),
+        ),
         // --- ghave: JD's Seph/Atraxa deck, retired 2026-10-30 (Ghave took its seat): the tests of its card code
         // (the loops in impls::mine, the reanimation spells, Sephiroth's cards) still seat it with its real list
         listed(
@@ -421,7 +463,9 @@ pub fn lands(g: &mut Game, p: PlayerId, name: &str, n: usize, tapped: bool) -> V
     (0..n)
         .map(|_| {
             let c = take(g, p, name);
-            g.add_land(p, c, tapped)
+            let l = g.add_land(p, c, tapped);
+            g.perm_mut(l).data.remove(crate::state::DataKey::Entered); // there since before this turn
+            l
         })
         .collect()
 }
@@ -537,10 +581,10 @@ pub mod parts {
         of(mana::cost_of_free(g, p, c))
     }
     pub fn base_cost(g: &Game, p: PlayerId, c: CardId) -> Pair {
-        of(crate::human::legal::base_cost(g, p, c))
+        crate::human::legal::base_cost(g, p, c)
     }
     pub fn gy_mode(g: &Game, p: PlayerId, c: CardId) -> Option<(crate::human::legal::GyKind, u32, String)> {
-        crate::human::legal::gy_mode(g, p, c).map(|(k, cost)| (k, cost.generic(), cost.pips().to_string()))
+        crate::human::legal::gy_mode(g, p, c)
     }
     pub fn gycast_price(g: &Game, p: PlayerId, c: CardId, x: i32) -> Pair {
         of(crate::engine::gycast::price(g, p, c, x))
@@ -550,6 +594,23 @@ pub mod parts {
     }
     pub fn madness_priced(g: &Game, p: PlayerId, c: CardId) -> Option<Pair> {
         crate::impls::madness::priced(g, p, c).map(of)
+    }
+    /// a card held out of every zone, cast as one exiled from `owner` is (a cascade, a discover): put in that exile and
+    /// cast from there; not cast, it is taken back
+    pub fn cast_held(
+        g: &mut Game,
+        p: PlayerId,
+        c: CardId,
+        owner: PlayerId,
+        ctx: crate::state::Ctx,
+    ) -> Res<crate::engine::cast::CastOutcome> {
+        g.player_mut(owner).exile.push(c);
+        let ctx = crate::state::Ctx { owner: (owner != p).then_some(owner), ..ctx };
+        let r = crate::engine::cast::cast_outcome(g, p, c, crate::sym::intern("exile"), ctx)?;
+        if !r.was_cast() {
+            g.player_mut(owner).exile.take(c);
+        }
+        Ok(r)
     }
     pub fn can_pay_spell(g: &Game, p: PlayerId, c: CardId, gn: u32, pips: &str, convoke: bool) -> bool {
         mana::can_pay_spell(g, p, c, &Cost::stated(gn, pips), convoke)
@@ -564,9 +625,9 @@ pub mod parts {
         crate::engine::altcost::use_alt(g, p, c, spell, &Cost::stated(gn, pips))
     }
     pub fn card_cost_problem(g: &Game, p: PlayerId, c: CardId, gn: u32, pips: &str) -> Option<String> {
-        crate::human::mana::card_cost_problem(g, p, c, &Cost::stated(gn, pips))
+        crate::human::mana::card_cost_problem(g, p, c, gn, pips)
     }
     pub fn pay_card_from_pool(g: &mut Game, p: PlayerId, c: CardId, gn: u32, pips: &str) -> Option<String> {
-        crate::human::mana::pay_card_from_pool(g, p, c, &Cost::stated(gn, pips))
+        crate::human::mana::pay_card_from_pool(g, p, c, gn, pips)
     }
 }

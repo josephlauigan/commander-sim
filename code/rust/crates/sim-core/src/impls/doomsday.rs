@@ -47,10 +47,12 @@
 //!   (`teferi_plus`, read by `cast::grants_flash`).
 
 use super::combos::{Combo, Ready, Step, StepKind, no_keys, no_src};
-use crate::engine::cast::{cast_card, castable, grants_flash};
+use crate::engine::cast::{castable, grants_flash};
 use crate::engine::cost::Cost;
 use crate::engine::life::lose_life;
-use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay_spell, rituals_in_hand};
+use crate::engine::mana::{
+    can_pay, can_pay_price, can_pay_spell, cost_of, cost_of_choosing, pay_price, rituals_in_hand,
+};
 use crate::engine::reserve::{self, Later};
 use crate::engine::tutors::card_worth;
 use crate::flow::Res;
@@ -1114,8 +1116,8 @@ fn ai_pile(g: &Game, p: PlayerId) -> Vec<CardId> {
 }
 
 fn human_pile(g: &Game, p: PlayerId) -> Res<Vec<CardId>> {
-    let pl = g.player(p);
-    let pool: Vec<CardId> = pl.library.iter().rev().chain(&pl.gy).copied().collect();
+    let library = crate::engine::zones::searchable(g, p);
+    let pool: Vec<CardId> = library.iter().rev().chain(&g.player(p).gy).copied().collect();
     let n = pool.len().min(5);
     let picked = crate::human::choices::pick_cards(
         g,
@@ -1144,21 +1146,30 @@ fn human_pile(g: &Game, p: PlayerId) -> Res<Vec<CardId>> {
 
 /// the effect: `chosen` (top first) on top of the library, the rest of library and graveyard exiled, half the life lost
 fn apply(g: &mut Game, p: PlayerId, chosen: &[CardId]) -> Res {
-    let pl = g.player_mut(p);
-    let mut all: Vec<CardId> = pl.library.drain(..).collect();
-    all.extend(pl.gy.drain(..));
+    // a search of the library and the graveyard: a card found in the library is Opposition Agent's to exile, and
+    // under Aven Mindcensor only the top four can be found there
+    let mut seen = crate::engine::zones::searchable(g, p);
     let mut keep: Vec<CardId> = vec![];
     for &c in chosen.iter().take(5) {
-        if let Some(i) = all.iter().position(|&x| x == c) {
-            all.remove(i);
+        if let Some(i) = seen.iter().position(|&x| x == c) {
+            seen.remove(i);
+            if crate::engine::zones::take_found(g, p, c) {
+                keep.push(c);
+            }
+        } else if let Some(i) = g.player(p).gy.iter().position(|&x| x == c) {
+            g.player_mut(p).gy.remove(i);
             keep.push(c);
         }
     }
+    let pl = g.player_mut(p);
+    let mut all: Vec<CardId> = std::mem::take(&mut pl.library);
+    all.append(&mut pl.gy);
     let n_exiled = all.len();
     pl.exile.extend(all);
     pl.library = keep.iter().rev().copied().collect();
     pl.stat("doomsday", 1);
-    let life = pl.life;
+    crate::engine::tutors::searched(g, p); // no shuffle: what a search sets off still sees it
+    let life = g.player(p).life;
     let names: Vec<String> = keep.iter().map(|&c| g.db.get(c).name.to_string()).collect();
     crate::glog!(
         g,
@@ -1182,12 +1193,13 @@ fn oracle_pile(g: &Game, p: PlayerId) -> bool {
     active(g, p) && !g.player(p).novel_outlets
 }
 
-/// Gitaxian Probe's payment while the pile is played: Some(true) pay the 2 life, Some(false) pay {U}
+/// Gitaxian Probe's payment while the pile is played, asked as it is cast: Some(true) pay the 2 life, Some(false) pay {U}
 pub fn pile_probe_life(g: &Game, p: PlayerId) -> Option<bool> {
     if !oracle_pile(g, p) {
         return None;
     }
-    let s = state_now(g, p, None);
+    // (the Probe being cast is not one of the line's cards)
+    let s = state_now(g, p, g.db.id("Gitaxian Probe"));
     let e = env_now(g, p, &s);
     let mut u = s.clone();
     u.u = 1;
@@ -1307,24 +1319,25 @@ fn cast_one(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !castable(g, p, c, "hand") {
         return Ok(false);
     }
-    let mut cost = cost_of(g, p, c);
+    // the pile chooses how Gitaxian Probe is paid, as it casts it
+    let by_life = pile_probe_life(g, p).filter(|_| &*g.db.get(c).name == "Gitaxian Probe");
+    let mut cost = match by_life {
+        Some(by_life) => cost_of_choosing(g, p, c, by_life),
+        None => cost_of(g, p, c),
+    };
     let mut ctx = Ctx::default();
-    // a mode or symbol chosen as the spell is cast (Gitaxian Probe's {U} or 2 life)
-    if let Some((with, mode)) = crate::cardcode::cast_option(g, p, c, &cost) {
+    // else a mode or symbol chosen as the spell is cast
+    if by_life.is_none()
+        && let Some((with, mode)) = crate::cardcode::cast_option(g, p, c, &cost)
+    {
         cost = with;
         ctx.mode = mode;
     }
-    if !can_pay_spell(g, p, c, &cost, false) {
+    if !can_pay_price(g, p, c, cost.generic(), cost.pips(), false) {
         return Ok(false);
     }
-    if !pay_spell(g, p, c, &cost, false)?.checked() {
-        return Ok(false);
-    }
-    let life = crate::engine::mana::phyrexian_life(g, p, c, cost.pips());
-    if life > 0 {
-        crate::engine::life::lose_life(g, p, life, Some(p), "life", None)?;
-    }
-    cast_card(g, p, c, "hand", ctx).map(crate::engine::cast::CastOutcome::resolved)
+    let pay = |h: &mut Game| pay_price(h, p, c, cost.generic(), cost.pips(), false);
+    Ok(crate::engine::cast::cast_held(g, p, c, "hand", "hand", ctx, pay)?.resolved())
 }
 
 /// the mana the line from `acts` on needs, as (generic, pips): what `pile_dig` leaves untapped
@@ -1444,7 +1457,7 @@ fn doomsday_cost(g: &Game, p: PlayerId, c: CardId, extra: Option<CardId>) -> Opt
         let eg_cost = cost_of(g, p, e);
         cost = cost.no_slack().plus(eg_cost.generic(), eg_cost.pips()); // the two costs in one check
     }
-    if can_pay_spell(g, p, c, &cost, false) {
+    if can_pay_price(g, p, c, cost.generic(), cost.pips(), false) {
         return Some(3);
     }
     let rituals = rituals_in_hand(g, p, &[]);
@@ -1595,7 +1608,7 @@ fn plan_mode(
         }
         if let Some(e) = en {
             let eg_cost = cost_of(g, p, e);
-            if !can_pay_spell(g, p, e, &eg_cost, false) {
+            if !can_pay_price(g, p, e, eg_cost.generic(), eg_cost.pips(), false) {
                 return Err("Lion's Eye Diamond: the enabler can't be paid");
             }
         }
@@ -1783,7 +1796,7 @@ pub fn go_doomsday(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
             return Ok(true);
         }
     }
-    while !can_pay_spell(g, p, c, &cost, false) {
+    while !can_pay_price(g, p, c, cost.generic(), cost.pips(), false) {
         if !ritual_toward(g, p, c, &cost)? {
             return Ok(true);
         }
@@ -1978,8 +1991,8 @@ fn pile_size(g: &Game, p: PlayerId) -> usize {
 /// effect left out): what the rest of the line has to work with. None when the lands cannot pay it
 fn after_doomsday(g: &Game, p: PlayerId, c: CardId) -> Option<Game> {
     let mut copy = super::near_death::copy_of(g);
-    let cost = cost_of(&copy, p, c);
-    if !can_pay_spell(&copy, p, c, &cost, false) || !pay_spell(&mut copy, p, c, &cost, false).ok()?.ok() {
+    let (gn, pips) = cost_of(&copy, p, c).parts();
+    if !can_pay_price(&copy, p, c, gn, &pips, false) || !pay_price(&mut copy, p, c, gn, &pips, false).ok()? {
         return None;
     }
     copy.player_mut(p).hand.retain(|&h| h != c);
@@ -2285,7 +2298,7 @@ fn novel_go(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
     }
     let gifts = named_in_hand(g, p, GIFTS);
     let cost = cost_of(g, p, c);
-    while !can_pay_spell(g, p, c, &cost, false) {
+    while !can_pay_price(g, p, c, cost.generic(), cost.pips(), false) {
         if !ritual_toward(g, p, c, &cost)? {
             return Ok(true);
         }

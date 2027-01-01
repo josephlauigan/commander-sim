@@ -8,7 +8,9 @@ use crate::cards::Types;
 use crate::engine::cast::{LIKELY_IMP, WIN_IMP, castable, casts_this_turn, discard_worst, sac_fodder};
 use crate::engine::combat::can_block;
 use crate::engine::life::check_state;
-use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell, total_mana_spell};
+use crate::engine::mana::{
+    can_pay, can_pay_price, can_pay_spell, cost_of, pay, pay_price, pay_spell, total_mana_spell,
+};
 use crate::engine::removal::{apply_removal, legal_targets};
 use crate::engine::repl;
 use crate::engine::reserve;
@@ -731,8 +733,8 @@ pub fn tutor_pick(g: &Game, p: PlayerId, ok: impl Fn(CardId) -> bool) -> Option<
 const EQUIP_COST: [(&str, u32); 3] = [("Lightning Greaves", 0), ("Swiftfoot Boots", 1), ("Whispersilk Cloak", 2)];
 
 fn can_pay_any(g: &Game, p: PlayerId, c: CardId) -> bool {
-    let cost = cost_of(g, p, c);
-    can_pay_spell(g, p, c, &cost, false) && castable(g, p, c, "hand")
+    let (cg, cp) = cost_of(g, p, c).parts();
+    can_pay_price(g, p, c, cg, &cp, false) && castable(g, p, c, "hand")
 }
 
 /// what p pays to equip the protection Equipment `e` (printed `base`): the Aura's {2} off, never under {1}; {0} stays {0}
@@ -787,7 +789,9 @@ pub fn special_options(g: &mut Game, p: PlayerId, s: &Situation, post: Option<bo
             .perms
             .iter()
             .copied()
-            .filter(|&m| g.is_creature(m) && !g.perm(m).phased && !g.perm(m).noatk)
+            .filter(|&m| {
+                g.is_creature(m) && !g.perm(m).phased && !g.perm(m).noatk && crate::engine::stack::may_equip(g, p, e, m)
+            })
             .collect();
         let Some(best) = max_by(&cr, |m| {
             let y = g.perm(m);
@@ -827,7 +831,10 @@ fn equip_protection(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.perm(best).on_bf || g.perm(best).owner != p || !can_pay(g, p, n, "", false) {
         return Ok(false);
     }
-    if !pay(g, p, n, "", false)?.checked() {
+    if !crate::engine::stack::may_equip(g, p, e, best) {
+        return Ok(false);
+    }
+    if !pay(g, p, n, "", false)?.ok() {
         return Ok(false);
     }
     let en = g.perm(e).name;
@@ -882,6 +889,7 @@ fn clamp_option(g: &Game, p: PlayerId, e: PermId, post: bool) -> Option<Opt> {
                 && on != Some(m)
                 && !crate::engine::zones::finality(g, m)
                 && !untargetable(g, m)
+                && crate::engine::stack::may_equip(g, p, e, m)
                 && can_pay(g, p, cost(m), "", false)
                 // (an X/1 whose presence is the point of the sacrifice engine, an outlet, a payoff or a piece of p's own
                 // lines, is never clamped to death)
@@ -930,8 +938,8 @@ pub fn spell_options(g: &Game, p: PlayerId, s: &Situation, post: Option<bool>) -
         let fill = t.str(Tag::Fill);
         let payable = || {
             castable(g, p, c, "hand") && {
-                let cost = cost_of(g, p, c);
-                can_pay_spell(g, p, c, &cost, false)
+                let (cg, cp) = cost_of(g, p, c).parts();
+                can_pay_price(g, p, c, cg, &cp, false)
             }
         };
         if fill == Some("grisly")
@@ -1058,14 +1066,17 @@ fn card_arg(arg: i64) -> CardId {
 /// cast a card from hand for its cost (`cost_of`: taxes included), no choices
 fn plain_cast(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = card_arg(arg);
-    let cost = cost_of(g, p, c);
-    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, &cost, false) {
+    let (gn, pips) = cost_of(g, p, c).parts();
+    if !g.player(p).hand.contains(&c) || !can_pay_price(g, p, c, gn, &pips, false) {
         return Ok(false);
     }
-    if !pay_spell(g, p, c, &cost, false)?.checked() {
+    if crate::ai::guards::kills_caster(g, p, c, |h| plain_cast(h, p, arg)) {
         return Ok(false);
     }
-    crate::engine::cast::cast_card(g, p, c, "hand", Ctx::default())?.checked();
+    if !pay_price(g, p, c, gn, &pips, false)? {
+        return Ok(false);
+    }
+    crate::engine::cast::cast_card(g, p, c, "hand", Ctx::default())?;
     Ok(true)
 }
 
@@ -1107,6 +1118,9 @@ fn dispute(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || fod.is_none() {
         return Ok(false);
     }
+    if crate::ai::guards::kills_caster(g, p, c, |h| dispute(h, p, arg)) {
+        return Ok(false);
+    }
     // the sacrificed Treasure can't also pay for the spell (Python pays first and can sacrifice a Treasure it spent,
     // leaving -1 Treasures; a u32 here would wrap to four billion), and the permanent sacrificed is not used up by
     // paying (`reserve::hold_for`)
@@ -1115,7 +1129,9 @@ fn dispute(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let paid = reserve::holding(g, p, keep, |g| -> Res<bool> {
         let left = |g: &mut Game| Ok(!matches!(fod, Some(Fodder::Perm(m)) if !g.perm(m).on_bf));
         let Some(h) = reserve::hold_for(g, p, c, &cost, false, left)? else { return Ok(false) };
-        Ok(reserve::holding(g, p, h, |g| pay_spell(g, p, c, &cost, false))?.ok())
+        // (the price as main's pays it: a symbol may take life)
+        let (gn, pips) = cost.parts();
+        reserve::holding(g, p, h, |g| crate::engine::mana::pay_price(g, p, c, gn, &pips, false))
     })?;
     if !paid {
         return Ok(false);
@@ -1137,7 +1153,7 @@ fn dispute(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         Fodder::Perm(m) => die(g, m, "sac")?,
     }
     crate::engine::cast::put_mana_record(g, spent);
-    crate::engine::cast::cast_card(g, p, c, "hand", Ctx { extra_paid: true, ..Ctx::default() })?.checked();
+    crate::engine::cast::cast_card(g, p, c, "hand", Ctx { extra_paid: true, ..Ctx::default() })?;
     Ok(true)
 }
 
@@ -1147,11 +1163,14 @@ fn reanimate(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let cd = CardId(((arg >> 16) & 0xffff) as u16);
     let src = PlayerId(((arg >> 32) & 0xff) as u8);
     let v = (arg >> 40) as f64 / 100.0;
-    let cost = cost_of(g, p, c);
-    if !g.player(p).hand.contains(&c) || !g.player(src).gy.contains(&cd) || !can_pay_spell(g, p, c, &cost, false) {
+    let (gn, pips) = cost_of(g, p, c).parts();
+    if !g.player(p).hand.contains(&c) || !g.player(src).gy.contains(&cd) || !can_pay_price(g, p, c, gn, &pips, false) {
         return Ok(false);
     }
-    if !pay_spell(g, p, c, &cost, false)?.checked() {
+    if crate::ai::guards::kills_caster(g, p, c, |h| reanimate(h, p, arg)) {
+        return Ok(false);
+    }
+    if !pay_price(g, p, c, gn, &pips, false)? {
         return Ok(false);
     }
     if !g.hooks.is_empty() && crate::cardcode::gy_response(g, p, v, src)? {
@@ -1163,18 +1182,18 @@ fn reanimate(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if g.player(p).key == "sephfs" && g.db.get(c).perm {
         // Animate Dead and the like as the effect only (as the seph deck models them): the card goes to the graveyard
         decks::remove_from_hand(g, p, c);
-        g.player_mut(p).spells_this_turn += 1;
-        let through = crate::engine::cast::cast_unstacked(g, p, c)?;
-        if through.resolves {
-            crate::ai::seph_rean_resolve(g, p, c, &ctx)?;
-        }
-        crate::engine::cast::spent_spell(g, p, c, &through)?;
         let pl = g.player_mut(p);
+        pl.spells_this_turn += 1;
         pl.stat("spells_cast", 1);
         pl.cast_names.insert(c);
+        let Some((who, now)) = crate::engine::stack::cast_window(g, p, c, "hand", ctx, v, vec![])? else {
+            return Ok(true);
+        };
+        g.player_mut(p).gy.push(c);
+        crate::ai::seph_rean_resolve(g, who, c, &now)?;
         return Ok(true);
     }
-    crate::engine::cast::cast_card(g, p, c, "hand", ctx)?.checked();
+    crate::engine::cast::cast_card(g, p, c, "hand", ctx)?;
     Ok(true)
 }
 
@@ -1189,15 +1208,11 @@ fn krasis(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let pl = g.player_mut(p);
     pl.cast_names.insert(c);
     pl.spells_this_turn += 1;
-    let mv = crate::engine::cast::mv_for_x_mana(g, c, x as u32);
-    g.last_x = x; // its cast trigger reads it (`green_cards::krasis_cast`), which runs though the spell is countered
-    let through = crate::engine::cast::cast_unstacked_as(g, p, c, mv)?;
+    let spell = crate::engine::stack::cast_begin(g, p, c, "hand", Ctx { x, ..Ctx::default() }, 6.0, vec![])?;
+    // (its cast trigger, `green_cards::krasis_cast`, is above it and happens even if the spell is countered)
+    let Some((who, _)) = crate::engine::stack::cast_finish(g, p, spell)? else { return Ok(true) };
     // it enters with its X counters (a 0/0 would die as it entered)
-    if through.resolves {
-        enter(g, p, c, Enter { was_cast: true, x, ..Enter::default() })?;
-    } else {
-        crate::engine::cast::countered(g, p, c, "hand", &through)?;
-    }
+    enter(g, who, c, Enter { was_cast: true, x, orig: (who != p).then_some(p), ..Enter::default() })?;
     Ok(true)
 }
 
@@ -1211,43 +1226,54 @@ fn primal_might(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     decks::remove_from_hand(g, p, c);
-    let mv = crate::engine::cast::mv_for_x_mana(g, c, x as u32);
-    let through = crate::engine::cast::cast_unstacked_as(g, p, c, mv)?;
-    crate::engine::cast::spent_spell(g, p, c, &through)?;
-    if !through.resolves {
+    let pl = g.player_mut(p);
+    pl.spells_this_turn += 1;
+    pl.stat("spells_cast", 1);
+    pl.cast_names.insert(c);
+    let aimed = Ctx { perms: vec![me, foe], x, ..Ctx::default() };
+    let Some((who, now)) = crate::engine::stack::cast_window(g, p, c, "hand", aimed, 4.0, vec![])? else {
         return Ok(true);
-    }
+    };
+    g.player_mut(p).gy.push(c);
+    // "creature you control" and "creature you don't control", of whoever controls it now
+    let mine = |g: &Game, m: PermId| g.perm(m).on_bf && !g.perm(m).phased && g.player(who).perms.contains(&m);
+    let Some(&me) = now.perms.first().filter(|&&m| mine(g, m)) else { return Ok(true) };
     let pt = &mut g.perm_mut(me).eot_pt;
-    pt.0 += x;
-    pt.1 += x;
-    if g.perm(foe).on_bf && g.perm(me).on_bf && g.perm(me).owner == p {
+    pt.0 += now.x;
+    pt.1 += now.x;
+    if let Some(&foe) = now.perms.get(1).filter(|&&m| g.perm(m).on_bf && !g.perm(m).phased && !mine(g, m)) {
         let kind = format!("dmg{}", epow(g, me));
-        apply_removal(g, Some(p), foe, &kind, Some(c))?;
+        apply_removal(g, Some(who), foe, &kind, Some(c))?;
     }
     Ok(true)
 }
 
-/// None: not cast. Some(false): cast and countered as it was cast
-fn wildspeaker_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res<Option<bool>> {
-    let cost = cost_of(g, p, c);
-    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, &cost, false) {
-        return Ok(None);
-    }
-    if !pay_spell(g, p, c, &cost, false)?.checked() {
+/// None: not cast. Some(None): cast and countered. Some(who): it resolves for who
+fn wildspeaker_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res<Option<Option<PlayerId>>> {
+    let (gn, pips) = cost_of(g, p, c).parts();
+    if !g.player(p).hand.contains(&c) || !can_pay_price(g, p, c, gn, &pips, false) {
         return Ok(None);
     }
     decks::remove_from_hand(g, p, c);
-    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
-    crate::engine::cast::spent_spell(g, p, c, &through)?;
-    Ok(Some(through.resolves))
+    if !pay_price(g, p, c, gn, &pips, false)? {
+        g.player_mut(p).hand.push(c); // unpaid: the card stays in hand
+        return Ok(None);
+    }
+    let pl = g.player_mut(p);
+    pl.spells_this_turn += 1;
+    pl.stat("spells_cast", 1);
+    pl.cast_names.insert(c);
+    let Some((who, _)) = crate::engine::stack::cast_window(g, p, c, "hand", Ctx::default(), 4.0, vec![])? else {
+        return Ok(Some(None));
+    };
+    g.player_mut(p).gy.push(c);
+    Ok(Some(Some(who)))
 }
 
 /// Return of the Wildspeaker: non-Humans get +3/+3
 fn wildspeaker_pump(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
-    let Some(through) = wildspeaker_cast(g, p, card_arg(arg))? else { return Ok(false) };
-    if !through {
-        return Ok(true);
-    }
+    let Some(cast) = wildspeaker_cast(g, p, card_arg(arg))? else { return Ok(false) };
+    let Some(p) = cast else { return Ok(true) };
     for m in g.player(p).perms.clone() {
         if g.is_creature(m) && !has_type(g, m, "human") {
             let pt = &mut g.perm_mut(m).eot_pt;
@@ -1260,6 +1286,8 @@ fn wildspeaker_pump(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 
 /// Return of the Wildspeaker: draw cards equal to your biggest non-Human's power
 fn wildspeaker_draw(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
+    let Some(cast) = wildspeaker_cast(g, p, card_arg(arg))? else { return Ok(false) };
+    let Some(p) = cast else { return Ok(true) };
     let n = g
         .player(p)
         .perms
@@ -1268,10 +1296,6 @@ fn wildspeaker_draw(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         .map(|&m| epow(g, m))
         .max()
         .unwrap_or(0);
-    let Some(through) = wildspeaker_cast(g, p, card_arg(arg))? else { return Ok(false) };
-    if !through {
-        return Ok(true);
-    }
     draw(g, p, n as u32, false)?;
     Ok(true)
 }
@@ -1430,7 +1454,10 @@ fn saves(g: &Game, how: How, kind: &str, m: Option<PermId>, spell: Option<CardId
         How::Interlude if !targeted => !matches!(kind, "vandal" | "evac"),
         _ if !targeted => false,
         How::AllTargeted => true,
-        How::Blink | How::Interlude => m.is_some_and(|m| g.is_creature(m) && !g.perm(m).token),
+        // (exiled and returned, a permanent taken from another player goes back to them: nothing is saved)
+        How::Blink | How::Interlude => {
+            m.is_some_and(|m| g.is_creature(m) && !g.perm(m).token && g.perm(m).orig == g.perm(m).owner)
+        }
         How::Color => spell.is_some_and(|s| g.db.get(s).pips.chars().any(|ch| "WUBRG".contains(ch))),
         How::Hexproof | How::PhaseOne => m.is_some_and(|m| g.is_creature(m)),
         How::Bounce => kind != "bounce" && m.is_some_and(|m| g.is_creature(m) && !g.perm(m).token && !g.perm(m).is_cmd),
@@ -1502,6 +1529,14 @@ fn use_protector(g: &mut Game, p: PlayerId, i: usize, src: Option<PermId>, m: Op
             let (cg, cp) = cost.unwrap();
             let cost = crate::engine::mana::cost_of_alt(g, p, c, cg, cp); // cost increases apply (CR 601.2f)
             // --- Tiers 4/5 (winota): Flare of Fortitude's alternative cost, a nontoken white creature
+            // Ghostly Flicker exiles two: the creature saved and something else (with nothing else it can't be cast)
+            let slotted = crate::impls::slotted::has(g, c);
+            let mut both = vec![];
+            if name == "Ghostly Flicker" {
+                let second = m.and_then(|m| crate::impls::t12_brago_meren::flicker_second(g, p, m));
+                let (Some(m), Some(second)) = (m, second) else { return Ok(false) };
+                both = vec![m, second];
+            }
             let fodder = if !free && !can_pay_spell(g, p, c, &cost, false) {
                 match crate::impls::t45_winota::flare_fodder(g, p, name, None).filter(|_| !wasted) {
                     Some(f) => Some(f),
@@ -1527,24 +1562,58 @@ fn use_protector(g: &mut Game, p: PlayerId, i: usize, src: Option<PermId>, m: Op
             pl.spells_this_turn += 1;
             pl.stat("spells_cast", 1);
             pl.cast_names.insert(c);
-            let through = crate::engine::cast::cast_unstacked(g, p, c)?;
-            if !through.resolves {
-                // countered as it is cast: not exiled (those that exile themselves do it as they resolve), no rebound
-                crate::engine::cast::countered(g, p, c, "hand", &through)?;
-                return Ok(false);
+            // a spell that targets the creature it saves says so (a response may change it)
+            const AT_THE_SPELL: [&str; 3] = ["Deflecting Swat", "Siren Stormtamer", "Not of This World"];
+            let one = PROTECTORS[i].4 == Scope::One && name != "Restoration Angel" && !AT_THE_SPELL.contains(&name);
+            let mut aimed = Ctx { target: m.filter(|_| one), ..Ctx::default() };
+            if name == "Eerie Interlude" {
+                // the creature saved; against a wipe, every one that comes back
+                both = match m {
+                    Some(m) => vec![m],
+                    None => g
+                        .player(p)
+                        .perms
+                        .iter()
+                        .copied()
+                        .filter(|&x| g.is_creature(x) && !g.perm(x).token && !g.perm(x).phased)
+                        .collect(),
+                };
             }
-            let pl = g.player_mut(p);
+            if slotted {
+                crate::impls::slotted::set(g, p, &mut aimed, both.into_iter().map(|x| (Some(x), None)).collect());
+            }
+            let sent = aimed.target;
+            let Some((who, now)) = crate::engine::stack::cast_window(g, p, c, "hand", aimed, 4.0, vec![])? else {
+                return Ok(false); // countered: nothing is saved
+            };
             match name {
-                "Ephemerate" => {
+                "Ephemerate" if who == p => {
+                    let pl = g.player_mut(p);
                     pl.exile.push(c);
                     pl.rebound.push(c);
                 }
-                "Teferi's Protection" => pl.exile.push(c),
-                "Restoration Angel" => {}
-                _ => pl.gy.push(c),
+                "Teferi's Protection" => g.player_mut(p).exile.push(c),
+                "Restoration Angel" => {
+                    let how = Enter { was_cast: true, orig: (who != p).then_some(p), ..Enter::default() };
+                    enter(g, who, c, how)?;
+                }
+                _ => g.player_mut(p).gy.push(c),
             }
-            if name == "Restoration Angel" {
-                enter(g, p, c, Enter { was_cast: true, ..Enter::default() })?;
+            if who != p {
+                if name != "Restoration Angel" {
+                    crate::engine::cast::resolve(g, who, c, &now, crate::sym::intern("copy"))?;
+                }
+                return Ok(false); // taken: it saves nothing of p's
+            }
+            if slotted {
+                // its card code carries it out, on the targets it has now (a redirected one included)
+                crate::engine::cast::resolve(g, p, c, &now, crate::sym::intern("copy"))?;
+                if m.is_some_and(|m| !now.slots.iter().any(|x| x.0 == Some(m))) {
+                    return Ok(false); // aimed elsewhere
+                }
+            } else if now.target != sent {
+                protector_effect(g, p, name, now.target)?;
+                return Ok(false); // aimed elsewhere
             }
         }
         _ => {
@@ -1580,7 +1649,7 @@ fn use_protector(g: &mut Game, p: PlayerId, i: usize, src: Option<PermId>, m: Op
                         if !can_pay(g, p, cg, cp, false) {
                             return Ok(false);
                         }
-                        if !pay(g, p, cg, cp, false)?.checked() {
+                        if !pay(g, p, cg, cp, false)?.ok() {
                             return Ok(false);
                         }
                     }
@@ -1690,6 +1759,8 @@ fn protect_with(g: &mut Game, owner: PlayerId, m: PermId, i: usize, src: Option<
         if !g.control_links.is_empty() {
             crate::engine::control::end_links(g);
         }
+    } else if name == "Ghostly Flicker" {
+        // (carried out as it resolved, both targets: `use_protector`)
     } else if how == How::Blink && g.perm(m).on_bf && g.perm(m).owner == owner {
         let (cd, orig, is_cmd) = (g.perm(m).cd, g.perm(m).orig, g.perm(m).is_cmd);
         leave(g, m)?;
@@ -1747,13 +1818,6 @@ fn protector_effect(g: &mut Game, p: PlayerId, name: &str, m: Option<PermId>) ->
             if let Some(m) = m.filter(|&m| live(g, m)) {
                 crate::engine::zones::bounce(g, m)?;
             }
-        }
-        "Eerie Interlude" => {
-            let ms: Vec<PermId> = match m {
-                Some(m) => vec![m],
-                None => mine.into_iter().filter(|&x| !g.perm(x).token).collect(),
-            };
-            crate::impls::galadriel::interlude(g, p, &ms)?;
         }
         _ => {}
     }
@@ -1950,8 +2014,9 @@ pub fn attack_filter(g: &mut Game, p: PlayerId, atk: Vec<PermId>, d: PlayerId) -
     if atk.is_empty() {
         return atk;
     }
-    let total: i32 = atk.iter().map(|&m| epow(g, m)).ssum();
-    if total >= g.player(d).life {
+    let total: i32 =
+        atk.iter().map(|&m| crate::engine::damage::amount(g, Some(p), Some(m), d, epow(g, m).max(0))).ssum();
+    if crate::engine::life::amount_kills(g, Some(p), d, total) {
         return atk; // lethal-ish: everyone goes
     }
     if combat_reserve(g, p).is_some() {
@@ -1974,8 +2039,8 @@ pub fn attack_filter(g: &mut Game, p: PlayerId, atk: Vec<PermId>, d: PlayerId) -
             .iter()
             .filter(|&&b| {
                 can_block(g, b, a)
-                    && (epow(g, b) >= etgh(g, a) || g.perm(b).dt)
-                    && !(epow(g, a) >= etgh(g, b) || g.perm(a).dt)
+                    && (epow(g, b) >= etgh(g, a) || crate::engine::combat::deathtouch_bites(g, b))
+                    && !(epow(g, a) >= etgh(g, b) || crate::engine::combat::deathtouch_bites(g, a))
             })
             .count();
         // (wither and infect put -1/-1 counters, which kill an indestructible attacker: a blocker that can block it with
@@ -1996,7 +2061,9 @@ pub fn attack_filter(g: &mut Game, p: PlayerId, atk: Vec<PermId>, d: PlayerId) -
     // --- casual speed: the good blockers only (one that kills a risky attacker and survives it), not every creature
     // that can block one: each blocks a single attacker, so the rest of the risky ones get through
     let good_vs = |b: PermId, a: PermId| {
-        can_block(g, b, a) && (epow(g, b) >= etgh(g, a) || g.perm(b).dt) && !(epow(g, a) >= etgh(g, b) || g.perm(a).dt)
+        can_block(g, b, a)
+            && (epow(g, b) >= etgh(g, a) || crate::engine::combat::deathtouch_bites(g, b))
+            && !(epow(g, a) >= etgh(g, b) || crate::engine::combat::deathtouch_bites(g, a))
     };
     let n_good_blockers = blockers.iter().filter(|&&b| risky.iter().any(|&a| good_vs(b, a))).count();
     if risky.len() > n_good_blockers + 1 {

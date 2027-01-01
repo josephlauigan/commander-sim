@@ -447,7 +447,7 @@ fn an_alternative_cost_is_taxed_once() {
     for name in names {
         for (changers, tax) in boards {
             for n in 0..7 {
-                let mut g = game_of(&[SISAY, KRAUM, "jin_gitaxias"], 1);
+                let mut g = game_of(&[SISAY, KRAUM, "jin_gitaxias_retired"], 1);
                 for x in changers {
                     perm(&mut g, R, x);
                 }
@@ -489,7 +489,7 @@ fn sums(additions: &[&[(u32, &str)]]) -> (usize, Vec<String>) {
     ];
     let (mut n, mut bad) = (0, vec![]);
     for (board, more, less, floor) in boards {
-        let mut g = game_of(&[SISAY, KRAUM, "jin_gitaxias"], 1);
+        let mut g = game_of(&[SISAY, KRAUM, "jin_gitaxias_retired"], 1);
         g.active = Some(Q); // Defense Grid taxes P then
         for &(name, who) in board {
             perm(&mut g, who, name);
@@ -540,7 +540,7 @@ fn a_persons_force_of_will_is_taxed_once() {
     ];
     for (name, tax) in taxes {
         for n in 0..5 {
-            let mut g = game_of(&[SISAY, KRAUM, "jin_gitaxias"], 1);
+            let mut g = game_of(&[SISAY, KRAUM, "jin_gitaxias_retired"], 1);
             if !name.is_empty() {
                 perm(&mut g, R, name);
             }
@@ -707,7 +707,7 @@ fn no_spell_is_cast_during_a_resolution_past_teferi() {
 #[test]
 fn a_held_card_of_another_player_goes_to_its_owner() {
     for (lock, counter) in [(false, false), (false, true), (true, false)] {
-        let mut g = game_of(&[SISAY, KRAUM, "jin_gitaxias"], 1);
+        let mut g = game_of(&[SISAY, KRAUM, "jin_gitaxias_retired"], 1);
         let c = card(&g, "Wurmcoil Engine");
         nowhere(&mut g, c);
         if counter {
@@ -718,7 +718,7 @@ fn a_held_card_of_another_player_goes_to_its_owner() {
             perm(&mut g, R, "Drannith Magistrate");
         }
         let went = if cast::pay_free(&mut g, P, c, "exile").unwrap().ok() {
-            cast::cast_held(&mut g, P, c, Q, Ctx::default()).unwrap()
+            sim_core::testkit::parts::cast_held(&mut g, P, c, Q, Ctx::default()).unwrap()
         } else {
             CastOutcome::NotCast
         };
@@ -801,12 +801,10 @@ fn the_record_of_one_spell_is_not_the_next_ones() {
     let free = card(&g, "Llanowar Elves");
     nowhere(&mut g, free);
     cast::clear_mana_record(&mut g);
-    let through = cast::cast_unstacked(&mut g, P, free).unwrap();
-    assert!(through.resolves);
+    let through = sim_core::engine::stack::cast_begin(&mut g, P, free, sim_core::sym::intern("hand"), Ctx::default(), 1.0, vec![]).unwrap();
     let inner = hand(&mut g, P, &["Birds of Paradise"])[0];
     sim_core::ai::brain::do_cast(&mut g, P, inner, None).unwrap();
-    let mut through = through;
-    assert!(through.window(&mut g, P, free, 1.0, vec![]).unwrap());
+    assert!(sim_core::engine::stack::cast_finish(&mut g, P, through).unwrap().is_some());
     let hand_was = g.player(P).hand.len();
     zones::enter(&mut g, P, free, zones::Enter { was_cast: true, ..Default::default() }).unwrap();
     assert_eq!(g.player(P).hand.len(), hand_was + 1, "no mana was spent on the Elves");

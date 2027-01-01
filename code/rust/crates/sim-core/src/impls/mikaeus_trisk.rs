@@ -26,8 +26,8 @@
 //!     M1-L5: the AI's tutors will not name Pawn as the missing piece of this line).
 
 use crate::ai::plans::DRAIN_PAYOFFS;
-use crate::engine::cast::{cast_card, castable};
-use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay_spell};
+use crate::engine::cast::castable;
+use crate::engine::mana::{can_pay, can_pay_price, cost_of, pay_price};
 use crate::engine::values::no_sac;
 use crate::flow::Res;
 use crate::ids::{CardId, PermId, PlayerId};
@@ -227,11 +227,12 @@ fn nightmare_loop_recast(g: &mut Game, p: PlayerId) -> Res<bool> {
     let Some(c) = g.player(p).hand.iter().copied().find(|&c| name_is(g, c, NIGHTMARE)) else { return Ok(false) };
     let (Some(altar), Some(spawn)) = (on_bf(g, p, ALTAR), spawn_of(g, p)) else { return Ok(false) };
     crate::impls::common::sac_through(g, p, altar, spawn)?;
-    let cost = cost_of(g, p, c);
-    if !castable(g, p, c, "hand") || !can_pay_spell(g, p, c, &cost, false) || !pay_spell(g, p, c, &cost, false)?.ok() {
+    let (gn, pips) = cost_of(g, p, c).parts();
+    if !castable(g, p, c, "hand") || !can_pay_price(g, p, c, gn, &pips, false) {
         return Ok(false);
     }
-    cast_card(g, p, c, "hand", Ctx::default()).map(crate::engine::cast::CastOutcome::resolved)
+    let pay = |h: &mut Game| pay_price(h, p, c, gn, &pips, false);
+    Ok(crate::engine::cast::cast_held(g, p, c, "hand", "hand", Ctx::default(), pay)?.resolved())
 }
 
 /// an Eldrazi Spawn token of p's (Pawn of Ulamog's)

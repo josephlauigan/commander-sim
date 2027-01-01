@@ -34,7 +34,6 @@ fn responder(g: &mut Game, p: PlayerId, first: Value, answers: Vec<F>) -> Arc<Sc
 fn opponent_casts(g: &mut Game, spell: &str) -> bool {
     let s = hand(g, P1, &[spell])[0];
     let resolved = sim_core::engine::cast::cast_card(g, P1, s, "hand", Ctx::default())
-        .map(sim_core::engine::cast::CastOutcome::resolved)
         .unwrap_or(true);
     !resolved
 }
@@ -126,7 +125,9 @@ fn force_of_will_may_pitch_a_phyrexian_blue_card() {
 #[test]
 fn force_of_will_asks_which_blue_card_to_pitch() {
     let mut g = counter_table("tymna_esior", &["Force of Will", "Brainstorm", "Mystical Tutor"]);
-    let h = responder(&mut g, P0, json!({"do": "cast", "card": 0}), vec![by_text("Mystical Tutor")]);
+    // (its 1 life is asked about first: life is never paid unasked)
+    let answers = vec![by_text("life instead"), by_text("Mystical Tutor")];
+    let h = responder(&mut g, P0, json!({"do": "cast", "card": 0}), answers);
     assert!(opponent_casts(&mut g, "Demonic Tutor"), "countered; asked {:?} told {:?}", asked(&h), told(&h));
     assert!(in_exile(&g, P0, "Mystical Tutor"), "the card you chose");
     assert!(in_hand(&g, P0, "Brainstorm"));

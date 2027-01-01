@@ -14,7 +14,7 @@
 
 use crate::ai::brain::{Situation, card_utility};
 use crate::cards::CardDb;
-use crate::engine::mana::{can_pay_spell, cost_of, total_mana};
+use crate::engine::mana::{can_pay_price, cost_of, total_mana};
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry};
 use crate::ids::{CardId, PermId, PlayerId};
@@ -57,8 +57,8 @@ fn ringer_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> R
     if g.active != Some(p) || !g.player(p).hand.contains(&c) || !crate::engine::cast::castable(g, p, c, "hand") {
         return Ok(vec![]);
     }
-    let cost = cost_of(g, p, c);
-    if !can_pay_spell(g, p, c, &cost, false) {
+    let (cg, cp) = cost_of(g, p, c).parts();
+    if !can_pay_price(g, p, c, cg, &cp, false) {
         return Ok(vec![]);
     }
     // Elesh Norn (an opponent's) or Hushbringer stops the Ringer's enters trigger: no refund, so no untap option

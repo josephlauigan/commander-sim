@@ -308,8 +308,8 @@ def _has_value(args, i):
 
 
 def bash_is_query(cmd):
-    """True when a command runs cardgen map, digest or find with a real argument (a printed or commented mention does
-    not count; `a || cardgen map` cannot be told apart from a run branch, which is accepted)."""
+    """True when a command runs cardgen map, digest, find or census with a real argument (a printed or commented
+    mention does not count; `a || cardgen map` cannot be told apart from a run branch, which is accepted)."""
     toks = _tokens(cmd)
     cg_vars = set()
     for t in toks:
@@ -352,7 +352,8 @@ def bash_is_query(cmd):
             if j >= len(st):
                 continue
             sub, args = st[j], st[j + 1:]
-            if sub not in ("map", "digest", "find") or any(a in HELP for a in args) or (args and args[0] == "help"):
+            if (sub not in ("map", "digest", "find", "census") or any(a in HELP for a in args)
+                    or (args and args[0] == "help")):
                 continue
             if sub == "map":
                 return True
@@ -360,6 +361,8 @@ def bash_is_query(cmd):
                 return True
             if sub == "find" and any((a in FIND_VALUED and _has_value(args, n)) or a == "--gc"
                                      for n, a in enumerate(args)):
+                return True
+            if sub == "census" and any(a == "--deck" and _has_value(args, n) for n, a in enumerate(args)):
                 return True
     return False
 
@@ -418,7 +421,7 @@ def tool_is_query(data):
 
 KB_LAST = re.compile(r"^([\W_]{0,6})KB[*_]{0,3}\s?:(.*)$")
 KB_ANY = re.compile(r"(?m)^[\W_]{0,6}KB[*_]{0,3}\s?:")
-NAMES_KB = re.compile(r"\b(map|digest|find)\b", re.I)
+NAMES_KB = re.compile(r"\b(map|digest|find|census)\b", re.I)
 OPTOUT = re.compile(r"not applicable\s*\(([^)]*)\)", re.I)
 
 
@@ -583,7 +586,7 @@ def stop_decision(data, events, sdir):
         pass
     else:
         if not evidence:
-            missing.append("a knowledge base query (map, digest or find)")
+            missing.append("a knowledge base query (map, digest, find or census)")
         if kind != "queries":
             if KB_ANY.search(text or "") and closing_kb_body(text) is None and not optout_rejected:
                 missing.append("your `KB:` line as the very last line of the answer (or just before a closing "

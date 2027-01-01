@@ -27,7 +27,7 @@ fn tbl() -> Game {
 
 fn cast_ennis(g: &mut Game) {
     let c = hand(g, P0, &[ENNIS])[0];
-    assert!(cast_card(g, P0, c, "hand", Ctx::default()).map(sim_core::engine::cast::CastOutcome::resolved).unwrap());
+    assert!(cast_card(g, P0, c, "hand", Ctx::default()).unwrap());
     flush_triggers(g).unwrap();
 }
 

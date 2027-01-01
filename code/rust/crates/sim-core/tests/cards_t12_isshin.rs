@@ -249,7 +249,7 @@ fn otharri_makes_rebels_per_experience_and_returns_from_the_graveyard() {
     let f = g.registry.get(c).and_then(|i| i.gy_options).unwrap();
     assert!(f(&mut g, c, P0, Some(false)).unwrap().is_empty(), "not before combat");
     let opts = f(&mut g, c, P0, Some(true)).unwrap();
-    let Some(Action::Plan { f: run, arg }) = opts[0].act.clone() else { panic!("a plan") };
+    let Some(Action::Use { f: run, arg, .. }) = opts[0].act.clone() else { panic!("a use") };
     assert!(run(&mut g, P0, arg).unwrap());
     let back = on_bf(&g, P0, "Otharri, Suns' Glory").expect("back on the battlefield");
     assert!(g.perm(back).tapped, "it returns tapped");

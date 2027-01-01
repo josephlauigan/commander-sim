@@ -71,7 +71,6 @@ fn options(g: &mut Game) -> Vec<Opt> {
 }
 
 #[test]
-#[ignore = "engine audit: basalt monolith stays tapped in untap step, open"]
 fn basalt_monolith_stays_tapped_in_untap_step() {
     // Oracle: "doesn't untap during your untap step"; engine/turn.rs:1398.
     let mut g = game();
@@ -82,7 +81,6 @@ fn basalt_monolith_stays_tapped_in_untap_step() {
 }
 
 #[test]
-#[ignore = "engine audit: wild growth is not an independent mana source, open"]
 fn wild_growth_is_not_an_independent_mana_source() {
     // Oracle: enchanted land must be tapped for mana; engine/mana.rs:405.
     let mut g = game();
@@ -92,7 +90,6 @@ fn wild_growth_is_not_an_independent_mana_source() {
 }
 
 #[test]
-#[ignore = "engine audit: paradise mantle needs an equipped creature, open"]
 fn paradise_mantle_needs_an_equipped_creature() {
     // Oracle grants the equipped creature an ability, not the Equipment; engine/mana.rs:405.
     let mut g = game();
@@ -112,7 +109,6 @@ fn mox_amber_only_makes_colours_of_legendary_creatures_in_play() {
 }
 
 #[test]
-#[ignore = "engine audit: cryptolith rite grants mana to an ordinary creature, open"]
 fn cryptolith_rite_grants_mana_to_an_ordinary_creature() {
     // Oracle: all creatures you control; engine/mana.rs:488 restricts card creatures to noatk.
     let mut g = game();
@@ -123,7 +119,6 @@ fn cryptolith_rite_grants_mana_to_an_ordinary_creature() {
 }
 
 #[test]
-#[ignore = "engine audit: starting town enters untapped on first turn, open"]
 fn starting_town_enters_untapped_on_first_turn() {
     // Oracle first/second/third turn, not number of lands; engine/turn.rs:85.
     let g = game();
@@ -132,7 +127,6 @@ fn starting_town_enters_untapped_on_first_turn() {
 }
 
 #[test]
-#[ignore = "engine audit: starting town coloured mana costs one life, open"]
 fn starting_town_coloured_mana_costs_one_life() {
     // Oracle: {T}, Pay 1 life; engine/mana.rs:1161.
     let mut g = game();
@@ -142,7 +136,6 @@ fn starting_town_coloured_mana_costs_one_life() {
 }
 
 #[test]
-#[ignore = "engine audit: tarnished citadel coloured mana deals three damage, open"]
 fn tarnished_citadel_coloured_mana_deals_three_damage() {
     // Oracle: coloured ability deals 3 damage; engine/mana.rs:1161.
     let mut g = game();
@@ -152,7 +145,6 @@ fn tarnished_citadel_coloured_mana_deals_three_damage() {
 }
 
 #[test]
-#[ignore = "engine audit: ai fetch blood crypt cannot be untapped without paying two, open"]
 fn ai_fetch_blood_crypt_cannot_be_untapped_without_paying_two() {
     // Oracle: tapped unless 2 life is paid; engine/turn.rs:658.
     let mut g = game_for("rograkh-silas-turbo-breach");
@@ -169,7 +161,6 @@ fn ai_fetch_blood_crypt_cannot_be_untapped_without_paying_two() {
 }
 
 #[test]
-#[ignore = "engine audit: ai fetch breeding pool pays for needed untapped mana, open"]
 fn ai_fetch_breeding_pool_pays_for_needed_untapped_mana() {
     // Same fetch/shock cause, separate tagged-tapped branch; engine/turn.rs:658.
     let mut g = game_for("kinnan-bonder-mana-combo");
@@ -192,7 +183,6 @@ fn eternal_witness_can_return_a_land_outside_the_fixed_list() {
 }
 
 #[test]
-#[ignore = "engine audit: green suns zenith shuffles itself into library, open"]
 fn green_suns_zenith_shuffles_itself_into_library() {
     // Oracle final sentence; impls/t3.rs:730.
     let mut g = game();
@@ -205,7 +195,6 @@ fn green_suns_zenith_shuffles_itself_into_library() {
 }
 
 #[test]
-#[ignore = "engine audit: dispel rejects sorcery and enchantment spells, open"]
 fn dispel_rejects_sorcery_and_enchantment_spells() {
     // Oracle: target instant spell; engine/stack.rs:2413.
     let g = game();
@@ -223,7 +212,6 @@ fn dispel_rejects_sorcery_and_enchantment_spells() {
 }
 
 #[test]
-#[ignore = "engine audit: praetors grasp searches an opponents library, open"]
 fn praetors_grasp_searches_an_opponents_library() {
     // Oracle opponent's library -> exile; engine/cast.rs:1341 uses draw=1 instead.
     let mut g = game();
@@ -289,7 +277,6 @@ fn yawgmoths_will_exiles_a_recast_lotus_petal_on_sacrifice() {
 }
 
 #[test]
-#[ignore = "engine audit: persons uncracked fetch cannot be tapped for mana, open"]
 fn persons_uncracked_fetch_cannot_be_tapped_for_mana() {
     // Oracle fetch has no mana ability; engine/mana.rs:275.
     let mut g = game();
@@ -852,7 +839,6 @@ fn sylvan_library_does_not_trigger_from_an_upkeep_draw() {
 }
 
 #[test]
-#[ignore = "engine audit: teferi time raveler stops instants during opponents own upkeep, open"]
 fn teferi_time_raveler_stops_instants_during_opponents_own_upkeep() {
     let mut g = game();
     perm(&mut g, Q, "Teferi, Time Raveler");
@@ -903,7 +889,6 @@ fn crop_rotation_can_find_an_ordinary_basic_land() {
 }
 
 #[test]
-#[ignore = "engine audit: merchant scroll cannot find a red sorcery, open"]
 fn merchant_scroll_cannot_find_a_red_sorcery() {
     let mut g = game();
     library(&mut g, P, &["Gamble"]);
@@ -913,7 +898,6 @@ fn merchant_scroll_cannot_find_a_red_sorcery() {
 }
 
 #[test]
-#[ignore = "engine audit: sandstone needle is sacrificed after second use, open"]
 fn sandstone_needle_is_sacrificed_after_second_use() {
     let mut g = game();
     let l = lands(&mut g, P, "Sandstone Needle", 1, false)[0];
@@ -925,7 +909,6 @@ fn sandstone_needle_is_sacrificed_after_second_use() {
 }
 
 #[test]
-#[ignore = "engine audit: person pyroblast can use destroy mode without a counter window, open"]
 fn person_pyroblast_can_use_destroy_mode_without_a_counter_window() {
     // Shared ctr-person gate also hits REB and Ertai; human/legal.rs:207.
     let mut g = game();
@@ -997,7 +980,6 @@ fn on_stack(g: &mut Game, p: PlayerId, name: &str, ctx: Ctx) -> u32 {
 }
 
 #[test]
-#[ignore = "engine audit: misdirection can change a counterspells single stack target, open"]
 fn misdirection_can_change_a_counterspells_single_stack_target() {
     let mut g = game();
     let target = on_stack(&mut g, P, "Demonic Tutor", Ctx::default());
@@ -1011,7 +993,6 @@ fn misdirection_can_change_a_counterspells_single_stack_target() {
 }
 
 #[test]
-#[ignore = "engine audit: commandeer normal resolution changes control of target spell, open"]
 fn commandeer_normal_resolution_changes_control_of_target_spell() {
     let mut g = game();
     let id = on_stack(&mut g, Q, "Sol Ring", Ctx::default());
@@ -1033,7 +1014,6 @@ fn sink_into_stupor_can_be_played_as_its_land_face() {
 }
 
 #[test]
-#[ignore = "engine audit: curiosity triggers on noncombat damage from enchanted creature, open"]
 fn curiosity_triggers_on_noncombat_damage_from_enchanted_creature() {
     let mut g = game();
     let source = perm(&mut g, P, "Orcish Bowmasters");
@@ -1189,7 +1169,6 @@ fn person_channel_targets_are_not_chosen_by_the_ai() {
 }
 
 #[test]
-#[ignore = "engine audit: medium kinnan bonus applies to vitality granted mana, open"]
 fn medium_kinnan_bonus_applies_to_vitality_granted_mana() {
     let mut g = game();
     let k = perm(&mut g, P, "Kinnan, Bonder Prodigy");
@@ -1386,7 +1365,6 @@ fn brain_freeze_storm_copies_survive_countering_the_original() {
     let c = hand(&mut g, P, &["Brain Freeze"])[0];
     assert!(
         !cast::cast_card(&mut g, P, c, "hand", Ctx { storm: Some(2), mill: vec![Q; 3], ..Ctx::default() })
-            .map(sim_core::engine::cast::CastOutcome::resolved)
             .unwrap(),
         "setup: original spell is countered"
     );
@@ -1450,7 +1428,6 @@ fn person_chord_can_convoke_with_summoning_sick_creatures() {
 }
 
 #[test]
-#[ignore = "engine audit: person louisoix can target an activated ability, open"]
 fn person_louisoix_can_target_an_activated_ability() {
     let mut g = game();
     let source = perm(&mut g, Q, "Thrasios, Triton Hero");
@@ -1463,7 +1440,6 @@ fn person_louisoix_can_target_an_activated_ability() {
 }
 
 #[test]
-#[ignore = "engine audit: person flare of duplication copies a spell, open"]
 fn person_flare_of_duplication_copies_a_spell() {
     let mut g = game();
     on_stack(&mut g, P, "Brainstorm", Ctx::default());
@@ -1476,7 +1452,6 @@ fn person_flare_of_duplication_copies_a_spell() {
 }
 
 #[test]
-#[ignore = "engine audit: person deflecting swat can target a counterspell, open"]
 fn person_deflecting_swat_can_target_a_counterspell() {
     let mut g = game();
     let spell = on_stack(&mut g, P, "Demonic Tutor", Ctx::default());
@@ -1514,7 +1489,6 @@ fn person_redirect_lightning_can_pay_its_printed_additional_cost() {
 }
 
 #[test]
-#[ignore = "engine audit: person pyrokinesis chooses which red card to exile, open"]
 fn person_pyrokinesis_chooses_which_red_card_to_exile() {
     let mut g = game();
     token(&mut g, Q, 2);
@@ -1537,7 +1511,6 @@ fn person_pyrokinesis_chooses_which_red_card_to_exile() {
 }
 
 #[test]
-#[ignore = "engine audit: person shatterskull smashing chooses x on a normal cast, open"]
 fn person_shatterskull_smashing_chooses_x_on_a_normal_cast() {
     let mut g = game();
     token(&mut g, Q, 2);
@@ -1592,7 +1565,6 @@ fn clean_diabolic_intent_ai_considers_sacrificing_its_zero_cost_commander() {
 }
 
 #[test]
-#[ignore = "engine audit: boseiju channel can target a nonbasic land, open"]
 fn boseiju_channel_can_target_a_nonbasic_land() {
     let mut g = game();
     person(&mut g, P);

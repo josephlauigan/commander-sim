@@ -55,7 +55,7 @@
 
 use crate::ai::prereq;
 use crate::cards::CardDb;
-use crate::engine::cast::{cast_card, castable};
+use crate::engine::cast::castable;
 use crate::engine::mana::{can_pay_spell, cost_of};
 use crate::engine::repl;
 use crate::engine::reserve::{self, Later};
@@ -269,10 +269,15 @@ fn cast_spell(g: &mut Game, p: PlayerId, c: CardId, rest: &[Later]) -> Res<bool>
         return Ok(false);
     }
     let cost = cost_of(g, p, c);
-    if !can_pay_spell(g, p, c, &cost, false) || !reserve::pay_part(g, p, &Later::spell(c, &cost), rest)?.ok() {
+    if !can_pay_spell(g, p, c, &cost, false) {
         return Ok(false);
     }
-    let r = reserve::keeping(g, p, rest.to_vec(), |g| cast_card(g, p, c, "hand", Ctx::default()))?;
+    // paid as it is cast, leaving `rest` payable (`reserve`)
+    let now = Later::spell(c, &cost);
+    let pay = |h: &mut Game| Ok(reserve::pay_part(h, p, &now, rest)?.ok());
+    let r = reserve::keeping(g, p, rest.to_vec(), |g| {
+        crate::engine::cast::cast_held(g, p, c, "hand", "hand", Ctx::default(), pay)
+    })?;
     Ok(r.resolved())
 }
 
@@ -384,15 +389,31 @@ fn line_go(g: &mut Game, p: PlayerId, _arg: i64) -> Res<bool> {
     Ok(r)
 }
 
+/// the AI p resolves another player's exile spell (Commandeer): it gets a card out of it at the least risk to its own
+/// library. Tainted Pact: the top card. Consultation must name a card: the one with the most copies in the library.
+fn taken_exiler(g: &mut Game, p: PlayerId, consult: bool) {
+    if !consult {
+        return pact(g, p, true);
+    }
+    let mut copies: std::collections::BTreeMap<&str, u32> = Default::default();
+    for &c in &g.player(p).library {
+        *copies.entry(name(g, c)).or_default() += 1;
+    }
+    let named = copies.into_iter().max_by(|a, b| a.1.cmp(&b.1).then(b.0.cmp(a.0))).map(|(n, _)| n.to_string());
+    consultation(g, p, named.as_deref());
+}
+
 // ------------------------------------------------------------------ the spells' own resolution and importance
 /// `resolve` of Demonic Consultation and Tainted Pact for an AI seat (a person's is `human::thanos::resolve_spell`, which runs
 /// first): it is the spell's own resolution, so a copy of the spell (Jin-Gitaxias, Progress Tyrant) and a stack rebuilt by the
-/// look-ahead inside the cast resolve it too. It acts only while `Game::exile_intent` names this controller and this card,
-/// which `run_line` sets around the cast of the exile spell of this line; anywhere else (the Oracle combo, a flashback grant, a
-/// plain cast, another controller after a Commandeer) it resolves as it always did: nothing.
-fn resolve_exile_spell(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
+/// look-ahead inside the cast resolve it too. It acts while `Game::exile_intent` names this controller and this card, which
+/// `run_line` sets around the cast of the exile spell of this line, and for an AI that took another player's spell
+/// (`taken_exiler`); its caster's other casts (the Oracle combo, a flashback grant) resolve as they always did: nothing.
+fn resolve_exile_spell(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
     if g.exile_intent == Some((p, c)) {
         resolve_exiler(g, p, name(g, c) == CONSULT);
+    } else if ctx.owner.is_some_and(|o| o != p) {
+        taken_exiler(g, p, name(g, c) == CONSULT);
     }
     Ok("gy")
 }

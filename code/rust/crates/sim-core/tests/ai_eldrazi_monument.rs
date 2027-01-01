@@ -640,7 +640,7 @@ fn a14_an_opposing_toxic_deluge_kills_the_shielded_board() {
     let life = g.player(P1).life;
     let c = take(&mut g, P1, "Toxic Deluge");
     g.player_mut(P1).hand.push(c);
-    assert!(sim_core::engine::cast::cast_card(&mut g, P1, c, "hand", Ctx::default()).unwrap().was_cast());
+    assert!(sim_core::engine::cast::cast_card(&mut g, P1, c, "hand", Ctx::default()).unwrap());
     assert!(!g.perm(pc).on_bf && !g.perm(t).on_bf);
     assert_eq!(life - g.player(P1).life, 3, "X is the biggest toughness on the table: the 3/3 token");
 }

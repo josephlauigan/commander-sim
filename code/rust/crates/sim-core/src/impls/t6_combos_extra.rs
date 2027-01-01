@@ -23,7 +23,7 @@ use super::t6_combos_godo::{Cost, affordable, bf, cost, in_hand, in_lib, nm, ok_
 use super::t6_godo::welder_go;
 use crate::cards::Colors;
 use crate::engine::cast::{cast_card, castable};
-use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell};
+use crate::engine::mana::{can_pay, can_pay_price, cost_of, pay, pay_price};
 use crate::engine::pool::Kind;
 use crate::engine::reserve::Later;
 use crate::engine::zones::die;
@@ -74,14 +74,12 @@ fn cast_hand(g: &mut Game, p: PlayerId, name: &str) -> Res<bool> {
     if !castable(g, p, c, "hand") {
         return Ok(false);
     }
-    let cost = cost_of(g, p, c);
-    if !can_pay_spell(g, p, c, &cost, false) {
+    let (gn, pips) = cost(g, p, c);
+    if !can_pay_price(g, p, c, gn, &pips, false) {
         return Ok(false);
     }
-    if !pay_spell(g, p, c, &cost, false)?.checked() {
-        return Ok(false);
-    }
-    cast_card(g, p, c, "hand", Ctx::default()).map(crate::engine::cast::CastOutcome::resolved)
+    let pay = |h: &mut Game| pay_price(h, p, c, gn, &pips, false);
+    Ok(crate::engine::cast::cast_held(g, p, c, "hand", "hand", Ctx::default(), pay)?.resolved())
 }
 
 /// `cast_hand` for a card of one of these names in the graveyard that has flashback until end of turn (Snapcaster Mage):
@@ -94,14 +92,12 @@ fn cast_marked(g: &mut Game, p: PlayerId, names: &[&str]) -> Res<bool> {
     if !castable(g, p, c, "gy") {
         return Ok(false);
     }
-    let cost = cost_of(g, p, c);
-    if !can_pay_spell(g, p, c, &cost, false) {
+    let (gn, pips) = cost(g, p, c);
+    if !can_pay_price(g, p, c, gn, &pips, false) {
         return Ok(false);
     }
-    if !pay_spell(g, p, c, &cost, false)?.checked() {
-        return Ok(false);
-    }
-    cast_card(g, p, c, "gy", Ctx::default()).map(crate::engine::cast::CastOutcome::resolved)
+    let pay = |h: &mut Game| pay_price(h, p, c, gn, &pips, false);
+    Ok(crate::engine::cast::cast_held(g, p, c, "gy", "gy", Ctx::default(), pay)?.resolved())
 }
 
 /// a step that casts this card unless it is already on the battlefield
@@ -221,31 +217,61 @@ pub fn can_pay_ug(g: &Game, p: PlayerId) -> bool {
 
 // ------------------------------------------------------------------ the other outlets
 fn finale_combat(g: &Game, p: PlayerId) -> bool {
-    !finale_takes(g, p).is_empty()
+    !finale_attack(g, p, true).is_empty()
 }
 
-/// Finale of Devastation with a large X: one hasty attack with every creature, on each opponent with no untapped
-/// creature, as long as there is an attacker for each
+/// Finale of Devastation with a large X: one hasty attack with every creature, the one it finds among them, against
+/// each opponent's best blocks
 fn finale_takes(g: &Game, p: PlayerId) -> Takes {
-    let attackers = g
+    finale_attack(g, p, false)
+}
+
+/// `any`: only whether it takes anyone (`combos::split_attack`)
+fn finale_attack(g: &Game, p: PlayerId, any: bool) -> Takes {
+    // (X is all the colourless mana the loop makes)
+    const PUMP: i64 = 1000;
+    let ready = g
         .player(p)
         .perms
         .iter()
         .copied()
-        .filter(|&m| {
-            let x = g.perm(m);
-            live(g, m) && g.is_creature(m) && !x.tapped && !x.noatk && !crate::dsl::has_kw(g, m, "defender")
-        })
-        .count();
-    let mut takes = check::attacked(g, p, true);
-    takes
-        .who
-        .retain(|&q| !g.player(q).perms.iter().copied().any(|m| live(g, m) && g.is_creature(m) && !g.perm(m).tapped));
-    let fetched = usize::from(
-        check::search_ok(g, p) && g.player(p).library.iter().chain(&g.player(p).gy).any(|&c| g.db.get(c).creature),
-    );
-    takes.who.truncate(attackers + fetched);
-    takes
+        .filter(|&m| live(g, m) && g.is_creature(m) && !g.perm(m).tapped && !crate::dsl::has_kw(g, m, "defender"));
+    let pool = combos::attackers(g, p, ready, PUMP, false);
+    // the creatures it could find, without those another one of them is no worse than in the attack
+    let mut finds: Vec<combos::Attacker> = vec![];
+    if check::search_ok(g, p) && !crate::engine::repl::contained(g) {
+        for &c in g.player(p).library.iter().chain(&g.player(p).gy) {
+            let d = g.db.get(c);
+            if d.creature && !d.has_kw("defender") {
+                let a = combos::Attacker::card(g, p, c, PUMP, false).capped(PUMP);
+                if !finds.iter().any(|b| b.covers(&a)) {
+                    finds.retain(|b| !a.covers(b));
+                    finds.push(a);
+                }
+            }
+        }
+        finds.sort_by_key(|a| std::cmp::Reverse(a.rank()));
+    }
+    let takes = check::attacked(g, p, true);
+    // (the mana loop puts nothing in: only the Finale's creature)
+    let split = |found: Option<combos::Attacker>| {
+        let mut takes = takes.clone();
+        let pool = pool.iter().copied().chain(found).collect();
+        combos::split_attack(g, p, &mut takes, pool, false, 1, any);
+        takes
+    };
+    let mut best: Option<Takes> = None;
+    for &a in &finds {
+        let t = split(Some(a));
+        let done = t.who.len() == takes.who.len() || any && !t.who.is_empty();
+        if best.as_ref().is_none_or(|b| t.who.len() > b.who.len()) {
+            best = Some(t);
+        }
+        if done {
+            break;
+        }
+    }
+    best.unwrap_or_else(|| split(None))
 }
 
 /// the Finale the outlet draws into, or has in hand, can still be cast this turn
@@ -256,22 +282,36 @@ fn finale_castable(g: &Game, p: PlayerId) -> bool {
         .is_some_and(|c| casts_in_a_row(g, p, &[(c, "hand")]))
 }
 
-fn outlet_ready(g: &Game, p: PlayerId, outlet: &str) -> Ready {
-    let (Some(k), Some(b), Some(o)) = (bf(g, p, KINNAN), bf(g, p, BASALT), bf(g, p, outlet)) else { return no() };
+/// the outlet's line with everything but its attack: the pieces, when the rest is in order
+fn outlet_pieces(g: &Game, p: PlayerId, outlet: &str) -> Option<Vec<PermId>> {
+    let (k, b, o) = (bf(g, p, KINNAN)?, bf(g, p, BASALT)?, bf(g, p, outlet)?);
     // Only Thrasios into a reachable Finale is currently modeled with a verified payoff.
     // Reserve the startup mana and Finale's GG together; the loop makes colorless only.
     if outlet != THRASIOS
         || !check::works(g, p, o)
         || !check::works(g, p, b)
         || !check::mana_works(g, p, b)
-        || !finale_combat(g, p)
         || !in_hand_or_lib(g, p, "Finale of Devastation")
         || !can_pay(g, p, if g.perm(b).tapped { 3 } else { 0 }, "GG", false)
         || !finale_castable(g, p)
     {
-        return no();
+        return None;
     }
-    (true, vec![k, b, o], vec![])
+    Some(vec![k, b, o])
+}
+
+fn outlet_ready(g: &Game, p: PlayerId, outlet: &str) -> Ready {
+    match outlet_pieces(g, p, outlet) {
+        Some(keys) if finale_combat(g, p) => (true, keys, vec![]),
+        _ => no(),
+    }
+}
+
+/// the Thrasios line's readiness and whom it takes out, from one reading of the attack
+pub(crate) fn thrasios_plan(g: &Game, p: PlayerId) -> Option<(Vec<PermId>, Vec<CardId>, Takes)> {
+    let keys = outlet_pieces(g, p, THRASIOS)?;
+    let takes = finale_takes(g, p);
+    (!takes.is_empty()).then_some((keys, vec![], takes))
 }
 
 fn ready_thrasios(g: &Game, p: PlayerId) -> Ready {
@@ -480,7 +520,7 @@ fn escape(g: &mut Game, p: PlayerId, name: &str, ctx: Ctx) -> Res<bool> {
     crate::glog!(g, "  {} escapes {} with Underworld Breach", g.player(p).name, name);
     let mv = g.db.get(c).cmc;
     crate::engine::cast::put_mana_record(g, (mv, mv > 0)); // Lion's Eye Diamond's mana pays for it
-    cast_card(g, p, c, "escape", ctx).map(crate::engine::cast::CastOutcome::resolved)
+    cast_card(g, p, c, "escape", ctx)
 }
 
 /// sacrifice Lion's Eye Diamond (a mana ability: nothing answers it): the hand is discarded, UUU is made
@@ -785,11 +825,12 @@ fn loop_pair(a: &str, b: &str) -> bool {
 }
 
 /// the colours a rock of the loop makes (empty: colourless). Kinnan adds mana of the same kind
-fn rock_colours(g: &Game, c: CardId) -> Colors {
+fn rock_colours(g: &Game, p: PlayerId, c: CardId) -> Colors {
     let cols = g.db.get(c).tags.str(Tag::Rock).and_then(|r| r.split(':').nth(1)).unwrap_or("");
     match cname(g, c) {
         "Mox Amber" => Colors::from_letters("GU"), // the legend here is Kinnan
         _ if cols.contains('A') => Colors::from_letters("WUBRG"),
+        _ if cols.contains('I') => g.player(p).ident, // Arcane Signet: the commander's identity
         _ => Colors::from_letters(cols),
     }
 }
@@ -799,7 +840,7 @@ fn rock_colours(g: &Game, c: CardId) -> Colors {
 fn loop_cast(g: &Game, p: PlayerId, c: CardId, other: CardId) -> bool {
     let cost = cost_of(g, p, c);
     let spent = cost.total();
-    let coloured = spent > 0 && rock_colours(g, other) != Colors::NONE;
+    let coloured = spent > 0 && rock_colours(g, p, other) != Colors::NONE;
     let spell = Ctx { mana_spent: spent, mana_colored: coloured, ..Ctx::default() };
     !crate::engine::cast::would_be_countered(g, p, c, &spell)
 }
@@ -821,6 +862,10 @@ fn rocks_pay(g: &Game, p: PlayerId, a: CardId, b: CardId) -> bool {
 
 /// (the rock on the battlefield, the rock in hand that is cast and bounces it)
 fn rock_pair(g: &Game, p: PlayerId) -> Option<(PermId, CardId)> {
+    // each rock is tapped again the moment it is recast
+    if crate::engine::repl::would_enter_tapped(g, p, true) {
+        return None;
+    }
     for &m in &g.player(p).perms {
         let Some(out) = g.perm(m).cd.filter(|_| check::mana_works(g, p, m)) else { continue };
         for &c in &g.player(p).hand {
@@ -843,9 +888,10 @@ fn rock_pair(g: &Game, p: PlayerId) -> Option<(PermId, CardId)> {
 /// but with {G} and {U} without limit the ability finds Thrasios, who is no Human.
 fn horror_takes(g: &Game, p: PlayerId) -> Takes {
     let Some((m, c)) = rock_pair(g, p) else { return Takes::none() };
-    let unlimited = g.perm(m).cd.map_or(Colors::NONE, |out| rock_colours(g, out)).union(rock_colours(g, c));
+    let unlimited = g.perm(m).cd.map_or(Colors::NONE, |out| rock_colours(g, p, out)).union(rock_colours(g, p, c));
     let out = bf(g, p, THRASIOS);
     let found = out.is_none()
+        && !crate::engine::repl::contained(g)
         && unlimited.has('G')
         && unlimited.has('U')
         && bf(g, p, KINNAN).is_some_and(|k| check::works(g, p, k))
@@ -872,7 +918,8 @@ fn ready_horror(g: &Game, p: PlayerId) -> Ready {
     let horror = bf(g, p, HORROR);
     if horror.is_none() {
         let Some(h) = in_hand(g, p, HORROR) else { return no() };
-        if !castable(g, p, h, "hand") {
+        // the Horror, then the rock again and again
+        if !casts_in_a_row(g, p, &[(h, "hand"), (rock, "hand"), (rock, "hand")]) {
             return no();
         }
         parts.push(cost(g, p, h));
@@ -921,7 +968,7 @@ const HORROR_STEPS: [Step; 5] = [
 
 // ================================================================== Godo: Goblin Welder + Goblin Engineer
 fn is_art(g: &Game, m: PermId) -> bool {
-    super::t5::is_artifact(g, m)
+    crate::engine::values::is_artifact_perm(g, m)
 }
 
 /// an artifact the Welder can give up that is not one of the two Equipment
@@ -945,7 +992,7 @@ fn ready_welder(g: &Game, p: PlayerId) -> Ready {
         || !spare_artifact(g, p)
         || !in_lib(g, p, gd::HAMMER)
         || bf(g, p, gd::HAMMER).is_some()
-        || !castable(g, p, eng, "hand")
+        || !gd::godo_after(g, p, eng) // the Engineer and Godo are two spells
         || !affordable(g, p, &[godo, cost(g, p, eng)])
     {
         return no();
@@ -1024,9 +1071,11 @@ fn ready_basalt_kinnan(g: &Game, p: PlayerId) -> Ready {
     if !check::works(g, p, b) || !check::mana_works(g, p, b) {
         return no();
     }
+    let start = if g.perm(b).tapped { 3 } else { 0 }; // a tapped Monolith is untapped with {3} first
     // The copier is paid from lands, and so are Godo's coloured pips: the loop makes only colourless mana (Basalt
     // Monolith {C}{C}{C}, the copy adds one more {C}), which pays Godo's generic part and the equip, never his {R}.
-    if !castable(g, p, c, "hand") || !affordable(g, p, &[cost(g, p, c), gd::extra(0, &godo.1)]) {
+    // the copy and Godo are two spells
+    if !gd::godo_after(g, p, c) || !affordable(g, p, &[cost(g, p, c), gd::extra(start, &godo.1)]) {
         return no();
     }
     ok_ready()
@@ -1036,6 +1085,12 @@ fn copy_kinnan(g: &mut Game, p: PlayerId) -> Res<bool> {
     let Some(k) = opp_kinnan(g, p) else { return Ok(false) };
     // Basalt Monolith is tapped for {C}{C}{C} first and pays the copier's generic cost, so the lands keep the coloured
     // pips (the copier's {R} and Godo's {R}) that `ready_basalt_kinnan` counted on them
+    if let Some(b) = bf(g, p, BASALT).filter(|&b| g.perm(b).tapped) {
+        if !pay(g, p, 3, "", false)?.ok() {
+            return Ok(false); // a Monolith tapped on an earlier turn does not untap by itself
+        }
+        g.perm_mut(b).tapped = false;
+    }
     if let Some(b) = bf(g, p, BASALT).filter(|&b| !g.perm(b).tapped) {
         g.perm_mut(b).tapped = true;
         g.player_mut(p).mana.add(Kind::C, 3);

@@ -3,9 +3,9 @@
 use super::combos::{self, Combo, Ready, Step as ComboStep, StepKind};
 use crate::ai::{self, t6_table};
 use crate::cards::CardDb;
-use crate::engine::cast::{cast_card, castable};
+use crate::engine::cast::castable;
 use crate::engine::cost::Paid;
-use crate::engine::mana::{self, can_pay_spell, cost_of};
+use crate::engine::mana::{self, can_pay_price, can_pay_spell, cost_of};
 use crate::engine::reserve::{self, Later};
 use crate::engine::values::{chasm, epow, hand_proper, shielded, stopped};
 use crate::engine::{combat, life, repl, stack, zones};
@@ -132,8 +132,8 @@ fn exile_spells(g: &Game, p: PlayerId, doom: bool) -> Vec<CardId> {
 pub fn emptier(g: &Game, p: PlayerId, doom: bool) -> Option<Emptier> {
     necro(g, p).or_else(|| {
         exile_spells(g, p, doom).into_iter().find_map(|c| {
-            let cost = cost_of(g, p, c);
-            can_pay_spell(g, p, c, &cost, false).then_some(if &*g.db.get(c).name == CONSULT {
+            let (gn, pips) = cost_of(g, p, c).parts();
+            can_pay_price(g, p, c, gn, &pips, false).then_some(if &*g.db.get(c).name == CONSULT {
                 Emptier::Consult(c)
             } else {
                 Emptier::Pact(c)
@@ -174,8 +174,8 @@ fn doom_exile_ready(g: &Game, p: PlayerId) -> Ready {
         && !g.player(p).library.is_empty()
         && let Some(d) = doom_for_line(g, p)
         && let Some(c) = exile_spells(g, p, true).into_iter().find(|&c| {
-            let cost = cost_of(g, p, c);
-            can_pay_spell(g, p, c, &cost, false)
+            let (gn, pips) = cost_of(g, p, c).parts();
+            can_pay_price(g, p, c, gn, &pips, false)
         })
     {
         return (true, vec![d], vec![c]);
@@ -205,8 +205,8 @@ fn exile_step(g: &mut Game, p: PlayerId) -> Res<bool> {
     // The spell is committed even if this synthetic response removes Doom. Resolution supplies the soft fail.
     combos::interrupted(g, p, &[d])?;
     let Some(c) = exile_spells(g, p, true).into_iter().find(|&c| {
-        let cost = cost_of(g, p, c);
-        can_pay_spell(g, p, c, &cost, false)
+        let (gn, pips) = cost_of(g, p, c).parts();
+        can_pay_price(g, p, c, gn, &pips, false)
     }) else {
         return Ok(false);
     };
@@ -399,10 +399,18 @@ fn cast_spell(g: &mut Game, p: PlayerId, c: CardId, rest: &[Later]) -> Res<bool>
         return Ok(false);
     }
     let cost = cost_of(g, p, c);
-    if !can_pay_spell(g, p, c, &cost, false) || !reserve::pay_part(g, p, &Later::spell(c, &cost), rest)?.ok() {
+    if !can_pay_spell(g, p, c, &cost, false) {
         return Ok(false);
     }
-    let r = reserve::keeping(g, p, rest.to_vec(), |g| cast_card(g, p, c, "hand", Ctx::default()))?;
+    // whether c may be cast is asked first, then the cast is tried out, payment included (`cast_held`)
+    let pay = |h: &mut Game| -> Res<bool> {
+        let now = Later::spell(c, &cost);
+        let plan: Vec<Later> = std::iter::once(now.clone()).chain(rest.iter().cloned()).collect();
+        Ok(reserve::payable(h, p, &plan) && reserve::pay_part(h, p, &now, &[])?.ok())
+    };
+    let r = reserve::keeping(g, p, rest.to_vec(), |g| {
+        crate::engine::cast::cast_held(g, p, c, "hand", "hand", Ctx::default(), pay)
+    })?;
     Ok(r.resolved())
 }
 fn planning(g: &Game, p: PlayerId) -> Game {
@@ -564,8 +572,8 @@ pub fn keep_payable(g: &mut Game, p: PlayerId, cost: (u32, String), opts: Vec<Op
                         && reserved.map_or_else(
                             || mana::can_pay(&copy, p, cost.0, &cost.1, false),
                             |c| {
-                                let cost = cost_of(&copy, p, c);
-                                can_pay_spell(&copy, p, c, &cost, false)
+                                let (gn, pips) = cost_of(&copy, p, c).parts();
+                                can_pay_price(&copy, p, c, gn, &pips, false)
                             },
                         )))
         })

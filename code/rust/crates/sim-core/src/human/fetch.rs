@@ -90,7 +90,7 @@ pub fn crack(g: &mut Game, p: PlayerId, l: PermId) -> Res<Why> {
     if g.perm(l).tapped {
         return Ok(Some(format!("{name} is tapped.")));
     }
-    if life > 0 && g.player(p).life < life {
+    if !engine::mana::can_pay_life(g, p, life) {
         return Ok(Some(format!("{name}: you can't pay {life} life.")));
     }
     if gn > 0 {
@@ -130,24 +130,10 @@ pub fn crack(g: &mut Game, p: PlayerId, l: PermId) -> Res<Why> {
         };
         // the land comes in tapped unless the card says otherwise; Fabled Passage untaps it with four or more lands
         // (the Passage is gone: three others, and the new one)
-        let forced = kinds.is_none() && !(name == "Fabled Passage" && g.player(p).lands.len() >= 3);
-        let tapped = if forced {
-            true
-        } else if let Some(n) = turn::shock_cost(g, p, c) {
-            // a shock land: the person chooses whether to pay for it to enter untapped
-            let pay = g.player(p).life >= n
-                && choices::yes_no(g, p, &format!("{}: pay {n} life so it enters untapped?", g.db.get(c).name))?;
-            if pay {
-                engine::life::lose_life(g, p, n, Some(p), "other", None)?;
-            }
-            !pay
-        } else {
-            turn::land_enters_tapped(g, p, c)
-        };
-        let l2 = g.add_land(p, c, tapped);
+        let forced = kinds.is_none() && !(name == "Fabled Passage" && crate::impls::lands::count(g, p) >= 3);
         crate::glog!(g, "    cracks {} for {}", name, g.db.get(c).name);
-        crate::cardcode::land_etb(g, p, l2)?; // Bojuka Bog ...
-        zones::landfall(g, p)
+        let how = turn::PutIn { tapped: forced, ..Default::default() }; // Bojuka Bog ...
+        turn::land_put_in(g, p, c, how).map(|_| ())
     })?;
     Ok(None)
 }

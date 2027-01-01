@@ -41,7 +41,7 @@ use crate::engine::cast::{cast_card, castable, parse_cost};
 use crate::engine::cost::Cost;
 use crate::engine::life::lose_life;
 use crate::engine::mana::{
-    PHYREXIAN_LIFE_FLOOR, can_pay_life, can_pay_spell, cost_of, cost_of_alt, cost_of_x, pay_spell, phyrexian_life,
+    PHYREXIAN_LIFE_FLOOR, can_pay_life, can_pay_price, cost_of_x, pay_price, phyrexian_life
 };
 use crate::engine::reserve::{self, Held};
 use crate::engine::values::{card_name, hand_proper};
@@ -229,7 +229,7 @@ pub fn price(g: &Game, p: PlayerId, c: CardId, x: i32) -> Cost {
 
 /// can p pay `cost` for casting c (a mana source restricted to this spell counts)
 pub fn affordable(g: &Game, p: PlayerId, c: CardId, cost: &Cost) -> bool {
-    can_pay_spell(g, p, c, cost, false) // (the spell being paid for is peeked at by `can_pay_spell`)
+    can_pay_price(g, p, c, cost.generic(), cost.pips(), false) // (the spell being paid for is peeked at by `can_pay_spell`)
 }
 
 /// The X the AI casts c with under this way, None when it can't cast it at all: a card with its own choice of X
@@ -334,10 +334,12 @@ pub fn ai_cast(g: &mut Game, p: PlayerId, c: CardId, w: &GyWay) -> Res<bool> {
     } else {
         vec![]
     };
-    // a card to be discarded is not exiled for mana first
+    // a card to be discarded is not exiled for mana first; the life is the way's own and each Phyrexian symbol's
     let held = Held { cards: discards.clone(), ..Held::default() };
+    let life = w.life.saturating_add(phy_life);
     let paid = reserve::holding(g, p, held, |g| -> Res<bool> {
-        Ok(affordable(g, p, c, &cost) && pay_spell(g, p, c, &cost, false)?.checked())
+        Ok(affordable(g, p, c, &cost)
+            && crate::engine::mana::pay_spell_with_life(g, p, c, cost.generic(), cost.pips(), false, life)?)
     })?;
     if !paid {
         return Ok(false);
@@ -352,12 +354,9 @@ pub fn ai_cast(g: &mut Game, p: PlayerId, c: CardId, w: &GyWay) -> Res<bool> {
     discard_cards(g, p, &discards)?;
     crate::engine::cast::put_mana_record(g, spent);
     let mut ctx = Ctx { x, ..Ctx::default() };
-    if d.tag(Tag::Xtutor) {
-        g.last_x = d.xcount.max(1) as i32 * x; // Walking Ballista reads the X mana paid
-    }
     commit(w, &mut ctx);
     crate::glog!(g, "  {} casts {} from the graveyard ({})", g.player(p).name, name, label(g, w));
-    cast_card(g, p, c, "mgy", ctx)?.checked();
+    cast_card(g, p, c, "mgy", ctx)?;
     Ok(true)
 }
 
@@ -456,17 +455,44 @@ pub fn ai_life_ok(g: &Game, p: PlayerId, w: &GyWay) -> bool {
 /// the price of a card's flashback from the graveyard: the printed flashback cost, or the card's mana cost when it was
 /// granted flashback (Snapcaster Mage, Flashback), whichever is cheaper; each with every tax and reduction (the base of the
 /// pipeline, CR 601.2f). None: no flashback now
-pub fn flashback_price(g: &Game, p: PlayerId, c: CardId) -> Option<Cost> {
+pub fn flashback_price(g: &Game, p: PlayerId, c: CardId) -> Option<crate::engine::cost::Cost> {
+    flashback_price_with(g, p, c, 0, "")
+}
+
+/// `flashback_price` with `more` generic mana and `syms` symbols of additional cost in the total (CR 601.2f)
+pub fn flashback_price_with(
+    g: &Game,
+    p: PlayerId,
+    c: CardId,
+    more: u32,
+    syms: &str,
+) -> Option<crate::engine::cost::Cost> {
+    flashback_payment_with(g, p, c, more, syms).map(|w| crate::engine::cost::Cost::new(w.generic, w.pips))
+}
+
+/// `flashback_payment_with` as a total the spell payers take, and the life its symbols leave unpaid
+pub(crate) fn flashback_cost(g: &Game, p: PlayerId, c: CardId, more: u32) -> Option<(crate::engine::cost::Cost, i32)> {
+    flashback_payment_with(g, p, c, more, "").map(|w| (crate::engine::cost::Cost::new(w.generic, w.pips), w.life))
+}
+
+pub fn flashback_payment_with(
+    g: &Game,
+    p: PlayerId,
+    c: CardId,
+    more: u32,
+    syms: &str,
+) -> Option<crate::engine::mana::SymbolPayment> {
     let d = g.db.get(c);
+    let quote = |gn, base: String| crate::engine::mana::alternative_payment(g, p, c, gn, &base);
     let printed = d.tags.str(Tag::Fb).filter(|s| !s.is_empty()).map(|s| {
-        let (gn, pips) = parse_cost(s);
-        cost_of_alt(g, p, c, gn, &pips)
+        let (gn, base) = parse_cost(s);
+        quote(gn + more, format!("{base}{syms}"))
     });
-    // (the mark is `Player::fb_grant`, read for a person and for the AI alike)
-    let granted =
-        ((d.instant || d.sorcery) && crate::human::cards::granted_flashback(g, p, c)).then(|| cost_of(g, p, c));
+    let granted = ((d.instant || d.sorcery) && crate::human::cards::granted_flashback(g, p, c))
+        .then(|| quote(d.generic + more, format!("{}{syms}", d.pips)));
+    let total = |w: &crate::engine::mana::SymbolPayment| w.generic + w.pips.chars().count() as u32;
     match (printed, granted) {
-        (Some(a), Some(b)) => Some(if b.total() < a.total() { b } else { a }),
+        (Some(a), Some(b)) => Some(if total(&b) < total(&a) { b } else { a }),
         (a, b) => a.or(b),
     }
 }
@@ -558,15 +584,14 @@ pub fn ai_cast_gyp(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
     }
     let Some(x) = ai_x_capped(g, p, c, None) else { return Ok(false) };
     let cost = price(g, p, c, x);
-    if !castable(g, p, c, "gy") || !affordable(g, p, c, &cost) || !pay_spell(g, p, c, &cost, false)?.checked() {
+    if !castable(g, p, c, "gy")
+        || !affordable(g, p, c, &cost)
+        || !pay_price(g, p, c, cost.generic(), cost.pips(), false)?
+    {
         return Ok(false);
     }
-    let d = g.db.get(c);
-    if d.tag(Tag::Xtutor) {
-        g.last_x = d.xcount.max(1) as i32 * x;
-    }
-    crate::glog!(g, "  {} casts {} from the graveyard", g.player(p).name, d.name);
-    cast_card(g, p, c, "gy", Ctx { x, ..Ctx::default() })?.checked();
+    crate::glog!(g, "  {} casts {} from the graveyard", g.player(p).name, g.db.get(c).name);
+    cast_card(g, p, c, "gy", Ctx { x, ..Ctx::default() })?;
     Ok(true)
 }
 

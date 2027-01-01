@@ -642,8 +642,11 @@ const ASKS_IN_HOOK: &[&str] = &[
     "Liliana the Repentant",
     "Vohar, Vodalian Desecrator",
     "Dralnu, Lich Lord",
-    // --- engine audit 2026-12-22: Mondrak's hook asks which two artifacts and/or creatures to sacrifice (impls/fix_shared.rs)
+    // --- engine audit 2026-12-22: Mondrak's hook asks which two artifacts and/or creatures to sacrifice (impls/fix_shared.rs);
+    // Stiltzkin's asks which permanent and which opponent, Varragoth's which player searches (impls/tymna_cards.rs)
     "Mondrak, Glory Dominus",
+    "Stiltzkin, Moogle Merchant",
+    "Varragoth, Bloodsky Sire",
 ];
 
 #[test]

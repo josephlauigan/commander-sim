@@ -53,10 +53,12 @@ use crate::ai::hand_key; // --- phase4-hand-off
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::{cast_card, castable, grants_flash};
 use crate::engine::life::{check_state, gain};
-use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell};
+use crate::engine::mana::{can_pay, can_pay_price, can_pay_spell, cost_of, pay, pay_price};
 use crate::engine::stack::{ability_window, trigger_window};
 use crate::engine::tutors::{card_worth, shuffle_library};
+use crate::engine::values::is_artifact_perm as is_artifact;
 use crate::engine::values::{epow, etgh, has_type, pval, stopped};
+use crate::engine::zones::take_found;
 use crate::engine::zones::{Enter, Tokens, die, enter, make_tokens, max_by};
 use crate::flow::Res;
 use crate::hooks::{Action, Event, Opt, Registry, Src};
@@ -64,7 +66,6 @@ use crate::ids::{CardId, PermId, PlayerId};
 use crate::impls::combos::{Combo, QUIET, Ready, Supply, mana_sink};
 use crate::impls::line_check::{self as check, Takes};
 use crate::impls::partials::at_once;
-use crate::impls::t5::is_artifact;
 use crate::state::{Ctx, DataKey, Game, Perm, PermData, Step, Val};
 use crate::sym::{Sym, intern};
 use crate::tag::Tag;
@@ -188,7 +189,7 @@ pub fn untap_lock(g: &Game, p: PlayerId) -> Option<UntapLock> {
 
 /// how much p wants land l untapped: one mana, a little more for each colour it makes
 fn land_value(g: &Game, p: PlayerId, l: PermId) -> f64 {
-    let cols = crate::engine::mana::land_colors_now(g, p, l);
+    let cols = crate::engine::mana::land_colors_added(g, p, l);
     1.0 + 0.05 * cols.count() as f64 + if g.db.get(g.perm(l).card()).basic { 0.01 } else { 0.0 }
 }
 
@@ -298,7 +299,7 @@ fn unwinding_clock(g: &mut Game, p: PlayerId) {
             }
         }
         for l in g.player(q).lands.clone() {
-            if g.perm(l).tapped && !g.perm(l).phased && g.db.get(g.perm(l).card()).types.has(Types::ARTIFACT) {
+            if g.perm(l).tapped && !g.perm(l).phased && crate::engine::values::ptypes(g, l).has(Types::ARTIFACT) {
                 g.perm_mut(l).tapped = false;
             }
         }
@@ -322,10 +323,26 @@ pub fn welding_jar(g: &mut Game, m: PermId) -> Res<bool> {
     let Some(jar) = all_named(g, p, JAR).into_iter().find(|&j| j != m) else { return Ok(false) };
     let label = format!("Welding Jar: regenerate {}", g.perm(m).name);
     die(g, jar, intern("sac"))?;
-    if !ability_window(g, p, Some(jar), &label, Some(pval(g, m)), Some(m))? || !g.perm(m).on_bf {
+    let (dying, mut m) = (m, m);
+    if !ability_window(
+        g,
+        p,
+        Some(jar),
+        &label,
+        Some(pval(g, m)),
+        crate::engine::stack::aim(&mut m, crate::engine::stack::rule::artifact),
+    )? || !g.perm(m).on_bf
+    {
         return Ok(false);
     }
-    g.perm_mut(m).tapped = true;
+    if m != dying {
+        // (moved on the stack: the shield is the new target's, and what was being destroyed is destroyed)
+        let turn = Val::Stamp(g.turn_stamp());
+        g.perm_mut(m).data.set(DataKey::RegenShield, turn);
+        crate::glog!(g, "    {} regenerates the next time it would be destroyed (Welding Jar)", g.perm(m).name);
+        return Ok(false);
+    }
+    crate::engine::zones::regenerated(g, m);
     crate::glog!(g, "    {} regenerates (Welding Jar)", g.perm(m).name);
     Ok(true)
 }
@@ -380,7 +397,7 @@ fn padeem_kw(g: &Game, src: Src, m: PermId, kw: Sym) -> bool {
 }
 
 fn mv(g: &Game, m: PermId) -> u32 {
-    g.perm(m).cd.map_or(0, |c| g.db.get(c).cmc)
+    crate::engine::values::mv_of(g, m)
 }
 
 /// your upkeep: draw if you control the artifact with the greatest mana value (or one tied for it)
@@ -433,7 +450,7 @@ fn chip_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<
             if let Some(u) = card_utility(g, p, &s, top) {
                 let cost = cost_of(g, p, top);
                 g.pay_for = Some(top);
-                let ok = can_pay_spell(g, p, top, &cost, false) && (!g.cast_checks() || castable(g, p, top, "lib"));
+                let ok = can_pay_price(g, p, top, cost.generic(), cost.pips(), false) && (!g.cast_checks() || castable(g, p, top, "lib"));
                 g.pay_for = None;
                 if ok {
                     let label = format!("cast {} from the top of the library (The Reality Chip)", g.db.get(top).name);
@@ -457,7 +474,7 @@ fn chip_attach(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !live(g, h) || owner(g, h) != p || !can_pay(g, p, 2, "U", false) {
         return Ok(false);
     }
-    if !pay(g, p, 2, "U", false)?.checked() {
+    if !pay(g, p, 2, "U", false)?.ok() {
         return Ok(false);
     }
     if !ability_window(g, p, Some(src), "reconfigure", None, None)? || !live(g, h) {
@@ -488,20 +505,8 @@ fn affinity(g: &Game, p: PlayerId, c: CardId) -> i32 {
 }
 
 // ================================================================== Uthros, Titanic Godcore
-fn charge(g: &Game, l: PermId) -> i64 {
+pub(crate) fn charge(g: &Game, l: PermId) -> i64 {
     g.perm(l).data.int(DataKey::Charge)
-}
-
-fn artifacts_of(g: &Game, p: PlayerId) -> u32 {
-    let pl = g.player(p);
-    let perms = pl.perms.iter().filter(|&&m| live(g, m) && is_artifact(g, m)).count() as u32;
-    let lands = pl.lands.iter().filter(|&&l| g.db.get(g.perm(l).card()).types.has(Types::ARTIFACT)).count() as u32;
-    perms + lands + pl.treasures
-}
-
-/// 12+: {U},{T}: {U} for each artifact you control (net: one less, for the {U} it costs); else {T}: {U}
-fn uthros_mana(g: &Game, p: PlayerId, l: PermId) -> u32 {
-    if charge(g, l) >= 12 { artifacts_of(g, p).saturating_sub(1).max(1) } else { 1 }
 }
 
 /// station as a sorcery: the strongest untapped creature that won't attack this turn (after combat, or summoning sick)
@@ -547,9 +552,9 @@ const RECURSIVE: [&str; 5] =
     ["Gravecrawler", "Bloodghast", "Reassembling Skeleton", "Nether Traitor", "Forsaken Miner"];
 
 /// the card Entomb puts into p's graveyard (None: not worth casting now)
-fn entomb_pick(g: &Game, p: PlayerId) -> Option<CardId> {
+fn entomb_pick(g: &Game, p: PlayerId, among: &[CardId]) -> Option<CardId> {
     let pl = g.player(p);
-    let lib: Vec<CardId> = pl.library.iter().copied().filter(|&c| g.db.get(c).creature).collect();
+    let lib: Vec<CardId> = among.iter().copied().filter(|&c| g.db.get(c).creature).collect();
     let big = |c: CardId| card_worth(g, p, c, true) + epow_card(g, c) as f64 * 0.5 + g.db.get(c).cmc as f64 * 0.2;
     if pl.hand.iter().any(|&c| REANIMATE.contains(&cname(g, c))) {
         return max_by(&lib, big);
@@ -571,25 +576,26 @@ fn entomb_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> R
     if crate::ai::is_main(hand_key(g, p)) || crate::human::is_human(g, p) {
         return Ok(vec![]);
     }
-    let cost = cost_of(g, p, c);
-    if !can_pay_spell(g, p, c, &cost, false) || !castable(g, p, c, "hand") {
+    let (cg, cp) = cost_of(g, p, c).parts();
+    if !can_pay_price(g, p, c, cg, &cp, false) || !castable(g, p, c, "hand") {
         return Ok(vec![]);
     }
-    let Some(pick) = entomb_pick(g, p) else { return Ok(vec![]) };
+    let Some(pick) = entomb_pick(g, p, &g.player(p).library) else { return Ok(vec![]) };
     let u = if post.is_none() { 2.4 } else { 1.4 };
     Ok(vec![plan(u, format!("Entomb ({})", cname(g, pick)), entomb_go, c.0 as i64)])
 }
 
 fn entomb_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    let cost = cost_of(g, p, c);
-    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, &cost, false) {
+    let (cg, cp) = cost_of(g, p, c).parts();
+    if !g.player(p).hand.contains(&c) || !can_pay_price(g, p, c, cg, &cp, false) {
         return Ok(false);
     }
-    if !pay_spell(g, p, c, &cost, false)?.checked() {
+    let ok = pay_price(g, p, c, cg, &cp, false)?;
+    if !ok {
         return Ok(false);
     }
-    cast_card(g, p, c, intern("hand"), Ctx::default())?.checked();
+    cast_card(g, p, c, intern("hand"), Ctx::default())?;
     Ok(true)
 }
 
@@ -602,14 +608,15 @@ fn entomb_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> 
     if crate::engine::zones::agent_search(g, p, &all, 1, "search for a card to put into the graveyard", true)? {
         return Ok(intern("gy"));
     }
-    let Some(pick) = entomb_pick(g, p) else {
+    let Some(pick) = entomb_pick(g, p, &crate::engine::zones::searchable(g, p)) else {
         shuffle_library(g, p);
         return Ok(intern("gy"));
     };
-    remove_card(&mut g.player_mut(p).library, pick);
-    g.player_mut(p).gy.push(pick);
-    crate::impls::t12_brago_meren::note_gy(g, pick); // --- Tiers 1/2 (brago-meren)
-    crate::glog!(g, "    {} puts {} into the graveyard (Entomb)", pname(g, p), cname(g, pick));
+    if take_found(g, p, pick) {
+        g.player_mut(p).gy.push(pick);
+        crate::impls::t12_brago_meren::note_gy(g, pick); // --- Tiers 1/2 (brago-meren)
+        crate::glog!(g, "    {} puts {} into the graveyard (Entomb)", pname(g, p), cname(g, pick));
+    }
     shuffle_library(g, p);
     Ok(intern("gy"))
 }
@@ -847,34 +854,16 @@ fn meathook_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
         return Ok(());
     }
     crate::glog!(g, "    The Meathook Massacre: X = {x}");
-    let prev = crate::engine::removal::batch_begin(g); // they die together
-    // hold `resolving` as `removal::apply_wipe` does: no trigger of the first deaths resolves before the rest of the
-    // batch has died (CR 603.3)
-    g.resolving += 1;
-    let victims: Vec<PermId> = g
+    let hits: Vec<(PermId, i32)> = g
         .players
         .iter()
         .filter(|q| q.alive)
         .flat_map(|q| q.perms.iter().copied())
         .filter(|&v| live(g, v) && g.is_creature(v))
+        .map(|v| (v, x))
         .collect();
-    let mut r = Ok(());
-    for v in victims {
-        if !g.perm(v).on_bf {
-            continue;
-        }
-        let y = g.perm_mut(v);
-        y.eot_pt = (y.eot_pt.0 - x, y.eot_pt.1 - x);
-        if etgh(g, v) <= 0 {
-            r = die(g, v, intern("sba"));
-            if r.is_err() {
-                break;
-            }
-        }
-    }
-    crate::engine::removal::batch_end(g, prev);
-    g.resolving -= 1;
-    r?;
+    // no trigger of the first deaths resolves before the rest of the batch has died (CR 603.3)
+    crate::engine::life::shrink_creatures(g, &hits, false)?;
     if g.resolving == 0 && !g.trig_queue.is_empty() {
         crate::engine::stack::flush_triggers(g)?;
     }
@@ -960,10 +949,16 @@ fn horror_plan(g: &Game, p: PlayerId) -> Plan {
     let free_hand: Vec<CardId> = pl.hand.iter().copied().filter(|&c| free(g, c) && again(c)).collect();
     let free_bf = pl.perms.iter().any(|&m| live(g, m) && g.perm(m).cd.is_some_and(|c| free(g, c) && again(c)));
     let sol = on_bf(g, p, "Sol Ring").filter(|&m| check::mana_works(g, p, m));
-    let by_urza = urza.is_some() && (free_bf || free_hand.len() >= 2);
+    // Urza taps one of them each time round, so one must come back untapped; Sol Ring taps itself
+    let untapped = |c: CardId| !crate::engine::repl::would_enter_tapped(g, p, !g.db.get(c).creature);
+    let by_urza = urza.is_some()
+        && (free_bf || free_hand.len() >= 2)
+        && (free_hand.iter().any(|&c| untapped(c))
+            || pl.perms.iter().any(|&m| live(g, m) && g.perm(m).cd.is_some_and(|c| free(g, c) && untapped(c))));
     // (Sol Ring costs {1} and makes two, doubled: what is over pays a tax on it and leaves one)
     let ring = |c: CardId| {
         check::recasts(g, p, c, "hand")
+            && untapped(c)
             && check::loop_tax_beside_horror(g, p, c).is_some_and(|t| t + 2 <= 2 * check::doubled(g, p))
     };
     let by_sol = sol.is_some_and(|m| g.perm(m).cd.is_some_and(ring));
@@ -1019,6 +1014,7 @@ fn plunderer_plan(g: &Game, p: PlayerId) -> Plan {
     let in_gy = |n: &str| g.player(p).gy.iter().copied().find(|&c| cname(g, c) == n);
     // the Skeleton returns by its own ability, Gravecrawler is cast again each time
     let skel = !stopped(g, SKELETON)
+        && !crate::engine::repl::contained(g)
         && !crate::impls::t6_stax::needle_stops(g, SKELETON)
         && (on_bf(g, p, SKELETON).is_some() || (in_gy(SKELETON).is_some() && can_pay(g, p, 1, "B", false)));
     let zombie =
@@ -1113,7 +1109,6 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     r.card(db, "Thoughtcast")?.self_cost = Some(affinity);
     let c = r.card(db, UTHROS)?;
     c.land_options = Some(uthros_options);
-    c.dyn_mana_land = Some(uthros_mana);
     let c = r.card(db, ENTOMB)?;
     c.hand_options = Some(entomb_options);
     c.resolve = Some(entomb_resolve);

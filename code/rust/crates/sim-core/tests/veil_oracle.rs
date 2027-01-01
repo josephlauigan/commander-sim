@@ -64,7 +64,7 @@ fn countered(g: &Game, id: u32) -> bool {
 fn cast_veil(g: &mut Game, p: PlayerId) {
     lands(g, p, "Forest", 1, false);
     let v = hand(g, p, &[VEIL])[0];
-    assert!(cast_card(g, p, v, "hand", Ctx::default()).map(sim_core::engine::cast::CastOutcome::resolved).unwrap());
+    assert!(cast_card(g, p, v, "hand", Ctx::default()).unwrap());
 }
 
 fn drawn_by_veil(g: &mut Game) -> usize {

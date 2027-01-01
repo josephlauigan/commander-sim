@@ -23,8 +23,8 @@
 //!   (`feign_protect`, `feign_wipe`, called from `ai::decks`).
 
 use crate::cards::CardDb;
-use crate::engine::cast::{cast_card, castable};
-use crate::engine::mana::{can_pay_spell, cost_of, pay_spell};
+use crate::engine::cast::castable;
+use crate::engine::mana::{can_pay_price, cost_of, pay_price};
 use crate::engine::repl;
 use crate::engine::stack::{ability_window_card, trigger_window};
 use crate::engine::tutors::card_worth;
@@ -359,12 +359,13 @@ fn feign_target_ok(g: &Game, p: PlayerId, m: PermId) -> bool {
 /// {B} Feign Death on m: paid and cast through the normal counter window. The result of the cast.
 fn feign_cast(g: &mut Game, p: PlayerId, c: CardId, m: PermId) -> Res<bool> {
     // the price with every tax and reduction (Thalia's {1} on a noncreature spell), not the printed {B}
-    let cost = cost_of(g, p, c);
-    if !castable(g, p, c, "hand") || !can_pay_spell(g, p, c, &cost, false) || !pay_spell(g, p, c, &cost, false)?.ok() {
+    let (generic, pips) = cost_of(g, p, c).parts();
+    if !castable(g, p, c, "hand") || !can_pay_price(g, p, c, generic, &pips, false) {
         return Ok(false);
     }
-    cast_card(g, p, c, "hand", Ctx { target: Some(m), ..Ctx::default() })
-        .map(crate::engine::cast::CastOutcome::resolved)
+    let ctx = Ctx { target: Some(m), ..Ctx::default() };
+    let pay = |h: &mut Game| pay_price(h, p, c, generic, &pips, false);
+    Ok(crate::engine::cast::cast_held(g, p, c, "hand", "hand", ctx, pay)?.resolved())
 }
 
 /// the AI in response to destroy / damage / -X/-X removal or an edict aimed at its creature m: Feign Death on it. The

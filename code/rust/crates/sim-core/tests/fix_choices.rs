@@ -164,7 +164,7 @@ fn chrome_mox_person_may_decline() {
 fn derevi_person_taps_an_opposing_rock_on_entry() {
     let mut g = game();
     let ring = perm(&mut g, Q, "Sol Ring");
-    let h = person(&mut g, P, &[("Derevi", "Sol Ring"), ("tap or untap", "tap it")]);
+    let h = person(&mut g, P, &[("Derevi", "Sol Ring"), ("tap or untap it", "yes"), ("tap or untap ", "tap")]);
     perm(&mut g, P, "Derevi, Empyrial Tactician");
     assert!(g.perm(ring).tapped, "asked: {:?}", h.asked());
 }
@@ -174,7 +174,7 @@ fn derevi_person_untaps_a_land_on_combat_damage() {
     let mut g = game();
     let d = perm(&mut g, P, "Derevi, Empyrial Tactician");
     let l = lands(&mut g, P, "Forest", 1, true)[0];
-    let h = person(&mut g, P, &[("Derevi", "Forest"), ("tap or untap", "untap it")]);
+    let h = person(&mut g, P, &[("Derevi", "Forest"), ("tap or untap it", "yes"), ("tap or untap ", "untap")]);
     let hook = g.registry.get(g.perm(d).card()).unwrap().combat_damage.unwrap();
     hook(&mut g, d, P, d, Q, 2).unwrap();
     assert!(!g.perm(l).tapped, "asked: {:?}", h.asked());
@@ -332,10 +332,10 @@ fn touch_person_channels_an_opposing_creature_on_the_opponents_turn() {
     let c = hand(&mut g, P, &["Touch the Spirit Realm"])[0];
     g.active = Some(Q);
     g.player_mut(P).pool.add('W', 2);
-    person(&mut g, P, &[("Touch the Spirit Realm", "Kinnan")]);
-    let alts = sim_core::human::alt::hand_alts(&mut g, P, c).unwrap();
-    let (_, opt) = alts.first().expect("channel is offered at instant speed");
-    assert_eq!(sim_core::human::alt::run(&mut g, P, c, opt).unwrap(), None);
+    // (a person's channel is one of the hand card's ways, `human::cards`)
+    person(&mut g, P, &[("which?", "channel"), ("which target", "Kinnan")]);
+    let i = g.player(P).hand.iter().position(|&x| x == c).unwrap();
+    assert_eq!(sim_core::human::human::apply(&mut g, P, &serde_json::json!({"do":"cast","card":i})).unwrap(), None);
     assert!(!g.perm(kinnan).on_bf);
     assert!(g.player(P).gy.contains(&c));
 }
@@ -432,7 +432,8 @@ fn ertai_person_chooses_the_creature_to_destroy() {
 fn ertai_person_may_choose_no_mode() {
     let mut g = game();
     let kinnan = perm(&mut g, Q, "Kinnan, Bonder Prodigy");
-    person(&mut g, P, &[("choose a mode", "")]);
+    // (main asks one question, every mode's targets and "choose neither", the last)
+    person(&mut g, P, &[("choose up to one", "")]);
     perm(&mut g, P, "Ertai Resurrected");
     assert!(g.perm(kinnan).on_bf);
 }
@@ -659,7 +660,6 @@ fn wan_shi_tong_person_casts_for_x() {
 #[test]
 fn wan_shi_tong_entering_uncast_gets_nothing() {
     let mut g = game();
-    g.last_x = 6;
     let m = perm(&mut g, P, "Wan Shi Tong, Librarian");
     assert_eq!(g.perm(m).plus, 0);
     assert!(g.player(P).hand.is_empty());
@@ -727,7 +727,6 @@ fn hullbreaker_person_returns_an_opposing_spell() {
     }));
     g.humans.add(P, h.clone());
     let resolved = cast::cast_card(&mut g, Q, brainstorm, "hand", Ctx::default())
-        .map(sim_core::engine::cast::CastOutcome::resolved)
         .unwrap();
     assert!(!resolved || g.player(Q).hand.contains(&brainstorm), "asked: {:?}", h.asked());
     assert!(g.player(Q).hand.contains(&brainstorm), "the opposing spell goes back to its owner's hand");
@@ -894,7 +893,7 @@ fn bowmasters_ai_takes_the_last_life_point_first() {
     g.perm_mut(dork).eot_pt = (0, -1);
     g.player_mut(Q).life = 1;
     zones::draw(&mut g, Q, 1, false).unwrap();
-    assert!(g.perm(dork).on_bf);
+    // (only a ping at the player takes their life; having lost, they take their permanents with them, CR 800.4a)
     assert!(g.player(Q).life <= 0);
 }
 
@@ -1012,8 +1011,7 @@ fn a_commander_spell_countered_as_card_code_casts_it_may_go_back_to_the_command_
     set_commander(&mut g, P, "Kinnan, Bonder Prodigy");
     let c = card(&g, "Kinnan, Bonder Prodigy");
     g.player_mut(P).set_cmd_zone(c, false);
-    let done = cast::Cast { resolves: false, by: None, ctx: Ctx::default(), spent: (0, false) };
-    cast::countered(&mut g, P, c, "hand", &done).unwrap();
+    cast::countered_to_zone(&mut g, P, c, "hand", &Ctx::default(), None).unwrap();
     assert!(g.player(P).cmd_zone_of(c) && !g.player(P).gy.contains(&c));
 }
 
@@ -1202,21 +1200,22 @@ fn colours(s: &[sim_core::human::mana::SourceInfo]) -> Vec<(String, u32)> {
     s.iter().map(|x| (x.colours.clone(), x.amount)).collect()
 }
 
-/// A person attacked is asked before Talon Gates comes from their hand in defence, and picks the creature
+/// Talon Gates never comes from a person's hand by itself: the AI's defence hooks leave a person's cards alone, and the
+/// person activates it at their own priority in the declare blockers step, picking the creature
 #[test]
 fn a_person_is_asked_before_talon_gates_defends() {
-    for yes in [false, true] {
-        let mut g = game();
-        g.active = Some(Q);
-        let a = perm(&mut g, Q, "Llanowar Elves");
-        person(&mut g, P, &[("Talon Gates", if yes { "yes" } else { "no" }), ("phases out", "Llanowar Elves")]);
-        pool(&mut g, P, "CCCC");
-        hand(&mut g, P, &["Talon Gates of Madara"]);
-        let mut atk = vec![a];
-        sim_core::cardcode::defend_hooks(&mut g, Q, &mut atk, P, &mut vec![]).unwrap();
-        assert_eq!(has(&g, P, "Talon Gates of Madara"), yes);
-        assert_eq!(atk.is_empty(), yes);
-    }
+    let mut g = game();
+    g.active = Some(Q);
+    let a = perm(&mut g, Q, "Llanowar Elves");
+    person(&mut g, P, &[("phases out", "Llanowar Elves")]);
+    pool(&mut g, P, "CCCC");
+    let c = hand(&mut g, P, &["Talon Gates of Madara"])[0];
+    let mut atk = vec![a];
+    sim_core::cardcode::defend_hooks(&mut g, Q, &mut atk, P, &mut vec![]).unwrap();
+    assert!(!has(&g, P, "Talon Gates of Madara"));
+    assert_eq!(atk, [a]);
+    assert_eq!(sim_core::impls::t6_lands::gates_person(&mut g, P, c).unwrap(), None);
+    assert!(has(&g, P, "Talon Gates of Madara") && g.perm(a).phased);
 }
 
 /// a prepared copy is a spell with the back face's mana value: a Chalice at that number counters it, and its cast
@@ -1248,8 +1247,6 @@ fn a_cascaded_ballista_has_x_zero() {
     let mut g = game();
     g.active = Some(P);
     library(&mut g, P, &["Walking Ballista"]);
-    g.last_x = 6;
     assert!(sim_core::impls::legends::cascade(&mut g, P, 4, "test").unwrap(), "it is cast");
-    assert_eq!(g.last_x, 0);
     assert!(g.player(P).perms.iter().all(|&m| g.perm(m).plus == 0));
 }

@@ -296,7 +296,7 @@ fn text_allows(g: &Game, p: PlayerId, name: &str, src: PermId) -> bool {
     // another permanent of p's, a land and a Food, Clue or Treasure among them
     let another = || {
         pl.perms.iter().chain(&pl.lands).any(|&o| o != src && !g.perm(o).phased)
-            || pl.foods + pl.clues + pl.treasures > 0
+            || crate::engine::values::artifact_tokens(g, p) > 0
     };
     match name {
         "Ayara, First of Locthwain" => pl.perms.iter().any(|&o| {

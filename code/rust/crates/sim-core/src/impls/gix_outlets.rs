@@ -86,6 +86,12 @@ fn outlet_discards(g: &Game, p: PlayerId, held: u32) -> Vec<CardId> {
     hand_proper(g, p).into_iter().filter(|&c| is_spare_after(g, p, c, held)).collect()
 }
 
+/// the card the AI would discard to Bog Witch's {B} while it pays for `keep`
+pub(crate) fn spare_discard(g: &Game, p: PlayerId, keep: Option<CardId>) -> Option<CardId> {
+    let ok: Vec<CardId> = outlet_discards(g, p, 1).into_iter().filter(|&c| Some(c) != keep).collect();
+    (!ok.is_empty()).then(|| pick_discards(g, p, &ok, 1)[0])
+}
+
 /// the cards Gix's ability discards: the spare cards of the hand, after the {4}{B}{B}{B} is paid, so a madness card is
 /// spare only when the mana left pays for it
 pub fn gix_discards(g: &Game, p: PlayerId) -> Vec<CardId> {
@@ -125,7 +131,11 @@ fn cryptbreaker_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>)
         return Ok(o);
     }
     let pl = g.player(p);
-    if post != Some(false) && zombies(g, p).len() >= 3 && pl.life > 10 && pl.library.len() > 5 {
+    if post != Some(false)
+        && zombies(g, p).len() >= 3
+        && pl.life > 10
+        && crate::ai::guards::may_draw_keeping(g, p, 1, 6)
+    {
         let utility = if post.is_none() { 2.0 } else { 0.8 };
         o.push(ability(utility, "Cryptbreaker (tap three Zombies: draw a card)".into(), src, cryptbreaker_go, 0));
     }
@@ -272,7 +282,7 @@ fn copter_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: Player
     if !atk.contains(&src) || g.perm(src).owner != p {
         return Ok(vec![]);
     }
-    if !crate::human::is_human(g, p) && g.player(p).library.len() <= 5 {
+    if !crate::ai::guards::may_draw_keeping(g, p, 1, 6) {
         return Ok(vec![]);
     }
     let prompt = "Smuggler's Copter: draw a card, then discard a card?";

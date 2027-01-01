@@ -111,7 +111,7 @@ fn wall_human_attacker_filter_still_enforces_defender() {
 #[test]
 fn defender_filter_does_not_stop_an_ordinary_attacker_in_another_deck() {
     let mut g = tbl();
-    g.player_mut(P0).key = sim_core::sym::intern("jin_gitaxias");
+    g.player_mut(P0).key = sim_core::sym::intern("jin_gitaxias_retired");
     token(&mut g, P0, 5);
     combat::combat(&mut g, P0).unwrap();
     assert_eq!(g.player(P1).life, 35);
@@ -322,7 +322,7 @@ fn reservoir_two_copies_do_not_allow_a_second_payment_from_51() {
 #[test]
 fn reservoir_karn_reforged_can_take_a_winning_shot() {
     let mut g = reservoir(60);
-    g.player_mut(P0).key = sim_core::sym::intern("jin_gitaxias");
+    g.player_mut(P0).key = sim_core::sym::intern("jin_gitaxias_retired");
     let o = shot(&mut g).expect("the new rule is global, including Karn");
     assert!(use_opt(&mut g, &o));
     assert!(g.player(P1).life <= 0, "50 damage is lethal; the outer action loop checks state-based actions");
@@ -459,7 +459,7 @@ fn protection(g: &mut Game, m: PermId) -> bool {
 
 #[test]
 fn cloudshift_scope_requires_the_exact_seat_key() {
-    for key in ["trostani-x", "Trostani", "not-trostani", "jin_gitaxias"] {
+    for key in ["trostani-x", "Trostani", "not-trostani", "jin_gitaxias_retired"] {
         let mut g = fixed();
         g.player_mut(P0).key = sim_core::sym::intern(key);
         let a = perm(&mut g, P0, "Elder Gargaroth");
@@ -550,7 +550,7 @@ fn eladamris_call_without_creatures_does_not_take_a_noncreature() {
     g.player_mut(P0).library = vec![card(&g, "Plains")];
     let c = hand(&mut g, P0, &["Eladamri's Call"])[0];
     assert!(
-        cast_card(&mut g, P0, c, "hand", Ctx::default()).map(sim_core::engine::cast::CastOutcome::resolved).unwrap()
+        cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap()
     );
     assert!(g.player(P0).hand.is_empty());
     assert_eq!(g.player(P0).library.len(), 1);
@@ -563,7 +563,7 @@ fn kodamas_reach_with_one_basic_puts_only_one_land_into_play() {
     let c = hand(&mut g, P0, &["Kodama's Reach"])[0];
     g.player_mut(P0).library = vec![card(&g, "Plains")];
     assert!(
-        cast_card(&mut g, P0, c, "hand", Ctx::default()).map(sim_core::engine::cast::CastOutcome::resolved).unwrap()
+        cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap()
     );
     assert_eq!(g.player(P0).lands.len(), 4);
     assert!(g.perm(*g.player(P0).lands.last().unwrap()).tapped);

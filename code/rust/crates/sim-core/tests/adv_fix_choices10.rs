@@ -66,7 +66,7 @@ fn big_score_is_offered_with_one_real_discard_and_refused_without_one() {
 fn the_shared_cast_entry_pays_a_sacrifice_exactly_once_in_each_zone() {
     for zone in ["hand", "exile", "gy", "escape", "lib", "copy"] {
         for human in [false, true] {
-            let mut g = board("mikaeus");
+            let mut g = board("mikaeus_retired");
             if human {
                 person(&mut g);
             }
@@ -80,7 +80,7 @@ fn the_shared_cast_entry_pays_a_sacrifice_exactly_once_in_each_zone() {
                 _ => {}
             }
             let out = cast::cast_card(&mut g, P, c, zone, Ctx::default()).unwrap();
-            assert!(out.was_cast(), "{zone}, human {human}");
+            assert!(out, "{zone}, human {human}");
             assert_eq!(
                 usize::from(g.perm(first).on_bf) + usize::from(g.perm(second).on_bf),
                 1,
@@ -92,24 +92,24 @@ fn the_shared_cast_entry_pays_a_sacrifice_exactly_once_in_each_zone() {
 
 #[test]
 fn additional_cost_is_paid_even_if_the_spell_is_countered() {
-    let mut g = board("mikaeus");
+    let mut g = board("mikaeus_retired");
     let food = token(&mut g, P, 1);
     let chalice = perm(&mut g, Q, "Chalice of the Void");
     g.perm_mut(chalice).data.set(DataKey::Charge, Val::Int(1));
     let c = hand(&mut g, P, &["Village Rites"])[0];
-    let out = cast::cast_card(&mut g, P, c, "hand", Ctx::default()).unwrap();
+    let out = cast::cast_outcome(&mut g, P, c, "hand", Ctx::default()).unwrap();
     assert_eq!(out, cast::CastOutcome::Countered);
     assert!(!g.perm(food).on_bf);
 }
 
 #[test]
 fn an_explicitly_paid_extra_cost_is_not_charged_again() {
-    let mut g = board("mikaeus");
+    let mut g = board("mikaeus_retired");
     let food = token(&mut g, P, 1);
     let c = hand(&mut g, P, &["Village Rites"])[0];
     assert!(cast::additional_cost(&mut g, P, c, false).unwrap());
     assert!(!g.perm(food).on_bf);
-    assert!(cast::cast_card(&mut g, P, c, "hand", Ctx { extra_paid: true, ..Ctx::default() }).unwrap().was_cast());
+    assert!(cast::cast_card(&mut g, P, c, "hand", Ctx { extra_paid: true, ..Ctx::default() }).unwrap());
 }
 
 #[test]
@@ -119,13 +119,13 @@ fn a_sacrifice_cost_can_take_the_only_commander() {
     g.perm_mut(m).is_cmd = true;
     let c = hand(&mut g, P, &["Culling the Weak"])[0];
     assert!(cast::castable(&g, P, c, "hand"), "a commander is a legal sacrifice");
-    assert!(cast::cast_card(&mut g, P, c, "hand", Ctx::default()).unwrap().was_cast());
+    assert!(cast::cast_card(&mut g, P, c, "hand", Ctx::default()).unwrap());
     assert!(!g.perm(m).on_bf);
 }
 
 #[test]
 fn stir_up_trouble_can_take_a_treasure_instead_of_four_mana() {
-    let mut g = board("mikaeus");
+    let mut g = board("mikaeus_retired");
     g.player_mut(P).treasures = 1;
     lands(&mut g, P, "Swamp", 1, false);
     let target = perm(&mut g, Q, "Grave Titan");
@@ -137,7 +137,7 @@ fn stir_up_trouble_can_take_a_treasure_instead_of_four_mana() {
 
 #[test]
 fn silence_the_echo_can_take_a_planeswalker() {
-    let mut g = board("mikaeus");
+    let mut g = board("mikaeus_retired");
     let food = perm(&mut g, P, "Liliana of the Veil");
     lands(&mut g, P, "Swamp", 2, false);
     let target = perm(&mut g, Q, "Grave Titan");
@@ -155,7 +155,7 @@ fn elven_ambush_makes_one_elf_warrior_for_each_elf() {
             perm(&mut g, P, elf);
         }
         let c = hand(&mut g, P, &[name])[0];
-        assert!(cast::cast_card(&mut g, P, c, "hand", Ctx::default()).unwrap().was_cast());
+        assert!(cast::cast_card(&mut g, P, c, "hand", Ctx::default()).unwrap());
         let tokens: Vec<_> = g.player(P).perms.iter().copied().filter(|&m| g.perm(m).token).collect();
         assert_eq!(tokens.len(), 3, "{name}");
         for m in tokens {
@@ -183,7 +183,7 @@ fn cruise(countered: bool) -> (Game, usize) {
         g.perm_mut(chalice).data.set(DataKey::Charge, Val::Int(8));
     }
     assert!(g.perm(sphere).on_bf);
-    let result = cast::cast_card(&mut g, P, c, "hand", Ctx::default()).unwrap();
+    let result = cast::cast_outcome(&mut g, P, c, "hand", Ctx::default()).unwrap();
     assert_eq!(result, if countered { cast::CastOutcome::Countered } else { cast::CastOutcome::Resolved });
     (g, 9)
 }
@@ -238,7 +238,7 @@ fn convoke_accepts_summoning_sickness_and_respects_colours() {
 
 #[test]
 fn scepter_can_loop_from_one_tripled_sol_ring() {
-    let mut g = board("jin_gitaxias");
+    let mut g = board("jin_gitaxias_retired");
     let m = perm(&mut g, P, "Isochron Scepter");
     let c = take(&mut g, P, "Dramatic Reversal");
     g.player_mut(P).exile.push(c);
@@ -262,7 +262,7 @@ fn a_person_can_convoke_white_instead_of_green_from_a_multicoloured_creature() {
     g.player_mut(P).pool.add('G', 1);
     g.player_mut(P).pool.add('W', 1);
     let cost = mana::cost_of(&g, P, c);
-    assert_eq!(sim_core::human::mana::card_cost_problem(&g, P, c, &cost), None);
+    assert_eq!(sim_core::human::mana::card_cost_problem(&g, P, c, cost.generic(), cost.pips()), None);
     assert_eq!(sim_core::human::human::cast(&mut g, P, c, "hand").unwrap(), None);
     assert!(g.perm(m).tapped);
     assert!(g.player(P).gy.contains(&c));
@@ -278,7 +278,7 @@ fn a_persons_convoke_check_finds_a_complete_colour_assignment() {
     let c = hand(&mut g, P, &["March of the Multitudes"])[0];
     person(&mut g);
     let cost = mana::cost_of(&g, P, c);
-    assert_eq!(sim_core::human::mana::card_cost_problem(&g, P, c, &cost), None);
+    assert_eq!(sim_core::human::mana::card_cost_problem(&g, P, c, cost.generic(), cost.pips()), None);
 }
 
 /// Independent small boards: conditional sources, coloured multi-mana sources, restrictions and Scion/convoke overlap.
@@ -361,7 +361,7 @@ fn an_unrecognised_compiled_cost_is_not_silently_skipped_by_a_free_cast() {
     for name in ["Fear of Isolation", "Warlord's Elite"] {
         let mut g = board(SISAY);
         let c = hand(&mut g, P, &[name])[0];
-        let out = cast::cast_card(&mut g, P, c, "hand", Ctx::default()).unwrap();
+        let out = cast::cast_outcome(&mut g, P, c, "hand", Ctx::default()).unwrap();
         if out != cast::CastOutcome::NotCast {
             bad.push(format!("{name}: {out:?} with nothing to pay the cost"));
         }
@@ -412,7 +412,7 @@ fn an_army_is_a_legal_creature_for_diabolic_intent() {
     sim_core::engine::zones::amass(&mut g, P, 1).unwrap();
     let c = hand(&mut g, P, &["Diabolic Intent"])[0];
     assert!(cast::castable(&g, P, c, "hand"));
-    assert!(cast::cast_card(&mut g, P, c, "hand", Ctx::default()).unwrap().was_cast());
+    assert!(cast::cast_card(&mut g, P, c, "hand", Ctx::default()).unwrap());
     assert!(g.player(P).perms.is_empty());
 }
 
@@ -421,7 +421,7 @@ fn a_creature_that_cannot_be_sacrificed_does_not_pay_diabolic_intent() {
     let mut g = board(SISAY);
     let m = perm(&mut g, P, "Alexios, Deimos of Kosmos");
     let c = hand(&mut g, P, &["Diabolic Intent"])[0];
-    let out = cast::cast_card(&mut g, P, c, "hand", Ctx::default()).unwrap();
+    let out = cast::cast_outcome(&mut g, P, c, "hand", Ctx::default()).unwrap();
     assert_eq!(out, cast::CastOutcome::NotCast);
     assert!(g.perm(m).on_bf);
 }

@@ -105,6 +105,7 @@ fn bauble_counters_a_free_alternative_cost_cast() {
     let mut g = tbl();
     perm(&mut g, P1, "Vexing Bauble");
     // an alternative cost that spends no mana: the pay record is zero
+    token(&mut g, P1, 1); // a creature for Snuff Out (without one it can't be cast, CR 601.2c)
     let c = hand(&mut g, P0, &["Snuff Out"])[0];
     let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx { paid_otherwise: true, ..Ctx::default() }).unwrap();
     assert!(in_gy(&g, P0, "Snuff Out"));

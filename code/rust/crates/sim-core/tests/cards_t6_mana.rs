@@ -69,7 +69,6 @@ fn desperate_ritual_adds_rrr_for_two_mana() {
     assert!(parts::pay(&mut g, P0, 1, "R", false).unwrap(), "{{1}}{{R}}");
     assert!(
         sim_core::engine::cast::cast_card(&mut g, P0, c, "hand", Default::default())
-            .map(sim_core::engine::cast::CastOutcome::resolved)
             .unwrap()
     );
     assert_eq!(g.player(P0).mana.get(Kind::R), 3, "RRR");
@@ -87,7 +86,6 @@ fn rite_of_flame_adds_rr_and_one_more_per_copy_in_a_graveyard() {
     assert!(parts::pay(&mut g, P0, 0, "R", false).unwrap());
     assert!(
         sim_core::engine::cast::cast_card(&mut g, P0, c, "hand", Default::default())
-            .map(sim_core::engine::cast::CastOutcome::resolved)
             .unwrap()
     );
     assert_eq!(g.player(P0).mana.get(Kind::R), 2, "RR with no other copy");

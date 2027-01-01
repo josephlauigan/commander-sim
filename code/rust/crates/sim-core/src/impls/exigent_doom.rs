@@ -28,7 +28,7 @@
 use super::t6_stax::needle_stops;
 use super::vondam_elspeth::may_target;
 use crate::cards::CardDb;
-use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, total_mana_spell};
+use crate::engine::mana::{can_pay, can_pay_price, cost_of, pay, total_mana_spell};
 use crate::engine::pool::Restr;
 use crate::engine::stack::{ability_run, trigger_window_card};
 use crate::engine::values::hand_proper;
@@ -86,8 +86,8 @@ fn self_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
 
 /// the cast priority: first in the turn once it can be paid (the untap makes the lands pay for the rest of the turn)
 fn prio(g: &Game, p: PlayerId, c: CardId) -> i32 {
-    let cost = cost_of(g, p, c);
-    if can_pay_spell(g, p, c, &cost, false) { EXIGENT_PRIO } else { 0 }
+    let (gn, pips) = cost_of(g, p, c).parts();
+    if can_pay_price(g, p, c, gn, &pips, false) { EXIGENT_PRIO } else { 0 }
 }
 
 // ================================================================== the grant
@@ -193,8 +193,8 @@ fn competes(g: &Game, p: PlayerId, c: CardId, at_eot: bool) -> bool {
         if x == c || d.land || (at_eot && !(d.instant || d.tag(Tag::Flash))) {
             return false;
         }
-        let cost = cost_of(g, p, x);
-        can_pay_spell(g, p, x, &cost, d.tag(Tag::Convoke))
+        let (gn, pips) = cost_of(g, p, x).parts();
+        can_pay_price(g, p, x, gn, &pips, d.tag(Tag::Convoke))
             && (!g.cast_checks() || crate::engine::cast::castable(g, p, x, "hand"))
             && crate::ai::brain::card_utility(g, p, &s, x).is_some()
     })
@@ -230,7 +230,7 @@ fn hand_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res
     Ok(vec![Opt {
         utility: EXIGENT_UTIL,
         label: LABEL.into(),
-        act: Some(Action::Plan { f: exile_go, arg: c.0 as i64 }),
+        act: Some(Action::Use { how: crate::hooks::CardUse::Ability, f: exile_go, arg: c.0 as i64 }),
     }])
 }
 
@@ -273,9 +273,17 @@ fn exile_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         g.db.get(c).name,
         g.perm(land).name
     );
-    ability_run(g, p, None, Some(c), "target land gains {T}: Add {C}{C}", Some(4.0), Some(land), |g| {
-        grant_resolves(g, p, id, land)
-    })?;
+    let at = std::cell::Cell::new(land);
+    ability_run(
+        g,
+        p,
+        None,
+        Some(c),
+        "target land gains {T}: Add {C}{C}",
+        Some(4.0),
+        crate::engine::stack::aim_cell(&at, |g, n| !crate::engine::stack::rule::nonland(g, n)),
+        |g| grant_resolves(g, p, id, at.get()),
+    )?;
     crate::engine::life::check_state(g)?;
     Ok(true)
 }

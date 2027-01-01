@@ -84,7 +84,7 @@ use super::line_check::bf as mine;
 /// n damage to an opponent of p: one it kills first, else the biggest threat ("target player")
 fn ping_player(g: &mut Game, p: PlayerId, n: i32) -> Res {
     let os = crate::engine::choice::target_opps(g, p);
-    let q = match os.iter().copied().find(|&q| g.player(q).life <= n) {
+    let q = match os.iter().copied().find(|&q| crate::engine::life::damage_kills(g, Some(p), None, q, n)) {
         Some(q) => Some(q),
         None => max_by(&os, |q| threat(g, p, q)),
     };
@@ -219,10 +219,26 @@ pub fn chirurgeon_regen(g: &mut Game, m: PermId) -> Res<bool> {
     crate::glog!(g, "    {} sacrifices {} to Goblin Chirurgeon", g.player(p).name, g.perm(f).name);
     die(g, f, "sac")?;
     let label = format!("regenerate {}", g.perm(m).name);
-    if !ability_window(g, p, Some(ch), &label, Some(4.0), Some(m))? || !g.perm(m).on_bf {
+    let (dying, mut m) = (m, m);
+    if !ability_window(
+        g,
+        p,
+        Some(ch),
+        &label,
+        Some(4.0),
+        crate::engine::stack::aim(&mut m, crate::engine::stack::rule::creature),
+    )? || !g.perm(m).on_bf
+    {
         return Ok(false);
     }
-    g.perm_mut(m).tapped = true;
+    if m != dying {
+        // (moved on the stack: the shield is the new target's, and what was being destroyed is destroyed)
+        let turn = Val::Stamp(g.turn_stamp());
+        g.perm_mut(m).data.set(DataKey::RegenShield, turn);
+        crate::glog!(g, "    {} regenerates the next time it would be destroyed (Goblin Chirurgeon)", g.perm(m).name);
+        return Ok(false);
+    }
+    crate::engine::zones::regenerated(g, m);
     crate::glog!(g, "    {} regenerates", g.perm(m).name);
     Ok(true)
 }
@@ -234,7 +250,7 @@ fn king_kw(g: &Game, src: Src, m: PermId, kw: Sym) -> bool {
 
 /// a Mountain of q's: a land with the type, or a nonbasic one under Blood Moon
 fn has_mountain(g: &Game, q: PlayerId) -> bool {
-    g.player(q).lands.iter().any(|&l| g.perm(l).on_bf && crate::engine::chars::land_types(g, l).has('R')) // layer 4
+    crate::impls::lands::controlled(g, q).any(|l| crate::engine::chars::land_types(g, l).has('R')) // layer 4
 }
 
 /// mountainwalk (Goblin King, any player's): b can't block the Goblin a while b's controller controls a Mountain
@@ -249,33 +265,38 @@ pub fn mountainwalk(g: &Game, b: PermId, a: PermId) -> bool {
 // ------------------------------------------------------------------ Hexing Squelcher
 /// does m carry Hexing Squelcher's "Ward—Pay 2 life" (a creature of a controller who has a Squelcher): a pure check
 pub fn has_life_ward(g: &Game, m: PermId) -> bool {
-    g.is_creature(m) && mine(g, owner(g, m), SQUELCHER).is_some()
+    life_ward_count(g, m) > 0
+}
+fn life_ward_count(g: &Game, m: PermId) -> usize {
+    if !g.is_creature(m) {
+        return 0;
+    }
+    g.player(owner(g, m))
+        .perms
+        .iter()
+        .filter(|&&s| named(g, s, SQUELCHER) && crate::engine::chars::grants_after_loss(g, s, m))
+        .count()
 }
 
 /// "Ward—Pay 2 life" on m (Hexing Squelcher, or another creature of its controller's): actor pays 2 life, or the
 /// spell is countered (false) when the AI is at 4 life or less (a person is asked, and can pay at any life total of 2
 /// or more)
 pub fn life_ward(g: &mut Game, actor: PlayerId, m: PermId) -> Res<bool> {
-    if !g.is_creature(m) {
-        return Ok(true);
-    }
-    let o = owner(g, m);
-    if mine(g, o, SQUELCHER).is_none() {
-        return Ok(true);
-    }
-    let human = crate::human::is_human(g, actor);
-    if g.player(actor).life < 2 || (!human && g.player(actor).life <= 4) {
-        return Ok(false); // (the AI keeps its life above 2 after the payment)
-    }
-    if human {
-        // practice mode: the person decides whether the spell is worth 2 life (any life total of 2 or more can pay)
-        let prompt = format!("Ward (pay 2 life) on {}: pay 2 life, or the spell is countered?", g.perm(m).name);
-        if !crate::human::choices::yes_no(g, actor, &prompt)? {
-            return Ok(false);
+    for _ in 0..life_ward_count(g, m) {
+        let human = crate::human::is_human(g, actor);
+        if !crate::engine::mana::can_pay_life(g, actor, 2) || (!human && g.player(actor).life <= 4) {
+            return Ok(false); // (the AI keeps its life above 2 after the payment)
         }
+        if human {
+            // practice mode: the person decides whether the spell is worth 2 life (any life total of 2 or more can pay)
+            let prompt = format!("Ward (pay 2 life) on {}: pay 2 life, or the spell is countered?", g.perm(m).name);
+            if !crate::human::choices::yes_no(g, actor, &prompt)? {
+                return Ok(false);
+            }
+        }
+        crate::glog!(g, "    {} pays 2 life for ward ({})", g.player(actor).name, g.perm(m).name);
+        lose_life(g, actor, 2, Some(actor), "life", Some(false))?;
     }
-    crate::glog!(g, "    {} pays 2 life for ward ({})", g.player(actor).name, g.perm(m).name);
-    lose_life(g, actor, 2, Some(actor), "life", Some(false))?;
     Ok(true)
 }
 
@@ -447,7 +468,16 @@ fn untap_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     }
     g.perm_mut(src).tapped = true;
     let label = format!("untap {}", g.perm(m).name);
-    if ability_window(g, p, Some(src), &label, None, Some(m))? && live(g, m) {
+    let mut m = m;
+    if ability_window(
+        g,
+        p,
+        Some(src),
+        &label,
+        None,
+        crate::engine::stack::aim(&mut m, crate::engine::stack::rule::creature), // "target creature": anyone's
+    )? && live(g, m)
+    {
         g.perm_mut(m).tapped = false;
         crate::glog!(g, "    {} untaps {}", g.perm(src).name, g.perm(m).name);
     }
@@ -465,7 +495,7 @@ pub fn sting_first_strike(g: &Game, m: PermId, other: PermId) -> bool {
 
 // ------------------------------------------------------------------ Treasure Nabber
 fn is_artifact(g: &Game, m: PermId) -> bool {
-    g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT))
+    crate::engine::values::ptypes(g, m).has(Types::ARTIFACT)
 }
 
 /// an opponent tapped an artifact for mana: take it until the end of your next turn (it stays tapped; the borrowed
@@ -540,7 +570,7 @@ fn goblin_takes(g: &Game, p: PlayerId) -> Takes {
         takes = takes.and(check::pinged(g, p));
     }
     if hasty_goblins(g, p) {
-        takes = takes.and(check::attacked(g, p, true));
+        takes = takes.and(check::token_attack(g, p, true));
     }
     takes
 }

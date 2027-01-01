@@ -11,7 +11,8 @@ use crate::engine::repl;
 use crate::engine::stack::{ability_window_card, trigger_window};
 use crate::engine::tutors::{card_worth, shuffle_library};
 use crate::engine::values::{card_name, epow, is_artifact_perm};
-use crate::engine::zones::{agent_for, agent_take, draw, max_by, searchable};
+use crate::engine::zones::take_found;
+use crate::engine::zones::{agent_for, draw, max_by, searchable};
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
@@ -86,7 +87,7 @@ fn minas_options(g: &mut Game, l: PermId, p: PlayerId, post: Option<bool>) -> Re
         || crate::human::is_human(g, p)
         || g.perm(l).tapped
         || !attacked_with_two(g, p)
-        || g.player(p).library.len() < 4
+        || !crate::ai::guards::may_draw_keeping(g, p, 1, 4)
         || !super::lands::can_pay_without(g, p, l, 1, "W")
     {
         return Ok(vec![]);
@@ -174,18 +175,9 @@ fn seriema_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
         crate::ai::dsl_search_pick(g, p, &f, &cands)
             .or_else(|| max_by(&cands, |c| card_worth(g, p, c, false) * 1000.0 + g.db.get(c).cmc as f64))
     };
-    if let Some(c) = found {
-        let lib = &mut g.player_mut(p).library;
-        if let Some(i) = lib.iter().position(|&x| x == c) {
-            lib.remove(i);
-        }
-    }
+    let found = found.filter(|&c| take_found(g, p, c)); // under Opposition Agent the card is the Agent's to exile
     shuffle_library(g, p);
     let Some(c) = found else { return Ok(()) };
-    if let Some(a) = agent {
-        agent_take(g, a, p, c); // Opposition Agent
-        return Ok(());
-    }
     g.player_mut(p).hand.push(c);
     g.player_mut(p).seen.insert(c); // revealed
     g.player_mut(p).stat("tutored", 1);
@@ -368,7 +360,10 @@ fn meadow_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> R
         // the AI's rule for when to play such a card as a land, but this card's own land play (`meadow_go`)
         let opt = super::t6_lands::mdfc_land_opt(g, c, p, post);
         return Ok(opt
-            .map(|o| Opt { act: Some(Action::Plan { f: meadow_go, arg: c.0 as i64 }), ..o })
+            .map(|o| Opt {
+                act: Some(Action::Use { how: crate::hooks::CardUse::Land, f: meadow_go, arg: c.0 as i64 }),
+                ..o
+            })
             .into_iter()
             .collect());
     }
@@ -380,7 +375,7 @@ fn meadow_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> R
     Ok(vec![Opt {
         utility: 2.5,
         label: "play Witch Enchanter as a land (Witch-Blessed Meadow)".into(),
-        act: Some(Action::Plan { f: meadow_go, arg: c.0 as i64 }),
+        act: Some(Action::Use { how: crate::hooks::CardUse::Land, f: meadow_go, arg: c.0 as i64 }),
     }])
 }
 

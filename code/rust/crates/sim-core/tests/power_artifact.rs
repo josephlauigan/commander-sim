@@ -100,9 +100,8 @@ fn aura_on(g: &mut Game, p: PlayerId, host: PermId) -> PermId {
 
 /// a Walking Ballista with two counters (a 0/0 with none dies as it enters)
 fn ballista(g: &mut Game, p: PlayerId) -> PermId {
-    g.last_x = 4; // half the mana its cast paid
     let c = take(g, p, "Walking Ballista");
-    let how = sim_core::engine::zones::Enter { sick: false, was_cast: true, ..Default::default() };
+    let how = sim_core::engine::zones::Enter { sick: false, was_cast: true, x: 2, ..Default::default() };
     let b = sim_core::engine::zones::enter(g, p, c, how).unwrap();
     assert!(g.perm(b).on_bf, "the Ballista entered with counters");
     b
@@ -908,7 +907,7 @@ fn a_cast_with_no_target_and_no_host_leaves_a_clean_mana_record() {
     g.mana_colored = true;
     g.treasure_paid = 1;
     assert!(
-        !cast_card(&mut g, P0, c, "hand", Ctx::default()).map(sim_core::engine::cast::CastOutcome::resolved).unwrap()
+        !cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap()
     );
     assert!(g.player(P0).hand.contains(&c), "the card stays in hand");
     assert_eq!((g.mana_spent, g.mana_colored, g.treasure_paid), (0, false, 0));

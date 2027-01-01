@@ -21,20 +21,19 @@ use crate::engine::combat::double_strike;
 use crate::engine::cost::Cost;
 use crate::engine::life::lose_life;
 use crate::engine::mana::{
-    can_pay, can_pay_spell, cost_of, cost_of_x, mana_units, pay_spell, phyrexian_life, seq_cost, total_mana,
+    can_pay, can_pay_price, can_pay_spell, cost_of, cost_of_x, mana_units, pay_spell, phyrexian_life, seq_cost, total_mana,
     total_mana_spell,
 };
 use crate::engine::removal::legal_targets;
 use crate::engine::reserve::{self, Held};
 use crate::engine::stack::free_counter;
-use crate::engine::values::{
-    commander_out, epow, etgh, has, player_hexproof_from, pval, shielded, threat, untargetable,
-};
+use crate::engine::values::{commander_out, epow, etgh, has, pval, shielded, threat, untargetable};
 use crate::engine::zones::{die, draw, max_by, min_by, sac_worth};
 use crate::flow::Res;
 use crate::hooks::{Action, Event, Opt};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::impls::split;
+use crate::impls::t45_chulane_kinnan::{winnower_x, winnower_x_ok};
 use crate::pysum::PySum;
 use crate::state::{Ctx, Game};
 use crate::sym::{Sym, intern};
@@ -68,10 +67,10 @@ pub fn prob_holding(g: &Game, q: PlayerId, pred: impl Fn(CardId) -> bool) -> f64
 /// brain.open_mana: q's untapped mana (of one colour: all of it if any source makes that colour, else 0)
 pub fn open_mana(g: &Game, q: PlayerId, colour: Option<char>) -> u32 {
     let us = mana_units(g, q, false);
-    let tot: u32 = us.iter().map(|u| u.amt).sum();
+    let tot: u32 = us.iter().map(|u| crate::engine::mana::net_amt(g, &us, u)).sum();
     match colour {
         None => tot,
-        Some(ch) if us.iter().any(|u| u.cols.has(ch)) => tot,
+        Some(ch) if us.iter().any(|u| u.colours().has(ch)) => tot,
         Some(_) => 0,
     }
 }
@@ -219,8 +218,8 @@ fn instant_removal(g: &Game, c: CardId) -> bool {
 
 /// p can pay what casting c costs now (`cost_of`: taxes such as Thorn of Amethyst included), not only its printed cost
 fn can_pay_now(g: &Game, p: PlayerId, c: CardId) -> bool {
-    let cost = cost_of(g, p, c);
-    can_pay_spell(g, p, c, &cost, false)
+    let (cg, cp) = cost_of(g, p, c).parts();
+    can_pay_price(g, p, c, cg, &cp, false)
 }
 
 /// --- engine-followups: an opponent of p with half or more of a catalogued combo's pieces on the table (public
@@ -375,12 +374,8 @@ pub fn card_utility(g: &Game, p: PlayerId, s: &Situation, c: CardId) -> Option<f
     }
     let main = is_main(hand_key(g, p));
     let mut base = decks::deck_prio_f(g, p, c);
-    // (karn_gilded alone: a live Laboratory Maniac or Jace turns a draw from a small or empty library into a win)
-    if !main
-        && pl.library.len() < 8
-        && draws_cards(g, c)
-        && !(pl.key == "karn_gilded" && crate::engine::repl::labman(g, p))
-    {
+    // (not where an empty library is no loss, or nothing has to be kept: `draws_out` then stops the draw that would lose)
+    if !main && pl.library.len() < 8 && draws_cards(g, c) && super::guards::library_reserve(g, p) > 0 {
         return None; // don't draw yourself out
     }
     if !main && d.tag(Tag::Ctr) && !d.creature {
@@ -459,7 +454,12 @@ pub fn card_utility(g: &Game, p: PlayerId, s: &Situation, c: CardId) -> Option<f
     if (super::values::bomb_of(g, p, c) >= 5.0 || pl.is_commander(c) || base >= 70.0) && !d.land {
         u *= 1.0 - 0.35 * s.ctr_risk; // walking into open counter mana
     }
-    Some(u)
+    let harm = super::guards::harm_cost(g, p, c);
+    // removal with nothing worth removing is cast only for what else it does (looked up last: it reads every permanent)
+    if super::guards::removal_idle(g, p, c) {
+        return super::guards::other_uses(g, p, c).map(|v| u.min(v) - harm);
+    }
+    Some(u - harm)
 }
 
 /// --- c3: how much more an outside deck wants to cast its commander for the first time (utility points)
@@ -495,7 +495,7 @@ pub fn extra_mana_play(
     u: &[crate::engine::mana::Unit],
     after: &[crate::engine::mana::Unit],
 ) -> Option<(f64, bool)> {
-    use crate::engine::mana::{plan_pay, ritual_net};
+    use crate::engine::mana::{can_plan, ritual_net};
     let mut best = crate::impls::combos::line_enabled_by(g, p, skip, after);
     let mut line = best.is_some();
     let pl = g.player(p);
@@ -509,8 +509,8 @@ pub fn extra_mana_play(
     cands.extend(pl.cmds_in_zone().map(|x| (x, "cmd")));
     for (x, zone) in cands {
         let xg_cost = cost_of(g, p, x);
-        if plan_pay(g, u, xg_cost.generic(), xg_cost.pips()).is_some()
-            || plan_pay(g, after, xg_cost.generic(), xg_cost.pips()).is_none()
+        if can_plan(g, u, xg_cost.generic(), xg_cost.pips())
+            || !can_plan(g, after, xg_cost.generic(), xg_cost.pips())
             || !castable(g, p, x, zone)
         {
             continue; // payable without the extra mana, or not even with it
@@ -718,6 +718,36 @@ fn do_cast_held(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx0: C
     if crate::engine::cast::has_compiled_cost(g, c) && !additional_cost(g, p, c, true)? {
         return Ok(false);
     }
+    let mut ctx0 = ctx0;
+    if !crate::human::is_human(g, p)
+        && crate::impls::vivi_cards::ai_own_options(g, c)
+        && !crate::impls::vivi_cards::answered(&ctx0)
+    {
+        return Ok(false); // cast only by its own options, which make its choices
+    }
+    if !crate::human::is_human(g, p) {
+        if super::guards::kills_caster(g, p, c, |h| do_cast_with(h, p, c, zone, ctx0.clone())) {
+            return Ok(false);
+        }
+        // the extra turn that loses the game: decided before anything is paid
+        if &*d.name == crate::impls::vivi_spells::OATH
+            && !crate::impls::vivi_cards::free_choices(g, p, c, "hand", &mut ctx0)?
+        {
+            return Ok(false);
+        }
+        // a removal spell that is all data (no card code, no compiled effects) is aimed as it is cast
+        let unaimed = ctx0.target.is_none() && ctx0.face.is_none();
+        let data_only = !d.perm && !d.has_dsl() && g.registry.get(c).is_none_or(|i| i.resolve.is_none());
+        if unaimed && data_only && d.tag(Tag::Rem) && !d.tag(Tag::Wipe) && !d.tag(Tag::Ctr) {
+            ctx0.target = super::guards::removal_target(g, p, c);
+            if ctx0.target.is_none() {
+                ctx0.face = super::guards::lethal_face(g, p, c);
+                if ctx0.face.is_none() {
+                    return Ok(false);
+                }
+            }
+        }
+    }
     // --- gycast: a card in the graveyard cast under a way (Emet-Selch's trigger, Vohar, Bösium Strip): its mana cost through
     // the pipeline as any spell, what the way adds paid after the mana
     let gp = if zone == Some("gyp") { crate::engine::gycast::gyp(g, p, c) } else { None };
@@ -771,6 +801,7 @@ fn do_cast_held(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx0: C
         }
     }
     let fblife = d.tags.int(Tag::Fblife);
+    let mut flashback_life = None;
     let mut cost = if zone == "gy" {
         if let Some(l) = fblife
             && g.player(p).life <= l + 5
@@ -779,10 +810,17 @@ fn do_cast_held(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx0: C
         }
         // the printed flashback cost, or the card's mana cost when flashback was given until end of turn (Snapcaster Mage:
         // the cheaper when both): priced as the base of the cost pipeline, so every tax and reduction applies (601.2f)
-        crate::engine::gycast::flashback_price(g, p, c).unwrap_or_else(|| cost_of(g, p, c))
+        match crate::engine::gycast::flashback_cost(g, p, c, 0) {
+            Some((quoted, life)) => {
+                flashback_life = Some(life);
+                quoted
+            }
+            None => cost_of(g, p, c),
+        }
     } else {
         cost_of(g, p, c)
     };
+    let mut symbol_life = flashback_life.unwrap_or_else(|| phyrexian_life(g, p, c, cost.pips()));
     // an {X} spell of the AI's own choosing is priced by `cost_of_x` at the X it casts with and paid once (a generic
     // reducer takes its {1} off the generic part that includes X; K'rrik's life comes off the pips that go unpaid):
     // X spells of outside decks (`Tokx`: X = all the mana the cost leaves; a flashback keeps its own cost), the planner's
@@ -796,7 +834,7 @@ fn do_cast_held(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx0: C
     {
         // an Aura whose host is a target (Power Artifact) is aimed before anything is paid: one of its own artifacts, or it
         // is not cast
-        ctx.target = crate::impls::common::ai_cast_host(g, p, c, spec);
+        ctx.target = crate::impls::common::ai_cast_host_before_paying(g, p, c, spec);
         if ctx.target.is_none() {
             return Ok(false);
         }
@@ -811,6 +849,11 @@ fn do_cast_held(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx0: C
             ctx.x = if crate::engine::mana::x_free(g, p, c) { 0 } else { chosen.unwrap_or(0) };
         }
     }
+    // what is taken in life besides the mana: the flashback's and the way's
+    let besides = |way: &Option<_>| {
+        let way: i32 = way.as_ref().map_or(0, |w: &crate::engine::gycast::GyWay| w.life);
+        way + if zone == "gy" { fblife.unwrap_or(0) } else { 0 }
+    };
     // the other {X} permanents whose card code chooses no X and whose worth is their X: a creature with no toughness
     // of its own (Mikaeus, the Lunarch), Astral Cornucopia, Wan Shi Tong. All the mana the cost leaves. (Fblthp's
     // cost is entered with its X of 1; Mockingbird's X is chosen by its own option, `t6_copies`)
@@ -825,7 +868,7 @@ fn do_cast_held(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx0: C
         && ctx.x == 0
         && !crate::human::is_human(g, p);
     if zone != "gy" && (d.tag(Tag::Tokx) || d.tag(Tag::Xtutor) || hook_x.is_some() || plain_x) {
-        let per = if hook_x.is_some() || plain_x { d.xcount } else { 1 };
+        let per = d.xcount.max(1); // ({X}{X}: two mana for each, Walking Ballista)
         let x = match g.player(p).plan_x.filter(|_| d.tag(Tag::Xtutor)) {
             Some(x) => x as i32, // --- t6-xtutor: paid with the cost
             None => {
@@ -836,6 +879,7 @@ fn do_cast_held(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx0: C
                 }
             }
         };
+        let Some(x) = winnower_x(g, p, c, x, max_x(g, p, c, per, cv)) else { return Ok(false) };
         if x == 0 && hook_x.is_some() && !d.perm {
             return Ok(false); // a spell whose own code chose X = 0 (an instant or sorcery) does nothing: not cast
         }
@@ -845,26 +889,34 @@ fn do_cast_held(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx0: C
         }
         let gx_cost = cost_of_x(g, p, c, per as i32 * x);
         let x_mana = (per as i32 * x).max(0) as u32;
+        symbol_life = phyrexian_life(g, p, c, gx_cost.pips());
         if !can_pay_for(g, p, c, &gx_cost, cv)
             || crate::engine::cast::ai_wastes_cast_for(g, p, c, gx_cost.generic(), gx_cost.pips(), x_mana)
-            || !pay_spell(g, p, c, &gx_cost, cv)?.ok()
+            || !crate::engine::mana::pay_spell_with_life(g, p, c, gx_cost.generic(), gx_cost.pips(), cv, symbol_life)?
         {
             return Ok(false);
         }
-        cost = gx_cost;
         ctx.x = x;
         if hook_x.is_none() {
-            // the X mana paid: `x` itself for a `Tokx` card, X of each {X} symbol for a permanent
-            ctx.mv = Some(mv_for_x_mana(g, c, if plain_x { x_mana } else { x.max(0) as u32 }));
-        }
-        if d.tag(Tag::Xtutor) {
-            g.last_x = x;
+            ctx.mv = Some(mv_for_x_mana(g, c, x_mana)); // the X mana paid
         }
     } else {
         // --- t6-xtutor: the planner pays X = its target's mana value (set only around its cast), not all the spare mana;
-        // the X is paid with the cost
+        // the X is paid with the cost (here only a flashback cast, so it is in that price's total: CR 601.2f)
         let plan_x = g.player(p).plan_x.filter(|_| d.tag(Tag::Xtutor)).unwrap_or(0);
-        cost = cost.plus(plan_x, "");
+        if !d.tag(Tag::Tokx) && !d.tag(Tag::Xtutor) && hook_x.is_none() && !winnower_x_ok(g, p, c, ctx.x) {
+            return Ok(false);
+        }
+        if plan_x > 0 && zone == "gy" {
+            if let Some((whole, life)) = crate::engine::gycast::flashback_cost(g, p, c, plan_x) {
+                (cost, symbol_life) = (whole, life);
+            } else {
+                cost = crate::engine::cast::price_with(g, p, c, plan_x, "");
+                symbol_life = phyrexian_life(g, p, c, cost.pips());
+            }
+        } else {
+            cost = cost.plus(plan_x, "");
+        }
         if zone != "gy"
             && !crate::human::is_human(g, p)
             && let Some((whole, mode)) = crate::cardcode::cast_option(g, p, c, &cost)
@@ -872,19 +924,29 @@ fn do_cast_held(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx0: C
             cost = whole;
             ctx.mode = mode.or(ctx.mode);
         }
+        if zone != "gy" {
+            symbol_life = phyrexian_life(g, p, c, cost.pips());
+        }
         // X is chosen before anything is paid, and is part of the one total (601.2b, 601.2f)
         let mut x_paid = None;
         if d.tag(Tag::Tokx) || d.tag(Tag::Xtutor) {
             // (a flashback of an X spell, its own cost) X = all the mana the cost leaves
+            let per = d.xcount.max(1);
             let x = match g.player(p).plan_x.filter(|_| d.tag(Tag::Xtutor)) {
                 Some(x) => x, // --- t6-xtutor: in the cost already
                 None => {
-                    let x = most_x(g, p, c, &cost, 1, cv);
-                    cost = cost.plus(x, "");
+                    let mut x = most_x(g, p, c, &cost, per, cv);
+                    if !winnower_x_ok(g, p, c, x as i32) {
+                        if x == 0 {
+                            return Ok(false);
+                        }
+                        x -= 1;
+                    }
+                    cost = cost.plus(x * per, "");
                     x
                 }
             };
-            x_paid = Some(x);
+            x_paid = Some((x, x * per));
         }
         if let Some(f) = hook_x {
             let spare = most_x(g, p, c, &cost, d.xcount, cv);
@@ -892,15 +954,16 @@ fn do_cast_held(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx0: C
             cost = cost.plus(x * d.xcount, "");
             ctx.x = x as i32;
         }
-        if !can_pay_for(g, p, c, &cost, cv) || !pay_spell(g, p, c, &cost, cv)?.checked() {
+        let life = symbol_life.saturating_add(besides(&gy_way));
+        if !can_pay_for(g, p, c, &cost, cv)
+            || !crate::engine::mana::can_pay_spell_with_life(g, p, c, cost.generic(), cost.pips(), cv, life)
+            || !crate::engine::mana::pay_spell_with_life(g, p, c, cost.generic(), cost.pips(), cv, life)?
+        {
             return Ok(false);
         }
-        if let Some(x) = x_paid {
+        if let Some((x, paid)) = x_paid {
             ctx.x = x as i32;
-            ctx.mv = Some(mv_for_x_mana(g, c, x)); // the X mana paid
-            if d.tag(Tag::Xtutor) {
-                g.last_x = x as i32;
-            }
+            ctx.mv = Some(mv_for_x_mana(g, c, paid)); // the X mana paid
         }
     }
     crate::engine::reserve::set_held(g, p, None); // the mana is paid: the rest of the cost takes what was held back
@@ -916,13 +979,10 @@ fn do_cast_held(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx0: C
     {
         lose_life(g, p, l, Some(p), "life", None)?;
     }
-    if zone != "gy" && !crate::impls::krrik::life_pips(g, p, c).is_empty() {
-        // Phyrexian symbols paid with 2 life each (every zone priced by `cost_of`/`cost_of_x`: hand, command zone, and a
-        // graveyard card cast through Yawgmoth's Will; a flashback pays its own printed cost above)
-        let life = phyrexian_life(g, p, c, cost.pips());
-        if life > 0 {
-            lose_life(g, p, life, Some(p), "life", None)?;
-        }
+    // Phyrexian symbols paid with 2 life each (every zone priced by `cost_of`/`cost_of_x`: hand, command zone, and a
+    // graveyard card cast through Yawgmoth's Will; a flashback pays its own printed cost above)
+    if symbol_life > 0 {
+        lose_life(g, p, symbol_life, Some(p), "life", None)?;
     }
     if let Some(f) = fodder {
         if !g.perm(f).on_bf || g.perm(f).owner != p {
@@ -937,19 +997,11 @@ fn do_cast_held(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx0: C
         crate::engine::gycast::commit(w, &mut ctx);
     }
     crate::engine::cast::put_mana_record(g, spent);
-    // paid above: the compiled costs, Diabolic Intent's creature, Bitter Triumph's discard or life
-    ctx.extra_paid = crate::engine::cast::has_compiled_cost(g, c)
-        || fodder.is_some()
-        || &*d.name == crate::impls::gix_outlets::BITTER_TRIUMPH;
-    cast_card(g, p, c, cast_zone, ctx)?.checked(); // from the graveyard: exiled after
+    // paid above: the compiled costs and Diabolic Intent's creature
+    ctx.extra_paid = crate::engine::cast::has_compiled_cost(g, c) || fodder.is_some();
+    g.cleared = Some(c);
+    cast_card(g, p, c, cast_zone, ctx)?; // from the graveyard: exiled after
     Ok(true)
-}
-
-fn swamp_land(g: &Game, p: PlayerId) -> bool {
-    g.player(p).lands.iter().any(|&l| {
-        let d = g.db.get(g.perm(l).card());
-        d.has_subtype("swamp") || &*d.name == "Swamp"
-    })
 }
 
 /// sacrifice fodder for removal costs: creatures that are tokens or no bomb
@@ -969,13 +1021,15 @@ fn rem_fodder(g: &Game, p: PlayerId) -> Vec<PermId> {
 /// a removal spell castable for free (Fierce Guardianship-style with your commander out; Snuff Out for 4 life)
 /// what a removal spell costs: (cost, life), from `cost_of` (taxes included). For a card with Phyrexian symbols
 /// (Dismember) `cost_of` drops a {X/P} pip the mana can't pay, and the life is 2 per dropped pip.
-fn rem_cost(g: &Game, p: PlayerId, c: CardId) -> (Cost, i32) {
-    let cost = cost_of(g, p, c);
-    if g.db.get(c).phyrexian.is_empty() {
-        return (cost, 0);
-    }
-    let life = phyrexian_life(g, p, c, cost.pips());
-    (cost, life)
+fn rem_cost(g: &Game, p: PlayerId, c: CardId, more: u32) -> Cost {
+    crate::engine::cast::price_with(g, p, c, more, "")
+}
+
+fn swamp_land(g: &Game, p: PlayerId) -> bool {
+    crate::impls::lands::controlled(g, p).any(|l| {
+        let d = g.db.get(g.perm(l).card());
+        d.has_subtype("swamp") || &*d.name == "Swamp"
+    })
 }
 
 fn free_removal(g: &Game, p: PlayerId, c: CardId) -> bool {
@@ -1043,23 +1097,16 @@ pub fn removal_options(g: &Game, p: PlayerId, s: &Situation) -> Vec<Opt> {
         }
         let fods = rem_fodder(g, p);
         let extra = if t.has(Tag::Sacor4) && fods.is_empty() { 4 } else { 0 };
-        let (cost, _) = rem_cost(g, p, c);
+        let cost = rem_cost(g, p, c, extra);
         // an alternative cost (Snapback, Pyrokinesis: cards exiled from hand) when the mana can't be paid
         let free = zone != "gyp" && free_removal(g, p, c);
-        let alt = !free && zone == "hand" && altcost::use_alt(g, p, c, None, &cost.plus(extra, ""));
+        let alt = !free && zone == "hand" && altcost::use_alt(g, p, c, None, &cost);
         // Wear // Tear: each way has its own cost, so what is payable depends on the target
         let split = &*d.name == split::WEAR_TEAR;
-        if !split && !free && !alt && !can_pay_spell(g, p, c, &cost.plus(extra, ""), t.has(Tag::Convoke)) {
+        if !split && !free && !alt && !can_pay_price(g, p, c, cost.generic(), cost.pips(), t.has(Tag::Convoke)) {
             continue;
         }
-        if t.has(Tag::Needart3)
-            && g.player(p)
-                .perms
-                .iter()
-                .filter(|&&m| g.perm(m).cd.is_some_and(|x| g.db.get(x).types.has(Types::ARTIFACT)))
-                .count()
-                < 3
-        {
+        if t.has(Tag::Needart3) && crate::engine::values::artifact_count(g, p) < 3 {
             continue;
         }
         let (rk, tgt, mv4) = rem_spec(g, c);
@@ -1074,6 +1121,14 @@ pub fn removal_options(g: &Game, p: PlayerId, s: &Situation) -> Vec<Opt> {
             if !on_arch.is_empty() {
                 tg = on_arch;
             }
+        }
+        if t.has(Tag::Losemv) {
+            // (Feed the Swarm: the life lost is the target's mana value)
+            tg.retain(|&m| {
+                let mv = g.perm(m).cd.map_or(0, |cd| g.db.get(cd).cmc as i32);
+                super::guards::out_of_reach(g, p, mv)
+                    || !super::guards::kills_caster(g, p, c, |h| cast_removal(h, p, c, &[m], 0, None))
+            });
         }
         let Some(best) = max_by(&tg, |m| super::values::pval_for(g, p, m)) else { continue };
         let mut v = super::values::pval_for(g, p, best);
@@ -1093,7 +1148,7 @@ pub fn removal_options(g: &Game, p: PlayerId, s: &Situation) -> Vec<Opt> {
         if !main && v < 2.5 {
             continue; // outside decks: no removal on trivial targets
         }
-        let mut u = v - 3.5;
+        let mut u = v - 3.5 - super::guards::harm_cost(g, p, c);
         if zone == "gyp" {
             u -= crate::engine::gycast::EXILED_PEN; // --- gycast: the recast is exiled afterwards, as a flashback is scored
         }
@@ -1118,7 +1173,10 @@ pub fn removal_options(g: &Game, p: PlayerId, s: &Situation) -> Vec<Opt> {
         });
         if let Some(k) = t.int(Tag::Kick)
             && rk.starts_with("dmg")
-            && can_pay_spell(g, p, c, &cost.plus(k as u32, ""), false)
+            && {
+                let kicked = rem_cost(g, p, c, k as u32);
+                can_pay_price(g, p, c, kicked.generic(), kicked.pips(), false)
+            }
         {
             let kd = format!("dmg{}", rk[3..].parse::<i32>().unwrap_or(0) + 2); // Burst Lightning kicked: 4 damage
             let tg4 = legal_targets(g, p, &kd, tgt, mv4, Some(c));
@@ -1146,6 +1204,9 @@ pub fn attack_response(g: &mut Game, d: PlayerId, p: PlayerId, atk: &[PermId]) -
     }
     if crate::impls::t3_marwyn::ambush_response(g, d, p, atk)? {
         return Ok(true); // --- Tier 3 (marwyn): Galadhrim Ambush
+    }
+    if settle_response(g, d, p, atk)? {
+        return Ok(true);
     }
     let gand = has(g, d, Tag::Gandalf); // Gandalf: sorceries at instant speed
     if gand && gandalf_wipe_response(g, d, p, atk)? {
@@ -1183,9 +1244,9 @@ pub fn attack_response(g: &mut Game, d: PlayerId, p: PlayerId, atk: &[PermId]) -
     let mut best: Option<(f64, CardId, PermId)> = None;
     for &c in &rem {
         let x = g.db.get(c);
-        let (cost, _) = rem_cost(g, d, c);
+        let cost = rem_cost(g, d, c, 0);
         let alt = altcost::use_alt(g, d, c, None, &cost);
-        if !alt && !can_pay_spell(g, d, c, &cost, x.tag(Tag::Convoke)) {
+        if !alt && !can_pay_price(g, d, c, cost.generic(), cost.pips(), x.tag(Tag::Convoke)) {
             continue;
         }
         if x.tag(Tag::Needsac) || x.tag(Tag::Pactpay) {
@@ -1249,8 +1310,8 @@ pub fn max_x_upto(g: &Game, p: PlayerId, c: CardId, per: u32, cv: bool, cap: i32
     let margin = if crate::human::is_human(g, p) { 0 } else { 64 };
     let top = (total * per as i64 + margin).min((i32::MAX / per) as i64) as i32;
     let payable = |x: i32| {
-        let cost = cost_of_x(g, p, c, per * x);
-        can_pay_spell(g, p, c, &cost, cv)
+        let (gn, pips) = cost_of_x(g, p, c, per * x).parts();
+        can_pay_price(g, p, c, gn, &pips, cv)
     };
     let (mut lo, mut hi) = (0, top.min(cap.max(0))); // lo is payable or 0; the answer is in lo..=hi
     while lo < hi {
@@ -1260,6 +1321,10 @@ pub fn max_x_upto(g: &Game, p: PlayerId, c: CardId, per: u32, cv: bool, cap: i32
         } else {
             hi = mid - 1;
         }
+    }
+    // (Void Winnower: X counts in the spell's mana value, so only an X of one parity can be cast)
+    if lo > 0 && g.db.get(c).xcount == per as u32 && !winnower_x_ok(g, p, c, lo) {
+        lo -= 1;
     }
     // a cast that costs the same whatever X is (Tamiyo's emblem from the hand, Dracogenesis: no mana cost) has X = 0 (107.3b)
     if lo > 0 && crate::engine::mana::x_free(g, p, c) {
@@ -1276,8 +1341,8 @@ fn x_total(x: i32, per: u32) -> Option<i32> {
 /// can p pay `cost_of_x` of the spell at X = x (`per` as in `max_x`); false for an X too large to price
 pub fn can_pay_x(g: &Game, p: PlayerId, c: CardId, x: i32, per: u32, cv: bool) -> bool {
     let Some(xt) = x_total(x, per) else { return false };
-    let cost = cost_of_x(g, p, c, xt);
-    can_pay_spell(g, p, c, &cost, cv)
+    let (gn, pips) = cost_of_x(g, p, c, xt).parts();
+    can_pay_price(g, p, c, gn, &pips, cv)
 }
 
 /// pay `cost_of_x` of the spell at X = x (`per` as in `max_x`) in one payment, and charge the life its unpaid Phyrexian and
@@ -1285,13 +1350,35 @@ pub fn can_pay_x(g: &Game, p: PlayerId, c: CardId, x: i32, per: u32, cv: bool) -
 pub fn pay_x(g: &mut Game, p: PlayerId, c: CardId, x: i32, per: u32, cv: bool) -> Res<bool> {
     let Some(xt) = x_total(x, per) else { return Ok(false) };
     let cost = cost_of_x(g, p, c, xt);
-    if !can_pay_spell(g, p, c, &cost, cv)
-        || crate::engine::cast::ai_wastes_cast_for(g, p, c, cost.generic(), cost.pips(), xt.max(0) as u32)
-        || !pay_spell(g, p, c, &cost, cv)?.ok()
-    {
-        return Ok(false);
-    }
-    let life = phyrexian_life(g, p, c, cost.pips());
+    let life = if crate::human::is_human(g, p) {
+        // a person's price keeps every symbol, and they choose the life (Garth One-Eye's Terror under K'rrik)
+        use crate::human::{legal, mana};
+        let mut gn = cost.generic();
+        let (_, mut pips) = legal::quoted(g, p, c, |g| cost_of_x(g, p, c, xt).parts());
+        legal::unwritten_symbols(g, p, c, &mut pips);
+        let ways = legal::payment_ways(g, p, c, gn, &pips, 0);
+        if ways.is_empty() {
+            return Ok(false);
+        }
+        let phy = legal::life_symbols(g, p, c, &pips);
+        let name = g.db.get(c).name.to_string();
+        let Some(k) = mana::ask_way(g, p, &name, &phy, &pips, &ways)? else { return Ok(false) };
+        gn = crate::engine::mana::symbol_generic(g, p, c, gn, &pips, &ways[k].1);
+        pips = ways[k].1.clone();
+        if !crate::engine::mana::pay_spell_with_life(g, p, c, gn, &pips, cv, 0)? {
+            return Ok(false);
+        }
+        ways[k].0
+    } else {
+        let life = phyrexian_life(g, p, c, cost.pips());
+        if !crate::engine::mana::can_pay_spell_with_life(g, p, c, cost.generic(), cost.pips(), cv, life)
+            || crate::engine::cast::ai_wastes_cast_for(g, p, c, cost.generic(), cost.pips(), xt.max(0) as u32)
+            || !crate::engine::mana::pay_spell_with_life(g, p, c, cost.generic(), cost.pips(), cv, life)?
+        {
+            return Ok(false);
+        }
+        life
+    };
     if life > 0 {
         lose_life(g, p, life, Some(p), "life", None)?;
     }
@@ -1301,25 +1388,62 @@ pub fn pay_x(g: &mut Game, p: PlayerId, c: CardId, x: i32, per: u32, cv: bool) -
 /// can_pay with spell c being paid for (Karn's mana is not for nonartifact spells: `Game::pay_for`)
 fn can_pay_for(g: &mut Game, p: PlayerId, c: CardId, cost: &Cost, cv: bool) -> bool {
     let prev = g.pay_for.replace(c);
-    let ok = can_pay_spell(g, p, c, cost, cv);
+    let ok = crate::engine::mana::can_pay_price(g, p, c, cost.generic(), cost.pips(), cv);
     g.pay_for = prev;
     ok
 }
 
+/// the mana and the symbol life of a quoted price (`mana::pay_price`)
+fn pay_for(g: &mut Game, p: PlayerId, c: CardId, cost: &Cost, cv: bool) -> Res<bool> {
+    crate::engine::mana::pay_price(g, p, c, cost.generic(), cost.pips(), cv)
+}
+
+/// How far below the best value on the table a nonland permanent, and a nonbasic land, may be and still be drawn.
+const NEAR_BEST: f64 = 1.5;
+const NEAR_BEST_LAND: f64 = 0.5;
+
+/// What removal is aimed at among the legal targets `live`, each with its weight. A basic land never while a nonland
+/// permanent is legal; a nonbasic land only when it is worth about as much as the best target (Gaea's Cradle, Cabal
+/// Coffers).
+fn near_best(g: &Game, p: PlayerId, live: Vec<PermId>) -> Vec<(f64, PermId)> {
+    let land = |m: PermId| !g.is_creature(m) && crate::engine::values::ptypes(g, m).has(crate::cards::Types::LAND);
+    let basic = |m: PermId| land(m) && g.perm(m).cd.is_some_and(|c| g.db.get(c).basic);
+    let spells = live.iter().any(|&m| !land(m));
+    let worth: Vec<(f64, PermId)> = live
+        .into_iter()
+        .filter(|&m| !spells || !basic(m))
+        .map(|m| {
+            let v = super::values::pval_for(g, p, m);
+            // what a land that taps for several is worth beyond a land drop
+            // (only a card can be asked: a token has none)
+            let mana =
+                g.perm(m).cd.filter(|_| land(m)).and_then(|_| crate::cardcode::dyn_mana_land(g, g.perm(m).owner, m));
+            (mana.map_or(v, |n| v.max(f64::from(n) - 1.0)), m)
+        })
+        .collect();
+    let best = worth.iter().map(|w| w.0).fold(f64::NEG_INFINITY, f64::max);
+    worth
+        .into_iter()
+        .filter(|&(v, m)| !land(m) || v >= best - if spells { NEAR_BEST_LAND } else { NEAR_BEST })
+        .map(|(v, m)| (v / 1.5, m))
+        .collect()
+}
 /// brain.cast_removal: p casts removal spell c at one of tg (sampled by value), kicked for `kick` more
 pub fn cast_removal(g: &mut Game, p: PlayerId, c: CardId, tg: &[PermId], kick: u32, kind: Option<Sym>) -> Res<bool> {
     let db = g.db.clone();
     let d = db.get(c);
+    if super::guards::kills_caster(g, p, c, |h| cast_removal(h, p, c, tg, kick, kind)) {
+        return Ok(false);
+    }
     let cv = d.tag(Tag::Convoke);
     let fods = rem_fodder(g, p);
-    let mut extra = if d.tag(Tag::Sacor4) && fods.is_empty() { 4 } else { 0 };
+    let extra = kick + if d.tag(Tag::Sacor4) && fods.is_empty() { 4 } else { 0 };
     let Some(zone) = source_zone(g, p, c) else { return Ok(false) };
     let free = zone != "gyp" && free_removal(g, p, c);
     if !crate::engine::cast::extra_payable(g, p, c) {
         return Ok(false);
     }
-    extra += kick;
-    let (mut cost, rlife) = rem_cost(g, p, c);
+    let mut cost = rem_cost(g, p, c, extra); // (the whole price: `cast::price_with`)
     // --- gycast: from the graveyard under a permission: the way's extra cost is planned now and paid after the mana
     let gp = if zone == "gyp" { crate::engine::gycast::gyp(g, p, c) } else { None };
     if zone == "gyp" && gp.is_none() {
@@ -1337,32 +1461,27 @@ pub fn cast_removal(g: &mut Game, p: PlayerId, c: CardId, tg: &[PermId], kick: u
         None => vec![],
     };
     let cz = cast_zone_of(g, p, c, zone);
-    let alt = !free && kick == 0 && zone == "hand" && altcost::use_alt(g, p, c, None, &cost.plus(extra, ""));
+    let alt = !free && kick == 0 && zone == "hand" && altcost::use_alt(g, p, c, None, &cost);
     let split = &*d.name == split::WEAR_TEAR;
-    if !split && !free && !alt && !can_pay_for(g, p, c, &cost.plus(extra, ""), cv) {
+    if !split && !free && !alt && !can_pay_for(g, p, c, &cost, cv) {
         return Ok(false);
     }
     if g.cast_checks() && !castable(g, p, c, cz) {
         return Ok(false);
     }
-    let live: Vec<(f64, PermId)> = tg
+    let live: Vec<PermId> = tg
         .iter()
         .copied()
         .filter(|&m| g.perm(m).on_bf && !untargetable(g, m))
         .filter(|&m| !split || split::ai_way(g, p, c, m, &|g, way| can_pay_spell(g, p, c, way, false)).is_some())
-        .map(|m| (super::values::pval_for(g, p, m) / 1.5, m))
+        .filter(|&m| !free || crate::engine::removal::x_allows(g, c, 0, m)) // (cast free: X = 0)
         .collect();
+    let live = near_best(g, p, live);
     if live.is_empty() {
         return Ok(false);
     }
     let t = temp(g, p);
     let target = sample(&mut g.rng, &live, t).unwrap();
-    if &*d.name == "Bloodchief's Thirst" && g.perm(target).cd.is_some_and(|x| g.db.get(x).cmc > 2) {
-        cost = crate::engine::mana::cost_of_with(g, p, c, 2, "BB");
-        if !can_pay_for(g, p, c, &cost.plus(extra, ""), cv) {
-            return Ok(false);
-        }
-    }
     // which half, or both fused: its cost, mana value and second target
     let mut halves = Ctx::default();
     if split {
@@ -1370,6 +1489,23 @@ pub fn cast_removal(g: &mut Game, p: PlayerId, c: CardId, tg: &[PermId], kick: u
         let Some(way) = split::ai_prepare(g, p, c, target, &mut halves, &pays) else { return Ok(false) };
         if !free {
             cost = way;
+        }
+    }
+    // the half this target makes it (Wear // Tear) is what a lock judges, before anything is paid
+    let spell = crate::impls::faces::cast_as(g, c, &Ctx { target: Some(target), ..halves.clone() });
+    if spell != c && g.cast_checks() && crate::engine::cast::forbidden(g, p, c, spell, cz) {
+        return Ok(false);
+    }
+    // what this target adds (the {X} of Disembowel and the like, Bloodchief's Thirst's kicker): the whole price again, with
+    // it in the total before reductions and Trinisphere (CR 601.2f)
+    let mut x = 0;
+    if let Some((more, syms)) = crate::engine::removal::target_add(g, p, c, target).filter(|_| !free) {
+        cost = crate::engine::cast::price_with(g, p, c, extra + more, &syms);
+        if !can_pay_for(g, p, c, &cost, cv) {
+            return Ok(false);
+        }
+        if crate::engine::removal::x_extra(g, p, c, target).is_some() {
+            x = g.perm(target).cd.map_or(0, |t| g.db.get(t).cmc as i32);
         }
     }
     let mut fod = None;
@@ -1386,8 +1522,7 @@ pub fn cast_removal(g: &mut Game, p: PlayerId, c: CardId, tg: &[PermId], kick: u
         && !alt
         && !free
     {
-        let whole = cost.plus(extra, "");
-        let Some(h) = reserve::hold_for(g, p, c, &whole, cv, |g| Ok(g.perm(f).on_bf))? else { return Ok(false) };
+        let Some(h) = reserve::hold_for(g, p, c, &cost, cv, |g| Ok(g.perm(f).on_bf))? else { return Ok(false) };
         held = h;
     }
     held.cards.extend(&discards);
@@ -1397,21 +1532,14 @@ pub fn cast_removal(g: &mut Game, p: PlayerId, c: CardId, tg: &[PermId], kick: u
         } else if free {
             crate::engine::cast::pay_free(g, p, c, cz)?.ok() // free: only the cost increases are paid
         } else {
-            let whole = cost.plus(extra, "");
-            can_pay_for(g, p, c, &whole, cv) && pay_spell(g, p, c, &whole, cv)?.checked()
+            can_pay_for(g, p, c, &cost, cv) && pay_for(g, p, c, &cost, cv)?
         })
     })?;
     if !paid {
         return Ok(false);
     }
-    if !alt {
-        if free {
-            if d.tag(Tag::Snuff) && !(d.tag(Tag::Freecmd) && commander_out(g, p)) {
-                lose_life(g, p, 4, Some(p), "life", None)?;
-            }
-        } else if rlife > 0 {
-            lose_life(g, p, rlife, Some(p), "life", None)?; // {B/P} paid with 2 life (Dismember)
-        }
+    if !alt && free && d.tag(Tag::Snuff) && !(d.tag(Tag::Freecmd) && commander_out(g, p)) {
+        lose_life(g, p, 4, Some(p), "life", None)?;
     }
     let spent = crate::engine::cast::take_mana_record(g, p);
     if let Some(f) = fod {
@@ -1422,7 +1550,7 @@ pub fn cast_removal(g: &mut Game, p: PlayerId, c: CardId, tg: &[PermId], kick: u
     }
     let mut ctx = match split {
         true => Ctx { rem_kind: kind, ..halves },
-        false => Ctx { target: Some(target), rem_kind: kind, ..Ctx::default() },
+        false => Ctx { target: Some(target), rem_kind: kind, x, ..Ctx::default() },
     };
     // Lash of the Balrog's creature or {4} is paid here; any other additional cost at `cast_card`
     ctx.extra_paid = d.tag(Tag::Sacor4) || fod.is_some();
@@ -1431,8 +1559,11 @@ pub fn cast_removal(g: &mut Game, p: PlayerId, c: CardId, tg: &[PermId], kick: u
         crate::engine::gycast::commit(w, &mut ctx);
     }
     crate::engine::cast::put_mana_record(g, spent);
-    if !cast_card(g, p, c, cz, ctx)?.checked() {
+    g.cleared = Some(c);
+    // (a countered spell was cast: only one that was not goes back)
+    if !crate::engine::cast::cast_outcome(g, p, c, cz, ctx)?.was_cast() {
         if zone == "lib" {
+            g.player_mut(p).exile.take(c);
             g.player_mut(p).library.push(c);
         }
         return Ok(false);
@@ -1459,8 +1590,9 @@ pub fn wipe_options(g: &Game, p: PlayerId, s: &Situation, eot: bool) -> Vec<Opt>
             continue; // flashback and overload are both alternative costs: a marked card is not overloaded (CR 118.9a)
         }
         let cost = decks::wipe_cost(g, p, c);
+        let (cg, cp) = (cost.generic(), cost.pips().to_string());
         let alt = zone == "hand" && altcost::use_alt(g, p, c, None, &cost); // Sunscour: two white cards instead of {5}{W}{W}
-        if (!alt && !can_pay_spell(g, p, c, &cost, false))
+        if (!alt && !can_pay_price(g, p, c, cg, &cp, false))
             || (g.cast_checks() && !castable(g, p, c, cast_zone_of(g, p, c, zone)))
         {
             continue;
@@ -1509,6 +1641,9 @@ fn overload_barred(g: &Game, p: PlayerId, c: CardId, kind: &str) -> bool {
 
 /// the executor of a wipe option
 pub fn cast_wipe(g: &mut Game, p: PlayerId, c: CardId, victim: Option<PlayerId>) -> Res<bool> {
+    if super::guards::kills_caster(g, p, c, |h| cast_wipe(h, p, c, victim)) {
+        return Ok(false);
+    }
     let cost = decks::wipe_cost(g, p, c);
     let Some(zone) = source_zone(g, p, c) else { return Ok(false) };
     if zone == "gyp" && g.db.get(c).tags.str(Tag::Wipe).is_some_and(|k| overload_barred(g, p, c, k)) {
@@ -1541,7 +1676,7 @@ pub fn cast_wipe(g: &mut Game, p: PlayerId, c: CardId, victim: Option<PlayerId>)
         Ok(if alt {
             altcost::pay_alt(g, p, c, None)?.ok()
         } else {
-            can_pay_for(g, p, c, &cost, false) && pay_spell(g, p, c, &cost, false)?.checked()
+            can_pay_for(g, p, c, &cost, false) && pay_for(g, p, c, &cost, false)?
         })
     })?;
     if !paid {
@@ -1557,8 +1692,11 @@ pub fn cast_wipe(g: &mut Game, p: PlayerId, c: CardId, victim: Option<PlayerId>)
         crate::engine::gycast::commit(w, &mut ctx);
     }
     crate::engine::cast::put_mana_record(g, spent);
-    if !cast_card(g, p, c, cz, ctx)?.checked() {
+    g.cleared = Some(c);
+    // (a countered spell was cast: only one that was not goes back)
+    if !crate::engine::cast::cast_outcome(g, p, c, cz, ctx)?.was_cast() {
         if zone == "lib" {
+            g.player_mut(p).exile.take(c);
             g.player_mut(p).library.push(c);
         }
         return Ok(false);
@@ -1587,8 +1725,8 @@ pub fn extra_options(g: &mut Game, p: PlayerId, s: &Situation, post: bool, sorce
         if !g.db.get(c).tag(Tag::Flute) {
             continue;
         }
-        let cost = cost_of(g, p, c);
-        if !can_pay_spell(g, p, c, &cost, false) {
+        let (cg, cp) = cost_of(g, p, c).parts();
+        if !can_pay_price(g, p, c, cg, &cp, false) {
             continue;
         }
         if let Some((name, score)) = decks::flute_pick(g, p)
@@ -1605,12 +1743,13 @@ pub fn extra_options(g: &mut Game, p: PlayerId, s: &Situation, post: bool, sorce
     // flashback from the graveyard
     for c in g.player(p).gy.clone() {
         let d = g.db.get(c);
-        if d.tags.str(Tag::Fb).is_none() || (d.sorcery && !sorcery_ok) {
+        if d.tags.str(Tag::Fb).is_none() || (d.sorcery && !sorcery_ok) || crate::impls::vivi_cards::ai_own_options(g, c)
+        {
             continue;
         }
         // the printed cost, or the card's mana cost when Snapcaster Mage made that cheaper; every tax and reduction in it
-        let Some(cost) = crate::engine::gycast::flashback_price(g, p, c) else { continue };
-        if !can_pay_spell(g, p, c, &cost, false) {
+        let Some((cg, cp)) = crate::engine::gycast::flashback_price(g, p, c).map(|c| c.parts()) else { continue };
+        if !can_pay_price(g, p, c, cg, &cp, false) {
             continue;
         }
         let mut u = card_utility(g, p, s, c);
@@ -1629,14 +1768,17 @@ pub fn extra_options(g: &mut Game, p: PlayerId, s: &Situation, post: bool, sorce
     o.extend(crate::impls::snapcaster::granted_options(g, p, s, sorcery_ok));
     // Crackle with Power ({X}{X}{X}{R}{R}): the most X its cost allows
     for &c in &g.player(p).hand {
-        if !g.db.get(c).tag(Tag::Crackle) || !(sorcery_ok || has(g, p, Tag::Gandalf)) {
+        if !g.db.get(c).tag(Tag::Crackle)
+            || !(sorcery_ok || has(g, p, Tag::Gandalf))
+            || (g.cast_checks() && !castable(g, p, c, "hand"))
+        {
             continue;
         }
         let x = max_x(g, p, c, 3, false);
         if x < 1 {
             continue;
         }
-        let lethal = s.opps.iter().filter(|&&q| g.player(q).life <= 5 * x).count();
+        let lethal = s.opps.iter().filter(|&&q| crate::engine::life::damage_kills(g, Some(p), None, q, 5 * x)).count();
         o.push(Opt {
             utility: 2.0 + 3.0 * lethal as f64 + x as f64,
             label: format!("Crackle with Power X={x}"),
@@ -1647,7 +1789,7 @@ pub fn extra_options(g: &mut Game, p: PlayerId, s: &Situation, post: bool, sorce
     let thor = has(g, p, Tag::Thor) as i32;
     for &c in &g.player(p).hand {
         let d = g.db.get(c);
-        let r = d.tags.str(Tag::Rem).unwrap_or("");
+        let r = crate::engine::removal::rem_now(g, p, c).unwrap_or("");
         if !d.tag(Tag::Face)
             || !r.starts_with("dmg")
             || !can_pay_now(g, p, c)
@@ -1659,8 +1801,8 @@ pub fn extra_options(g: &mut Game, p: PlayerId, s: &Situation, post: bool, sorce
         let kick = match d.tags.int(Tag::Kick) {
             Some(k)
                 if {
-                    let cost = cost_of(g, p, c);
-                    can_pay_spell(g, p, c, &cost.plus(k as u32, ""), false)
+                    let cost = crate::engine::cast::price_with(g, p, c, k as u32, "");
+                    can_pay_price(g, p, c, cost.generic(), cost.pips(), false)
                 } =>
             {
                 k as u32
@@ -1670,12 +1812,14 @@ pub fn extra_options(g: &mut Game, p: PlayerId, s: &Situation, post: bool, sorce
         // --- aragorn: with Aragorn out a red burn spell also triggers his 3 damage (to the lowest-life opponent) and
         // Fiery Emancipation triples both; the burn is worth casting at the face then, lethal or not
         let aragorn = crate::impls::aragorn::aragorn_out(g, p);
-        let low_q = s.opps.iter().copied().filter(|&q| g.player(q).life > 0).min_by_key(|&q| g.player(q).life);
+        let live: Vec<PlayerId> = s.opps.iter().copied().filter(|&q| g.player(q).life > 0).collect();
+        let low_q = crate::engine::life::lowest_face(g, &live);
         for &q in &s.opps {
-            if player_hexproof_from(g, q, d.colors) {
+            if !crate::engine::values::may_target_player(g, p, q, d.colors) {
                 continue;
             }
-            let life = g.player(q).life;
+            // (with what q gains as it is cast: Kambal)
+            let life = g.player(q).life.saturating_add(super::lethal::cast_gain(g, q, p, c));
             let total = if aragorn {
                 let extra = if Some(q) == low_q { crate::impls::aragorn::red_damage(g, p, c) } else { 0 };
                 dmg.saturating_mul(crate::engine::combat::fiery(g, p)).saturating_add(extra)
@@ -1691,13 +1835,13 @@ pub fn extra_options(g: &mut Game, p: PlayerId, s: &Situation, post: bool, sorce
                 continue;
             }
             let dmg = total;
-            if life <= dmg {
+            if crate::engine::life::damage_kills(g, Some(p), None, q, dmg) {
                 o.push(Opt {
                     utility: 9.0,
                     label: format!("{} to the face ({})", d.name, g.player(q).name),
                     act: Some(Action::Face { card: c, q, kick: 0 }),
                 });
-            } else if kick > 0 && life <= dmg + 2 {
+            } else if kick > 0 && crate::engine::life::damage_kills(g, Some(p), None, q, dmg + 2) {
                 o.push(Opt {
                     utility: 9.0,
                     label: format!("{} kicked to the face ({})", d.name, g.player(q).name),
@@ -1725,13 +1869,16 @@ pub fn hook_options(g: &mut Game, p: PlayerId, s: &Situation, post: Option<bool>
             if g.perm(src).owner == p
                 && (!crate::cardcode::ability_locked(g, src, p) || crate::engine::gycast::static_source(g, src))
             {
-                o.extend((imp.options.unwrap())(g, src, p, post)?);
+                // (its activated abilities: restricted mana reads whose)
+                o.extend(crate::engine::mana::for_ability(g, src, |g| (imp.options.unwrap())(g, src, p, post))?);
             }
         }
     }
     for c in g.player(p).gy.clone() {
         if let Some(f) = g.registry.get(c).and_then(|i| i.gy_options) {
-            o.extend(f(g, c, p, post)?);
+            let mut plays = f(g, c, p, post)?;
+            unlocked(g, p, c, "gy", &mut plays);
+            o.extend(plays);
         }
     }
     o.extend(crate::impls::t12_windgrace::emblem_retrace_options(g, p, post)?); // --- urdragon: Wrenn and Six's emblem
@@ -1739,7 +1886,9 @@ pub fn hook_options(g: &mut Game, p: PlayerId, s: &Situation, post: Option<bool>
     o.extend(crate::impls::generic_paths::exile_options(g, p, post)?); // --- generic-paths: a warped Voidborn
     for c in g.player(p).hand.clone() {
         if let Some(f) = g.registry.get(c).and_then(|i| i.hand_options) {
-            o.extend(f(g, c, p, post)?);
+            let mut plays = f(g, c, p, post)?;
+            unlocked(g, p, c, "hand", &mut plays);
+            o.extend(plays);
         }
     }
     o.extend(crate::impls::t6_legends1::derevi_options(g, p));
@@ -1756,6 +1905,23 @@ pub fn hook_options(g: &mut Game, p: PlayerId, s: &Situation, post: Option<bool>
     o.extend(crate::cardcode::land_options(g, p, post)?);
     o.extend(crate::cardcode::combo_options(g, p, s.ctr_risk, post)?);
     Ok(o)
+}
+
+/// Drop the plays of card c that a lock forbids. A spell cast by the card's own code is barred as any other (Teferi,
+/// Silence), and so is a suspend; Pithing Needle stops its activated abilities; a foretell, a plot and a land drop are
+/// neither
+fn unlocked(g: &Game, p: PlayerId, c: CardId, zone: &str, plays: &mut Vec<Opt>) {
+    // (Fertile Footsteps is the adventure's option and asks the locks about that face: judged as the creature card, a
+    // Chalice of the Void on 7 would hold back a spell with mana value 3)
+    if plays.is_empty() || &*g.db.get(c).name == "Beanstalk Giant // Fertile Footsteps" {
+        return;
+    }
+    // (an ability is always asked, for Pithing Needle; a cast only when something may forbid one)
+    let casts_locked = g.cast_checks() || crate::engine::values::silenced(g, p);
+    plays.retain(|x| {
+        let how = crate::human::alt::use_of(x);
+        how.is_none() && !casts_locked || crate::engine::cast::use_allowed(g, p, c, zone, how)
+    });
 }
 
 /// Gandalf, Friend of the Shire: flexible sorceries (card draw, tutors, token makers, targeted removal) with no
@@ -1795,7 +1961,13 @@ fn gyp_generic(g: &mut Game, p: PlayerId, s: &Situation, c: CardId) -> Res<Optio
     let Some(Gyp::Way(w)) = gycast::gyp(g, p, c) else { return Ok(None) };
     let db = g.db.clone();
     let d = db.get(c);
-    if d.land || special(g, c) || d.tag(Tag::Rem) || d.tag(Tag::Wipe) || d.tag(Tag::Ctr) {
+    if d.land
+        || special(g, c)
+        || d.tag(Tag::Rem)
+        || d.tag(Tag::Wipe)
+        || d.tag(Tag::Ctr)
+        || crate::impls::vivi_cards::ai_own_options(g, c)
+    {
         return Ok(None);
     }
     if crate::engine::cast::has_compiled_cost(g, c) && !additional_cost(g, p, c, true)? {
@@ -1805,8 +1977,8 @@ fn gyp_generic(g: &mut Game, p: PlayerId, s: &Situation, c: CardId) -> Res<Optio
         return Ok(None);
     }
     let Some(u) = card_utility(g, p, s, c) else { return Ok(None) };
-    let cost = cost_of(g, p, c);
-    if !can_pay_spell(g, p, c, &cost, false) {
+    let (cg, cp) = cost_of(g, p, c).parts();
+    if !can_pay_price(g, p, c, cg, &cp, false) {
         return Ok(None);
     }
     Ok(Some(Opt {
@@ -1855,6 +2027,26 @@ pub fn gy_value(g: &mut Game, p: PlayerId, c: CardId) -> Res<Option<f64>> {
 }
 
 /// brain.main_options: every legal main-phase play for p right now; the last is "stop" (act None)
+/// What a main phase of p's offers besides the casts of its cards (`main_options` without pricing and rating each
+/// card, which is most of its cost): the activations `engine::shock` reads. Without `sorcery_later`, only what may be
+/// used at instant speed
+pub(crate) fn activation_options(g: &mut Game, p: PlayerId, sorcery_later: bool) -> Res<Vec<Opt>> {
+    let s = Situation::new(g, p);
+    let mut opts = vec![];
+    if sorcery_later {
+        opts.extend(special_options(g, p, &s, true)?);
+        opts.extend(extra_options(g, p, &s, true, true));
+    }
+    if g.dsl_on {
+        opts.extend(crate::dsl::ability_options(g, p, sorcery_later)?);
+    }
+    opts.extend(hook_options(g, p, &s, sorcery_later.then_some(true))?);
+    if sorcery_later {
+        super::rules::filter_options(g, p, &mut opts)?;
+    }
+    Ok(opts)
+}
+
 pub fn main_options(g: &mut Game, p: PlayerId, post: bool) -> Res<Vec<Opt>> {
     let s = Situation::new(g, p);
     let (hold_card, hold_v) = hold_value(g, p, &s);
@@ -1878,7 +2070,7 @@ pub fn main_options(g: &mut Game, p: PlayerId, post: bool) -> Res<Vec<Opt>> {
             continue;
         }
         let d = g.db.get(c);
-        if d.land {
+        if d.land || crate::impls::vivi_cards::ai_own_options(g, c) || crate::engine::removal::x_aimed(g, c) {
             continue;
         }
         let zone = if g.player(p).hand.contains(&c) { "hand" } else { "cmd" };
@@ -1888,13 +2080,16 @@ pub fn main_options(g: &mut Game, p: PlayerId, post: bool) -> Res<Vec<Opt>> {
         if d.tag(Tag::Needsac) && spare_creature(g, p).is_none() {
             continue; // Diabolic Intent with nothing to sacrifice: do_cast would refuse it
         }
-        if crate::impls::grim_servant::kills_its_caster(g, p, c) {
-            continue; // Grim Servant at 3 life or less: its own "you lose 3 life" would end the game for its caster
+        if crate::engine::cast::lacks_targets(g, p, c, &crate::state::Ctx::default()) {
+            continue; // no target it must have (CR 601.2c)
+        }
+        if crate::impls::slotted::nothing_to_aim(g, p, c) {
+            continue; // legal with no target ("up to", "any number of"), but it would do nothing
         }
         let Some(mut u) = card_utility(g, p, &s, c) else { continue };
         let cost = cost_of(g, p, c);
         g.pay_for = Some(c);
-        let ok = can_pay_spell(g, p, c, &cost, d.tag(Tag::Convoke));
+        let ok = can_pay_price(g, p, c, cost.generic(), cost.pips(), d.tag(Tag::Convoke));
         g.pay_for = None;
         if !ok {
             continue;
@@ -1943,12 +2138,16 @@ pub fn main_options(g: &mut Game, p: PlayerId, post: bool) -> Res<Vec<Opt>> {
         // Yawgmoth's Will: spells from the graveyard (reanimation has its own path)
         for c in g.player(p).gy.clone() {
             let d = g.db.get(c);
-            if d.land || !g.player(p).yawg_gy.contains(&c) || special(g, c) {
+            if d.land
+                || !g.player(p).yawg_gy.contains(&c)
+                || special(g, c)
+                || crate::impls::vivi_cards::ai_own_options(g, c)
+            {
                 continue;
             }
             let Some(u) = card_utility(g, p, &s, c) else { continue };
-            let cost = cost_of(g, p, c);
-            if !can_pay_spell(g, p, c, &cost, false) {
+            let (cg, cp) = cost_of(g, p, c).parts();
+            if !can_pay_price(g, p, c, cg, &cp, false) {
                 continue;
             }
             opts.push(Opt {
@@ -1972,6 +2171,9 @@ pub fn main_options(g: &mut Game, p: PlayerId, post: bool) -> Res<Vec<Opt>> {
         opts.extend(crate::dsl::ability_options(g, p, true)?);
     }
     opts.extend(hook_options(g, p, &s, Some(post))?);
+    if !post {
+        hold_back_attackers(g, p, &mut opts)?;
+    }
     super::rules::filter_options(g, p, &mut opts)?; // --- phase4-rules
     drop_refused_casts(g, p, &mut opts)?;
     gandalf_hold(g, p, &s, &mut opts);
@@ -2002,9 +2204,523 @@ pub fn main_options(g: &mut Game, p: PlayerId, post: bool) -> Res<Vec<Opt>> {
             crate::impls::karn_gilded_cards::note_hold(g, p);
         }
     }
+    // no play takes p's last life (what it takes is read from the play itself, tried on a copy)
+    opts.retain(|o| o.act.as_ref().is_none_or(|a| !super::guards::kills_player(g, p, a)));
+    // no play draws p out of their library (mandatory triggers and loops counted). On a crowded board only the play that
+    // is taken is tried (`take_offered`)
+    if super::guards::draw_risk(g, p) && !super::guards::crowded(g) {
+        let mut kept = vec![];
+        for o in opts {
+            if o.act.as_ref().is_none_or(|a| !super::guards::draws_out(g, p, a)) {
+                kept.push(o);
+            }
+        }
+        opts = kept;
+    }
     let label = if hold_card.is_some() { "stop (hold mana)" } else { "stop" };
     opts.push(Opt { utility: stop_u, label: label.into(), act: None });
     Ok(opts)
+}
+
+// ------------------------------------------------------------------ creatures that tap for mana, or attack
+/// what a play that leaves lethal damage unmade is worth less: more than any ordinary play, so combat comes first
+pub const LETHAL_HELD_BACK: f64 = 20.0;
+
+/// One way this turn's attack kills an opponent: `need` of life, of one commander's damage, or of poison
+struct Way {
+    need: i64,
+    /// the attackers that add to it, the largest first
+    hits: Vec<Hit>,
+}
+
+struct Hit {
+    m: PermId,
+    hit: i64,
+    /// what a block takes off: all of it, or of a trampler's, the blocker's toughness (of its one possible blocker)
+    stopped: i64,
+    /// a trampler that two or more creatures can block: how much it must assign to each, in `Way::kills`' terms
+    trample: Option<Soak>,
+    /// the untapped creatures that can block it
+    blockers: Vec<usize>,
+}
+
+/// what a trampler must assign to its blockers before the rest goes through (CR 702.19b): each one's toughness, or 1
+/// with deathtouch, times what its damage is multiplied by
+struct Soak(Vec<i64>);
+
+/// the most steps `Way::stops` searches; past them it says the attack is stopped
+const BLOCK_SEARCH_LIMIT: u32 = 100_000;
+
+impl Way {
+    /// does the attack of `sent` (indices into `hits`) kill? Each untapped blocker blocks one of them, so that as much
+    /// as possible is stopped
+    fn kills(&self, sent: &[usize]) -> bool {
+        let total: i64 = sent.iter().map(|&i| self.hits[i].hit).sum();
+        if total < self.need {
+            return false;
+        }
+        if sent.iter().any(|&i| self.hits[i].trample.is_some()) {
+            return !self.stops(sent, total - self.need + 1);
+        }
+        // the attackers in the order of what a block stops, each given a blocker if the earlier ones leave one (a chain
+        // of swaps may free it)
+        let mut order: Vec<usize> = sent.to_vec();
+        order.sort_by_key(|&i| std::cmp::Reverse(self.hits[i].stopped));
+        let mut blocks: std::collections::HashMap<usize, usize> = std::collections::HashMap::new();
+        let mut left = total;
+        for &i in &order {
+            if self.block(i, &mut blocks, &mut std::collections::HashSet::new()) {
+                left -= self.hits[i].stopped;
+                if left < self.need {
+                    return false;
+                }
+            }
+        }
+        true
+    }
+
+    /// can blocks take `want` or more off the attack of `sent`? A trampler may get any number of blockers, their
+    /// toughness summed; any other attacker one
+    fn stops(&self, sent: &[usize], want: i64) -> bool {
+        // each blocker's choices: (attacker's place in `sent`, what its block of that attacker takes off at most)
+        let mut by: std::collections::BTreeMap<usize, Vec<(usize, i64)>> = std::collections::BTreeMap::new();
+        for (at, &i) in sent.iter().enumerate() {
+            let h = &self.hits[i];
+            for &b in &h.blockers {
+                let most = h.trample.as_ref().map_or(h.stopped, |s| s.0[b].min(h.hit));
+                if most > 0 {
+                    by.entry(b).or_default().push((at, most));
+                }
+            }
+        }
+        let mut choices: Vec<Vec<(usize, i64)>> = by.into_values().collect();
+        // the blockers that can take most first; alike ones together
+        choices.sort_by_cached_key(|c| (std::cmp::Reverse(c.iter().map(|x| x.1).max()), c.clone()));
+        let mut rest = vec![0i64; choices.len() + 1];
+        for k in (0..choices.len()).rev() {
+            rest[k] = rest[k + 1] + choices[k].iter().map(|x| x.1).max().unwrap_or(0);
+        }
+        let mut left: Vec<i64> = sent.iter().map(|&i| self.hits[i].hit).collect();
+        let mut steps = 0;
+        self.block_more(&choices, &rest, &mut left, (0, 0), want, &mut steps)
+    }
+
+    /// `stops` from blocker `k` on (alike blockers choose in order: not before choice `from`)
+    #[allow(clippy::too_many_arguments)]
+    fn block_more(
+        &self,
+        choices: &[Vec<(usize, i64)>],
+        rest: &[i64],
+        left: &mut [i64],
+        (k, from): (usize, usize),
+        want: i64,
+        steps: &mut u32,
+    ) -> bool {
+        if want <= 0 {
+            return true;
+        }
+        *steps += 1;
+        if *steps > BLOCK_SEARCH_LIMIT {
+            return true;
+        }
+        if k == choices.len() || rest[k] < want || left.iter().sum::<i64>() < want {
+            return false;
+        }
+        let alike = |a: usize, b: usize| choices.get(a) == choices.get(b);
+        for (n, &(at, most)) in choices[k].iter().enumerate().skip(from) {
+            let off = most.min(left[at]);
+            if off == 0 {
+                continue;
+            }
+            left[at] -= off;
+            let next = if alike(k, k + 1) { n } else { 0 };
+            let found = self.block_more(choices, rest, left, (k + 1, next), want - off, steps);
+            left[at] += off;
+            if found {
+                return true;
+            }
+        }
+        // or this blocker stays out (and so do those alike it)
+        let mut after = k + 1;
+        while alike(k, after) {
+            after += 1;
+        }
+        self.block_more(choices, rest, left, (after, 0), want, steps)
+    }
+
+    fn block(
+        &self,
+        i: usize,
+        blocks: &mut std::collections::HashMap<usize, usize>,
+        seen: &mut std::collections::HashSet<usize>,
+    ) -> bool {
+        for &b in &self.hits[i].blockers {
+            if !seen.insert(b) {
+                continue;
+            }
+            let other = blocks.get(&b).copied();
+            if other.is_none_or(|j| self.block(j, blocks, seen)) {
+                blocks.insert(b, i);
+                return true;
+            }
+        }
+        false
+    }
+}
+
+/// An opponent this turn's attack can kill, and how
+struct Lethal {
+    q: PlayerId,
+    /// the generic mana each attacker costs (Propaganda)
+    tax: u32,
+    /// the most creatures that may attack them (Crawlspace)
+    cap: usize,
+    ways: Vec<Way>,
+}
+
+/// a way to kill not yet checked against blockers: what it needs, and each attacker's part with whether it tramples
+type Wanted = (i64, Vec<(PermId, i64, bool)>);
+
+/// the mana left after a play, each unit with the creature that would tap for it
+type Spare = Vec<(Option<PermId>, u32)>;
+
+impl Lethal {
+    /// can the attack still kill with the creatures `tapped` used up and `spare` left for an attack tax?
+    fn kills(&self, tapped: &[PermId], spare: &Spare) -> bool {
+        self.ways.iter().any(|w| {
+            let sent: Vec<usize> =
+                (0..w.hits.len()).filter(|&i| !tapped.contains(&w.hits[i].m)).take(self.cap).collect();
+            if self.tax == 0 {
+                return w.kills(&sent);
+            }
+            // the most of them the tax can be paid for, by mana that is no attacker's own
+            (1..=sent.len())
+                .rev()
+                .find(|&k| {
+                    let mana: u32 = spare
+                        .iter()
+                        .filter(|u| u.0.is_none_or(|m| !sent[..k].iter().any(|&i| w.hits[i].m == m)))
+                        .map(|u| u.1)
+                        .fold(0, u32::saturating_add);
+                    mana >= self.tax.saturating_mul(k as u32)
+                })
+                .is_some_and(|k| w.kills(&sent[..k]))
+        })
+    }
+}
+
+/// the permanent that taps for unit w, when it is a creature (an animated land included)
+fn mana_creature(g: &Game, w: &crate::engine::mana::Unit) -> Option<PermId> {
+    use crate::engine::mana::Source;
+    match w.src {
+        Source::Perm(m) | Source::Scion(m) | Source::Priest(m, _) if g.is_creature(m) => Some(m),
+        Source::Land(l) => crate::engine::mana::animated_body(g, l),
+        _ => None,
+    }
+}
+
+/// the mana of `units` a payment (`used`, or nothing) leaves for an attack tax (floating mana empties before combat)
+fn spare_of(g: &Game, units: &[crate::engine::mana::Unit], used: &[u32]) -> Spare {
+    units
+        .iter()
+        .enumerate()
+        .filter(|(i, w)| used.get(*i).is_none_or(|&n| n == 0) && !matches!(w.src, crate::engine::mana::Source::Pool(_)))
+        .map(|(_, w)| (mana_creature(g, w), crate::engine::mana::net_amt(g, units, w)))
+        .collect()
+}
+
+/// the opponents p's attack can kill this turn (life, 21 damage of one commander, 10 poison), by the restrictions combat
+/// itself uses: attack locks, fliers barred, blockers, attack taxes and caps, players who can't lose
+fn lethal_attacks(g: &Game, p: PlayerId, attackers: &[(PermId, i32)]) -> Vec<Lethal> {
+    use crate::engine::combat;
+    if crate::impls::t6_stax::attack_lock(g) {
+        return vec![];
+    }
+    let fiery = i64::from(combat::fiery(g, p));
+    // each attacker's damage, poison, and whether it is a commander or tramples (worked out once for every opponent)
+    let each: Vec<(PermId, i64, i64, bool, bool)> = attackers
+        .iter()
+        .map(|&(m, power)| {
+            let strikes = if combat::double_strike(g, m) { 2 } else { 1 };
+            let damage = i64::from(power.max(0)).saturating_mul(strikes).saturating_mul(fiery);
+            (m, damage, i64::from(combat::poison_hit(g, m)), g.perm(m).is_cmd, combat::kw(g, m, "trample"))
+        })
+        .collect();
+    let cant_lose = |q: PlayerId| {
+        g.player(q).life_locked
+            || crate::impls::t0_giada::cant_lose(g, q)
+            || crate::impls::t6_stax::grace_active(g, q)
+            || crate::impls::tymna_cards::unlife(g, q)
+    };
+    g.opps(p)
+        .filter(|&q| g.player(q).alive && !cant_lose(q))
+        .filter_map(|q| {
+            let at: Vec<&(PermId, i64, i64, bool, bool)> =
+                each.iter().filter(|a| !crate::impls::t0_anikthea::flyer_barred(g, a.0, q)).collect();
+            // (the ways that would kill with nothing in the path: the blocks are only worked out for those)
+            let mut wanted: Vec<Wanted> = vec![];
+            let life = at.iter().filter(|a| !combat::kw(g, a.0, "infect")).map(|a| (a.0, a.1, a.4)).collect();
+            wanted.push((i64::from(g.player(q).life.max(1)), life));
+            if crate::engine::repl::poison_ok(g, q) {
+                let poison = at.iter().filter(|a| a.2 > 0).map(|a| (a.0, a.2, a.4)).collect();
+                wanted.push((i64::from(10 - g.player(q).poison as i32).max(1), poison));
+            }
+            for a in at.iter().filter(|a| a.3) {
+                let need = i64::from(21 - crate::engine::values::cmd_dmg_by(g, q, p, a.0)).max(1);
+                wanted.push((need, vec![(a.0, a.1, a.4)]));
+            }
+            wanted.retain(|w| w.1.iter().map(|a| a.1).fold(0, i64::saturating_add) >= w.0);
+            if wanted.is_empty() {
+                return None;
+            }
+            let blockers: Vec<PermId> = g
+                .player(q)
+                .perms
+                .iter()
+                .copied()
+                .filter(|&b| g.is_creature(b) && !g.perm(b).tapped && !g.perm(b).phased)
+                .collect();
+            let mut can: std::collections::HashMap<PermId, Vec<usize>> = std::collections::HashMap::new();
+            let ways = wanted
+                .into_iter()
+                .map(|(need, hits)| {
+                    let mut hits: Vec<Hit> = hits
+                        .into_iter()
+                        .map(|(m, hit, tramples)| {
+                            let by = can
+                                .entry(m)
+                                .or_insert_with(|| {
+                                    (0..blockers.len()).filter(|&b| combat::can_block(g, blockers[b], m)).collect()
+                                })
+                                .clone();
+                            let deathtouch = tramples && combat::kw(g, m, "deathtouch");
+                            let soak = |b: usize| {
+                                let t = i64::from(etgh(g, blockers[b]).max(0));
+                                (if deathtouch { t.min(1) } else { t }).saturating_mul(fiery)
+                            };
+                            let stopped = match (tramples, by.first()) {
+                                (true, Some(&b)) => hit.min(soak(b)),
+                                _ => hit,
+                            };
+                            let trample =
+                                (tramples && by.len() > 1).then(|| Soak((0..blockers.len()).map(soak).collect()));
+                            Hit { m, hit, stopped, trample, blockers: by }
+                        })
+                        .collect();
+                    hits.sort_by_key(|h| std::cmp::Reverse(h.hit));
+                    Way { need, hits }
+                })
+                .collect();
+            let (tax, cap) = combat::attack_restrictions(g, p, q);
+            let cap = cap.map_or(usize::MAX, |c| c.max(0) as usize);
+            Some(Lethal { q, tax: tax.max(0) as u32, cap, ways })
+        })
+        .collect()
+}
+
+/// a play that is part of a win: a combo line's own action
+fn is_combo(label: &str) -> bool {
+    [
+        "combo: ",
+        "Doomsday (",
+        "self-deck win: ",
+        "Fblthp line",
+        "Underworld Breach line",
+        "Altar + Skeleton + Pawn loop",
+    ]
+    .iter()
+    .any(|c| label.starts_with(c))
+}
+
+/// A main-phase play that taps creatures for mana leaves them out of this turn's attack: an ordinary play is worth a
+/// little less for each attacker it takes, and much less when the attack no longer kills after it (the creatures, or the
+/// mana an attack tax needs, are used up). A combo, the casts of a ready line and their protection are never marked
+/// down, and no source is ever hidden from a payment or a win check.
+fn hold_back_attackers(g: &mut Game, p: PlayerId, opts: &mut [Opt]) -> Res<()> {
+    use crate::engine::mana::{Unit, attack_weight_of, mana_units, plan_pay, unit_attack};
+    if g.active != Some(p) {
+        return Ok(());
+    }
+    let units = mana_units(g, p, false);
+    let taxed = g.opps(p).any(|q| crate::engine::combat::attack_restrictions(g, p, q).0 > 0);
+    if !taxed && !units.iter().any(|w| mana_creature(g, w).is_some()) {
+        return Ok(()); // no creature is a mana source, and combat costs no mana
+    }
+    /// what a payment uses
+    struct Play {
+        option: usize,
+        /// the creatures it taps, with what each would have attacked for
+        tapped: Vec<(PermId, u32)>,
+        spare: Spare,
+    }
+    let pay_with = |g: &Game, option: usize, units: &[Unit], generic: u32, pips: &str| -> Option<Play> {
+        let (used, _) = plan_pay(g, units, generic, pips)?;
+        let tapped: Vec<(PermId, u32)> = units
+            .iter()
+            .zip(&used)
+            .filter(|x| *x.1 > 0)
+            .filter_map(|(w, _)| mana_creature(g, w).map(|m| (m, unit_attack(g, w))))
+            .collect();
+        // (a payment matters if it takes a creature, or mana an attack tax may need)
+        let matters = !tapped.is_empty() || taxed && used.iter().any(|&n| n > 0);
+        matters.then(|| Play { option, tapped, spare: spare_of(g, units, &used) })
+    };
+    let mut plays: Vec<Play> = vec![];
+    let mut abilities: Vec<usize> = vec![];
+    let mut plans: Vec<(usize, crate::hooks::PlanFn, i64)> = vec![];
+    for (i, o) in opts.iter().enumerate() {
+        let cost = match o.act.as_ref() {
+            Some(
+                Action::Cast { card, .. }
+                | Action::Removal { card, .. }
+                | Action::Wipe { card, .. }
+                | Action::Face { card, .. },
+            ) => {
+                let (cg, cp) = cost_of(g, p, *card).parts();
+                g.pay_for = Some(*card);
+                let us = mana_units(g, p, false);
+                plays.extend(pay_with(g, i, &us, cg, &cp));
+                g.pay_for = None;
+                continue;
+            }
+            Some(Action::Dsl { src, idx }) => match &g.db.get(g.perm(*src).card()).abilities[*idx as usize] {
+                crate::dsl::model::Ability::Activated { cost, .. } => Some(crate::dsl::ability_mana(g, p, *src, cost)),
+                _ => None,
+            },
+            Some(Action::Equip { n, .. }) => Some((*n, String::new())),
+            Some(Action::Clue) => Some((crate::impls::t45_urza_yawgmoth::clue_cost(g, p), String::new())),
+            Some(Action::Ability { .. }) => {
+                abilities.push(i);
+                None
+            }
+            Some(Action::Plan { f, arg }) => {
+                if !is_combo(&o.label) {
+                    plans.push((i, *f, *arg));
+                }
+                None
+            }
+            _ => None,
+        };
+        if let Some((cg, cp)) = cost {
+            plays.extend(pay_with(g, i, &units, cg, &cp));
+        }
+    }
+    if plays.is_empty() && abilities.is_empty() && plans.is_empty() {
+        return Ok(());
+    }
+    let attackers = crate::engine::combat::ai_attackers(g, p);
+    let tappable: std::collections::HashSet<PermId> = {
+        let mana: std::collections::HashSet<PermId> = units.iter().filter_map(|w| mana_creature(g, w)).collect();
+        attackers.iter().map(|a| a.0).filter(|m| mana.contains(m)).collect()
+    };
+    if tappable.is_empty() && !taxed {
+        return Ok(());
+    }
+    let mut lethal = lethal_attacks(g, p, &attackers);
+    let all = spare_of(g, &units, &[]);
+    lethal.retain(|l| l.kills(&[], &all));
+    let breaks = |tapped: &[PermId], spare: &Spare| lethal.iter().any(|l| !l.kills(tapped, spare));
+    let mut prices: Vec<(usize, f64)> = vec![];
+    for play in plays {
+        let tapped: Vec<PermId> = play.tapped.iter().map(|t| t.0).filter(|m| tappable.contains(m)).collect();
+        let weight: u32 = play.tapped.iter().filter(|t| tappable.contains(&t.0)).map(|t| t.1).sum();
+        let cost = if breaks(&tapped, &play.spare) { LETHAL_HELD_BACK } else { 0.25 * f64::from(weight) };
+        prices.push((play.option, cost));
+    }
+    // A card-code ability has no cost written on its option: ask the hooks of those permanents once more with the
+    // attackers kept untapped. One that is no longer offered needs their mana.
+    let kept_home: Vec<PermId> = attackers.iter().map(|a| a.0).filter(|m| tappable.contains(m)).collect();
+    let ability_price = if abilities.is_empty() || kept_home.is_empty() {
+        0.0
+    } else {
+        let spare: Spare = all.iter().copied().filter(|u| u.0.is_none_or(|m| !tappable.contains(&m))).collect();
+        if breaks(&kept_home, &spare) {
+            LETHAL_HELD_BACK
+        } else {
+            let weights = attackers.iter().filter(|a| tappable.contains(&a.0));
+            0.25 * f64::from(weights.map(|&(m, power)| attack_weight_of(g, m, power)).min().unwrap_or(0))
+        }
+    };
+    if ability_price > 0.0 {
+        let srcs: Vec<PermId> = abilities
+            .iter()
+            .filter_map(|&i| match opts[i].act {
+                Some(Action::Ability { src, .. }) => Some(src),
+                _ => None,
+            })
+            .collect();
+        let kept = g.keep_untapped.len();
+        g.keep_untapped.extend(kept_home.iter().copied());
+        let again = ability_options_of(g, p, &srcs);
+        g.keep_untapped.truncate(kept);
+        let (again, asked) = again?;
+        for i in abilities {
+            if let Some(Action::Ability { src, f, arg }) = opts[i].act
+                && asked.contains(&src)
+                && !again.iter().any(|o| {
+                    matches!(o.act, Some(Action::Ability { src: s2, f: f2, arg: a2 })
+                        if s2 == src && a2 == arg && f2 as usize == f as usize)
+                })
+            {
+                prices.push((i, ability_price));
+            }
+        }
+    }
+    // A plan's play has no cost written on its option either: play it on a copy and look at the attack afterwards
+    if !lethal.is_empty() {
+        for (i, f, arg) in plans {
+            let mut g2 = crate::ai::search::blind_copy(g, p);
+            g2.in_search = true;
+            if f(&mut g2, p, arg).is_err() || lethal.iter().any(|l| !g2.player(l.q).alive) {
+                continue;
+            }
+            let after = lethal_attacks(&g2, p, &crate::engine::combat::ai_attackers(&g2, p));
+            let spare = spare_of(&g2, &mana_units(&g2, p, false), &[]);
+            if lethal.iter().any(|l| !after.iter().any(|a| a.q == l.q && a.kills(&[], &spare))) {
+                prices.push((i, LETHAL_HELD_BACK));
+            }
+        }
+    }
+    // the casts of a line that is ready now (or of a card that wins by itself), and the protection for them, are part
+    // of the win
+    if prices.iter().any(|&(i, c)| c > 0.0 && matches!(opts[i].act, Some(Action::Cast { .. }))) {
+        let ready = crate::impls::combos::ready_lines(g, p);
+        let alone = |c: CardId| crate::impls::combos::wins_on_its_own(g, p, c);
+        let winning = !ready.is_empty() || g.player(p).hand.iter().any(|&c| alone(c));
+        prices.retain(|&(i, _)| match opts[i].act {
+            Some(Action::Cast { card, .. }) => {
+                !(alone(card)
+                    || winning && g.db.get(card).tag(Tag::Prot)
+                    || ready.iter().any(|line| line.1.contains(&card)))
+            }
+            _ => true,
+        });
+    }
+    for (i, c) in prices {
+        opts[i].utility -= c;
+    }
+    Ok(())
+}
+
+/// the options of the permanents `srcs` alone, and which of them were asked (a permanent with no option hook of its
+/// own and not a land is not)
+fn ability_options_of(g: &mut Game, p: PlayerId, srcs: &[PermId]) -> Res<(Vec<Opt>, Vec<PermId>)> {
+    let mut o = vec![];
+    let mut asked = vec![];
+    if !g.hooks.is_empty() {
+        for (src, imp) in crate::engine::hooks::hooked(g, Event::Options) {
+            if srcs.contains(&src) && g.perm(src).owner == p {
+                asked.push(src);
+                o.extend(crate::engine::mana::for_ability(g, src, |g| (imp.options.unwrap())(g, src, p, Some(false)))?);
+            }
+        }
+    }
+    let lands: Vec<PermId> = srcs.iter().copied().filter(|l| g.player(p).lands.contains(l)).collect();
+    if !lands.is_empty() {
+        o.extend(crate::cardcode::land_options(g, p, Some(false))?);
+        asked.extend(lands);
+    }
+    Ok((o, asked))
 }
 
 fn labels(opts: &[Opt]) -> Vec<(f64, String)> {
@@ -2075,7 +2791,7 @@ fn stop_diag(g: &mut Game, p: PlayerId, opts: &[Opt], post: bool) {
         }
         let cost = cost_of(g, p, c);
         g.pay_for = Some(c);
-        let ok = can_pay_spell(g, p, c, &cost, d.tag(Tag::Convoke));
+        let ok = can_pay_price(g, p, c, cost.generic(), cost.pips(), d.tag(Tag::Convoke));
         g.pay_for = None;
         if !ok {
             continue;
@@ -2156,7 +2872,16 @@ pub fn check_offers(g: &Game, p: PlayerId, opts: &[Opt]) -> Res {
             // (a player its own cost killed played it)
             Ok(act::perform(&mut t, p, a)? || !t.player(p).alive)
         };
-        if !tried(true)? && !tried(false)? {
+        // (nor is a cast refused because its payment would kill its caster: `guards::kills_caster` asks that as the cast
+        // is made, not as it is offered)
+        let kills = || -> Res<bool> {
+            let mut t = g.clone();
+            (t.log, t.audit, t.tolling) = (None, None, true);
+            let done = act::perform(&mut t, p, a)?;
+            crate::engine::life::check_state(&mut t)?;
+            Ok(done && !t.player(p).alive)
+        };
+        if !tried(true)? && !tried(false)? && !kills()? {
             let board: Vec<&str> = g.player(p).perms.iter().map(|&m| g.perm(m).name).collect();
             let lands: Vec<&str> = g.player(p).lands.iter().map(|&m| g.perm(m).name).collect();
             let hand: Vec<&str> = g.player(p).hand.iter().map(|&c| &*g.db.get(c).name).collect();
@@ -2171,9 +2896,23 @@ pub fn check_offers(g: &Game, p: PlayerId, opts: &[Opt]) -> Res {
     Ok(())
 }
 
+/// make a play `main_options` offered (`act::perform`): on a crowded board it has not been tried yet, and one that would
+/// draw p out is not made
+pub(crate) fn take_offered(g: &mut Game, p: PlayerId, a: &Action) -> Res<bool> {
+    if super::guards::draws_out_as_taken(g, p, a) {
+        return Ok(false);
+    }
+    act::perform(g, p, a)
+}
+
 /// brain.main: p's main phase. The look-ahead picks when it's on; otherwise (or if its pick can't be made) the
 /// heuristic samples an order and makes the first play that works.
 pub fn main(g: &mut Game, p: PlayerId, post: bool) -> Res {
+    // the extra turn a play-out chose: it attacks first, with what it was chosen with (the card drawn there was unknown to
+    // the play-out, and paying for it could tap an attacker)
+    if !post && g.doomed_turn == Some(p) && g.player(p).played_out {
+        return Ok(());
+    }
     for _ in 0..18 {
         if g.over || !g.player(p).alive {
             return Ok(());
@@ -2221,7 +2960,7 @@ pub fn main(g: &mut Game, p: PlayerId, post: bool) -> Res {
         {
             // Tier 6: the plan's must-do play comes before the look-ahead
             let lbl = format!("{} [must]", opts[i].label);
-            if act::perform(g, p, a)? {
+            if take_offered(g, p, a)? {
                 explain(g, p, &labels(&opts), &lbl, "decides");
                 crate::gf_audit::acted(g, p, &lbl); // --- ai-audit
                 continue;
@@ -2243,7 +2982,7 @@ pub fn main(g: &mut Game, p: PlayerId, post: bool) -> Res {
                 stop_diag(g, p, &opts, post);
                 return Ok(());
             };
-            if act::perform(g, p, a)? {
+            if take_offered(g, p, a)? {
                 crate::gf_audit::acted(g, p, &lbl); // --- ai-audit
                 continue;
             }
@@ -2260,7 +2999,7 @@ pub fn main(g: &mut Game, p: PlayerId, post: bool) -> Res {
                 stop_diag(g, p, &opts, post);
                 return Ok(());
             };
-            if act::perform(g, p, a)? {
+            if take_offered(g, p, a)? {
                 explain(g, p, &labels(&opts), &o.label, "decides");
                 crate::gf_audit::acted(g, p, &o.label); // --- ai-audit
                 acted = true;
@@ -2329,7 +3068,7 @@ pub fn choose_defender(g: &mut Game, p: PlayerId) -> PlayerId {
             .iter()
             .filter_map(|&m| {
                 let x = g.perm(m);
-                let pw = x.cd.is_some_and(|c| g.db.get(c).types.has(Types::PLANESWALKER));
+                let pw = crate::engine::values::ptypes(g, m).has(Types::PLANESWALKER);
                 if !pw || x.loyalty.unwrap_or(0) == 0 {
                     return None;
                 }
@@ -2483,8 +3222,8 @@ pub fn end_of_turn_window(g: &mut Game, p: PlayerId) -> Res {
                 continue;
             }
             let cv = t.has(Tag::Convoke);
-            let cost = cost_of(g, p, c);
-            if !can_pay_spell(g, p, c, &cost, cv) || (g.cast_checks() && !castable(g, p, c, "hand")) {
+            let (cg, cp) = cost_of(g, p, c).parts();
+            if !can_pay_price(g, p, c, cg, &cp, cv) || (g.cast_checks() && !castable(g, p, c, "hand")) {
                 continue;
             }
             const EOT: [Tag; 8] =
@@ -2587,11 +3326,39 @@ fn confluence_draw(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c); // the card report counts a card as cast from this set
-    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
-    if through.resolves {
-        draw(g, p, n as u32, false)?;
+    let Some((who, _)) = crate::engine::stack::cast_window(g, p, c, "hand", Ctx::default(), 4.0, vec![])? else {
+        return Ok(true);
+    };
+    g.player_mut(p).gy.push(c);
+    draw(g, who, n as u32, false)?;
+    Ok(true)
+}
+
+/// Settle the Wreckage held by the attacked d: cast on the attacking player p when the attackers are worth it or the
+/// attack would be lethal. True if it was cast.
+fn settle_response(g: &mut Game, d: PlayerId, p: PlayerId, atk: &[PermId]) -> Res<bool> {
+    let held = g.player(d).hand.iter().copied().find(|&c| g.db.get(c).tags.str(Tag::Wipe) == Some("settle"));
+    let Some(c) = held else { return Ok(false) };
+    let (ol, _, victim) = decks::wipe_eval(g, d, "settle");
+    if victim != Some(p) {
+        return Ok(false);
     }
-    crate::engine::cast::spent_spell(g, p, c, &through)?;
+    // the attack it stops is worth something too
+    let incoming: i32 = atk
+        .iter()
+        .filter(|&&m| g.perm(m).on_bf && g.perm(m).owner == p)
+        .map(|&m| epow(g, m) * if double_strike(g, m) { 2 } else { 1 })
+        .sum();
+    let danger = Situation::new(g, d).danger;
+    let lethal = incoming >= g.player(d).life;
+    if !lethal && (ol + 0.5 * incoming as f64) / 2.2 - 2.5 + 2.0 * danger.min(1.5) <= 0.0 {
+        return Ok(false);
+    }
+    crate::glog!(g, "  {} answers the attack: {}", g.player(d).name, g.db.get(c).name);
+    if !cast_wipe(g, d, c, victim)? {
+        return Ok(false);
+    }
+    g.player_mut(d).stat("attack_removal", 1);
     Ok(true)
 }
 
@@ -2615,8 +3382,8 @@ fn gandalf_wipe_response(g: &mut Game, d: PlayerId, p: PlayerId, atk: &[PermId])
         if !x.sorcery {
             continue; // instants already have their own paths
         }
-        let cost = decks::wipe_cost(g, d, c);
-        if !can_pay_spell(g, d, c, &cost, false) {
+        let (cg, cp) = decks::wipe_cost(g, d, c).parts();
+        if !can_pay_price(g, d, c, cg, &cp, false) {
             continue;
         }
         let (ol, ml, victim) = decks::wipe_eval(g, d, kind);

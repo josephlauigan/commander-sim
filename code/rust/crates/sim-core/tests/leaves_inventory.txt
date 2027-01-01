@@ -155,5 +155,5 @@ Trail of Crumbs | Sacrifice | N | | 'whenever you sacrifice': a sacrifice is not
 Triplicate Titan | SelfDies | T
 Vindictive Vampire | Dies | T
 Voice of Resurgence | SelfDies | T
-
 Hazezon Tamar | Leaves | T | fix_choices11::hazezon_waits_for_the_next_upkeep_even_after_leaving | exile all Sand Warriors when this leaves
+Academy Rector | SelfDies | T | fix_shared10_g::rector_searches_only_after_dying_and_exiling_itself

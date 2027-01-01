@@ -20,7 +20,7 @@ const R: PlayerId = PlayerId(2);
 const S: PlayerId = PlayerId(3);
 const YW: &str = "yawgmoth-mono-black-aristocrats";
 const KIN: &str = "kinnan-bonder-mana-combo";
-const JIN: &str = "jin_gitaxias";
+const JIN: &str = "jin_gitaxias_retired";
 const KR: &str = "kraum-tymna-blue-breach-midrange";
 const SIS: &str = "sisay-legends-toolbox";
 
@@ -32,7 +32,7 @@ fn loose(mut g: Game) -> Game {
 }
 
 fn game() -> Game {
-    loose(table(&["arzakon", KR]))
+    loose(table(&["arzakon_retired", KR]))
 }
 
 /// four players, P's hand empty, P's turn
@@ -408,11 +408,11 @@ fn boards() -> Vec<Board> {
             }
             hand(g, P, &["Eternal Witness", "Snap", "Finale of Devastation"]);
         }),
-        ("doomsday-necro", "Doctor Doom + Necro", "arzakon", |g| {
+        ("doomsday-necro", "Doctor Doom + Necro", "arzakon_retired", |g| {
             ps(g, &["Doctor Doom, Unrivaled", "Necropotence"]);
             lands(g, P, "Swamp", 3, false);
         }),
-        ("doom-consult", "Doctor Doom + Demonic", "arzakon", |g| {
+        ("doom-consult", "Doctor Doom + Demonic", "arzakon_retired", |g| {
             ps(g, &["Doctor Doom, Unrivaled"]);
             lands(g, P, "Swamp", 3, false);
             hand(g, P, &["Demonic Consultation"]);
@@ -1032,7 +1032,6 @@ fn aluren_line_needs_no_mana() {
 
 /// Containment Priest: a creature that enters and wasn't cast is exiled, so no flicker loop
 #[test]
-#[ignore = "adv3: Containment Priest does nothing in the engine, open"]
 fn containment_priest_stops_the_flicker_line() {
     let (mut g, part) = board("flicker");
     perm(&mut g, Q, "Containment Priest");
@@ -1071,6 +1070,22 @@ fn a_drain_loop_that_stops_takes_the_other_two() {
         go(&mut g, part);
         assert_eq!(alive(&g), [true, false, false], "{stop}");
         assert!(g.player(P).alive && !g.over && g.trig_queue.is_empty() && g.resolving == 0, "{stop}");
+    }
+}
+
+/// the Bond line's partial kill, where the loop stops by itself: it takes the two it says, is worth less than a win,
+/// and leaves nothing behind
+#[test]
+fn a_partial_drain_is_worth_less_than_a_win() {
+    for stop in ["Shalai, Voice of Plenty", "Solitary Confinement"] {
+        let (mut g, part) = board("bond");
+        perm(&mut g, Q, stop);
+        assert_eq!(show(&g, part), "23", "{stop}");
+        assert!(option(&mut g, "combo:").is_some_and(|u| u <= 12.0), "{stop}");
+        go(&mut g, part);
+        assert_eq!(alive(&g), [true, false, false], "{stop}");
+        assert!(g.player(P).alive && !g.over && g.player(P).life > 0, "{stop}");
+        assert!(g.trig_queue.is_empty() && g.resolving == 0 && g.cur_batch.is_none() && g.batch_left.is_empty());
     }
 }
 
@@ -1186,10 +1201,18 @@ fn the_look_ahead_leaves_the_game_alone() {
 /// the AI's options and their look-ahead ask no person at the table anything; a person is taken out like anybody else
 #[test]
 fn people_are_not_asked_by_the_look_ahead_and_lose_like_the_ai() {
-    // ("blight" for the drain loop: it can be broken with a sacrifice, so it kills the two and ends)
-    for name in ["blight", "gravecrawler", "witness", "dualcaster", "rings"] {
+    // (the Bond loop is mandatory: with a Platinum Angel it never ends, so there Q is behind Shalai's hexproof, and it
+    // stops by itself once the other two are dead)
+    for (name, stop) in [
+        ("blight", "Platinum Angel"),
+        ("bond", "Shalai, Voice of Plenty"),
+        ("gravecrawler", "Platinum Angel"),
+        ("witness", "Platinum Angel"),
+        ("dualcaster", "Platinum Angel"),
+        ("rings", "Platinum Angel"),
+    ] {
         let (mut g, part) = board(name);
-        perm(&mut g, Q, "Platinum Angel");
+        perm(&mut g, Q, stop);
         for q in [Q, R] {
             let h = ScriptHuman::from_fn(|r| panic!("asked: {}", r.prompt));
             g.humans.add(q, Arc::new(h));
@@ -1409,7 +1432,7 @@ fn elks_copies_and_oko() {
 #[test]
 fn each_opponent_effects_reach_a_hexproof_player() {
     for (name, n) in [("Zulaport Cutthroat", 1), ("Elas il-Kor, Sadistic Pilgrim", 1), ("Cruel Celebrant", 1)] {
-        let mut g = four("arzakon");
+        let mut g = four("arzakon_retired");
         perm(&mut g, P, name);
         let t = token(&mut g, P, 1);
         perm(&mut g, Q, "Shalai, Voice of Plenty");
@@ -1418,7 +1441,7 @@ fn each_opponent_effects_reach_a_hexproof_player() {
         settle(&mut g);
         assert_eq!([Q, R, S].map(|q| g.player(q).life), l.map(|x| x - n), "{name}");
     }
-    let mut g = four("arzakon");
+    let mut g = four("arzakon_retired");
     perm(&mut g, Q, "Shalai, Voice of Plenty");
     let n = [Q, R, S].map(|q| g.player(q).hand.len());
     perm(&mut g, P, "Burglar Rat");

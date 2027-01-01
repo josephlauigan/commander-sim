@@ -323,7 +323,6 @@ fn recast_from_command_zone_new_grant() {
     assert_eq!(g.db.get(cmd).name.as_ref(), KYODAI);
     assert!(
         cast::cast_card(&mut g, P0, cmd, "cmd", Ctx::default())
-            .map(sim_core::engine::cast::CastOutcome::resolved)
             .unwrap()
     );
     let k = g.player(P0).perms.iter().copied().find(|&m| g.perm(m).cd == Some(cmd) && live(&g, m)).unwrap();
@@ -333,7 +332,6 @@ fn recast_from_command_zone_new_grant() {
     assert!(g.player(P0).cmd_in_zone, "back in the command zone");
     assert!(
         cast::cast_card(&mut g, P0, cmd, "cmd", Ctx::default())
-            .map(sim_core::engine::cast::CastOutcome::resolved)
             .unwrap(),
         "recast (with the tax)"
     );

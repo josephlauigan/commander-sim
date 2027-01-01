@@ -85,7 +85,7 @@ fn exile_names(g: &Game, p: PlayerId) -> Vec<String> {
 
 fn cast_from_hand(g: &mut Game, p: PlayerId, name: &str) -> bool {
     let c = hand(g, p, &[name])[0];
-    cast::cast_card(g, p, c, "hand", Ctx::default()).map(sim_core::engine::cast::CastOutcome::resolved).unwrap()
+    cast::cast_card(g, p, c, "hand", Ctx::default()).unwrap()
 }
 
 /// mana in p's pool
@@ -419,24 +419,8 @@ fn sower_taken_land_goes_to_its_owners_graveyard_when_destroyed() {
     assert!(!g.player(P0).gy.contains(&f));
 }
 
+/// CR 800.4a: what a player owns leaves the game with them, whoever controls it
 #[test]
-fn sower_taken_land_stays_after_its_owner_is_eliminated_current_behaviour() {
-    // ELD-SOWER-LEAVE (proposed limit): the engine's `eliminate` clears only the eliminated player's own `perms` and ends
-    // control links; a land put onto the battlefield by Sower has no link, so the caster keeps it. This documents what the
-    // engine does today; the rules-correct test below is ignored.
-    let mut g = tbl();
-    for q in 1..4 {
-        set_top(&mut g, PlayerId(q), &["Forest", "Sol Ring", "Mind Stone", "Arcane Signet"]);
-    }
-    assert!(cast_from_hand(&mut g, P0, SOWER));
-    let l = named(&g, P0, "Forest")[0];
-    let owner = g.perm(l).orig;
-    sim_core::engine::life::eliminate(&mut g, owner);
-    assert!(g.perm(l).on_bf && g.player(P0).lands.contains(&l), "the land is still the caster's: {:?}", g.log);
-}
-
-#[test]
-#[ignore = "ELD-SOWER-LEAVE: CR 800.4a says the objects a player owns leave the game with that player; the engine's eliminate does not remove a land another player controls without a control link"]
 fn sower_taken_land_leaves_the_game_with_its_eliminated_owner() {
     let mut g = tbl();
     for q in 1..4 {

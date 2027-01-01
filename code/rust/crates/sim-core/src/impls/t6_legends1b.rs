@@ -2,18 +2,16 @@
 //! Murderous Mimic, Shang-Chi, Master of Kung Fu, Tyvar, Jubilant Brawler, Loki's Scepter). Cards only: no engine
 //! file is touched; what the engine still has to do is in rust/agents/engine-needs-legends1b.md.
 
-use super::common::best_opp_nonland;
 use super::common::{WalkerAb, walker};
 use crate::cards::CardDb;
-use crate::engine::choice::{self, Slot, Spec, Tgt, TrigChoice};
 use crate::engine::hooks as eh;
-use crate::engine::stack::{ability_window, target_window};
 use crate::engine::values::pval;
 use crate::engine::zones::{Enter, enter, max_by, mill};
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
+use crate::human::Target;
 use crate::ids::{CardId, PermId, PlayerId};
-use crate::state::Game;
+use crate::state::{AimRule, Game};
 use crate::sym::intern;
 use crate::tag::Tag;
 
@@ -99,12 +97,16 @@ fn untap_plan(g: &Game, p: PlayerId, src: PermId) -> Option<(i64, f64)> {
             best = Some((arg, w));
         }
     };
+    // (each untapped permanent is a target: not one p's own shroud or protection keeps it from)
+    let cols = crate::engine::values::colors_of(g, src);
+    let aim = |m: PermId| crate::engine::values::may_target(g, p, cols, m);
     for &l in &g.player(p).lands {
-        if g.perm(l).on_bf && g.perm(l).tapped {
+        if g.perm(l).on_bf && g.perm(l).tapped && aim(l) {
             take((1 << 60) | l.0 as i64, land_yield(g, p, l) as f64);
         }
     }
-    let others: Vec<PermId> = g.player(p).perms.iter().copied().filter(|&m| m != src && g.perm(m).tapped).collect();
+    let others = g.player(p).perms.iter().copied().filter(|&m| m != src && g.perm(m).tapped && aim(m));
+    let others: Vec<PermId> = others.collect();
     for &m in &others {
         take(m.0 as i64, perm_worth(g, p, m));
     }
@@ -166,21 +168,19 @@ fn untap_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     bump(g, p);
     g.perm_mut(src).tapped = true; // the cost
     super::t0_captain::became_tapped(g, src);
-    if !ability_window(g, p, Some(src), "untap", None, None)? {
-        return Ok(true);
-    }
-    for m in targets {
-        if live(g, m) {
+    let aimed: Vec<Target> = targets.iter().copied().chain(land).map(Target::Perm).collect();
+    let words = move |g: &Game, n: PermId| n != src && (kind != 2 || is_leg_creature(g, n));
+    let rule = AimRule { ok: std::sync::Arc::new(words), more: kind == 2, each: true, any: false, numbered: None };
+    crate::engine::stack::ability_run_at(g, p, Some(src), None, "untap", None, &aimed, rule, |g, ts, _| {
+        for &t in ts {
+            let Target::Perm(m) = t else { continue };
             g.perm_mut(m).tapped = false;
-            crate::glog!(g, "    {} untaps {}", g.perm(src).name, g.perm(m).name);
+            let name =
+                if Some(m) == land { g.db.get(g.perm(m).card()).name.to_string() } else { g.perm(m).name.to_string() };
+            crate::glog!(g, "    {} untaps {}", g.perm(src).name, name);
         }
-    }
-    if let Some(l) = land {
-        if g.perm(l).on_bf {
-            g.perm_mut(l).tapped = false;
-            crate::glog!(g, "    {} untaps {}", g.perm(src).name, g.db.get(g.perm(l).card()).name);
-        }
-    }
+        Ok(())
+    })?;
     Ok(true)
 }
 
@@ -191,16 +191,21 @@ fn tyvar_plus_val(g: &Game, p: PlayerId, src: PermId) -> Option<f64> {
     Some(if tapped { 3.0 } else { 1.5 })
 }
 
-/// +1: untap up to one target creature (the best tapped one: a mana creature, then the highest-valued)
-fn tyvar_plus(g: &mut Game, p: PlayerId, src: PermId) -> Res {
+/// the AI's +1 target: the best tapped creature of its own (a mana creature, then the highest-valued)
+pub(crate) fn tyvar_untap_pick(g: &Game, p: PlayerId) -> Option<PermId> {
     let cands: Vec<PermId> =
         g.player(p).perms.iter().copied().filter(|&m| g.is_creature(m) && g.perm(m).tapped && live(g, m)).collect();
-    let Some(t) = max_by(&cands, |m| perm_worth(g, p, m) * 10.0 + pval(g, m)) else { return Ok(()) };
-    if !ability_window(g, p, Some(src), "untap a creature", None, None)? || !live(g, t) {
-        return Ok(());
+    max_by(&cands, |m| perm_worth(g, p, m) * 10.0 + pval(g, m))
+}
+
+/// +1: untap up to one target creature, named as the ability was activated (`walker_go`)
+fn tyvar_plus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
+    for t in super::common::aimed_perms(g, p, |g| tyvar_untap_pick(g, p).into_iter().collect()) {
+        if g.is_creature(t) {
+            g.perm_mut(t).tapped = false;
+            crate::glog!(g, "    Tyvar untaps {}", g.perm(t).name);
+        }
     }
-    g.perm_mut(t).tapped = false;
-    crate::glog!(g, "    Tyvar untaps {}", g.perm(t).name);
     Ok(())
 }
 
@@ -213,15 +218,12 @@ fn tyvar_pick(g: &Game, p: PlayerId) -> Option<CardId> {
 
 fn tyvar_minus_val(g: &Game, p: PlayerId, src: PermId) -> Option<f64> {
     let l = g.perm(src).loyalty.unwrap_or(3);
-    (l >= 3 && tyvar_pick(g, p).is_some() && g.player(p).library.len() > 8).then_some(3.5)
+    (l >= 3 && tyvar_pick(g, p).is_some() && crate::ai::guards::may_draw_keeping(g, p, 3, 9)).then_some(3.5)
 }
 
 /// -2: mill three cards, then you may return a creature card with mana value 2 or less from your graveyard to the
 /// battlefield (Marvin, Ioreth's targets, or a mana creature that is then free of summoning sickness anyway)
-fn tyvar_minus(g: &mut Game, p: PlayerId, src: PermId) -> Res {
-    if !ability_window(g, p, Some(src), "mill three, return a creature", None, None)? {
-        return Ok(());
-    }
+fn tyvar_minus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
     mill(g, p, 3)?;
     let Some(c) = tyvar_pick(g, p) else { return Ok(()) };
     g.player_mut(p).gy.retain(|&x| x != c);
@@ -245,27 +247,12 @@ fn loki_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         return Ok(());
     }
     let o = owner(g, src);
-    let creature = |g: &Game, x: PermId| live(g, x) && g.is_creature(x);
-    let cands = |g: &Game| choice::perms_where(g, o, Some(src), &creature);
-    let legal = |g: &Game, t: Tgt| matches!(t, Tgt::Perm(x) if choice::perm_legal(g, o, Some(src), x, &creature));
-    let slot = Slot::one("Loki's Scepter: gain control of which creature?", &cands, &legal);
-    let ai = |g: &Game| {
-        best_opp_nonland(g, o, |x| g.is_creature(x))
-            .filter(|&t| pval(g, t) >= 3.0 && !g.perm(t).is_cmd)
-            .map(TrigChoice::of_perm)
-    };
-    let name = "gain control of target creature";
-    let Some(ch) = target_window(g, o, Some(src), name, Some(6.0), &Spec::single(&slot), &ai)? else { return Ok(()) };
-    let Some(t) = ch.perm(0) else { return Ok(()) };
-    let (q, cd) = (owner(g, t), g.perm(src).cd);
-    if q != o && (crate::ai::protect_response(g, q, t, "steal", Some(o), cd)? || !g.perm(t).on_bf) {
-        return Ok(());
-    }
-    crate::engine::control::steal(g, o, t, crate::engine::control::Duration::EndOfTurn)?;
-    Ok(())
+    let creature = |g: &Game, x: PermId| g.is_creature(x);
+    crate::impls::common::theft_target_window(g, src, o, "gain control of target creature", &creature)
 }
 
 pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
+    r.card(db, SHANG)?.dyn_mana_perm = Some(|_, _, _| 2); // "{T}: Add two mana of any one color"
     r.card(db, IORETH)?.options = Some(untap_options);
     r.card(db, MARVIN)?.options = Some(marvin_both);
     walker(r, db, TYVAR, &TYVAR_AB)?;

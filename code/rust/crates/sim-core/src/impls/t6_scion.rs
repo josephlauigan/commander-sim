@@ -80,7 +80,7 @@ pub fn prismari_on(g: &Game, p: PlayerId) -> bool {
 
 /// a Dragon permanent card of this name in p's library
 fn dragon_in_lib(g: &Game, p: PlayerId, name: &str) -> Option<CardId> {
-    g.player(p).library.iter().copied().find(|&c| {
+    crate::engine::zones::searchable(g, p).into_iter().find(|&c| {
         let d = g.db.get(c);
         &*d.name == name && d.perm && super::t45_urdragon::dragon_card(g, c)
     })
@@ -125,7 +125,7 @@ pub fn activate(g: &mut Game, src: PermId, p: PlayerId, dragons: &[&str]) -> Res
     if k == 0 || !live(g, src) || g.perm(src).owner != p || !own || !can_pay(g, p, 2 * k, "", false) {
         return Ok(false);
     }
-    if !pay(g, p, 2 * k, "", false)?.checked() {
+    if !pay(g, p, 2 * k, "", false)?.ok() {
         return Ok(false);
     }
     for name in dragons.iter().rev() {
@@ -428,16 +428,24 @@ fn prismari_cast(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
 
 /// is m Prismari (or Scion as a copy of it), which has "Ward—Pay 5 life": a pure check
 pub fn has_life_ward(g: &Game, m: PermId) -> bool {
-    g.perm(m).cd.is_some_and(|c| cname(g, c) == PRISMARI)
+    g.perm(m).cd.is_some_and(|c| cname(g, c) == PRISMARI) && crate::engine::chars::abilities_on(g, m)
 }
 
 /// "Ward—Pay 5 life" on Prismari (or Scion as a copy of it): the actor pays 5 life, or (at 5 life or less) the
 /// spell is countered (false)
 pub fn prismari_ward(g: &mut Game, actor: PlayerId, m: PermId) -> Res<bool> {
-    if !g.perm(m).cd.is_some_and(|c| cname(g, c) == PRISMARI) {
+    if !has_life_ward(g, m) {
         return Ok(true);
     }
-    if g.player(actor).life <= 5 {
+    if crate::human::is_human(g, actor) {
+        if !crate::engine::mana::can_pay_life(g, actor, 5) {
+            return Ok(false);
+        }
+        let prompt = format!("Ward (pay 5 life) on {}: pay 5 life, or the spell is countered?", g.perm(m).name);
+        if !crate::human::choices::yes_no(g, actor, &prompt)? {
+            return Ok(false);
+        }
+    } else if !crate::engine::mana::can_pay_life(g, actor, 5) || g.player(actor).life <= 5 {
         return Ok(false);
     }
     crate::glog!(g, "    {} pays 5 life for ward (Prismari)", g.player(actor).name);

@@ -305,7 +305,12 @@ fn chalice_reads_an_adventure_by_its_own_mana_value() {
         lands(&mut g, P, "Forest", 3, false);
         library(&mut g, P, &["Forest", "Forest", "Forest"]); // (after `lands`, which takes its cards from there)
         let k = g.player(P).lands.len();
-        assert_eq!(hand_go(&mut g, P, c, Some(false), "Footsteps"), Some(true));
+        // (the AI is not offered a cast it expects Chalice to counter: then the cast is made for it)
+        assert_eq!(hand_go(&mut g, P, c, Some(false), "Footsteps"), resolves.then_some(true));
+        if !resolves {
+            let ctx = sim_core::state::Ctx { mode: Some("adventure"), ..Default::default() };
+            assert!(!sim_core::engine::cast::cast_card(&mut g, P, c, "hand", ctx).unwrap());
+        }
         assert_eq!(g.player(P).lands.len() > k, resolves, "Chalice with {n}");
     }
 }
@@ -409,7 +414,6 @@ fn the_ais_free_x_spell_from_beseech_has_x_zero() {
     let mut g = table(&["seph", KRAUM]);
     perm(&mut g, P, "Sol Ring");
     let x = library(&mut g, P, &["Walking Ballista"])[0];
-    g.last_x = 6; // an X spell was cast before
     let c = hand(&mut g, P, &["Beseech the Mirror"])[0];
     g.mana_spent = 4;
     g.mana_colored = true;

@@ -18,7 +18,7 @@ pub struct Cost {
     pips: String,
     /// the least the total may be
     min: u32,
-    /// symbols paid with life: not in `pips`, still counted by the minimum
+    /// symbols K'rrik lets life pay: not in `pips`, still counted by the minimum
     life: u32,
     /// coloured symbols a reduction can still take off an addition (Morophon, one of each colour)
     off: String,
@@ -51,8 +51,9 @@ impl Cost {
         self.generic().saturating_add(self.pips.chars().count() as u32)
     }
 
-    /// the same total with these coloured symbols in place of its own: what is left to pay with mana once a Phyrexian
-    /// symbol is paid with life, or one the price had dropped is paid with mana after all
+    /// the same total with these coloured symbols in place of its own: what is left to pay with mana once K'rrik's {B}
+    /// is paid with life (still counted by a minimum), or one the price had dropped is paid with mana after all. Not
+    /// for a printed Phyrexian symbol: price that again by life (`mana::cost_of_choosing`)
     pub fn with_pips(&self, pips: String) -> Cost {
         let life = (self.life + self.pips.chars().count() as u32).saturating_sub(pips.chars().count() as u32);
         Cost { pips, life, ..self.clone() }

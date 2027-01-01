@@ -308,7 +308,6 @@ fn swords_at(g: &mut Game, victim: PermId) -> bool {
     let sw = hand(g, P1, &["Swords to Plowshares"])[0];
     g.active = Some(P1);
     cast_card(g, P1, sw, "hand", Ctx { target: Some(victim), ..Ctx::default() })
-        .map(sim_core::engine::cast::CastOutcome::resolved)
         .unwrap()
 }
 
@@ -381,7 +380,7 @@ fn beast_whisperer_draws_for_a_creature_spell_and_not_for_another_spell() {
     let bird = hand(&mut g, P0, &["Birds of Paradise"])[0];
     assert_eq!(hand_len(&g, P0), 1);
     assert!(
-        cast_card(&mut g, P0, bird, "hand", Ctx::default()).map(sim_core::engine::cast::CastOutcome::resolved).unwrap()
+        cast_card(&mut g, P0, bird, "hand", Ctx::default()).unwrap()
     );
     assert_eq!(hand_len(&g, P0), 1, "the Birds left the hand and a card was drawn");
 
@@ -390,7 +389,7 @@ fn beast_whisperer_draws_for_a_creature_spell_and_not_for_another_spell() {
     lands(&mut g, P0, "Forest", 2, false);
     let sig = hand(&mut g, P0, &["Arcane Signet"])[0];
     assert!(
-        cast_card(&mut g, P0, sig, "hand", Ctx::default()).map(sim_core::engine::cast::CastOutcome::resolved).unwrap()
+        cast_card(&mut g, P0, sig, "hand", Ctx::default()).unwrap()
     );
     assert_eq!(hand_len(&g, P0), 0, "an artifact spell draws nothing");
 }
@@ -407,7 +406,7 @@ fn eladamris_call_finds_a_creature_at_instant_speed() {
     assert!(castable(&g, P0, c, "hand"), "an instant: castable on the opponent's turn");
     let lib = g.player(P0).library.len();
     assert!(
-        cast_card(&mut g, P0, c, "hand", Ctx::default()).map(sim_core::engine::cast::CastOutcome::resolved).unwrap()
+        cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap()
     );
     assert_eq!(g.player(P0).library.len(), lib - 1);
     assert_eq!(hand_len(&g, P0), 1, "the creature card");
@@ -425,7 +424,7 @@ fn kodamas_reach_puts_one_basic_onto_the_battlefield_tapped_and_one_into_hand() 
     let c = hand(&mut g, P0, &["Kodama's Reach"])[0];
     let lib = g.player(P0).library.len();
     assert!(
-        cast_card(&mut g, P0, c, "hand", Ctx::default()).map(sim_core::engine::cast::CastOutcome::resolved).unwrap()
+        cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap()
     );
     assert_eq!(g.player(P0).library.len(), lib - 2, "two cards left the library");
     let ls = &g.player(P0).lands;

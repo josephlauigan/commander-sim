@@ -22,7 +22,9 @@
 use crate::cards::{Colors, Types};
 use crate::dsl::model::Ability;
 use crate::dsl::{self, DslCtx};
+use crate::engine::hooks::hooked;
 use crate::engine::values::{card_tag, equipped, has, norn_vs};
+use crate::hooks::Event;
 use crate::ids::{PermId, PlayerId};
 use crate::state::{DataKey, Game, Val};
 use crate::sym::Sym;
@@ -92,10 +94,11 @@ pub fn chars(g: &Game, m: PermId) -> Chars {
 /// are the permanent's own `pow`/`tgh` (set as it enters, by the card's `as_enters` hook), so a later base-setting
 /// effect (Darksteel Mutation, Kenrith's Transformation, Tezzeret's emblem) wins as it does for any creature.
 pub(crate) fn station_met(g: &Game, m: &crate::state::Perm) -> bool {
-    m.cd.is_some_and(|c| {
-        let d = g.db.get(c);
-        d.tag(Tag::Station) && m.data.int(DataKey::Charge) >= d.tags.int_or_0(Tag::Station) as i64
-    })
+    !m.data.truthy(DataKey::Facedown)
+        && m.cd.is_some_and(|c| {
+            let d = g.db.get(c);
+            d.tag(Tag::Station) && m.data.int(DataKey::Charge) >= d.tags.int_or_0(Tag::Station) as i64
+        })
 }
 
 /// Is m a creature now (Python's `Perm.creature`): a token, a creature card, or animated. A modal card played as its
@@ -107,17 +110,34 @@ pub fn is_creature(g: &Game, m: PermId) -> bool {
         && ((m.token && m.cd.is_none_or(|c| g.db.get(c).creature)) // a Powerstone token is an artifact, not a creature
             || m.cd.is_some_and(|c| g.db.get(c).creature));
     (printed
+        || m.data.truthy(DataKey::Facedown)
         || m.data.truthy(DataKey::Anim)
         || station_met(g, m) // a Spacecraft with enough charge counters (The Seriema)
         || m.exc.add_types.has(Types::CREATURE)) // --- urdragon: Astral Dragon's tokens are creatures as they enter
         && !m.data.truthy(DataKey::NotCreature) // --- Tiers 4/5 (chulane-kinnan): Enduring Vitality's return
 }
 
-/// m's card types, including those a copy has in addition (Copy Artifact's enchantment); a token has creature
+/// m's card types, including those a copy has in addition (Copy Artifact's enchantment) and Liquimetal Torque's; a
+/// token has creature and what its maker gave it (a Construct is an artifact)
 pub fn card_types(g: &Game, m: PermId) -> Types {
     let x = g.perm(m);
+    let mut also = x.exc.add_types;
+    // made an artifact: a token made as one (a Construct, a Thopter), Liquimetal Torque's mark (until the end of the turn
+    // it was put on), or Mycosynth Lattice's "all permanents are artifacts"
+    let marked = match x.data.get(DataKey::Artifact) {
+        Some(Val::Stamp(st)) => *st == g.turn_stamp(),
+        _ => x.data.truthy(DataKey::Artifact),
+    };
+    if marked || x.cd.is_none() && x.ttypes.contains(&"artifact") || !hooked(g, Event::AllArtifacts).is_empty() {
+        also = Types::union(also, Types::ARTIFACT);
+    }
+    if x.cd.is_none() && x.ttypes.contains(&"enchantment") {
+        also = Types::union(also, Types::ENCHANTMENT);
+    }
     let base = if x.data.truthy(DataKey::LandFace) {
         Types::LAND // the back face is a land, whatever the front face's card data says
+    } else if x.data.truthy(DataKey::Facedown) {
+        Types::CREATURE // face down: a 2/2 creature and nothing else (CR 708.2)
     } else {
         x.cd.map_or(Types::CREATURE, |c| g.db.get(c).types)
     };
@@ -127,8 +147,7 @@ pub fn card_types(g: &Game, m: PermId) -> Types {
     } else {
         base
     };
-    let base = if x.token && x.ttypes.contains(&"enchantment") { Types::union(base, Types::ENCHANTMENT) } else { base };
-    Types::union(base, x.exc.add_types)
+    let base = if x.token && x.ttypes.contains(&"enchantment") { Types::union(base, Types::ENCHANTMENT) } else { base };    Types::union(base, also)
 }
 
 pub const ALL_TYPES: [&str; 19] = [
@@ -176,6 +195,21 @@ pub const NONCREATURE_TYPES: [&str; 18] = [
 /// m's subtypes (lower case): printed for Scryfall-built cards, set on tokens by their maker (Python's `subtypes`)
 pub fn subtypes(g: &Game, m: PermId) -> Vec<Sym> {
     let x = g.perm(m);
+    if let Some(s) = x.eot_type {
+        // "becomes a Hero" until end of turn: its creature types are replaced, its other subtypes stay (CR 205.1a)
+        let mut kept = printed_subtypes(g, m);
+        kept.retain(|t| NONCREATURE_TYPES.contains(t) || LAND_TYPES.contains(t));
+        kept.push(s);
+        return kept;
+    }
+    printed_subtypes(g, m)
+}
+
+pub const LAND_TYPES: [&str; 11] =
+    ["plains", "island", "swamp", "mountain", "forest", "cave", "desert", "gate", "lair", "locus", "sphere"];
+
+fn printed_subtypes(g: &Game, m: PermId) -> Vec<Sym> {
+    let x = g.perm(m);
     if x.data.truthy(DataKey::Facedown) {
         return vec![]; // a face-down permanent is a creature with no creature types (CR 708.2)
     }
@@ -186,11 +220,18 @@ pub fn subtypes(g: &Game, m: PermId) -> Vec<Sym> {
         all.extend(x.ttypes.iter().copied().filter(|t| *t != s));
         return all;
     }
+    // The transformed Saga retains its physical card id for its hooks and zone changes; its copiable back face
+    // has Fox and Monk, and no Saga subtype. `as_enters` sets these for copies too.
+    if x.exc.pt == Some((3, 4))
+        && x.cd.is_some_and(|c| &*g.db.get(c).name == "The Restoration of Eiganjo // Architect of Restoration")
+    {
+        return x.ttypes.clone();
+    }
     if let Some(s) = x.exc.only_subtype {
         return vec![s]; // a copy that has only this creature type (Preston's Illusions)
     }
     let Some(c) = x.cd else { return x.ttypes.clone() };
-    if x.data.truthy(DataKey::LandFace) {
+    if x.data.truthy(DataKey::LandFace) || x.data.truthy(DataKey::Facedown) {
         return x.ttypes.clone(); // the land face has no creature types
     }
     let d = g.db.get(c);
@@ -258,8 +299,8 @@ pub fn colors(g: &Game, m: PermId) -> Colors {
     if let Some(c) = x.exc.colors {
         return c;
     }
-    if x.data.truthy(DataKey::LandFace) {
-        return Colors::NONE; // a land has no colour, whatever the front face costs
+    if x.data.truthy(DataKey::LandFace) || x.data.truthy(DataKey::Facedown) {
+        return Colors::NONE; // a land has no colour, whatever the front face costs; nor has a face-down permanent
     }
     match x.cd {
         Some(c) if g.db.get(c).kws.iter().any(|k| &**k == "devoid") => Colors::NONE, // Spawn-Gang Commander
@@ -292,8 +333,64 @@ pub fn abilities_on(g: &Game, m: PermId) -> bool {
     !g.perm(m).neutered
 }
 
+/// Refresh the timestamp of a static ability source when it enters or becomes attached (CR 613.7).
+/// The existing monotone battlefield generation also invalidates characteristic caches.
+pub fn ability_timestamp(g: &mut Game, m: PermId) {
+    g.bf_ver += 1;
+    g.perm_mut(m).ability_time = g.bf_ver as i64;
+}
+
+/// Record when a resolving effect removed the permanent's abilities.
+pub fn remove_abilities(g: &mut Game, m: PermId) {
+    g.bf_ver += 1;
+    let at = g.bf_ver as i64;
+    g.perm_mut(m).neutered = true;
+    g.perm_mut(m).loss_time = at;
+}
+
+/// An effect that had taken m's abilities ended (`ended`: the Aura or Tidebinder that leaves; m itself when it turns
+/// face up). They are back unless something still takes them away: m is face down (a face-down creature has none of its
+/// card's abilities), another source of removal is still there, or one that nothing ends was applied to it.
+pub fn abilities_return(g: &mut Game, m: PermId, ended: PermId) {
+    let mut at = g.perm(m).lost_for_good;
+    for &a in &g.auras {
+        let x = g.perm(a);
+        if a != ended && x.on_bf && x.attached == Some(m) && crate::impls::rules::removes_abilities(g, a) {
+            at = at.max(x.ability_time);
+        }
+    }
+    for &b in g.players.iter().flat_map(|q| &q.perms) {
+        if b != ended
+            && g.perm(b).on_bf
+            && let Some((bound, t)) = crate::impls::partials::binding(g, b)
+            && bound == m
+        {
+            at = at.max(t);
+        }
+    }
+    let x = g.perm_mut(m);
+    x.neutered = x.data.truthy(DataKey::Facedown) || at > 0;
+    x.loss_time = at;
+    g.bf_ver += 1;
+}
+
+/// Does this source grant an ability after the recipient's last ability-removing effect in layer 6?
+pub fn grants_after_loss(g: &Game, src: PermId, m: PermId) -> bool {
+    let x = g.perm(src);
+    x.on_bf && !x.phased && !x.neutered && (!g.perm(m).neutered || x.ability_time > g.perm(m).loss_time)
+}
+
 /// Does m have keyword kw (lower case)? Python's `dsl.has_kw`.
 pub fn has_keyword(g: &Game, m: PermId, kw: &str) -> bool {
+    keyword_from(g, m, kw, true)
+}
+
+/// does something give m the keyword `kw` (a card's own printed text aside)?
+pub fn granted_keyword(g: &Game, m: PermId, kw: &str) -> bool {
+    keyword_from(g, m, kw, false)
+}
+
+fn keyword_from(g: &Game, m: PermId, kw: &str, printed: bool) -> bool {
     let x = g.perm(m);
     if loses_keyword(g, m, kw) {
         return false; // Colossus Hammer
@@ -329,7 +426,7 @@ pub fn has_keyword(g: &Game, m: PermId, kw: &str) -> bool {
             }
         }
         Some(c) => {
-            if !x.neutered && g.db.get(c).has_kw(kw) {
+            if printed && !x.neutered && g.db.get(c).has_kw(kw) {
                 return true;
             }
         }
@@ -390,10 +487,22 @@ pub const POWER_CAP: i32 = 1 << 20;
 
 /// m's power now (Python's `epow`)
 pub fn power(g: &Game, m: PermId) -> i32 {
+    // layer 7d: a switched creature's power is what its toughness would be
+    let v = if g.perm(m).eot_switch { unswitched_toughness(g, m) } else { unswitched_power(g, m) };
+    v.clamp(0, POWER_CAP)
+}
+
+/// m's toughness now (Python's `etgh`)
+pub fn toughness(g: &Game, m: PermId) -> i32 {
+    let v = if g.perm(m).eot_switch { unswitched_power(g, m) } else { unswitched_toughness(g, m) };
+    v.clamp(-POWER_CAP, POWER_CAP)
+}
+
+fn unswitched_power(g: &Game, m: PermId) -> i32 {
     let x = g.perm(m);
     let p = x.owner;
     let mut v = x.pow + x.plus + static_bonus(g, m);
-    if card_tag(g, m, Tag::Adeline) && equipped_base(g, m).is_none() {
+    if card_tag(g, m, Tag::Adeline) && x.eot_base.is_none() && equipped_base(g, m).is_none() {
         // 7a (Adeline's power) is overridden by a 7b base from an Equipment (Wrecking Ball Arm)
         let n = g.player(p).perms.iter().filter(|&&o| is_creature(g, o) && !g.perm(o).phased).count() as i32;
         v = n + x.plus + static_bonus(g, m);
@@ -415,11 +524,10 @@ pub fn power(g: &Game, m: PermId) -> i32 {
     if cre {
         v = v.saturating_add(pl.pumpadd);
     }
-    v.clamp(0, POWER_CAP)
+    v
 }
 
-/// m's toughness now (Python's `etgh`)
-pub fn toughness(g: &Game, m: PermId) -> i32 {
+fn unswitched_toughness(g: &Game, m: PermId) -> i32 {
     let x = g.perm(m);
     let mut v = x.tgh + x.plus + static_bonus(g, m);
     v = v.saturating_add(pt_changes(g, m).1);
@@ -430,7 +538,7 @@ pub fn toughness(g: &Game, m: PermId) -> i32 {
     if norn_vs(g, x.owner) {
         v -= 2;
     }
-    v.clamp(-POWER_CAP, POWER_CAP)
+    v
 }
 
 /// anthems and equipment that change a creature's size (the tagged ones: card code's and auto-tagged)
@@ -498,6 +606,10 @@ pub fn pt_changes(g: &Game, m: PermId) -> (i32, i32) {
         dp += a;
         dt += b;
     }
+    if let Some((bp, bt)) = x.eot_base {
+        dp += bp - x.pow; // "base power and toughness N/M until end of turn"
+        dt += bt - x.tgh;
+    }
     if !dsl::active(g) {
         return (dp, dt);
     }
@@ -544,7 +656,7 @@ pub fn pt_changes(g: &Game, m: PermId) -> (i32, i32) {
             }
         }
     }
-    if let Some((bp, bt)) = equipped_base(g, m) {
+    if let Some((bp, bt)) = equipped_base(g, m).filter(|_| x.eot_base.is_none()) {
         dp += bp - x.pow; // Wrecking Ball Arm, Hulkbuster Armor: base power and toughness
         dt += bt - x.tgh;
     }
@@ -552,9 +664,14 @@ pub fn pt_changes(g: &Game, m: PermId) -> (i32, i32) {
     dp += shaped;
     dt += shaped;
     if let Some(cd) = x.cd.filter(|_| !x.neutered) {
+        // "*/*" is a characteristic-defining ability (layer 7a): a base set in 7b (Secret Identity, Hulkbuster Armor)
+        // replaces it. "+1/+1 for each ..." (7c) still applies on top
+        let base_set = x.eot_base.is_some() || equipped_base(g, m).is_some();
+        let defines = |base0: &Option<bool>| *base0 == Some(true) || g.db.get(cd).tags.int(Tag::Pow) == Some(0);
         for a in g.db.get(cd).abilities.iter() {
             if let Ability::Static { kind, per, pow, tgh, base0, .. } = a
                 && kind == "self_scaling"
+                && !(base_set && defines(base0))
             {
                 let k = dsl::num(g, x.owner, per.as_ref(), &DslCtx::base(), Some(m));
                 dp += pow.unwrap_or(1) * k;
@@ -639,22 +756,28 @@ fn equipment_fx(g: &Game, m: PermId) -> impl Iterator<Item = NamedFx> + '_ {
 /// some player's land makes every land this basic type (Yavimaya, Urborg); not one that is a plain Mountain under
 /// Blood Moon: it has lost that ability (layer 4 depends on layer 6 here)
 pub fn lands_are(g: &Game, ch: char) -> bool {
-    g.players
-        .iter()
-        .filter(|q| q.alive)
-        .any(|q| q.lands.iter().any(|&l| is_fx(g, l, NamedFx::LandsAre(ch)) && !crate::engine::mana::moon_land(g, l)))
+    // (read for every list of mana sources: the card is looked at first, the rest only for one that says so)
+    let says = |l: PermId| is_fx(g, l, NamedFx::LandsAre(ch)) && !crate::engine::mana::moon_land(g, l);
+    g.players.iter().filter(|q| q.alive).any(|q| q.lands.iter().any(|&l| says(l) && !g.perm(l).phased))
+        || g.animated.iter().any(|a| {
+            let body = g.perm(a.1); // (the creature an animated land became: `lands::controlled`)
+            says(a.2) && body.on_bf && !body.phased && g.player(body.owner).alive
+        })
 }
 
 /// layer 4: land l's basic land types (WUBRG letters: Plains, Island, Swamp, Mountain, Forest). Blood Moon makes a
 /// nonbasic land a Mountain only (its printed types go); Yavimaya and Urborg add Forest and Swamp to every land, and
-/// Leyline of the Guildpact every basic type to its controller's lands (Blood Moon wins: the engine has no timestamps).
+/// Leyline of the Guildpact and Dryad of the Ilysian Grove every basic type to their controller's lands (Blood Moon wins:
+/// the engine has no timestamps).
 pub fn land_types(g: &Game, l: PermId) -> Colors {
     if crate::engine::mana::moon_land(g, l) {
         return Colors::from_letters("R");
     }
     let mut t = g.perm(l).cd.map_or(Colors::NONE, |c| g.db.get(c).land_types);
-    if !g.hooks.is_empty() && leyline(g, g.perm(l).owner) {
-        t = t.union(Colors::from_letters("WUBRG")); // Leyline of the Guildpact: every basic land type
+    let owner = g.perm(l).owner;
+    if !g.hooks.is_empty() && (leyline(g, owner) || crate::cardcode::dryad_colors(g, owner)) {
+        // Leyline of the Guildpact, Dryad of the Ilysian Grove: every basic land type
+        t = t.union(Colors::from_letters("WUBRG"));
     }
     for (ch, s) in [('G', "G"), ('B', "B")] {
         if lands_are(g, ch) {

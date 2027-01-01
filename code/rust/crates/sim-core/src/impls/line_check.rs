@@ -98,7 +98,7 @@ fn mana_locked(g: &Game, p: PlayerId, name: &str, artifact: bool, creature: bool
 // ------------------------------------------------------------------ f (what one pass of a loop leaves)
 /// the mana of p's untapped sources read now (every unit's amount: doublers, Kinnan, Auras on lands counted)
 fn open_mana(g: &Game, p: PlayerId) -> u32 {
-    crate::engine::mana::units_for(g, p, None, false).iter().filter(|w| !w.convoke).map(|w| w.amt).sum()
+    crate::engine::mana::units_for(g, p, None, false).iter().filter(|w| w.shape != crate::engine::mana::Shape::Convoke).map(|w| w.amt).sum()
 }
 
 /// the mana a loop gets back by untapping the `k` of `perms` that make the most (bounce lands, mana doublers and Auras
@@ -280,18 +280,83 @@ pub struct Takes {
     pub alt: bool,
     pub alt_who: Vec<PlayerId>,
     /// "you win the game": one opponent who says p can't win stops all of it
-    pub outright: bool,
+    pub outright: bool,    /// None: certain. Some: the line is a random loop and takes them only with this probability
+    /// (`urza_loop::chance`)
+    pub chance: Option<f64>,
+    /// the ways each seat is taken, a byte of `Way` bits a seat, read once more when the line finishes (`stopped`): a
+    /// seat with none is `Way::Open`
+    pub(crate) ways: u64,
+}
+
+/// how a line takes a seat out, by what can still be put in its way once the line runs
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub(crate) enum Way {
+    /// damage aimed at them: hexproof, shroud, protection and prevented damage stop it
+    Ping,
+    /// damage to each of them: prevented damage stops it
+    Burn,
+    /// an attack: prevented damage and a fog stop it
+    Attack,
+    /// aimed at them and no damage: hexproof, shroud and protection stop it
+    Aimed,
+    /// none of those (a drain of each opponent)
+    Open,
+}
+
+impl Way {
+    const ALL: [Way; 5] = [Way::Ping, Way::Burn, Way::Attack, Way::Aimed, Way::Open];
+
+    /// this way's bit in q's byte of `Takes::ways` (a table seats eight at most)
+    fn of(self, q: PlayerId) -> u64 {
+        1 << (u32::from(q.0 % 8) * 8 + self as u32)
+    }
+
+    /// `ways` names one for q
+    fn named(ways: u64, q: PlayerId) -> bool {
+        Way::ALL.into_iter().any(|w| ways & w.of(q) != 0)
+    }
 }
 
 pub type TakesFn = fn(&Game, PlayerId) -> Takes;
 
 impl Takes {
     pub(crate) fn life(who: Vec<PlayerId>) -> Takes {
-        Takes { who, alt: false, alt_who: vec![], outright: false }
+        Takes { who, alt: false, alt_who: vec![], outright: false, chance: None, ways: 0 }
+    }
+
+    fn by(who: Vec<PlayerId>, way: Way) -> Takes {
+        Takes::life(vec![]).with(who, way)
+    }
+
+    fn with(mut self, who: Vec<PlayerId>, way: Way) -> Takes {
+        self.ways = who.iter().fold(self.ways, |w, &q| w | way.of(q));
+        self.who = who;
+        self
+    }
+
+    /// an alternate win that targets them (a mill, a draw)
+    pub(crate) fn aimed(mut self, who: Vec<PlayerId>) -> Takes {
+        self.alt_who = who.clone();
+        self.with(who, Way::Aimed)
+    }
+
+    /// q put something up against every way the line had to take them (cast in one of its windows)
+    pub(crate) fn stopped(&self, g: &Game, p: PlayerId, q: PlayerId) -> bool {
+        let fogged = g.fog == Some(g.turn_stamp()) && !g.unpreventable();
+        let shields = |g: &Game, p: PlayerId, q: PlayerId| crate::engine::life::prevents_damage(g, q, Some(p));
+        let open = |way: Way| match way {
+            Way::Ping => targets(g, p, q) && !shields(g, p, q),
+            Way::Burn => !shields(g, p, q),
+            Way::Attack => !shields(g, p, q) && !fogged,
+            Way::Aimed => targets(g, p, q),
+            Way::Open => true,
+        };
+        let mut ways = Way::ALL.into_iter().filter(|&w| self.ways & w.of(q) != 0).peekable();
+        ways.peek().is_some() && !ways.any(open)
     }
 
     pub(crate) fn alt(who: Vec<PlayerId>) -> Takes {
-        Takes { alt_who: who.clone(), who, alt: true, outright: false }
+        Takes { alt_who: who.clone(), who, alt: true, outright: false, chance: None, ways: 0 }
     }
 
     pub fn none() -> Takes {
@@ -309,8 +374,12 @@ impl Takes {
 
     /// and those of `other`
     pub(crate) fn and(mut self, other: Takes) -> Takes {
-        if other.who.is_empty() {
+        // (what is certain is not added to a random loop: it is offered alone)
+        if other.who.is_empty() || other.chance.is_some() && !self.who.is_empty() {
             return self;
+        }
+        if self.chance.is_some() {
+            return other;
         }
         for &q in &other.alt_who {
             if !self.alt_who.contains(&q) {
@@ -318,7 +387,10 @@ impl Takes {
             }
         }
         self.alt = if self.who.is_empty() { other.alt } else { self.alt && other.alt };
-        self.outright |= other.outright;
+        self.outright |= other.outright;        // (a seat one of the two takes by no named way stays open whatever the other's way is)
+        let unnamed =
+            |t: &Takes| t.who.iter().filter(|&&q| !Way::named(t.ways, q)).fold(0, |w, &q| w | Way::Open.of(q));
+        self.ways |= unnamed(&self) | unnamed(&other) | other.ways;
         for q in other.who {
             if !self.who.contains(&q) {
                 self.who.push(q);
@@ -338,34 +410,32 @@ pub(crate) fn can_lose(g: &Game, q: PlayerId) -> bool {
     g.player(q).alive && !crate::impls::t0_giada::cant_lose(g, q) && !crate::impls::t6_stax::grace_active(g, q)
 }
 
-/// the damage that takes q out: its life, and under Phyrexian Unlife the poison it still needs too
-pub(crate) fn damage_to_kill(g: &Game, q: PlayerId) -> i32 {
-    let pl = g.player(q);
-    if crate::impls::tymna_cards::unlife(g, q) {
-        pl.life.max(0) + 10i32.saturating_sub(pl.poison as i32).max(0)
-    } else {
-        pl.life.max(1)
-    }
+/// however much damage one step or one spell deals q, q lives: Phyrexian Unlife with life still left (the poison comes
+/// only with damage dealt at 0 or less)
+fn outlasts_one_hit(g: &Game, q: PlayerId) -> bool {
+    g.player(q).life > 0 && crate::impls::tymna_cards::unlife(g, q)
 }
-
 /// unlimited damage aimed at one player at a time
 pub(crate) fn pinged(g: &Game, p: PlayerId) -> Takes {
-    Takes::life(opps_where(g, p, |q| targets(g, p, q) && can_kill(g, p, q, Kill::Damage)))
+    let who = opps_where(g, p, |q| targets(g, p, q) && can_kill(g, p, q, Kill::Damage));
+    Takes::by(who, Way::Ping)
 }
 
 /// unlimited damage to each opponent
 pub(crate) fn burned(g: &Game, p: PlayerId) -> Takes {
-    Takes::life(opps_where(g, p, |q| can_kill(g, p, q, Kill::Damage)))
+    Takes::by(opps_where(g, p, |q| can_kill(g, p, q, Kill::Damage)), Way::Burn)
 }
 
 /// unlimited life loss, of each opponent or of a target at a time
 pub(crate) fn drained(g: &Game, p: PlayerId, each: bool) -> Takes {
-    Takes::life(opps_where(g, p, |q| (each || targets(g, p, q)) && can_kill(g, p, q, Kill::LifeLoss)))
+    let who = opps_where(g, p, |q| (each || targets(g, p, q)) && can_kill(g, p, q, Kill::LifeLoss));
+    Takes::by(who, if each { Way::Open } else { Way::Aimed })
 }
 
 /// each opponent's library emptied by a spell or ability that targets them
 pub(crate) fn milled(g: &Game, p: PlayerId) -> Takes {
-    Takes::alt(opps_where(g, p, |q| can_lose(g, q) && targets(g, p, q)))
+    let who = opps_where(g, p, |q| can_lose(g, q) && targets(g, p, q));
+    Takes::alt(vec![]).aimed(who)
 }
 
 /// every player told to draw until their library is empty
@@ -387,7 +457,10 @@ pub(crate) fn attacked(g: &Game, p: PlayerId, one_swing: bool) -> Takes {
     if g.active != Some(p) || !matches!(g.step, Step::Start | Step::Main1) {
         return Takes::none();
     }
-    Takes::life(opps_where(g, p, |q| attackable(g, p, q, one_swing)))
+    let who = opps_where(g, p, |q| {
+        attackable(g, p, q, one_swing) && !(one_swing && outlasts_one_hit(g, q))
+    });
+    Takes::by(who, Way::Attack)
 }
 
 /// could such an attack take q out, at whatever time it comes (no attack tax or limit against it, no Glacial Chasm
@@ -401,17 +474,27 @@ pub(crate) fn attackable(g: &Game, p: PlayerId, q: PlayerId, one_swing: bool) ->
         && can_kill(g, p, q, Kill::Damage)
 }
 
+/// an attack with hasty creatures the line has yet to make, as many as it likes: none where they would enter tapped
+pub(crate) fn token_attack(g: &Game, p: PlayerId, one_swing: bool) -> Takes {
+    if repl::would_enter_tapped(g, p, false) {
+        return Takes::none();
+    }
+    attacked(g, p, one_swing)
+}
+
 /// an attack with creatures that are pumped and hasted as large as the mana allows, any attack tax paid with it: an
 /// attack limit or an empty attack step stops it
 pub(crate) fn swung(g: &Game, p: PlayerId) -> Takes {
     if chasm(g, p) {
         return Takes::none();
     }
-    Takes::life(opps_where(g, p, |q| {
+    let who = opps_where(g, p, |q| {
         crate::engine::combat::attack_restrictions(g, p, q).1.is_none()
             && !chasm(g, q)
             && can_kill(g, p, q, Kill::Damage)
-    }))
+            && !outlasts_one_hit(g, q)
+    });
+    Takes::by(who, Way::Attack)
 }
 
 // ------------------------------------------------------------------ death payoffs
@@ -460,7 +543,7 @@ pub(crate) fn death_takes(g: &Game, p: PlayerId, bombardment: bool) -> Takes {
             out = out.and(pinged(g, p));
         }
     }
-    Takes::life(out.who)
+    Takes { alt: false, alt_who: vec![], chance: None, ..out }
 }
 
 /// a creature of p's of this type, live

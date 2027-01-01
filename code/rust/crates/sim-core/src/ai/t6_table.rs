@@ -12,7 +12,7 @@
 use crate::ai::brain::{open_mana, prob_holding};
 use crate::cards::Types;
 use crate::engine::cast::{LIKELY_IMP, WIN_IMP, castable};
-use crate::engine::mana::can_pay_spell;
+use crate::engine::mana::can_pay_price;
 use crate::engine::reserve::{self, Later};
 use crate::engine::stack::{self, free_counter};
 use crate::engine::values::commander_out;
@@ -365,8 +365,8 @@ fn protect_step(
     let chant_held = prot.iter().any(|&c| &*g.db.get(c).name == "Orim's Chant");
     // a duel table waits for no Chant it cannot pay for now ({2}{W}): Silence covers the one opponent then
     let chant_usable = prot.iter().any(|&c| {
-        let cost = crate::engine::mana::cost_of(g, p, c);
-        &*g.db.get(c).name == "Orim's Chant" && can_pay_spell(g, p, c, &cost, false)
+        let (cg, cp) = crate::engine::mana::cost_of(g, p, c).parts();
+        &*g.db.get(c).name == "Orim's Chant" && can_pay_price(g, p, c, cg, &cp, false)
     });
     for c in prot {
         let d = g.db.get(c);
@@ -421,8 +421,8 @@ fn protect_step(
 }
 
 /// p is about to lose (life, commander damage or poison): cast Angel's Grace from hand if {W} is open and it may be
-/// cast (a lock, or a permanent that would counter it as it is cast). Split second, so nothing answers it: it has no
-/// stack window, but its cast triggers happen. True if p is saved this turn.
+/// cast (a lock, or a permanent that would counter it as it is cast). Split second, so nothing answers it. True if p is
+/// saved this turn.
 pub fn grace_save(g: &mut Game, p: PlayerId) -> Res<bool> {
     let Some(c) = g.player(p).hand.iter().copied().find(|&c| &*g.db.get(c).name == "Angel's Grace") else {
         return Ok(false);
@@ -453,10 +453,12 @@ pub fn grace_save(g: &mut Game, p: PlayerId) -> Res<bool> {
         pl.life = life.max(1); // damage can't take you below 1
     }
     crate::glog!(g, "    {} casts Angel's Grace: it can't lose this turn", g.player(p).name);
-    let through = crate::engine::cast::cast_unstacked(g, p, c)?;
-    crate::engine::cast::spent_spell(g, p, c, &through)?;
+    // on the stack for its cast triggers and what counters it as it is cast; split second: nothing answers it
+    let ctx = crate::state::Ctx::default();
+    let resolves = crate::engine::stack::cast_window(g, p, c, "hand", ctx, 6.0, vec![])?.is_some();
     let pl = g.player_mut(p);
-    if through.resolves {
+    if resolves {
+        pl.gy.push(c);
         pl.flag_turn.insert(flag, st);
         pl.life = pl.life.max(1);
         pl.stat("t6_grace", 1);
@@ -464,7 +466,7 @@ pub fn grace_save(g: &mut Game, p: PlayerId) -> Res<bool> {
         pl.flag_turn.shift_remove(&flag);
         pl.life = pl.life.min(life.max(0));
     }
-    Ok(through.resolves)
+    Ok(resolves)
 }
 
 /// does the card count as a land or a mana source for the "hold up" reserve (never held back for)

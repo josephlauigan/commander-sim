@@ -333,7 +333,6 @@ fn vault_life_arithmetic_and_short_piles() {
         let c = card(&g, DD);
         assert!(
             cast::cast_card(&mut g, P0, c, "hand", Ctx::default())
-                .map(sim_core::engine::cast::CastOutcome::resolved)
                 .unwrap()
         );
         assert_eq!(g.player(P0).life, life / 2);
@@ -628,7 +627,6 @@ fn karn_exile_importance_and_resolution_preserve_both_replacements() {
             g.exile_intent = Some((P0, c));
             assert!(
                 cast::cast_card(&mut g, P0, c, "hand", Ctx::default())
-                    .map(sim_core::engine::cast::CastOutcome::resolved)
                     .unwrap()
             );
             g.exile_intent = None;
@@ -757,7 +755,6 @@ fn an_earlier_resolved_doomsday_does_not_disable_future_novel_options() {
     assert!(parts::pay_spell(&mut g, P0, c, 0, "BBB", false).unwrap());
     assert!(
         cast::cast_card(&mut g, P0, c, "hand", Ctx::default())
-            .map(sim_core::engine::cast::CastOutcome::resolved)
             .unwrap()
     );
     assert_eq!(g.player(P0).library.len(), 5);

@@ -305,6 +305,7 @@ fn narci_draws_on_sacrificed_enchantment_and_drains_on_final_chapter() {
     let s = perm(&mut g, P0, "The Eldest Reborn"); // mana value 5
     let (n, l0, l1) = (g.player(P0).hand.len(), g.player(P0).life, g.player(P1).life);
     main1(&mut g, s, P0);
+    put_gy(&mut g, P1, "Kraum, Ludevic's Opus"); // chapter III's target: with none it never resolves (CR 603.3d)
     main1(&mut g, s, P0); // chapter III, then the sacrifice
     assert_eq!(g.player(P1).life, l1 - 5);
     assert_eq!(g.player(P0).life, l0 + 5);
@@ -321,7 +322,7 @@ fn greater_tanuki_channels_for_a_land() {
     let o = f(&mut g, c, P0, Some(false)).unwrap();
     assert_eq!(o.len(), 1);
     let n = g.player(P0).lands.len();
-    let Some(Action::Plan { f, arg }) = o[0].act.clone() else { panic!() };
+    let Some(Action::Use { f, arg, .. }) = o[0].act.clone() else { panic!() };
     assert!(f(&mut g, P0, arg).unwrap());
     assert_eq!(g.player(P0).lands.len(), n + 1);
     assert!(g.player(P0).gy.contains(&c));
@@ -558,15 +559,15 @@ fn a_bounceland_played_with_no_other_land_returns_itself() {
 
 #[test]
 fn tainted_field_needs_a_swamp_for_coloured_mana_and_sungrass_prairie_is_one_mana() {
-    use sim_core::engine::mana::land_colors_now;
+    use sim_core::engine::mana::land_colors_with_board;
     let mut g = tbl();
     let tf = lands(&mut g, P0, "Tainted Field", 1, false)[0];
-    assert!(land_colors_now(&g, P0, tf).count() == 0, "no Swamp: colourless only");
+    assert!(land_colors_with_board(&g, P0, tf).count() == 0, "no Swamp: colourless only");
     lands(&mut g, P0, "Swamp", 1, false);
-    let c = land_colors_now(&g, P0, tf);
+    let c = land_colors_with_board(&g, P0, tf);
     assert!(c.has('W') && c.has('B'));
-    let sp = lands(&mut g, P0, "Sungrass Prairie", 1, false)[0];
-    let u = sim_core::engine::mana::mana_units(&g, P0, false);
-    let unit = u.iter().find(|x| x.src == sim_core::engine::mana::Source::Land(sp)).unwrap();
-    assert_eq!(unit.amt, 1, "{{1}},{{T}}: add {{G}}{{W}} nets one mana");
+    let before = sim_core::engine::mana::total_mana(&g, P0, false);
+    lands(&mut g, P0, "Sungrass Prairie", 1, false);
+    let after = sim_core::engine::mana::total_mana(&g, P0, false);
+    assert_eq!(after, before + 1, "{{1}},{{T}}: add {{G}}{{W}} nets one mana");
 }

@@ -83,7 +83,6 @@ fn play(g: &mut Game, p: PlayerId, c: CardId) -> Option<String> {
 fn free(g: &mut Game, p: PlayerId, name: &str, ctx: Ctx) -> CardId {
     let c = hand(g, p, &[name])[0];
     cast::clear_mana_record(g);
-    g.last_x = 0;
     let _ = cast::cast_card(g, p, c, "hand", ctx).unwrap();
     c
 }
@@ -210,7 +209,7 @@ fn a_line_that_wins_through_a_hoser_is_answered_with_the_counterspell_in_hand() 
         ("Thassa's Oracle + Demonic", vec![], vec!["Thassa's Oracle", "Demonic Consultation"], "Platinum Angel"),
         ("Aluren", vec!["Aluren", "Chulane, Teller of Tales"], vec!["Shrieking Drake"], "Hushbringer"),
     ] {
-        for resp in [KRAUM, "yshtola", "arzakon"] {
+        for resp in [KRAUM, "yshtola", "arzakon_retired"] {
             let n = line_wins(line, &bf, &inhand, hoser, Some("Counterspell"), resp);
             if n > 0 {
                 wrong.push(format!("{line} under {hoser}, {resp}: {n}/40 won with Counterspell unused"));
@@ -374,7 +373,7 @@ fn answers_do_not_depend_on_the_casters_hidden_cards() {
 #[test]
 fn every_tier_answers_every_winning_spell() {
     let mut wrong = vec![];
-    for resp in [KRAUM, SISAY, "rograkh-silas-turbo-breach", "zur-esper-enchantment-control", "yshtola", "arzakon"] {
+    for resp in [KRAUM, SISAY, "rograkh-silas-turbo-breach", "zur-esper-enchantment-control", "yshtola", "arzakon_retired"] {
         let mut breach = 0;
         for name in ["Thassa's Oracle", "Underworld Breach", "Ad Nauseam", "Demonic Consultation", "Laboratory Maniac"]
         {
@@ -481,7 +480,7 @@ fn a_free_five_drop_is_not_five_mana_spent() {
     let at = Some(card(&g, "Opt"));
     assert!(altcost::pay_alt(&mut g, P, c, at).unwrap().ok());
     g.player_mut(P).hand.retain(|&x| x != c);
-    let _ = cast::cast_unstacked(&mut g, P, c).unwrap();
+    let _ = sim_core::engine::stack::cast_window(&mut g, P, c, sim_core::sym::intern("hand"), Ctx::default(), 1.0, vec![]).unwrap();
     assert_eq!(n - g.player(Q).library.len(), 3, "no mana was spent on the Misdirection");
 }
 
@@ -559,13 +558,13 @@ fn free_casts_end_in_one_zone_under_every_counter() {
                 lands(&mut g, Q, "Island", 3, false);
                 let k = hand(&mut g, Q, &[counter])[0];
                 let c = card(&g, name);
-                let mut r = cast::cast_unstacked(&mut g, P, c).unwrap();
-                let ok = r.window(&mut g, P, c, 9.0, vec![]).unwrap();
-                if ok {
+                // (a countered card is already where the counter put it)
+                let zone = sim_core::sym::intern("hand");
+                let r = sim_core::engine::stack::cast_window(&mut g, P, c, zone, Ctx::default(), 9.0, vec![]).unwrap();
+                if r.is_some() {
                     continue; // not answered here
                 }
                 answered += 1;
-                cast::countered(&mut g, P, c, "hand", &r).unwrap();
                 let want = match counter {
                     "Memory Lapse" => "0library",
                     "Dissipate" => "0exile",
@@ -600,7 +599,7 @@ fn declining_a_free_casts_tax_costs_nothing() {
 #[test]
 fn doomsday_under_opposition_agent_leaves_the_caster_no_pile() {
     for human in [false, true] {
-        let mut g = game_of(&["arzakon", KRAUM], 1);
+        let mut g = game_of(&["arzakon_retired", KRAUM], 1);
         perm(&mut g, Q, "Opposition Agent");
         if human {
             person(&mut g, P, &[]);
@@ -793,7 +792,6 @@ fn every_search_spell_gives_its_finds_to_the_agents_controller() {
             g.player_mut(P).library.retain(|&x| x != c);
             let mut lost = g.player(P).library.clone();
             cast::clear_mana_record(&mut g);
-            g.last_x = 4;
             let ctx = Ctx { x: 4, ..cast::spell_targets(&g, P, c, None) };
             let _ = cast::cast_card(&mut g, P, c, "hand", ctx).unwrap();
             for x in &g.player(P).library {
@@ -963,7 +961,6 @@ fn a_free_x_spell_has_x_zero() {
     for name in ["Walking Ballista", "Hydroid Krasis", "Astral Cornucopia", "Mikaeus, the Lunarch"] {
         let mut g = game();
         lands(&mut g, P, "Command Tower", 10, false);
-        g.last_x = 7;
         let c = hand(&mut g, P, &[name])[0];
         g.player_mut(P).hand.clear();
         g.player_mut(P).library.push(c);
@@ -974,7 +971,6 @@ fn a_free_x_spell_has_x_zero() {
                 break;
             }
             g.player_mut(P).library = vec![c];
-            g.last_x = 7;
             sim_core::impls::t5::urza_top(&mut g, urza, P).unwrap();
         }
         let _ = life::check_state(&mut g);

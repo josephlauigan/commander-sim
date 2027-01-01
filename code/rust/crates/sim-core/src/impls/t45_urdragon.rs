@@ -52,7 +52,9 @@
 
 use crate::cards::{CardDb, Colors};
 use crate::engine::cast::{additional_cost, cast_card, castable, spell_targets};
-use crate::engine::mana::{can_pay, can_pay_spell, cost_of, cost_of_free, pay, pay_spell, restr_ok, total_mana};
+use crate::engine::mana::{
+    can_pay, can_pay_price, can_pay_spell, cost_of, cost_of_free, pay, pay_price, restr_ok, total_mana,
+};
 use crate::engine::pool::Kind;
 use crate::engine::pool::Restr;
 use crate::engine::repl;
@@ -179,19 +181,19 @@ pub fn eminence(g: &Game, p: PlayerId, c: CardId) -> i32 {
     }
     let pl = g.player(p);
     let zone = pl.commanders().any(|x| pl.cmd_zone_of(x) && cname(g, x) == UR_DRAGON) as i32;
-    -(zone + named(g, p, UR_DRAGON).len() as i32)
+    -(zone + named(g, p, UR_DRAGON).into_iter().filter(|&m| !g.perm(m).neutered).count() as i32)
 }
 
 /// Dracogenesis: you may cast Dragon spells without paying their mana costs
 pub fn free_dragon(g: &Game, p: PlayerId, c: CardId) -> bool {
-    dragon_card(g, c) && !named(g, p, DRACOGENESIS).is_empty()
+    dragon_card(g, c) && named(g, p, DRACOGENESIS).iter().any(|&m| !g.perm(m).neutered)
 }
 
 /// Morophon: spells of the chosen type cost {W}{U}{B}{R}{G} less (only coloured mana), once per Morophon
 /// (the colours it did not use come back: they take a coloured symbol off a cost added later)
 pub fn morophon_pips(g: &Game, p: PlayerId, c: CardId, pips: &mut String) -> String {
     let mut unused = String::new();
-    for m in named(g, p, MOROPHON) {
+    for m in named(g, p, MOROPHON).into_iter().filter(|&m| !g.perm(m).neutered) {
         if chosen(g, m).is_some_and(|t| of_type(g, c, t)) {
             for col in ['W', 'U', 'B', 'R', 'G'] {
                 match pips.find(col) {
@@ -302,8 +304,7 @@ fn ur_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId) 
         crate::glog!(g, "    {} puts {} onto the battlefield (The Ur-Dragon)", pname(g, p), cname(g, c));
         if g.db.get(c).land {
             // a land put onto the battlefield is not a land drop: its enters effect, landfall, a fetch land
-            let tapped = crate::engine::turn::land_enters_tapped(g, p, c);
-            crate::impls::t12_windgrace::land_onto_bf(g, p, c, tapped)?;
+            crate::impls::t12_windgrace::land_onto_bf(g, p, c, false)?;
         } else {
             enter(g, p, c, Enter::default())?;
         }
@@ -592,7 +593,7 @@ pub fn hoard_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> 
 // ================================================================== Haven of the Spirit Dragon
 /// {C}, or one mana of any colour for a Dragon creature spell
 fn haven_colors(g: &Game, p: PlayerId, _l: PermId) -> Colors {
-    if restr_ok(g, p, Restr::DragonCreature) { g.player(p).ident } else { Colors::NONE }
+    if restr_ok(g, p, Restr::DragonCreature) { Colors::ALL } else { Colors::NONE }
 }
 
 // ================================================================== Maelstrom of the Spirit Dragon
@@ -600,7 +601,7 @@ const MAELSTROM: &str = "Maelstrom of the Spirit Dragon";
 
 /// {C}, or one mana of any colour for a Dragon spell (or an Omen spell: none is modeled)
 fn maelstrom_colors(g: &Game, p: PlayerId, _l: PermId) -> Colors {
-    if restr_ok(g, p, Restr::Subtype("dragon")) { g.player(p).ident } else { Colors::NONE }
+    if restr_ok(g, p, Restr::Subtype("dragon")) { Colors::ALL } else { Colors::NONE }
 }
 
 /// the Dragon card in p's library an AI would fetch: the biggest body (`body_worth`) among those of mana value 4 to
@@ -808,8 +809,8 @@ fn lathliss_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> 
         return Ok(vec![]);
     }
     let castable = g.player(p).hand.iter().any(|&c| {
-        let cost = cost_of(g, p, c);
-        !g.db.get(c).land && can_pay_spell(g, p, c, &cost, false)
+        let (gn, pips) = cost_of(g, p, c).parts();
+        !g.db.get(c).land && can_pay_price(g, p, c, gn, &pips, false)
     });
     let power: i32 = ds.iter().map(|&m| epow(g, m)).ssum();
     if castable || !crate::impls::lands::open_attack(g, p, power + k * ds.len() as i32, true) {
@@ -835,7 +836,7 @@ fn lathliss_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !live(g, src) || !can_pay(g, p, k, &pips, false) {
         return Ok(false);
     }
-    if !pay(g, p, k, &pips, false)?.checked() {
+    if !pay(g, p, k, &pips, false)?.ok() {
         return Ok(false);
     }
     crate::engine::stack::ability_run(g, p, Some(src), None, &format!("Dragons get +{k}/+0"), None, None, |g| {
@@ -866,7 +867,10 @@ pub fn rith_ward(g: &Game, m: PermId) -> u32 {
     if !g.is_creature(m) || !has_type(g, m, "dragon") {
         return 0;
     }
-    2 * named(g, g.perm(m).owner, RITH).into_iter().filter(|&r| r != m).count() as u32
+    2 * named(g, g.perm(m).owner, RITH)
+        .into_iter()
+        .filter(|&r| r != m && crate::engine::chars::grants_after_loss(g, r, m))
+        .count() as u32
 }
 
 /// your end step, if an opponent's creature died this turn (the engine's stand-in for "was dealt excess damage"):
@@ -940,9 +944,9 @@ fn rivaz_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
         if crate::impls::t6_scion::copy_clash(g, p, c) {
             continue; // Scion is a copy of this legendary card this turn: the legend rule would take one
         }
-        let cost = cost_of(g, p, c);
+        let (gn, pips) = cost_of(g, p, c).parts();
         g.pay_for = Some(c);
-        let can = can_pay_spell(g, p, c, &cost, false);
+        let can = can_pay_price(g, p, c, gn, &pips, false);
         g.pay_for = None;
         if can && crate::engine::cast::castable(g, p, c, "mgy") {
             ok.push(c);
@@ -969,13 +973,13 @@ fn rivaz_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     {
         return Ok(false);
     }
-    let cost = cost_of(g, p, c);
-    let paid = can_pay_spell(g, p, c, &cost, false) && pay_spell(g, p, c, &cost, false)?.ok();
+    let (gn, pips) = cost_of(g, p, c).parts();
+    let paid = can_pay_price(g, p, c, gn, &pips, false) && pay_price(g, p, c, gn, &pips, false)?;
     if !paid {
         return Ok(false);
     }
     crate::glog!(g, "  {} casts {} from the graveyard (Rivaz of the Claw)", pname(g, p), cname(g, c));
-    cast_card(g, p, c, "mgy", Ctx { rivaz_permission: Some(src), ..Ctx::default() })?.checked();
+    cast_card(g, p, c, "mgy", Ctx { rivaz_permission: Some(src), ..Ctx::default() })?;
     Ok(true)
 }
 
@@ -1061,7 +1065,7 @@ fn scion_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !live(g, src) || !can_pay(g, p, 2, "", false) {
         return Ok(false);
     }
-    if !pay(g, p, 2, "", false)?.checked() {
+    if !pay(g, p, 2, "", false)?.ok() {
         return Ok(false);
     }
     if !ability_window(g, p, Some(src), "a Dragon into the graveyard", None, None)? {
@@ -1323,17 +1327,24 @@ fn cube_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId
             chosen = Some((c, ctx, Some(costs)));
         }
     } else if let Some(c) = cube_ai_pick(g, o, &top, cap)? {
-        g.last_x = 0; // X is 0
+        let ctx = if g.db.get(c).perm { Ctx::default() } else { spell_targets(g, o, c, None) };
         // (the mana of the taxes leaves what the spell's additional cost takes)
         let tax = cost_of_free(g, o, c);
         let held = reserve::hold_for(g, o, c, &tax, false, |g| additional_cost(g, o, c, true))?.unwrap_or_default();
-        if reserve::holding(g, o, held, |g| crate::engine::cast::pay_free_resolving(g, o, c, "lib"))?.ok() {
-            let ctx = if g.db.get(c).perm { Ctx::default() } else { spell_targets(g, o, c, None) };
+        // (asked before anything is paid: a tax on it would otherwise be lost)
+        if !crate::ai::guards::kills_caster(g, o, c, |h| cast_card(h, o, c, "lib", ctx.clone()))
+            && reserve::holding(g, o, held, |g| crate::engine::cast::pay_free_resolving(g, o, c, "lib"))?.ok()
+        {
             chosen = Some((c, ctx, None));
         }
     }
-    if chosen.as_ref().is_some_and(|x| !castable(g, o, x.0, "lib")) {
-        chosen = None; // a lock came up while it was paid for: cast_card would drop the card, so it goes to the bottom
+    // a lock that came up while it was paid for, or a cast that would kill: it goes to the bottom with the others
+    let refused = |g: &Game, x: &(CardId, Ctx, Option<crate::human::specs::Costs>)| {
+        !castable(g, o, x.0, "lib")
+            || crate::ai::guards::kills_caster(g, o, x.0, |h| cast_card(h, o, x.0, "lib", x.1.clone()))
+    };
+    if chosen.as_ref().is_some_and(|x| refused(g, x)) {
+        chosen = None;
     }
     // the six leave the library; the rest go to the bottom in a random order, then the spell is cast
     let mut rest = crate::impls::t0_captain::pop_top(g, o, n);
@@ -1356,11 +1367,12 @@ fn cube_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId
     }
     crate::engine::cast::put_mana_record(g, spent);
     let mv = g.db.get(c).cmc as i64;
-    g.last_x = 0; // X is 0 (107.3b)
     crate::glog!(g, "    {} casts {} free (Cosmic Cube, up to mana value {})", pname(g, o), cname(g, c), cap);
     g.player_mut(o).stat("jr_cube_cast", 1);
     g.player_mut(o).stat("jr_cube_mv", mv);
-    if !cast_card(g, o, c, "lib", ctx)?.checked() {
+    // not cast, it goes to the bottom with the others (a countered spell was cast)
+    if !crate::engine::cast::cast_outcome(g, o, c, "lib", ctx)?.was_cast() {
+        g.player_mut(o).exile.take(c);
         g.player_mut(o).library.insert(0, c);
     }
     Ok(vec![])

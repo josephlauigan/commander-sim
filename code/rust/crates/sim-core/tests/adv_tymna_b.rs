@@ -420,7 +420,6 @@ fn person_own_protection_gets_necro_priority_with_only_ai_opponents() {
     let c = card(&g, TP);
     assert!(
         sim_core::engine::cast::cast_card(&mut g, P0, c, "hand", Ctx::default())
-            .map(sim_core::engine::cast::CastOutcome::resolved)
             .unwrap()
     );
     assert!(g.player(P0).life_locked, "spell resolved");

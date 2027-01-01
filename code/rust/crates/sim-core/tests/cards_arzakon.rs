@@ -102,7 +102,6 @@ fn it_is_cast_from_the_command_zone_with_four_loyalty_and_a_tax_of_two() {
     assert_eq!(gn + pi.len() as u32, 5, "{{W}}{{U}}{{B}}{{R}}{{G}}");
     assert!(
         cast::cast_card(&mut g, P0, cmd, "cmd", Ctx::default())
-            .map(sim_core::engine::cast::CastOutcome::resolved)
             .unwrap()
     );
     let w = perms_named(&g, P0, ARZ)[0];
@@ -125,7 +124,6 @@ fn it_returns_to_the_command_zone_from_burn_its_own_minus_three_and_combat_and_c
         assert_eq!(gn + pi.len() as u32, 5 + 2 * n, "cast {n}: the commander tax");
         assert!(
             cast::cast_card(g, P0, cmd, "cmd", Ctx::default())
-                .map(sim_core::engine::cast::CastOutcome::resolved)
                 .unwrap()
         );
         assert_eq!(g.player(P0).tax, 2 * (n + 1));
@@ -411,7 +409,6 @@ fn timetwister_still_shuffles_and_draws_seven_and_goes_to_the_graveyard() {
     lands(&mut g, P0, "Island", 3, false);
     assert!(
         cast::cast_card(&mut g, P0, tt, "hand", Ctx::default())
-            .map(sim_core::engine::cast::CastOutcome::resolved)
             .unwrap()
     );
     for p in [P0, P1, P2] {
@@ -668,7 +665,6 @@ fn free_with_the_commander_out_only_while_arzakon_is_on_the_battlefield() {
     let cmd = g.player(P0).cmd;
     assert!(
         cast::cast_card(&mut g, P0, cmd, "cmd", Ctx::default())
-            .map(sim_core::engine::cast::CastOutcome::resolved)
             .unwrap()
     );
     assert!(commander_out(&g, P0) && stack::free_counter(&g, P0, fg), "Arzakon out");

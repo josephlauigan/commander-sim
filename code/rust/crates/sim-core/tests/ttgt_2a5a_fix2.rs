@@ -148,7 +148,7 @@ fn a_life_gain_drain_asks_nothing_in_a_two_player_game() {
             if r.kind == "priority" { Answer::Action(serde_json::json!({"do":"pass"})) } else { Answer::Pick(0) }
         }));
         g.humans.add(P0, h.clone());
-        let t = hook(&g, src, Event::GainLife, Call::Life { p: P0, n: 3 });
+        let t = hook(&g, src, Event::GainLife, Call::Life { p: P0, n: 3, first: true });
         run(&mut g, vec![t]);
         assert_eq!(h.asked_kind("target").len(), 0, "{name}: {:?}", h.asked());
         assert_eq!(g.player(P1).life, 37, "{name}");
@@ -163,7 +163,7 @@ fn a_life_gain_drain_asks_which_opponent_with_two() {
         if r.kind == "priority" { Answer::Action(serde_json::json!({"do":"pass"})) } else { Answer::Pick(0) }
     }));
     g.humans.add(P0, h.clone());
-    let t = hook(&g, src, Event::GainLife, Call::Life { p: P0, n: 3 });
+    let t = hook(&g, src, Event::GainLife, Call::Life { p: P0, n: 3, first: true });
     run(&mut g, vec![t]);
     assert_eq!(h.asked_kind("target").len(), 1, "{:?}", h.asked());
     assert_eq!(g.player(P1).life + g.player(P2).life, 77);

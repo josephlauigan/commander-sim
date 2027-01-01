@@ -40,7 +40,7 @@ fn live(g: &Game, m: PermId) -> bool {
 
 /// a permanent's mana value: its card's, 0 for a token
 pub fn mv(g: &Game, m: PermId) -> u32 {
-    g.perm(m).cd.map_or(0, |c| g.db.get(c).cmc)
+    crate::engine::values::mv_of(g, m)
 }
 
 /// Thanos entered the battlefield this turn (the cost drops by his mana cost)

@@ -53,6 +53,8 @@ pub struct Colors(u8);
 
 impl Colors {
     pub const NONE: Colors = Colors(0);
+    /// "one mana of any color": all five, whatever a commander's identity (CR 106.4)
+    pub const ALL: Colors = Colors(31);
 
     fn bit(ch: char) -> Option<u8> {
         Some(match ch {
@@ -193,6 +195,8 @@ pub enum EnterRule {
     Planeswalker,
     /// pay n life or it enters tapped (shock lands)
     Pay(i32),
+    /// it is one of your first n turns of the game (Starting Town)
+    Turn(u32),
 }
 
 /// basic land type name -> its colour letter
@@ -234,6 +238,7 @@ impl EnterRule {
             "legendary" => EnterRule::Legendary,
             "planeswalker" => EnterRule::Planeswalker,
             "pay" => EnterRule::Pay(n(1)? as i32),
+            "turn" => EnterRule::Turn(n(1)? as u32),
             k => return Err(format!("unknown enters rule {k:?}")),
         })
     }
@@ -253,6 +258,8 @@ pub struct CardDef {
     pub mana_restr: crate::engine::pool::Restr,
     /// what that mana does as it is spent (`engine::mana::rider_of`: Cavern of Souls)
     pub mana_rider: crate::engine::pool::Rider,
+    /// the mana ability whose cost includes mana (`engine::activation`, looked up once at load)
+    pub activation: Option<&'static crate::engine::activation::Spec>,
     pub id: CardId,
     pub name: Box<str>,
     pub types: Types,
@@ -297,6 +304,10 @@ pub struct CardDef {
     pub hybrid: Box<str>,
     /// how many {X} symbols its printed cost has (practice mode asks the person for X when it is not 0)
     pub xcount: u32,
+    /// it can draw (or mill, or exile from) its controller's library with nothing to choose (`RawCard::takes`)
+    pub takes_own: bool,
+    /// ... another player's library
+    pub takes_others: bool,
     /// the condition a land enters untapped under, if its text has one
     pub enters_rule: Option<EnterRule>,
     /// a land's basic land types, as colours (Plains W ... Forest G)
@@ -349,9 +360,19 @@ impl CardDef {
         }
         // The legacy hand-tagged record includes the kicker in the mana cost. Keep the printed cost here;
         // casting code pays the optional {2}{B} separately when the target needs it.
-        let (generic, pips, cmc) =
-            if r.name == "Bloodchief's Thirst" { (0, "B", 1) } else { (r.generic, r.pips.as_str(), d.cmc) };
-        let (face_mv, cmc) = (cmc, r.split_mv.unwrap_or(cmc));
+        let (generic, pips, cmc) = match r.name.as_str() {
+            "Bloodchief's Thirst" => (0, "B", 1),
+            // a split card's mana value and colours are both halves' anywhere but the stack (CR 202.3d, 709.4): its
+            // casts pay one half's cost, and the spell on the stack is that half (`impls/faces.rs`)
+            "Invert // Invent" => (r.generic, r.pips.as_str(), 7),
+            "Wear // Tear" => (r.generic, r.pips.as_str(), 3),
+            "Spite // Malice" => (r.generic, r.pips.as_str(), 8),
+            "Expansion // Explosion" => (r.generic, r.pips.as_str(), 6),
+            "Polluted Cistern // Dim Oubliette" => (r.generic, r.pips.as_str(), 7),
+            _ => (r.generic, r.pips.as_str(), d.cmc),
+        };
+        // the mana value of what is cast as a spell (a split card: one half's, CR 709.3a)
+        let face_mv = if r.name == "Bloodchief's Thirst" { cmc } else { d.cmc };
         let start_loyalty = match &r.start_loyalty {
             None => None,
             Some(s) => Some(s.parse::<i32>().map_err(|_| at(format!("starting loyalty {s:?}")))?),
@@ -368,6 +389,7 @@ impl CardDef {
             repl: repl::fx_of(&r.name, &tags),
             mana_restr: crate::engine::mana::restr_of(&r.name, &tags),
             mana_rider: crate::engine::mana::rider_of(&r.name),
+            activation: crate::engine::activation::activation(&r.name),
             types,
             generic,
             pips: pips.into(),
@@ -387,7 +409,16 @@ impl CardDef {
             } else if r.kws.iter().any(|k| k == "devoid") {
                 Colors::NONE // devoid (CR 702.114a): colourless in every zone, whatever the cost shows (identity is unchanged)
             } else {
-                Colors::from_letters(&r.pips).union(Colors::from_letters(&r.hybrid.concat()))
+                let other_half = match r.name.as_str() {
+                    "Wear // Tear" => "W",
+                    "Spite // Malice" => "B",
+                    // a colour indicator (CR 204): red with no mana symbol in its cost, so Mox Amber makes {R} with it
+                    "Rograkh, Son of Rohgahh" => "R",
+                    _ => "",
+                };
+                Colors::from_letters(&r.pips)
+                    .union(Colors::from_letters(&r.hybrid.concat()))
+                    .union(Colors::from_letters(other_half))
             },
             identity: r.identity.as_deref().map(Colors::from_letters),
             counters_mult: repl::counters_mult_of(&abilities),
@@ -402,6 +433,11 @@ impl CardDef {
             phyrexian: r.phyrexian.as_str().into(),
             hybrid: r.hybrid.concat().into(),
             xcount: r.xcount,
+            // (and the tags the upkeep takes a card for, whatever the card's text says: an engine's draw, Panoptic
+            // Mirror's copy of a draw spell)
+            takes_own: r.takes.contains('s')
+                || ["eng", "bolas", "spider", "panoptic"].iter().any(|t| r.tags.contains_key(*t)),
+            takes_others: r.takes.contains('o'),
             enters_rule: match &r.enters_rule {
                 Some(v) => Some(EnterRule::from_json(v).map_err(at)?),
                 None => None,
@@ -451,7 +487,7 @@ pub fn engine_made() -> Vec<RawCard> {
         phyrexian: String::new(),
         hybrid: vec![],
         xcount: 0,
-        split_mv: None,
+        takes: String::new(),
         enters_rule: None,
         land_types: vec![],
         basic: false,
@@ -462,7 +498,6 @@ pub fn engine_made() -> Vec<RawCard> {
     let mut out = vec![r.clone()];
     // common.POWERSTONE: `CD('Powerstone', 'A', '0', 'rock=1:C pstone')`, the token common.make_powerstone makes
     let mut ps = r.clone();
-    ps.split_mv = None;
     ps.name = "Powerstone".into();
     ps.types = "A".into();
     ps.tags = indexmap::IndexMap::new();
@@ -472,7 +507,6 @@ pub fn engine_made() -> Vec<RawCard> {
     out.push(ps);
     // Birgi's back face (impls/mine.rs `HARNFEL`): the card data holds only front faces
     let mut hf = r.clone();
-    hf.split_mv = None;
     hf.name = "Harnfel, Horn of Bounty".into();
     hf.types = "A".into();
     hf.generic = 4;
@@ -483,7 +517,6 @@ pub fn engine_made() -> Vec<RawCard> {
     out.push(hf);
     // Tergrid's back face (impls/opp_discard.rs `LANTERN`): a legendary artifact, {3}{B}
     let mut tl = r.clone();
-    tl.split_mv = None;
     tl.name = "Tergrid's Lantern".into();
     tl.types = "A".into();
     tl.generic = 3;
@@ -496,28 +529,59 @@ pub fn engine_made() -> Vec<RawCard> {
     // (engine.back_face: `CD(name, 'I' if instant else 'S', '0', '')`)
     for (name, types) in [("Ancestral Recall", "I"), ("Wild Idea", "S")] {
         let mut b = r.clone();
-        b.split_mv = None;
         b.name = name.into();
         b.types = types.into();
         b.tags = indexmap::IndexMap::new();
         b.derived = b.compute_derived();
         out.push(b);
     }
-    // the other prepared copies (sheoldred, garland_cards, tymna_cards): Bloodletting {B}, All Aboard {U}, Heroic
-    // Stanza {1}{W/B} (Rampant Growth is a card of the data)
-    for (name, types, generic, pips, hybrid) in
-        [("Bloodletting", "S", 0, "B", ""), ("All Aboard", "I", 0, "U", ""), ("Heroic Stanza", "S", 1, "W", "WB")]
-    {
-        let mut b = r.clone();
-        b.name = name.into();
-        b.types = types.into();
-        b.generic = generic;
-        b.pips = pips.into();
-        b.hybrid = if hybrid.is_empty() { vec![] } else { vec![hybrid.into()] };
-        b.tags = indexmap::IndexMap::new();
-        b.derived = b.compute_derived();
-        out.push(b);
+    // the halves of split cards and the spells of adventure cards (`impls/faces.rs`), with their printed costs
+    // name, types, generic, pips, hybrid pips, tags
+    type Face<'a> = (&'a str, &'a str, u32, &'a str, &'a str, &'a [(&'a str, &'a str)]);
+    let faces: [Face; 15] = [
+        ("Embereth Blaze", "I", 1, "R", "", &[]),
+        ("Petty Theft", "I", 1, "U", "", &[]),
+        ("Fertile Footsteps", "S", 2, "G", "", &[]),
+        ("Faith & Grief", "S", 3, "WW", "", &[]),
+        ("Invert", "I", 0, "U", "UR", &[]),
+        ("Invent", "I", 4, "UR", "", &[]),
+        ("Wear", "I", 1, "R", "", &[("rem", "destroy"), ("tgt", "a")]),
+        ("Tear", "I", 0, "W", "", &[("rem", "destroy"), ("tgt", "e")]),
+        ("Spite", "I", 3, "U", "", &[("ctr", "nc")]),
+        ("Malice", "I", 3, "B", "", &[("rem", "destroy"), ("noregen", ""), ("nonblack", "")]),
+        ("Expansion", "I", 0, "UU", "URUR", &[]),
+        ("Explosion", "I", 0, "UURR", "", &[]),
+        // the back faces of prepared cards that a lock is asked about (`mine::copy_allowed`)
+        ("All Aboard", "I", 0, "U", "", &[]),
+        ("Heroic Stanza", "S", 1, "W", "WB", &[]),
+        ("Bloodletting", "S", 0, "B", "", &[]),
+    ];
+    for (name, types, generic, pips, hybrid, tags) in faces {
+        let mut f = r.clone();
+        f.name = name.into();
+        f.types = types.into();
+        f.generic = generic;
+        f.pips = pips.into();
+        f.hybrid = if hybrid.is_empty() { vec![] } else { vec![hybrid.into()] };
+        f.xcount = u32::from(name == "Explosion"); // {X}{U}{U}{R}{R}
+        f.tags = tags
+            .iter()
+            .map(|&(k, v)| {
+                (k.to_string(), if v.is_empty() { TagValue::Flag(true) } else { TagValue::Value(v.to_string()) })
+            })
+            .collect();
+        f.derived = f.compute_derived();
+        out.push(f);
     }
+    let mut overture = r.clone();
+    overture.name = "Overture".into();
+    overture.types = "S".into();
+    overture.generic = 4;
+    overture.pips = "UU".into();
+    overture.tags.clear();
+    overture.subtypes = vec!["adventure".into()];
+    overture.derived = overture.compute_derived();
+    out.push(overture);
     out
 }
 

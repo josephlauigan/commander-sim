@@ -551,9 +551,8 @@ fn blanked_mithril_coat_must_not_prompt_for_target() {
 fn opponent_elesh_does_not_remove_genesis_hydra_as_enters_counters() {
     let mut g = tbl();
     elesh_opp(&mut g);
-    g.last_x = 4;
     let c = take(&mut g, P0, "Genesis Hydra");
-    let hydra = zones::enter(&mut g, P0, c, zones::Enter { was_cast: true, ..Default::default() }).unwrap();
+    let hydra = zones::enter(&mut g, P0, c, zones::Enter { was_cast: true, x: 4, ..Default::default() }).unwrap();
     assert_eq!(g.perm(hydra).plus, 4, "enters with X counters is a replacement, not an enters trigger");
 }
 
@@ -1072,7 +1071,6 @@ fn static_aura_under_an_opponents_elesh(name: &str, becomes_land: bool) {
             "hand",
             sim_core::state::Ctx { target: Some(target), ..Default::default() }
         )
-        .map(sim_core::engine::cast::CastOutcome::resolved)
         .unwrap()
     );
     if becomes_land {
@@ -1150,7 +1148,6 @@ fn an_opponents_elesh_blanks_prison_sentences_scry_but_not_its_lock() {
             "hand",
             sim_core::state::Ctx { target: Some(host), ..Default::default() }
         )
-        .map(sim_core::engine::cast::CastOutcome::resolved)
         .unwrap()
     );
     let aura = g.player(P0).perms.iter().copied().find(|&m| g.perm(m).cd == Some(c)).unwrap();
@@ -1176,7 +1173,6 @@ fn rest_in_peaces_enters_trigger_exiles_the_graveyards_and_an_opponents_elesh_bl
         let c = hand(&mut g, P0, &["Rest in Peace"])[0];
         assert!(
             sim_core::engine::cast::cast_card(&mut g, P0, c, "hand", sim_core::state::Ctx::default())
-                .map(sim_core::engine::cast::CastOutcome::resolved)
                 .unwrap()
         );
         assert_eq!(g.player(P1).gy.contains(&victim), elesh, "elesh={elesh}");
@@ -1227,7 +1223,6 @@ fn kenriths_transformation_applies_its_elk_as_a_static_effect_and_only_its_draw_
                 "hand",
                 sim_core::state::Ctx { target: Some(target), ..Default::default() }
             )
-            .map(sim_core::engine::cast::CastOutcome::resolved)
             .unwrap()
         );
         assert!(g.perm(target).neutered, "elesh={elesh}: loses all abilities");
@@ -1253,7 +1248,6 @@ fn a_spared_card_that_comes_back_is_exiled_when_it_dies_after_rest_in_peace() {
     let c = hand(&mut g, P0, &["Rest in Peace"])[0];
     assert!(
         sim_core::engine::cast::cast_card(&mut g, P0, c, "hand", sim_core::state::Ctx::default())
-            .map(sim_core::engine::cast::CastOutcome::resolved)
             .unwrap()
     );
     assert!(g.player(P1).gy.contains(&victim), "blanked: it is spared");

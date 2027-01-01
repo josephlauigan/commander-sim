@@ -180,7 +180,6 @@ fn cast_spell_is_already_on_stack_while_its_cast_trigger_waits() {
     let c = hand(&mut g, P0, &[KOZILEK])[0];
     assert!(
         cast::cast_card(&mut g, P0, c, "hand", Ctx::default())
-            .map(sim_core::engine::cast::CastOutcome::resolved)
             .unwrap()
     );
     assert!(observed.load(Ordering::Relaxed), "the trigger's priority window must actually be observed");

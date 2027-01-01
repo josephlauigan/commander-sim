@@ -45,13 +45,13 @@
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::{cast_card, castable};
 use crate::engine::life::{gain, lose_life};
-use crate::engine::mana::{can_pay, land_colors_now, pay};
+use crate::engine::mana::{can_pay, can_pay_price, land_colors_added, pay};
 use crate::engine::pool::Kind;
 use crate::engine::repl;
 use crate::engine::stack::trigger_window;
 use crate::engine::tutors::card_worth;
 use crate::engine::values::{epow, etgh, indestructible, pval, threat};
-use crate::engine::zones::{Tokens, add_treasure, die, draw, make_tokens};
+use crate::engine::zones::{Tokens, add_treasure, draw, make_tokens};
 use crate::flow::Res;
 use crate::hooks::{Action, Call, Event, Opt, Registry, Sacrificed, Src, TrigAct, Trigger};
 use crate::ids::{CardId, PermId, PlayerId};
@@ -83,8 +83,7 @@ fn opps(g: &Game, p: PlayerId) -> Vec<PlayerId> {
 
 /// a permanent that is an artifact (its card's type, or an artifact token: Servo, Thopter)
 fn is_artifact(g: &Game, m: PermId) -> bool {
-    let x = g.perm(m);
-    x.cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT)) || (x.cd.is_none() && x.ttypes.contains(&"artifact"))
+    crate::engine::values::ptypes(g, m).has(Types::ARTIFACT)
 }
 
 use super::line_check::bf as on_bf;
@@ -92,7 +91,11 @@ use super::line_check::bf as on_bf;
 /// the opponent a "target opponent" damage or life loss of n goes to: one it puts out, else the most threatening
 fn pick_opp(g: &Game, p: PlayerId, n: i32) -> Option<PlayerId> {
     let qs = crate::engine::choice::target_opps(g, p);
-    if let Some(&q) = qs.iter().filter(|&&q| g.player(q).life <= n).min_by_key(|&&q| g.player(q).life) {
+    if let Some(&q) = qs
+        .iter()
+        .filter(|&&q| crate::engine::life::damage_kills(g, Some(p), None, q, n))
+        .min_by_key(|&&q| g.player(q).life)
+    {
         return Some(q);
     }
     qs.into_iter().max_by(|&a, &b| threat(g, p, a).total_cmp(&threat(g, p, b)))
@@ -178,7 +181,7 @@ fn fireball_value(g: &Game, p: PlayerId, n: i32) -> f64 {
     let mut v = 0.0;
     for q in opps(g, p) {
         v += 0.25 * n.min(g.player(q).life) as f64;
-        if g.player(q).life <= n {
+        if crate::engine::life::damage_kills(g, Some(p), None, q, n) {
             v += 20.0;
         }
         for &m in &g.player(q).perms {
@@ -216,16 +219,20 @@ fn fireball_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sy
     let n = if flag_now(g, p, FIREBALL_EXILE) { 5 } else { 2 };
     clear_flag(g, p, FIREBALL_EXILE);
     crate::glog!(g, "    {FIREBALL}: {n} damage to each opponent and each creature they control");
-    for q in opps(g, p) {
-        for m in g.player(q).perms.clone() {
-            if live(g, m) && g.is_creature(m) && etgh(g, m) <= n && !indestructible(g, m) && !repl::no_damage(g, m) {
-                die(g, m, "destroy")?;
-            }
+    let cols = g.db.get(_c).colors;
+    let hits: Vec<(PermId, i32)> = opps(g, p)
+        .into_iter()
+        .flat_map(|q| g.player(q).perms.clone())
+        .filter(|&m| live(g, m) && g.is_creature(m) && !crate::engine::values::protected_from(g, m, cols))
+        .map(|m| (m, n))
+        .collect();
+    crate::engine::removal::at_once(g, |g| {
+        crate::engine::life::damage_creatures(g, p, None, &hits)?;
+        for q in opps(g, p) {
+            lose_life(g, q, n, Some(p), "burn", None)?;
         }
-    }
-    for q in opps(g, p) {
-        lose_life(g, q, n, Some(p), "burn", None)?;
-    }
+        Ok(())
+    })?;
     Ok("gy")
 }
 
@@ -237,7 +244,13 @@ fn fireball_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) ->
     if !can_pay(g, p, 2, "", false) {
         return Ok(vec![]);
     }
-    Ok(vec![plan(0.8, format!("{FIREBALL} (foretell)"), fireball_foretell, c.0 as i64)])
+    Ok(vec![Opt::uses(
+        0.8,
+        format!("{FIREBALL} (foretell)"),
+        crate::hooks::CardUse::Foretell,
+        fireball_foretell,
+        c.0 as i64,
+    )])
 }
 
 fn fireball_foretell(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
@@ -322,7 +335,7 @@ fn pathway_pick(g: &Game, p: PlayerId, l: PermId) -> char {
             .filter(|&&c| !g.db.get(c).land)
             .map(|&c| g.db.get(c).pips.chars().filter(|&x| x == col).count() as i32)
             .sum();
-        let have = g.player(p).lands.iter().filter(|&&x| x != l && land_colors_now(g, p, x).has(col)).count() as i32;
+        let have = g.player(p).lands.iter().filter(|&&x| x != l && land_colors_added(g, p, x).has(col)).count() as i32;
         2 * pips - 3 * have
     };
     let mut best = cols.first().copied().unwrap_or('C');
@@ -464,22 +477,34 @@ fn etali_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerI
         }
     }
     got.sort_by(|a, b| card_worth(g, o, b.0, false).total_cmp(&card_worth(g, o, a.0, false)));
+    let person = crate::human::is_human(g, o);
     for (c, q) in got {
-        if g.over
-            || !g.player(o).alive
-            || !etali_wants(g, c)
-            || !castable(g, o, c, "exile")
-            || crate::engine::cast::ai_wastes_free_cast(g, o, c)
-        {
+        if g.over || !g.player(o).alive || g.db.get(c).land || !castable(g, o, c, "exile") {
+            continue;
+        }
+        if person {
+            // "you may cast any number of them": each is asked
+            let ask = format!("Etali: cast {} without paying its mana cost?", cname(g, c));
+            if !crate::human::choices::yes_no(g, o, &ask)? {
+                continue;
+            }
+            let Some(i) = g.player(q).exile.iter().position(|&x| x == c) else { continue };
+            g.player_mut(q).exile.remove(i);
+            mark_exile_cast(g, o, c);
+            if !crate::human::defense::cast_free(g, o, c, (q != o).then_some(q))? {
+                g.player_mut(q).exile.push(c);
+            }
+            continue;
+        }
+        if !etali_wants(g, c) || crate::engine::cast::ai_wastes_free_cast(g, o, c) {
             continue;
         }
         if !g.player(q).exile.contains(&c) || !crate::engine::cast::pay_free_resolving(g, o, c, "exile")?.ok() {
             continue;
         }
-        g.last_x = 0; // cast free: X is 0
         crate::glog!(g, "    {} casts {} free (Etali)", pname(g, o), cname(g, c));
         let ctx = Ctx { owner: (q != o).then_some(q), ..crate::engine::cast::spell_targets(g, o, c, None) };
-        cast_card(g, o, c, "exile", ctx)?.checked();
+        cast_card(g, o, c, "exile", ctx)?;
     }
     Ok(vec![])
 }
@@ -561,10 +586,9 @@ fn ignite_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym>
             if !crate::engine::cast::pay_free_resolving(g, p, c, "hand")?.ok() {
                 continue;
             }
-            g.last_x = 0;
             crate::glog!(g, "    {} casts {} free (Ignite the Future)", pname(g, p), cname(g, c));
             let ctx = crate::engine::cast::spell_targets(g, p, c, None);
-            cast_card(g, p, c, "hand", ctx)?.checked();
+            cast_card(g, p, c, "hand", ctx)?;
         }
     }
     Ok("gy")
@@ -581,11 +605,8 @@ fn master_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     if !trigger_window(g, o, Some(src), "fabricate 3", None)? || !live(g, src) {
         return Ok(());
     }
-    let pl = g.player(o);
-    let fodder = pl.treasures
-        + pl.clues
-        + pl.foods
-        + pl.perms.iter().filter(|&&x| x != src && live(g, x) && is_artifact(g, x)).count() as u32;
+    let others = crate::engine::values::artifact_perms(g, o).filter(|&x| x != src).count() as u32;
+    let fodder = crate::engine::values::artifact_tokens(g, o) + others;
     if fodder >= 2 {
         repl::put_plus(g, src, 3);
         crate::glog!(g, "    fabricate 3: three +1/+1 counters");
@@ -676,7 +697,7 @@ fn ob_lose(g: &mut Game, src: Src, q: PlayerId, n: i32) -> Res {
         g.perm_mut(src).data.set(DataKey::ObBatch, Val::List(nv));
         return Ok(());
     }
-    let act = TrigAct::Hook { event: Event::LoseLife, call: Call::Life { p: o, n: 0 } };
+    let act = TrigAct::Hook { event: Event::LoseLife, call: Call::Life { p: o, n: 0, first: false } };
     crate::engine::stack::queue_triggers(g, vec![Trigger::new(o, Some(src), act)])?;
     let (w, s) = crate::engine::life::loss_event_key(g);
     g.perm_mut(src).data.set(DataKey::ObBatch, Val::List(vec![Val::Int(w), Val::Int(s), Val::Player(q)]));
@@ -734,6 +755,7 @@ fn ardent_ping(g: &mut Game, src: Src, n: i32) -> Res {
         for q in opps(g, o) {
             lose_life(g, q, 1, Some(o), "triggers", None)?;
         }
+        crate::engine::life::check_state(g)?; // between two of the triggers
     }
     Ok(())
 }
@@ -768,7 +790,7 @@ fn ardent_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> R
     let payoff = ["Prosper, Tome-Bound", "Passionate Archaeologist", "Wild-Magic Sorcerer"]
         .iter()
         .any(|n| on_bf(g, p, n).is_some());
-    if crate::engine::mana::can_pay_spell(g, p, c, &cost, false) && !payoff {
+        if can_pay_price(g, p, c, cost.generic(), cost.pips(), false) && !payoff {
         return Ok(vec![]);
     }
     Ok(vec![plan(2.5, format!("{ARDENT} (warp)"), ardent_warp, c.0 as i64)])
@@ -783,7 +805,7 @@ fn ardent_warp(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !crate::engine::mana::pay_cast(g, p, c, 0, "R")?.ok() {
         return Ok(false);
     }
-    cast_card(g, p, c, "hand", Ctx::default())?.checked();
+    cast_card(g, p, c, "hand", Ctx::default())?;
     let found = g.player(p).perms.iter().copied().find(|&m| g.perm(m).on_bf && g.perm(m).cd == Some(c));
     if let Some(m) = found {
         g.perm_mut(m).data.set(DataKey::Warp, Val::Bool(true));
@@ -854,9 +876,14 @@ fn citadel_ready(g: &Game, p: PlayerId) -> Ready {
     if !top.is_some_and(goes) {
         return no();
     }
+    // each Top cast again taps to draw
+    if crate::engine::repl::would_enter_tapped(g, p, true) {
+        return no();
+    }
     let top_up = on_bf(g, p, TOP).filter(|&t| !g.perm(t).tapped && check::works(g, p, t));
     let top_on_top = g.player(p).library.last().is_some_and(|&x| cname(g, x) == TOP);
-    if g.player(p).library.len() < 15 {
+    // the loop plays from the top: a margin, kept only where an empty library loses
+    if g.player(p).library.len() < 15 && crate::ai::guards::library_reserve(g, p) > 0 {
         return no();
     }
     match top_up {

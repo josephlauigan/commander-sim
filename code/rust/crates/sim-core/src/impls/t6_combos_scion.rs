@@ -24,7 +24,7 @@ use super::combos::{Combo, QUIET, Ready, Step, StepKind, no_keys, no_src, spell_
 use super::t6_combos_godo::{bf, in_hand, in_lib, ok_ready};
 use super::t6_scion::{PRISMARI, SCION, activate, prismari_on, scion_of};
 use crate::engine::cast::{cast_card, castable};
-use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay_spell};
+use crate::engine::mana::{can_pay, can_pay_price, cost_of, pay_price};
 use crate::engine::reserve::{self, Later};
 use crate::flow::Res;
 use crate::ids::{CardId, PermId, PlayerId};
@@ -74,14 +74,12 @@ fn cast_from_hand(g: &mut Game, p: PlayerId, name: &str, ctx: Ctx) -> Res<bool> 
     if !castable(g, p, c, "hand") {
         return Ok(false);
     }
-    let cost = cost_of(g, p, c);
-    if !can_pay_spell(g, p, c, &cost, false) {
+    let (gn, pips) = cost_of(g, p, c).parts();
+    if !can_pay_price(g, p, c, gn, &pips, false) {
         return Ok(false);
     }
-    if !pay_spell(g, p, c, &cost, false)?.checked() {
-        return Ok(false);
-    }
-    cast_card(g, p, c, "hand", ctx).map(crate::engine::cast::CastOutcome::resolved)
+    let pay = |h: &mut Game| pay_price(h, p, c, gn, &pips, false);
+    Ok(crate::engine::cast::cast_held(g, p, c, "hand", "hand", ctx, pay)?.resolved())
 }
 
 /// escape a card of this name with Underworld Breach: its mana cost, and three other graveyard cards exiled (the
@@ -94,10 +92,10 @@ fn escape(g: &mut Game, p: PlayerId, name: &str, ctx: Ctx) -> Res<bool> {
     let cost = cost_of(g, p, c);
     let mut others: Vec<CardId> = g.player(p).gy.iter().copied().filter(|&x| x != c).collect();
     others.sort_by_key(|&x| LINE.contains(&cname(g, x)));
-    if others.len() < 3 || !can_pay_spell(g, p, c, &cost, false) {
+    if others.len() < 3 || !can_pay_price(g, p, c, cost.generic(), cost.pips(), false) {
         return Ok(false);
     }
-    if !pay_spell(g, p, c, &cost, false)?.checked() {
+    if !pay_price(g, p, c, cost.generic(), cost.pips(), false)? {
         return Ok(false);
     }
     for &x in others.iter().take(3) {
@@ -108,7 +106,7 @@ fn escape(g: &mut Game, p: PlayerId, name: &str, ctx: Ctx) -> Res<bool> {
         }
     }
     crate::glog!(g, "  {} escapes {} with Underworld Breach", g.player(p).name, name);
-    cast_card(g, p, c, "escape", ctx).map(crate::engine::cast::CastOutcome::resolved)
+    cast_card(g, p, c, "escape", ctx)
 }
 
 /// from hand if it is there, else escaped from the graveyard
@@ -125,7 +123,7 @@ fn freeze_targets(g: &Game, p: PlayerId) -> Vec<PlayerId> {
     let need = (FUEL + escaping).saturating_sub(fuel(g, p)).div_ceil(3);
     let spare = g.player(p).library.len().saturating_sub(2 * n + 4) / 3; // Manamorphose's draws come out of it
     let mut whom: Vec<PlayerId> = std::iter::repeat_n(p, need.min(spare)).collect();
-    for q in g.opps(p).collect::<Vec<_>>() {
+    for q in crate::engine::values::target_opponents(g, p, crate::cards::Colors::from_letters("U")) {
         whom.extend(std::iter::repeat_n(q, g.player(q).library.len().div_ceil(3)));
     }
     whom.truncate(n); // copies past the list mill the opponent with the fewest cards (Brain Freeze's default)
@@ -140,7 +138,7 @@ fn freeze(g: &mut Game, p: PlayerId) -> Res<bool> {
 /// a mana spell for the next round: Manamorphose while the library can take its draws, else a ritual
 fn mana_round(g: &mut Game, p: PlayerId) -> Res<bool> {
     let draws = freeze_copies(g, p); // Manamorphose's copies: as many as Brain Freeze's
-    if g.player(p).library.len() > draws + 2 && escape(g, p, MANAMORPHOSE, Ctx::default())? {
+    if crate::ai::guards::may_draw_keeping(g, p, draws, draws + 3) && escape(g, p, MANAMORPHOSE, Ctx::default())? {
         return Ok(true);
     }
     for r in RITUALS {
@@ -262,7 +260,8 @@ fn ready_prismari(g: &Game, p: PlayerId) -> Ready {
         return no();
     }
     let from_gy = usize::from(mm_hand.is_none()) + usize::from(in_hand(g, p, BRAIN_FREEZE).is_none());
-    if fuel(g, p) < 3 * from_gy || g.player(p).library.len() < 12 {
+    if fuel(g, p) < 3 * from_gy || g.player(p).library.len() < 12 && crate::ai::guards::library_reserve(g, p) > 0 {
+        // (Brain Freeze mills its caster for the escapes' fuel: a margin, kept only while an empty library loses)
         return no();
     }
     let mg_cost = cost_of(g, p, mm);
@@ -273,10 +272,28 @@ fn ready_prismari(g: &Game, p: PlayerId) -> Ready {
         gn += bg_cost.generic();
         pips.push_str(bg_cost.pips());
     }
-    if !can_pay(g, p, gn, &pips, false) {
+    if !can_pay(g, p, gn, &pips, false) || !loop_reaches(g, p, act) {
         return no();
     }
     ok_ready()
+}
+
+/// whether the loop's mana, fuel and cards last until every opponent's library is empty: the steps played on a copy of
+/// the game in which p's library holds as many plain cards (and Prismari), so no order is read and nothing milled adds
+/// mana, and the opponents hold no cards (they answer at the real steps)
+fn loop_reaches(g: &Game, p: PlayerId, act: bool) -> bool {
+    let Some(plain) = g.db.id("Island") else { return false };
+    let mut c = g.clone();
+    c.log = None;
+    let mut lib = vec![plain; c.player(p).library.len()];
+    if act && let (Some(top), Some(x)) = (lib.last_mut(), g.db.id(PRISMARI)) {
+        *top = x;
+    }
+    c.player_mut(p).library = lib;
+    for q in g.opps(p) {
+        c.player_mut(q).hand.clear();
+    }
+    PRISMARI_STEPS.iter().all(|s| matches!((s.run)(&mut c, p), Ok(true)))
 }
 
 /// the combos of this module (chained after the others by `combos::all`)

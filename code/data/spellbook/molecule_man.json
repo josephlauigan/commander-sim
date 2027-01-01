@@ -1,12 +1,12 @@
 {
   "source": "Commander Spellbook (https://commanderspellbook.com), find-my-combos API (https://backend.commanderspellbook.com/find-my-combos)",
   "credit": "Combo data by Commander Spellbook, https://commanderspellbook.com. Commander Spellbook is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy.",
-  "fetched": "2026-12-22",
+  "fetched": "2026-12-31",
   "deck": "molecule_man",
   "commanders": [
     "Molecule Man"
   ],
-  "request_sha256": "0677727e9abc84a94b1ca76f086321371ed8777cafcf9486ecfbdda751f45435",
+  "request_sha256": "ac8fbe7263f5338756ed2b706a57e459aa292b9ae78a4535aadf9243d7cdbc1c",
   "identity": "C",
   "included": [
     {
@@ -31,9 +31,35 @@
       "requires": [],
       "prerequisites": "",
       "mana": "",
-      "bracket": "R",
+      "bracket": null,
       "legal": true,
-      "popularity": 70582
+      "popularity": 71303
+    },
+    {
+      "id": "4131-4235",
+      "cards": [
+        {
+          "name": "Rings of Brighthearth",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Basalt Monolith",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{2}",
+      "bracket": null,
+      "legal": true,
+      "popularity": 56934
     },
     {
       "id": "985-5078-5705",
@@ -64,9 +90,9 @@
       "requires": [],
       "prerequisites": "",
       "mana": "{1}",
-      "bracket": "E",
+      "bracket": null,
       "legal": true,
-      "popularity": 28782
+      "popularity": 29274
     },
     {
       "id": "985-2604-5078",
@@ -96,9 +122,9 @@
       "requires": [],
       "prerequisites": "",
       "mana": "",
-      "bracket": "E",
+      "bracket": null,
       "legal": true,
-      "popularity": 24891
+      "popularity": 25238
     },
     {
       "id": "5078-5642-5705",
@@ -129,9 +155,9 @@
       "requires": [],
       "prerequisites": "",
       "mana": "{1}",
-      "bracket": "E",
+      "bracket": null,
       "legal": true,
-      "popularity": 18436
+      "popularity": 18771
     },
     {
       "id": "2604-5078-5642",
@@ -161,9 +187,41 @@
       "requires": [],
       "prerequisites": "",
       "mana": "",
-      "bracket": "E",
+      "bracket": null,
       "legal": true,
-      "popularity": 17472
+      "popularity": 17772
+    },
+    {
+      "id": "2585-4235-4547",
+      "cards": [
+        {
+          "name": "Rings of Brighthearth",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Forsaken Monument",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Grim Monolith",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{2}",
+      "bracket": null,
+      "legal": true,
+      "popularity": 8322
     },
     {
       "id": "2034-2143",
@@ -185,9 +243,9 @@
       "requires": [],
       "prerequisites": "",
       "mana": "{4}",
-      "bracket": "E",
+      "bracket": null,
       "legal": true,
-      "popularity": 1344
+      "popularity": 1347
     }
   ],
   "included_by_changing_commanders": [],
@@ -220,40 +278,11 @@
       "requires": [],
       "prerequisites": "",
       "mana": "",
-      "bracket": "E",
+      "bracket": null,
       "legal": true,
-      "popularity": 63134,
+      "popularity": 64032,
       "missing": [
         "Foundry Inspector"
-      ]
-    },
-    {
-      "id": "4131-4235",
-      "cards": [
-        {
-          "name": "Rings of Brighthearth",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Basalt Monolith",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{2}",
-      "bracket": "R",
-      "legal": true,
-      "popularity": 56376,
-      "missing": [
-        "Rings of Brighthearth"
       ]
     },
     {
@@ -284,9 +313,9 @@
       "requires": [],
       "prerequisites": "",
       "mana": "",
-      "bracket": "E",
+      "bracket": null,
       "legal": true,
-      "popularity": 40690,
+      "popularity": 41266,
       "missing": [
         "Cloud Key"
       ]
@@ -319,11 +348,40 @@
       "requires": [],
       "prerequisites": "",
       "mana": "",
-      "bracket": "E",
+      "bracket": null,
       "legal": true,
-      "popularity": 26543,
+      "popularity": 26834,
       "missing": [
         "Jhoira's Familiar"
+      ]
+    },
+    {
+      "id": "181-1571",
+      "cards": [
+        {
+          "name": "Cybermen Squadron",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Blightsteel Colossus",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Each opponent loses the game"
+      ],
+      "requires": [],
+      "prerequisites": "Blightsteel Colossus does not have summoning sickness. Opponents are unable to block creatures you control.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 20220,
+      "missing": [
+        "Cybermen Squadron"
       ]
     },
     {
@@ -354,11 +412,80 @@
       "requires": [],
       "prerequisites": "",
       "mana": "",
-      "bracket": "E",
+      "bracket": null,
       "legal": true,
-      "popularity": 14620,
+      "popularity": 14772,
       "missing": [
         "Semblance Anvil"
+      ]
+    },
+    {
+      "id": "578-2645",
+      "cards": [
+        {
+          "name": "Metalworker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Staff of Domination",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite card draw",
+        "Infinite colorless mana",
+        "Infinite lifegain",
+        "Infinite lifegain triggers",
+        "Infinite mana creatures you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "Metalworker does not have summoning sickness. You have at least three artifact cards in hand.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 13051,
+      "missing": [
+        "Staff of Domination"
+      ]
+    },
+    {
+      "id": "617-4235-4563",
+      "cards": [
+        {
+          "name": "Voltaic Key",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Rings of Brighthearth",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Everflowing Chalice",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite mana artifacts you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "Everflowing Chalice has 4 or more charge counters on it.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 12840,
+      "missing": [
+        "Voltaic Key"
       ]
     },
     {
@@ -389,11 +516,53 @@
       "requires": [],
       "prerequisites": "",
       "mana": "",
-      "bracket": "E",
+      "bracket": null,
       "legal": true,
-      "popularity": 11153,
+      "popularity": 11340,
       "missing": [
         "Foundry Inspector"
+      ]
+    },
+    {
+      "id": "617-1766-4235-4547",
+      "cards": [
+        {
+          "name": "Voltaic Key",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Forsaken Monument",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Rings of Brighthearth",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Thran Dynamo",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite mana artifacts you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 10694,
+      "missing": [
+        "Voltaic Key"
       ]
     },
     {
@@ -418,9 +587,9 @@
       "requires": [],
       "prerequisites": "",
       "mana": "",
-      "bracket": "R",
+      "bracket": null,
       "legal": true,
-      "popularity": 10438,
+      "popularity": 10510,
       "missing": [
         "Mesmeric Orb"
       ]
@@ -453,11 +622,47 @@
       "requires": [],
       "prerequisites": "",
       "mana": "",
-      "bracket": "E",
+      "bracket": null,
       "legal": true,
-      "popularity": 9580,
+      "popularity": 9665,
       "missing": [
         "Helm of Awakening"
+      ]
+    },
+    {
+      "id": "578-617-4235",
+      "cards": [
+        {
+          "name": "Voltaic Key",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Rings of Brighthearth",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Metalworker",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite mana artifacts you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "2 or more artifacts in hand.\nMetalworker does not have summoning sickness.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 9465,
+      "missing": [
+        "Voltaic Key"
       ]
     },
     {
@@ -488,18 +693,18 @@
       "requires": [],
       "prerequisites": "\"Artifact\" chosen with Cloud Key",
       "mana": "",
-      "bracket": "E",
+      "bracket": null,
       "legal": true,
-      "popularity": 8408,
+      "popularity": 8559,
       "missing": [
         "Cloud Key"
       ]
     },
     {
-      "id": "2585-4235-4547",
+      "id": "617-2364-4235-4547",
       "cards": [
         {
-          "name": "Rings of Brighthearth",
+          "name": "Voltaic Key",
           "zones": [
             "B"
           ]
@@ -511,23 +716,30 @@
           ]
         },
         {
-          "name": "Grim Monolith",
+          "name": "Rings of Brighthearth",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mana Vault",
           "zones": [
             "B"
           ]
         }
       ],
       "results": [
-        "Infinite colorless mana"
+        "Infinite colorless mana",
+        "Infinite mana artifacts you control can produce"
       ],
       "requires": [],
       "prerequisites": "",
-      "mana": "{2}",
-      "bracket": "P",
+      "mana": "",
+      "bracket": null,
       "legal": true,
-      "popularity": 8189,
+      "popularity": 7946,
       "missing": [
-        "Rings of Brighthearth"
+        "Voltaic Key"
       ]
     },
     {
@@ -558,9 +770,9 @@
       "requires": [],
       "prerequisites": "",
       "mana": "",
-      "bracket": "E",
+      "bracket": null,
       "legal": true,
-      "popularity": 7609,
+      "popularity": 7711,
       "missing": [
         "Jhoira's Familiar"
       ]
@@ -593,11 +805,40 @@
       "requires": [],
       "prerequisites": "",
       "mana": "",
-      "bracket": "E",
+      "bracket": null,
       "legal": true,
-      "popularity": 5463,
+      "popularity": 5536,
       "missing": [
         "The Immortal Sun"
+      ]
+    },
+    {
+      "id": "1571-3851",
+      "cards": [
+        {
+          "name": "Blightsteel Colossus",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Blade of Selves",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Each opponent loses the game"
+      ],
+      "requires": [],
+      "prerequisites": "Blade of Selves attached to Blightsteel Colossus.\nBlightsteel Colossus does not have summoning sickness.\nOpponents are unable to block and kill your creatures.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 5021,
+      "missing": [
+        "Blade of Selves"
       ]
     },
     {
@@ -628,11 +869,71 @@
       "requires": [],
       "prerequisites": "There is an artifact card exiled with Semblance Anvil.",
       "mana": "",
-      "bracket": "E",
+      "bracket": null,
       "legal": true,
-      "popularity": 4383,
+      "popularity": 4447,
       "missing": [
         "Semblance Anvil"
+      ]
+    },
+    {
+      "id": "578-1978",
+      "cards": [
+        {
+          "name": "Metalworker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Voltaic Construct",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "You have at least two artifact cards in hand.\nMetalworker does not have summoning sickness.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 4212,
+      "missing": [
+        "Voltaic Construct"
+      ]
+    },
+    {
+      "id": "578-7282",
+      "cards": [
+        {
+          "name": "Chrome Dome",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Metalworker",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite copies of artifacts you control with haste",
+        "Infinite creature tokens with haste"
+      ],
+      "requires": [],
+      "prerequisites": "You have three or more artifact cards in hand.",
+      "mana": "{5}",
+      "bracket": null,
+      "legal": true,
+      "popularity": 3379,
+      "missing": [
+        "Chrome Dome"
       ]
     },
     {
@@ -663,9 +964,9 @@
       "requires": [],
       "prerequisites": "",
       "mana": "",
-      "bracket": "E",
+      "bracket": null,
       "legal": true,
-      "popularity": 2792,
+      "popularity": 2826,
       "missing": [
         "The Immortal Sun"
       ]
@@ -692,11 +993,42 @@
       "requires": [],
       "prerequisites": "",
       "mana": "",
-      "bracket": "S",
+      "bracket": null,
       "legal": true,
-      "popularity": 1607,
+      "popularity": 1618,
       "missing": [
         "Crackdown Construct"
+      ]
+    },
+    {
+      "id": "578-2816",
+      "cards": [
+        {
+          "name": "Umbral Mantle",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Metalworker",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinitely large creature until end of turn",
+        "Infinite mana creatures you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "Umbral Mantle attached to Metalworker. Metalworker does not have summoning sickness. You have at least two artifact cards in hand.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 1599,
+      "missing": [
+        "Umbral Mantle"
       ]
     },
     {
@@ -727,11 +1059,41 @@
       "requires": [],
       "prerequisites": "",
       "mana": "",
-      "bracket": "E",
+      "bracket": null,
       "legal": true,
-      "popularity": 1456,
+      "popularity": 1462,
       "missing": [
         "Helm of Awakening"
+      ]
+    },
+    {
+      "id": "152-578",
+      "cards": [
+        {
+          "name": "Metalworker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Cogwork Assembler",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite creature tokens with haste"
+      ],
+      "requires": [],
+      "prerequisites": "You have at least four artifact cards in hand.\nMetalworker does not have summoning sickness.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 1084,
+      "missing": [
+        "Cogwork Assembler"
       ]
     },
     {
@@ -754,83 +1116,11 @@
       "requires": [],
       "prerequisites": "Thornbite Staff attached to Endbringer.\nEndbringer does not have summoning sickness.\nYou have a way to give Endbringer deathtouch.",
       "mana": "",
-      "bracket": "S",
+      "bracket": null,
       "legal": true,
-      "popularity": 574,
+      "popularity": 577,
       "missing": [
         "Thornbite Staff"
-      ]
-    },
-    {
-      "id": "2178-5256-5698",
-      "cards": [
-        {
-          "name": "Ulamog's Dreadsire",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Thornbite Staff",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Altar of Dementia",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite mill",
-        "Infinite self-mill"
-      ],
-      "requires": [],
-      "prerequisites": "Thornbite Staff attached to Ulamog's Dreadsire.\nUlamog's Dreadsire does not have summoning sickness.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 364,
-      "missing": [
-        "Thornbite Staff"
-      ]
-    },
-    {
-      "id": "1692-1965-4547",
-      "cards": [
-        {
-          "name": "Omarthis, Ghostfire Initiate",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Helm of the Host",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Forsaken Monument",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite +1/+1 counters on a creature token with haste",
-        "Infinite +1/+1 counters on a creature"
-      ],
-      "requires": [],
-      "prerequisites": "You have a way to put a +1/+1 counter on a colorless creature you control.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 362,
-      "missing": [
-        "Omarthis, Ghostfire Initiate"
       ]
     },
     {
@@ -853,9 +1143,9 @@
       "requires": [],
       "prerequisites": "",
       "mana": "{4} each turn",
-      "bracket": "S",
+      "bracket": null,
       "legal": true,
-      "popularity": 357,
+      "popularity": 371,
       "missing": [
         "Umbilicus"
       ]
@@ -880,11 +1170,41 @@
       "requires": [],
       "prerequisites": "",
       "mana": "{4} each turn",
-      "bracket": "S",
+      "bracket": null,
       "legal": true,
-      "popularity": 326,
+      "popularity": 331,
       "missing": [
         "Blood Clock"
+      ]
+    },
+    {
+      "id": "578-5200",
+      "cards": [
+        {
+          "name": "Metalworker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Sword of the Paruns",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite mana creatures you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "Metalworker does not have summoning sickness. You have at least two artifact cards in hand.\nSword of the Paruns attached to Metalworker",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 317,
+      "missing": [
+        "Sword of the Paruns"
       ]
     },
     {
@@ -915,46 +1235,11 @@
       "requires": [],
       "prerequisites": "",
       "mana": "",
-      "bracket": "E",
+      "bracket": null,
       "legal": true,
-      "popularity": 307,
+      "popularity": 311,
       "missing": [
         "Stone Calendar"
-      ]
-    },
-    {
-      "id": "2034-2178-5698",
-      "cards": [
-        {
-          "name": "Ulamog's Dreadsire",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Thornbite Staff",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite colorless mana"
-      ],
-      "requires": [],
-      "prerequisites": "Thornbite Staff attached to Ulamog's Dreadsire.\nUlamog's Dreadsire does not have summoning sickness.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 283,
-      "missing": [
-        "Thornbite Staff"
       ]
     },
     {
@@ -977,9 +1262,9 @@
       "requires": [],
       "prerequisites": "You conrtol a nontoken Samurai and/or a nontoken creature with changeling.",
       "mana": "",
-      "bracket": "E",
+      "bracket": null,
       "legal": true,
-      "popularity": 260,
+      "popularity": 261,
       "missing": [
         "Oathkeeper, Takeno's Daisho"
       ]
@@ -1004,11 +1289,47 @@
       "requires": [],
       "prerequisites": "Illusionist's Bracers is attached to Spawnsire of Ulamog.",
       "mana": "{4}",
-      "bracket": "E",
+      "bracket": null,
       "legal": true,
       "popularity": 228,
       "missing": [
         "Illusionist's Bracers"
+      ]
+    },
+    {
+      "id": "3911-4235-4563",
+      "cards": [
+        {
+          "name": "Galvanic Key",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Rings of Brighthearth",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Everflowing Chalice",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite mana artifacts you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "At least six charge counters on Everflowing Chalice.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 177,
+      "missing": [
+        "Galvanic Key"
       ]
     },
     {
@@ -1039,46 +1360,11 @@
       "requires": [],
       "prerequisites": "",
       "mana": "",
-      "bracket": "E",
+      "bracket": null,
       "legal": true,
       "popularity": 160,
       "missing": [
         "Stone Calendar"
-      ]
-    },
-    {
-      "id": "413-2178-5698",
-      "cards": [
-        {
-          "name": "Ulamog's Dreadsire",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Thornbite Staff",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Blasting Station",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite damage"
-      ],
-      "requires": [],
-      "prerequisites": "Thornbite Staff attached to Ulamog's Dreadsire.\nUlamog's Dreadsire does not have summoning sickness.",
-      "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 71,
-      "missing": [
-        "Thornbite Staff"
       ]
     },
     {
@@ -1101,47 +1387,40 @@
       "requires": [],
       "prerequisites": "",
       "mana": "{10} each turn",
-      "bracket": "S",
+      "bracket": null,
       "legal": true,
-      "popularity": 42,
+      "popularity": 43,
       "missing": [
         "Obelisk of Undoing"
       ]
     },
     {
-      "id": "1189-1692-1965",
+      "id": "1261-6717",
       "cards": [
         {
-          "name": "Omarthis, Ghostfire Initiate",
+          "name": "Time Vault",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Helm of the Host",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Eldrazi Monument",
+          "name": "Tezzeret, Cruel Captain",
           "zones": [
             "B"
           ]
         }
       ],
       "results": [
-        "Infinite +1/+1 counters on a creature token with haste",
-        "Infinite +1/+1 counters on a creature"
+        "Infinite turns"
       ],
       "requires": [],
-      "prerequisites": "You have a way to put a +1/+1 counter on a colorless creature you control.",
+      "prerequisites": "",
       "mana": "",
-      "bracket": "E",
-      "legal": true,
-      "popularity": 37,
+      "bracket": null,
+      "legal": false,
+      "popularity": 0,
       "missing": [
-        "Omarthis, Ghostfire Initiate"
+        "Time Vault"
       ]
     }
   ]

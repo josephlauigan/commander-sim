@@ -21,9 +21,7 @@
 
 use crate::cards::{CardDb, Types};
 use crate::engine::cast::cast_card;
-use crate::engine::life::lose_life;
-use crate::engine::mana::{can_pay_cast, pay_cast};
-use crate::engine::mana::{can_pay_spell, cost_of};
+use crate::engine::mana::{can_pay_cast, can_pay_price, cost_of, pay_cast};
 use crate::engine::repl;
 use crate::engine::stack::trigger_window;
 use crate::engine::values::{card_name, epow, etgh, pval};
@@ -79,7 +77,7 @@ pub fn resolved_now(g: &Game, e: PermId) -> i64 {
 }
 
 fn is_artifact(g: &Game, m: PermId) -> bool {
-    g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT))
+    crate::engine::values::ptypes(g, m).has(Types::ARTIFACT)
 }
 
 // ================================================================== the Ring
@@ -174,17 +172,25 @@ fn cloudfin_tokens(g: &mut Game, src: Src, p: PlayerId, toks: &[PermId]) -> Res 
 }
 
 // ================================================================== Defiler of Dreams
-/// c is a blue permanent spell p casts for {U} less by paying 2 life (Defiler of Dreams): the AI pays the life only
-/// with life to spare, and only for a spell with a blue mana symbol in its cost
+/// c is a blue permanent spell the AI casts for {U} less by paying 2 life (Defiler of Dreams): only with life to spare,
+/// and only for a spell with a blue mana symbol in its cost. A person chooses as they pay (`defilers`)
 pub fn defiler_discount(g: &Game, p: PlayerId, c: CardId) -> bool {
+    !crate::human::is_human(g, p)
+        && g.player(p).life >= 15
+        && crate::engine::mana::can_pay_life(g, p, 2)
+        && defilers(g, p, c) > 0
+}
+
+/// how many Defilers of Dreams let p pay 2 life instead of a {U} of c
+pub fn defilers(g: &Game, p: PlayerId, c: CardId) -> usize {
     let d = g.db.get(c);
     if !d.perm || d.land || !d.colors.has('U') || !d.pips.contains('U') || d.kws.iter().any(|k| &**k == "devoid") {
-        return false;
+        return 0;
     }
-    if g.player(p).life < 15 || g.player(p).flag_turn.get(&intern("elrond_warp_cast")) == Some(&g.turn_stamp()) {
-        return false;
+    if g.player(p).flag_turn.get(&intern("elrond_warp_cast")) == Some(&g.turn_stamp()) {
+        return 0;
     }
-    g.player(p).perms.iter().any(|&m| live(g, m) && card_name(g, m) == Some(DEFILER))
+    g.player(p).perms.iter().filter(|&&m| live(g, m) && !g.perm(m).neutered && card_name(g, m) == Some(DEFILER)).count()
 }
 
 /// Whenever you cast a blue permanent spell, draw a card; when it was cast for {U} less, the 2 life is paid with it
@@ -194,9 +200,6 @@ fn defiler_cast(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
     let blue = d.perm && !d.land && d.colors.has('U') && !d.kws.iter().any(|k| &**k == "devoid");
     if caster != o || !blue || !live(g, src) {
         return Ok(());
-    }
-    if defiler_discount(g, o, c) {
-        lose_life(g, o, 2, Some(o), "other", None)?; // the cost paid with the spell, even if the draw is countered
     }
     if trigger_window(g, o, Some(src), "draw a card (blue permanent spell)", Some(3.0))? {
         draw(g, o, 1, false)?;
@@ -212,7 +215,7 @@ pub fn stun(g: &mut Game, m: PermId) {
 }
 
 /// the opposing creature worth tapping and stunning: the one that blocks or attacks best, untapped
-fn stun_target(g: &Game, p: PlayerId) -> Option<PermId> {
+pub(crate) fn stun_target(g: &Game, p: PlayerId) -> Option<PermId> {
     super::common::best_opp_creature(g, p, |m| !g.perm(m).tapped)
         .or_else(|| super::common::best_opp_creature(g, p, |_| true))
 }
@@ -251,7 +254,8 @@ fn virtuoso_cast(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
 /// own, or the best untapped creature an opponent controls.)
 fn wit_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
     let t = ctx.target.filter(|&t| live(g, t) && g.is_creature(t) && !crate::engine::values::untargetable(g, t));
-    if let Some(t) = t.or_else(|| stun_target(g, p)) {
+    let t = if ctx.target.is_some() { t } else { stun_target(g, p) };
+    if let Some(t) = t {
         if !crate::engine::ward::pay_ward(g, p, t)? {
             return Ok("gy"); // (a ward countered the spell: no card either)
         }
@@ -615,7 +619,7 @@ fn warp_hand(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Ve
         return Ok(vec![]);
     }
     let cost = cost_of(g, p, c);
-    let full = can_pay_spell(g, p, c, &cost, false);
+    let full = can_pay_price(g, p, c, cost.generic(), cost.pips(), false);
     let second = elrond_of(g, p).is_some_and(|e| resolved_now(g, e) == 1);
     if !((!full && !post) || second) {
         return Ok(vec![]);
@@ -637,7 +641,7 @@ fn warp_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     g.player_mut(p).flag_turn.insert(intern("elrond_warp_cast"), st);
     let r = cast_card(g, p, c, "hand", Ctx::default());
     g.player_mut(p).flag_turn.shift_remove(&intern("elrond_warp_cast"));
-    r?.checked();
+    r?;
     let found = g.player(p).perms.iter().copied().find(|&m| g.perm(m).on_bf && g.perm(m).cd == Some(c));
     if let Some(m) = found {
         g.perm_mut(m).data.set(DataKey::Warp, Val::Bool(true));

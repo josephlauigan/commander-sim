@@ -1,4 +1,4 @@
-//! Wasteland and Umezawa's Jitte (the jin_gitaxias deck's two cards with no record; impls/kr_model.rs). Every expectation
+//! Wasteland and Umezawa's Jitte (the Jin-Gitaxias deck's, seat `jin_gitaxias_retired`, two cards with no record; impls/kr_model.rs). Every expectation
 //! follows the Oracle text:
 //!
 //! Wasteland: {T}: Add {C}. / {T}, Sacrifice this land: Destroy target nonbasic land.
@@ -18,7 +18,7 @@ use sim_core::engine::zones::{self, Tokens};
 use sim_core::engine::{combat, life};
 use sim_core::hooks::{Action, Opt};
 use sim_core::human::human::abilities_of;
-use sim_core::impls::kr_model::{JITTE, WASTELAND, counters, pair_steps};
+use sim_core::impls::kr_model::{JITTE, WASTELAND, counters};
 use sim_core::state::{DataKey, Step, Val};
 use sim_core::testkit::parts;
 
@@ -357,27 +357,6 @@ fn combat_damage_to_a_planeswalker_triggers_it() {
     assert_eq!(g.perm(w).loyalty, Some(loyalty - 2), "the damage went to the planeswalker");
     assert_eq!(g.player(P1).life, life);
     assert_eq!(counters(&g, j), 2);
-}
-
-#[test]
-fn pair_steps_follow_the_damage_steps() {
-    // (hits, kills, first strike, double strike) of each creature
-    let plain = (true, false, false, false);
-    let lethal = (true, true, false, false);
-    // two ordinary creatures trade: one regular step each
-    assert_eq!(pair_steps(lethal, lethal), (1, 1));
-    // a first striker that kills: the other never deals damage
-    assert_eq!(pair_steps((true, true, true, false), lethal), (1, 0));
-    // both first strike: both deal, both once (first strikers deal no second-step damage)
-    assert_eq!(pair_steps((true, true, true, false), (true, true, true, false)), (1, 1));
-    // a double striker against something it does not kill and that does not kill it: two steps; the other, one
-    assert_eq!(pair_steps((true, false, true, true), plain), (2, 1));
-    // a double striker whose first hit kills: nothing left for its second step
-    assert_eq!(pair_steps((true, true, true, true), plain), (1, 0));
-    // a creature that deals no damage triggers nothing
-    assert_eq!(pair_steps((false, false, false, false), plain), (0, 1));
-    // damage that is prevented is not dealt
-    assert_eq!(pair_steps(plain, (false, false, false, false)), (1, 0));
 }
 
 #[test]

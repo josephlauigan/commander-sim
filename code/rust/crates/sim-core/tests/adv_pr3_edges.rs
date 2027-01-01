@@ -421,7 +421,8 @@ fn land_ai_life_thirteen_fourteen_boundary_is_shared() {
         for life in [13, 14] {
             let mut g = game();
             g.player_mut(P0).life = life;
-            hand(&mut g, P0, &["Dark Ritual"]); // the new land enables a one-mana play
+            // the new land enables a one-mana play, of its colour
+            hand(&mut g, P0, &[if name == FELL { "Dark Ritual" } else { "Mother of Runes" }]);
             let l = land_play(&mut g, name);
             assert_eq!(g.player(P0).life, if life == 14 { 11 } else { 13 }, "{name}, {life}");
             assert_eq!(g.perm(l).tapped, life == 13, "{name}, {life}");
@@ -826,6 +827,7 @@ fn land_ordinary_pay_land_still_uses_original_none_arm() {
     let mut g = game();
     let c = hand(&mut g, P0, &["Steam Vents"])[0];
     g.player_mut(P0).hand.clear();
+    hand(&mut g, P0, &["Opt"]); // something the untapped land lets P0 cast
     turn::play_land_card(&mut g, P0, c, "plays").unwrap();
     let l = g.player(P0).lands[0];
     assert!(!g.perm(l).tapped);
@@ -856,12 +858,12 @@ fn land_type_and_mana_color_readers_obey_leyline_and_blood_moon() {
     let ley = perm(&mut g, P0, "Leyline of the Guildpact");
     let l = as_land(&mut g, "Hydroelectric Specimen // Hydroelectric Laboratory");
     assert_eq!(chars::land_types(&g, l), Colors::from_letters("WUBRG"));
-    assert_eq!(sim_core::engine::mana::land_colors_now(&g, P0, l), Colors::from_letters("WUBRG"));
+    assert_eq!(sim_core::engine::mana::land_colors_with_board(&g, P0, l), Colors::from_letters("WUBRG"));
     zones::exile_perm(&mut g, ley).unwrap();
-    assert_eq!(sim_core::engine::mana::land_colors_now(&g, P0, l), Colors::from_letters("U"));
+    assert_eq!(sim_core::engine::mana::land_colors_with_board(&g, P0, l), Colors::from_letters("U"));
     perm(&mut g, P1, "Blood Moon");
     assert_eq!(chars::land_types(&g, l), Colors::from_letters("R"));
-    assert_eq!(sim_core::engine::mana::land_colors_now(&g, P0, l), Colors::from_letters("R"));
+    assert_eq!(sim_core::engine::mana::land_colors_with_board(&g, P0, l), Colors::from_letters("R"));
 }
 
 // Tinybones says "lose 1 life", not damage (CR 119.3 / 120.3); Solitary Confinement prevents damage only.

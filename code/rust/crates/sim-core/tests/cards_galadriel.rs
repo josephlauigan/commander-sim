@@ -228,9 +228,9 @@ fn secluded_courtyard_colours_only_for_the_type() {
     let l = g.add_land(P0, cd, false);
     g.perm_mut(l).data.set(DataKey::Ctype, Val::Str("elf"));
     g.pay_for = Some(card(&g, "Llanowar Elves"));
-    assert!(mana::land_colors_now(&g, P0, l).has('G'));
+    assert!(mana::land_colors_with_board(&g, P0, l).has('G'));
     g.pay_for = Some(card(&g, "Counterspell"));
-    assert!(mana::land_colors_now(&g, P0, l).is_empty());
+    assert!(mana::land_colors_with_board(&g, P0, l).is_empty());
     g.pay_for = None;
 }
 

@@ -58,7 +58,7 @@ fn cast_free(g: &mut Game, p: PlayerId, name: &str, zone: sim_core::sym::Sym) {
     } else {
         g.player_mut(p).exile.push(c);
     }
-    assert!(cast::cast_card(g, p, c, zone, Ctx::default()).map(sim_core::engine::cast::CastOutcome::resolved).unwrap());
+    assert!(cast::cast_card(g, p, c, zone, Ctx::default()).unwrap());
 }
 
 #[test]
@@ -485,7 +485,6 @@ fn kambal_countered_spell_still_triggers() {
     let c = hand(&mut g, P1, &["Sol Ring"])[0];
     assert!(
         !cast::cast_card(&mut g, P1, c, "hand", Ctx::default())
-            .map(sim_core::engine::cast::CastOutcome::resolved)
             .unwrap(),
         "Sol Ring countered: {:?}",
         h.asked().iter().map(|r| &r.prompt).collect::<Vec<_>>()
@@ -512,13 +511,11 @@ fn yoshimaru_partner_command_zone_casts() {
     g.player_mut(P0).set_partner(Some(tymna));
     assert!(
         cast::cast_card(&mut g, P0, y, "cmd", Ctx::default())
-            .map(sim_core::engine::cast::CastOutcome::resolved)
             .unwrap()
     );
     let yp = g.player(P0).perms.iter().copied().find(|&m| g.perm(m).cd == Some(y)).unwrap();
     assert!(
         cast::cast_card(&mut g, P0, tymna, "cmd", Ctx::default())
-            .map(sim_core::engine::cast::CastOutcome::resolved)
             .unwrap()
     );
     assert_eq!(g.perm(yp).plus, 1);
@@ -610,6 +607,13 @@ fn kambal_gain_still_happens_when_opponent_loses_game() {
     let mut g = tbl();
     perm(&mut g, P0, "Kambal, Consul of Allocation");
     g.player_mut(P1).life = 1;
+    // (P1 is a person: the AI does not cast a spell that Kambal would take its last life for)
+    g.humans.add(
+        P1,
+        std::sync::Arc::new(ScriptHuman::from_fn(|r| {
+            if r.kind == "priority" { Answer::Action(json!({"do":"pass"})) } else { Answer::Decline }
+        })),
+    );
     let c = hand(&mut g, P1, &["Sol Ring"])[0];
     let _ = cast::cast_card(&mut g, P1, c, "hand", Ctx::default()).unwrap();
     assert!(!g.player(P1).alive);
@@ -1129,7 +1133,7 @@ mod round4 {
             assert_eq!((chars::power(&g, m), chars::toughness(&g, m)), (3, 3));
             // flying is not checked: under Blood Moon the copy exception's flying should be lost (CR 305.7, 707.9b), but the
             // engine keeps it (engine/turn.rs:440, combat.rs:132), an inherited Astral Dragon ticket
-            assert_eq!(sim_core::engine::mana::land_colors_now(&g, P0, m), Colors::from_letters("R"));
+            assert_eq!(sim_core::engine::mana::land_colors_with_board(&g, P0, m), Colors::from_letters("R"));
         }
     }
 
@@ -1161,7 +1165,7 @@ mod round4 {
         human(&mut g, P0, |_| Some(1));
         let l = meadow(&mut g);
         zones::leave(&mut g, moon).unwrap();
-        assert_eq!(sim_core::engine::mana::land_colors_now(&g, P0, l), Colors::from_letters("W"));
+        assert_eq!(sim_core::engine::mana::land_colors_with_board(&g, P0, l), Colors::from_letters("W"));
         assert!(!g.is_creature(l));
         assert_eq!(chars::colors(&g, l), Colors::NONE);
     }

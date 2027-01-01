@@ -34,6 +34,8 @@ pub struct Info {
     /// the game waits on a decision now (a one-player game can be saved)
     pub waiting: bool,
     pub finished: bool,
+    /// the game thread stopped with an error; diagnostic saves remain available
+    pub failed: bool,
 }
 
 impl Info {
@@ -52,8 +54,37 @@ pub trait SessionApi: Send + Sync {
     fn start(&self);
     /// give the waiting decision of `seat` its answer
     fn answer(&self, seat: &str, value: Value);
+    /// `answer`, only if the decision waiting is still the one whose request event carried `ask`: false, and nothing
+    /// answered, when it is not (a rewind or a Quit has taken it back)
+    fn answer_ask(&self, seat: &str, _ask: u64, value: Value) -> bool {
+        self.answer(seat, value);
+        true
+    }
+    /// how often the game has been rewound or ended: what was worked out before a change is of a game that is gone
+    fn generation(&self) -> u64 {
+        0
+    }
+    /// a rewind is under way or its answers are still being replayed: no other can be asked for yet
+    fn busy(&self) -> bool {
+        false
+    }
     /// `None`, or why not
     fn undo(&self, n: i64, seat: &str) -> Option<String>;
+    /// A proposal pins the answer index and the history generation, never a relative Undo count.
+    fn rewind_to(&self, target: usize, generation: u64, what: &str, n: &Value, seat: &str) -> Option<String> {
+        if self.generation() != generation {
+            return Some("That decision no longer exists.".into());
+        }
+        if what == "undo" {
+            let seats = self.answer_seats();
+            if seats.get(target).is_none_or(|s| s != seat) {
+                return Some("That decision no longer exists.".into());
+            }
+            self.undo(seats[target..].iter().filter(|s| s.as_str() == seat).count() as i64, seat)
+        } else {
+            self.try_it(n, seat)
+        }
+    }
     fn try_it(&self, n: &Value, seat: &str) -> Option<String>;
     /// where Undo of seat's last n answers rewinds to, or None
     fn undo_point(&self, n: i64, seat: &str) -> Option<usize>;

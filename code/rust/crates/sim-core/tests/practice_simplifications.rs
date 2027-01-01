@@ -128,7 +128,6 @@ fn urzas_counterspell_is_held_for_a_spell_and_the_permission_ends_with_the_turn(
     g.active = Some(P1);
     let titan = hand(&mut g, P1, &["Grave Titan"])[0];
     let resolved = sim_core::engine::cast::cast_card(&mut g, P1, titan, "hand", Ctx::default())
-        .map(sim_core::engine::cast::CastOutcome::resolved)
         .unwrap_or(true);
     assert!(!resolved, "countered: {:?}", h.told());
     assert!(!has_perm(&g, P1, "Grave Titan"));

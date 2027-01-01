@@ -40,14 +40,14 @@ fn run(g: &mut Game, p: PlayerId, o: &Opt) -> bool {
 
 fn cast_free(g: &mut Game, p: PlayerId, name: &str, ctx: Ctx) -> bool {
     let c = hand(g, p, &[name])[0];
-    cast::cast_card(g, p, c, "hand", ctx).map(sim_core::engine::cast::CastOutcome::resolved).unwrap()
+    cast::cast_card(g, p, c, "hand", ctx).unwrap()
 }
 
 /// a cast for the card's cost: `cast_free` with the payment recorded
 fn cast_paid(g: &mut Game, p: PlayerId, name: &str, ctx: Ctx) -> bool {
     let c = hand(g, p, &[name])[0];
     (g.mana_spent, g.mana_colored) = (g.db.get(c).cmc, true);
-    cast::cast_card(g, p, c, "hand", ctx).map(sim_core::engine::cast::CastOutcome::resolved).unwrap()
+    cast::cast_card(g, p, c, "hand", ctx).unwrap()
 }
 
 fn on(g: &Game, m: PermId) -> bool {
@@ -945,7 +945,7 @@ fn apostle_blessing_pays_two_life_without_white_mana() {
     g.perm_mut(k).is_cmd = true;
     hand(&mut g, P0, &["Apostle's Blessing"]);
     let bolt = card(&g, "Lightning Bolt");
-    removal::apply_removal(&mut g, Some(P1), k, "dmg3", Some(bolt)).unwrap();
+    removal::apply_removal(&mut g, Some(P1), k, "dmg4", Some(bolt)).unwrap(); // (lethal on the 4/4)
     assert!(on(&g, k));
     assert!(values::protected_from(&g, k, Colors::from_letters("R")));
     assert_eq!(g.player(P0).life, 38);
@@ -1212,7 +1212,7 @@ fn gut_shot_deals_one_damage_to_a_player_too() {
     parts::pay(&mut g, P0, 0, "R", false).unwrap();
     let mut ctx = Ctx::default();
     ctx.face = Some(P1);
-    assert!(cast::cast_card(&mut g, P0, c, "hand", ctx).map(sim_core::engine::cast::CastOutcome::resolved).unwrap());
+    assert!(cast::cast_card(&mut g, P0, c, "hand", ctx).unwrap());
     assert_eq!(g.player(P1).life, 39);
 }
 
@@ -1227,7 +1227,6 @@ fn white_suns_twilight_gains_x_life_and_makes_x_toxic_mites_that_cannot_block() 
     let c = hand(&mut g, P0, &["White Sun's Twilight"])[0];
     assert!(
         cast::cast_card(&mut g, P0, c, "hand", Ctx { x: 3, ..Ctx::default() })
-            .map(sim_core::engine::cast::CastOutcome::resolved)
             .unwrap()
     );
     assert_eq!(g.player(P0).life, 23);
@@ -1254,7 +1253,6 @@ fn white_suns_twilight_with_x_five_destroys_all_other_creatures() {
     let c = hand(&mut g, P0, &["White Sun's Twilight"])[0];
     assert!(
         cast::cast_card(&mut g, P0, c, "hand", Ctx { x: 5, ..Ctx::default() })
-            .map(sim_core::engine::cast::CastOutcome::resolved)
             .unwrap()
     );
     assert!(!on(&g, mine) && !on(&g, theirs) && !on(&g, theirs2));
@@ -1266,7 +1264,6 @@ fn white_suns_twilight_with_x_five_destroys_all_other_creatures() {
     let c = hand(&mut g, P0, &["White Sun's Twilight"])[0];
     assert!(
         cast::cast_card(&mut g, P0, c, "hand", Ctx { x: 4, ..Ctx::default() })
-            .map(sim_core::engine::cast::CastOutcome::resolved)
             .unwrap()
     );
     assert!(on(&g, theirs));

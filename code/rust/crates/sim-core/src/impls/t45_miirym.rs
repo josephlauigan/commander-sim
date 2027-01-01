@@ -23,16 +23,15 @@
 use crate::ai::brain::{Situation, card_utility, do_cast_with};
 use crate::cards::{CardDb, Types};
 use crate::engine::cast::castable;
-use crate::engine::mana::{can_pay_spell, cost_of};
-use crate::engine::removal::apply_removal;
+use crate::engine::mana::{can_pay_price, cost_of};
 use crate::engine::repl;
 use crate::engine::stack::trigger_window;
-use crate::engine::values::{card_name, epow, etgh, has_type, pval, untargetable};
+use crate::engine::values::{card_name, epow, etgh, has_type, indestructible, pval, untargetable};
 use crate::engine::zones::{draw, enter_token_copy_with, max_by};
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
-use crate::impls::combos::{Combo, Ready};
+use crate::impls::combos::{Combo, Kill, Ready, can_kill};
 use crate::impls::lands::{can_pay_without, pay_without, sac_land};
 use crate::impls::line_check::{self as check, Takes};
 use crate::impls::t45_urdragon::dragon_card;
@@ -203,7 +202,7 @@ pub fn champion_hit(g: &mut Game, p: PlayerId, n: i32) -> Res {
 // ================================================================== Earthquake Dragon
 /// the total mana value of the Dragons p controls (a token copy has its card's; other tokens 0)
 fn dragons_mv(g: &Game, p: PlayerId) -> i32 {
-    dragons_of(g, p).into_iter().filter_map(|m| g.perm(m).cd).map(|c| g.db.get(c).cmc as i32).sum()
+    dragons_of(g, p).into_iter().map(|m| crate::engine::values::mv_of(g, m) as i32).sum()
 }
 
 /// This spell costs {X} less to cast, where X is the total mana value of Dragons you control
@@ -225,25 +224,41 @@ fn earthquake_gy(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Re
     Ok(vec![Opt {
         utility: 1.5,
         label: format!("{EARTHQUAKE}: back to hand"),
-        act: Some(Action::Plan { f: earthquake_go, arg: c.0 as i64 }),
+        act: Some(Action::Use { how: crate::hooks::CardUse::Ability, f: earthquake_go, arg: c.0 as i64 }),
     }])
 }
 
-fn earthquake_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
+pub(crate) fn earthquake_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    let Some(l) = crate::impls::t3_korvold::worst_land(g, p) else { return Ok(false) };
+    let land = if crate::human::is_human(g, p) {
+        // which land to sacrifice is theirs
+        let lands: Vec<PermId> =
+            g.player(p).lands.clone().into_iter().filter(|&l| can_pay_without(g, p, l, 2, "G")).collect();
+        if !lands.is_empty() && g.player(p).gy.contains(&c) {
+            let prompt = "Earthquake Dragon: sacrifice which land?";
+            let Some(l) = crate::human::cards::pick_perm(g, p, "choose", prompt, &lands, Some("cancel"))? else {
+                return Ok(true);
+            };
+            Some(l)
+        } else {
+            None
+        }
+    } else {
+        crate::impls::t3_korvold::worst_land(g, p)
+    };
+    let Some(l) = land else { return Ok(false) };
     if !g.player(p).gy.contains(&c) || !pay_without(g, p, l, 2, "G")? {
         return Ok(false);
     }
     sac_land(g, p, l)?;
-    if crate::engine::stack::ability_window_card(g, p, c, "return it to hand", None, None)? {
+    crate::engine::stack::ability_run(g, p, None, Some(c), "return it to hand", None, None, |g| {
         let gy = &mut g.player_mut(p).gy;
-        if let Some(i) = gy.iter().position(|&x| x == c) {
-            gy.remove(i);
-            g.player_mut(p).hand.push(c);
-            crate::glog!(g, "  {} returns {} to hand", g.player(p).name, EARTHQUAKE);
-        }
-    }
+        let Some(i) = gy.iter().position(|&x| x == c) else { return Ok(()) };
+        gy.remove(i);
+        g.player_mut(p).hand.push(c);
+        crate::glog!(g, "  {} returns {} to hand", g.player(p).name, EARTHQUAKE);
+        Ok(())
+    })?;
     Ok(true)
 }
 
@@ -262,7 +277,7 @@ fn korlessa_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> 
     let Some(u) = card_utility(g, p, &s, top) else { return Ok(vec![]) };
     let cost = cost_of(g, p, top);
     g.pay_for = Some(top);
-    let ok = can_pay_spell(g, p, top, &cost, false) && (!g.cast_checks() || castable(g, p, top, "lib"));
+    let ok = can_pay_price(g, p, top, cost.generic(), cost.pips(), false) && (!g.cast_checks() || castable(g, p, top, "lib"));
     g.pay_for = None;
     if !ok {
         return Ok(vec![]);
@@ -316,26 +331,45 @@ fn wrathfuls_for(g: &Game, m: PermId) -> usize {
     named(g, owner(g, m), WRATHFUL).into_iter().map(|w| 1 + crate::engine::stack::extra_for(g, w)).sum()
 }
 
+/// the opponent of `faces` that n damage kills: the one with the most life that still dies
+fn wrathful_kill(
+    g: &Game,
+    p: PlayerId,
+    faces: &[PlayerId],
+    life: &dyn Fn(PlayerId) -> i32,
+    n: &dyn Fn(PlayerId) -> i32,
+) -> Option<PlayerId> {
+    let lethal: Vec<PlayerId> =
+        faces.iter().copied().filter(|&q| life(q) <= n(q) && can_kill(g, p, q, Kill::Damage)).collect();
+    // (under Phyrexian Unlife the hit that takes the last life does not take q out: at 0 or less the damage is poison.
+    // A player this hit takes out goes first)
+    let out: Vec<PlayerId> = lethal
+        .iter()
+        .copied()
+        .filter(|&q| {
+            !crate::impls::tymna_cards::unlife(g, q)
+                || life(q) <= 0 && n(q) >= 10i32.saturating_sub(g.player(q).poison as i32)
+        })
+        .collect();
+    max_by(&out, |q| life(q) as f64).or_else(|| max_by(&lethal, |q| life(q) as f64))
+}
+
 /// p's Dragon deals n damage to any target that isn't a Dragon: an opponent it kills (the one with the most life
 /// that still dies), else the best non-Dragon creature it kills, else the opponent with the least life
-pub fn wrathful_deal(g: &mut Game, p: PlayerId, n: i32) -> Res {
+pub fn wrathful_deal(g: &mut Game, p: PlayerId, from: Option<PermId>, n: i32) -> Res {
     if n <= 0 || g.over || !g.player(p).alive {
         return Ok(());
     }
-    let mult = crate::engine::combat::fiery(g, p); // Twinflame Tyrant, if it is still there
+    // what it comes to against q, after the multipliers that are still there
+    let dealt = |g: &Game, q: PlayerId| crate::engine::damage::amount(g, Some(p), from, q, n);
     let opps: Vec<PlayerId> = g.opps(p).collect();
     let mut faces = crate::engine::choice::target_opps(g, p);
     faces.retain(|&q| !crate::engine::life::prevents_damage(g, q, Some(p)));
-    // (lethal: a player this damage can take out, not one who can't lose)
-    let lethal: Vec<PlayerId> = faces
-        .iter()
-        .copied()
-        .filter(|&q| check::damage_to_kill(g, q) <= n.saturating_mul(mult))
-        .filter(|&q| crate::impls::combos::can_kill(g, p, q, crate::impls::combos::Kill::Damage))
-        .collect();
-    if let Some(q) = max_by(&lethal, |q| g.player(q).life as f64) {
+    if let Some(q) = wrathful_kill(g, p, &faces, &|q| g.player(q).life, &|q| dealt(g, q)) {
         crate::glog!(g, "    Wrathful Red Dragon: {} damage to {}", n, g.player(q).name);
+        let prev = std::mem::replace(&mut g.damage_src, from);
         crate::engine::life::lose_life(g, q, n, Some(p), "triggers", None)?;
+        g.damage_src = prev;
         return crate::engine::life::check_state(g);
     }
     let tg: Vec<PermId> = opps
@@ -347,16 +381,22 @@ pub fn wrathful_deal(g: &mut Game, p: PlayerId, n: i32) -> Res {
                 && !has_type(g, m, "dragon")
                 && !untargetable(g, m)
                 && !repl::no_damage(g, m)
-                && etgh(g, m) <= n.saturating_mul(mult)
+                && !indestructible(g, m)
+                && etgh(g, m) <= dealt(g, g.perm(m).owner)
         })
         .collect();
     if let Some(b) = max_by(&tg, |m| pval(g, m)).filter(|&b| pval(g, b) >= 3.0) {
         crate::glog!(g, "    Wrathful Red Dragon: {} damage to {}", n, g.perm(b).name);
-        return apply_removal(g, Some(p), b, &format!("dmg{}", n.saturating_mul(mult)), None);
+        return crate::engine::life::removal_damage(g, p, from, b, n, None).map(|_| ());
     }
-    if let Some(q) = crate::engine::zones::min_by(&faces, |q| g.player(q).life as f64) {
+    // damage that wears down an opponent who can die, the lowest life first
+    let can: Vec<PlayerId> = faces.iter().copied().filter(|&q| can_kill(g, p, q, Kill::Damage)).collect();
+    let rest = if can.is_empty() { &faces } else { &can };
+    if let Some(q) = crate::engine::life::lowest_face(g, rest) {
         crate::glog!(g, "    Wrathful Red Dragon: {} damage to {}", n, g.player(q).name);
+        let prev = std::mem::replace(&mut g.damage_src, from);
         crate::engine::life::lose_life(g, q, n, Some(p), "triggers", None)?;
+        g.damage_src = prev;
         crate::engine::life::check_state(g)?;
     }
     Ok(())
@@ -371,7 +411,7 @@ pub fn wrathful_damaged(g: &mut Game, m: PermId, n: i32) -> Res {
     }
     let p = owner(g, m);
     for _ in 0..k {
-        wrathful_deal(g, p, n)?;
+        wrathful_deal(g, p, Some(m), n)?;
     }
     Ok(())
 }
@@ -394,7 +434,7 @@ pub fn wrathful_wipe(g: &Game, n: i32) -> Vec<(PlayerId, i32)> {
 /// after the wipe: the Wrathful triggers resolve (`wrathful_wipe`)
 pub fn wrathful_after_wipe(g: &mut Game, pending: Vec<(PlayerId, i32)>) -> Res {
     for (p, n) in pending {
-        wrathful_deal(g, p, n)?;
+        wrathful_deal(g, p, None, n)?;
     }
     Ok(())
 }
@@ -416,20 +456,46 @@ pub fn chunks_kill(lives: &mut [i32], chunks: usize, n: i32) -> usize {
     dead
 }
 
-/// the opponents the Dragons' 13-damage hits (one target each) kill, the lowest life first
+/// the opponents the Dragons' 13-damage hits (one target each) kill, each aimed as `wrathful_deal` aims it
 fn act_takes(g: &Game, p: PlayerId) -> Takes {
-    let mut left = wrathful_wipe(g, 13).into_iter().filter(|x| x.0 == p).count();
-    let mut opps = check::pinged(g, p).who;
-    opps.sort_by_key(|&q| check::damage_to_kill(g, q));
-    opps.retain(|&q| {
-        let need = ((check::damage_to_kill(g, q) + 12) / 13) as usize;
-        let dies = need <= left;
-        if dies {
-            left -= need;
+    let hits = wrathful_wipe(g, 13).into_iter().filter(|x| x.0 == p).count();
+    // the triggers resolve after the wipe's creatures have died: a Platinum Angel or a Shalai of an opponent is gone by
+    // then, and protects nobody (the dead are taken out of a copy of the board)
+    let mut c = g.clone();
+    c.log = None;
+    let dies: Vec<PermId> = c
+        .players
+        .iter()
+        .filter(|q| q.alive)
+        .flat_map(|q| q.perms.iter().copied())
+        .filter(|&m| g.is_creature(m) && !indestructible(g, m) && !repl::no_damage(g, m) && etgh(g, m) <= 13)
+        .collect();
+    for m in dies {
+        c.perm_mut(m).phased = true;
+    }
+    c.bf_ver += 1;
+    let g = &c;
+    let mut left: Vec<(PlayerId, i32)> = check::pinged(g, p).who.iter().map(|&q| (q, g.player(q).life)).collect();
+    let mut dead = vec![];
+    for _ in 0..hits {
+        let faces: Vec<PlayerId> = left.iter().map(|x| x.0).collect();
+        let life = |q: PlayerId| left.iter().find(|x| x.0 == q).map_or(0, |x| x.1);
+        let dealt = |q: PlayerId| crate::engine::damage::amount(g, Some(p), None, q, 13);
+        if let Some(q) = wrathful_kill(g, p, &faces, &life, &dealt) {
+            // (Phyrexian Unlife: the hit that takes the last life is not the one that takes q out)
+            if life(q) > 0 && crate::impls::tymna_cards::unlife(g, q) {
+                left.iter_mut().filter(|x| x.0 == q).for_each(|x| x.1 -= dealt(q));
+            } else {
+                left.retain(|x| x.0 != q);
+                dead.push(q);
+            }
+        } else if let Some(q) = crate::engine::zones::min_by(&faces, |q| life(q) as f64) {
+            left.iter_mut().filter(|x| x.0 == q).for_each(|x| x.1 -= dealt(q));
         }
-        dies
-    });
-    Takes::life(opps)
+    }
+    let mut takes = check::pinged(g, p);
+    takes.who = dead;
+    takes
 }
 
 /// Wrathful Red Dragon on the battlefield and Blasphemous Act castable from hand: 13 damage per Dragon of yours (per
@@ -437,8 +503,8 @@ fn act_takes(g: &Game, p: PlayerId) -> Takes {
 fn act_ready(g: &Game, p: PlayerId) -> Ready {
     let ws = named(g, p, WRATHFUL);
     let Some(act) = g.db.id(ACT).filter(|c| g.player(p).hand.contains(c)) else { return (false, vec![], vec![]) };
-    let cost = cost_of(g, p, act);
-    if ws.is_empty() || !castable(g, p, act, "hand") || !can_pay_spell(g, p, act, &cost, false) {
+    let (gn, pips) = cost_of(g, p, act).parts();
+    if ws.is_empty() || !castable(g, p, act, "hand") || !can_pay_price(g, p, act, gn, &pips, false) {
         return (false, vec![], vec![]);
     }
     if act_takes(g, p).is_empty() {

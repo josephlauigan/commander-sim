@@ -52,11 +52,19 @@ pub(crate) fn stat(f: impl FnOnce(&mut Stats)) {
     STATS.with(|s| f(&mut s.borrow_mut()));
 }
 
+/// p cast an extra turn that ends in a loss after playing it out (Warrior's Oath) and these are the turns it played out:
+/// p's choices are its first ones there (no look-ahead, no sampling), so that the game goes as the play-out did
+pub fn on_played_out_turns(g: &Game, p: PlayerId) -> bool {
+    g.player(p).played_out && (g.doomed_turn == Some(p) || g.extra_turns.contains(&(p, true)))
+}
+
 /// search.enabled: does p decide by look-ahead here?
 pub fn enabled(g: &mut Game, p: PlayerId) -> bool {
-    let _ = p;
     if g.in_search || g.settings.ai != AiMode::Lookahead {
         return false;
+    }
+    if on_played_out_turns(g, p) {
+        return false; // the play-out that chose them has no look-ahead
     }
     let s = &g.settings.search;
     if g.players.iter().map(|q| q.perms.len()).sum::<usize>() > s.board_limit {
@@ -114,23 +122,62 @@ pub fn clone(g: &mut Game) -> Game {
     g.log = log;
     g.audit = audit; // --- ai-audit
     g.probe_audit = probe_audit;
-    // A playout owns a new call stack: no Visitor driver is running in the copy.
-    for p in &mut g2.players {
-        p.visitor_busy = false;
-        p.visitor_pending = 0;
-    }
-    g2.cur_cast = None;
-    g2.resolving = 0;
-    g2.trig_probe = false;
-    g2.trig_current = None; // pending triggers come along (play_on settles them)
+    new_call_stack(&mut g2);
+    // (a failure here is the work limit, which the playout meets again at its next step)
+    let _ = crate::engine::damage::settle(&mut g2);
     g2
+}
+
+/// `clone` of a game that may only be read
+pub fn copy_of(g: &Game) -> Game {
+    let mut g2 = g.clone();
+    (g2.log, g2.audit, g2.probe_audit) = (None, None, None);
+    new_call_stack(&mut g2);
+    g2
+}
+
+/// A copy owns a new call stack: nothing that is running in the game copied from will ever finish in it, so what that
+/// code set for its own duration goes back to rest. What waits on the board, the stack and the trigger queue stays, and
+/// so do the permissions and intents of the spell or line in progress (`gy_now`, `exile_intent`, `combo_spell`,
+/// `gifts_intent`, `plan_for`, a planner's `plan_tutor` and `plan_x`)
+fn new_call_stack(g: &mut Game) {
+    for p in &mut g.players {
+        // no Visitor driver is running in the copy, and no tutor is choosing
+        (p.visitor_busy, p.visitor_pending, p.to_top) = (false, 0, false);
+    }
+    // nothing is resolving, and no chain is nested (pending triggers come along: `play_on` settles them)
+    (g.resolving, g.dsl_depth, g.chatter_depth, g.blink_depth, g.sphinx_depth) = (0, 0, 0, 0, 0);
+    // no cast, payment or entering permanent is under way
+    (g.cur_cast, g.cast_target, g.attach_to, g.pay_for, g.sac_reserved) = (None, None, None, None, None);
+    g.paying_ability = None;
+    g.cleared = None;
+    g.cast_depth = 0;
+    (g.skip_etb, g.last_cast_etb, g.aura_put, g.no_fang, g.spent_keep, g.in_rtf) =
+        (false, false, false, false, false, false);
+    g.tap_cols = Default::default();
+    g.keep_untapped.clear();
+    g.thief_chain.clear();
+    // no removal, wipe or departure is under way
+    (g.cur_batch, g.dying, g.exiling, g.leaving, g.rem_src, g.destroyer) = (None, None, None, None, None, None);
+    g.noregen = false;
+    // nothing is dealing damage
+    (g.damage_src, g.damage_dealt) = (None, 0);
+    // no trigger is being probed, chosen for or resolved
+    (g.trig_probe, g.trig_choosing, g.probe_chooses) = (false, false, false);
+    // the triggers a cast's own triggers were put above come along too
+    let held = std::mem::take(&mut g.held_triggers);
+    g.trig_queue.splice(0..0, held);
+    (g.trig_current, g.trig_ctl, g.trig_choice, g.damage_batch, g.t6_going) = (None, None, None, None, None);
+    (g.trig_abs, g.discard_ev, g.draw_ord, g.responding) = (0, 0, 0, 0);
+    g.probe_wins.clear();
+    g.trig_pending.clear();
 }
 
 /// search.determinize: hide what `me` can't know: re-deal opponents' hands from hand and library, shuffle my library
 pub fn determinize(g2: &mut Game, me: PlayerId, rng: &mut Rng) {
     // --- ai-fix: I: the cards `me` put on top of its own library itself stay there (Vampiric Tutor's card was shuffled
     // away, so no playout saw the line it completes next turn)
-    let known = crate::engine::tutors::known_top(g2, me).len();
+    let known = crate::engine::tutors::seen_top(g2, me);
     for i in 0..g2.players.len() {
         let q = &mut g2.players[i];
         if q.id == me {
@@ -150,6 +197,46 @@ pub fn determinize(g2: &mut Game, me: PlayerId, rng: &mut Rng) {
             q.library = lib;
         }
     }
+}
+
+/// A copy of g to try one of `me`'s plays on while it scores the options: nothing in it depends on a card `me` can't
+/// see, and it leaves g's random numbers alone. Each opponent holds blank basic lands for the cards of its hidden hand,
+/// so their answers are left out (a playout re-deals the hands instead: `determinize`; one try of one play can't weigh
+/// what a re-dealt hand might hold), and the libraries (below the cards `me` put on top of its own) are in an order of
+/// the copy's own, from a generator seeded with what everyone sees.
+pub(crate) fn blind_copy(g: &mut Game, me: PlayerId) -> Game {
+    let mut g2 = clone(g);
+    let seen = g2.players.iter().fold((u64::from(g2.round) << 8) | u64::from(me.0), |h, q| {
+        let table = q.perms.len() + 64 * (q.lands.len() + 64 * (q.hand.len() + 64 * q.gy.len()));
+        h.wrapping_mul(1_000_003).wrapping_add(table as u64 ^ ((q.life as u64) << 40))
+    });
+    let mut rng = Rng::from_u64(seen);
+    let known = crate::engine::tutors::known_top(&g2, me).len();
+    let blank = g2.db.id("Wastes");
+    for i in 0..g2.players.len() {
+        let q = &mut g2.players[i];
+        let mine = q.id == me;
+        if !mine {
+            let (cmd, cmd2) = (q.cmd, q.cmd2);
+            // (which of the unseen cards are in hand is hidden: they all go back before the order is drawn)
+            let n = q.library.len();
+            q.library.extend(q.hand.iter().copied().filter(|&c| c != cmd && Some(c) != cmd2));
+            if let Some(blank) = blank {
+                for c in q.hand.iter_mut().filter(|c| **c != cmd && Some(**c) != cmd2) {
+                    *c = blank;
+                }
+            }
+            q.library.sort_unstable_by_key(|c| c.0);
+            rng.shuffle(&mut q.library);
+            q.library.truncate(n);
+        } else {
+            let n = q.library.len() - known;
+            q.library[..n].sort_unstable_by_key(|c| c.0);
+            rng.shuffle(&mut q.library[..n]);
+        }
+    }
+    g2.rng = Rng::from_u64(rng.next_u64());
+    g2
 }
 
 /// a copy of the real game g begins a playout: its step budget (its work is booked to g)
@@ -947,8 +1034,8 @@ pub(crate) fn playout_main_kept(
 // --- ai-eval
 /// p kept the mana up for the held card h: it is still in hand and p can pay for it now
 pub fn kept_up(g: &Game, p: PlayerId, h: CardId) -> bool {
-    let cost = crate::engine::mana::cost_of(g, p, h);
-    g.player(p).hand.contains(&h) && crate::engine::mana::can_pay_spell(g, p, h, &cost, false)
+    let (cg, cp) = crate::engine::mana::cost_of(g, p, h).parts();
+    g.player(p).hand.contains(&h) && crate::engine::mana::can_pay_price(g, p, h, cg, &cp, false)
 }
 
 /// search.play_on_after_phase: the chosen play is made and the phase finished: go on from the next step. `kept` is
@@ -1137,7 +1224,7 @@ pub(crate) fn playout_counter(
             }
             counter_side_effects(&mut g2, q, p, ctr)?;
             if &*g2.db.get(ctr).name == "Mana Drain" {
-                let n = g2.db.get(c).cmc;
+                let n = crate::engine::stack::stack_mv(&g2, c);
                 g2.player_mut(q).drain_mana += n;
             }
             if let Some(id) = it2

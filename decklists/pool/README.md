@@ -19,45 +19,52 @@ Within each tier, the five decks cover different axes: a combat/aggro deck, a gr
 | 5 | `t5-high-b4/` | High Bracket 4 | Unrestricted. Fast mana (Mana Vault, Chrome Mox, Mox Diamond, Lotus Petal), free counterspells, tutored compact combos. Just under cEDH. |
 | 6 | `t6-cedh/` | cEDH (Bracket 5) | Unrestricted. The full cEDH toolkit: fast mana, free interaction, tutors and compact combos; partner pairs allowed (two commanders). |
 
+**Tier names are strength labels for the simulator, not brackets.** They, the folder names and the rules above come from
+the older bracket definitions and stay as they are, because results are measured against these tiers. The bracket each
+deck has under Wizards' 2026-12-14 Brackets update is in the table below and in its file: Bracket 3 now allows no two-card
+combo and no Permanent Fast Mana, Bracket 4 allows six Game Changers (three of them Permanent Fast Mana) and no mass land
+denial, and Bracket 5 has no limits and is not only cEDH. The five Tier 0 decks (`t0-b2-precons/`, not in the table) are
+unmodified precons, Bracket 2.
+
 ## Decks
 
-| Tier | Deck | Commander | Axis | GCs | Lands | Combo |
-| --- | --- | --- | --- | --- | --- | --- |
-| 1 | [Isshin — Mardu Attack Triggers](t1-high-b2-low-b3/isshin-mardu-attack-triggers.md) | Isshin, Two Heavens as One | Aggro / combat pressure | 0 | 35 | No |
-| 1 | [Tatyova — Simic Landfall Ramp](t1-high-b2-low-b3/tatyova-simic-landfall.md) | Tatyova, Benthic Druid | Ramp / goldfish value | 0 | 38 | No |
-| 1 | [Teysa Karlov — Orzhov Aristocrats](t1-high-b2-low-b3/teysa-orzhov-aristocrats.md) | Teysa Karlov | Aristocrats / incremental drain | 0 | 37 | No |
-| 1 | [Light-Paws — Mono-White Aura Voltron](t1-high-b2-low-b3/light-paws-aura-voltron.md) | Light-Paws, Emperor's Voice | Voltron (commander damage) | 0 | 35 | No |
-| 1 | [Lathril — Golgari Elves](t1-high-b2-low-b3/lathril-golgari-elves.md) | Lathril, Blade of the Elves | Go-wide creatures | 0 | 34 | No |
-| 2 | [Kaalia of the Vast — Mardu Angels, Demons & Dragons](t2-mid-b3/kaalia-mardu-creature-cheat.md) | Kaalia of the Vast | Fast threats / combat | 2 | 37 | No |
-| 2 | [Meren of Clan Nel Toth — Golgari Recursion](t2-mid-b3/meren-golgari-recursion.md) | Meren of Clan Nel Toth | Grind / recursion value | 2 | 36 | No |
-| 2 | [Sythis — Selesnya Enchantress Pillowfort](t2-mid-b3/sythis-selesnya-enchantress.md) | Sythis, Harvest's Hand | Pillowfort / enchantress | 2 | 36 | No |
-| 2 | [Brago — Azorius Blink Control](t2-mid-b3/brago-azorius-blink-control.md) | Brago, King Eternal | Control / interaction-heavy | 2 | 36 | No |
-| 2 | [Lord Windgrace — Jund Lands](t2-mid-b3/lord-windgrace-jund-lands.md) | Lord Windgrace | Lands / ramp value | 1 | 41 | No |
-| 3 | [Korvold — Jund Sacrifice & Treasure](t3-high-b3/korvold-jund-sacrifice.md) | Korvold, Fae-Cursed King | Sacrifice value engine | 3 | 35 | Yes |
-| 3 | [Marwyn — Mono-Green Elves](t3-high-b3/marwyn-mono-green-elves.md) | Marwyn, the Nurturer | Go-wide / Craterhoof finish | 3 | 33 | No |
-| 3 | [Atraxa — Four-Color Infect & Proliferate](t3-high-b3/atraxa-infect.md) | Atraxa, Praetors' Voice | Proliferate: infect and planeswalkers | 3 | 35 | No |
-| 3 | [Aurelia — Boros Extra Combats](t3-high-b3/aurelia-boros-extra-combats.md) | Aurelia, the Warleader | Aggro / extra combats | 3 | 35 | Yes |
-| 3 | [Tergrid — Mono-Black Discard & Edicts](t3-high-b3/tergrid-mono-black-disruption.md) | Tergrid, God of Fright | Disruption / discard & edicts | 3 | 36 | No |
-| 4 | [Yuriko — Dimir Ninja Tempo](t4-low-b4/yuriko-dimir-ninjas.md) | Yuriko, the Tiger's Shadow | Tempo / evasive chip damage | 6 | 34 | No |
-| 4 | [Krenko, Mob Boss — Mono-Red Goblins](t4-low-b4/krenko-mono-red-goblins.md) | Krenko, Mob Boss | Explosive go-wide / combo | 3 | 34 | Yes |
-| 4 | [Chulane — Bant Value & Aluren](t4-low-b4/chulane-bant-value-combo.md) | Chulane, Teller of Tales | Value engine / Aluren combo | 7 | 34 | Yes |
-| 4 | [Prosper — Rakdos Exile & Treasure](t4-low-b4/prosper-rakdos-exile-treasure.md) | Prosper, Tome-Bound | Treasure / impulse-draw value | 6 | 35 | Yes |
-| 4 | [Edgar Markov — Mardu Vampires](t4-low-b4/edgar-markov-mardu-vampires.md) | Edgar Markov | Vampire tribal aggro | 5 | 35 | No |
-| 5 | [Urza, Lord High Artificer — Mono-Blue Artifacts](t5-high-b4/urza-mono-blue-artifacts.md) | Urza, Lord High Artificer | Artifact combo + stax | 14 | 29 | Yes |
-| 5 | [Kinnan — Simic Mana Combo](t5-high-b4/kinnan-simic-mana-combo.md) | Kinnan, Bonder Prodigy | Mana combo | 18 | 30 | Yes |
-| 5 | [Miirym, Sentinel Wyrm — Temur Dragons](t5-high-b4/miirym-temur-dragons.md) | Miirym, Sentinel Wyrm | Dragon tribal ramp and token copies | 5 | 35 | No |
-| 5 | [Zur the Enchanter — Esper Control & Oracle](t5-high-b4/zur-esper-enchantment-control.md) | Zur the Enchanter | Control + compact combo | 20 | 31 | Yes |
-| 5 | [Yawgmoth — Mono-Black Undying Combo](t5-high-b4/yawgmoth-mono-black-aristocrats.md) | Yawgmoth, Thran Physician | Aristocrats combo | 12 | 31 | Yes |
-| 6 | [Dack Fayden — White Stax](t6-cedh/dack-fayden-white-stax.md) | Dack Fayden, Helping Hand | Stax | 11 | 27 | No |
-| 6 | [Kinnan — Mana-Creature Combo](t6-cedh/kinnan-bonder-mana-combo.md) | Kinnan, Bonder Prodigy | Mana combo with creatures | 10 | 24 | Yes |
-| 6 | [Kraum & Tymna — Blue Breach Midrange](t6-cedh/kraum-tymna-blue-breach-midrange.md) | Kraum, Ludevic's Opus / Tymna the Weaver | Blue midrange: interaction first, Oracle and Breach wins | 21 | 25 | Yes |
-| 6 | [Rograkh & Silas — Turbo Oracle and Breach](t6-cedh/rograkh-silas-turbo-breach.md) | Rograkh, Son of Rohgahh / Silas Renn, Seeker Adept | Turbo combo | 19 | 23 | Yes |
-| 6 | [Rograkh & Thrasios — Green Creature Combo](t6-cedh/rograkh-thrasios-creature-combo.md) | Rograkh, Son of Rohgahh / Thrasios, Triton Hero | Creature engine combo | 10 | 27 | Yes |
-| 6 | [Sisay — Legends Toolbox and Taxes](t6-cedh/sisay-legends-toolbox.md) | Sisay, Weatherlight Captain | Taxing toolbox | 13 | 28 | No |
+| Tier | Deck | Commander | Axis | Bracket | GCs | Lands | Combo |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | [Isshin — Mardu Attack Triggers](t1-high-b2-low-b3/isshin-mardu-attack-triggers.md) | Isshin, Two Heavens as One | Aggro / combat pressure | 2 | 0 | 35 | No |
+| 1 | [Tatyova — Simic Landfall Ramp](t1-high-b2-low-b3/tatyova-simic-landfall.md) | Tatyova, Benthic Druid | Ramp / goldfish value | 2 | 0 | 38 | No |
+| 1 | [Teysa Karlov — Orzhov Aristocrats](t1-high-b2-low-b3/teysa-orzhov-aristocrats.md) | Teysa Karlov | Aristocrats / incremental drain | 2 | 0 | 37 | No |
+| 1 | [Light-Paws — Mono-White Aura Voltron](t1-high-b2-low-b3/light-paws-aura-voltron.md) | Light-Paws, Emperor's Voice | Voltron (commander damage) | 2 | 0 | 35 | No |
+| 1 | [Lathril — Golgari Elves](t1-high-b2-low-b3/lathril-golgari-elves.md) | Lathril, Blade of the Elves | Go-wide creatures | 2 | 0 | 34 | No |
+| 2 | [Kaalia of the Vast — Mardu Angels, Demons & Dragons](t2-mid-b3/kaalia-mardu-creature-cheat.md) | Kaalia of the Vast | Fast threats / combat | 4 | 2 | 37 | Yes |
+| 2 | [Meren of Clan Nel Toth — Golgari Recursion](t2-mid-b3/meren-golgari-recursion.md) | Meren of Clan Nel Toth | Grind / recursion value | 3 | 2 | 36 | No |
+| 2 | [Sythis — Selesnya Enchantress Pillowfort](t2-mid-b3/sythis-selesnya-enchantress.md) | Sythis, Harvest's Hand | Pillowfort / enchantress | 3 | 1 | 36 | No |
+| 2 | [Brago — Azorius Blink Control](t2-mid-b3/brago-azorius-blink-control.md) | Brago, King Eternal | Control / interaction-heavy | 3 | 3 | 36 | No |
+| 2 | [Lord Windgrace — Jund Lands](t2-mid-b3/lord-windgrace-jund-lands.md) | Lord Windgrace | Lands / ramp value | 3 | 1 | 41 | No |
+| 3 | [Korvold — Jund Sacrifice & Treasure](t3-high-b3/korvold-jund-sacrifice.md) | Korvold, Fae-Cursed King | Sacrifice value engine | 4 | 3 | 35 | Yes |
+| 3 | [Marwyn — Mono-Green Elves](t3-high-b3/marwyn-mono-green-elves.md) | Marwyn, the Nurturer | Go-wide / Craterhoof finish | 4 | 3 | 33 | Yes |
+| 3 | [Atraxa — Four-Color Infect & Proliferate](t3-high-b3/atraxa-infect.md) | Atraxa, Praetors' Voice | Proliferate: infect and planeswalkers | 4 | 3 | 35 | Yes |
+| 3 | [Aurelia — Boros Extra Combats](t3-high-b3/aurelia-boros-extra-combats.md) | Aurelia, the Warleader | Aggro / extra combats | 4 | 3 | 35 | Yes |
+| 3 | [Tergrid — Mono-Black Discard & Edicts](t3-high-b3/tergrid-mono-black-disruption.md) | Tergrid, God of Fright | Disruption / discard & edicts | 3 | 3 | 36 | No |
+| 4 | [Yuriko — Dimir Ninja Tempo](t4-low-b4/yuriko-dimir-ninjas.md) | Yuriko, the Tiger's Shadow | Tempo / evasive chip damage | 5 | 8 | 34 | No |
+| 4 | [Krenko, Mob Boss — Mono-Red Goblins](t4-low-b4/krenko-mono-red-goblins.md) | Krenko, Mob Boss | Explosive go-wide / combo | 5 | 2 | 34 | Yes |
+| 4 | [Chulane — Bant Value & Aluren](t4-low-b4/chulane-bant-value-combo.md) | Chulane, Teller of Tales | Value engine / Aluren combo | 5 | 9 | 34 | Yes |
+| 4 | [Prosper — Rakdos Exile & Treasure](t4-low-b4/prosper-rakdos-exile-treasure.md) | Prosper, Tome-Bound | Treasure / impulse-draw value | 5 | 7 | 35 | Yes |
+| 4 | [Edgar Markov — Mardu Vampires](t4-low-b4/edgar-markov-mardu-vampires.md) | Edgar Markov | Vampire tribal aggro | 4 | 2 | 35 | Yes |
+| 5 | [Urza, Lord High Artificer — Mono-Blue Artifacts](t5-high-b4/urza-mono-blue-artifacts.md) | Urza, Lord High Artificer | Artifact combo + stax | 5 | 13 | 29 | Yes |
+| 5 | [Kinnan — Simic Mana Combo](t5-high-b4/kinnan-simic-mana-combo.md) | Kinnan, Bonder Prodigy | Mana combo | 5 | 11 | 30 | Yes |
+| 5 | [Miirym, Sentinel Wyrm — Temur Dragons](t5-high-b4/miirym-temur-dragons.md) | Miirym, Sentinel Wyrm | Dragon tribal ramp and token copies | 4 | 6 | 35 | Yes |
+| 5 | [Zur the Enchanter — Esper Control & Oracle](t5-high-b4/zur-esper-enchantment-control.md) | Zur the Enchanter | Control + compact combo | 5 | 16 | 31 | Yes |
+| 5 | [Yawgmoth — Mono-Black Undying Combo](t5-high-b4/yawgmoth-mono-black-aristocrats.md) | Yawgmoth, Thran Physician | Aristocrats combo | 5 | 8 | 31 | Yes |
+| 6 | [Dack Fayden — White Stax](t6-cedh/dack-fayden-white-stax.md) | Dack Fayden, Helping Hand | Stax | 5 | 13 | 27 | No |
+| 6 | [Kinnan — Mana-Creature Combo](t6-cedh/kinnan-bonder-mana-combo.md) | Kinnan, Bonder Prodigy | Mana combo with creatures | 5 | 14 | 24 | Yes |
+| 6 | [Kraum & Tymna — Blue Breach Midrange](t6-cedh/kraum-tymna-blue-breach-midrange.md) | Kraum, Ludevic's Opus / Tymna the Weaver | Blue midrange: interaction first, Oracle and Breach wins | 5 | 26 | 25 | Yes |
+| 6 | [Rograkh & Silas — Turbo Oracle and Breach](t6-cedh/rograkh-silas-turbo-breach.md) | Rograkh, Son of Rohgahh / Silas Renn, Seeker Adept | Turbo combo | 5 | 24 | 23 | Yes |
+| 6 | [Rograkh & Thrasios — Green Creature Combo](t6-cedh/rograkh-thrasios-creature-combo.md) | Rograkh, Son of Rohgahh / Thrasios, Triton Hero | Creature engine combo | 5 | 13 | 27 | Yes |
+| 6 | [Sisay — Legends Toolbox and Taxes](t6-cedh/sisay-legends-toolbox.md) | Sisay, Weatherlight Captain | Taxing toolbox | 5 | 18 | 28 | No |
 
 ## Notes on the lists
 
-- Every list is exactly 100 cards, singleton, color-identity legal, free of banned cards, and checked against the 53-card Game Changers list as of the February 9, 2026 update (unchanged as of September 2026). Card names were validated against a card database; re-verify against Scryfall if anything fails to resolve.
+- Every list is exactly 100 cards, singleton, color-identity legal and free of banned cards. The Bracket and GCs columns count the 59-card Game Changers list of Wizards' 2026-12-14 Brackets update. The **Game Changers (N)** line in each deck file and `cardgen validate` still use the older list in the repo's card data; where they differ, the file's Bracket line says so. On the current list Brago has three, one over the Tier 2 rule. Card names were validated against a card database; re-verify against Scryfall if anything fails to resolve.
 - Tier 1 and 2 decks have no two-card infinite combos. Tier 3 decks have exactly three Game Changers and only late-game combos. Krenko sits in Tier 4 despite three Game Changers because Kiki-Jiki + Zealous Conscripts is an early two-card combo.
 - Several decks carry graveyard hate on purpose (Rest in Peace, Bojuka Bog, Dauthi Voidwalker, Tormod's Crypt, Scavenger Grounds) so Sephiroth faces a realistic amount of it. Winota's Magus of the Moon and the stax pieces in Heliod and Urza test the multicolor mana bases.
 - Grand Arbiter Augustin IV (Azorius stax) was Tier 4's stax deck until September 2026. It is kept in `retired/` and is no longer drawn. Its rules checked out, but the list had no reliable way to win in the sim: it won about 4% against Tier 3, 7.5% even when it could not lose life, and the same with its stax effects switched off. Heliod, Sun-Crowned took the slot (see pool-results.md).

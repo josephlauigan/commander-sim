@@ -27,7 +27,7 @@ fn t6(first: &str) -> Game {
 
 fn cast(g: &mut Game, p: PlayerId, name: &str, ctx: Ctx) -> bool {
     let c = hand(g, p, &[name])[0];
-    sim_core::engine::cast::cast_card(g, p, c, "hand", ctx).map(sim_core::engine::cast::CastOutcome::resolved).unwrap()
+    sim_core::engine::cast::cast_card(g, p, c, "hand", ctx).unwrap()
 }
 
 // ======================================================== Hidden Strings: cipher

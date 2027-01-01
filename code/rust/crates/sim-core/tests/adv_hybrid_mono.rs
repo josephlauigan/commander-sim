@@ -470,7 +470,24 @@ fn karns_own_devotion_and_colours() {
 #[test]
 fn every_two_hybrid_has_its_colour_in_pips_and_the_mana_value_adds_up() {
     let g = tbl();
+    let path = sim_core::testkit::data_dir().join("scryfall_cache.json");
+    let cache: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+    // outside the stack a split card has both halves' mana value (CR 202.3d, 709.4), while its generic and pips are the
+    // half that is paid: Scryfall's layout says which cards are split, and its mana value is the sum. (A Room is a split
+    // permanent: not covered here.)
+    let split: std::collections::HashMap<&str, f64> = cache
+        .as_object()
+        .unwrap()
+        .values()
+        .filter(|r| r["layout"] == "split")
+        .filter_map(|r| Some((r["name"].as_str()?, r["cmc"].as_f64()?)))
+        .collect();
+    assert!(split.contains_key("Wear // Tear"), "the cache says what is split");
     for d in g.db.iter() {
+        if let Some(&both) = split.get(&*d.name).filter(|_| !d.perm) {
+            assert_eq!(f64::from(d.cmc), both, "{}", d.name);
+            continue;
+        }
         let twos = d.hybrid.chars().collect::<Vec<_>>();
         let twos: Vec<char> = twos.chunks_exact(2).filter(|w| w[1] == '2').map(|w| w[0]).collect();
         let mut rest = d.pips.to_string();

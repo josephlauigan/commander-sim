@@ -43,6 +43,7 @@ impl SessionApi for Fake {
             partner: self.partner.clone(),
             waiting: true,
             finished: false,
+            failed: false,
         }
     }
     fn autopass_of(&self, _: &str) -> String {
@@ -158,6 +159,11 @@ impl Drop for Rig {
 /// one request on a fresh connection: (status, headers, body)
 fn call(port: u16, method: &str, path: &str, cookie: Option<&str>, body: Option<&Value>) -> (u16, String, Value) {
     let mut s = TcpStream::connect(("127.0.0.1", port)).unwrap();
+    let mut body = body.cloned();
+    if method == "POST" && matches!(path, "/api/undo" | "/api/tryit" | "/api/autopass") {
+        let game = call(port, "GET", "/api/state", cookie, None).2["game_no"].clone();
+        body.get_or_insert_with(|| json!({}))["game_no"] = game;
+    }
     let b = body.map(|b| b.to_string()).unwrap_or_default();
     let ck = cookie.map(|c| format!("Cookie: practice_seat={c}\r\n")).unwrap_or_default();
     write!(s, "{method} {path} HTTP/1.1\r\nHost: x\r\n{ck}Content-Length: {}\r\nConnection: close\r\n\r\n{b}", b.len())
@@ -216,7 +222,7 @@ fn options_and_saves_shapes() {
     let (st, _, o) = call(r.h.port, "GET", "/api/options", None, None);
     assert_eq!(st, 200);
     assert_eq!((o["lan"].clone(), o["host"].clone(), o["app"].clone()), (json!(false), json!(true), json!(false)));
-    assert_eq!(o["decks"].as_array().unwrap().len(), 9);
+    assert_eq!(o["decks"].as_array().unwrap().len(), 7);
     assert_eq!(o["tiers"].as_array().unwrap().len(), 7);
     assert!(o["images"].is_object());
     let (_, _, s) = call(r.h.port, "GET", "/api/saves", None, None);
@@ -230,12 +236,7 @@ fn a_game_through_the_routes() {
     let (st, _, b) = call(p, "POST", "/api/new", Some("me"), Some(&json!({"deck": "nope", "tier": "t1"})));
     assert_eq!(
         (st, b["error"].as_str()),
-        (
-            400,
-            Some(
-                "deck: one of molecule_man, noctis, tymna_esior, zirda, lurrus, jin_gitaxias, captain_sisay, mikaeus, arzakon"
-            )
-        )
+        (400, Some("deck: one of molecule_man, noctis, tymna_esior, korvold, lurrus, captain_sisay, vren"))
     );
     assert_eq!(
         call(p, "POST", "/api/new", Some("me"), Some(&json!({"deck": "noctis", "tier": "t9"}))).2["error"],
@@ -424,20 +425,20 @@ fn lobby_and_join_with_lan() {
         call(p, "POST", "/api/join", Some(cookie), Some(&json!({"code": code, "deck": deck}))).2
     };
     assert_eq!(
-        join("guest", "000000x", "jin_gitaxias")["error"],
+        join("guest", "000000x", "molecule_man")["error"],
         "That code is not right: the host's screen shows it."
     );
     assert_eq!(join("guest", &code, "noctis")["error"], "The host plays that deck: pick another.");
     assert_eq!(
-        join("host", &code, "jin_gitaxias")["error"],
+        join("host", &code, "molecule_man")["error"],
         "This browser is the host's: join from the other computer."
     );
     assert_eq!(
         join("guest", &code, "bogus")["error"],
-        "deck: one of molecule_man, noctis, tymna_esior, zirda, lurrus, jin_gitaxias, captain_sisay, mikaeus, arzakon"
+        "deck: one of molecule_man, noctis, tymna_esior, korvold, lurrus, captain_sisay, vren"
     );
-    assert_eq!(join("guest", &code, "jin_gitaxias")["ok"], true);
-    assert_eq!(join("guest", &code, "jin_gitaxias")["error"], "There is no game waiting for a second player.");
+    assert_eq!(join("guest", &code, "molecule_man")["ok"], true);
+    assert_eq!(join("guest", &code, "molecule_man")["error"], "There is no game waiting for a second player.");
     let (_, _, s) = call(p, "GET", "/api/state", Some("guest"), None);
-    assert_eq!(s["game"]["you"], "jin_gitaxias");
+    assert_eq!(s["game"]["you"], "molecule_man");
 }

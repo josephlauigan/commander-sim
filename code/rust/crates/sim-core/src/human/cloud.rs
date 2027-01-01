@@ -105,7 +105,9 @@ fn balan(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
         return Ok(Some(why));
     }
     crate::glog!(g, "  {} activates Balan", g.player(p).name);
-    stack::ability_run(g, p, Some(m), None, "attach all Equipment", Some(5.0), Some(m), |g| {
+    let at = std::cell::Cell::new(m);
+    let aim = crate::engine::stack::aim_cell(&at, crate::engine::stack::rule::untargeted);
+    stack::ability_run(g, p, Some(m), None, "attach all Equipment", Some(5.0), aim, |g| {
         if live(g, m) {
             for e in crate::impls::cloud::my_equipment(g, p) {
                 if g.perm(e).attached != Some(m) {
@@ -229,42 +231,54 @@ fn protect(g: &mut Game, p: PlayerId, m: PermId, name: &str, giver: bool) -> Res
     g.perm_mut(m).tapped = true;
     crate::glog!(g, "  {} activates {name}", g.player(p).name);
     let what = format!("{} gains protection from {}", g.perm(t).name, opts[k].0);
-    stack::ability_run_w(g, p, Some(m), None, &what, None, Some(t), 0.0, |g, is_copy| {
-        let (mut t, mut k) = (t, k);
-        if is_copy {
-            // the copy chooses its own target and its own colour
-            let now = cands(g);
-            if !now.is_empty()
-                && let Some(x) = cards::pick_perm(
+    let could = crate::engine::stack::rule::among(&cands(g));
+    let at = std::cell::Cell::new(t);
+    stack::ability_run_w(
+        g,
+        p,
+        Some(m),
+        None,
+        &what,
+        None,
+        crate::engine::stack::aim_cell(&at, could),
+        0.0,
+        |g, is_copy| {
+            let (mut t, mut k) = (at.get(), k);
+            if is_copy {
+                // the copy chooses its own target and its own colour
+                let now = cands(g);
+                if !now.is_empty()
+                    && let Some(x) = cards::pick_perm(
+                        g,
+                        p,
+                        "target",
+                        &format!("The copy of {name}'s ability: which {other}creature gains protection?"),
+                        &now,
+                        Some("keep the target"),
+                    )?
+                {
+                    t = x;
+                }
+                if let Some(j) = choices::choose(
                     g,
                     p,
-                    "target",
-                    &format!("The copy of {name}'s ability: which {other}creature gains protection?"),
-                    &now,
-                    Some("keep the target"),
-                )?
-            {
-                t = x;
+                    "choose",
+                    &format!("The copy of {name}'s ability: protection from what?"),
+                    &labels,
+                    Some("keep the choice"),
+                    None,
+                )? {
+                    k = j;
+                }
             }
-            if let Some(j) = choices::choose(
-                g,
-                p,
-                "choose",
-                &format!("The copy of {name}'s ability: protection from what?"),
-                &labels,
-                Some("keep the choice"),
-                None,
-            )? {
-                k = j;
+            // the target must still be a legal one (and yours) as it resolves; if not the ability does nothing
+            if g.player(p).perms.contains(&t) && legal_target(g, p, m, t) {
+                crate::impls::partials::eot_kw(g, t, intern(opts[k].1));
+                crate::glog!(g, "    {} gains protection from {} until end of turn", g.perm(t).name, opts[k].0);
             }
-        }
-        // the target must still be a legal one (and yours) as it resolves; if not the ability does nothing
-        if g.player(p).perms.contains(&t) && legal_target(g, p, m, t) {
-            crate::impls::partials::eot_kw(g, t, intern(opts[k].1));
-            crate::glog!(g, "    {} gains protection from {} until end of turn", g.perm(t).name, opts[k].0);
-        }
-        Ok(())
-    })?;
+            Ok(())
+        },
+    )?;
     Ok(None)
 }
 
@@ -372,26 +386,39 @@ fn plaza(g: &mut Game, p: PlayerId, l: PermId) -> Res<Why> {
     crate::engine::turn::remove_land(g, p, l, Some(crate::engine::zones::Zone::Exile));
     crate::glog!(g, "  {} exiles Plaza of Heroes", g.player(p).name);
     let what = format!("{} gains hexproof and indestructible", g.perm(t).name);
-    stack::ability_run_w(g, p, None, Some(cd), &what, None, Some(t), 0.0, |g, is_copy| {
-        let mut t = t;
-        if is_copy {
-            // "you may choose a new target for the copy"
-            let now: Vec<PermId> =
-                cards::creatures(g, p, false).into_iter().filter(|&x| crate::cardcode::is_legendary(g, x)).collect();
-            let prompt = "The copy of Plaza of Heroes' ability: which legendary creature?";
-            if !now.is_empty()
-                && let Some(x) = cards::pick_perm(g, p, "target", prompt, &now, Some("keep the target"))?
-            {
-                t = x;
+    let at = std::cell::Cell::new(t);
+    stack::ability_run_w(
+        g,
+        p,
+        None,
+        Some(cd),
+        &what,
+        None,
+        crate::engine::stack::aim_cell(&at, move |g, n| g.is_creature(n) && crate::cardcode::is_legendary(g, n)),
+        0.0,
+        |g, is_copy| {
+            let mut t = at.get();
+            if is_copy {
+                // "you may choose a new target for the copy"
+                let now: Vec<PermId> = cards::creatures(g, p, false)
+                    .into_iter()
+                    .filter(|&x| crate::cardcode::is_legendary(g, x))
+                    .collect();
+                let prompt = "The copy of Plaza of Heroes' ability: which legendary creature?";
+                if !now.is_empty()
+                    && let Some(x) = cards::pick_perm(g, p, "target", prompt, &now, Some("keep the target"))?
+                {
+                    t = x;
+                }
             }
-        }
-        if live(g, t) {
-            crate::impls::partials::eot_kw(g, t, intern("hexproof"));
-            crate::impls::partials::eot_kw(g, t, intern("indestructible"));
-            crate::glog!(g, "    {} gains hexproof and indestructible until end of turn", g.perm(t).name);
-        }
-        Ok(())
-    })?;
+            if live(g, t) {
+                crate::impls::partials::eot_kw(g, t, intern("hexproof"));
+                crate::impls::partials::eot_kw(g, t, intern("indestructible"));
+                crate::glog!(g, "    {} gains hexproof and indestructible until end of turn", g.perm(t).name);
+            }
+            Ok(())
+        },
+    )?;
     Ok(None)
 }
 

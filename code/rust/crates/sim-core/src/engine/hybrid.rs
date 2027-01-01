@@ -75,7 +75,7 @@ pub fn mono_cost(g: &Game, p: PlayerId, c: CardId, x: i32, pips: &str) -> Cost {
         record(g, c, &mut paid);
         return cost;
     }
-    let have = mana_units(g, p, false).iter().fold(crate::cards::Colors::NONE, |a, u| a.union(u.cols));
+    let have = mana_units(g, p, false).iter().fold(crate::cards::Colors::NONE, |a, u| a.union(u.colours()));
     let m = ls.iter().enumerate().filter(|(_, l)| !have.has(**l)).fold(0u32, |m, (i, _)| m | 1 << i);
     price(m).0
 }

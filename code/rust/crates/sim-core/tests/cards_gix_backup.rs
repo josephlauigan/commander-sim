@@ -101,7 +101,7 @@ fn opp_casts(g: &mut Game, q: PlayerId, name: &str) -> bool {
     let c = hand(g, q, &[name])[0];
     let (generic, pips) = parts::cost_of(g, q, c);
     parts::pay(g, q, generic, &pips, false).unwrap();
-    cast::cast_card(g, q, c, "hand", Ctx::default()).map(sim_core::engine::cast::CastOutcome::resolved).unwrap()
+    cast::cast_card(g, q, c, "hand", Ctx::default()).unwrap()
 }
 
 fn on_gy(g: &Game, p: PlayerId, c: CardId) -> bool {
@@ -379,7 +379,6 @@ fn heros_downfall_the_ai_aims_it_at_the_best_threat() {
     lands(&mut g, P0, "Swamp", 3, false);
     assert!(
         cast::cast_card(&mut g, P0, c, "hand", Ctx::default())
-            .map(sim_core::engine::cast::CastOutcome::resolved)
             .unwrap(),
         "{:?}",
         g.log
@@ -411,7 +410,6 @@ fn fell_the_profane_spell_side() {
     lands(&mut g, P0, "Swamp", 4, false);
     assert!(
         cast::cast_card(&mut g, P0, c, "hand", Ctx::default())
-            .map(sim_core::engine::cast::CastOutcome::resolved)
             .unwrap(),
         "{:?}",
         g.log
@@ -552,6 +550,7 @@ fn fell_mire_land_pays_three_or_tapped_ai_and_person() {
     let mut g = gix_table();
     let c = fell_hand(&mut g);
     let o = hand_options(&mut g, c, P0, Some(false));
+    hand(&mut g, P0, &["Dark Ritual"]); // something the untapped land lets P0 cast
     assert!(perform(&mut g, P0, &o[0]));
     let l = land_of(&g, P0, c);
     assert!(!g.perm(l).tapped, "{:?}", g.log);

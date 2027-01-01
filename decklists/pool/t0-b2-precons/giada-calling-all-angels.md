@@ -4,6 +4,7 @@ Opponent pool deck — **Tier 0: Bracket 2 (unmodified precon)**. Axis: Angels /
 
 - **Commander:** Giada, Font of Hope
 - **Source:** the WotC Commander precon "Calling All Angels", unmodified (list from MTGJSON).
+- **Bracket:** 2 under Wizards' 2026-12-14 Brackets update: an unmodified preconstructed deck: no Game Changers, no two-card combos.
 - **Game Changers (0):** none
 - **Combos:** None.
 - **Lands:** 38 (6 nonbasic + 32 basic)

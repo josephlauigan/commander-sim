@@ -384,7 +384,7 @@ fn hawkeye_draws_when_a_creature_he_hurt_in_combat_dies() {
     g.perm_mut(blocker).tgh = 2;
     let n = g.player(P0).hand.len();
     // Hawkeye blocks / is blocked: a fight in resolve_combat with an assignment is internal; use the hook pair directly
-    sim_core::impls::t0_captain::pair_mark(&mut g, h, blocker);
+    sim_core::impls::t0_captain::hawk_hurt(&mut g, h, blocker);
     die(&mut g, blocker, "destroy").unwrap();
     assert_eq!(g.player(P0).hand.len(), n + 1);
 }
@@ -404,10 +404,9 @@ fn hercules_attack_counter_and_indestructible() {
 fn hercules_counts_damage_taken_once_a_turn() {
     let mut g = tbl();
     let h = perm(&mut g, P0, "Hercules, Olympian Hero");
-    let a = token(&mut g, P1, 2);
-    sim_core::impls::t0_captain::pair_after(&mut g, a, h);
+    sim_core::impls::t0_captain::hercules_damaged(&mut g, h, 2);
     assert_eq!(plus(&g, h), 2, "damage of 2: two counters");
-    sim_core::impls::t0_captain::pair_after(&mut g, a, h);
+    sim_core::impls::t0_captain::hercules_damaged(&mut g, h, 2);
     assert_eq!(plus(&g, h), 2, "only the first time each turn");
 }
 

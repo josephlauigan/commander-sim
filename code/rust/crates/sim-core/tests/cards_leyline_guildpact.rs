@@ -74,7 +74,7 @@ fn opponents_permanents_unaffected() {
     assert_eq!(colors_of(&g, theirs), Colors::from_letters("W"));
     assert_eq!(chars::land_types(&g, their_island), Colors::from_letters("U"), "an opponent's land keeps its types");
     assert_eq!(chars::land_types(&g, mine), all(), "mine is every basic type");
-    assert_eq!(mana::land_colors_now(&g, P1, their_island), Colors::from_letters("U"));
+    assert_eq!(mana::land_colors_with_board(&g, P1, their_island), Colors::from_letters("U"));
 }
 
 #[test]
@@ -95,9 +95,9 @@ fn basic_and_strip_mine_tap_any_colour() {
     let mine = lands(&mut g, P0, "Strip Mine", 1, false)[0];
     for l in [island, mine] {
         assert_eq!(chars::land_types(&g, l), all(), "{} is every basic type", g.perm(l).name);
-        assert_eq!(mana::land_colors_now(&g, P0, l), all(), "{} taps for any colour", g.perm(l).name);
+        assert_eq!(mana::land_colors_with_board(&g, P0, l), all(), "{} taps for any colour", g.perm(l).name);
         let u = unit_of(&g, P0, Source::Land(l));
-        assert_eq!((u.cols, u.amt), (all(), 1));
+        assert_eq!((u.colours(), u.amt), (all(), 1));
     }
     // the Island paying {W}{U}{B}{R}{G} with four other such lands: five lands, five colours
     lands(&mut g, P0, "Island", 4, false);
@@ -108,7 +108,11 @@ fn basic_and_strip_mine_tap_any_colour() {
 fn fetch_untapped_taps_any_colour() {
     let (mut g, _) = with_leyline();
     let fetch = lands(&mut g, P0, "Windswept Heath", 1, false)[0];
-    assert_eq!(mana::land_colors_now(&g, P0, fetch), all(), "an untapped fetch land has every basic type's ability");
+    assert_eq!(
+        mana::land_colors_with_board(&g, P0, fetch),
+        all(),
+        "an untapped fetch land has every basic type's ability"
+    );
     // and it still has its own ability: a land that is Tapped can't make mana
     g.perm_mut(fetch).tapped = true;
     assert!(mana_units(&g, P0, false).iter().all(|u| u.src != Source::Land(fetch)));
@@ -138,7 +142,7 @@ fn leyline_leaves_everything_reverts() {
     assert!(!g.hooks.contains(&ley), "no longer listed");
     assert_eq!(colors_of(&g, angel), Colors::from_letters("W"));
     assert_eq!(chars::land_types(&g, island), Colors::from_letters("U"));
-    assert_eq!(mana::land_colors_now(&g, P0, island), Colors::from_letters("U"));
+    assert_eq!(mana::land_colors_with_board(&g, P0, island), Colors::from_letters("U"));
 }
 
 #[test]
@@ -236,7 +240,7 @@ fn urborg_adds_to_leyline() {
     lands(&mut g, P1, "Urborg, Tomb of Yawgmoth", 1, false);
     let island = lands(&mut g, P0, "Island", 1, false)[0];
     assert_eq!(chars::land_types(&g, island), all(), "Urborg's Swamp is already among them");
-    assert_eq!(mana::land_colors_now(&g, P0, island), all());
+    assert_eq!(mana::land_colors_with_board(&g, P0, island), all());
     // an opponent's land has Urborg's Swamp only
     let theirs = lands(&mut g, P1, "Forest", 1, false)[0];
     assert_eq!(chars::land_types(&g, theirs), Colors::from_letters("GB"));
@@ -251,9 +255,9 @@ fn blood_moon_interaction_pins_a_known_limit() {
     let island = lands(&mut g, P0, "Island", 1, false)[0];
     perm(&mut g, P1, "Blood Moon");
     assert_eq!(chars::land_types(&g, mine), Colors::from_letters("R"), "Blood Moon wins: a Mountain only");
-    assert_eq!(mana::land_colors_now(&g, P0, mine), Colors::from_letters("R"));
+    assert_eq!(mana::land_colors_with_board(&g, P0, mine), Colors::from_letters("R"));
     assert_eq!(chars::land_types(&g, island), all(), "a basic land keeps Leyline's types");
-    assert_eq!(mana::land_colors_now(&g, P0, island), all());
+    assert_eq!(mana::land_colors_with_board(&g, P0, island), all());
     let units = mana_units(&g, P0, false);
     assert_eq!(units.iter().find(|u| u.src == Source::Land(mine)).unwrap().cols, Colors::from_letters("R"));
 }

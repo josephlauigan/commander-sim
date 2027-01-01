@@ -29,7 +29,7 @@ const MIKAEUS: &str = "Mikaeus, the Unhallowed";
 const LOOP: &str = "Recurring Nightmare + Priest of Gix";
 
 fn tbl() -> Game {
-    let mut g = table(&["mikaeus", "seph"]);
+    let mut g = table(&["mikaeus_retired", "seph"]);
     // These scenarios exercise Mikaeus as commander, as before the live list switched to Bontu; live again since 2026-12-19.
     let cmd = take(&mut g, P0, MIKAEUS);
     g.player_mut(P0).cmd = cmd;
@@ -310,7 +310,7 @@ fn l4_a_countered_recast_stops_the_line_with_one_real_activation_done() {
     // whether the AI counters is a roll: over a few seeds it does at least once, and then the line stops
     let mut countered = 0;
     for seed in 0..16u64 {
-        let mut g = table_with(&["mikaeus", "seph"], seed, 40);
+        let mut g = table_with(&["mikaeus_retired", "seph"], seed, 40);
         g.active = Some(P0);
         g.step = Step::Main1;
         let nm = perm(&mut g, P0, NM);
@@ -349,7 +349,7 @@ fn l5_a_stifle_on_the_first_activation_stops_it() {
 fn l6_removing_a_key_piece_in_the_permanent_window_stops_it() {
     let mut stopped = 0;
     for seed in 0..8u64 {
-        let mut g = table_with(&["mikaeus", "seph"], seed, 40);
+        let mut g = table_with(&["mikaeus_retired", "seph"], seed, 40);
         g.active = Some(P0);
         g.step = Step::Main1;
         perm(&mut g, P0, NM);
@@ -440,7 +440,6 @@ fn feign_on(g: &mut Game, m: PermId) {
             "hand",
             sim_core::state::Ctx { target: Some(m), ..Default::default() }
         )
-        .map(sim_core::engine::cast::CastOutcome::resolved)
         .unwrap()
     );
 }

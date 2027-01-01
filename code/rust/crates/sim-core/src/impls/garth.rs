@@ -14,12 +14,12 @@
 //! - AI (`options`): Garth is tapped only for a copy that can be cast and used now. Terror / Disenchant: an opposing
 //!   target worth removing; Shivan Dragon: the mana is there; Regrowth: a graveyard card worth having; Braingeyser:
 //!   X of at least 3 with the spare mana; Black Lotus: when its three mana make a spell castable this turn (else the
-//!   last resort). Left out: Braingeyser always targets its
-//!   caster; "can't be regenerated" on Terror.
+//!   last resort). The AI's Braingeyser targets its caster, or an opponent it can deck (more cards than their library
+//!   holds).
 
 use crate::cards::CardDb;
 use crate::engine::cast::{cast_card, castable};
-use crate::engine::mana::{can_pay_spell, cost_of, cost_of_x, total_mana};
+use crate::engine::mana::{can_pay_price, cost_of, cost_of_x, total_mana};
 use crate::engine::removal::legal_targets;
 use crate::engine::stack::ability_window;
 use crate::engine::values::card_name;
@@ -70,8 +70,8 @@ fn card_of(g: &Game, i: usize) -> Option<CardId> {
 
 /// the mana p needs for card c as cost_of reads it, plus `x` more generic
 fn affordable(g: &Game, p: PlayerId, c: CardId, x: u32) -> bool {
-    let cost = cost_of_x(g, p, c, x as i32); // the X is part of the generic cost: a reducer applies to it
-    can_pay_spell(g, p, c, &cost, false)
+    let (gn, pips) = cost_of_x(g, p, c, x as i32).parts(); // the X is part of the generic cost: a reducer applies to it
+    can_pay_price(g, p, c, gn, &pips, false)
 }
 
 // ================================================================== the ability
@@ -98,10 +98,21 @@ fn plan_for(g: &Game, p: PlayerId, i: usize, extra: u32) -> Option<(CardId, Opti
             let legal = legal_targets(g, p, kind, d.tags.str(Tag::Tgt)?, false, Some(c));
             (legal.contains(&t) && affordable(g, p, c, 0)).then_some((c, Some(t), 0))
         }
-        BRAINGEYSER => (extra >= 1 && affordable(g, p, c, extra)).then_some((c, None, extra)),
+        // (the low half of `extra` is X, the high half the seat after the opponent it draws for, 0: its caster)
+        BRAINGEYSER => {
+            let x = extra & 0xffff;
+            (x >= 1 && affordable(g, p, c, x)).then_some((c, None, x))
+        }
         REGROWTH => (!g.player(p).gy.is_empty() && affordable(g, p, c, 0)).then_some((c, None, 0)),
         _ => affordable(g, p, c, 0).then_some((c, None, 0)),
     }
+}
+
+/// may the copy `c` still be cast at `t`
+fn still_takes(g: &Game, p: PlayerId, c: CardId, t: PermId) -> bool {
+    let d = g.db.get(c);
+    let (Some(kind), Some(tgt)) = (d.tags.str(Tag::Rem), d.tags.str(Tag::Tgt)) else { return false };
+    legal_targets(g, p, kind, tgt, false, Some(c)).contains(&t)
 }
 
 /// {T}: choose a name, create the copy, cast it (paying its costs). False if it can't be done now (Garth stays untapped).
@@ -115,10 +126,20 @@ fn garth_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     let mask = g.perm(src).data.int(DataKey::Garth) | (1 << i);
     g.perm_mut(src).data.set(DataKey::Garth, Val::Int(mask));
     crate::glog!(g, "  {} chooses {}: a copy of it", g.perm(src).name, NAMES[i]);
-    if !ability_window(g, p, Some(src), &format!("create a copy of {}", NAMES[i]), None, target)? {
+    // (the ability targets nothing: the target is the copy's, taken as the copy is cast)
+    if !ability_window(g, p, Some(src), &format!("create a copy of {}", NAMES[i]), None, None)? {
         return Ok(true); // countered: no copy
     }
-    cast_copy(g, p, c, target, x)?;
+    // (a target lost while the ability waited: the copy, made now, takes one that is legal now)
+    let target = match target {
+        Some(t) if !still_takes(g, p, c, t) => match best_target(g, p, c) {
+            Some((now, _)) => Some(now),
+            None => return Ok(true), // nothing it may target: the copy is not cast
+        },
+        t => t,
+    };
+    let face = (i == BRAINGEYSER && extra >> 16 > 0).then(|| PlayerId((extra >> 16) as u8 - 1));
+    cast_copy_at(g, p, c, target, face, x)?;
     Ok(true)
 }
 
@@ -147,18 +168,8 @@ pub fn cast_copy_at(
     if !crate::ai::brain::pay_x(g, p, c, x as i32, 1, false)? {
         return Ok(false);
     }
-    let (n_gy, n_ex) = (g.player(p).gy.len(), g.player(p).exile.len());
     let ctx = Ctx { target, face, x: x as i32, ..Ctx::default() };
-    let ok = cast_card(g, p, c, "copy", ctx)?.resolved();
-    // a countered copy ceases to exist instead of going to the graveyard
-    let pl = g.player_mut(p);
-    if let Some(k) = (n_gy..pl.gy.len()).rev().find(|&k| pl.gy[k] == c) {
-        pl.gy.remove(k);
-    }
-    if let Some(k) = (n_ex..pl.exile.len()).rev().find(|&k| pl.exile[k] == c) {
-        pl.exile.remove(k);
-    }
-    Ok(ok)
+    cast_card(g, p, c, "copy", ctx)
 }
 
 // ================================================================== the AI
@@ -174,6 +185,20 @@ fn best_target(g: &Game, p: PlayerId, c: CardId) -> Option<(PermId, f64)> {
 fn braingeyser_x(g: &Game, p: PlayerId, c: CardId) -> u32 {
     let room = (g.player(p).library.len() as u32).saturating_sub(8).min(MAX_X);
     (crate::ai::brain::max_x(g, p, c, 1, false) as u32).min(room) // `cost_of_x`: a reducer applies to the generic part with X
+}
+
+/// an opponent Braingeyser would deck (a draw from an empty library, CR 704.5b), and the X it takes: the smallest such
+/// library p can pay for
+fn braingeyser_kill(g: &Game, p: PlayerId, c: CardId) -> Option<(PlayerId, u32)> {
+    let most = crate::ai::brain::max_x(g, p, c, 1, false) as u32;
+    let cols = g.db.get(c).colors;
+    g.opps(p)
+        .filter(|&q| !g.player(q).ring_prot && !crate::engine::values::player_hexproof_from(g, q, cols))
+        // (Narset, Spirit of the Labyrinth, Notion Thief: the X cards are not drawn)
+        .filter(|&q| crate::impls::combos::draws_freely(g, q))
+        .map(|q| (q, g.player(q).library.len() as u32 + 1))
+        .filter(|x| x.1 <= most)
+        .min_by_key(|x| x.1)
 }
 
 /// would Black Lotus's three mana make a spell castable that is not castable now (a card in hand or the commander)
@@ -219,6 +244,11 @@ fn options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<O
                 out.push(opt(v - 1.5, format!("{} ({})", NAMES[i], g.perm(t).name), t.0));
             }
             BRAINGEYSER => {
+                if let Some((q, x)) = braingeyser_kill(g, p, c) {
+                    let extra = x | (u32::from(q.0) + 1) << 16;
+                    out.push(opt(20.0, format!("Braingeyser for {x} at {}", g.player(q).name), extra));
+                    continue;
+                }
                 let x = braingeyser_x(g, p, c);
                 if x >= 3 {
                     out.push(opt(2.0 + 0.4 * x as f64, format!("Braingeyser for {x}"), x));

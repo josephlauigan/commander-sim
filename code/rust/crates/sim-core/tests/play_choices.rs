@@ -63,6 +63,17 @@ fn tutor_finds_only_its_kind() {
     assert!(g.db.get(c).types.has(Types::ARTIFACT));
 }
 
+/// "a card" names no quality: the search must find one while the library has any (CR 701.23b)
+#[test]
+fn a_search_for_any_card_finds_one() {
+    let mut g = table(&["sauron", "cloud"]);
+    let n = g.player(P0).library.len();
+    let h = seat(&mut g, P0, vec![pick(0)]);
+    tutors::tutor(&mut g, P0, "any", "Demonic Tutor").unwrap();
+    assert!(h.asked()[0].choices.iter().all(|x| !x.to_lowercase().contains("nothing")), "{:?}", h.asked()[0].choices);
+    assert_eq!((g.player(P0).hand.len(), g.player(P0).library.len()), (1, n - 1));
+}
+
 #[test]
 fn finding_nothing() {
     // a search for any card must take one; a search for a kind of card may fail to find

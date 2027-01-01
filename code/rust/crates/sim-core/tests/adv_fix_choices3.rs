@@ -72,7 +72,6 @@ fn play(g: &mut Game, p: PlayerId, c: CardId) -> Option<String> {
 fn free(g: &mut Game, p: PlayerId, name: &str, ctx: Ctx) -> CardId {
     let c = hand(g, p, &[name])[0];
     cast::clear_mana_record(g);
-    g.last_x = 0;
     let _ = cast::cast_card(g, p, c, "hand", ctx).unwrap();
     c
 }
@@ -204,8 +203,15 @@ fn an_adventure_uses_its_own_mana_value_against_chalice() {
         chalice(&mut g, n);
         lands(&mut g, P, "Forest", 3, false);
         library(&mut g, P, &["Forest", "Island"]);
-        hand(&mut g, P, &["Beanstalk Giant // Fertile Footsteps"]);
-        go(&mut g, P, "Fertile Footsteps");
+        let c = hand(&mut g, P, &["Beanstalk Giant // Fertile Footsteps"])[0];
+        // (the AI is not offered a cast it expects Chalice to counter: then the cast is made for it)
+        if enters {
+            go(&mut g, P, "Fertile Footsteps");
+        } else {
+            assert!(brain::main_options(&mut g, P, false).unwrap().iter().all(|o| !o.label.contains("Footsteps")));
+            let ctx = Ctx { mode: Some("adventure"), ..Default::default() };
+            assert!(!cast::cast_card(&mut g, P, c, "hand", ctx).unwrap());
+        }
         assert_eq!(g.player(P).lands.len(), 3 + usize::from(enters));
     }
 }
@@ -395,10 +401,8 @@ fn countered_destination_matrix_and_stale_counter_record() {
     let mut g = game();
     chalice(&mut g, 1);
     g.last_counter = Some(card(&g, "Fatehold Charm"));
-    let c = take(&mut g, P, "Ponder");
-    let done = cast::cast_unstacked(&mut g, P, c).unwrap();
-    assert!(!done.resolves);
-    cast::countered(&mut g, P, c, "hand", &done).unwrap();
+    let c = hand(&mut g, P, &["Ponder"])[0]; // (a cast from the hand needs the card there)
+    assert!(!cast::cast_card(&mut g, P, c, "hand", Ctx::default()).unwrap());
     assert!(g.player(P).gy.contains(&c), "old Remand must not return the new spell to hand");
 }
 
@@ -609,7 +613,7 @@ fn a_failed_search_shuffles_exactly_once_and_clears_the_known_top() {
     let mut expected_rng = g.rng.clone();
     let mut expected_library = g.player(P).library.clone();
     expected_rng.shuffle(&mut expected_library);
-    zones::basic_search(&mut g, P, 1, true, 1).unwrap();
+    zones::land_ramp_and_hand(&mut g, P, 1, true, 1).unwrap();
     assert_eq!(g.rng, expected_rng, "one shuffle, no second search for Cultivate's second land");
     assert_eq!(g.player(P).library, expected_library);
     assert!(g.player(P).known_top.is_empty());

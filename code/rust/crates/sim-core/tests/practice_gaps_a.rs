@@ -822,7 +822,6 @@ fn opposition_agent_takes_the_forest_the_ai_finds() {
     let theirs = g.player(P1).hand.len();
     assert!(
         sim_core::engine::cast::cast_card(&mut g, P0, lore, "hand", Default::default())
-            .map(sim_core::engine::cast::CastOutcome::resolved)
             .unwrap()
     );
     assert_eq!(g.player(P0).lands.len(), 2, "no land came from the search");

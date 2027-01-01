@@ -39,12 +39,12 @@ use crate::engine::life::lose_life;
 use crate::engine::mana::can_pay;
 use crate::engine::stack::trigger_window;
 use crate::engine::tutors::card_worth;
-use crate::engine::values::{epow, has_type, pval, untargetable};
+use crate::engine::values::{epow, has_type, pval};
 use crate::engine::zones::{Enter, Tokens, add_treasure, draw, enter, make_tokens, max_by};
 use crate::flow::Res;
 use crate::hooks::{Action, Call, Event, Opt, Registry, Sacrificed, Src};
 use crate::ids::{CardId, PermId, PlayerId};
-use crate::impls::common::eot;
+use crate::impls::common::{eot, may_be_targeted, person_targets};
 use crate::impls::partials::{at_once, remove_card};
 use crate::state::{DataKey, Game, Val};
 use crate::sym::Sym;
@@ -307,20 +307,43 @@ fn hammers_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: Playe
     if p != o || !atk.contains(&src) {
         return Ok(vec![]);
     }
-    let pick = |g: &Game, q: PlayerId| -> Option<PermId> {
-        let cs: Vec<PermId> =
-            creatures_of(g, q).into_iter().filter(|&m| !g.perm(m).tapped && !untargetable(g, m)).collect();
-        max_by(&cs, |m| epow(g, m) as f64 + pval(g, m) / 10.0)
+    let person = crate::human::is_human(g, o);
+    // each opponent's creatures it may tap; the AI leaves tapped ones, best blocker first
+    let value = |g: &Game, m: PermId| epow(g, m) as f64 + pval(g, m) / 10.0;
+    let cands = |g: &Game, q: PlayerId| -> Vec<PermId> {
+        let mut cs: Vec<PermId> = creatures_of(g, q)
+            .into_iter()
+            .filter(|&m| may_be_targeted(g, o, src, m) && (person || !g.perm(m).tapped))
+            .collect();
+        cs.sort_by(|&a, &b| value(g, b).total_cmp(&value(g, a)));
+        cs
     };
     let opps: Vec<PlayerId> = g.opps(o).collect();
-    if opps.iter().all(|&q| pick(g, q).is_none()) || !trigger_window(g, o, Some(src), "tap blockers", Some(2.0))? {
+    if opps.iter().all(|&q| cands(g, q).is_empty()) || !trigger_window(g, o, Some(src), "tap blockers", Some(2.0))? {
         return Ok(vec![]);
     }
-    for q in opps {
-        if let Some(m) = pick(g, q) {
-            g.perm_mut(m).tapped = true;
+    let targets = if person {
+        let mut picked = vec![];
+        for &q in &opps {
+            let prompt = format!("Hammers of Moradin: tap which creature {} controls?", g.player(q).name);
+            picked.extend(person_targets(g, o, &prompt, &cands(g, q), 1, true)?);
         }
-    }
+        picked
+    } else {
+        let mut ranked: Vec<(PermId, usize)> =
+            opps.iter().enumerate().flat_map(|(i, &q)| cands(g, q).into_iter().map(move |m| (m, i))).collect();
+        ranked.sort_by(|a, b| value(g, b.0).total_cmp(&value(g, a.0)));
+        crate::engine::ward::ward_picks(g, o, &ranked, &vec![1; opps.len()])
+    };
+    // one ability: every ward is settled before anything is tapped (CR 702.21a)
+    crate::engine::damage::targeted(g, o, &targets, |g| {
+        for &m in &targets {
+            if live(g, m) {
+                g.perm_mut(m).tapped = true;
+            }
+        }
+        Ok(())
+    })?;
     Ok(vec![])
 }
 
@@ -359,24 +382,44 @@ fn otharri_gy(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<V
     Ok(vec![Opt {
         utility: 4.0,
         label: format!("{OTHARRI} (return from the graveyard)"),
-        act: Some(Action::Plan { f: otharri_return, arg: c.0 as i64 }),
+        act: Some(Action::Use { how: crate::hooks::CardUse::Ability, f: otharri_return, arg: c.0 as i64 }),
     }])
 }
 
-fn otharri_return(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
+pub(crate) fn otharri_return(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    let Some(r) = rebel(g, p) else { return Ok(false) };
+    let rebel = if crate::human::is_human(g, p) {
+        // which Rebel to tap is theirs
+        let rebels: Vec<PermId> =
+            creatures_of(g, p).into_iter().filter(|&m| !g.perm(m).tapped && has_type(g, m, "rebel")).collect();
+        if rebels.is_empty() || !g.player(p).gy.contains(&c) || !can_pay(g, p, 2, "RW", false) {
+            None
+        } else {
+            let prompt = "Otharri: tap which untapped Rebel?";
+            let Some(r) = crate::human::cards::pick_perm(g, p, "choose", prompt, &rebels, Some("cancel"))? else {
+                return Ok(true);
+            };
+            Some(r)
+        }
+    } else {
+        rebel(g, p)
+    };
+    let Some(r) = rebel else { return Ok(false) };
     if !g.player(p).gy.contains(&c)
         || !can_pay(g, p, 2, "RW", false)
-        || !crate::engine::reserve::pay_tapping(g, p, &[r], 2, "RW")?
-    {
+        || !crate::engine::reserve::pay_tapping(g, p, &[r], 2, "RW")? {
         return Ok(false);
     }
     g.perm_mut(r).tapped = true;
-    remove_card(&mut g.player_mut(p).gy, c);
-    crate::glog!(g, "  {} returns {} from the graveyard", g.player(p).name, OTHARRI);
-    let m = enter(g, p, c, Enter::default())?;
-    g.perm_mut(m).tapped = true;
+    crate::engine::stack::ability_run(g, p, None, Some(c), "return it to the battlefield", None, None, |g| {
+        if !remove_card(&mut g.player_mut(p).gy, c) {
+            return Ok(());
+        }
+        crate::glog!(g, "  {} returns {} from the graveyard", g.player(p).name, OTHARRI);
+        let m = enter(g, p, c, Enter::default())?;
+        g.perm_mut(m).tapped = true;
+        Ok(())
+    })?;
     Ok(true)
 }
 

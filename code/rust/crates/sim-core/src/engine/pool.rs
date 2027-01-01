@@ -27,10 +27,10 @@ pub enum Kind {
 }
 
 impl Kind {
-    /// the colours this mana may pay as, for a player whose colour identity is `ident`
-    pub fn cols(self, ident: Colors) -> Colors {
+    /// the colours this mana may pay as (`Any`: every colour)
+    pub fn cols(self) -> Colors {
         match self {
-            Kind::Any => ident,
+            Kind::Any => Colors::ALL,
             Kind::C => Colors::NONE,
             k => Colors::from_letters(k.letter()),
         }
@@ -123,6 +123,12 @@ pub enum Restr {
     CreatureType(Sym),
     /// only to cast a creature spell (Herd Heirloom: "spend this mana only to cast a creature spell")
     CreatureSpell,
+    /// only to cast a creature spell or activate an ability of a creature (Castle Garenbrig)
+    CreatureSpellOrAbility,
+    /// only for activating abilities of creature sources (Shang-Chi)
+    CreatureAbility,
+    /// only to cast Vampire, Cleric and Demon spells (Master of Dark Rites)
+    DarkRites,
     /// only to cast a colourless Eldrazi spell (a colourless spell with the Eldrazi type, or a changeling): Eldrazi Temple's
     /// {C}{C}. A person may also spend it on an activated ability of a colourless Eldrazi (`human::mana::ManaPool::eldrazi`)
     ColorlessEldrazi,
@@ -172,6 +178,8 @@ pub struct Mana {
 #[derive(Debug, Clone, Default, PartialEq, Eq, Hash)]
 pub struct Pool {
     v: Vec<Mana>,
+    /// how much of the {R} is Arena of Glory's: a creature spell it pays for gains haste
+    haste: u32,
 }
 
 impl Pool {
@@ -222,13 +230,33 @@ impl Pool {
     }
 
     /// take up to `n` mana of `key` out of the pool (spent, or lost); what is left of it stays
-    pub fn take(&mut self, key: Key, n: u32) {
+    /// Returns how much of what was taken was Arena of Glory's (`mark_haste`)
+    pub fn take(&mut self, key: Key, n: u32) -> u32 {
+        self.take_for(key, n, true)
+    }
+
+    /// A noncreature payment uses ordinary red before Arena's marked red.
+    pub(crate) fn take_for(&mut self, key: Key, n: u32, creature: bool) -> u32 {
+        let plain = self.get(Kind::R).saturating_sub(self.haste());
         if let Ok(i) = self.v.binary_search_by(|m| m.key.cmp(&key)) {
             self.v[i].amt = self.v[i].amt.saturating_sub(n);
             if self.v[i].amt == 0 {
                 self.v.remove(i);
             }
         }
+        let red = if creature { n } else { n.saturating_sub(plain) };
+        let hasty = if key.restr == Restr::None && key.kind == Kind::R { self.haste.min(red) } else { 0 };
+        self.haste -= hasty;
+        hasty
+    }
+
+    /// `n` of the {R} here is from exerting Arena of Glory
+    pub fn mark_haste(&mut self, n: u32) {
+        self.haste += n;
+    }
+
+    pub fn haste(&self) -> u32 {
+        self.haste.min(self.get(Kind::R))
     }
 
     /// take up to `n` unrestricted mana of `kind`, the mana that empties soonest first
@@ -267,11 +295,13 @@ impl Pool {
     /// a step or phase ends (rule 500.4): the mana not kept all turn empties
     pub fn end_step(&mut self) {
         self.v.retain(|m| m.key.keep == Keep::Turn);
+        self.haste = 0;
     }
 
     /// the pool empties (a new turn; Teferi's Protection)
     pub fn clear(&mut self) {
         self.v.clear();
+        self.haste = 0;
     }
 
     pub fn is_empty(&self) -> bool {

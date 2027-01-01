@@ -132,13 +132,14 @@ fn noxious_revival_costs_g_or_two_life() {
 }
 
 #[test]
-fn noxious_revival_with_an_empty_graveyard_just_goes_to_the_graveyard() {
+fn noxious_revival_with_every_graveyard_empty_is_not_cast() {
+    // "put target card from a graveyard": with none it cannot be cast (CR 601.2c)
     let mut g = game();
     let c = hand(&mut g, P0, &["Noxious Revival"])[0];
     let lib = g.player(P0).library.len();
     let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     assert_eq!(g.player(P0).library.len(), lib);
-    assert!(in_gy(&g, P0, "Noxious Revival"));
+    assert!(g.player(P0).hand.contains(&c));
 }
 
 #[test]

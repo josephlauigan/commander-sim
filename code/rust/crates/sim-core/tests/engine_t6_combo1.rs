@@ -306,6 +306,9 @@ fn ertai_on_godos_enter_trigger_stops_the_line_at_the_trigger() {
     mountains(&mut g, 6);
     blue_black(&mut g, P1);
     hand(&mut g, P1, &["Ertai Resurrected"]);
+    // Godo itself can't be countered this turn (Veil of Summer), so Ertai's only answer is the trigger: the AI would
+    // otherwise counter the Godo spell, which it now rates as part of a winning line
+    g.player_mut(P0).veil_turn = Some(g.turn_stamp());
     go(&mut g, "Hammer of Nazahn out");
     assert_eq!(g.winner, None);
     assert!(on_bf(&g, P0, "Godo, Bandit Warlord").is_some(), "Godo resolved");

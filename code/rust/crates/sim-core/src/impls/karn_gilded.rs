@@ -61,8 +61,7 @@ const PRIO_STEP: i32 = 8;
 /// is the permanent an artifact now (a card's type, an artifact token, Liquimetal Torque's mark)? Face-down ones are
 /// not: they have no types. The same test as `impls/dockside.rs`.
 fn artifact(g: &Game, m: PermId) -> bool {
-    let x = g.perm(m);
-    card_types(g, m).has(Types::ARTIFACT) || crate::impls::t5::is_artifact(g, m) || x.ttypes.contains(&"artifact")
+    card_types(g, m).has(Types::ARTIFACT)
 }
 
 /// the colours among the artifacts `o` controls now, leaving out `karn` (None: no permanent of Karn's, as when the AI

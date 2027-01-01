@@ -13,7 +13,7 @@ use std::sync::{Arc, Mutex};
 const EM: &str = "Emrakul, the Exigent Doom";
 
 fn board() -> Game {
-    table(&["jin_gitaxias", "sheoldred", "gix"])
+    table(&["jin_gitaxias_retired", "sheoldred", "gix"])
 }
 
 fn exile(g: &mut Game, p: PlayerId, land: PermId) -> (CardId, sim_core::engine::exile::ExileId) {

@@ -383,7 +383,7 @@ fn a_cost_with_an_addition_is_one_total() {
     let mut n = 0;
     for a in &ADDED {
         for board in boards(a.medallion) {
-            let mut g = game_of(&[SISAY, KRAUM, "jin_gitaxias"], 1);
+            let mut g = game_of(&[SISAY, KRAUM, "jin_gitaxias_retired"], 1);
             // (Defense Grid taxes what is cast on another player's turn; only the instants can be)
             let grid = board.iter().any(|x| x.0 == "Defense Grid");
             let c = card(&g, a.name);
@@ -523,14 +523,14 @@ fn casts_nested_three_deep_keep_their_own_record_of_mana_spent() {
     let drawn = |g: &Game| g.player(P).hand.len();
 
     cast::clear_mana_record(&mut g);
-    let mut first = cast::cast_unstacked(&mut g, P, outer).unwrap();
+    let first = sim_core::engine::stack::cast_begin(&mut g, P, outer, sim_core::sym::intern("hand"), Ctx::default(), 1.0, vec![]).unwrap();
     let record = cast::take_mana_record(&mut g, P);
     assert_eq!(record, (0, false));
 
     g.mana_spent = 2;
     g.mana_colored = true;
-    let mut second = cast::cast_unstacked(&mut g, P, middle).unwrap();
-    assert!(second.window(&mut g, P, middle, 1.0, vec![]).unwrap());
+    let second = sim_core::engine::stack::cast_begin(&mut g, P, middle, sim_core::sym::intern("hand"), Ctx::default(), 1.0, vec![]).unwrap();
+    assert!(sim_core::engine::stack::cast_finish(&mut g, P, second).unwrap().is_some());
 
     // inside it: a cascade (a trigger) casts a flash creature free
     g.player_mut(P).library.push(inner);
@@ -541,7 +541,7 @@ fn casts_nested_three_deep_keep_their_own_record_of_mana_spent() {
     let paid = cast::take_mana_record(&mut g, P);
     assert_eq!(paid, (0, false), "the middle spell's record was taken as it was cast");
     let before = drawn(&g);
-    assert!(first.window(&mut g, P, outer, 1.0, vec![]).unwrap());
+    assert!(sim_core::engine::stack::cast_finish(&mut g, P, first).unwrap().is_some());
     zones::enter(&mut g, P, outer, zones::Enter { was_cast: true, ..Default::default() }).unwrap();
     assert_eq!(drawn(&g), before + 1, "no mana was spent on the outer creature");
 }
@@ -587,8 +587,8 @@ fn convoke_leaves_the_total_less_the_creatures() {
     }
 }
 
-/// a symbol paid with life (Phyrexian, K'rrik) still counts towards a minimum total, also when something is added to
-/// the cost afterwards
+/// a symbol K'rrik lets life pay still counts towards a minimum total, also when something is added to the cost
+/// afterwards; a printed Phyrexian symbol paid with life is no mana of the total (601.2b: Trinisphere asks for {3})
 #[test]
 fn a_symbol_paid_with_life_still_counts_towards_the_minimum() {
     for (name, needs) in [("Mental Misstep", ""), ("Dark Ritual", "K'rrik, Son of Yawgmoth")] {
@@ -602,7 +602,11 @@ fn a_symbol_paid_with_life_still_counts_towards_the_minimum() {
             }
             let c = hand(&mut g, P, &[name])[0];
             let by_life = mana::cost_of(&g, P, c).with_pips(String::new());
-            let floor = if trinisphere { 2 } else { 0 };
+            let floor = match (trinisphere, needs.is_empty()) {
+                (false, _) => 0,
+                (true, true) => 3, // Mental Misstep
+                (true, false) => 2, // Dark Ritual's {B}, K'rrik's
+            };
             assert_eq!((by_life.generic(), by_life.pips()), (floor, ""), "{name}, Trinisphere {trinisphere}");
             assert_eq!(by_life.plus(1, "").generic(), floor.max(1), "{name}: one added");
             assert_eq!(by_life.plus(4, "").generic(), 4, "{name}: four added");

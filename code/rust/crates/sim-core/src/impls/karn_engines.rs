@@ -13,12 +13,12 @@ use crate::cards::{CardDb, Types};
 use crate::engine::cast::discard_worst;
 use crate::engine::cost::Paid;
 use crate::engine::life::{gain, lose_life};
-use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, total_mana};
+use crate::engine::mana::{can_pay, can_pay_price, cost_of, pay, total_mana};
 use crate::engine::stack::{ability_run, ability_run_w, ability_window, trigger_window};
 use crate::engine::tutors::card_worth;
 use crate::engine::values::{epow, pval};
 use crate::engine::zones::Zone;
-use crate::engine::zones::{Tokens, die, draw, enter_token_copy, leave, make_tokens, max_by, min_by, to_zone_card};
+use crate::engine::zones::{Tokens, die, draw, leave, make_tokens, max_by, min_by, to_zone_card};
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
@@ -61,7 +61,7 @@ pub fn historic(g: &Game, c: CardId) -> bool {
 }
 
 fn artifacts(g: &Game, p: PlayerId) -> i32 {
-    g.player(p).perms.iter().filter(|&&x| live(g, x) && crate::impls::t5::is_artifact(g, x)).count() as i32
+    crate::engine::values::artifact_count(g, p) as i32
 }
 
 /// an ability that isn't a mana ability is stopped (Pithing Needle, Collector Ouphe ...)
@@ -237,7 +237,7 @@ fn urzas_tome_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -
     if owner(g, src) != p || !live(g, src) || g.perm(src).tapped || locked(g, src, p) {
         return Ok(out);
     }
-    if g.player(p).library.len() <= 8 || !crate::engine::mana::can_pay_tapping(g, p, &[src], 3, "") {
+    if !crate::ai::guards::may_draw_keeping(g, p, 1, 9) || !crate::engine::mana::can_pay_tapping(g, p, &[src], 3, "") {
         return Ok(out);
     }
     let hand = g.player(p).hand.len() as f64;
@@ -322,7 +322,7 @@ fn mirror_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     }
     crate::glog!(g, "    Mirrorworks copies {}", g.db.get(c).name);
     g.perm_mut(src).data.set(DataKey::Act, Val::Bool(true)); // the copy entering is not copied
-    let r = enter_token_copy(g, o, c);
+    let r = crate::engine::zones::enter_copy_of(g, o, m, None);
     g.perm_mut(src).data.set(DataKey::Act, Val::Bool(false));
     r?;
     Ok(())
@@ -368,9 +368,10 @@ fn mirror_land(g: &mut Game, src: Src, p: PlayerId, c: CardId) -> Res {
         return Ok(());
     }
     crate::glog!(g, "    Mirrorworks copies {}", g.db.get(c).name);
-    let tapped = crate::engine::turn::land_enters_tapped(g, o, c);
+    let tapped = crate::engine::turn::entering_tapped(g, o, c)?;
     let t = g.add_land(o, c, tapped);
     g.perm_mut(t).token = true;
+    crate::cardcode::land_etb(g, o, t)?; // the copy's own "enters" ability
     crate::engine::zones::landfall(g, o)
 }
 
@@ -412,7 +413,7 @@ fn forge_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
         if let Some(u) = crate::ai::brain::card_utility(g, p, &s, top) {
             let cost = cost_of(g, p, top);
             g.pay_for = Some(top);
-            let ok = can_pay_spell(g, p, top, &cost, false)
+            let ok = can_pay_price(g, p, top, cost.generic(), cost.pips(), false)
                 && (!g.cast_checks() || crate::engine::cast::castable(g, p, top, "lib"));
             g.pay_for = None;
             if ok {
@@ -427,7 +428,7 @@ fn forge_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
         && !g.perm(src).tapped
         && !locked(g, src, p)
         && g.player(p).life > 8
-        && g.player(p).library.len() > 12
+        && crate::ai::guards::may_draw_keeping(g, p, 1, 13)
     {
         let pl = g.player(p);
         let in_hand = pl.hand.iter().filter(|&&c| g.db.get(c).land).count();
@@ -454,7 +455,14 @@ fn forge_cast(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 }
 
 pub(crate) fn forge_exile(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
-    if !live(g, src) || g.perm(src).tapped || g.player(p).library.is_empty() || g.player(p).life <= 1 {
+    // (the AI keeps its last life; a person may pay it)
+    let spare = crate::human::is_human(g, p) || g.player(p).life > 1;
+    if !live(g, src)
+        || g.perm(src).tapped
+        || g.player(p).library.is_empty()
+        || !spare
+        || !crate::engine::mana::can_pay_life(g, p, 1)
+    {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;
@@ -481,11 +489,18 @@ fn blueprints_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
         g.perm_mut(src).data.set(DataKey::Echo, Val::Str("done"));
         return Ok(());
     }
-    let total = total_mana(g, p, false);
-    let hand = g.player(p).hand.len();
-    let pays = can_pay(g, p, 6, "", false) && g.player(p).library.len() > 12 && (total >= 9 || hand <= 2);
     g.perm_mut(src).data.set(DataKey::Echo, Val::Str("done"));
-    if pays && pay(g, p, 6, "", false)?.ok() {
+    let paid = if crate::human::is_human(g, p) {
+        crate::human::choices::pay_tax(g, p, 6, "Urza's Blueprints' echo (or sacrifice it)")?
+    } else {
+        let total = total_mana(g, p, false);
+        let hand = g.player(p).hand.len();
+        let pays = can_pay(g, p, 6, "", false)
+            && crate::ai::guards::may_draw_keeping(g, p, 1, 13)
+            && (total >= 9 || hand <= 2);
+        pays && pay(g, p, 6, "", false)?.ok()
+    };
+    if paid {
         crate::glog!(g, "    {} pays {{6}} for Urza's Blueprints' echo", pname(g, p));
     } else if live(g, src) {
         crate::glog!(g, "    {} doesn't pay Urza's Blueprints' echo", pname(g, p));
@@ -562,7 +577,7 @@ fn board_land_want(g: &Game, p: PlayerId, c: CardId) -> f64 {
     let have = pl
         .lands
         .iter()
-        .fold(crate::cards::Colors::NONE, |a, &l| a.union(crate::engine::mana::land_colors_now(g, p, l)));
+        .fold(crate::cards::Colors::NONE, |a, &l| a.union(crate::engine::mana::land_colors_added(g, p, l)));
     let need = pl
         .hand
         .iter()
@@ -599,7 +614,16 @@ fn tron_land_want(g: &Game, p: PlayerId, c: CardId) -> f64 {
 /// search p's library for a land card (any land, not only a basic) and put it onto the battlefield (tapped or not) or
 /// into the hand, then shuffle; the AI takes the one it wants most (`land_want`). The card, if one was found.
 pub fn fetch_land(g: &mut Game, p: PlayerId, to_hand: bool, tapped: bool) -> Res<Option<CardId>> {
-    let c = if crate::human::is_human(g, p) {
+    let human = crate::human::is_human(g, p);
+    // (a person's `search` has been seen already: what follows only shuffles again)
+    let shuffle = |g: &mut Game| {
+        if human {
+            crate::engine::tutors::shuffle_only(g, p);
+        } else {
+            crate::engine::tutors::shuffle_library(g, p);
+        }
+    };
+    let c = if human {
         let got = crate::human::choices::search(
             g,
             p,
@@ -615,20 +639,10 @@ pub fn fetch_land(g: &mut Game, p: PlayerId, to_hand: bool, tapped: bool) -> Res
         if crate::engine::zones::agent_search(g, p, &cands, 1, "search for a land card", false)? {
             return Ok(None);
         }
-        let pick = max_by(&cands, |c| land_want(g, p, c));
-        if let Some(c) = pick {
-            let lib = &mut g.player_mut(p).library;
-            if let Some(i) = lib.iter().position(|&x| x == c) {
-                lib.remove(i);
-            }
-        }
-        pick
+        max_by(&cands, |c| land_want(g, p, c)).filter(|&c| crate::engine::zones::take_found(g, p, c))
     };
-    let human = crate::human::is_human(g, p); // (a person's search shuffled already)
+    shuffle(g); // before the land's arrival sets anything off
     let Some(c) = c else {
-        if !human {
-            crate::engine::tutors::shuffle_library(g, p);
-        }
         return Ok(None);
     };
     if to_hand {
@@ -636,11 +650,8 @@ pub fn fetch_land(g: &mut Game, p: PlayerId, to_hand: bool, tapped: bool) -> Res
         pl.hand.push(c);
         pl.seen.insert(c);
     } else {
-        g.add_land_entering(p, c, tapped);
-        crate::engine::zones::landfall(g, p)?;
-    }
-    if !human {
-        crate::engine::tutors::shuffle_library(g, p);
+        let how = crate::engine::turn::PutIn { tapped, ..Default::default() };
+        crate::engine::turn::land_put_in(g, p, c, how)?;
     }
     crate::glog!(g, "    {} searches for {}", pname(g, p), g.db.get(c).name);
     Ok(Some(c))
@@ -741,14 +752,9 @@ fn map_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
 }
 
 // ================================================================== Inventors' Fair
-pub(crate) fn artifact_total(g: &Game, p: PlayerId) -> i32 {
-    artifacts(g, p)
-        + g.player(p).lands.iter().filter(|&&l| g.db.get(g.perm(l).card()).types.has(Types::ARTIFACT)).count() as i32
-}
-
 /// At the beginning of your upkeep, if you control three or more artifacts, you gain 1 life.
 fn fair_upkeep(g: &mut Game, l: crate::ids::PermId, p: PlayerId) -> Res {
-    if g.perm(l).owner != p || artifact_total(g, p) < 3 {
+    if g.perm(l).owner != p || artifacts(g, p) < 3 {
         return Ok(());
     }
     if crate::engine::stack::trigger_window_card(g, p, g.perm(l).card(), "gain 1 life")? {
@@ -762,7 +768,7 @@ fn fair_upkeep(g: &mut Game, l: crate::ids::PermId, p: PlayerId) -> Res {
 fn fair_options(g: &mut Game, l: crate::ids::PermId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     if post.is_none()
         || !land_ok(g, l, p)
-        || artifact_total(g, p) < 3
+        || artifacts(g, p) < 3
         || !crate::impls::lands::can_pay_without(g, p, l, 4, "")
     {
         return Ok(vec![]);
@@ -780,7 +786,7 @@ fn fair_options(g: &mut Game, l: crate::ids::PermId, p: PlayerId, post: Option<b
 
 pub(crate) fn fair_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let l = crate::ids::PermId(arg as u32);
-    if !land_ok(g, l, p) || artifact_total(g, p) < 3 || !crate::impls::lands::pay_without(g, p, l, 4, "")? {
+    if !land_ok(g, l, p) || artifacts(g, p) < 3 || !crate::impls::lands::pay_without(g, p, l, 4, "")? {
         return Ok(false);
     }
     let cd = g.perm(l).card();
@@ -831,7 +837,10 @@ fn passage_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     }
     g.perm_mut(l).tapped = true;
     let cd = g.perm(l).card();
-    run_w(g, p, None, Some(cd), "can't be blocked", Some(m), 0.0, |g, _| {
+    let at = std::cell::Cell::new(m);
+    let aim = crate::engine::stack::aim_cell(&at, crate::engine::stack::rule::creature);
+    run_w(g, p, None, Some(cd), "can't be blocked", aim, 0.0, |g, _| {
+        let m = at.get();
         if live(g, m) {
             let st = g.turn_stamp();
             g.perm_mut(m).data.set(DataKey::Unbl, Val::Stamp(st));
@@ -845,7 +854,7 @@ fn passage_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 // ================================================================== Endless Atlas
 /// {2}, {T}: draw a card. Activate only if you control three or more lands with the same name.
 pub(crate) fn atlas_ready(g: &Game, p: PlayerId) -> bool {
-    let names: Vec<&str> = g.player(p).lands.iter().map(|&l| lname(g, g.perm(l).card())).collect();
+    let names: Vec<&str> = crate::impls::lands::controlled(g, p).map(|l| lname(g, g.perm(l).card())).collect();
     names.iter().any(|n| names.iter().filter(|&m| m == n).count() >= 3)
 }
 
@@ -859,7 +868,7 @@ fn atlas_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
         &[src],
         crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 2, 0),
         "",
-    ) || g.player(p).library.len() <= 8
+    ) || !crate::ai::guards::may_draw_keeping(g, p, 1, 9)
     {
         return Ok(vec![]);
     }
@@ -908,12 +917,13 @@ fn hangar_prio(g: &Game, p: PlayerId, c: CardId) -> i32 {
     if hangar_auto_x(g, p, c).is_none() { 0 } else { 44 }
 }
 
-/// Walking Ballista enters with X +1/+1 counters, X being half the mana its cast paid (`last_x`): read by
-/// `green_cards::enters_with` (`zones::enter`) before the creature check, which would kill a 0/0 (a copy, or a card put
-/// onto the battlefield, enters with none and dies as the Oracle says)
-pub fn enters_with(g: &Game, cd: CardId, was_cast: bool) -> i32 {
+/// Walking Ballista enters with X +1/+1 counters, X being the X it was cast with (`Enter::x`, not half the mana paid: a
+/// tax is not X): read by `green_cards::enters_with` (`zones::enter`) before the creature check, which would kill a 0/0
+/// (a card put onto the battlefield, or a token copy of the permanent, enters with none and dies as the Oracle says; a
+/// copy of the spell has its X, CR 707.10)
+pub fn enters_with(g: &Game, cd: CardId, x: i32) -> i32 {
     match &*g.db.get(cd).name {
-        "Walking Ballista" if was_cast => g.last_x.div_euclid(2), // {X}{X}: the X mana its cast paid (`last_x`)
+        "Walking Ballista" => x.max(0),
         _ => 0,
     }
 }
@@ -1005,7 +1015,7 @@ pub(crate) fn skull_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res
 
 // ================================================================== Liquimetal Torque
 /// {T}: target nonland permanent becomes an artifact in addition to its other types until end of turn (the mark is
-/// `DataKey::Artifact` holding the turn: `t5::is_artifact` reads it). The AI uses it in one case where it measurably
+/// `DataKey::Artifact` holding the turn: `values::is_artifact_perm` reads it). The AI uses it in one case where it measurably
 /// pays for the Torque's {C}: before combat, Karn, Legacy Reforged (power and toughness equal to the greatest mana value
 /// among your artifacts) is ready to attack, and a nonartifact permanent of ours with a mana value 2 or more above that
 /// (Ugin, the Spirit Dragon; Karn Liberated) becomes an artifact, making Karn that much bigger for the attack. Otherwise
@@ -1019,7 +1029,7 @@ fn torque_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Re
             .perms
             .iter()
             .copied()
-            .filter(|&m| live(g, m) && !crate::impls::t5::is_artifact(g, m))
+            .filter(|&m| live(g, m) && !crate::engine::values::is_artifact_perm(g, m))
             .collect::<Vec<_>>(),
         |m| pval(g, m),
     );
@@ -1037,8 +1047,8 @@ fn torque_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Re
             .perms
             .iter()
             .copied()
-            .filter(|&m| live(g, m) && !crate::impls::t5::is_artifact(g, m))
-            .filter_map(|m| g.perm(m).cd.map(|c| (m, g.db.get(c).cmc as i32)))
+            .filter(|&m| live(g, m) && !crate::engine::values::is_artifact_perm(g, m))
+            .filter_map(|m| g.perm(m).cd.map(|_| (m, crate::engine::values::mv_of(g, m) as i32)))
             .max_by_key(|x| x.1);
         if let Some((m, mv)) = best
             && mv >= cur + 2
@@ -1068,27 +1078,39 @@ pub(crate) fn torque_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;
-    ability_run_w(g, p, Some(src), None, "target permanent becomes an artifact", None, Some(t), 0.0, |g, is_copy| {
-        let mut t = t;
-        if is_copy && crate::human::is_human(g, p) {
-            // "you may choose a new target for the copy": a nonland permanent
-            let now: Vec<PermId> = crate::human::karn::targets(g, p)
-                .into_iter()
-                .filter(|&x| !g.perm(x).ttypes.contains(&"land"))
-                .collect();
-            let prompt = "The copy of Liquimetal Torque's ability: which permanent becomes an artifact?";
-            if !now.is_empty()
-                && let Some(x) = crate::human::cards::pick_perm(g, p, "target", prompt, &now, Some("keep the target"))?
-            {
-                t = x;
+    let at = std::cell::Cell::new(t);
+    ability_run_w(
+        g,
+        p,
+        Some(src),
+        None,
+        "target permanent becomes an artifact",
+        None,
+        crate::engine::stack::aim_cell(&at, crate::engine::stack::rule::nonland),
+        0.0,
+        |g, is_copy| {
+            let mut t = at.get();
+            if is_copy && crate::human::is_human(g, p) {
+                // "you may choose a new target for the copy": a nonland permanent
+                let now: Vec<PermId> = crate::human::karn::targets(g, p)
+                    .into_iter()
+                    .filter(|&x| !g.perm(x).ttypes.contains(&"land"))
+                    .collect();
+                let prompt = "The copy of Liquimetal Torque's ability: which permanent becomes an artifact?";
+                if !now.is_empty()
+                    && let Some(x) =
+                        crate::human::cards::pick_perm(g, p, "target", prompt, &now, Some("keep the target"))?
+                {
+                    t = x;
+                }
             }
-        }
-        if live(g, t) {
-            let st = g.turn_stamp();
-            g.perm_mut(t).data.set(DataKey::Artifact, Val::Stamp(st));
-        }
-        Ok(())
-    })?;
+            if live(g, t) {
+                let st = g.turn_stamp();
+                g.perm_mut(t).data.set(DataKey::Artifact, Val::Stamp(st));
+            }
+            Ok(())
+        },
+    )?;
     Ok(true)
 }
 
@@ -1100,7 +1122,8 @@ pub fn infinite_mana(g: &Game, p: PlayerId) -> bool {
     let has = |n: &str| {
         g.player(p).perms.iter().any(|&m| live(g, m) && g.perm(m).cd.is_some_and(|c| &*g.db.get(c).name == n))
     };
-    has("Basalt Monolith") && has("Rings of Brighthearth") && total_mana(g, p, false) >= 2
+    // total_mana already includes an untapped Monolith's three: either start needs five in all.
+    has("Basalt Monolith") && has("Rings of Brighthearth") && total_mana(g, p, false) >= 5
 }
 
 /// How many cards the AI leaves in its library when infinite mana draws it down through Staff of Domination ({1}: untap
@@ -1108,8 +1131,17 @@ pub fn infinite_mana(g: &Game, p: PlayerId) -> bool {
 /// win need no further draws.
 pub const SAFE_LIBRARY: usize = 3;
 
+/// The margin is a choice of play: it is kept only where an empty library loses (`guards::library_reserve`), and is
+/// never less than what the draws before p's next main phase take
+fn staff_floor(g: &Game, p: PlayerId) -> usize {
+    match crate::ai::guards::library_reserve(g, p) {
+        0 => 0,
+        n => n.max(SAFE_LIBRARY),
+    }
+}
+
 /// Draw cards with Staff of Domination's loop until a Walking Ballista (the win) is in the hand or on the battlefield,
-/// or only `SAFE_LIBRARY` cards remain. The cards drawn.
+/// or only `staff_floor` cards remain. The cards drawn.
 pub fn staff_draw_down(g: &mut Game, p: PlayerId) -> Res<u32> {
     let mut n = 0;
     let have_ballista = |g: &Game| {
@@ -1121,9 +1153,11 @@ pub fn staff_draw_down(g: &mut Game, p: PlayerId) -> Res<u32> {
                 .any(|&m| live(g, m) && g.perm(m).cd.is_some_and(|c| &*g.db.get(c).name == "Walking Ballista"))
     };
     let cap = g.player(p).library.len() as u32; // never more draws than cards
-    while g.player(p).library.len() > SAFE_LIBRARY && !have_ballista(g) && !g.over && n < cap {
+    let floor = staff_floor(g, p);
+    while g.player(p).library.len() > floor && !have_ballista(g) && !g.over && n < cap {
         let before = g.player(p).library.len();
         draw(g, p, 1, false)?;
+        crate::engine::life::check_state(g)?; // between two activations (a draw's trigger may end it)
         n += 1;
         if g.player(p).library.len() >= before {
             break; // the draw took no card (the look-ahead's copies can't see the library): it looped forever
@@ -1136,7 +1170,7 @@ fn staff_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
     if post.is_none() || owner(g, src) != p || !live(g, src) || locked(g, src, p) {
         return Ok(vec![]);
     }
-    if !infinite_mana(g, p) || g.player(p).library.len() <= SAFE_LIBRARY {
+    if !infinite_mana(g, p) || g.player(p).library.len() <= staff_floor(g, p) {
         return Ok(vec![]);
     }
     Ok(vec![ability(12.0, "Staff of Domination: draw with infinite mana".into(), src, staff_go, 0)])
@@ -1195,7 +1229,7 @@ fn run_w(
     src: Option<PermId>,
     cd: Option<CardId>,
     name: &str,
-    target: Option<PermId>,
+    target: Option<crate::engine::stack::AimCell>,
     worth: f64,
     eff: impl FnMut(&mut Game, bool) -> crate::flow::Res,
 ) -> crate::flow::Res<bool> {

@@ -818,6 +818,10 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
     ("Duress", "P1 chooses the noncreature, nonland card from the revealed hand"),
     ("Grasp of Fate", "P1's target (exile until it leaves)"),
     ("Infectious Bite", "P1's targets (the creatures fight)"),
+    (
+        "Nashi, Moon Sage's Scion",
+        "it exiles the top card of each library and P1 casts one of them: a removal spell from a library is P1's spell with P1's target",
+    ),
     ("Phyresis Outbreak", "-1/-1 for each poison counter on every creature the person controls: a mass effect"),
     ("Silent-Blade Oni", "P1 looks at the person's hand and casts a spell of P1's choice from it"),
     ("Static Prison", "P1's target (exile until it leaves)"),

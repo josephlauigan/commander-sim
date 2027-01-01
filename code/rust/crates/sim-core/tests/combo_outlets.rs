@@ -54,11 +54,14 @@ fn kinnan_is_no_sink_for_power_artifact() {
     perm(&mut g, P0, "Kinnan, Bonder Prodigy");
     assert!(!ready(&g, "Power Artifact"), "Kinnan's dig needs green and blue each time");
     perm(&mut g, P0, "Urza, Lord High Artificer");
-    // (Urza's {5} finds no sure finisher in this deck: a Ballista it casts has X = 0. An Oracle wins in any order)
-    assert!(!ready(&g, "Power Artifact"));
+    // (Urza's {5} finds no sure finisher in this deck: a Ballista it casts has X = 0, so the line is a random loop,
+    // offered at its odds. An Oracle wins in any order)
+    let i = combos::combo_index("Power Artifact").unwrap();
+    let odds = |g: &Game| combos::all()[i].takes.unwrap()(g, PlayerId(0)).chance;
+    assert!(ready(&g, "Power Artifact") && odds(&g).is_some_and(|c| c > 0.0 && c < 1.0), "{:?}", odds(&g));
     let oracle = card(&g, "Thassa's Oracle");
     g.player_mut(P0).library.push(oracle);
-    assert!(ready(&g, "Power Artifact"));
+    assert!(ready(&g, "Power Artifact") && odds(&g).is_none(), "certain with the Oracle");
 }
 
 #[test]

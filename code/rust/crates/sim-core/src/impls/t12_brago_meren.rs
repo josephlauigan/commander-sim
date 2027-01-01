@@ -54,22 +54,20 @@ use crate::ai::hand_key; // --- phase4-hand-off
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::{cast_card, castable};
 use crate::engine::control::Duration;
-use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell};
+use crate::engine::mana::{can_pay, can_pay_price, cost_of, pay, pay_price};
 use crate::engine::removal::{apply_removal, apply_wipe};
 use crate::engine::stack::{ability_window, ability_window_card, flush_triggers, queue_triggers, trigger_window};
 use crate::engine::tutors::shuffle_library;
 use crate::engine::values::{colors_of, epow, protected_from, pval, untargetable};
-use crate::engine::zones::{
-    Enter, bounce, die, draw, enter, enter_token_copy, exile_perm, exile_perm_keep_cmd, landfall, max_by, min_by,
-};
+use crate::engine::zones::{Enter, bounce, die, draw, enter, exile_perm, exile_perm_keep_cmd, max_by, min_by};
 use crate::flow::Res;
 use crate::hooks::{Action, Call, Event, Opt, Registry, Src, TrigAct, Trigger};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::impls::combos::casts_in_a_row;
 use crate::impls::combos::{Combo, Ready};
-use crate::impls::common::{AURA, AuraSpec, aura};
+use crate::impls::common::{AURA, AuraSpec, aura, is_land_object, may_be_targeted, person_targets};
 use crate::impls::line_check as check;
-use crate::impls::t2::{blink, blink_value};
+use crate::impls::t2::{blink_value, etb_again_value};
 use crate::state::{Ctx, DataKey, Game, StackItem, StackKind, Step, Val};
 use crate::sym::Sym;
 
@@ -171,14 +169,15 @@ fn together(g: &mut Game, f: impl FnOnce(&mut Game) -> Res) -> Res {
 
 /// pay a hand card's cost and cast it
 fn pay_and_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
-    let cost = cost_of(g, p, c);
-    if !g.player(p).hand.contains(&c) || !castable(g, p, c, "hand") || !can_pay_spell(g, p, c, &cost, false) {
+    let (cg, cp) = cost_of(g, p, c).parts();
+    if !g.player(p).hand.contains(&c) || !castable(g, p, c, "hand") || !can_pay_price(g, p, c, cg, &cp, false) {
         return Ok(false);
     }
-    if !pay_spell(g, p, c, &cost, false)?.checked() {
+    let ok = pay_price(g, p, c, cg, &cp, false)?;
+    if !ok {
         return Ok(false);
     }
-    cast_card(g, p, c, "hand", Ctx::default())?.checked();
+    cast_card(g, p, c, "hand", Ctx::default())?;
     Ok(true)
 }
 
@@ -243,6 +242,21 @@ fn agent_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         return Ok(());
     }
     let o = owner(g, src);
+    if crate::human::is_human(g, o) {
+        // "target permanent": whichever the person names, mandatory
+        let cols = crate::engine::values::colors_of(g, src);
+        let cands = crate::human::cards::any_target(g, o, cols, &|_| true);
+        let prompt = "Agent of Treachery: gain control of which permanent?";
+        let Some(t) = crate::human::cards::pick_perm(g, o, "target", prompt, &cands, None)? else { return Ok(()) };
+        if trigger_window(g, o, Some(src), "gain control of target permanent", Some(6.0))?
+            && g.perm(t).on_bf
+            && crate::engine::values::may_target(g, o, cols, t)
+            && g.perm(t).owner != o
+        {
+            crate::engine::control::steal(g, o, t, Duration::Permanent)?;
+        }
+        return Ok(());
+    }
     if agent_pick(g, o).is_none() {
         return Ok(());
     }
@@ -313,8 +327,15 @@ fn relic_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     }
     let t = (arg >= 0).then(|| PermId(arg as u32));
     die(g, src, "sac")?;
-    if ability_window(g, p, Some(src), "put a stun counter on a tapped creature", None, t)?
-        && let Some(t) = t.filter(|&t| live(g, t) && g.perm(t).tapped)
+    let mut t = t;
+    if ability_window(
+        g,
+        p,
+        Some(src),
+        "put a stun counter on a tapped creature",
+        None,
+        t.as_mut().and_then(|t| crate::engine::stack::aim(t, |g, n| g.is_creature(n) && g.perm(n).tapped)),
+    )? && let Some(t) = t.filter(|&t| live(g, t) && g.perm(t).tapped)
     {
         let n = g.perm(t).data.int(DataKey::Stun);
         g.perm_mut(t).data.set(DataKey::Stun, Val::Int(n + 1));
@@ -521,7 +542,7 @@ fn flicker_picks(g: &Game, p: PlayerId) -> Vec<(f64, PermId)> {
             live(g, m)
                 && !x.token
                 && x.orig == p
-                && (g.is_creature(m) || x.cd.is_some_and(|c| g.db.get(c).types.has(Types::ARTIFACT)))
+                && (g.is_creature(m) || crate::engine::values::ptypes(g, m).has(Types::ARTIFACT))
         })
         .map(|m| {
             let x = g.perm(m);
@@ -535,14 +556,45 @@ fn flicker_picks(g: &Game, p: PlayerId) -> Vec<(f64, PermId)> {
     v
 }
 
+/// the AI's targets as it casts Ghostly Flicker: the two worth the most to exile and return (`impls::slotted`)
+pub(crate) fn flicker_spell_picks(
+    g: &Game,
+    p: PlayerId,
+    _c: CardId,
+    ctx: &Ctx,
+) -> (Vec<usize>, Vec<crate::impls::slotted::Pick>) {
+    let named = ctx.target.into_iter();
+    let picks = named.chain(flicker_picks(g, p).into_iter().map(|x| x.1));
+    (vec![], picks.map(|m| (Some(m), None)).collect())
+}
+
+/// the second permanent a Ghostly Flicker that saves `m` exiles: the best other one worth it, else the least valuable
+/// (a land first: it comes back untapped)
+pub(crate) fn flicker_second(g: &Game, p: PlayerId, m: PermId) -> Option<PermId> {
+    if let Some(x) = flicker_picks(g, p).into_iter().map(|x| x.1).find(|&x| x != m) {
+        return Some(x);
+    }
+    let lands = g.player(p).lands.iter().copied().filter(|&x| x != m && live(g, x));
+    let mut lands: Vec<PermId> = lands.collect();
+    lands.sort_by_key(|&x| !g.perm(x).tapped);
+    let others = g.player(p).perms.iter().copied().filter(|&x| {
+        x != m && live(g, x) && !g.perm(x).token && (g.is_creature(x) || ptypes_has(g, x, Types::ARTIFACT))
+    });
+    lands.first().copied().or_else(|| min_by(&others.collect::<Vec<_>>(), |x| pval(g, x)))
+}
+
+fn ptypes_has(g: &Game, m: PermId, t: Types) -> bool {
+    crate::engine::values::ptypes(g, m).has(t)
+}
+
 /// Exile two target artifacts, creatures, and/or lands you control, then return those cards to the battlefield under
 /// your control.
-fn flicker_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
-    let ms: Vec<PermId> = flicker_picks(g, p).into_iter().map(|x| x.1).collect();
+fn flicker_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
+    let ms: Vec<PermId> = ctx.slots.iter().filter_map(|x| x.0).collect();
     together(g, |g| {
         for m in ms {
             if live(g, m) {
-                blink(g, p, m)?;
+                crate::impls::t2::blink_to(g, p, m, true)?; // "under your control"
             }
         }
         Ok(())
@@ -558,8 +610,8 @@ fn flicker_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> 
     if post.is_some() && g.active != Some(p) {
         return Ok(vec![]);
     }
-    let cost = cost_of(g, p, c);
-    if !castable(g, p, c, "hand") || !can_pay_spell(g, p, c, &cost, false) {
+    let (cg, cp) = cost_of(g, p, c).parts();
+    if !castable(g, p, c, "hand") || !can_pay_price(g, p, c, cg, &cp, false) {
         return Ok(vec![]);
     }
     let v: f64 = flicker_picks(g, p).iter().map(|x| x.0).sum();
@@ -649,13 +701,19 @@ fn acid_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 }
 
 // ================================================================== Riptide Gearhulk
-/// each opponent's best nonland permanent it can target
-fn gearhulk_picks(g: &Game, p: PlayerId) -> Vec<PermId> {
+/// each opponent's nonland permanents it can target, the AI's best first (those worth taking)
+fn gearhulk_cands(g: &Game, p: PlayerId, src: PermId) -> Vec<Vec<PermId>> {
     g.opps(p)
-        .filter_map(|q| {
-            let cs: Vec<PermId> =
-                g.player(q).perms.iter().copied().filter(|&m| live(g, m) && !untargetable(g, m)).collect();
-            max_by(&cs, |m| worth(g, m)).filter(|&m| worth(g, m) >= 1.0)
+        .map(|q| {
+            let mut cs: Vec<PermId> = g
+                .player(q)
+                .perms
+                .iter()
+                .copied()
+                .filter(|&m| may_be_targeted(g, p, src, m) && !is_land_object(g, m) && worth(g, m) >= 1.0)
+                .collect();
+            cs.sort_by(|&a, &b| worth(g, b).total_cmp(&worth(g, a)));
+            cs
         })
         .collect()
 }
@@ -667,16 +725,44 @@ fn gearhulk_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         return Ok(());
     }
     let o = owner(g, src);
-    if gearhulk_picks(g, o).is_empty() {
+    let person = crate::human::is_human(g, o);
+    let theirs = |g: &Game, q: PlayerId| -> Vec<PermId> {
+        g.player(q).perms.iter().copied().filter(|&m| may_be_targeted(g, o, src, m) && !is_land_object(g, m)).collect()
+    };
+    let nothing = if person {
+        g.opps(o).all(|q| theirs(g, q).is_empty())
+    } else {
+        gearhulk_cands(g, o, src).iter().all(Vec::is_empty)
+    };
+    if nothing || !trigger_window(g, o, Some(src), "each opponent's best permanent third from the top", Some(6.0))? {
         return Ok(());
     }
-    if !trigger_window(g, o, Some(src), "each opponent's best permanent third from the top", Some(6.0))? {
-        return Ok(());
-    }
-    for t in gearhulk_picks(g, o) {
-        third_from_top(g, o, t)?;
-    }
-    Ok(())
+    // `targets` in seat order; `wards` in the order the wards are settled
+    let (targets, wards) = if person {
+        let mut picked = vec![];
+        for q in g.opps(o).collect::<Vec<_>>() {
+            let prompt = format!("Riptide Gearhulk: which nonland permanent {} controls?", g.player(q).name);
+            picked.extend(person_targets(g, o, &prompt, &theirs(g, q), 1, true)?);
+        }
+        (picked.clone(), picked)
+    } else {
+        let cands = gearhulk_cands(g, o, src);
+        let mut ranked: Vec<(PermId, usize)> =
+            cands.iter().enumerate().flat_map(|(i, cs)| cs.iter().map(move |&m| (m, i))).collect();
+        ranked.sort_by(|a, b| worth(g, b.0).total_cmp(&worth(g, a.0)));
+        let wards = crate::engine::ward::ward_picks(g, o, &ranked, &vec![1; cands.len()]);
+        let targets = cands.iter().filter_map(|cs| cs.iter().copied().find(|m| wards.contains(m))).collect();
+        (targets, wards)
+    };
+    // one ability: every ward is settled before anything moves (CR 702.21a)
+    crate::engine::damage::targeted(g, o, &wards, |g| {
+        for &t in &targets {
+            if live(g, t) {
+                third_from_top(g, o, t)?;
+            }
+        }
+        Ok(())
+    })
 }
 
 /// m into its owner's library third from the top (a commander goes to the command zone, a token is gone)
@@ -731,7 +817,7 @@ pub fn resonator_wants(g: &Game, q: PlayerId, it: &StackItem) -> bool {
         return false;
     }
     let from = it.ctx.source.filter(|&m| g.perm(m).owner == q && !is_named(g, m, RESONATOR));
-    let bv = from.map_or(0.0, |m| blink_value(g, q, m) as f64);
+    let bv = from.map_or(0.0, |m| etb_again_value(g, q, m) as f64);
     it.imp.max(bv) >= 4.0
 }
 
@@ -820,7 +906,8 @@ fn buried_worth(g: &Game, _p: PlayerId, c: CardId) -> f64 {
 
 /// the (up to three) creature cards Buried Alive puts into p's graveyard, best first
 fn buried_picks(g: &Game, p: PlayerId) -> Vec<CardId> {
-    let mut lib: Vec<CardId> = g.player(p).library.iter().copied().filter(|&c| g.db.get(c).creature).collect();
+    let mut lib: Vec<CardId> =
+        crate::engine::zones::searchable(g, p).into_iter().filter(|&c| g.db.get(c).creature).collect();
     lib.sort_by(|&a, &b| buried_worth(g, p, b).total_cmp(&buried_worth(g, p, a)));
     lib.dedup();
     lib.truncate(3);
@@ -844,8 +931,8 @@ fn buried_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> R
     if post.is_some() && g.active != Some(p) {
         return Ok(vec![]);
     }
-    let cost = cost_of(g, p, c);
-    if !castable(g, p, c, "hand") || !can_pay_spell(g, p, c, &cost, false) || !can_return(g, p) {
+    let (cg, cp) = cost_of(g, p, c).parts();
+    if !castable(g, p, c, "hand") || !can_pay_price(g, p, c, cg, &cp, false) || !can_return(g, p) {
         return Ok(vec![]);
     }
     let picks = buried_picks(g, p);
@@ -873,9 +960,9 @@ fn buried_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> 
         return Ok("gy");
     }
     for c in buried_picks(g, p) {
-        let lib = &mut g.player_mut(p).library;
-        let Some(i) = lib.iter().position(|&x| x == c) else { continue };
-        lib.remove(i);
+        if !crate::engine::zones::take_found(g, p, c) {
+            continue;
+        }
         g.player_mut(p).gy.push(c);
         note_gy(g, c);
         crate::glog!(g, "    {} puts {} into the graveyard ({BURIED})", g.player(p).name, cname(g, c));
@@ -907,18 +994,17 @@ fn journey_dies(g: &mut Game, p: PlayerId, a: PermId, host: PermId) -> Res {
     let o = g.perm(a).orig;
     let Some(i) = g.player(o).gy.iter().position(|&x| x == jc) else { return Ok(()) };
     g.player_mut(o).gy.remove(i);
-    let l = g.add_land_entering(p, jc, false);
-    crate::cardcode::land_etb(g, p, l)?; // the land face: Atzal is a land, not the Aura
     crate::glog!(g, "    Journey to Eternity returns transformed: Atzal, Cave of Eternity");
-    landfall(g, p)
+    let how = crate::engine::turn::PutIn::default(); // the land face: Atzal is a land
+    crate::engine::turn::land_put_in(g, p, jc, how).map(|_| ())
 }
 
 static JOURNEY_SPEC: AuraSpec =
     AuraSpec { target: "own", host_pick: Some(journey_host), host_dies: Some(journey_dies), ..AURA };
 
 /// Atzal: {T}: Add one mana of any color.
-fn atzal_cols(g: &Game, p: PlayerId, _l: PermId) -> Colors {
-    g.player(p).ident
+fn atzal_cols(_g: &Game, _p: PlayerId, _l: PermId) -> Colors {
+    Colors::ALL
 }
 
 /// the best creature card in p's graveyard to return
@@ -995,7 +1081,7 @@ fn diviner_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     let Some(best) = max_by(&back, |x| pval(g, x)) else { return Ok(()) };
     let Some(cd) = g.perm(best).cd else { return Ok(()) };
     crate::glog!(g, "    {DIVINER}: a token copy of {}", cname(g, cd));
-    enter_token_copy(g, p, cd)?;
+    crate::engine::zones::enter_copy_of(g, p, best, None)?;
     Ok(())
 }
 
@@ -1017,6 +1103,9 @@ fn agent_piece(g: &Game, p: PlayerId) -> Option<(Vec<PermId>, Vec<CardId>)> {
 /// blinks; re-pairing Deadeye with Agent of Treachery takes every permanent
 fn deadeye_ready(g: &Game, p: PlayerId) -> Ready {
     let (Some(d), Some(n)) = (mine(g, p, DRAKE), mine(g, p, DEADEYE)) else { return not_ready() };
+    if crate::engine::repl::contained(g) {
+        return not_ready(); // the blinked creatures do not come back
+    }
     // the blink is the pair's ability, the untap and the theft enters triggers
     // (Drake untaps the lands, which must make more than the {1}{U} of the blink for the Agent's blinks: three lands, or
     // fewer that make three)

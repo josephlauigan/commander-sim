@@ -20,7 +20,6 @@
 use super::abilities::{PermAbility, Why, ability};
 use super::{cards, choices, mana};
 use crate::engine::cast::{cast_allowed, cast_card};
-use crate::engine::cost::Cost;
 use crate::engine::values::{colors_of, hand_proper, protected_from};
 use crate::engine::zones::discard_cards;
 use crate::flow::Res;
@@ -104,11 +103,11 @@ fn cryptbreaker_token(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     if hand_proper(g, p).is_empty() {
         return Ok(Some("You have no card to discard.".into()));
     }
-    if let Some(why) = mana::cost_problem(g, p, 1, "B") {
+    if let Some(why) = mana::ability_cost_problem(g, p, 1, "B") {
         return Ok(Some(format!("Can't activate Cryptbreaker. {why}")));
     }
     let Some(cs) = pick_hand(g, p, 1, "Cryptbreaker: discard which card?")? else { return Ok(None) };
-    if let Some(why) = mana::pay_from_pool(g, p, 1, "B") {
+    if let Some(why) = super::mana::pay_ability_from_pool(g, p, 1, "B")? {
         return Ok(Some(why));
     }
     gix_outlets::cryptbreaker_token(g, m, p, cs[0])?;
@@ -135,7 +134,7 @@ fn witch(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     if hand.is_empty() {
         return Ok(Some("You have no card to discard.".into()));
     }
-    if let Some(why) = mana::cost_problem(g, p, 0, "B") {
+    if let Some(why) = mana::ability_cost_problem(g, p, 0, "B") {
         return Ok(Some(format!("Can't activate Bog Witch. {why}")));
     }
     let labels: Vec<String> = hand.iter().map(|&c| choices::card_label(g, c)).collect();
@@ -143,7 +142,7 @@ fn witch(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     else {
         return Ok(None);
     };
-    if let Some(why) = mana::pay_from_pool(g, p, 0, "B") {
+    if let Some(why) = super::mana::pay_ability_from_pool(g, p, 0, "B")? {
         return Ok(Some(why));
     }
     g.perm_mut(m).tapped = true;
@@ -167,15 +166,17 @@ pub fn mox_land(g: &Game, p: PlayerId, lands: &[CardId]) -> Res<Option<CardId>> 
 /// target of a spell that has one (Ichor Slick: a creature; Dark Withering: a nonblack creature), and pays from the pool
 /// and the untapped sources. True if it was cast; false (the card goes to the graveyard) when it cannot be, or the person
 /// says no or cancels the target.
-pub fn madness_cast(g: &mut Game, p: PlayerId, c: CardId, price: &Cost) -> Res<bool> {
-    let (generic, pips) = (price.generic(), price.pips());
+pub fn madness_cast(g: &mut Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> Res<bool> {
     let name = g.db.get(c).name.to_string();
     let cost = mana::cost_text(generic, pips);
     if !cast_allowed(g, p, c, "madness") {
         crate::glog!(g, "    {} can't cast {name} for its madness cost (something stops it)", g.player(p).name);
         return Ok(false);
     }
-    if !mana::can_tap_to_pay(g, p, generic, pips) {
+    let Some(left) = super::legal::tap_way(g, p, c, generic, pips, 0) else {
+        return Ok(false);
+    };
+    if !mana::can_tap_to_pay_for(g, p, c, generic, &left) {
         crate::glog!(g, "    {} can't pay {cost} for the madness of {name}", g.player(p).name);
         return Ok(false);
     }
@@ -214,17 +215,17 @@ pub fn madness_cast(g: &mut Game, p: PlayerId, c: CardId, price: &Cost) -> Res<b
     } else {
         None
     };
-    if !mana::tap_to_pay(g, p, generic, pips)? || mana::pay_card_from_pool(g, p, c, price).is_some() {
+    let (base_gn, base_pips) = crate::impls::madness::madness_cost(g, c).expect("madness cost");
+    if !mana::tap_to_pay_for(g, p, c, generic, &left)?
+        || !crate::engine::mana::pay_alternative(g, p, c, base_gn, base_pips, 0)?
+    {
         crate::glog!(g, "    {} can't pay {cost} for the madness of {name}", g.player(p).name);
         return Ok(false);
     }
     crate::impls::madness::cast_from_exile(g, p, c);
     crate::glog!(g, "    {} casts {name} for its madness cost", g.player(p).name);
-    let cast = cast_card(g, p, c, intern("madness"), Ctx { target, ..Ctx::default() })?.checked();
-    if !cast {
-        g.player_mut(p).exile.push(c);
-    }
-    Ok(cast)
+    cast_card(g, p, c, intern("madness"), Ctx { target, ..Ctx::default() })?;
+    Ok(true)
 }
 
 /// Tergrid, God of Fright (controlled by the person `t`): "you may put that card from a graveyard onto the battlefield
@@ -244,8 +245,7 @@ fn lantern(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     if g.perm(m).tapped {
         return Ok(Some("Tergrid's Lantern is tapped.".into()));
     }
-    let ps: Vec<PlayerId> =
-        g.players.iter().filter(|q| q.alive && super::legal::player_targetable(g, q.id)).map(|q| q.id).collect();
+    let ps = crate::engine::values::target_players(g, p, crate::cards::Colors::from_letters("B"));
     let labels: Vec<String> =
         ps.iter().map(|&q| super::legal::describe_target(g, p, super::Target::Player(q))).collect();
     let Some(k) =
@@ -275,10 +275,10 @@ fn lantern_untap(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     if !g.perm(m).tapped {
         return Ok(Some("Tergrid's Lantern is untapped.".into()));
     }
-    if let Some(why) = mana::cost_problem(g, p, 3, "B") {
+    if let Some(why) = mana::ability_cost_problem(g, p, 3, "B") {
         return Ok(Some(format!("Can't activate Tergrid's Lantern. {why}")));
     }
-    if let Some(why) = mana::pay_from_pool(g, p, 3, "B") {
+    if let Some(why) = super::mana::pay_ability_from_pool(g, p, 3, "B")? {
         return Ok(Some(why));
     }
     crate::engine::stack::ability_run(g, p, Some(m), None, "untap Tergrid's Lantern", None, None, |g| {

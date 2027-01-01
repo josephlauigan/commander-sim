@@ -31,7 +31,7 @@ fn hand_opts(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Vec<Op
 fn run(g: &mut Game, p: PlayerId, o: &Opt) -> bool {
     match o.act.clone() {
         Some(Action::Ability { src, f, arg }) => f(g, src, p, arg).unwrap(),
-        Some(Action::Plan { f, arg }) => f(g, p, arg).unwrap(),
+        Some(Action::Plan { f, arg } | Action::Use { f, arg, .. }) => f(g, p, arg).unwrap(),
         _ => panic!("not an ability or plan"),
     }
 }
@@ -280,7 +280,7 @@ fn temporal_trespass_delves_and_takes_an_extra_turn() {
     let f = g.registry.get(c).unwrap().self_cost.unwrap();
     assert_eq!(f(&g, P0, c), -3, "three graveyard cards pay {{3}}");
     g.player_mut(P0).hand.push(c);
-    assert!(sim_core::engine::cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap().resolved());
+    assert!(sim_core::engine::cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap());
     assert!(g.player(P0).exile.contains(&c));
     assert!(g.player(P0).gy.is_empty());
     assert_eq!(g.extra_turns, vec![(P0, false)]);
@@ -340,7 +340,7 @@ fn a_spell_land_is_played_as_a_land_when_short() {
     assert!(run(&mut g, P0, &o[0]));
     let l = *g.player(P0).lands.last().unwrap();
     assert_eq!(g.perm(l).card(), c);
-    assert!(sim_core::engine::mana::land_colors_now(&g, P0, l).has('U'));
+    assert!(sim_core::engine::mana::land_colors_with_board(&g, P0, l).has('U'));
 }
 
 #[test]
@@ -351,7 +351,7 @@ fn clearwater_pathway_picks_the_missing_colour() {
     g.player_mut(P0).hand.retain(|&x| x != c);
     sim_core::engine::turn::play_land_card(&mut g, P0, c, "plays").unwrap();
     let l = *g.player(P0).lands.last().unwrap();
-    let cols = sim_core::engine::mana::land_colors_now(&g, P0, l);
+    let cols = sim_core::engine::mana::land_colors_with_board(&g, P0, l);
     assert!(cols.has('B') && !cols.has('U'), "two Islands: it is Murkwater Pathway");
 }
 

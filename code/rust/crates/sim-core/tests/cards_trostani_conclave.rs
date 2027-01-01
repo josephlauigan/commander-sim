@@ -26,7 +26,7 @@ fn centaurs(g: &Game) -> Vec<PermId> {
 
 fn cast(g: &mut Game) -> bool {
     let c = hand(g, P0, &[CALL])[0];
-    let ok = cast_card(g, P0, c, "hand", Ctx::default()).map(sim_core::engine::cast::CastOutcome::resolved).unwrap();
+    let ok = cast_card(g, P0, c, "hand", Ctx::default()).unwrap();
     flush_triggers(g).unwrap();
     ok
 }

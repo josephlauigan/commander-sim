@@ -27,11 +27,12 @@
 
 use crate::ai::brain::{Situation, card_utility};
 use crate::cards::CardDb;
+use crate::engine::choice::{Slot, Spec, Tgt, TrigChoice};
 use crate::engine::cost::Cost;
 use crate::engine::gycast::{self, GyWay, Way};
 use crate::engine::life::{gain, lose_life};
 use crate::engine::mana::{can_pay, cost_of, pay};
-use crate::engine::stack::{ability_run_w, queue_triggers, trigger_window};
+use crate::engine::stack::{ability_run_w, queue_triggers, target_window};
 use crate::engine::zones::{die, draw};
 use crate::flow::Res;
 use crate::hooks::{Action, Call, Event, Opt, Registry, Src, TrigAct, Trigger};
@@ -86,7 +87,11 @@ fn emet_lose(g: &mut Game, src: Src, q: PlayerId, n: i32) -> Res {
     }
     queue_triggers(
         g,
-        vec![Trigger::new(o, Some(src), TrigAct::Hook { event: Event::LoseLife, call: Call::Life { p: o, n: 0 } })],
+        vec![Trigger::new(
+            o,
+            Some(src),
+            TrigAct::Hook { event: Event::LoseLife, call: Call::Life { p: o, n: 0, first: false } },
+        )],
     )?;
     // (the key as the queueing left it, as Ob Nixilis records it: a flush moves the counters, so the next event differs)
     let (w, s) = crate::engine::life::loss_event_key(g);
@@ -102,22 +107,58 @@ fn emet_resolve(g: &mut Game, src: Src, o: PlayerId) -> Res {
     if !g.player(o).alive || cands(g).is_empty() || gycast::used_this_turn(g, src) {
         return Ok(());
     }
-    if !trigger_window(g, o, Some(src), "may cast target instant or sorcery card from your graveyard", None)?
-        || gycast::used_this_turn(g, src)
-    {
+    // the card is the trigger's target, named as it goes on the stack; whether to cast it is decided as it resolves
+    let Some(c) = emet_target(g, src, o)? else { return Ok(()) };
+    if gycast::used_this_turn(g, src) {
         return Ok(());
     }
     if !crate::impls::line_check::instant_speed_ok(g, o) {
         return Ok(()); // cast while the trigger resolves: not past an opponent's Teferi, Time Raveler
     }
     if crate::human::is_human(g, o) {
-        return emet_person(g, src, o, cands(g));
+        return emet_person(g, src, o, vec![c]);
     }
-    if emet_counter(g, o, src)? {
+    if emet_counter(g, o, src, c)? {
         return Ok(()); // --- gycast P2c: a counterspell from the graveyard at the spell this life loss came from
     }
+    if let Some((_, _, a)) = emet_best(g, o, src, &[c])? {
+        crate::glog!(g, "    {} casts {} from the graveyard (Emet-Selch)", g.player(o).name, g.db.get(c).name);
+        gycast::with_now(g, o, c, Some(src), |g| crate::ai::act::perform(g, o, &a))?;
+    }
+    Ok(())
+}
+
+/// the trigger's target, an instant or sorcery card of o's graveyard: the person's choice, or the AI's (the counterspell
+/// it would cast now, else the card worth most to cast, else any)
+fn emet_target(g: &mut Game, src: Src, o: PlayerId) -> Res<Option<CardId>> {
+    let cands =
+        move |g: &Game| -> Vec<Tgt> { gycast::spell_cards(g, o).into_iter().map(|c| Tgt::Card(c, o)).collect() };
+    let legal =
+        move |g: &Game, t: Tgt| matches!(t, Tgt::Card(c, q) if q == o && gycast::spell_cards(g, o).contains(&c));
+    let label = "Emet-Selch of the Third Seat triggers: choose a target instant or sorcery card in your graveyard";
+    let slot = Slot::one(label, &cands, &legal);
+    let ai = move |g: &Game| -> Option<TrigChoice> {
+        let mut h = g.clone(); // (weighing the cards prices and tries them)
+        let cs = gycast::spell_cards(&h, o);
+        let counter = emet_counter_card(&mut h, o, src, &cs).map(|x| x.0);
+        let c = match counter {
+            Some(c) => c,
+            None => match emet_best(&mut h, o, src, &cs) {
+                Ok(Some(b)) => b.1,
+                _ => *cs.first()?,
+            },
+        };
+        Some(TrigChoice { targets: vec![(0, Tgt::Card(c, o))], had_targets: true, ..Default::default() })
+    };
+    let name = "may cast target instant or sorcery card from your graveyard";
+    let ch = target_window(g, o, Some(src), name, None, &Spec::single(&slot), &ai)?;
+    Ok(ch.and_then(|ch| ch.card(0)))
+}
+
+/// the card of `cs` the AI would cast now under the trigger, with its worth and how
+fn emet_best(g: &mut Game, o: PlayerId, src: Src, cs: &[CardId]) -> Res<Option<(f64, CardId, Action)>> {
     let mut best: Option<(f64, CardId, Action)> = None;
-    for c in cands(g) {
+    for &c in cs {
         if best.as_ref().is_some_and(|b| b.1 == c) {
             continue;
         }
@@ -126,11 +167,7 @@ fn emet_resolve(g: &mut Game, src: Src, o: PlayerId) -> Res {
             best = Some((utility, c, a));
         }
     }
-    if let Some((_, c, a)) = best {
-        crate::glog!(g, "    {} casts {} from the graveyard (Emet-Selch)", g.player(o).name, g.db.get(c).name);
-        gycast::with_now(g, o, c, Some(src), |g| crate::ai::act::perform(g, o, &a))?;
-    }
-    Ok(())
+    Ok(best)
 }
 
 /// a person's cast under the trigger: the card (or none), X when it has one, the mana from their sources, then the cast
@@ -159,12 +196,20 @@ fn emet_person(g: &mut Game, src: Src, o: PlayerId, cands: Vec<CardId>) -> Res {
     gycast::with_now(g, o, c, Some(src), |g| {
         // X: the most the sources can pay for, asked before the mana is tapped (the cast then asks again of what is in the pool)
         let per = g.db.get(c).xcount as i32;
-        let mut price = gycast::price(g, o, c, 0);
+        // the person's price, every printed symbol in it, and what of it their sources are tapped for (the rest is life)
+        let quote = |g: &Game, x: i32| {
+            let (gn, mut pips) = crate::human::legal::quoted(g, o, c, |g| gycast::price(g, o, c, x).parts());
+            crate::human::legal::unwritten_symbols(g, o, c, &mut pips);
+            let way = crate::human::legal::tap_way(g, o, c, gn, &pips, 0);
+            let left = way.unwrap_or_else(|| pips.clone());
+            (crate::engine::mana::symbol_generic(g, o, c, gn, &pips, &left), left)
+        };
+        let mut price = quote(g, 0);
         if per > 0 {
             let mut top = 0;
             while top < 30 {
-                let next = gycast::price(g, o, c, top + 1);
-                if !mana::can_tap_to_pay(g, o, next.generic(), next.pips()) {
+                let (gn, pips) = quote(g, top + 1);
+                if !mana::can_tap_to_pay_for(g, o, c, gn, &pips) {
                     break;
                 }
                 top += 1;
@@ -176,10 +221,10 @@ fn emet_person(g: &mut Game, src: Src, o: PlayerId, cands: Vec<CardId>) -> Res {
                 let Some(k) = choices::choose(g, o, "choose", &prompt, &labels, Some("cancel"), None)? else {
                     return Ok(()); // backed out: not cast (not X = 0)
                 };
-                price = gycast::price(g, o, c, xs[k] as i32);
+                price = quote(g, xs[k] as i32);
             }
         }
-        if !mana::tap_to_pay(g, o, price.generic(), price.pips())? {
+        if !mana::tap_to_pay_for(g, o, c, price.0, &price.1)? {
             return Ok(());
         }
         if let Some(why) = crate::human::human::cast(g, o, c, "gy")? {
@@ -195,8 +240,13 @@ fn emet_person(g: &mut Game, src: Src, o: PlayerId, cands: Vec<CardId>) -> Res {
 fn emet_person_counter(g: &mut Game, src: Src, o: PlayerId, c: CardId) -> Res {
     gycast::with_now(g, o, c, Some(src), |g| {
         let spell = crate::human::human::counter_cands(g, o, c).first().and_then(|it| it.card);
-        let cost = crate::engine::stack::counter_cost(g, c, spell, o);
-        crate::human::mana::tap_to_pay(g, o, cost.generic(), cost.pips())?;
+        let (gn, pips) = crate::engine::stack::counter_cost(g, c, spell, Some(o)).parts();
+        let left = crate::human::legal::tap_way(g, o, c, gn, &pips, 0).unwrap_or_else(|| pips.clone());
+        let gn = crate::engine::mana::symbol_generic(g, o, c, gn, &pips, &left);
+        let pips = left;
+        if !crate::human::mana::tap_to_pay_for(g, o, c, gn, &pips)? {
+            return Ok(());
+        }
         if let Some(why) = crate::human::human::cast_counterspell(g, o, c)? {
             crate::glog!(g, "    {}", why);
         }
@@ -208,39 +258,37 @@ fn emet_person_counter(g: &mut Game, src: Src, o: PlayerId, c: CardId) -> Res {
 /// still there is the one an opponent's life payment came with (Force of Will, a Phyrexian cost): the topmost spell of an
 /// opponent that is worth countering (its importance to this seat at least the seat's counter threshold) and that a graveyard
 /// counterspell can answer, cast with the permission set. True if it was cast. PROVISIONAL (no look-ahead, no roll)
-fn emet_counter(g: &mut Game, o: PlayerId, src: PermId) -> Res<bool> {
+fn emet_counter(g: &mut Game, o: PlayerId, src: PermId, c: CardId) -> Res<bool> {
+    let Some((c, spell, id)) = emet_counter_card(g, o, src, &[c]) else { return Ok(false) };
+    crate::glog!(g, "    {} counters {} from the graveyard (Emet-Selch)", g.player(o).name, g.db.get(spell).name);
+    gycast::with_now(g, o, c, Some(src), |g| crate::engine::stack::cast_counter_spell(g, o, c, id))
+}
+
+/// the counterspell of `cs` the AI would cast now, the spell it answers and that spell's item
+fn emet_counter_card(g: &mut Game, o: PlayerId, src: PermId, cs: &[CardId]) -> Option<(CardId, CardId, u32)> {
     use crate::engine::stack;
-    let Some(top) = g
+    let top = g
         .stack
         .iter()
         .rev()
         .find(|it| {
             it.kind == crate::state::StackKind::Spell && it.controller != o && it.card.is_some() && !it.countered
         })
-        .cloned()
-    else {
-        return Ok(false);
-    };
+        .cloned()?;
     let spell = top.card.unwrap();
     if !stack::counterable(g, &top) || stack::value_seen_by(g, o, &top) < stack::ai_counter_threshold(g, o) {
-        return Ok(false);
+        return None;
     }
-    for c in gycast::spell_cards(g, o) {
+    for &c in cs {
         if !g.db.get(c).tag(crate::tag::Tag::Ctr) {
             continue;
         }
         let name = g.db.get(c).name.to_string();
-        if gycast::with_now(g, o, c, Some(src), |g| stack::pick_counter_only(g, o, spell, Some(&name))) == Some(c) {
-            crate::glog!(
-                g,
-                "    {} counters {} from the graveyard (Emet-Selch)",
-                g.player(o).name,
-                g.db.get(spell).name
-            );
-            return gycast::with_now(g, o, c, Some(src), |g| stack::cast_counter_spell(g, o, c, top.id));
+        if gycast::with_now(g, o, c, Some(src), |g| stack::pick_counter_at(g, o, &top, Some(&name))) == Some(c) {
+            return Some((c, spell, top.id));
         }
     }
-    Ok(false)
+    None
 }
 
 // ------------------------------------------------------------------ Lurrus and Noctis (the AI's options)
@@ -386,8 +434,10 @@ fn lantern_block(g: &Game, p: PlayerId, c: CardId) -> Option<&'static str> {
     if !gycast::from_gy(g, p, c) || !g.player(p).perms.iter().any(|&m| gycast::noctis_live(g, p, m)) {
         return Some("no Noctis");
     }
-    let cost = lantern_price(g, p, c, l);
-    if !can_pay_life(g, p, 3) || !can_pay_spell(g, p, l, &cost, false) || !crate::engine::cast::castable(g, p, l, "mgy")
+    let price = lantern_price(g, p, c, l);
+    if !can_pay_life(g, p, 3)
+        || !can_pay_spell(g, p, l, &price, false)
+        || !crate::engine::cast::castable(g, p, l, "mgy")
     {
         return Some("can't pay");
     }
@@ -395,30 +445,28 @@ fn lantern_block(g: &Game, p: PlayerId, c: CardId) -> Option<&'static str> {
 }
 
 fn lantern_gy_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
-    use crate::engine::mana::pay_spell;
     use crate::engine::zones::{Enter, enter};
     let c = CardId(arg as u16);
     if lantern_block(g, p, c).is_some() {
         return Ok(false);
     }
     let l = g.db.id(crate::impls::opp_discard::LANTERN).unwrap();
-    let cost = lantern_price(g, p, c, l);
-    if !pay_spell(g, p, l, &cost, false)?.checked() {
+    let (gn, pips) = lantern_price(g, p, c, l).parts();
+    let life = crate::engine::mana::phyrexian_life_with(g, p, l, "B", &pips);
+    if !crate::engine::mana::pay_spell_with_life(g, p, l, gn, &pips, false, life.saturating_add(3))? {
         return Ok(false);
     }
     crate::impls::partials::remove_card(&mut g.player_mut(p).gy, c);
     let spent = crate::engine::cast::take_mana_record(g, p);
-    crate::engine::life::lose_life(g, p, 3, Some(p), "life", None)?;
+    crate::engine::life::lose_life(g, p, 3 + life, Some(p), "life", None)?;
     crate::engine::cast::put_mana_record(g, spent);
     g.player_mut(p).spells_this_turn += 1;
     crate::glog!(g, "  {} casts Tergrid's Lantern from the graveyard (Noctis)", g.player(p).name);
-    let mut through = crate::engine::cast::cast_unstacked(g, p, l)?;
-    if !through.window(g, p, l, 3.0, vec![])? {
-        // countered: the card (Tergrid) goes where the counter sends it, the graveyard for an ordinary counter
-        crate::engine::cast::countered(g, p, c, "mgy", &through)?;
-        return Ok(true);
-    }
-    let m = enter(g, p, l, Enter { was_cast: true, sick: false, finality: true, ..Enter::default() })?;
+    // countered: the card (Tergrid) goes where the counter sends it, the graveyard for an ordinary counter
+    let spell = crate::engine::stack::cast_begin(g, p, l, "mgy", crate::state::Ctx::default(), 3.0, vec![])?.of(c);
+    let Some((who, _)) = crate::engine::stack::cast_finish(g, p, spell)? else { return Ok(true) };
+    let taken = (who != p).then_some(p); // (taken: its new controller's permanent, still its owner's card)
+    let m = enter(g, who, l, Enter { was_cast: true, sick: false, finality: true, orig: taken, ..Enter::default() })?;
     g.perm_mut(m).phys = Some(c);
     Ok(true)
 }
@@ -564,7 +612,7 @@ fn vohar_grant(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !gycast::spell_cards(g, p).contains(&c) {
         return Ok(false);
     }
-    if !pay(g, p, 2, "", false)?.checked() {
+    if !pay(g, p, 2, "", false)?.ok() {
         return Ok(false);
     }
     die(g, src, "sac")?; // the sacrifice is a cost

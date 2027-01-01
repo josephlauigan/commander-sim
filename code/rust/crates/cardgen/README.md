@@ -322,7 +322,7 @@ already play. It is the number to size a digest against.
 
 ```
 cardgen map [--out PATH] [--stdout] [--data-dir DIR]
-cardgen digest (--deck KEY | --ident LETTERS) [--role R | --view roleless|new] [--limit N] [--offset N]
+cardgen digest (--deck KEY | --ident LETTERS) [--role R[:SUB] | --view roleless|new] [--limit N] [--offset N]
                [--out PATH] [--budget-tokens N] [--stdout] [--data-dir DIR]
 ```
 
@@ -416,7 +416,7 @@ FILE` the end of which is quoted.
 Sections, in this order: **Action needed** (for JD's decks only: every deck card that is not Commander-legal now, every run ("became X (was Y)" when the comparison holds the change, else "is X": a ban that was already there, a skipped sync, a card that joined the deck), a Game Changer
 added or removed with the deck's new Game Changer count against `decks::gc_rules` for each tier the deck lists in
 `data/my_decks.toml`, a deck card the catalog does not know, Oracle errata against `data/scryfall_cache.json`, which means
-the engine's model may be stale, and any failed stage) · **Run** (bulk `updated_at` old to new, card counts, the stage table)
+the engine's model may be stale, a power, toughness or loyalty missing from that file (a gap, not errata), and any failed stage) · **Run** (bulk `updated_at` old to new, card counts, the stage table)
 · **New cards** (by `oracle_id` diff: per set, then the new Commander-legal cards inside each deck's identity with their
 roles) · **Bans/unbans and Game Changer changes** (catalog-wide, and new cards that arrive banned or as Game Changers) ·
 **Role changes and LLM stats** (cards whose roles changed, rows in `llm_roles.jsonl` and `llm_roles.pending.jsonl`, the last
@@ -490,6 +490,83 @@ deck change that leaves `data/ownership.toml` behind fails `cargo test`.
 Invalid reference data stops the command with an error (exit 1, no report): a deck of `mine` whose `cards` is missing
 or not a list, or has an entry that is not a string, is never read as an empty or shorter list.
 
+## Census (`cardgen census`)
+
+What a deck of `data/decks.json` is made of, and what a package of swaps changes. Read-only: it needs `oracle.json` and
+a current `roles.json` (an error names `bulk-sync` or `roles --rules`; it never runs them), and it writes nothing.
+
+```
+cardgen census --deck KEY [--swap "Out=>In" ...] [--seen N] [--json] [--data-dir DIR]
+```
+
+`--swap` is repeatable and every pair is applied together, as one package; each number is then shown before, after and
+as a change. Names fold like `find --name` (case, accents, apostrophes, face names). `--json` has the same data: without
+`--swap` under `census`, with it under `before`, `after` and `change` (a list of names becomes `added` and `removed`).
+
+The report, in order:
+
+1. **Header**: commanders, identity, tiers, catalog date, role table (rules-only or merged).
+2. **Roles**: per role family of the slot rule (mana, answer, cards, find, graveyard, drain) and per role, the count,
+   the odds of seeing at least one among `--seen` cards (default 12, about turn 5) and the names. A card counts once per
+   family. `ramp`, `fixing` and the mana family are counted apart for lands and nonlands. `?` marks unreviewed role
+   tags. **Tutors** that could find one of the cards are a separate number, never added in: the search is read from the
+   tutor's Oracle text (card type, subtype, supertype, colour, mana value, mana cost, name; every card of a search that
+   asks for several). Colours are the catalog's `colors`, so a colour indicator counts, and a search sees both halves
+   of a split card (their types and colours, and the combined mana value). A changeling is every creature type. A
+   variable mana value limit ("X or less", "equal to ...", "less than ...") is taken as one that can be met: the card
+   could find it, not that it will. A tutor whose search puts the card into the graveyard (Entomb) is counted and
+   marked. A search the reader is not sure of is listed apart as not read, never counted: a wrong count is worse than an
+   unread one. Land searches without the `tutor` role are not tutors here.
+3. **Curve and types** of the library. A card with two types counts in both.
+4. **Mana**: lands, basics, nonland ramp, sources of each colour (lands, nonlands, and lands on another face, apart) and
+   the coloured and {C} pips of the nonland cards. A source is what the catalog's `produced_mana` says (every colour for "any
+   color" cards, and also Treasure makers, filters and restricted mana); a fetchland gives the colours of the lands of
+   the library it can find. Effects that change other lands and nonland land searches are not counted.
+5. **Limits**: deck size, cards not Commander-legal (noting those `data/my_decks.toml` allows), cards outside the
+   identity, Game Changers. No Game Changer rule is recorded for your own decks; a pool deck shows its tier's.
+6. **Invariants**: the counts the deck's plan relies on, from `data/knowledge/deck_invariants.toml` (below). A deck
+   with no list (or no file) says so and points to the deck guide.
+7. **Swaps** (with `--swap`): one line per pair, `slot swap` or `package` by Slot rule v2 with the failing condition.
+   A heuristic over role tags.
+8. **Ownership** (with `--swap`): the status of each card out, and which of your other decks hold each card in.
+9. **Engine status** (with `--swap`) of the incoming cards, last: not a reason for or against a card.
+
+Commanders are not in the library: they are named apart and are in no odds, curve, type, mana or pip count (the limits
+do read them). Cards are read by their front face; in the curve a split card counts the mana value of its first half
+(a tutor's search sees both halves, above).
+
+It does not judge a card, recommend a swap, set a mana floor, or run a sim.
+
+### Deck invariants (`data/knowledge/deck_invariants.toml`)
+
+An invariant is a count a deck's plan relies on, with a floor (`min`), a cap (`max`) or both. Each is a
+`[[deck.KEY.invariant]]` table with `name`, `count`, `min` and/or `max`, `why` and `source`; `count` is `cards` (with
+`cards = ["Name", ...]`), `subtype:X`, `type:X`, `role:ID`, `family:ID`, `lands`, `basics`, `nonbasic-lands` or
+`game-changers`. `type:X` matches any word before the dash of the front face's type line, so supertypes count too
+(`type:legendary`, `type:snow`); a word no card of the catalog has there is an unknown `count` form. The file's header
+explains the format with an example. The count is over the whole deck: commanders included, every copy, front faces (a
+changeling has every creature type). Role and family counts depend on tags the weekly refresh can change, so named
+cards, types and subtypes are preferred.
+
+**How a list is changed.** A deck's list is a draft until JD confirms it, and then carries `confirmed = "<date>"`. A swap
+PR that changes a count updates the file in the same PR.
+
+The report gives each count with its limits, `why`, `source` and the cards counted (and, for `cards`, the named cards
+not in the deck). A count outside its limits is marked `!!`. With `--swap` it gives before, after and change, says
+`moves` when the count changes and, louder, `LIMIT CROSSED` when the package takes the count over `min` or `max`, in
+either direction.
+
+In the slot rule, a pair that on its own changes a **confirmed** invariant's count is a `package`, with the invariant
+named as the failing condition. A **draft** invariant is shown for the pair and does not decide. For `cards`, when a
+named card goes out and the card in is not among the names, the report says that the list of names may need an update:
+it does not judge whether the new card does the same job.
+
+The whole file is checked on every run; it is always the project's own, also with `--data-dir`. Malformed TOML, an
+unknown field or `count` form (or a subtype no card has), a missing field, a text of more than one line, no `min` and no
+`max`, `min` above `max`, a duplicate name, an unknown or ambiguous card name, an unknown deck key or a bad `confirmed`
+date stops the command with the deck and invariant named, and no report. A named card that is simply not in the deck is
+not an error.
+
 ## Equivalence
 
 `cardgen export` once reproduced the old Python exporter's `data/cards.json` and `data/decks.json` byte for byte
@@ -509,6 +586,8 @@ src/bulk.rs        bulk-sync (Scryfall Oracle Cards -> data/knowledge/oracle.jso
 src/weekly.rs      weekly-report (the weekly job's report from oracle.prev.json, oracle.json, decks, the cache)
 src/knowledge.rs   the in-memory card index and `find` (queries oracle.json)
 src/ownership.rs   ownership --check (data/ownership.toml against decks.json and the catalog)
+src/census.rs      census (what a deck is made of, and what a package of swaps changes)
+src/invariants.rs  the deck invariants census reports (data/knowledge/deck_invariants.toml)
 src/json.rs, re.rs, py.rs   JSON, regex and string behaviour (ordered objects, byte-exact output)
 ```
 
@@ -637,7 +716,8 @@ The recall-only engine-tag mapping is value-aware:
 | Tag/value | Roles | Reason |
 | --- | --- | --- |
 | `fill=dispute` | unmapped | Additional-cost sacrifice, excluded by convention 2. |
-| other `fill` values | self-mill | A graveyard-filling engine effect. |
+| `fill=stitcher`, `dredge` | mill | Mills your own library. |
+| other `fill` values | graveyard-fill | A graveyard-filling engine effect. |
 | `xtutor` | unmapped | X-spell engine flag, not evidence of a library search. |
 | `prot=blink` | blink | Explicit exile/return engine mode. |
 | other `prot` values | protection | Protective engine effect. |
@@ -725,9 +805,9 @@ the same key; a plain `roles --merge` and `roles --validate --stage merged` read
 - a card the rules decided (`needs_llm == false`) keeps its rule roles; the LLM never changes it;
 - a routed card with a valid answer ends with the certain roles, plus every LLM role whose guard passes on the line it
   cited, plus each non-certain rule role the LLM also proposed or whose role has `keep_rule = true` in `roles.toml`
-  (frozen: true for all 26 roles, so the LLM never removes a rule role: add-only; JD's earlier 16/10 split is
+  (frozen: true for all 32 roles, so the LLM never removes a rule role: add-only; JD's earlier 16/10 split is
   superseded, per-role `keep_rule = false` is still supported). A role with `llm_add = false` (default true; frozen
-  false for ALL 26 roles until the production run's additions are audited, so the merge uses nothing from the LLM: every
+  false for ALL 32 roles until the production run's additions are audited, so the merge uses nothing from the LLM: every
   assignment is the rules' own, order and primary included, and every routed legal card keeps `llm_failed`, so the digest
   shows `?`) is off for the LLM: its proposals are dropped like a failed guard and counted per role in the `--merge`
   output. Neither flag is part of the cache key. Order: the LLM's primary if it survived, then the LLM's order, then the certain roles, then the kept
@@ -803,7 +883,7 @@ git add data/knowledge/llm_roles.jsonl && git commit -m "LLM role answers ..."  
 ```
 
 Check with `--dry-run` first (the selected count and batch count). Only the cards the rules cannot read (no role, or a
-line no rule understands) are sent; every other card keeps its rule roles untouched. **`llm_add` is off for all 26 roles
+line no rule understands) are sent; every other card keeps its rule roles untouched. **`llm_add` is off for all 32 roles
 until the audit** (see "LLM results (2026-11-22)" in `documents/card-knowledge.md`): the merge reads the cache and drops
 every proposal, so `roles.json` has the rules table's assignments exactly (every routed card stays `?`) and no unaudited role reaches `find --role`. A merge with
 rows in the cache but none under the current prompt (a missing `--no-think`, another `CARDGEN_LLM_VARIANT`) is an error

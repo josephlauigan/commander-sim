@@ -79,7 +79,7 @@ fn commander_out(g: &mut Game, p: PlayerId) -> PermId {
 /// the card named `name` into p's hand, then cast from the hand (the payment is done)
 fn cast_from_hand(g: &mut Game, p: PlayerId, name: &str) -> bool {
     let c = hand(g, p, &[name])[0];
-    cast::cast_card(g, p, c, "hand", Ctx::default()).map(sim_core::engine::cast::CastOutcome::resolved).unwrap()
+    cast::cast_card(g, p, c, "hand", Ctx::default()).unwrap()
 }
 
 // ======================================================== the records
@@ -126,7 +126,6 @@ fn ulamog_cast_destroys_the_ai_pick_before_the_spell_resolves() {
     g.player_mut(P0).hand.push(u);
     assert!(
         cast::cast_card(&mut g, P0, u, "hand", Ctx::default())
-            .map(sim_core::engine::cast::CastOutcome::resolved)
             .unwrap()
     );
     assert!(!on(&g, victim), "the best opposing permanent is destroyed");

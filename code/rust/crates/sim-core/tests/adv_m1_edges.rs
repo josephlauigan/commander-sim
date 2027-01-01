@@ -16,7 +16,7 @@ const PAWN: &str = "Pawn of Ulamog";
 const ALTAR: &str = "Ashnod's Altar";
 
 fn tbl() -> Game {
-    let mut g = table(&["mikaeus", "seph"]);
+    let mut g = table(&["mikaeus_retired", "seph"]);
     let mut settings = (*g.settings).clone();
     settings.profile = sim_core::settings::Profile::Loose;
     g.settings = Arc::new(settings);
@@ -36,7 +36,6 @@ fn feign(g: &mut Game, m: PermId) {
     assert!(parts::pay_spell(g, P0, c, n, &pips, false).unwrap());
     assert!(
         cast::cast_card(g, P0, c, "hand", Ctx { target: Some(m), ..Default::default() })
-            .map(sim_core::engine::cast::CastOutcome::resolved)
             .unwrap()
     );
 }
@@ -179,7 +178,6 @@ fn two_feign_grants_survive_one_countered_dies_trigger() {
     assert!(parts::pay_spell(&mut g, P1, c, 0, "B", false).unwrap());
     assert!(
         cast::cast_card(&mut g, P1, c, "hand", Ctx { target: Some(m), ..Default::default() })
-            .map(sim_core::engine::cast::CastOutcome::resolved)
             .unwrap()
     );
     hand(&mut g, P1, &["Tishana's Tidebinder"]);
@@ -286,7 +284,7 @@ fn ai_loop_fixture_finishes_within_four_turns_and_work_budget() {
 
 #[test]
 fn feign_response_hooks_are_state_neutral_when_card_is_absent() {
-    for keys in [["mikaeus", "seph"], ["sheoldred", "yshtola"], ["noctis_retired", "captain_sisay"]] {
+    for keys in [["mikaeus_retired", "seph"], ["sheoldred", "yshtola"], ["noctis_retired", "captain_sisay"]] {
         let mut g = table(&keys);
         let m = perm(&mut g, P0, "Grave Titan");
         hand(&mut g, P0, &["Malakir Rebirth // Malakir Mire"]);

@@ -82,7 +82,6 @@ fn a_spell_jin_gitaxias_counters_goes_to_its_owners_graveyard() {
     let bs = card(&g, "Brainstorm");
     g.player_mut(P0).hand.push(bs);
     let resolved = cast::cast_card(&mut g, P0, bs, "hand", Ctx { owner: Some(P1), ..Ctx::default() })
-        .map(sim_core::engine::cast::CastOutcome::resolved)
         .unwrap();
     assert!(!resolved, "Jin-Gitaxias counters the first one");
     assert_eq!((in_gy(&g, P1, bs), in_gy(&g, P0, bs)), (1, 0));

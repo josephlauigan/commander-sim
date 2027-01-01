@@ -3,7 +3,6 @@
 
 use crate::cards::CardDb;
 use crate::engine::cost::Paid;
-use crate::engine::mana::can_pay_cast;
 use crate::engine::mana::{can_pay, pay};
 use crate::engine::stack::{ability_window, trigger_window};
 use crate::engine::tutors::card_worth;
@@ -12,6 +11,7 @@ use crate::engine::zones::Enter;
 use crate::engine::zones::{draw, min_by};
 use crate::flow::Res;
 use crate::hooks::{Action, AltCost, Assign, Opt, Registry, Src};
+use crate::human::mana::could_pay;
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::state::{Ctx, DataKey, Game, Val};
 use crate::sym::{Sym, intern};
@@ -19,12 +19,12 @@ use crate::sym::{Sym, intern};
 // ------------------------------------------------------------------ Baleful Mastery (Sauron)
 const BALEFUL: &str = "Baleful Mastery";
 
-/// "You may pay {1}{B} rather than pay this spell's mana cost."
-fn baleful_ok(g: &Game, p: PlayerId, c: CardId, _spell: Option<CardId>) -> bool {
-    can_pay_cast(g, p, c, 1, "B")
+/// "You may pay {1}{B} rather than pay this spell's mana cost." (the {1}{B} is `BALEFUL_ALT.mana`)
+fn baleful_ok(_g: &Game, _p: PlayerId, _c: CardId, _spell: Option<CardId>) -> bool {
+    true
 }
 
-/// pays {1}{B} and remembers it for the resolution ("if the {1}{B} cost was paid, an opponent draws a card")
+/// remembers the {1}{B} was paid for the resolution ("if the {1}{B} cost was paid, an opponent draws a card")
 fn baleful_pay(g: &mut Game, p: PlayerId, _c: CardId, _spell: Option<CardId>) -> Res<Paid> {
     let st = g.turn_stamp();
     g.player_mut(p).flag_turn.insert(intern("baleful_alt"), st);
@@ -33,7 +33,7 @@ fn baleful_pay(g: &mut Game, p: PlayerId, _c: CardId, _spell: Option<CardId>) ->
 
 /// an opponent's card: about half a card of ours. The AI takes the cheap cost only when {3}{B} can't be paid
 /// (altcost::use_alt)
-const BALEFUL_ALT: AltCost = AltCost { mana: 2, pips: "B", ok: baleful_ok, pay: baleful_pay, lost: |_, _, _, _| 0.5 };
+const BALEFUL_ALT: AltCost = AltCost { mana: Some((1, "B")), ok: baleful_ok, pay: baleful_pay, lost: |_, _, _, _| 0.5 };
 
 /// "If the {1}{B} cost was paid, an opponent draws a card. Exile target creature or planeswalker." The opponent who
 /// draws is the one the caster fears least; then the compiled exile resolves
@@ -220,16 +220,18 @@ fn buster_hit(g: &mut Game, src: Src, p: PlayerId, a: PermId, _d: PlayerId, dmg:
         buster_pick(g, p, dmg)
     };
     let Some(x) = pick else { return Ok(()) };
-    if !crate::engine::cast::pay_free_resolving(g, p, x, "hand")?.ok() {
-        return Ok(());
-    }
-    g.player_mut(p).stat("jr_buster_free", 1);
-    if g.db.get(x).perm {
-        g.last_x = 0;
-        crate::glog!(g, "    {} casts {} free (Buster Sword)", g.player(p).name, g.db.get(x).name);
-        crate::engine::cast::cast_card(g, p, x, "hand", Ctx::default())?.checked();
-    } else {
-        crate::impls::t0_stella::free_cast(g, p, x, "hand", false)?.checked();
+    let ctx = if g.db.get(x).perm { Ctx::default() } else { crate::engine::cast::spell_targets(g, p, x, None) };
+    // from the hand: not cast, it stays there
+    let said = |h: &mut Game| {
+        // a cost increase is still paid (CR 601.2f, 118.9d)
+        if !crate::engine::cast::pay_free_resolving(h, p, x, "hand")?.ok() {
+            return Ok(false);
+        }
+        crate::glog!(h, "    {} casts {} free (Buster Sword)", h.player(p).name, h.db.get(x).name);
+        Ok(true)
+    };
+    if crate::engine::cast::cast_held(g, p, x, "hand", "hand", ctx, said)?.was_cast() {
+        g.player_mut(p).stat("jr_buster_free", 1);
     }
     Ok(())
 }
@@ -261,7 +263,7 @@ pub fn bolas_flip(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool
         return Ok(false);
     }
     let Some(back) = g.db.id(ARISEN) else { return Ok(false) };
-    if !pay(g, p, 4, "UBR", false)?.checked() {
+    if !pay(g, p, 4, "UBR", false)?.ok() {
         return Ok(false);
     }
     g.player_mut(p).stat("jr_bolas_flip", 1);
@@ -304,7 +306,7 @@ fn tinder_blocks(g: &mut Game, src: Src, _p: PlayerId, _atk: &[PermId], d: Playe
         return Ok(());
     }
     let Some(&(a, _)) = assign.iter().find(|x| x.1 == src) else { return Ok(()) };
-    if !g.perm(a).on_bf || !can_pay(g, d, 0, "R", false) || untargetable(g, a) {
+    if !g.perm(a).on_bf || !could_pay(g, d, 0, "R") || untargetable(g, a) {
         return Ok(());
     }
     let go = if crate::human::is_human(g, d) {
@@ -317,15 +319,28 @@ fn tinder_blocks(g: &mut Game, src: Src, _p: PlayerId, _atk: &[PermId], d: Playe
     if !go {
         return Ok(());
     }
-    if !pay(g, d, 0, "R", false)?.checked() {
+    // (a person taps for it; the AI's mana is `pay`'s)
+    if crate::human::is_human(g, d) {
+        if !crate::human::mana::pay_cost_ask(g, d, 0, "R", "Tinder Wall", None)?.ok() {
+            return Ok(());
+        }
+    } else if !pay(g, d, 0, "R", false)?.ok() {
         return Ok(());
     }
     let cd = g.perm(src).cd;
     crate::engine::zones::die(g, src, "sac")?;
     g.player_mut(d).stat("jr_tinder_wall", 1);
-    if ability_window(g, d, None, "Tinder Wall: 2 damage to the creature it blocks", None, Some(a))? && g.perm(a).on_bf
+    let mut blocked = a;
+    if ability_window(
+        g,
+        d,
+        None,
+        "Tinder Wall: 2 damage to the creature it blocks",
+        None,
+        crate::engine::stack::aim(&mut blocked, crate::engine::stack::rule::among(&[a])),
+    )? && g.perm(a).on_bf
     {
-        crate::engine::removal::apply_removal(g, Some(d), a, "dmg2", cd)?;
+        crate::engine::life::removal_damage(g, d, Some(src), a, 2, cd)?;
     }
     Ok(())
 }

@@ -62,7 +62,7 @@ pub fn leveler_pick(g: &Game, p: PlayerId, when: &str) -> Res<Option<PermId>> {
 /// can the person pay the ward of the opposing creature m: the check `ward::pay_ward` makes as it pays (`can_tap_to_pay`:
 /// floating mana and untapped sources that are not restricted); no ward: `ward_affordable`'s other checks
 fn ward_payable(g: &Game, p: PlayerId, m: PermId) -> bool {
-    let ward = g.perm(m).cd.map_or(0, |c| g.db.get(c).ward) + crate::cardcode::aura_ward(g, m);
+    let ward = crate::engine::ward::mana_ward(g, m);
     if ward == 0 {
         return crate::engine::ward::ward_affordable(g, p, m, 0, "");
     }
@@ -181,11 +181,11 @@ pub fn kura_dies(g: &mut Game, p: PlayerId) -> Res {
         if crate::engine::zones::agent_search(g, p, &lands, 3, "search for up to three land cards", false)? {
             return Ok(());
         }
-        let mut found = vec![];
+        let mut seen = crate::engine::zones::searchable(g, p); // one search: what it saw as it began
         for i in 0..3 {
             // the library may hold several copies of a land: the pool is rebuilt after each pick, one entry per name
             let mut pool: Vec<CardId> = vec![];
-            for c in crate::engine::zones::searchable(g, p) {
+            for &c in &seen {
                 if g.db.get(c).land && !pool.iter().any(|&x| g.db.get(x).name == g.db.get(c).name) {
                     pool.push(c);
                 }
@@ -200,16 +200,14 @@ pub fn kura_dies(g: &mut Game, p: PlayerId) -> Res {
                 break;
             };
             let c = pool[j];
-            let lib = &mut g.player_mut(p).library;
-            if let Some(at) = lib.iter().position(|&x| x == c) {
-                lib.remove(at);
+            seen.remove(seen.iter().position(|&x| x == c).unwrap());
+            if crate::engine::zones::take_found(g, p, c) {
+                g.player_mut(p).hand.push(c);
             }
-            found.push(c);
         }
-        let got = crate::engine::zones::searched(g, p, found);
-        g.player_mut(p).hand.extend(got);
+        crate::engine::tutors::shuffle_library(g, p);
     } else {
-        let x = g.player(p).lands.len() as i32;
+        let x = crate::impls::lands::count(g, p) as i32;
         let mut spec = Tokens::new(1, x);
         spec.tgh = Some(x);
         spec.color = Some(crate::cards::Colors::from_letters("G"));
@@ -244,37 +242,6 @@ pub fn battlesphere_tap(g: &Game, p: PlayerId, myr: &[PermId]) -> Res<Vec<PermId
     Ok(tapped)
 }
 
-// ------------------------------------------------------------------ Portal to Phyrexia
-/// "put target creature card from a graveyard onto the battlefield under your control": the card (and whose graveyard)
-pub fn portal_pick(g: &Game, p: PlayerId) -> Res<Option<(CardId, PlayerId)>> {
-    let mut cands: Vec<(CardId, PlayerId)> = vec![];
-    for q in g.players.iter().filter(|q| q.alive || q.id == p) {
-        for &c in &q.gy {
-            if g.db.get(c).creature {
-                cands.push((c, q.id));
-            }
-        }
-    }
-    if cands.is_empty() {
-        return Ok(None);
-    }
-    let labels: Vec<String> = cands
-        .iter()
-        .map(|&(c, q)| {
-            let whose = if q == p { "your graveyard".to_string() } else { format!("{}'s graveyard", g.player(q).name) };
-            format!("{} ({whose})", choices::card_label(g, c))
-        })
-        .collect();
-    let k = choices::choose_one(
-        g,
-        p,
-        "target",
-        "Portal to Phyrexia: put which creature card onto the battlefield?",
-        &labels,
-    )?;
-    Ok(Some(cands[k]))
-}
-
 // ------------------------------------------------------------------ Scarlet Witch
 /// a spell cast without paying its mana cost from Scarlet Witch's exiled cards: the person's target (and any other
 /// choice the cast asks before paying). None: they cancelled, so the card stays exiled with her. The additional costs
@@ -282,7 +249,8 @@ pub fn portal_pick(g: &Game, p: PlayerId) -> Res<Option<(CardId, PlayerId)>> {
 pub fn free_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res<Option<(Ctx, super::specs::Costs)>> {
     let name = g.db.get(c).name.to_string();
     let mut ctx = Ctx::default();
-    if let Some(tgts) = legal::spell_targets(g, p, c) {
+    if let Some(mut tgts) = choices::cast_aim(g, p, c, &mut ctx)? {
+        tgts.retain(|x| !matches!(x, Target::Perm(m) if !crate::engine::removal::x_allows(g, c, 0, *m)));
         if tgts.is_empty() {
             return Ok(None); // no legal target: it can't be cast now
         }
@@ -349,15 +317,6 @@ pub fn drawn_in_hand(g: &Game, p: PlayerId) -> Vec<CardId> {
     out
 }
 
-// ------------------------------------------------------------------ Susurian Voidborn
-/// "target opponent loses 1 life": with more than one opponent the person picks
-pub fn voidborn_target(g: &Game, p: PlayerId, opps: &[PlayerId]) -> Res<PlayerId> {
-    if opps.len() == 1 {
-        return Ok(opps[0]);
-    }
-    cards::pick_player(g, p, "target", "Susurian Voidborn: target which opponent loses 1 life?", opps)
-}
-
 // ------------------------------------------------------------------ Sylvan Library
 /// "you may draw two additional cards. If you do, choose two cards in your hand drawn this turn. For each of those
 /// cards, pay 4 life or put the card on top of your library." The cards offered are the ones really drawn this turn and
@@ -382,7 +341,7 @@ pub fn sylvan_library(g: &mut Game, p: PlayerId) -> Res {
     )?;
     for c in picked {
         let name = choices::card_label(g, c);
-        let can_pay = g.player(p).life >= 4;
+        let can_pay = crate::engine::mana::can_pay_life(g, p, 4);
         let mut labels = vec!["put it on top of your library".to_string()];
         if can_pay {
             labels.push("pay 4 life and keep it".to_string());

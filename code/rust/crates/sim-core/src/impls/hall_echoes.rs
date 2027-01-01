@@ -1,8 +1,9 @@
 //! Hall of Echoes: a temporary copy of your creature, preserving the land's physical identity.
 use crate::cards::{CardDb, Colors};
+use crate::engine::mana::can_pay_price;
 use crate::engine::{
     cast::castable,
-    mana::{can_pay, can_pay_spell, cost_of, pay},
+    mana::{can_pay, cost_of, pay},
     stack::ability_window,
     values::{epow, untargetable_by_its_controller},
     zones::max_by,
@@ -125,8 +126,8 @@ fn options(g: &mut Game, l: PermId, p: PlayerId, post: Option<bool>) -> Res<Vec<
         let next_n_cost = cost_of(&after, p, c);
         !d.land
             && castable(g, p, c, zone)
-            && can_pay_spell(g, p, c, &n_cost, false)
-            && !can_pay_spell(&after, p, c, &next_n_cost, false)
+            && can_pay_price(g, p, c, n_cost.generic(), n_cost.pips(), false)
+            && !can_pay_price(&after, p, c, next_n_cost.generic(), next_n_cost.pips(), false)
     }) {
         return Ok(vec![]);
     }

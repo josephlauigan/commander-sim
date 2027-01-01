@@ -10,21 +10,19 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 /// your decks: key -> (owner folder in decklists/, file), as deck_files.FILES
-pub const FILES: [(&str, &str, &str); 9] = [
+pub const FILES: [(&str, &str, &str); 7] = [
     ("molecule_man", "JD", "molecule_man_eldrazi.md"),
     ("noctis", "JD", "noctis_artifact_recursion.md"),
     ("tymna_esior", "JD", "tymna_esior_replenish.md"),
-    ("zirda", "JD", "zirda_dragon_foundry.md"),
-    ("lurrus", "JD", "lurrus_sacrifice_lock.md"),
-    ("jin_gitaxias", "JD", "jin_gitaxias_artifacts.md"),
-    ("captain_sisay", "JD", "captain_sisay_tokens.md"),
-    ("mikaeus", "JD", "mikaeus_aristocrats.md"),
-    ("arzakon", "JD", "arzakon_doomsday.md"),
+    ("korvold", "JD", "korvold_treasure_hoard.md"),
+    ("lurrus", "JD", "lurrus_aristocrats.md"),
+    ("captain_sisay", "JD", "captain_sisay_legends.md"),
+    ("vren", "JD", "vren_gift_and_switch.md"),
 ];
 
 /// compare.KEYS / poolmode.MINE: your decks, in the order --all-decks runs them
-pub const MINE: [&str; 9] =
-    ["molecule_man", "noctis", "tymna_esior", "zirda", "lurrus", "jin_gitaxias", "captain_sisay", "mikaeus", "arzakon"];
+pub const MINE: [&str; 7] =
+    ["molecule_man", "noctis", "tymna_esior", "korvold", "lurrus", "captain_sisay", "vren"];
 
 pub const TIERS: [&str; 7] = ["t0", "t1", "t2", "t3", "t4", "t5", "t6"];
 
@@ -217,16 +215,37 @@ pub fn structural_problems(cards: &[String], commander: &str, size: usize) -> Ve
 pub fn refused_key(key: &str) -> Option<&'static str> {
     match key {
         "urdragon" => Some(
-            "deck key urdragon was renamed to scion on 2026-12-06, and the Scion deck was retired on 2026-12-19 (the Zirda, the Dawnwaker deck replaced it); use --deck zirda",
+            "deck key urdragon was renamed to scion on 2026-12-06, and the Scion deck was retired on 2026-12-19 (the deck that replaced it, last keyed loot, was broken up on 2026-12-30); commander-sim --help lists the live decks under --deck",
         ),
         "scion" => Some(
-            "deck key scion was retired on 2026-12-19 (the Zirda, the Dawnwaker deck replaced it; the old list is the test seat scion_dragons_retired); use --deck zirda",
+            "deck key scion was retired on 2026-12-19 (the deck that replaced it, last keyed loot, was broken up on 2026-12-30; the old list is the test seat scion_dragons_retired); commander-sim --help lists the live decks under --deck",
+        ),
+        "zirda" => Some(
+            "deck key zirda was renamed to loot on 2026-12-27 and that deck was broken up on 2026-12-30 (its last list is the test seat loot_retired); commander-sim --help lists the live decks under --deck",
         ),
         "tymna_thrasios" => Some("deck key tymna_thrasios was renamed to tymna_esior; use --deck tymna_esior"),
         "emiel" => Some("deck key emiel was renamed to captain_sisay; use --deck captain_sisay"),
-        "karn_reforged" => Some("deck key karn_reforged was renamed to jin_gitaxias; use --deck jin_gitaxias"),
-        "bontu" => Some("deck key bontu was renamed to mikaeus; use --deck mikaeus"),
-        "garth" => Some("deck key garth was renamed to arzakon; use --deck arzakon"),
+        "karn_reforged" => Some(
+            "deck key karn_reforged was renamed to jin_gitaxias on 2026-12-21, and that deck was broken up on 2026-12-27 (no deck replaces it; its last list is the test seat jin_gitaxias_retired); commander-sim --help lists the live decks under --deck",
+        ),
+        "jin_gitaxias" => Some(
+            "deck key jin_gitaxias was retired: the deck was broken up on 2026-12-27 and no deck replaces it (its list is the test seat jin_gitaxias_retired); commander-sim --help lists the live decks under --deck",
+        ),
+        "mikaeus" => Some(
+            "deck key mikaeus was retired on 2026-12-28 (the deck is merged into Lurrus of the Dream-Den, with Mikaeus in its 99; the old list is the test seat mikaeus_retired); use --deck lurrus",
+        ),
+        "bontu" => Some(
+            "deck key bontu was renamed to mikaeus on 2026-12-19, and that deck was merged into Lurrus of the Dream-Den on 2026-12-28; use --deck lurrus",
+        ),
+        "loot" => Some(
+            "deck key loot was retired: the deck was broken up on 2026-12-30 and its cards went to the Korvold and Vren decks (its list is the test seat loot_retired); commander-sim --help lists the live decks under --deck",
+        ),
+        "arzakon" => Some(
+            "deck key arzakon was retired: the deck was broken up on 2026-12-30 and its cards went to the Korvold and Vren decks (its list is the test seat arzakon_retired); commander-sim --help lists the live decks under --deck",
+        ),
+        "garth" => Some(
+            "deck key garth was renamed to arzakon, and that deck was broken up on 2026-12-30 (its last list is the test seat arzakon_retired); commander-sim --help lists the live decks under --deck",
+        ),
         "emet_selch" => Some(
             "deck key emet_selch was renamed to noctis on 2026-12-17 (the deck's commander is now Noctis, Prince of Lucis); use --deck noctis",
         ),
@@ -256,23 +275,34 @@ mod tests {
         assert!(refused_key("tymna_thrasios").unwrap().contains("use --deck tymna_esior"));
         assert!(refused_key("emiel").unwrap().contains("use --deck captain_sisay"));
         assert_eq!(refused_key("captain_sisay"), None);
-        assert!(refused_key("karn_reforged").unwrap().contains("use --deck jin_gitaxias"));
-        assert_eq!(refused_key("jin_gitaxias"), None);
+        for key in ["karn_reforged", "jin_gitaxias"] {
+            let message = refused_key(key).unwrap();
+            assert!(message.contains("broken up on 2026-12-27"), "{message}");
+            assert!(message.contains("jin_gitaxias_retired") && !message.contains("use --deck"), "{message}");
+        }
+        assert_eq!(refused_key("jin_gitaxias_retired"), None);
         assert_eq!(refused_key("karn_gilded"), None);
-        assert!(refused_key("urdragon").unwrap().contains("use --deck zirda"));
-        assert!(refused_key("scion").unwrap().contains("use --deck zirda"));
+        for key in ["loot", "zirda", "scion", "urdragon", "arzakon", "garth"] {
+            let message = refused_key(key).unwrap();
+            assert!(message.contains("broken up on 2026-12-30"), "{message}");
+            assert!(!message.contains("use --deck"), "{message}");
+        }
+        assert_eq!(refused_key("loot_retired"), None);
+        assert_eq!(refused_key("arzakon_retired"), None);
+        assert_eq!(refused_key("korvold"), None);
+        assert_eq!(refused_key("vren"), None);
         assert_eq!(refused_key("scion_dragons_retired"), None);
-        assert_eq!(refused_key("zirda"), None);
-        assert!(refused_key("bontu").unwrap().contains("use --deck mikaeus"));
-        assert!(refused_key("garth").unwrap().contains("use --deck arzakon"));
+        for key in ["bontu", "mikaeus"] {
+            assert!(refused_key(key).unwrap().contains("use --deck lurrus"));
+        }
         assert!(refused_key("thraximundar").unwrap().contains("use --deck lurrus"));
-        assert_eq!(refused_key("arzakon"), None);
         assert_eq!(refused_key("lurrus"), None);
         assert!(refused_key("emet_selch").unwrap().contains("use --deck noctis"));
         assert!(refused_key("ulamog").unwrap().contains("use --deck molecule_man"));
         assert_eq!(refused_key("molecule_man"), None);
         assert_eq!(refused_key("noctis"), None);
-        assert_eq!(refused_key("mikaeus"), None);
+        assert_eq!(refused_key("mikaeus_retired"), None);
+        assert_eq!(refused_key("lurrus_edicts_retired"), None);
         assert_eq!(refused_key("tymna_thrasios_retired"), None);
         assert_eq!(refused_key("emet_selch_retired"), None);
         assert_eq!(refused_key("noctis_retired"), None);
@@ -290,7 +320,7 @@ mod tests {
     fn the_repository_decks_load() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../..");
         let mine = load_mine(&root).unwrap();
-        assert_eq!(mine.len(), 9);
+        assert_eq!(mine.len(), 7);
         for (k, v) in &mine {
             assert_eq!(v.len(), 100, "{k}");
         }

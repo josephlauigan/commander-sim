@@ -42,9 +42,9 @@ use super::model_gaps_a4::{Tgt, ping, ping_legal};
 use crate::ai::brain::{RITUAL_DISCOUNT, Situation, card_utility, extra_mana_play};
 use crate::cards::{CardDb, Types};
 use crate::engine::cast::castable;
-use crate::engine::mana::{Shape, Source, Unit, cost_of, mana_units, plan_pay, ritual_net, total_mana};
+use crate::engine::mana::{Shape, Source, Unit, can_plan, cost_of, mana_units, ritual_net, total_mana};
 use crate::engine::pool::Kind;
-use crate::engine::values::{epow, etgh, hand_count, has, indestructible, is_artifact_perm, pval};
+use crate::engine::values::{artifact_count, artifact_perms, epow, etgh, hand_count, has, indestructible, pval};
 use crate::engine::zones::enter_token_copy;
 use crate::flow::Res;
 use crate::hooks::{Action, Event, Opt, Registry, Src};
@@ -86,7 +86,7 @@ pub fn plus_targets(g: &Game, p: PlayerId, src: PermId) -> Vec<Tgt> {
 
 /// is m an opposing planeswalker
 fn is_walker(g: &Game, m: PermId) -> bool {
-    g.perm(m).loyalty.is_some() && g.perm(m).cd.is_some_and(|c| g.db.get(c).types.has(Types::PLANESWALKER))
+    g.perm(m).loyalty.is_some() && crate::engine::values::ptypes(g, m).has(Types::PLANESWALKER)
 }
 
 /// The AI's +2 target and its utility (None: nothing to aim at). Lethal on an opponent first; else the best permanent
@@ -96,7 +96,11 @@ fn plus_plan(g: &Game, p: PlayerId, src: PermId) -> Option<(Tgt, f64)> {
     let opp_players: Vec<PlayerId> =
         legal.iter().filter_map(|&t| if let Tgt::Player(q) = t { Some(q) } else { None }).filter(|&q| q != p).collect();
     // an opponent the 3 damage kills
-    if let Some(&q) = opp_players.iter().filter(|&&q| g.player(q).life <= DAMAGE).min_by_key(|&&q| g.player(q).life) {
+    if let Some(&q) = opp_players
+        .iter()
+        .filter(|&&q| crate::engine::life::damage_kills(g, Some(p), None, q, DAMAGE))
+        .min_by_key(|&&q| g.player(q).life)
+    {
         return Some((Tgt::Player(q), 20.0 - 0.5));
     }
     let mut best: Option<(Tgt, f64)> = None;
@@ -125,7 +129,7 @@ fn plus_plan(g: &Game, p: PlayerId, src: PermId) -> Option<(Tgt, f64)> {
     if let Some((t, score)) = best.filter(|b| b.1 >= 3.0) {
         return Some((t, score - 0.5));
     }
-    let face = opp_players.iter().copied().min_by_key(|&q| g.player(q).life)?;
+    let face = crate::engine::life::lowest_face(g, &opp_players)?;
     Some((Tgt::Player(face), if g.player(face).life <= 9 { 3.0 } else { 2.5 }))
 }
 
@@ -151,15 +155,16 @@ fn arz_plus_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     let perm = if let Tgt::Perm(m) = t { Some(m) } else { None };
-    walker_pay_run(g, src, p, 0, perm, &mut |g| {
+    walker_pay_run(g, src, p, 0, perm, &mut |g, now| {
+        let t = now.map_or(t, Tgt::Perm);
         ping(g, p, src, t, DAMAGE)?;
         crate::engine::life::check_state(g)
     })
 }
 
 // ------------------------------------------------------------------ -3: a Black Lotus token
-fn lotus_unit(g: &Game, p: PlayerId) -> Unit {
-    Unit { src: Source::float(Kind::Any), cols: g.player(p).ident, amt: 3, shape: Shape::One, convoke: false }
+fn lotus_unit() -> Unit {
+    Unit::shaped(Source::float(Kind::Any), crate::cards::Colors::ALL, 3, Shape::One)
 }
 
 /// Is what the Lotus mana (`with`: p's units and the token's) enables worth a loyalty down to 1 or less? A catalogued line,
@@ -174,11 +179,8 @@ fn worth_the_loyalty(g: &Game, p: PlayerId, s: &Situation, me: crate::ids::CardI
     let hand = pl.hand.iter().copied().filter(|&x| x != me && !g.db.get(x).land && ritual_net(g, p, x) <= 0);
     let cands = hand.map(|x| (x, "hand")).chain(pl.cmds_in_zone().map(|x| (x, "cmd")));
     cands.into_iter().any(|(x, zone)| {
-        let xg_cost = cost_of(g, p, x);
-        if plan_pay(g, u, xg_cost.generic(), xg_cost.pips()).is_some()
-            || plan_pay(g, with, xg_cost.generic(), xg_cost.pips()).is_none()
-            || !castable(g, p, x, zone)
-        {
+        let (xg, xp) = cost_of(g, p, x).parts();
+        if can_plan(g, u, xg, &xp) || !can_plan(g, with, xg, &xp) || !castable(g, p, x, zone) {
             return false; // payable without the token, or not even with it
         }
         let d = g.db.get(x);
@@ -195,7 +197,7 @@ fn lotus_val(g: &Game, p: PlayerId, src: PermId) -> Option<f64> {
     let after = loyalty - 3;
     let u = mana_units(g, p, false);
     let mut with = u.clone();
-    with.push(lotus_unit(g, p));
+    with.push(lotus_unit());
     let s = Situation::new(g, p);
     let me = g.perm(src).cd?;
     if let Some((v, line)) = extra_mana_play(g, p, &s, me, &u, &with)
@@ -206,11 +208,13 @@ fn lotus_val(g: &Game, p: PlayerId, src: PermId) -> Option<f64> {
     match after {
         a if a >= 2 => {
             let pl = g.player(p);
-            let artifacts = pl.perms.iter().filter(|&&m| live(g, m) && is_artifact_perm(g, m)).count();
+            let artifacts = artifact_count(g, p);
             let named = |n: &str| pl.perms.iter().any(|&m| live(g, m) && &*g.perm(m).name == n);
             // Mox Opal's metalcraft needs three artifacts: with Opal and one other, the Lotus is the third
             let opal = named("Mox Opal") && artifacts == 2;
-            let tinker = pl.hand.iter().any(|&c| &*g.db.get(c).name == "Tinker") && artifacts == 0;
+            // (Tinker needs a permanent to sacrifice)
+            let tinker =
+                pl.hand.iter().any(|&c| &*g.db.get(c).name == "Tinker") && artifact_perms(g, p).next().is_none();
             Some(3.6 + if opal { 1.0 } else { 0.0 } + if tinker { 1.0 } else { 0.0 })
         }
         1 => Some(1.5),

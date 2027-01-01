@@ -33,7 +33,7 @@ fn stat(g: &Game, p: PlayerId, k: &str) -> i64 {
 
 fn cast_free(g: &mut Game, p: PlayerId, name: &str, ctx: Ctx) -> bool {
     let c = hand(g, p, &[name])[0];
-    cast::cast_card(g, p, c, "hand", ctx).map(sim_core::engine::cast::CastOutcome::resolved).unwrap()
+    cast::cast_card(g, p, c, "hand", ctx).unwrap()
 }
 
 fn options(g: &mut Game, src: PermId, p: PlayerId, post: Option<bool>) -> Vec<Opt> {

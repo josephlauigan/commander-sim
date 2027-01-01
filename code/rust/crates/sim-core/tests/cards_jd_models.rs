@@ -28,7 +28,7 @@ fn fire(g: &mut Game, e: Event, p: PlayerId) {
 #[allow(dead_code)]
 fn cast_from_hand(g: &mut Game, p: PlayerId, name: &str) -> bool {
     let c = hand(g, p, &[name])[0];
-    cast::cast_card(g, p, c, "hand", Ctx::default()).map(sim_core::engine::cast::CastOutcome::resolved).unwrap()
+    cast::cast_card(g, p, c, "hand", Ctx::default()).unwrap()
 }
 
 fn pt(g: &Game, m: PermId) -> (i32, i32) {
@@ -109,8 +109,8 @@ fn hydaelyn_blesses_a_legend_at_combat_and_draws() {
     assert_eq!(g.perm(gonti).plus, 1);
     assert!(values::indestructible(&g, gonti));
     assert_eq!(g.player(P0).hand.len(), n + 1);
-    fire(&mut g, Event::Crew, P0); // once each turn
-    assert_eq!(g.perm(gonti).plus, 1);
+    fire(&mut g, Event::Crew, P0); // a second combat: Blessing of Light has no once-each-turn limit
+    assert_eq!(g.perm(gonti).plus, 2);
 }
 
 // ======================================================== Kefka: Price of Progress

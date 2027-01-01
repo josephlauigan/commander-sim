@@ -45,22 +45,23 @@ use crate::cards::{CardDb, Colors};
 use crate::engine::cast::{cast_card, castable};
 use crate::engine::hooks::hooked;
 use crate::engine::life::{gain, lose_life};
-use crate::engine::mana::{can_pay, can_pay_spell, land_colors_now, pay, pay_spell, total_mana, total_mana_spell};
+use crate::engine::mana::{
+    can_pay, can_pay_price, land_colors_added, pay, pay_price, total_mana, total_mana_spell,
+};
 use crate::engine::repl;
 use crate::engine::stack::{ability_window, ability_window_card, trigger_window};
 use crate::engine::tutors::card_worth;
 use crate::engine::values::epow;
-use crate::engine::zones::{
-    Enter, Tokens, discard_cards, draw, enter, landfall, make_tokens, max_by, mill, min_by, searchable,
-};
+use crate::engine::zones::{Enter, Tokens, discard_cards, draw, enter, make_tokens, max_by, mill, min_by, searchable};
 use crate::flow::Res;
 use crate::hooks::{Action, Event, Opt, Registry, Src};
+use crate::human::Target;
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::impls::combos::{Combo, Ready, Step, StepKind, done, no_src};
 use crate::impls::common::{WalkerAb, walker};
 use crate::impls::lands::{animate, can_pay_without, open_attack, pay_without, sac_land};
 use crate::impls::partials::{at_once, eot_kw, remove_card};
-use crate::state::{Ctx, DataKey, Game, PermData, Step as TurnStep, Val};
+use crate::state::{AimRule, Ctx, DataKey, Game, PermData, Step as TurnStep, Val};
 use crate::sym::{Sym, intern};
 use crate::tag::Tag;
 
@@ -150,12 +151,13 @@ fn key_land(g: &Game, l: PermId) -> bool {
 
 /// p's least useful land (not `except`): not a key land, tapped first, the fewest colours, a basic first
 fn worst_land(g: &Game, p: PlayerId, except: Option<PermId>) -> Option<PermId> {
-    let ls: Vec<PermId> = g.player(p).lands.iter().copied().filter(|&l| Some(l) != except).collect();
+    let ls: Vec<PermId> =
+        g.player(p).lands.iter().copied().filter(|&l| Some(l) != except && !g.perm(l).phased).collect();
     min_by(&ls, |l| {
         let d = g.db.get(g.perm(l).card());
         100.0 * key_land(g, l) as i32 as f64
             + 10.0 * !g.perm(l).tapped as i32 as f64
-            + land_colors_now(g, p, l).count() as f64
+            + land_colors_added(g, p, l).count() as f64
             + 0.5 * !d.basic as i32 as f64
     })
 }
@@ -163,10 +165,9 @@ fn worst_land(g: &Game, p: PlayerId, except: Option<PermId>) -> Option<PermId> {
 /// card c (already out of its zone) enters as p's land: its enter effect (Lotus Field, Bojuka Bog), landfall, a
 /// fetch land cracked at once
 pub(crate) fn land_onto_bf(g: &mut Game, p: PlayerId, c: CardId, tapped: bool) -> Res {
-    let l = g.add_land(p, c, tapped);
     crate::glog!(g, "    {} puts {} onto the battlefield", pname(g, p), cname(g, c));
-    crate::cardcode::land_etb(g, p, l)?;
-    landfall(g, p)?;
+    let how = crate::engine::turn::PutIn { tapped, ..Default::default() };
+    let l = crate::engine::turn::land_put_in(g, p, c, how)?;
     if g.db.get(c).tag(Tag::F) && g.player(p).lands.contains(&l) {
         crate::engine::turn::crack_fetch(g, p, l)?;
     }
@@ -203,9 +204,11 @@ fn land_want(g: &Game, p: PlayerId, c: CardId, chosen: &[CardId]) -> f64 {
     if !on_bf(name) {
         v += 1.5; // a new name (Field of the Dead)
     }
-    let have: Colors = g.player(p).lands.iter().fold(Colors::NONE, |a, &l| a.union(land_colors_now(g, p, l)));
-    let cols =
-        d.tags.str(Tag::C).map_or(Colors::NONE, |s| if s == "A" { g.player(p).ident } else { Colors::from_letters(s) });
+    let have: Colors = g.player(p).lands.iter().fold(Colors::NONE, |a, &l| a.union(land_colors_added(g, p, l)));
+    let cols = d
+        .tags
+        .str(Tag::C)
+        .map_or(Colors::NONE, |s| if matches!(s, "A" | "I") { g.player(p).ident } else { Colors::from_letters(s) });
     v += 2.0 * "WUBRG".chars().filter(|&ch| cols.has(ch) && !have.has(ch) && g.player(p).ident.has(ch)).count() as f64;
     v += d.tags.int(Tag::Amt).unwrap_or(1).max(1) as f64 - 1.0;
     if d.tag(Tag::F) {
@@ -320,6 +323,99 @@ fn stage_copy(g: &mut Game, p: PlayerId) -> Res<bool> {
     Ok(marit_lage(g, p)?.is_some())
 }
 
+/// is this land p's Thespian's Stage, a copy of another land or not? (it keeps the ability through its copies)
+pub(crate) fn is_stage(g: &Game, l: PermId) -> bool {
+    g.perm(l).phys.or(g.perm(l).cd).is_some_and(|c| cname(g, c) == STAGE)
+}
+
+/// the lands "target land" may name for p's Stage `s`: any other land on the battlefield p may target
+pub(crate) fn stage_targets(g: &Game, p: PlayerId, s: PermId) -> Vec<PermId> {
+    let lands = g.players.iter().filter(|q| q.alive).flat_map(|q| q.lands.iter().copied());
+    lands
+        .filter(|&t| {
+            let x = g.perm(t);
+            t != s && x.cd.is_some() && !x.phased && (x.owner == p || !crate::engine::values::untargetable(g, t))
+        })
+        .collect()
+}
+
+/// {2}, {T}: "this land becomes a copy of target land, except it has this ability" (the cost is paid): the target is on
+/// the ability's stack item
+pub(crate) fn stage_become(g: &mut Game, p: PlayerId, s: PermId, t: PermId) -> Res<bool> {
+    let name = format!("becomes a copy of {}", lname(g, t));
+    let ok = move |g: &Game, n: PermId| n != s && g.players.iter().any(|q| q.lands.contains(&n));
+    let rule = AimRule { ok: std::sync::Arc::new(ok), more: false, each: false, any: false, numbered: None };
+    let aimed = [Target::Perm(t)];
+    crate::engine::stack::ability_run_at(g, p, Some(s), None, &name, None, &aimed, rule, move |g, ts, _| {
+        let [Target::Perm(t)] = ts else { return Ok(()) };
+        stage_turns(g, p, s, *t)
+    })
+}
+
+/// the ability resolves: the Stage takes the land's face and stays the Stage's card (`Perm::phys`)
+fn stage_turns(g: &mut Game, p: PlayerId, s: PermId, t: PermId) -> Res {
+    let (Some(cd), own) = (g.perm(t).cd, g.perm(s).phys.or(g.perm(s).cd)) else { return Ok(()) };
+    if !g.player(p).lands.contains(&s) {
+        return Ok(());
+    }
+    crate::glog!(g, "    {}'s {} becomes a copy of {}", pname(g, p), lname(g, s), cname(g, cd));
+    crate::impls::alela::set_face(g, s, cd);
+    g.perm_mut(s).phys = own.filter(|&c| c != cd);
+    if cname(g, cd) == DEPTHS {
+        // a copy has no ice counters: the legend rule (the other Dark Depths goes), then its trigger
+        if let Some(d) = g.player(p).lands.iter().copied().find(|&d| d != s && lname(g, d) == DEPTHS) {
+            sac_land(g, p, d)?;
+        }
+        sac_land(g, p, s)?;
+        marit_lage(g, p)?;
+    }
+    Ok(())
+}
+
+/// the AI's land to copy: one that makes two mana or more, never a legendary land it has already
+fn stage_pick(g: &Game, p: PlayerId, s: PermId) -> Option<PermId> {
+    let amt = |t: PermId| g.db.get(g.perm(t).card()).tags.int(Tag::Amt).unwrap_or(1);
+    let cands = stage_targets(g, p, s).into_iter().filter(|&t| {
+        amt(t) >= 2 && lname(g, t) != DEPTHS && !(g.perm(t).owner == p && crate::cardcode::is_legendary(g, t))
+    });
+    super::partials::first_max(&cands.collect::<Vec<_>>(), amt)
+}
+
+/// the AI copies such a land at an opponent's end step (the Stage untaps as the copy), unless Dark Depths is still to
+/// come: the Stage waits for it
+fn stage_options(g: &mut Game, l: PermId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
+    let eot = post.is_none() && g.active != Some(p);
+    if !eot
+        || !g.player(p).lands.contains(&l)
+        || g.perm(l).phys.is_some()
+        || g.perm(l).tapped
+        || crate::engine::mana::moon_land(g, l)
+        || !can_pay_without(g, p, l, 2, "")
+    {
+        return Ok(vec![]);
+    }
+    let pl = g.player(p);
+    let depths = pl.library.iter().chain(&pl.hand).any(|&c| cname(g, c) == DEPTHS);
+    if depths || land_named(g, p, DEPTHS).is_some() {
+        return Ok(vec![]);
+    }
+    let Some(t) = stage_pick(g, p, l) else { return Ok(vec![]) };
+    Ok(vec![Opt {
+        utility: 1.0,
+        label: format!("{STAGE}: become a copy of {}", lname(g, t)),
+        act: Some(Action::Plan { f: stage_go, arg: i64::from(l.0) | (i64::from(t.0) << 32) }),
+    }])
+}
+
+fn stage_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
+    let (l, t) = (PermId(arg as u32), PermId((arg >> 32) as u32));
+    if !g.player(p).lands.contains(&l) || g.perm(l).tapped || !g.perm(t).on_bf || !pay_without(g, p, l, 2, "")? {
+        return Ok(false);
+    }
+    g.perm_mut(l).tapped = true;
+    stage_become(g, p, l, t)
+}
+
 fn no_finish(_g: &mut Game, _p: PlayerId) -> Res {
     Ok(())
 }
@@ -359,7 +455,13 @@ pub static COMBOS: [Combo; 1] = [Combo {
 /// When it enters, sacrifice two lands: the least useful others, itself when there aren't two
 fn lotus_etb(g: &mut Game, p: PlayerId, l: PermId) -> Res {
     for _ in 0..2 {
-        let x = worst_land(g, p, Some(l)).unwrap_or(l);
+        let x = if crate::human::is_human(g, p) {
+            let lands = g.player(p).lands.clone();
+            let ask = "Lotus Field: sacrifice which land?";
+            crate::human::cards::pick_perm(g, p, "choose", ask, &lands, None)?.unwrap_or(l)
+        } else {
+            worst_land(g, p, Some(l)).unwrap_or(l)
+        };
         if !g.player(p).lands.contains(&x) {
             break;
         }
@@ -475,7 +577,7 @@ fn mina_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !live(g, src) || !can_pay(g, p, 0, "RG", false) {
         return Ok(false);
     }
-    if !pay(g, p, 0, "RG", false)?.checked() {
+    if !pay(g, p, 0, "RG", false)?.ok() {
         return Ok(false);
     }
     // a tapped land first (it comes back untapped), a fetch land or bounce land before a basic
@@ -550,8 +652,8 @@ fn six_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<V
         if d.land || !d.perm || !castable(g, p, c, "gy") {
             continue;
         }
-        let cost = crate::engine::mana::cost_of(g, p, c);
-        if !can_pay_spell(g, p, c, &cost, false) {
+        let (gn, pips) = crate::engine::mana::cost_of(g, p, c).parts();
+        if !can_pay_price(g, p, c, gn, &pips, false) {
             continue;
         }
         let v = crate::ai::decks::deck_prio(g, p, c) as f64 / 10.0 + 0.3 * card_worth(g, p, c, true) / 10.0 - 0.3;
@@ -569,13 +671,13 @@ fn six_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<V
 
 fn retrace_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    let cost = crate::engine::mana::cost_of(g, p, c);
+    let (gn, pips) = crate::engine::mana::cost_of(g, p, c).parts();
     let ls = hand_lands(g, p);
     let Some(land) = min_by(&ls, |x| land_want(g, p, x, &[])) else { return Ok(false) };
-    if !g.player(p).gy.contains(&c) || !can_pay_spell(g, p, c, &cost, false) {
+    if !g.player(p).gy.contains(&c) || !can_pay_price(g, p, c, gn, &pips, false) {
         return Ok(false);
     }
-    if !pay_spell(g, p, c, &cost, false)?.checked() {
+    if !pay_price(g, p, c, gn, &pips, false)? {
         return Ok(false);
     }
     let spent = crate::engine::cast::take_mana_record(g, p);
@@ -588,7 +690,7 @@ fn retrace_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         cname(g, land)
     );
     crate::engine::cast::put_mana_record(g, spent);
-    cast_card(g, p, c, "mgy", Ctx::default())?.checked();
+    cast_card(g, p, c, "mgy", Ctx::default())?;
     Ok(true)
 }
 
@@ -621,8 +723,8 @@ pub(crate) fn emblem_retrace_options(g: &mut Game, p: PlayerId, post: Option<boo
         if t.has(Tag::Wipe) || t.has(Tag::Ctr) || t.has(Tag::Tokx) || t.has(Tag::Xtutor) || t.has(Tag::Needsac) {
             continue;
         }
-        let cost = crate::engine::mana::cost_of(g, p, c);
-        if !can_pay_spell(g, p, c, &cost, false) || !castable(g, p, c, "gy") {
+        let (gn, pips) = crate::engine::mana::cost_of(g, p, c).parts();
+        if !can_pay_price(g, p, c, gn, &pips, false) || !castable(g, p, c, "gy") {
             continue;
         }
         let u = if t.has(Tag::Rem) {
@@ -653,12 +755,12 @@ pub(crate) fn emblem_retrace_options(g: &mut Game, p: PlayerId, post: Option<boo
 fn emblem_retrace_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
     let d = g.db.get(c);
-    let cost = crate::engine::mana::cost_of(g, p, c);
+    let (gn, pips) = crate::engine::mana::cost_of(g, p, c).parts();
     let ls = hand_lands(g, p);
     let Some(land) = min_by(&ls, |x| land_want(g, p, x, &[])) else { return Ok(false) };
     if !g.player(p).emblems.contains(&WRENN_EMBLEM)
         || !g.player(p).gy.contains(&c)
-        || !can_pay_spell(g, p, c, &cost, false)
+        || !can_pay_price(g, p, c, gn, &pips, false)
     {
         return Ok(false);
     }
@@ -669,7 +771,7 @@ fn emblem_retrace_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         let Some(t) = max_by(&tg, |m| crate::ai::values::pval_for(g, p, m)) else { return Ok(false) };
         ctx.target = Some(t);
     }
-    if !pay_spell(g, p, c, &cost, false)?.checked() {
+    if !pay_price(g, p, c, gn, &pips, false)? {
         return Ok(false);
     }
     let spent = crate::engine::cast::take_mana_record(g, p);
@@ -682,7 +784,7 @@ fn emblem_retrace_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         cname(g, land)
     );
     crate::engine::cast::put_mana_record(g, spent);
-    cast_card(g, p, c, "mgy", ctx)?.checked();
+    cast_card(g, p, c, "mgy", ctx)?;
     Ok(true)
 }
 
@@ -781,12 +883,15 @@ fn nissa_landfall(g: &mut Game, src: Src, p: PlayerId) -> Res {
 
 /// +1: untap target land you control (a tapped one making the most); with an open attack before combat on your turn,
 /// it becomes a 3/3 Elemental creature with haste and menace until end of turn
-fn nissa_plus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
-    let ls = g.player(p).lands.clone();
-    let Some(l) = max_by(&ls, |l| {
+pub(crate) fn nissa_land(g: &Game, p: PlayerId) -> Option<PermId> {
+    max_by(&g.player(p).lands, |l| {
         let d = g.db.get(g.perm(l).card());
         10.0 * g.perm(l).tapped as i32 as f64 + d.tags.int(Tag::Amt).unwrap_or(1) as f64
-    }) else {
+    })
+}
+
+fn nissa_plus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
+    let Some(l) = super::common::aimed_perms(g, p, |g| nissa_land(g, p).into_iter().collect()).first().copied() else {
         return Ok(());
     };
     g.perm_mut(l).tapped = false;
@@ -799,7 +904,7 @@ fn nissa_plus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
 
 /// the best creature card in p's hand or graveyard with mana value up to p's land count
 fn nissa_pick(g: &Game, p: PlayerId) -> Option<CardId> {
-    let n = g.player(p).lands.len() as u32;
+    let n = crate::impls::lands::count(g, p) as u32;
     let pl = g.player(p);
     let cs: Vec<CardId> =
         pl.hand.iter().chain(&pl.gy).copied().filter(|&c| g.db.get(c).creature && g.db.get(c).cmc <= n).collect();
@@ -846,8 +951,8 @@ fn mists_defend(
     if g.fog == Some(st) || !g.player(d).hand.contains(&c) || !castable(g, d, c, "hand") {
         return Ok(());
     }
-    let cost = crate::engine::mana::cost_of(g, d, c);
-    if !can_pay_spell(g, d, c, &cost, false) {
+    let (gn, pips) = crate::engine::mana::cost_of(g, d, c).parts();
+    if !can_pay_price(g, d, c, gn, &pips, false) {
         return Ok(());
     }
     let power: i32 = atk
@@ -859,7 +964,7 @@ fn mists_defend(
     if power < life && (power as f64) < (7.0f64).max(life as f64 * 0.4) {
         return Ok(());
     }
-    if !pay_spell(g, d, c, &cost, false)?.checked() {
+    if !pay_price(g, d, c, gn, &pips, false)? {
         return Ok(());
     }
     let spent = crate::engine::cast::take_mana_record(g, d);
@@ -873,9 +978,8 @@ fn mists_defend(
         sac_land(g, d, l)?;
     }
     crate::engine::cast::put_mana_record(g, spent);
-    let mut through = crate::engine::cast::cast_unstacked(g, d, c)?;
-    if !through.window(g, d, c, 4.0, vec![])? {
-        crate::engine::cast::countered(g, d, c, "hand", &through)?;
+    // ("all combat damage" is the same whoever controls it; bought back, it returns to its owner's hand)
+    if crate::engine::stack::cast_window(g, d, c, "hand", Ctx::default(), 4.0, vec![])?.is_none() {
         return Ok(());
     }
     g.fog = Some(st);
@@ -923,7 +1027,7 @@ fn realms_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 /// how many lands Scapeshift should sacrifice (and find): all of them, up to the lands in the library
 fn shift_n(g: &Game, p: PlayerId) -> usize {
     let lib = searchable(g, p).into_iter().filter(|&c| g.db.get(c).land).count();
-    g.player(p).lands.len().min(lib)
+    crate::impls::lands::count(g, p).min(lib)
 }
 
 fn shift_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
@@ -941,7 +1045,8 @@ fn shift_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 fn shift_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
     let n = shift_n(g, p);
     for _ in 0..n {
-        let Some(l) = worst_land(g, p, None).or_else(|| g.player(p).lands.first().copied()) else { break };
+        let Some(l) = worst_land(g, p, None).or_else(|| crate::impls::lands::controlled(g, p).next()) else { break };
+        crate::impls::lands::unanimate(g, p, l);
         sac_land(g, p, l)?;
     }
     let land = |g: &Game, c: CardId| g.db.get(c).land;
@@ -959,7 +1064,10 @@ fn shift_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> 
 fn rage_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
     let x = total_mana_spell(g, p, _c, false) as i32 - 2;
     let lands = (hand_lands(g, p).len() + gy_lands(g, p).len()) as i32;
-    let lethal = g.opps(p).any(|q| g.player(q).life <= x);
+    let lethal = g.opps(p).any(|q| {
+        let gained = crate::ai::lethal::cast_gain(g, q, p, _c);
+        crate::engine::life::damage_kills(g, Some(p), None, q, x - gained)
+    });
     if x >= 1 && (lethal || (x >= 3 && lands >= 2) || x >= 6) { 55 } else { 0 }
 }
 
@@ -967,7 +1075,14 @@ fn rage_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 fn rage_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
     let x = ctx.x.max(0);
     if x > 0 {
-        crate::impls::t3::best_target_any(g, p, x)?;
+        match (ctx.target, ctx.face) {
+            (Some(m), _) if g.perm(m).on_bf => {
+                crate::impls::t3::hit_any(g, p, crate::engine::choice::Tgt::Perm(m), x, None)?
+            }
+            (Some(_), _) => {}
+            (None, Some(q)) => crate::impls::t3::hit_any(g, p, crate::engine::choice::Tgt::Player(q), x, None)?,
+            (None, None) => crate::impls::t3::best_target_any(g, p, x)?,
+        }
     }
     let pl = g.player(p);
     let cands: Vec<CardId> = pl.hand.iter().chain(&pl.gy).copied().filter(|&c| g.db.get(c).land).collect();
@@ -1007,6 +1122,7 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     c.resolve = Some(shift_resolve);
     c.prio = Some(shift_prio);
     r.card(db, DEPTHS)?.land_options = Some(depths_options);
+    r.card(db, STAGE)?.land_options = Some(stage_options);
     let c = r.card(db, "Elvish Reclaimer")?;
     c.self_pt = Some(reclaimer_pt);
     c.etb = Some(selfpt_on);

@@ -271,8 +271,9 @@ fn brute(g: &Game, bits: &mut Vec<Bit>, want: &[(usize, Option<char>)], seen: &m
     let units: Vec<Unit> =
         mana::mana_units(g, P, false).into_iter().filter(|w| !matches!(w.src, Source::Pool(_))).collect();
     let mut tried: Vec<Unit> = vec![];
-    for w in units {
-        if tried.contains(&w) {
+    for &w in &units {
+        // (an Aura's mana is a unit of its own that comes with its land's tap: never tapped by itself)
+        if matches!(w.src, Source::LandAura(_)) || tried.contains(&w) {
             continue;
         }
         tried.push(w);
@@ -280,7 +281,14 @@ fn brute(g: &Game, bits: &mut Vec<Bit>, want: &[(usize, Option<char>)], seen: &m
         t.log = None;
         mana::spend_unit(&mut t, P, w, w.amt, "").unwrap();
         let left: Vec<Unit> = mana::mana_units(&t, P, false);
-        for way in ways(&w) {
+        let mut made = ways(&w);
+        if let Source::Land(l) | Source::RestrLand(l) = w.src {
+            for a in units.iter().filter(|a| matches!(a.src, Source::LandAura(x) if g.perm(x).attached == Some(l))) {
+                let more = ways(a);
+                made = made.iter().flat_map(|x| more.iter().map(move |y| [&x[..], &y[..]].concat())).collect();
+            }
+        }
+        for way in made {
             let n = bits.len();
             let real_c = w.cols.is_empty();
             bits.extend(way.into_iter().map(|c| (c, real_c, 0)));
@@ -315,14 +323,14 @@ fn truth(g: &Game, parts: &[Later]) -> Option<bool> {
             }
             Later::Gain(made) => {
                 for &(kind, n) in made {
-                    let c = kind.cols(g.player(P).ident);
+                    let c = kind.cols();
                     bits.extend((0..n).map(|_| (c, kind == Kind::C, k + 1)));
                 }
             }
         }
     }
     for m in g.player(P).mana.iter() {
-        let c = m.key.kind.cols(g.player(P).ident);
+        let c = m.key.kind.cols();
         bits.extend((0..m.amt).map(|_| (c, c.is_empty(), 0)));
     }
     brute(g, &mut bits, &want, &mut HashSet::new())
@@ -366,7 +374,7 @@ fn a_payable_plan_with_sources_that_feed_each_other_is_paid_to_its_end() {
                 continue;
             };
             // (a land shown as two units, one of them by its own rules: not for this solver)
-            if mana::mana_units(&g, P, false).iter().any(|w| matches!(w.shape, Shape::Alt(_) | Shape::OrC { .. })) {
+            if mana::mana_units(&g, P, false).iter().any(|w| matches!(w.shape, Shape::OrC { .. })) {
                 continue;
             }
             boards += 1;
@@ -587,12 +595,12 @@ fn the_lines_of_the_nine_decks_are_paid_to_their_end_or_not_started() {
         "molecule_man",
         "noctis",
         "tymna_esior",
-        "zirda",
+        "loot_retired",
         "lurrus",
-        "jin_gitaxias",
+        "jin_gitaxias_retired",
         "captain_sisay",
-        "arzakon",
-        "mikaeus",
+        "arzakon_retired",
+        "mikaeus_retired",
     ];
     let taxes = [
         "",
@@ -719,7 +727,7 @@ fn arzakons_lines_are_paid_to_their_end_or_not_started() {
         for under in UNDER {
             let mut started = vec![];
             for (swamps, plains) in (3..=5).flat_map(|s| (2..=7).map(move |w| (s, w))) {
-                let mut g = sim_core::testkit::table(&["arzakon", "krenko-mono-red-goblins"]);
+                let mut g = sim_core::testkit::table(&["arzakon_retired", "krenko-mono-red-goblins"]);
                 g.active = Some(P);
                 g.step = Step::Main1;
                 for q in [P, PlayerId(1)] {
@@ -885,7 +893,7 @@ fn a_person_pays_eliminate_and_deprive() {
     assert!(g.player(PlayerId(1)).perms.iter().all(|&m| g.perm(m).name != "Grave Titan"));
     assert!(g.player(P).perms.iter().all(|&m| g.perm(m).name != "Llanowar Elves"));
     // Deprive's cost, for the AI: a tapped land goes back to the hand
-    let mut g = game_of(&["jin_gitaxias", "krenko-mono-red-goblins"], 1);
+    let mut g = game_of(&["jin_gitaxias_retired", "krenko-mono-red-goblins"], 1);
     let ids = lands(&mut g, P, "Island", 2, false);
     g.perm_mut(ids[1]).tapped = true;
     let c = hand(&mut g, P, &["Deprive"])[0];
@@ -928,7 +936,7 @@ fn teferi_stops_every_cast_that_is_not_at_sorcery_timing() {
     use sim_core::engine::cast;
     use sim_core::state::Step;
     for teferi in [false, true] {
-        let mut g = game_of(&["arzakon", "krenko-mono-red-goblins"], 1);
+        let mut g = game_of(&["arzakon_retired", "krenko-mono-red-goblins"], 1);
         if teferi {
             perm(&mut g, PlayerId(1), "Teferi, Time Raveler");
         }
@@ -1094,7 +1102,7 @@ fn a_person_backing_out_at_x_has_not_cast() {
     use sim_core::human::script::ScriptHuman;
     use std::sync::Arc;
     for name in ["Finale of Devastation", "Damnable Pact", "Stargaze", "Comet Storm", "Exsanguinate"] {
-        let mut g = game_of(&["arzakon", "krenko-mono-red-goblins"], 1);
+        let mut g = game_of(&["arzakon_retired", "krenko-mono-red-goblins"], 1);
         let c = hand(&mut g, P, &[name])[0];
         let h = Arc::new(ScriptHuman::from_fn(move |r: &Request| {
             if r.kind == "priority" {
@@ -1138,7 +1146,7 @@ fn a_persons_overload_is_one_total_with_the_taxes() {
             if off_turn && name != "Cyclonic Rift" {
                 continue;
             }
-            let mut g = game_of(&["arzakon", "krenko-mono-red-goblins"], 1);
+            let mut g = game_of(&["arzakon_retired", "krenko-mono-red-goblins"], 1);
             for n in on {
                 ready_perm(&mut g, P, n);
             }
@@ -1196,7 +1204,7 @@ fn scepter_and_sunforger_are_not_offered_past_teferi() {
     use sim_core::ai::brain;
     use sim_core::state::{DataKey, Val};
     for teferi in [false, true] {
-        let mut g = game_of(&["arzakon", "krenko-mono-red-goblins"], 1);
+        let mut g = game_of(&["arzakon_retired", "krenko-mono-red-goblins"], 1);
         g.active = Some(P);
         lands(&mut g, P, "Plateau", 4, false);
         ready_perm(&mut g, PlayerId(1), "Grave Titan");
@@ -1237,7 +1245,7 @@ fn an_alternative_cost_is_not_paid_into_lavinia() {
 #[test]
 fn a_tax_paid_mid_line_is_not_declined() {
     use sim_core::engine::{mana, reserve};
-    let mut g = table_with(&["arzakon", "krenko-mono-red-goblins"], 1, 40);
+    let mut g = table_with(&["arzakon_retired", "krenko-mono-red-goblins"], 1, 40);
     g.active = Some(P);
     lands(&mut g, P, "Swamp", 4, false);
     let rest = vec![reserve::Later::ability(4, "")];

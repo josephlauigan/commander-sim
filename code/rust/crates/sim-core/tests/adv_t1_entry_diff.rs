@@ -198,7 +198,7 @@ fn baseline_enter(g: &mut Game, p: PlayerId, cd: CardId, how: Enter) -> Res<Perm
         Some(l) => (0, Some(l + spark)),
         None => (if d.creature { spark } else { 0 }, None),
     };
-    let plus = how.plus + spark_plus + sim_core::impls::green_cards::enters_with(g, p, cd, how.was_cast) // Wildgrowth Archaic
+    let plus = how.plus + spark_plus + sim_core::impls::green_cards::enters_with(g, p, cd, how.was_cast, how.x) // Wildgrowth Archaic
         + sim_core::impls::karn_engines::hangar_counters(g, cd, how.was_cast, how.x); // Hangarback Walker: X counters
     // the enter step's counters (614.1c): Doubling Season doubles a planeswalker's loyalty (once: the old `etb` hook
     // in impls/t3.rs doubled it again), undying's counter and the counters it enters with; Scales, Vorinclex, Solemnity

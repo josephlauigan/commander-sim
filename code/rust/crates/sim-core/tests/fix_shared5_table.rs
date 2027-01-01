@@ -2,7 +2,7 @@
 //! without abilities, and (a mana source that is no land) named by Phyrexian Revoker: the line must not be offered. A
 //! line with no row here fails `every_line_has_a_row`.
 
-use sim_core::engine::zones;
+use sim_core::engine::{life, stack, zones};
 use sim_core::ids::{PermId, PlayerId};
 use sim_core::impls::combos;
 use sim_core::impls::t6_dack::SEVEN;
@@ -19,7 +19,7 @@ const Q: PlayerId = PlayerId(1);
 const YW: &str = "yawgmoth-mono-black-aristocrats";
 const KIN: &str = "kinnan-bonder-mana-combo";
 const SIMIC: &str = "kinnan-simic-mana-combo";
-const JIN: &str = "jin_gitaxias";
+const JIN: &str = "jin_gitaxias_retired";
 const KR: &str = "kraum-tymna-blue-breach-midrange";
 const SIS: &str = "sisay-legends-toolbox";
 const RT: &str = "rograkh-thrasios-creature-combo";
@@ -451,8 +451,8 @@ pub(crate) fn rows() -> Vec<Row> {
             ps(g, &["Wrathful Red Dragon"]);
             h(g, &["Blasphemous Act"]);
             l(g, "Mountain", 8);
-            for q in [1, 2, 3] {
-                g.player_mut(PlayerId(q)).life = 13;
+            for q in 1..g.players.len() {
+                g.player_mut(PlayerId(q as u8)).life = 13;
             }
         }),
         row("Chatterfang", KORVOLD, |g| {
@@ -534,19 +534,19 @@ pub(crate) fn rows() -> Vec<Row> {
             l(g, "Island", 2);
             // (Doomsday has resolved: the library is its pile)
             *g.player_mut(P).stats.entry("doomsday").or_default() += 1;
-            for q in 1..4 {
-                g.player_mut(PlayerId(q)).hand.clear();
+            for q in 1..g.players.len() {
+                g.player_mut(PlayerId(q as u8)).hand.clear();
             }
             h(g, &["Thassa's Oracle"]);
             let lib = [card(g, "Island"), card(g, "Island")];
             g.player_mut(P).library = lib.to_vec();
         }),
-        row("Doctor Doom + Demonic", "arzakon", |g| {
+        row("Doctor Doom + Demonic", "arzakon_retired", |g| {
             ps(g, &["Doctor Doom, Unrivaled"]);
             l(g, "Swamp", 1);
             h(g, &["Demonic Consultation"]);
         }),
-        row("Doctor Doom + Necro", "arzakon", |g| {
+        row("Doctor Doom + Necro", "arzakon_retired", |g| {
             ps(g, &["Doctor Doom, Unrivaled", "Necropotence"]);
             l(g, "Swamp", 3);
         }),
@@ -642,4 +642,153 @@ fn a_line_needs_each_piece_there_with_its_abilities_and_its_mana() {
     bad.sort();
     bad.dedup();
     assert!(bad.is_empty(), "still offered ({}): {bad:#?}", bad.len());
+}
+
+/// Containment Priest on an opponent's side: whatever a line still says it takes, playing it takes
+#[test]
+fn under_containment_priest_a_line_takes_what_it_says() {
+    let (mut bad, mut played) = (vec![], 0);
+    for (row, r) in rows().into_iter().enumerate() {
+        let i = index(r.line);
+        let mut g = build(&r);
+        perm(&mut g, Q, "Containment Priest");
+        let Some(takes) = combos::all()[i].takes.filter(|_| offered(&g, i)).map(|f| f(&g, P)) else { continue };
+        // (a random loop wins only at its odds: `fix_shared6`)
+        if takes.who.is_empty() || takes.chance.is_some() {
+            continue;
+        }
+        played += 1;
+        std::thread::scope(|s| {
+            std::thread::Builder::new()
+                .stack_size(256 << 20)
+                .spawn_scoped(s, || {
+                    combos::attempt(&mut g, P, i as i64).unwrap();
+                    stack::settle_stack(&mut g).unwrap();
+                    life::check_state(&mut g).unwrap();
+                })
+                .unwrap()
+                .join()
+                .unwrap();
+        });
+        let left: Vec<u8> = takes.who.iter().filter(|&&q| g.player(q).alive).map(|q| q.0).collect();
+        if !left.is_empty() || !g.player(P).alive {
+            bad.push(format!("row {row} {} ({}): still alive {left:?}, P {}", r.line, r.deck, g.player(P).alive));
+        }
+    }
+    assert!(played > 10, "{played}");
+    assert!(bad.is_empty(), "{} of {played}: {bad:#?}", bad.len());
+}
+
+/// Every line on every row's board with two, three and four seats, against each protection on the second seat (and on
+/// life totals and libraries no line was written for): whoever a line says it takes is out after playing it. A line
+/// offered at odds is `fix_shared6`'s.
+#[test]
+fn every_line_takes_what_it_says_against_protections() {
+    let on = [
+        "",
+        "Solitary Confinement",
+        "Platinum Angel",
+        "Shalai, Voice of Plenty",
+        "Solemnity",
+        "Lich's Mastery",
+        "Sigarda, Host of Herons",
+        "Collector Ouphe",
+        "Authority of the Consuls",
+        "Glen Elendra Archmage",
+        "Rest in Peace",
+        "Blind Obedience",
+        "600-card library",
+        "500 life",
+    ];
+    let others = [KR, "krenko-mono-red-goblins", "edgar-markov-mardu-vampires"];
+    let (mut bad, mut played) = (vec![], 0);
+    for seats in 2..=4usize {
+        for what in on {
+            for (row, r) in rows().into_iter().enumerate() {
+                let i = index(r.line);
+                let mut keys = vec![r.deck];
+                keys.extend(&others[..seats - 1]);
+                let mut g = table(&keys);
+                let mut s = (*g.settings).clone();
+                s.profile = Profile::Loose;
+                g.settings = Arc::new(s);
+                g.active = Some(P);
+                g.step = Step::Main1;
+                g.player_mut(P).hand.clear();
+                (r.build)(&mut g);
+                match what {
+                    "" => {}
+                    "600-card library" => {
+                        let c = card(&g, "Wastes");
+                        for q in 1..seats {
+                            g.player_mut(PlayerId(q as u8)).library = vec![c; 600];
+                        }
+                    }
+                    "500 life" => (1..seats).for_each(|q| g.player_mut(PlayerId(q as u8)).life = 500),
+                    name => {
+                        perm(&mut g, Q, name);
+                    }
+                }
+                let Some(takes) = combos::all()[i].takes.filter(|_| offered(&g, i)).map(|f| f(&g, P)) else { continue };
+                if takes.who.is_empty() || takes.chance.is_some() {
+                    continue;
+                }
+                played += 1;
+                std::thread::scope(|s| {
+                    std::thread::Builder::new()
+                        .stack_size(256 << 20)
+                        .spawn_scoped(s, || {
+                            combos::attempt(&mut g, P, i as i64).unwrap();
+                            stack::settle_stack(&mut g).unwrap();
+                            life::check_state(&mut g).unwrap();
+                        })
+                        .unwrap()
+                        .join()
+                        .unwrap();
+                });
+                let left: Vec<u8> = takes.who.iter().filter(|&&q| g.player(q).alive).map(|q| q.0).collect();
+                if !left.is_empty() || !g.player(P).alive {
+                    bad.push(format!(
+                        "row {row} {} ({}) seats {seats} against [{what}]: says {:?}, still alive {left:?}, P {}",
+                        r.line,
+                        r.deck,
+                        takes.who.iter().map(|q| q.0).collect::<Vec<_>>(),
+                        g.player(P).alive
+                    ));
+                }
+            }
+        }
+    }
+    assert!(played > 500, "{played}");
+    assert!(bad.is_empty(), "{} of {played}: {bad:#?}", bad.len());
+}
+
+/// Where creatures (Authority of the Consuls) or artifacts too (Blind Obedience) enter tapped, a line that needs what it
+/// makes or recasts to attack or tap that turn is not offered; with Godo already out and able to attack, the rebuild
+/// lines still are
+#[test]
+fn no_line_counts_on_what_would_enter_tapped() {
+    const CREATURES: [&str; 6] =
+        ["Kiki-Jiki", "Dualcaster", "Garth One-Eye", "Astral Dragon + Cursed", "Goblin Welder", "a copied Kinnan"];
+    const ARTIFACTS: [&str; 3] = ["Hullbreaker Horror + Kinnan", "Hullbreaker Horror + Urza", "Bolas's Citadel"];
+    let mut bad = vec![];
+    for (hoser, artifacts) in [("Authority of the Consuls", false), ("Blind Obedience", true)] {
+        for (row, r) in rows().into_iter().enumerate() {
+            let i = index(r.line);
+            let mut g = build(&r);
+            if OFF.contains(&r.line) || !offered(&g, i) {
+                continue;
+            }
+            perm(&mut g, Q, hoser);
+            let name = combos::all()[i].name;
+            let godo = name.starts_with("Godo") && !name.starts_with("Godo already out");
+            let stopped = godo
+                || CREATURES.iter().any(|n| name.contains(n))
+                || artifacts && ARTIFACTS.iter().any(|n| name.contains(n));
+            if offered(&g, i) == stopped {
+                bad.push(format!("row {row} {} under {hoser}: offered {}", r.line, !stopped));
+            }
+        }
+    }
+    assert!(bad.is_empty(), "{bad:#?}");
 }

@@ -60,6 +60,8 @@ pub enum ReplFx {
     Manufactor,
     /// Hushbringer: creatures entering or dying don't trigger abilities
     Hushbringer,
+    /// Containment Priest: a nontoken creature that would enter without having been cast is exiled instead
+    Containment,
     /// Laboratory Maniac, Jace, Wielder of Mysteries: a draw from an empty library wins instead
     LabMan,
     /// Spelunking: lands you control enter untapped
@@ -82,7 +84,8 @@ pub struct Named {
 }
 
 /// the named replacement effects: one entry per card the engine knew by name
-pub const NAMED: [Named; 16] = [
+pub const NAMED: [Named; 17] = [
+    Named { name: "Containment Priest", ev: Ev::Enter, fx: ReplFx::Containment },
     Named { name: "Hardened Scales", ev: Ev::Counters, fx: ReplFx::Scales },
     Named { name: "Vorinclex, Monstrous Raider", ev: Ev::Counters, fx: ReplFx::Vorinclex },
     Named { name: "Solemnity", ev: Ev::Counters, fx: ReplFx::Solemnity },
@@ -382,13 +385,11 @@ fn orcish(g: &Game, m: PermId) -> bool {
 fn solemn_stops(g: &Game, on: On, kind: Ctr) -> bool {
     match (on, kind) {
         (On::Perm(m), Ctr::Loyalty) => {
-            let types = g.perm(m).cd.map(|c| g.db.get(c).types);
+            let t = crate::engine::values::ptypes(g, m);
             g.is_creature(m)
-                || types.is_some_and(|t| {
-                    t.has(crate::cards::Types::ARTIFACT)
-                        || t.has(crate::cards::Types::ENCHANTMENT)
-                        || t.has(crate::cards::Types::LAND)
-                })
+                || t.has(crate::cards::Types::ARTIFACT)
+                || t.has(crate::cards::Types::ENCHANTMENT)
+                || t.has(crate::cards::Types::LAND)
         }
         _ => true,
     }
@@ -751,11 +752,15 @@ pub fn no_damage(g: &Game, m: PermId) -> bool {
         && !g.unpreventable()
 }
 
+/// the until-end-of-turn mark of a creature whose combat damage is prevented (Kor Haven)
+pub const NO_COMBAT_DAMAGE: &str = "no_combat_damage";
+
 /// all damage m would deal is prevented (Old Fat Spider's chapter II; Arachnogenesis and Galadhrim Ambush: combat
-/// damage by non-Spiders / non-Elves this turn)
+/// damage by non-Spiders / non-Elves this turn; Kor Haven)
 pub fn source_prevented(g: &Game, m: PermId) -> bool {
     !g.unpreventable()
-        && (crate::impls::mine::damage_prevented(g, m)
+        && (g.perm(m).eot_kw.contains(&NO_COMBAT_DAMAGE)
+            || crate::impls::mine::damage_prevented(g, m)
             || crate::impls::titania::spider_fog(g, m)
             || crate::impls::t3_marwyn::elf_fog(g, m))
 }
@@ -763,7 +768,7 @@ pub fn source_prevented(g: &Game, m: PermId) -> bool {
 /// Tajic prevents noncombat damage to its controller's other creatures
 pub fn tajic(g: &Game, m: PermId) -> bool {
     let o = g.perm(m).owner;
-    g.player(o).perms.iter().any(|&x| x != m && is(g, x, ReplFx::Tajic) && src_on(g, x))
+    g.is_creature(m) && g.player(o).perms.iter().any(|&x| x != m && is(g, x, ReplFx::Tajic) && src_on(g, x))
 }
 
 /// Tajic's prevention, unless damage can't be prevented (Impractical Joke): noncombat damage to m
@@ -825,6 +830,11 @@ pub fn labman(g: &Game, p: PlayerId) -> bool {
     controls(g, p, ReplFx::LabMan)
 }
 
+/// Containment Priest, anyone's: a nontoken creature that would enter without having been cast is exiled instead
+pub fn contained(g: &Game) -> bool {
+    g.players.iter().filter(|q| q.alive).any(|q| controls(g, q.id, ReplFx::Containment))
+}
+
 // ================================================================== triggers
 /// Hushbringer: creatures entering or dying don't cause abilities to trigger
 pub fn hushed(g: &Game) -> bool {
@@ -847,11 +857,27 @@ pub fn trigger_copies(g: &Game, p: PlayerId, kind: Sym, x: Option<PermId>) -> i3
 /// "enters tapped" replacements: does a permanent entering under p's control enter tapped (m None: a Treasure,
 /// Food or Clue)?
 pub fn enters_tapped(g: &Game, p: PlayerId, m: Option<PermId>) -> bool {
-    crate::dsl::opp_enters_tapped(g, p, m) // --- Tiers 4/5 (heliod-zur): Authority of the Consuls (compiled)
+    m.and_then(|m| g.perm(m).cd).is_some_and(|c| matches!(&*g.db.get(c).name,
+        "Charcoal Diamond" | "Fire Diamond" | "Coldsteel Heart" | "Worn Powerstone" | "Moss Diamond" | "Star Compass"))
+        || crate::dsl::opp_enters_tapped(g, p, m) // --- Tiers 4/5 (heliod-zur): Authority of the Consuls (compiled)
         || (!g.hooks.is_empty()
             && hooks::hooked(g, Event::EntersTapped)
                 .iter()
                 .any(|(src, imp)| (imp.enters_tapped.unwrap())(g, *src, p, m)))
+}
+
+/// would a creature (`rock`: an artifact that is no creature) that p put onto the battlefield now enter tapped
+/// (CR 614.1c: Authority of the Consuls, Blind Obedience, Thalia, Heretic Cathar)? Asked before there is such a
+/// permanent, by a line that needs it to attack or to tap the turn it enters: a copy of the game gets a probe
+pub fn would_enter_tapped(g: &Game, p: PlayerId, rock: bool) -> bool {
+    if crate::dsl::statics(g, "enters_tapped").next().is_none() && hooks::hooked(g, Event::EntersTapped).is_empty() {
+        return false;
+    }
+    let cd = if rock { g.db.id("Sol Ring") } else { None };
+    let mut c = g.clone();
+    c.log = None;
+    let m = c.new_perm(p, cd, "Probe", 1, 1);
+    enters_tapped(&c, p, Some(m))
 }
 
 /// Spelunking: p's lands enter untapped

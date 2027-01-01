@@ -101,7 +101,7 @@ fn brute(units: &[Unit], may: &[Vec<bool>], parts: &[Part], g: &Game) -> bool {
     let mut bits: Vec<(Bit, Vec<bool>, bool)> = vec![];
     for (k, p) in parts.iter().enumerate() {
         if let Part::Gain(kind, n) = p {
-            let c = kind.cols(Colors::from_letters("WUBRG"));
+            let c = kind.cols();
             bits.extend((0..*n).map(|_| (c, (0..parts.len()).map(|j| j > k).collect(), true)));
         }
     }
@@ -337,7 +337,7 @@ fn compare(seeds: u64, first: &[&str]) -> Found {
         let (units, may) = sources(&mut g, &parts);
         if units
             .iter()
-            .any(|w| matches!(w.src, Source::RestrLand(_)) || matches!(w.shape, Shape::Alt(_) | Shape::OrC { .. }))
+            .any(|w| matches!(w.src, Source::RestrLand(_)) || matches!(w.shape, Shape::OrC { .. }))
         {
             continue; // (one land shown as two units)
         }
@@ -580,19 +580,19 @@ fn snap_in_the_graveyard_is_billed() {
 
 // ------------------------------------------------------------------ 9. additional costs and kickers of the deck cards
 const ADDITIONAL: [(&str, &str, bool); 27] = [
-    ("Big Score", "zirda", true),
+    ("Big Score", "loot_retired", true),
     ("Bitter Triumph", "lurrus", true),
-    ("Bone Shards", "mikaeus", true),
+    ("Bone Shards", "mikaeus_retired", true),
     ("Deadly Dispute", "noctis", true),
-    ("Diabolic Intent", "arzakon", true),
+    ("Diabolic Intent", "arzakon_retired", true),
     ("Eldritch Evolution", "captain_sisay", true),
-    ("Lash of the Balrog", "mikaeus", true),
+    ("Lash of the Balrog", "mikaeus_retired", true),
     ("Natural Order", "captain_sisay", true),
-    ("Reshape", "jin_gitaxias", true),
+    ("Reshape", "jin_gitaxias_retired", true),
     ("Ritual of the Machine", "lurrus", true),
-    ("Tinker", "arzakon", true),
+    ("Tinker", "arzakon_retired", true),
     ("Toxic Deluge", "lurrus", true),
-    ("Unexpected Windfall", "zirda", true),
+    ("Unexpected Windfall", "loot_retired", true),
     ("Champions of the Perfect", "lathril-golgari-elves", false),
     ("Corrupted Conviction", "teysa-orzhov-aristocrats", false),
     ("Crop Rotation", "rograkh-thrasios-creature-combo", false),
@@ -609,12 +609,12 @@ const ADDITIONAL: [(&str, &str, bool); 27] = [
     ("Village Rites", "teysa-orzhov-aristocrats", false),
 ];
 const KICKERS: [(&str, &str, bool); 14] = [
-    ("Beseech the Mirror", "arzakon", true),
-    ("Corpse Dance", "mikaeus", true),
-    ("Cyclonic Rift", "jin_gitaxias", true),
-    ("Everflowing Chalice", "jin_gitaxias", true),
-    ("Orim's Chant", "arzakon", true),
-    ("Vandalblast", "zirda", true),
+    ("Beseech the Mirror", "arzakon_retired", true),
+    ("Corpse Dance", "mikaeus_retired", true),
+    ("Cyclonic Rift", "jin_gitaxias_retired", true),
+    ("Everflowing Chalice", "jin_gitaxias_retired", true),
+    ("Orim's Chant", "arzakon_retired", true),
+    ("Vandalblast", "loot_retired", true),
     ("Bloodchief's Thirst", "edgar-markov-mardu-vampires", false),
     ("Constant Mists", "lord-windgrace-jund-lands", false),
     ("Damn", "isshin-mardu-attack-triggers", false),
@@ -664,7 +664,7 @@ fn full_board(name: &str, deck: &str) -> (Game, CardId) {
 
 // ------------------------------------------------------------------ 8. Teferi, Time Raveler and paid casts in a resolution
 fn madness(teferi: bool, person: bool) -> (bool, usize) {
-    let mut g = game_of(&["mikaeus", SISAY], 1);
+    let mut g = game_of(&["mikaeus_retired", SISAY], 1);
     lands(&mut g, P, "Swamp", 2, false);
     if teferi {
         perm(&mut g, Q, "Teferi, Time Raveler");
@@ -791,13 +791,13 @@ fn two_spirit_guides_are_both_left_for_a_discard_of_two() {
 fn choosing_x_from_a_huge_pool_is_quick() {
     let mut out = vec![];
     for (name, deck) in [
-        ("Comet Storm", "zirda"),
-        ("Stargaze", "mikaeus"),
-        ("Torment of Hailfire", "mikaeus"),
-        ("Walking Ballista", "mikaeus"),
-        ("Crackle with Power", "zirda"),
+        ("Comet Storm", "loot_retired"),
+        ("Stargaze", "mikaeus_retired"),
+        ("Torment of Hailfire", "mikaeus_retired"),
+        ("Walking Ballista", "mikaeus_retired"),
+        ("Crackle with Power", "loot_retired"),
         ("Finale of Devastation", SISAY),
-        ("Exsanguinate", "mikaeus"),
+        ("Exsanguinate", "mikaeus_retired"),
     ] {
         if db().id(name).is_none() {
             out.push(format!("no {name}"));
@@ -1095,7 +1095,7 @@ fn a_person_who_backs_out_has_paid_nothing() {
         "Dismember",
     ];
     let names: Vec<(&str, &str)> =
-        ADDITIONAL.iter().chain(&KICKERS).map(|x| (x.0, x.1)).chain(xs.iter().map(|&n| (n, "arzakon"))).collect();
+        ADDITIONAL.iter().chain(&KICKERS).map(|x| (x.0, x.1)).chain(xs.iter().map(|&n| (n, "arzakon_retired"))).collect();
     let (mut backed, mut bad) = (0, vec![]);
     for (name, deck) in names {
         for stop in 0..6 {
@@ -1143,7 +1143,7 @@ fn a_persons_x_takes_the_pool_and_no_more() {
     let mut bad = vec![];
     for name in xs {
         for on in ["", "Trinisphere", "Sphere of Resistance", "Jet Medallion"] {
-            let (mut g, c, h) = person_board(name, "arzakon", None, true);
+            let (mut g, c, h) = person_board(name, "arzakon_retired", None, true);
             if !on.is_empty() {
                 perm(&mut g, P, on);
             }
@@ -1165,7 +1165,8 @@ fn a_persons_x_takes_the_pool_and_no_more() {
             let want = by_hand(&g, c, (x.unwrap_or(0) * per, ""), &[on], 0);
             // offered up to what the pool pays: what is left is less than one more X
             let convoked = if g.db.get(c).tag(sim_core::tag::Tag::Convoke) { tapped(&g) - before } else { 0 };
-            if said.is_some() || x.is_none() || 60 - left + convoked != want || left >= per {
+            // (Curse of the Swine's X is its number of targets: no more than the creatures there are, CR 601.2c)
+            if said.is_some() || x.is_none() || 60 - left + convoked != want || left >= per && name != "Curse of the Swine" {
                 bad.push(format!("{name}, {on}: X {x:?}, paid {}, by hand {want}, left {left}, {said:?}", 60 - left));
             }
         }
@@ -1187,7 +1188,7 @@ fn mana_of_any_type_ends_with_the_permission_it_came_with() {
     let i = mana::cost_of(&g, P, c);
     assert!(mana::pay_spell(&mut g, P, c, &i, false).unwrap().ok());
     g.player_mut(P).hand.clear();
-    cast::cast_held(&mut g, P, c, P, Default::default()).unwrap().checked();
+    sim_core::testkit::parts::cast_held(&mut g, P, c, P, Default::default()).unwrap().checked();
     assert!(!g.player(P).agent_ids.contains(&c));
     // it is back in Q's library, and Q's search of it is taken by P's Opposition Agent: mana of any colour, not {C}
     zones::agent_take(&mut g, P, Q, c);
@@ -1275,7 +1276,7 @@ fn every_additional_cost_of_the_decks_can_be_paid() {
 /// a person's Lash of the Balrog at an opponent's creature: {B} and a creature, or {4} more
 #[test]
 fn a_person_pays_the_additional_cost_of_lash_of_the_balrog() {
-    let (mut g, c) = full_board("Lash of the Balrog", "mikaeus");
+    let (mut g, c) = full_board("Lash of the Balrog", "mikaeus_retired");
     g.humans.add(
         P,
         Arc::new(ScriptHuman::from_fn(|r: &Request| {
@@ -1321,8 +1322,9 @@ fn least_mana_is_wrong(names: &[&str]) -> Vec<String> {
     let mut bad = vec![];
     // (spell, also out, the least mana under nothing, Thorn of Amethyst, Trinisphere)
     for (name, also, want) in [
-        ("Dismember", "", [1, 2, 1]),
-        ("Gitaxian Probe", "", [0, 1, 2]),
+        // (a Phyrexian symbol paid with life is no mana of the total, 601.2b: Trinisphere asks for {3} beside it)
+        ("Dismember", "", [1, 2, 3]),
+        ("Gitaxian Probe", "", [0, 1, 3]),
         ("Demonic Tutor", "K'rrik, Son of Yawgmoth", [1, 2, 2]),
         ("Dig Through Time", "delve", [2, 2, 2]),
         ("Chord of Calling", "convoke", [0, 1, 0]),

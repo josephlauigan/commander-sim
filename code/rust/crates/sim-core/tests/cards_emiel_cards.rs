@@ -347,7 +347,6 @@ fn bell_ringer_cast_with_flash_on_an_opponents_end_step() {
     assert!(sim_core::engine::cast::castable(&g, P0, c, "hand"));
     assert!(
         sim_core::engine::cast::cast_card(&mut g, P0, c, "hand", Ctx::default())
-            .map(sim_core::engine::cast::CastOutcome::resolved)
             .unwrap()
     );
     settle(&mut g);

@@ -71,7 +71,7 @@ fn event(g: &mut Game, p: PlayerId, name: &str) {
 fn cast_hand(g: &mut Game, p: PlayerId, name: &str) -> CardId {
     let c = hand(g, p, &[name])[0];
     assert!(
-        cast::cast_card(g, p, c, "hand", Ctx::default()).map(sim_core::engine::cast::CastOutcome::resolved).unwrap()
+        cast::cast_card(g, p, c, "hand", Ctx::default()).unwrap()
     );
     c
 }
@@ -182,7 +182,6 @@ fn bounce_and_recast_choose_again_without_changing_old_object_data() {
     assert!(g.player(P0).hand.contains(&c));
     assert!(
         cast::cast_card(&mut g, P0, c, "hand", Ctx::default())
-            .map(sim_core::engine::cast::CastOutcome::resolved)
             .unwrap()
     );
     let m2 = *g.player(P0).perms.last().unwrap();
@@ -307,7 +306,8 @@ color_probe!(negation_pact_zero_cost_indicator, "Pact of Negation", "U");
 color_probe!(gitaxian_probe_phyrexian_only_cost, "Gitaxian Probe", "U");
 color_probe!(resurgent_belief_color_indicator, "Resurgent Belief", "W");
 color_probe!(rograkh_zero_cost_indicator, "Rograkh, Son of Rohgahh", "R");
-color_probe!(real_cost_does_not_use_identity_of_other_split_face, "Wear // Tear", "R");
+// the spell cast is one half (CR 709.3): Wear is red only, though the split card itself is red and white (709.4)
+color_probe!(real_cost_does_not_use_identity_of_other_split_face, "Wear", "R");
 color_probe!(multicolor_spell_contains_both_colors, "Growth Spiral", "UG");
 color_probe!(hybrid_has_both_colors, "Kitchen Finks", "WG");
 color_probe!(phyrexian_with_generic_is_still_black, "Dismember", "B");
@@ -338,7 +338,6 @@ fn spells_cast_from_library_and_exile_trigger() {
         }
         assert!(
             cast::cast_card(&mut g, P0, c, zone, Ctx::default())
-                .map(sim_core::engine::cast::CastOutcome::resolved)
                 .unwrap()
         );
         assert_eq!(g.player(P0).life, 41, "cast from {zone}");
@@ -506,7 +505,6 @@ fn hybrid_paid_entirely_with_green_still_triggers_a_white_mare_once() {
     assert!(parts::pay_spell(&mut g, P0, c, 1, "GG", false).unwrap());
     assert!(
         cast::cast_card(&mut g, P0, c, "hand", Ctx::default())
-            .map(sim_core::engine::cast::CastOutcome::resolved)
             .unwrap()
     );
     assert_eq!(g.player(P0).life, 43, "1 from Mare, 2 from Finks; payment does not change color");
@@ -574,7 +572,6 @@ fn x_in_a_colorless_spell_does_not_change_its_color() {
         let c = hand(&mut g, P0, &["Walking Ballista"])[0];
         assert!(
             cast::cast_card(&mut g, P0, c, "hand", Ctx { x, ..Ctx::default() })
-                .map(sim_core::engine::cast::CastOutcome::resolved)
                 .unwrap()
         );
         assert_eq!(g.player(P0).life, 40, "X = {x}");
@@ -604,7 +601,6 @@ fn colored_x_spell_gains_once_for_casting_independently_of_x() {
         assert!(parts::pay_spell(&mut g, P0, c, x as u32, "BB", false).unwrap());
         assert!(
             cast::cast_card(&mut g, P0, c, "hand", Ctx { x, ..Ctx::default() })
-                .map(sim_core::engine::cast::CastOutcome::resolved)
                 .unwrap()
         );
         assert_eq!(g.player(P0).life, 41 + x, "1 from casting, X from resolving");
@@ -624,7 +620,6 @@ fn fused_wear_tear_is_white_as_well_as_red_when_cast() {
     let c = hand(&mut g, P0, &["Wear // Tear"])[0];
     assert!(
         cast::cast_card(&mut g, P0, c, "hand", Ctx { target: Some(artifact), ..Ctx::default() })
-            .map(sim_core::engine::cast::CastOutcome::resolved)
             .unwrap()
     );
     assert!(!g.perm(artifact).on_bf && !g.perm(enchantment).on_bf, "both halves resolved and the fuse cost was paid");

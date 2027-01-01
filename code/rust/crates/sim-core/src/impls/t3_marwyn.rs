@@ -18,8 +18,7 @@
 //!   tapped mana creature that can kill an opposing creature (then taps it again for mana, which floats), and as a
 //!   protection spell (hexproof) through the pool's protectors.
 //! - Three Tree City: names a creature type; taps for {C}, or that many mana of one colour minus its {2} activation.
-//! - Wirewood Lodge: {T}: {C}, or with an Elf mana creature already tapped, {G},{T} untaps it: it taps for that Elf's
-//!   mana less the {G}.
+//! - Wirewood Lodge: {T}: {C}, or {G}, {T}: untap target Elf, which taps again for its mana (`engine::activation`).
 //! - Yavimaya, Cradle of Growth: every land is a Forest (forestwalk, Nissa's Forests).
 //! - Yeva, Nature's Herald: green creature spells as though they had flash.
 //! - Umbral Mantle: the combo with a mana creature making four or more (Marwyn grows by itself) and Ezuri: infinite
@@ -29,13 +28,16 @@ use crate::ai::brain::{Situation, card_utility, do_cast_with};
 use crate::cards::{CardDb, Colors};
 use crate::engine::cast::{cast_card, castable};
 use crate::engine::cost::Cost;
-use crate::engine::mana::{can_pay, can_pay_spell, cost_of, cost_of_with, pay_spell, total_mana, total_mana_spell};
+use crate::engine::mana::{
+    can_pay, can_pay_price, cost_of, cost_of_with, pay_price, total_mana,
+    total_mana_spell,
+};
 use crate::engine::pool::Kind;
 use crate::engine::repl;
 use crate::engine::stack::ability_window;
 use crate::engine::tutors::card_worth;
 use crate::engine::values::{epow, etgh, has_type, once_per_turn, pval, untargetable};
-use crate::engine::zones::{Enter, Tokens, enter, enter_token_copy, landfall, make_tokens, max_by};
+use crate::engine::zones::{Enter, Tokens, enter, enter_token_copy, make_tokens, max_by};
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
@@ -58,7 +60,6 @@ const LEGOLAS: &str = "Legolas's Quick Reflexes";
 const REALMWALKER: &str = "Realmwalker";
 const THREE_TREE: &str = "Three Tree City";
 const MANTLE: &str = "Umbral Mantle";
-const LODGE: &str = "Wirewood Lodge";
 const YEVA: &str = "Yeva, Nature's Herald";
 const EZURI: &str = "Ezuri, Renegade Leader";
 const MARWYN: &str = "Marwyn, the Nurturer";
@@ -172,7 +173,8 @@ fn legolas_tapped(g: &mut Game, m: PermId) -> Res {
         g.perm(m).name,
         g.perm(t).name
     );
-    crate::human::choices::apply_damage(g, o, crate::human::Target::Perm(t), n, LEGOLAS, "burn")
+    let by = crate::human::choices::by(g, Some(m));
+    crate::human::choices::apply_damage_by(g, o, crate::human::Target::Perm(t), n, LEGOLAS, "burn", by).map(|_| ())
 }
 
 /// the tapped mana creature of p's worth untapping with Legolas: it makes two or more mana and its power kills an
@@ -241,25 +243,25 @@ fn wave_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
     let n = x.min(g.player(p).library.len());
     let top: Vec<CardId> = (0..n).filter_map(|_| g.player_mut(p).library.pop()).collect();
     crate::glog!(g, "    {} reveals the top {n} cards (Genesis Wave, X = {x})", pname(g, p));
-    let (put, rest): (Vec<CardId>, Vec<CardId>) =
-        top.into_iter().partition(|&c| g.db.get(c).perm && g.db.get(c).cmc as usize <= x);
+    let (put, rest): (Vec<CardId>, Vec<CardId>) = top.into_iter().partition(|&c| {
+        let d = g.db.get(c);
+        (d.perm || d.land) && d.cmc as usize <= x // (a land is a permanent card)
+    });
     g.player_mut(p).gy.extend(rest);
-    let mut lands = false;
+    let mut lands = vec![];
     for c in put {
         if g.over {
             break;
         }
         crate::glog!(g, "    {} enters (Genesis Wave)", g.db.get(c).name);
         if g.db.get(c).land {
-            let tapped = crate::engine::turn::land_enters_tapped(g, p, c);
-            g.add_land(p, c, tapped);
-            lands = true;
+            lands.push(c);
         } else {
             enter(g, p, c, Enter::default())?;
         }
     }
-    if lands && !g.over {
-        landfall(g, p)?;
+    if !g.over {
+        crate::engine::turn::lands_put_in(g, p, &lands, Default::default())?;
     }
     Ok(intern("gy"))
 }
@@ -296,6 +298,11 @@ fn top_ok(g: &Game, src: PermId, c: CardId) -> bool {
     true
 }
 
+/// the top card of p's library, if a permanent of p's lets p cast it
+pub(crate) fn castable_top(g: &Game, p: PlayerId) -> Option<CardId> {
+    top_source(g, p).and_then(|_| g.player(p).library.last().copied())
+}
+
 /// the first of p's permanents that lets it cast the top card (one option set per player)
 fn top_source(g: &Game, p: PlayerId) -> Option<PermId> {
     let &top = g.player(p).library.last()?;
@@ -322,7 +329,7 @@ pub(crate) fn top_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool
         if let Some(u) = card_utility(g, p, &s, top) {
             let cost = cost_of(g, p, top);
             g.pay_for = Some(top);
-            let ok = can_pay_spell(g, p, top, &cost, false) && (!g.cast_checks() || castable(g, p, top, "lib"));
+            let ok = can_pay_price(g, p, top, cost.generic(), cost.pips(), false) && (!g.cast_checks() || castable(g, p, top, "lib"));
             g.pay_for = None;
             if ok {
                 out.push(plan(
@@ -481,13 +488,19 @@ pub fn ambush_response(g: &mut Game, d: PlayerId, p: PlayerId, atk: &[PermId]) -
     if incoming * 5 < life && mine.len() < 3 && incoming < life {
         return Ok(false);
     }
-    let cost = cost_of(g, d, c);
-    if !can_pay_spell(g, d, c, &cost, false) || !castable(g, d, c, "hand") || !pay_spell(g, d, c, &cost, false)?.ok() {
+    let (gn, pips) = cost_of(g, d, c).parts();
+    if !can_pay_price(g, d, c, gn, &pips, false) || !castable(g, d, c, "hand") {
         return Ok(false);
     }
-    crate::glog!(g, "  {} answers the attack with Galadhrim Ambush ({} attackers)", pname(g, d), atk.len());
-    cast_card(g, d, c, "hand", Ctx { x: atk.len() as i32, ..Ctx::default() })?.checked();
-    Ok(true)
+    let ctx = Ctx { x: atk.len() as i32, ..Ctx::default() };
+    let pay = |h: &mut Game| {
+        let paid = pay_price(h, d, c, gn, &pips, false)?;
+        if paid {
+            crate::glog!(h, "  {} answers the attack with Galadhrim Ambush ({} attackers)", pname(h, d), atk.len());
+        }
+        Ok(paid)
+    };
+    Ok(crate::engine::cast::cast_held(g, d, c, "hand", "hand", ctx, pay)?.was_cast())
 }
 
 fn zero_prio(_g: &Game, _p: PlayerId, _c: CardId) -> i32 {
@@ -508,8 +521,8 @@ fn max_kicks(g: &mut Game, p: PlayerId, c: CardId) -> u32 {
     g.pay_for = Some(c);
     let mut k = 0;
     while k < 6 {
-        let cost = kicked_cost(g, p, c, k + 1);
-        if !can_pay_spell(g, p, c, &cost, false) {
+        let (gn, pips) = kicked_cost(g, p, c, k + 1).parts();
+        if !can_pay_price(g, p, c, gn, &pips, false) {
             break;
         }
         k += 1;
@@ -542,13 +555,13 @@ fn kick_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     let k = max_kicks(g, p, c);
-    let cost = kicked_cost(g, p, c, k);
-    let ok = can_pay_spell(g, p, c, &cost, false) && pay_spell(g, p, c, &cost, false)?.checked();
+    let (gn, pips) = kicked_cost(g, p, c, k).parts();
+    let ok = can_pay_price(g, p, c, gn, &pips, false) && pay_price(g, p, c, gn, &pips, false)?;
     if !ok {
         return Ok(false);
     }
     let before: Vec<PermId> = g.player(p).perms.clone();
-    if !cast_card(g, p, c, "hand", Ctx { kicks: k, ..Ctx::default() })?.resolved() {
+    if !cast_card(g, p, c, "hand", Ctx { kicks: k, ..Ctx::default() })? {
         return Ok(true);
     }
     after_kicks(g, p, c, k, &before)?;
@@ -582,7 +595,7 @@ pub(crate) fn after_kicks(g: &mut Game, p: PlayerId, c: CardId, k: u32, before: 
 // ================================================================== lands: Three Tree City, Wirewood Lodge, Yavimaya
 /// the creature type Three Tree City named (as it entered as a land drop; else the most common type among p's
 /// creatures)
-fn city_type(g: &Game, p: PlayerId, l: PermId) -> Option<Sym> {
+pub(crate) fn city_type(g: &Game, p: PlayerId, l: PermId) -> Option<Sym> {
     if let Some(Val::Str(s)) = g.perm(l).data.get(DataKey::Ctype) {
         return Some(*s);
     }
@@ -601,42 +614,11 @@ fn city_type(g: &Game, p: PlayerId, l: PermId) -> Option<Sym> {
     counts.iter().max_by_key(|x| x.1).map(|x| x.0)
 }
 
-/// {2},{T}: mana of one colour equal to the creatures of the named type you control: net of the {2} (as Nykthos);
-/// {C} when that is no more
-fn city_amount(g: &Game, p: PlayerId, l: PermId) -> u32 {
-    let Some(t) = city_type(g, p, l) else { return 1 };
-    let n = g.player(p).perms.iter().filter(|&&m| g.is_creature(m) && !g.perm(m).phased && has_type(g, m, t)).count();
-    (n as u32).saturating_sub(2).max(1)
-}
-
-fn city_cols(g: &Game, p: PlayerId, l: PermId) -> Colors {
-    if city_amount(g, p, l) > 1 { g.player(p).ident } else { Colors::NONE }
-}
-
 fn city_etb(g: &mut Game, p: PlayerId, l: PermId) -> Res {
     let t = crate::impls::galadriel::choose_type(g, p, THREE_TREE)?;
     g.perm_mut(l).data.set(DataKey::Ctype, Val::Str(t));
     crate::glog!(g, "    Three Tree City names {t}");
     Ok(())
-}
-
-/// {G},{T}: untap target Elf: with an Elf mana creature already tapped that makes 3 or more, the Lodge taps for that
-/// Elf's mana less the {G} (the Elf taps again); else {C}
-fn lodge_amount(g: &Game, p: PlayerId, _l: PermId) -> u32 {
-    let best = g
-        .player(p)
-        .perms
-        .iter()
-        .copied()
-        .filter(|&m| g.is_creature(m) && g.perm(m).tapped && !g.perm(m).sick && has_type(g, m, "elf"))
-        .map(|m| dork_mana(g, p, m))
-        .max()
-        .unwrap_or(0);
-    if best >= 3 { best - 1 } else { 1 }
-}
-
-fn lodge_cols(g: &Game, p: PlayerId, l: PermId) -> Colors {
-    if lodge_amount(g, p, l) > 1 { Colors::from_letters("G") } else { Colors::NONE }
 }
 
 /// is land l a Forest (by name, by type, or by Yavimaya)?
@@ -703,8 +685,8 @@ fn mantle_plan(g: &Game, p: PlayerId) -> Option<(Vec<PermId>, Vec<CardId>, Takes
         return check::works(g, p, e).then(|| (vec![mantle, dork, e], vec![], takes));
     }
     let c = in_hand(g, p, EZURI)?;
-    let cost = cost_of(g, p, c);
-    let ok = can_pay_spell(g, p, c, &cost, false)
+    let (gn, pips) = cost_of(g, p, c).parts();
+    let ok = can_pay_price(g, p, c, gn, &pips, false)
         && casts_in_a_row(g, p, &[(c, "hand")])
         && !stopped_once_out(g, p, EZURI, true);
     ok.then(|| (vec![mantle, dork], vec![c], takes))
@@ -763,14 +745,7 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     }
     if has(THREE_TREE) {
         let c = r.card(db, THREE_TREE)?;
-        c.dyn_mana_land = Some(city_amount);
-        c.land_cols = Some(city_cols);
         c.land_etb = Some(city_etb);
-    }
-    if has(LODGE) {
-        let c = r.card(db, LODGE)?;
-        c.dyn_mana_land = Some(lodge_amount);
-        c.land_cols = Some(lodge_cols);
     }
     Ok(())
 }

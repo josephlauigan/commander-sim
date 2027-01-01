@@ -74,7 +74,8 @@ fn sun_titan_returns_the_card_the_person_picks() {
     g.player_mut(P0).gy.extend([sol, elves]);
     let h = person(|r| if r.prompt.contains("Sun Titan") { with(r, "Sol Ring") } else { None });
     g.humans.add(P0, h.clone());
-    sim_core::engine::zones::sun_titan(&mut g, P0, st).unwrap();
+    g.active = Some(P0);
+    sim_core::engine::combat::attack_triggers(&mut g, P0, &[st], P1).unwrap();
     assert!(asked(&h, "Sun Titan: return which"), "the person was asked");
     assert!(has_perm(&g, P0, "Sol Ring"), "the picked card returned");
     assert!(!has_perm(&g, P0, "Llanowar Elves"), "the AI's pick (the creature) stays");
@@ -89,7 +90,8 @@ fn sun_titan_person_may_return_nothing() {
     g.player_mut(P0).gy.push(elves);
     let h = person(|r| if r.prompt.contains("Sun Titan") { with(r, "none") } else { None });
     g.humans.add(P0, h.clone());
-    sim_core::engine::zones::sun_titan(&mut g, P0, st).unwrap();
+    g.active = Some(P0);
+    sim_core::engine::combat::attack_triggers(&mut g, P0, &[st], P1).unwrap();
     assert!(asked(&h, "Sun Titan: return which"));
     assert!(!has_perm(&g, P0, "Llanowar Elves"), "the person chose none");
     assert!(g.player(P0).gy.contains(&elves));
@@ -102,7 +104,8 @@ fn sun_titan_ai_still_takes_the_best() {
     let sol = take(&mut g, P0, "Sol Ring");
     let elves = take(&mut g, P0, "Llanowar Elves");
     g.player_mut(P0).gy.extend([sol, elves]);
-    sim_core::engine::zones::sun_titan(&mut g, P0, st).unwrap();
+    g.active = Some(P0);
+    sim_core::engine::combat::attack_triggers(&mut g, P0, &[st], P1).unwrap();
     assert!(has_perm(&g, P0, "Llanowar Elves"), "the AI's pick is the creature");
 }
 

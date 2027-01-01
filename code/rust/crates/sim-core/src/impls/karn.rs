@@ -19,16 +19,16 @@
 //!   deleted on 2026-11-01 (`documents/audit/phase4/hand-off-design.md`, "Deleted"). `search_bonus` (the look-ahead bonus for
 //!   casting Karn early) went with the `karn` key on 2026-11-05.
 
-use crate::cards::{CardDb, Types};
+use crate::cards::CardDb;
 use crate::engine::choice::{self, Modes, Slot, Spec, Tgt, TrigChoice};
 use crate::engine::mana::total_mana;
 use crate::engine::removal::apply_removal;
 use crate::engine::stack::{target_window, trigger_window};
-use crate::engine::values::{epow, etgh, pval, untargetable};
+use crate::engine::values::{artifact_count, artifact_perms, epow, etgh, pval, untargetable};
 use crate::engine::zones::draw;
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
-use crate::ids::{CardId, PermId, PlayerId};
+use crate::ids::{PermId, PlayerId};
 use crate::satsum::SatSum;
 use crate::state::Game;
 
@@ -42,33 +42,20 @@ fn land_name(g: &Game, l: PermId) -> &str {
     &g.db.get(g.perm(l).card()).name
 }
 
-fn is_art_card(g: &Game, c: CardId) -> bool {
-    g.db.get(c).types.has(Types::ARTIFACT)
-}
-
 /// p's Karn on the battlefield, if any
 pub fn karn_of(g: &Game, p: PlayerId) -> Option<PermId> {
     g.player(p).perms.iter().copied().find(|&m| live(g, m) && g.perm(m).cd.is_some_and(|c| &*g.db.get(c).name == KARN))
 }
 
-/// the artifacts p controls: artifact permanents (cards and artifact tokens), Treasure / Food / Clue / Blood tokens,
-/// artifact lands (Treasure Vault, Darksteel Citadel) that are not phased out; an animated Mishra's Factory is one of the permanents, and a
-/// land token that is also a creature (listed in `lands` and in `perms`) is counted once
+/// the artifacts p controls: `values::artifact_count`
 pub fn artifacts(g: &Game, p: PlayerId) -> u32 {
-    let pl = g.player(p);
-    let lands =
-        pl.lands.iter().filter(|&&l| live(g, l) && !pl.perms.contains(&l) && is_art_card(g, g.perm(l).card())).count()
-            as u32;
-    crate::impls::sheoldred::artifact_count(g, p) as u32 + lands
+    artifact_count(g, p)
 }
 
 /// the greatest mana value among the artifacts p controls
 pub fn max_mv(g: &Game, p: PlayerId) -> u32 {
-    g.player(p)
-        .perms
-        .iter()
-        .filter(|&&m| live(g, m))
-        .filter_map(|&m| g.perm(m).cd.filter(|_| crate::impls::t5::is_artifact(g, m))) // (Liquimetal Torque's mark counts)
+    artifact_perms(g, p)
+        .filter_map(|m| g.perm(m).cd) // (a token has mana value 0; Liquimetal Torque's mark counts)
         .map(|c| g.db.get(c).cmc)
         .max()
         .unwrap_or(0)
@@ -93,12 +80,16 @@ fn karn_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
     if p != g.perm(src).owner || !live(g, src) {
         return Ok(());
     }
-    let n = artifacts(g, p);
-    if n == 0
-        || !trigger_window(g, p, Some(src), "add {C} for each artifact (artifact spells and abilities)", Some(5.0))?
+    // X is counted as the trigger resolves (CR 608.2h). With no artifact now and nobody at the table to make one in
+    // response it would add nothing, and is left off the stack
+    let now = artifact_count(g, p);
+    let imp = if now == 0 { 0.0 } else { 5.0 };
+    if (now == 0 && !g.humans.any())
+        || !trigger_window(g, p, Some(src), "add {C} for each artifact (artifact spells and abilities)", Some(imp))?
     {
         return Ok(());
     }
+    let n = artifact_count(g, p);
     g.player_mut(p).mana.add_art(n);
     crate::glog!(g, "  {} adds {} for Karn (artifacts only)", g.player(p).name, "{C}".repeat(n as usize));
     Ok(())
@@ -172,7 +163,7 @@ fn mightstone_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
 
 // ================================================================== Tron and Urza's Workshop
 fn has_land(g: &Game, p: PlayerId, name: &str) -> bool {
-    g.player(p).lands.iter().any(|&l| land_name(g, l) == name)
+    crate::impls::lands::controlled(g, p).any(|l| land_name(g, l) == name)
 }
 
 const TRON: [&str; 3] = ["Urza's Mine", "Urza's Power Plant", "Urza's Tower"];
@@ -199,8 +190,9 @@ fn tower_mana(g: &Game, p: PlayerId, _l: PermId) -> u32 {
 
 /// Urza's Workshop: {C}, or with three or more artifacts {C} for each Urza's land you control
 fn workshop_mana(g: &Game, p: PlayerId, _l: PermId) -> u32 {
-    if artifacts(g, p) >= 3 {
-        let n = g.player(p).lands.iter().filter(|&&l| g.db.get(g.perm(l).card()).has_subtype("urza's")).count();
+    if artifact_count(g, p) >= 3 {
+        let n =
+            crate::impls::lands::controlled(g, p).filter(|&l| g.db.get(g.perm(l).card()).has_subtype("urza's")).count();
         (n as u32).max(1)
     } else {
         1
@@ -324,9 +316,9 @@ fn is_worker(g: &Game, w: PermId) -> bool {
 /// worked through.
 fn pump_gain(g: &Game, w: PermId, o: PermId, by: i32) -> f64 {
     let (pw, tw, po, to) = (epow(g, w), etgh(g, w), epow(g, o), etgh(g, o));
-    let (dtw, dto) = (g.perm(w).dt, g.perm(o).dt);
-    let dies = |t: i32| po >= t || dto;
-    let kills = |p: i32| p >= to || dtw;
+    let (dtw, dto) = (crate::engine::combat::deathtouch(g, w), crate::engine::combat::deathtouch(g, o));
+    let dies = |t: i32| po >= t || dto && po > 0;
+    let kills = |p: i32| p >= to || dtw && p > 0;
     let mut v = 0.0;
     if dies(tw) && !dies(tw + by) {
         v += pval(g, w).max(2.0);
@@ -390,7 +382,16 @@ pub fn combat_pumps(g: &mut Game, p: PlayerId, atk: &[PermId], d: PlayerId, assi
                 continue;
             }
             g.perm_mut(s).tapped = true;
-            if !crate::engine::stack::ability_window(g, q, Some(s), &what, None, Some(w))? || !live(g, w) {
+            let mut w = w;
+            if !crate::engine::stack::ability_window(
+                g,
+                q,
+                Some(s),
+                &what,
+                None,
+                crate::engine::stack::aim(&mut w, |g, n| crate::engine::values::has_type(g, n, "assembly-worker")),
+            )? || !live(g, w)
+            {
                 continue;
             }
             let x = g.perm_mut(w);

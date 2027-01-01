@@ -52,8 +52,11 @@
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::{castable, copy_spell, discard_worst};
 use crate::engine::life::{gain, lose_life};
-use crate::engine::mana::{Source, Unit, can_pay, can_pay_spell, cost_of, land_colors_now, mana_units, pay, plan_pay};
+use crate::engine::mana::{
+    Source, Unit, can_pay, can_pay_price, cost_of, land_colors_added, mana_units, pay,
+};
 use crate::engine::removal::apply_removal;
+use crate::engine::stack::cast_window;
 use crate::engine::stack::{ability_window, trigger_window};
 use crate::engine::values::{epow, etgh, has_type, ptypes, pval, untargetable};
 use crate::engine::zones::{bounce, exile_perm, max_by, min_by};
@@ -63,7 +66,7 @@ use crate::ids::{CardId, PermId, PlayerId};
 use crate::impls::combos::{Combo, Ready, Supply, mana_sink};
 use crate::impls::line_check::{self as check, Takes};
 use crate::impls::partials::{at_once, eot_kw};
-use crate::state::{DataKey, Game, Val};
+use crate::state::{Ctx, DataKey, Game, Val};
 use crate::sym::Sym;
 use crate::tag::Tag;
 
@@ -119,7 +122,7 @@ fn creatures_of(g: &Game, p: PlayerId) -> Vec<PermId> {
 
 /// a permanent's mana value (a token's is 0, a token copy's is its card's)
 fn mv(g: &Game, m: PermId) -> u32 {
-    if g.perm(m).token && g.perm(m).cd.is_none() { 0 } else { g.perm(m).cd.map_or(0, |c| g.db.get(c).cmc) }
+    crate::engine::values::mv_of(g, m)
 }
 
 /// the permanent types of m that matter to Cloudstone Curio
@@ -144,7 +147,7 @@ fn rebuy_value(g: &Game, p: PlayerId, x: PermId) -> f64 {
     }
     let cost = cost_of(g, p, cd);
     let free = mine(g, p, ALUREN).is_some() && g.db.get(cd).cmc <= 3; // Aluren: cast without paying its mana cost
-    if !free && !can_pay_spell(g, p, cd, &cost, false) {
+    if !free && !can_pay_price(g, p, cd, cost.generic(), cost.pips(), false) {
         return 0.0;
     }
     let chulane = mine(g, p, CHULANE).is_some();
@@ -210,7 +213,8 @@ fn alarm_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
 // ================================================================== Mana Breach
 /// the land q returns to hand: a tapped one first, then the one making the fewest colours
 fn breach_land(g: &Game, q: PlayerId) -> Option<PermId> {
-    min_by(&g.player(q).lands, |l| (!g.perm(l).tapped) as i32 as f64 * 10.0 + land_colors_now(g, q, l).count() as f64)
+    let lands = crate::impls::lands::present(g, q);
+    min_by(&lands, |l| (!g.perm(l).tapped) as i32 as f64 * 10.0 + land_colors_added(g, q, l).count() as f64)
 }
 
 /// Whenever a player casts a spell, that player returns a land they control to its owner's hand.
@@ -234,7 +238,7 @@ fn breach_cast(g: &mut Game, src: Src, caster: PlayerId, _c: CardId) -> Res {
 /// more (blue on a tie)
 fn pathway_pick(g: &Game, p: PlayerId, l: PermId) -> char {
     let others: Vec<PermId> = g.player(p).lands.iter().copied().filter(|&x| x != l).collect();
-    let src = |c: char| others.iter().filter(|&&x| land_colors_now(g, p, x).has(c)).count() as i32;
+    let src = |c: char| others.iter().filter(|&&x| land_colors_added(g, p, x).has(c)).count() as i32;
     let need = |c: char| g.player(p).hand.iter().map(|&x| g.db.get(x).pips.chars().filter(|&y| y == c).count()).sum();
     let (u, gr): (i32, i32) = (src('U'), src('G'));
     let (nu, ng): (usize, usize) = (need('U'), need('G'));
@@ -268,7 +272,7 @@ fn pathway_cols(g: &Game, _p: PlayerId, l: PermId) -> Colors {
 
 // ================================================================== Koma, Cosmos Serpent
 /// p's other Serpents, the least valuable first (Koma's Coil tokens)
-fn serpents(g: &Game, p: PlayerId, koma: PermId) -> Vec<PermId> {
+pub(crate) fn serpents(g: &Game, p: PlayerId, koma: PermId) -> Vec<PermId> {
     let mut v: Vec<PermId> =
         creatures_of(g, p).into_iter().filter(|&m| m != koma && has_type(g, m, "serpent")).collect();
     v.sort_by(|&a, &b| pval(g, a).total_cmp(&pval(g, b)));
@@ -277,7 +281,14 @@ fn serpents(g: &Game, p: PlayerId, koma: PermId) -> Vec<PermId> {
 
 /// sacrifice another Serpent (its cost): false when there is none
 fn sac_serpent(g: &mut Game, p: PlayerId, koma: PermId) -> Res<bool> {
-    let Some(&s) = serpents(g, p, koma).first() else { return Ok(false) };
+    let all = serpents(g, p, koma);
+    let s = if crate::human::is_human(g, p) {
+        let ask = "Koma: sacrifice which other Serpent for indestructible?";
+        crate::human::cards::pick_perm(g, p, "choose", ask, &all, Some("none"))?
+    } else {
+        all.first().copied()
+    };
+    let Some(s) = s else { return Ok(false) };
     crate::glog!(g, "    {} sacrifices {} (Koma)", pname(g, p), g.perm(s).name);
     crate::engine::zones::die(g, s, "sac")?;
     Ok(true)
@@ -288,6 +299,10 @@ fn sac_serpent(g: &mut Game, p: PlayerId, koma: PermId) -> Res<bool> {
 fn koma_regen(g: &mut Game, m: PermId) -> Res<bool> {
     let p = owner(g, m);
     if !named(g, m, KOMA) || g.perm(m).eot_kw.contains(&"indestructible") || serpents(g, p, m).is_empty() {
+        return Ok(false);
+    }
+    let prompt = "Koma would be destroyed: sacrifice another Serpent for indestructible?";
+    if crate::human::is_human(g, p) && !crate::human::choices::yes_no(g, p, prompt)? {
         return Ok(false);
     }
     if !sac_serpent(g, p, m)? {
@@ -317,7 +332,8 @@ fn koma_taps(g: &Game, q: PlayerId, attackers: bool) -> Vec<PermId> {
 /// for indestructible, at most two taps a combat.
 fn koma_combat(g: &mut Game, src: Src, active: PlayerId) -> Res {
     let o = owner(g, src);
-    if !live(g, src) || crate::cardcode::ability_locked(g, src, o) {
+    // (a person uses the ability when they like: `human::gaps_a`)
+    if !live(g, src) || crate::cardcode::ability_locked(g, src, o) || crate::human::is_human(g, o) {
         return Ok(());
     }
     let mut targets: Vec<PermId> = if active == o {
@@ -334,7 +350,16 @@ fn koma_combat(g: &mut Game, src: Src, active: PlayerId) -> Res {
         }
         sac_serpent(g, o, src)?;
         let label = format!("Koma taps {}", g.perm(t).name);
-        if ability_window(g, o, Some(src), &label, None, Some(t))? && live(g, t) {
+        let mut t = t;
+        if ability_window(
+            g,
+            o,
+            Some(src),
+            &label,
+            None,
+            crate::engine::stack::aim(&mut t, crate::engine::stack::rule::permanent),
+        )? && live(g, t)
+        {
             g.perm_mut(t).tapped = true;
             crate::glog!(g, "    {label}");
         }
@@ -400,7 +425,12 @@ fn skite_redirect(
     let Some(s) = mine(g, p, SKITE).filter(|&s| s != m && !crate::cardcode::ability_locked(g, s, p)) else {
         return Ok(false);
     };
-    if !(g.perm(m).is_cmd || pval(g, m) > pval(g, s) + 0.5) || !skite_legal(g, m, &kind, spell) {
+    let words = spell.and_then(|c| crate::human::legal::spell_targets(g, actor, c)); // the spell's own legality
+    if !(g.perm(m).is_cmd || pval(g, m) > pval(g, s) + 0.5)
+        || !skite_legal(g, m, kind, spell)
+        || words.is_some_and(|w| !w.contains(&crate::human::Target::Perm(s)))
+        || spell.is_some_and(|c| !crate::engine::removal::keeps_mode(g, c, m, s))
+    {
         return Ok(false);
     }
     if !(can_pay(g, p, 0, "U", false) && pay(g, p, 0, "U", false)?.checked()) {
@@ -429,6 +459,10 @@ pub fn protect(
 ) -> Res<bool> {
     if nezahal_dodge(g, p, m, kind)? {
         return Ok(true);
+    }
+    // (a person activates Spellskite themselves, `human::abilities`)
+    if crate::human::is_human(g, p) {
+        return Ok(false);
     }
     skite_redirect(g, p, m, kind, actor, spell)
 }
@@ -464,9 +498,37 @@ fn even(n: u32) -> bool {
     n % 2 == 0
 }
 
-/// Your opponents can't cast spells with even mana values.
+/// how many {X} of card c count towards its mana value on the stack (CR 202.3e)
+fn xs_in(g: &Game, c: CardId) -> u32 {
+    let d = g.db.get(c);
+    // (Shatterskull Smashing is {X}{R}{R}: the card data has no {X} for it)
+    if d.name.starts_with("Shatterskull Smashing") { 1 } else { d.xcount }
+}
+
+/// Your opponents can't cast spells with even mana values. X counts in a spell's mana value, so with an odd number of
+/// {X} an X of the right parity makes any base value odd (the X is held to it: `winnower_x_ok`).
 fn winnower_cast(g: &Game, src: Src, caster: PlayerId, c: CardId, _zone: Sym) -> bool {
-    caster == owner(g, src) || !live(g, src) || !even(crate::engine::cast::spell_mv(g, c))
+    if caster == owner(g, src) || !live(g, src) || !even(crate::engine::cast::spell_mv(g, c)) {
+        return true;
+    }
+    // (an even base value: X = 1 at least. The AI's mana is counted; a person's choice of X is from their pool)
+    xs_in(g, c) % 2 == 1 && (crate::human::is_human(g, caster) || crate::ai::brain::max_x(g, caster, c, 1, false) >= 1)
+}
+
+/// may p's spell c have this X under an opposing Void Winnower (its mana value with X must be odd)?
+pub(crate) fn winnower_x_ok(g: &Game, p: PlayerId, c: CardId, x: i32) -> bool {
+    let xs = xs_in(g, c);
+    xs % 2 == 0
+        || !even(g.db.get(c).cmc + xs * x.max(0) as u32)
+        || !g.players.iter().filter(|q| q.alive && q.id != p).any(|q| {
+            q.perms.iter().any(|&m| live(g, m) && g.perm(m).cd.is_some_and(|w| &*g.db.get(w).name == WINNOWER))
+        })
+}
+
+/// the X nearest the AI's `x` that p may cast c with: `x`, else one more (up to `most`), else one less
+pub(crate) fn winnower_x(g: &Game, p: PlayerId, c: CardId, x: i32, most: i32) -> Option<i32> {
+    let near = [Some(x), (x < most).then_some(x + 1), (x > 0).then_some(x - 1)];
+    near.into_iter().flatten().find(|&x| winnower_x_ok(g, p, c, x))
 }
 
 /// Your opponents can't block with creatures with even mana values (the "cant_block" keyword).
@@ -502,7 +564,7 @@ fn archaic_cast(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
     } else if worth >= 2.0
         && can_pay(g, caster, 2, "", false)
         && crate::engine::reserve::spares(g, caster, 2)
-        && pay(g, caster, 2, "", false)?.checked()
+        && pay(g, caster, 2, "", false)?.ok()
     {
         crate::glog!(g, "    {} pays {{2}} (Wandering Archaic)", pname(g, caster));
         return Ok(());
@@ -552,11 +614,11 @@ fn vastlands_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c);
     crate::glog!(g, "  {} casts Explore the Vastlands", pname(g, p));
-    let mut through = crate::engine::cast::cast_unstacked_as(g, p, c, 3)?; // the back face costs {3}
-    let ok = through.window(g, p, c, 2.0, vec![])?;
-    crate::engine::cast::spent_spell(g, p, c, &through)?;
-    if ok && !g.over {
-        explore_vastlands(g, p)?;
+    if let Some((who, _)) = cast_window(g, p, c, "hand", Ctx { mv: Some(3), ..Ctx::default() }, 2.0, vec![])? {
+        g.player_mut(p).gy.push(c);
+        if !g.over {
+            explore_vastlands(g, who)?;
+        }
     }
     Ok(true)
 }
@@ -601,7 +663,7 @@ fn creature_units(g: &Game, p: PlayerId) -> Vec<Unit> {
 
 /// p's creatures can pay this cost again and again (they untap each time, Intruder Alarm)
 fn creatures_pay(g: &Game, p: PlayerId, generic: u32, pips: &str) -> bool {
-    plan_pay(g, &creature_units(g, p), generic, pips).is_some()
+    crate::engine::mana::can_plan(g, &creature_units(g, p), generic, pips)
 }
 
 /// Intruder Alarm (on the battlefield, or cast from hand) + Shrieking Drake or Whitemane Lion in hand, whose cost p's
@@ -692,7 +754,7 @@ fn aura_piece(g: &Game, p: PlayerId) -> Option<(Vec<PermId>, Vec<CardId>)> {
 /// a creature of p's that taps for {U} now (not summoning sick)
 fn blue_creature(g: &Game, p: PlayerId, not: Option<PermId>) -> Option<PermId> {
     creature_units(g, p).into_iter().find_map(|w| match w.src {
-        Source::Perm(m) if w.cols.has('U') && Some(m) != not => Some(m),
+        Source::Perm(m) if w.colours().has('U') && Some(m) != not => Some(m),
         _ => None,
     })
 }

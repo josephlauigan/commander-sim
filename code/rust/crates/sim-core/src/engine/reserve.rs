@@ -137,11 +137,12 @@ fn ident(src: Source) -> Ident {
         Source::Quirion(q, _) | Source::Symbiote(q, ..) => Ident::Helper(q),
         Source::Treasure => Ident::Treasure,
         Source::Pool(k) => Ident::Pool(k),
+        Source::LandAura(l) => Ident::Land(l),
     }
 }
 
-fn floats(u: &mut Vec<Unit>, ident: Colors, key: Key, n: u32) {
-    u.extend((0..n.min(1000)).map(|_| Unit::free(Source::Pool(key), key.kind.cols(ident), 1)));
+fn floats(u: &mut Vec<Unit>, key: Key, n: u32) {
+    u.extend((0..n.min(1000)).map(|_| Unit::free(Source::Pool(key), key.kind.cols(), 1)));
 }
 
 /// what a candidate payment leaves: the game it was made in (`Search::reread`) and the sources of each later cost
@@ -251,7 +252,7 @@ impl Search {
                     continue;
                 }
                 mana::spend_unit(&mut t, self.p, *w, ch.used[i], &ch.col[i]).ok()?;
-                for (key, n) in mana::leftover_floats(&t, self.p, u, &ch.used, i, &ch.col[i], ch.keep[i]) {
+                for (key, n) in mana::leftover_floats(&t, self.p, u, &ch.used, &ch.col, i, ch.keep[i]) {
                     t.player_mut(self.p).mana.add_key(key, n);
                 }
             }
@@ -259,7 +260,6 @@ impl Search {
             let lists = sources(&t, self.p, parts, &self.cards, None);
             return Some((Some(Box::new(t)), lists));
         }
-        let colors = g.player(self.p).ident;
         let mut out = lists.to_vec();
         for (part, list) in parts.iter().zip(out.iter_mut()) {
             for (i, w) in u.iter().enumerate() {
@@ -276,9 +276,9 @@ impl Search {
                 }
             }
             for i in 0..u.len() {
-                for (key, n) in mana::leftover_floats(g, self.p, u, &ch.used, i, &ch.col[i], ch.keep[i]) {
+                for (key, n) in mana::leftover_floats(g, self.p, u, &ch.used, &ch.col, i, ch.keep[i]) {
                     if mana::restr_ok_for(g, self.p, part.card(), key.restr) {
-                        floats(list, colors, key, n);
+                        floats(list, key, n);
                     }
                 }
             }
@@ -321,11 +321,10 @@ impl Search {
                     let rest = sources(&t, self.p, &parts[1..], &self.cards, None);
                     return self.solve(&t, &parts[1..], &rest);
                 }
-                let colors = g.player(self.p).ident;
                 let mut rest = lists[1..].to_vec();
                 for list in &mut rest {
                     for (key, n) in keys.clone() {
-                        floats(list, colors, key, n);
+                        floats(list, key, n);
                     }
                 }
                 return self.solve(g, &parts[1..], &rest);
@@ -544,7 +543,6 @@ impl Search {
 
     /// this cost's share of one plan for all the costs together
     fn split(&mut self, g: &Game, parts: &[Later], u: &[Unit]) -> Option<Choice> {
-        let colors = g.player(self.p).ident;
         let (mut sum, mut all) = (0, String::new());
         let mut whole = u.to_vec();
         for part in parts {
@@ -555,14 +553,16 @@ impl Search {
                 }
                 Later::Gain(made) => {
                     for &(kind, n) in made {
-                        floats(&mut whole, colors, Key { restr: Default::default(), kind, keep: Keep::Step }, n);
+                        floats(&mut whole, Key { restr: Default::default(), kind, keep: Keep::Step }, n);
                     }
                 }
             }
         }
         let Some(Later::Cost { generic, pips, .. }) = parts.first() else { return None };
         let (used, mut col) = self.plan(g, &whole, sum, &all)?;
-        let mut free: Vec<u32> = used.iter().zip(&col).map(|(&n, c)| n - c.chars().count() as u32).collect();
+        // (the planner's colours carry marks too: `OWN_FILTER` is no mana, so a unit may list more than it gave)
+        let mana_of = |c: &String| c.chars().filter(|&c| c != mana::OWN_FILTER).count() as u32;
+        let mut free: Vec<u32> = used.iter().zip(&col).map(|(&n, c)| n.saturating_sub(mana_of(c))).collect();
         let mut take = vec![0; u.len()];
         let mut mine = vec![String::new(); u.len()];
         for c in pips.chars() {
@@ -596,17 +596,25 @@ impl Search {
     }
 }
 
-/// the mana source `i` can still give: a land's one mana of any colour (`Shape::Alt`) leaves nothing of its own, and a
-/// creature used the other way (`mana::taken`) gives nothing
+/// unit `i` of `u` is a creature already used the other way: a Scion is tapped for convoke as the cost is paid, after
+/// every mana ability, or it was sacrificed for its mana (CR 601.2g-h, 702.51a), not both for one cost
+fn taken(u: &[Unit], used: &[u32], i: usize) -> bool {
+    let convoke = |w: &Unit| w.shape == Shape::Convoke;
+    let other = match u[i].src {
+        Source::Scion(m) => u.iter().position(|w| convoke(w) && w.src == Source::Perm(m)),
+        Source::Perm(m) if convoke(&u[i]) => u.iter().position(|w| w.src == Source::Scion(m)),
+        _ => None,
+    };
+    other.is_some_and(|j| used[j] > 0)
+}
+
+/// the mana source `i` can still give: a creature used the other way (`taken`) gives nothing
 fn left(u: &[Unit], ch: &Choice, i: usize) -> u32 {
     let w = &u[i];
-    if mana::taken(u, &ch.used, i) {
+    if taken(u, &ch.used, i) {
         return 0;
     }
-    match w.shape {
-        Shape::Alt(a) if ch.col[i].chars().any(|c| c != 'C' && !a.has(c)) => 0,
-        _ => w.amt.saturating_sub(ch.used[i]),
-    }
+    w.amt.saturating_sub(ch.used[i])
 }
 
 /// the sources in classes that are alike in every way so far (Treasures, floating mana): which of a class is used makes
@@ -663,7 +671,7 @@ fn enough(g: &Game, parts: &[Later], lists: &[Vec<Unit>], paid: (&[Unit], &[u32]
                 pips.extend(x.chars());
             }
             Later::Gain(made) => floated.extend(
-                made.iter().map(|&(k, n)| (Ident::Treasure, n, k.cols(Colors::from_letters("WUBRG")), k == Kind::C)),
+                made.iter().map(|&(k, n)| (Ident::Treasure, n, k.cols(), k == Kind::C)),
             ),
         }
         here.clear();
@@ -710,7 +718,6 @@ fn enough(g: &Game, parts: &[Later], lists: &[Vec<Unit>], paid: (&[Unit], &[u32]
 /// this leaves in: it is an upper bound)
 fn may_be_c(g: &Game, w: &Unit) -> bool {
     match w.shape {
-        Shape::Alt(a) => a.is_empty(),
         Shape::OrC { .. } => true,
         // (a filter land fed by another land still has its own {T}: Add {C})
         _ => w.cols.is_empty() || crate::impls::colourless::makes_colourless(g, w),

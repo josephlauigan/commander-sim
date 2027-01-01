@@ -36,7 +36,6 @@ mod thraximundar_marchesa_tests {
         let c = card(g, THRAX);
         assert!(
             cast::cast_card(g, P0, c, "cmd", Ctx::default())
-                .map(sim_core::engine::cast::CastOutcome::resolved)
                 .unwrap()
         );
         cmd_perm(g).expect("Thraximundar is on the battlefield")
@@ -155,7 +154,6 @@ mod thraximundar_marchesa_tests {
         let m = hand(&mut g, P0, &[MARCHESA])[0];
         assert!(
             cast::cast_card(&mut g, P0, m, "hand", Ctx::default())
-                .map(sim_core::engine::cast::CastOutcome::resolved)
                 .unwrap()
         );
         assert!(g.marchesa_on, "set when she enters");

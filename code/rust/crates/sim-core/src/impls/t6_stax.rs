@@ -10,15 +10,16 @@
 //! - Orim's Chant also sets `stax_no_attack` when kicked (`attack_lock`).
 //! - Angel's Grace: the turn flag `grace_active`.
 
-use super::t5::is_artifact;
 use crate::cards::CardDb;
 use crate::engine::cast::{casts_this_turn, lock_this_turn};
 use crate::engine::life::{gain, lose_life};
-use crate::engine::mana::{can_pay, pay, total_mana};
+use crate::engine::mana::total_mana;
 use crate::engine::stack::trigger_window;
+use crate::engine::values::is_artifact_perm as is_artifact;
 use crate::engine::zones::max_by;
 use crate::flow::Res;
 use crate::hooks::{Event, Registry, Src};
+use crate::human::mana::{could_pay, may_pay};
 use crate::ids::PermId;
 use crate::ids::{CardId, PlayerId};
 use crate::state::{Ctx, Game};
@@ -71,7 +72,12 @@ pub fn attack_lock(g: &Game) -> bool {
 /// (`t6_table::protect_before_go`).
 fn chant_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
     let opps = crate::engine::choice::target_opps(g, p);
-    let target = ctx.face.or_else(|| max_by(&opps, |o| g.player(o).hand.len() as f64));
+    // the player it was aimed at, if still a legal target (a spell aimed at yourself stays so)
+    let white = crate::cards::Colors::from_letters("W");
+    let target = match ctx.face {
+        Some(q) => Some(q).filter(|&q| crate::engine::values::may_target_player(g, p, q, white)),
+        None => max_by(&opps, |o| g.player(o).hand.len() as f64),
+    };
     if let Some(t) = target {
         lock_player(g, t);
         crate::glog!(g, "    {} can't cast spells this turn (Orim's Chant)", pname(g, t));
@@ -154,22 +160,15 @@ fn obedience_extort(g: &mut Game, src: Src, caster: PlayerId, _c: CardId) -> Res
     if caster != owner(g, src) || g.perm(src).phased || !g.perm(src).on_bf {
         return Ok(());
     }
-    let hybrid = |g: &Game| -> Option<&'static str> {
-        if total_mana(g, caster, false) < 3 {
-            None
-        } else if can_pay(g, caster, 0, "W", false) {
-            Some("W")
-        } else if can_pay(g, caster, 0, "B", false) {
-            Some("B")
-        } else {
-            None
-        }
+    // (the AI only with mana to spare)
+    let ok = |g: &Game| {
+        (crate::human::is_human(g, caster) || total_mana(g, caster, false) >= 3)
+            && (could_pay(g, caster, 0, "W") || could_pay(g, caster, 0, "B"))
     };
-    if hybrid(g).is_none() || !trigger_window(g, caster, Some(src), "extort", None)? {
+    if !ok(g) || !trigger_window(g, caster, Some(src), "extort", None)? {
         return Ok(());
     }
-    let Some(sym) = hybrid(g) else { return Ok(()) };
-    if !pay(g, caster, 0, sym, false)?.checked() {
+    if !ok(g) || may_pay(g, caster, &[(0, "W"), (0, "B")], "extort")?.is_none() {
         return Ok(());
     }
     let mut n = 0;

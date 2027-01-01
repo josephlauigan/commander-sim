@@ -132,6 +132,7 @@ fn a_fetched_land_follows_its_own_enters_rule() {
     // a shock land: the AI pays 2 life early with life to spare
     let mut g = tbl();
     g.player_mut(P0).library = vec![card(&g, "Overgrown Tomb")];
+    hand(&mut g, P0, &["Llanowar Elves"]); // something the untapped land lets P0 cast
     let life = g.player(P0).life;
     cast_ramp(&mut g, "Nature's Lore");
     let l = g.player(P0).lands[0];

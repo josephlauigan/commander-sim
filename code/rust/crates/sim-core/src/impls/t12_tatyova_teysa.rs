@@ -28,14 +28,15 @@
 //!   dies: a 1/1 white Spirit with flying.
 
 use crate::cards::{CardDb, Colors};
+use crate::engine::cast::{cast_card, castable};
 use crate::engine::life::lose_life;
-use crate::engine::mana::{can_pay, pay};
+use crate::engine::mana::{can_pay, can_pay_price, cost_of, pay, pay_price};
 use crate::engine::pool::Kind;
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
 use crate::engine::stack::{ability_window, trigger_window};
 use crate::engine::values::{colors_of, epow, pval, untargetable};
-use crate::engine::zones::{Enter, Tokens, die, enter, land_ramp, landfall, make_tokens, max_by, sac_worth};
+use crate::engine::zones::{Enter, Tokens, die, enter, land_ramp, make_tokens, max_by, sac_worth};
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
@@ -121,7 +122,7 @@ fn lands_pt(g: &Game, m: PermId) -> (i32, i32) {
     if !has_mark(g, m, LANDS_PT) {
         return (0, 0);
     }
-    let n = g.player(owner(g, m)).lands.len() as i32;
+    let n = crate::impls::lands::count(g, owner(g, m)) as i32;
     (n, n)
 }
 
@@ -132,11 +133,13 @@ fn footsteps_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -
     if post != Some(false) || g.active != Some(p) || !pl.hand.contains(&c) || pl.adv_done.contains(&c) {
         return Ok(vec![]);
     }
-    if !crate::engine::mana::can_pay_cast(g, p, c, 2, "G") || crate::engine::mana::can_pay_cast(g, p, c, 6, "G") {
+    let spell = super::faces::face(g, "Fertile Footsteps");
+    let (gn, pips) = cost_of(g, p, spell).parts();
+    if !can_pay_price(g, p, spell, gn, &pips, false) || can_pay_price(g, p, c, 6, "G", false) {
         return Ok(vec![]);
     }
     let basic = pl.library.iter().any(|&x| g.db.get(x).basic && g.db.get(x).land);
-    if !basic {
+    if !basic || !castable(g, p, spell, "hand") {
         return Ok(vec![]);
     }
     let lands = pl.lands.len() as f64;
@@ -147,31 +150,21 @@ fn footsteps_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -
     }])
 }
 
-/// Search your library for a basic land card, put it onto the battlefield, then shuffle. The card goes on an
-/// adventure (here: back to the hand, castable as the Giant); countered, it goes to the graveyard.
 fn footsteps_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    if !g.player(p).hand.contains(&c)
-        || !crate::engine::mana::can_pay_cast(g, p, c, 2, "G")
-        || !crate::engine::mana::pay_cast(g, p, c, 2, "G")?.ok()
-    {
+    let spell = super::faces::face(g, "Fertile Footsteps");
+    let (gn, pips) = cost_of(g, p, spell).parts();
+    if !g.player(p).hand.contains(&c) || !pay_price(g, p, spell, gn, &pips, false)? {
         return Ok(false);
     }
-    remove_card(&mut g.player_mut(p).hand, c);
-    let pl = g.player_mut(p);
-    pl.spells_this_turn += 1;
-    pl.stat("spells_cast", 1);
-    crate::glog!(g, "  {} casts Fertile Footsteps (the adventure of Beanstalk Giant)", pname(g, p));
-    let mut through = crate::engine::cast::cast_unstacked_as(g, p, c, 3)?; // Fertile Footsteps: {2}{G}
-    if !through.window(g, p, c, 1.5, vec![])? {
-        crate::engine::cast::countered(g, p, c, "hand", &through)?;
-        return Ok(true);
-    }
-    land_ramp(g, p, 1, false)?;
-    let pl = g.player_mut(p);
-    pl.hand.push(c);
-    pl.adv_done.push(c);
-    Ok(true)
+    cast_card(g, p, c, "hand", Ctx { mode: Some("adventure"), ..Ctx::default() })
+}
+
+/// Search your library for a basic land card, put it onto the battlefield, then shuffle. Then the card goes on an
+/// adventure.
+fn footsteps_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
+    land_ramp(g, p, 1, false)?; // one search, one shuffle
+    Ok("adventure")
 }
 
 // ================================================================== Bonny Pall, Clearcutter
@@ -202,7 +195,7 @@ fn bonny_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
 fn entish_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
     crate::impls::t3_korvold::sac_worst_land(g, p)?;
     let big = g.player(p).perms.iter().any(|&m| live(g, m) && g.is_creature(m) && epow(g, m) >= 4);
-    land_ramp(g, p, if big { 3 } else { 2 }, true)?;
+    land_ramp(g, p, if big { 3 } else { 2 }, true)?; // one search, one shuffle
     Ok("gy")
 }
 
@@ -215,7 +208,7 @@ fn loot_extra(g: &Game, src: Src, p: PlayerId) -> i32 {
 /// the creature cards Loot may put onto the battlefield: mana value up to the lands p controls
 fn loot_fits(g: &Game, p: PlayerId, c: CardId) -> bool {
     let d = g.db.get(c);
-    d.creature && d.cmc as usize <= g.player(p).lands.len()
+    d.creature && d.cmc as usize <= crate::impls::lands::count(g, p)
 }
 
 /// {4}{G}{G}, {T}: used with the mana to spare (a main phase with nothing better, or the end-of-turn window)
@@ -229,7 +222,7 @@ fn loot_options(g: &mut Game, src: Src, p: PlayerId, _post: Option<bool>) -> Res
     {
         return Ok(vec![]);
     }
-    if g.player(p).library.len() < 10 {
+    if !crate::ai::guards::may_draw_keeping(g, p, 1, 10) {
         return Ok(vec![]);
     }
     Ok(vec![Opt {
@@ -322,17 +315,8 @@ fn wrenn_zero_v(g: &Game, p: PlayerId, _src: PermId) -> Option<f64> {
 fn wrenn_zero(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
     let ls = lands_in_hand(g, p);
     crate::glog!(g, "    {} puts {} lands onto the battlefield tapped", pname(g, p), ls.len());
-    for c in ls {
-        if !remove_card(&mut g.player_mut(p).hand, c) {
-            continue;
-        }
-        g.add_land_entering(p, c, true);
-        landfall(g, p)?;
-        if g.over {
-            break;
-        }
-    }
-    Ok(())
+    let ls: Vec<CardId> = ls.into_iter().filter(|&c| remove_card(&mut g.player_mut(p).hand, c)).collect();
+    crate::engine::turn::lands_put_in(g, p, &ls, crate::engine::turn::PutIn::TAPPED)
 }
 
 /// -3: a body as big as the lands
@@ -349,8 +333,8 @@ fn wrenn_tree(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
         g,
         "    {} creates a {}/{} Treefolk with reach",
         pname(g, p),
-        g.player(p).lands.len(),
-        g.player(p).lands.len()
+        crate::impls::lands::count(g, p),
+        crate::impls::lands::count(g, p)
     );
     Ok(())
 }
@@ -520,21 +504,17 @@ fn indebted_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
     crate::glog!(g, "  {} bestows Indebted Spirit on {}", pname(g, p), g.perm(host).name);
-    let mut through = crate::engine::cast::cast_unstacked(g, p, c)?;
-    if !through.window(g, p, c, 2.0, vec![])? {
-        crate::engine::cast::countered(g, p, c, "hand", &through)?;
+    let aimed = Ctx { target: Some(host), ..Ctx::default() };
+    let Some((who, now)) = crate::engine::stack::cast_window(g, p, c, "hand", aimed, 2.0, vec![])? else {
         return Ok(true);
-    }
-    if !live(g, host) {
-        enter(g, p, c, Enter { was_cast: true, ..Enter::default() })?; // its target is gone: it resolves as a creature
+    };
+    let Some(host) = crate::engine::stack::still_aimed(g, who, p, c, &now).filter(|&m| live(g, m)) else {
+        // its target is gone: it resolves as a creature
+        enter(g, who, c, Enter { was_cast: true, orig: (who != p).then_some(p), ..Enter::default() })?;
+
         return Ok(true);
-    }
-    let data = &mut g.perm_mut(host).data;
-    match data.get_mut(DataKey::Bestow) {
-        Some(Val::List(v)) => v.push(Val::Card(c)),
-        _ => data.set(DataKey::Bestow, Val::List(vec![Val::Card(c)])),
-    }
-    g.selfpt = true;
+    };
+    crate::impls::partials::bestow_on(g, host, c, p);
     Ok(true)
 }
 
@@ -650,7 +630,17 @@ fn scion_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if g.over {
         return Ok(true);
     }
-    if ability_window(g, p, Some(src), "exile target creature", None, Some(t))? && live(g, t) && !untargetable(g, t) {
+    let mut t = t;
+    if ability_window(
+        g,
+        p,
+        Some(src),
+        "exile target creature",
+        None,
+        crate::engine::stack::aim(&mut t, crate::engine::stack::rule::creature),
+    )? && live(g, t)
+        && !untargetable(g, t)
+    {
         apply_removal(g, Some(p), t, "exile", None)?;
     }
     Ok(true)
@@ -659,6 +649,7 @@ fn scion_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
 // ================================================================== registration
 pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     r.token_pt.push(lands_pt);
+    r.card(db, "Fertile Footsteps")?.resolve = Some(footsteps_resolve);
     r.card(db, GIANT)?.hand_options = Some(footsteps_options);
     let c = r.card(db, BONNY)?;
     c.etb = Some(bonny_etb);

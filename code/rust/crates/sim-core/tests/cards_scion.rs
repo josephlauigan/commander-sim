@@ -108,7 +108,7 @@ fn ritual(prismari: bool) -> u32 {
     cast_before(&mut g, P0, 2);
     let c = hand(&mut g, P0, &["Dark Ritual"])[0];
     assert!(
-        cast_card(&mut g, P0, c, "hand", Ctx::default()).map(sim_core::engine::cast::CastOutcome::resolved).unwrap()
+        cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap()
     );
     floating(&g, P0)
 }
@@ -129,7 +129,6 @@ fn freeze(prismari: bool) -> usize {
     let c = hand(&mut g, P0, &["Brain Freeze"])[0];
     assert!(
         cast_card(&mut g, P0, c, "hand", Ctx { mill: vec![P1; 20], ..Ctx::default() })
-            .map(sim_core::engine::cast::CastOutcome::resolved)
             .unwrap()
     );
     n0 - g.player(P1).library.len()
@@ -151,7 +150,7 @@ fn scion_as_prismari_gives_storm_too() {
     let c = hand(&mut g, P0, &["Dark Ritual"])[0];
     let before = floating(&g, P0);
     assert!(
-        cast_card(&mut g, P0, c, "hand", Ctx::default()).map(sim_core::engine::cast::CastOutcome::resolved).unwrap()
+        cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap()
     );
     assert_eq!(floating(&g, P0) - before, 6);
 }

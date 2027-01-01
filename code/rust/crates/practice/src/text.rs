@@ -393,7 +393,11 @@ pub fn run(session: &Arc<Session>, inp: &mut dyn BufRead, out: &mut dyn Write) -
                         show_table(&ev["view"], io.out);
                     }
                     let w = ev["winner"].as_str().unwrap_or("no winner");
-                    let _ = writeln!(io.out, "\nGame over: {} ({})", w, s(&ev, "how"));
+                    if s(&ev, "how") == "draw" {
+                        let _ = writeln!(io.out, "\nGame over: the game is a draw");
+                    } else {
+                        let _ = writeln!(io.out, "\nGame over: {} ({})", w, s(&ev, "how"));
+                    }
                     session.close(Duration::from_secs(5));
                     return ev;
                 }

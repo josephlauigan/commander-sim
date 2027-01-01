@@ -17,8 +17,9 @@ use crate::cards::{CardDb, Types};
 use crate::engine::cast::{cast_card, copy_spell};
 use crate::engine::life::check_state;
 use crate::engine::mana::{can_pay_spell, cost_of_x, pay_spell};
+use crate::engine::stack::cast_window;
 use crate::engine::values::{epow, pval, untargetable};
-use crate::engine::zones::{die, enter_token_copy_with, max_by};
+use crate::engine::zones::{die, max_by};
 use crate::flow::Res;
 use crate::hooks::{Action, Event, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
@@ -106,7 +107,7 @@ fn best_copy(g: &Game, p: PlayerId, kind: Kind, skip: Option<PermId>, max_mv: Op
         .filter(|&x| {
             Some(x) != skip
                 && copyable(g, p, x, kind)
-                && max_mv.is_none_or(|m| g.perm(x).cd.is_some_and(|c| g.db.get(c).cmc <= m))
+                && max_mv.is_none_or(|m| g.perm(x).cd.is_some() && crate::engine::values::mv_of(g, x) <= m)
         })
         .collect();
     let b = max_by(&cands, |x| copy_value(g, p, x))?;
@@ -144,7 +145,7 @@ pub(crate) fn clone_copy(g: &mut Game, p: PlayerId, c: CardId) -> Option<CopyOf>
     };
     let exc = clone_exc(name);
     crate::glog!(g, "    {} enters as a copy of {}", name, g.perm(t).name);
-    Some(CopyOf { cd: g.perm(t).cd?, exc })
+    Some(CopyOf { cd: g.perm(t).cd?, exc: crate::engine::zones::copy_exc(g, t, exc) })
 }
 
 /// the AI casts a clone only when something worth copying is out
@@ -200,7 +201,8 @@ fn mockingbird_plan(g: &Game, p: PlayerId, c: CardId) -> Option<(u32, PermId, f6
         cost.total()
     };
     let (t, v) = best_copy(g, p, Kind::Creature, None, Some(spent(most)))?;
-    let mv = g.db.get(g.perm(t).cd?).cmc;
+    g.perm(t).cd?;
+    let mv = crate::engine::values::mv_of(g, t);
     // the smallest X whose whole cost reaches it, which a reducer makes larger than mv - 1 and a tax smaller
     let x = (0..=most).find(|&x| spent(x) >= mv)?;
     if v < 3.0 || !payable(x) {
@@ -231,7 +233,7 @@ fn mockingbird_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     // it enters as a copy of the creature chosen as it was cast (`clone_copy`)
-    cast_card(g, p, c, "hand", Ctx { x: x as i32, target: Some(t), ..Ctx::default() })?.checked();
+    cast_card(g, p, c, "hand", Ctx { x: x as i32, target: Some(t), ..Ctx::default() })?;
     Ok(true)
 }
 
@@ -275,6 +277,21 @@ fn token_prio(g: &Game, p: PlayerId, c: CardId) -> i32 {
     }
 }
 
+/// what a person's token-copy spell c may name, by its words
+pub(crate) fn person_copy_targets(g: &Game, p: PlayerId, c: CardId) -> Vec<PermId> {
+    let kind = kind_of(&g.db.get(c).name);
+    crate::human::cards::any_target(g, p, g.db.get(c).colors, &|m| {
+        let mine = g.perm(m).owner == p;
+        let art = || crate::engine::values::ptypes(g, m).has(Types::ARTIFACT);
+        match kind {
+            Kind::Creature => g.is_creature(m),
+            Kind::OwnCreature => mine && g.is_creature(m),
+            Kind::OwnArtOrCreature => mine && (g.is_creature(m) || art()),
+            _ => true,
+        }
+    })
+}
+
 /// Create a token that's a copy of a permanent. Heat Shimmer (exiled at the end step) and Electroduplicate (sacrificed
 /// at the end step) and Molten Duplication (sacrificed at the next end step) give it haste; Flash Photography's copy
 /// stays. A target chosen when the spell was cast (`ctx.target`) is kept if it is still there.
@@ -282,19 +299,41 @@ fn token_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
     let n_owned = name_of(g, c).to_string();
     let n = n_owned.as_str();
     let lasting = spell_lasting(n);
-    let chosen = ctx.target.filter(|&t| copyable(g, p, t, kind_of(n)));
-    let Some((t, _)) = best_token(g, p, kind_of(n), lasting, chosen) else {
+    let target = if crate::human::is_human(g, p) {
+        // the person's target: the one named as it was cast, gone or illegal it does nothing
+        match ctx.target {
+            Some(t) => Some(t).filter(|&t| person_copy_targets(g, p, c).contains(&t)),
+            None if ctx.announced => None,
+            None => {
+                let cands = person_copy_targets(g, p, c);
+                let prompt = format!("{n}: create a token that's a copy of which permanent?");
+                crate::human::cards::pick_perm(g, p, "target", &prompt, &cands, None)?
+            }
+        }
+    } else {
+        let chosen = ctx.target.filter(|&t| copyable(g, p, t, kind_of(n)));
+        best_token(g, p, kind_of(n), lasting, chosen).map(|x| x.0)
+    };
+    let Some(t) = target else {
         crate::glog!(g, "    {n}: no target");
         return Ok("gy");
     };
-    let cd = g.perm(t).cd.unwrap();
     crate::glog!(g, "    {n}: a token copy of {}", g.perm(t).name);
     // Molten Duplication's token is an artifact in addition to its other types
-    let exc = (n == "Molten Duplication").then(|| CopyExc { add_types: Types::ARTIFACT, ..CopyExc::default() });
-    if let Some(m) = enter_token_copy_with(g, p, cd, exc)?
-        && g.perm(m).on_bf
-    {
-        if !lasting {
+    let artifact = n == "Molten Duplication";
+    let made: Vec<PermId> = if g.perm(t).cd.is_some() {
+        let exc = artifact.then(|| CopyExc { add_types: Types::ARTIFACT, ..CopyExc::default() });
+        crate::engine::zones::enter_copy_of(g, p, t, exc)?.into_iter().collect()
+    } else {
+        // a token with no card behind it (only a person names one)
+        let made = crate::engine::zones::token_copy_of(g, p, t, &[])?;
+        for &m in made.iter().filter(|_| artifact) {
+            g.perm_mut(m).data.set(DataKey::Artifact, Val::Bool(true));
+        }
+        made
+    };
+    for m in made {
+        if g.perm(m).on_bf && !lasting {
             let x = g.perm_mut(m);
             x.sick = false; // haste
             if n == "Heat Shimmer" {
@@ -340,7 +379,7 @@ fn photo_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !crate::engine::mana::pay_cast(g, p, c, 2, "UU")?.ok() {
         return Ok(false);
     }
-    cast_card(g, p, c, "hand", Ctx { target: Some(t), ..Ctx::default() })?.checked();
+    cast_card(g, p, c, "hand", Ctx { target: Some(t), ..Ctx::default() })?;
     Ok(true)
 }
 
@@ -391,10 +430,14 @@ fn copier_hook(g: &mut Game, c: CardId, p: PlayerId, spell: CardId) -> Res {
 }
 
 fn copier_go(g: &mut Game, c: CardId, p: PlayerId, spell: CardId, sac: Option<PermId>) -> Res {
+    if !crate::engine::cast::castable(g, p, c, "hand") {
+        return Ok(()); // asked before the sacrifice or the mana
+    }
     let ctx = g.cur_cast.as_ref().filter(|x| x.0 == spell).map(|x| x.1.clone());
     if sac.is_some() && crate::engine::cast::ai_wastes_free_cast(g, p, c) {
         return Ok(());
     }
+    let item = crate::engine::stack::spell_item_of(g, spell);
     if let Some(m) = sac {
         // the sacrifice instead of the mana cost: the cost increases are still paid
         if !crate::engine::cast::pay_free(g, p, c, "hand")?.ok() {
@@ -417,15 +460,13 @@ fn copier_go(g: &mut Game, c: CardId, p: PlayerId, spell: CardId, sac: Option<Pe
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c);
     crate::glog!(g, "  {} casts {}: copy {}", g.player(p).name, name_of(g, c), name_of(g, spell));
-    let mut through = crate::engine::cast::cast_unstacked(g, p, c)?;
-    if g.over || !g.player(p).alive {
-        return Ok(());
+    // taken (Commandeer): the copy is the taker's (countered: `cast_window` has moved the card)
+    if let Some((who, _)) = cast_window(g, p, c, "hand", Ctx::default(), 3.0, vec![])? {
+        if crate::engine::stack::still_copyable(g, item) {
+            copy_spell(g, who, spell, ctx.as_ref(), false)?;
+        }
+        g.player_mut(p).gy.push(c);
     }
-    let ok = through.window(g, p, c, 3.0, vec![])?;
-    if ok {
-        copy_spell(g, p, spell, ctx.as_ref(), false)?;
-    }
-    crate::engine::cast::spent_spell(g, p, c, &through)?;
     check_state(g)
 }
 
@@ -501,7 +542,7 @@ fn stormdrake_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
                 && y.cd.is_some()
                 && g.is_creature(x)
                 && !untargetable(g, x)
-                && y.cd.is_some_and(|c| g.db.get(c).cmc as i32 <= energy)
+                && crate::engine::values::mv_of(g, x) as i32 <= energy
         })
         .collect();
     let Some(t) = max_by(&cands, |x| pval(g, x)) else { return Ok(()) };
@@ -523,7 +564,7 @@ fn stormdrake_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         gain_control(g, q, src, Duration::Permanent); // and they control the Drake
     }
     g.player_mut(o).energy += 4;
-    let mv = g.perm(t).cd.map_or(0, |c| g.db.get(c).cmc as i32);
+    let mv = crate::engine::values::mv_of(g, t) as i32;
     if g.player(o).energy >= mv {
         g.player_mut(o).energy -= mv;
         crate::glog!(g, "    Volatile Stormdrake: {} pays {{E}} x{mv} for {}", g.player(o).name, g.perm(t).name);
@@ -578,7 +619,7 @@ pub fn vanishing_upkeep(g: &mut Game, p: PlayerId) -> Res {
         .perms
         .iter()
         .copied()
-        .filter(|&m| g.perm(m).on_bf && !g.perm(m).phased && g.perm(m).exc.vanishing > 0)
+        .filter(|&m| g.perm(m).on_bf && !g.perm(m).phased && !g.perm(m).neutered && g.perm(m).exc.vanishing > 0)
         .collect();
     for m in ms {
         if g.over || !g.perm(m).on_bf || g.perm(m).owner != p || g.perm(m).data.int(DataKey::Vanish) <= 0 {

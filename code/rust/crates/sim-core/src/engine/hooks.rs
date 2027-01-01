@@ -13,25 +13,28 @@ use crate::tag::Tag;
 
 /// (source permanent, its card code) for every live permanent handling event e
 pub fn hooked(g: &Game, e: Event) -> Vec<(PermId, CardImpl)> {
-    let mut out = vec![];
-    for &m in &g.hooks {
+    hooked_iter(g, e).map(|(m, imp)| (m, *imp)).collect()
+}
+
+/// `hooked` without collecting it, for the questions asked of every source in every payment
+pub fn hooked_iter(g: &Game, e: Event) -> impl Iterator<Item = (PermId, &CardImpl)> {
+    g.hooks.iter().filter_map(move |&m| {
         let x = g.perm(m);
         if x.phased || x.neutered || !x.on_bf || !g.player(x.owner).alive {
-            continue;
+            return None;
         }
-        let Some(c) = x.cd else { continue };
-        if let Some(imp) = g.registry.get(c)
-            && imp.handles(e)
-        {
-            out.push((m, *imp));
-        }
-    }
-    out
+        g.registry.get(x.cd?).filter(|imp| imp.handles(e)).map(|imp| (m, imp))
+    })
 }
 
 /// Shalai, Voice of Plenty and kin: q can't be targeted by opponents
 pub fn any_player_hexproof(g: &Game, q: PlayerId) -> bool {
     hooked(g, Event::PlayerHexproof).iter().any(|(src, imp)| (imp.player_hexproof.unwrap())(g, *src, q))
+}
+
+/// Solitary Confinement and kin: nobody, q included, can target q
+pub fn any_player_shroud(g: &Game, q: PlayerId) -> bool {
+    hooked(g, Event::PlayerShroud).iter().any(|(src, imp)| (imp.player_shroud.unwrap())(g, *src, q))
 }
 
 /// Solitary Confinement and kin: damage to p is prevented
@@ -46,8 +49,7 @@ pub fn any_no_lifegain(g: &Game, p: PlayerId) -> bool {
 
 /// the sum of a count hook over the hooked permanents (Python's `CI.total(g, event, p)`)
 pub fn total_count(g: &Game, e: Event, p: PlayerId) -> i32 {
-    hooked(g, e)
-        .iter()
+    hooked_iter(g, e)
         .map(|(src, imp)| {
             let f = match e {
                 Event::ManaLock => imp.mana_lock,
@@ -63,7 +65,7 @@ pub fn total_count(g: &Game, e: Event, p: PlayerId) -> i32 {
                 Event::LoyaltyExtra => imp.loyalty_extra,
                 _ => panic!("{e:?} is not a count event"),
             };
-            (f.unwrap())(g, *src, p)
+            (f.unwrap())(g, src, p)
         })
         .sum()
 }
@@ -80,7 +82,20 @@ pub fn max_min_cost(g: &Game, p: PlayerId, c: crate::ids::CardId) -> i32 {
 
 /// land_mana(g, src, p, land) summed
 pub fn total_land_mana(g: &Game, p: PlayerId, l: crate::ids::PermId) -> i32 {
-    hooked(g, Event::LandMana).iter().map(|(src, imp)| (imp.land_mana.unwrap())(g, *src, p, l)).sum()
+    hooked(g, Event::LandMana).iter().map(|(src, imp)| (imp.land_mana.unwrap())(g, *src, p, l).0).sum()
+}
+
+/// the same, each with its colour (`mana::Extra`)
+pub fn land_extra(g: &Game, p: PlayerId, l: crate::ids::PermId) -> crate::engine::mana::Extra {
+    let mut x = crate::engine::mana::Extra::NONE;
+    for (src, imp) in hooked(g, Event::LandMana) {
+        let (n, colour) = (imp.land_mana.unwrap())(g, src, p, l);
+        match colour {
+            Some(c) => x.add_colour(c, n),
+            None => x.same = x.same.saturating_add(n.clamp(0, 255) as u8),
+        }
+    }
+    x
 }
 
 /// land_colorless(g, src, p, land, n): does a land making n mana make one {C} instead (Damping Sphere)
@@ -414,6 +429,9 @@ pub fn fire_trigger_entering(
         if !keep(g, src) {
             continue;
         }
+        if e == Event::GainLife && imp.first_gain_only && !matches!(call, Call::Life { first: true, .. }) {
+            continue;
+        }
         let owner = g.perm(src).owner;
         let now = imp.runs_at_once(e) || !e.is_trigger();
         let trig = enter_hook_is_trigger(&imp, e);
@@ -512,6 +530,10 @@ pub fn attack_for(g: &Game, src: PermId, imp: &CardImpl, call: &Call) -> Option<
 
 /// Run src's hook for event e with these arguments (a trigger resolving, or a hook marked at once).
 pub fn run_hook(g: &mut Game, src: PermId, e: Event, call: &Call) -> Res {
+    crate::impls::noncombat_damage::dealing(g, Some(src), |g| run_hook_from(g, src, e, call))
+}
+
+fn run_hook_from(g: &mut Game, src: PermId, e: Event, call: &Call) -> Res {
     let Some(c) = g.perm(src).cd else { return Ok(()) };
     let Some(imp) = g.registry.get(c).copied() else { return Ok(()) };
     match (e, call) {
@@ -545,8 +567,8 @@ pub fn run_hook(g: &mut Game, src: PermId, e: Event, call: &Call) -> Res {
         (Event::Crew, Call::Player { p }) => imp.crew.map_or(Ok(()), |f| f(g, src, *p)),
         (Event::Monarch, Call::Player { p }) => imp.monarch.map_or(Ok(()), |f| f(g, src, *p)),
         (Event::Cast, Call::Cast { caster, c }) => imp.cast.map_or(Ok(()), |f| f(g, src, *caster, *c)),
-        (Event::LoseLife, Call::Life { p, n }) => imp.lose_life.map_or(Ok(()), |f| f(g, src, *p, *n)),
-        (Event::GainLife, Call::Life { p, n }) => imp.gain_life.map_or(Ok(()), |f| f(g, src, *p, *n)),
+        (Event::LoseLife, Call::Life { p, n, .. }) => imp.lose_life.map_or(Ok(()), |f| f(g, src, *p, *n)),
+        (Event::GainLife, Call::Life { p, n, .. }) => imp.gain_life.map_or(Ok(()), |f| f(g, src, *p, *n)),
         (Event::CombatDamage, Call::CombatDamage { p, a, d, dmg }) => {
             imp.combat_damage.map_or(Ok(()), |f| f(g, src, *p, *a, *d, *dmg))
         }
@@ -573,6 +595,7 @@ pub fn run_hook(g: &mut Game, src: PermId, e: Event, call: &Call) -> Res {
             imp.token_created.map_or(Ok(()), |f| f(g, src, *p, kinds, *n))
         }
         (Event::CreatureToGy, Call::Leaves { m }) => imp.creature_to_gy.map_or(Ok(()), |f| f(g, src, *m)),
+        (Event::DamageOpp, Call::DamageOpp(hit)) => imp.damage_opp.map_or(Ok(()), |w| (w.run)(g, src, *hit)),
         (Event::Copycast, Call::Copycast { p, effect }) => imp.copycast.map_or(Ok(()), |f| f(g, src, *p, *effect)),
         (Event::CombatStart, Call::Player { p }) => {
             // the attacking tokens it made join the attack (cardcode::combat_start collects g.new_attackers)

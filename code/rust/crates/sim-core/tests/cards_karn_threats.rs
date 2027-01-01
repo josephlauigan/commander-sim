@@ -37,7 +37,7 @@ fn labels(os: &[Opt]) -> Vec<String> {
 
 fn cast_free(g: &mut Game, p: PlayerId, name: &str) -> bool {
     let c = hand(g, p, &[name])[0];
-    cast::cast_card(g, p, c, "hand", Ctx::default()).map(sim_core::engine::cast::CastOutcome::resolved).unwrap()
+    cast::cast_card(g, p, c, "hand", Ctx::default()).unwrap()
 }
 
 fn gy_has(g: &Game, p: PlayerId, name: &str) -> bool {
@@ -164,7 +164,6 @@ fn all_is_dust_sacrifices_every_coloured_permanent_and_leaves_ours() {
     sim_core::ai::table_fixes::force_wipevalue(None);
     assert!(
         cast::cast_card(&mut g, P0, c, "hand", Ctx::default())
-            .map(sim_core::engine::cast::CastOutcome::resolved)
             .unwrap()
     );
     assert!(!on(&g, lyra) && !on(&g, titan) && !on(&g, own_col));

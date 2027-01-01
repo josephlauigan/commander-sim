@@ -27,7 +27,7 @@
 //! None of this is reached by a bot: every entry point is for a seat with a person.
 
 use super::abilities::{PermAbility, Why, ability};
-use super::{choices, legal, mana};
+use super::{cards, choices, legal, mana};
 use crate::cards::Types;
 use crate::engine::stack;
 use crate::engine::zones;
@@ -85,8 +85,8 @@ pub fn cube_choose(
             if d.land || d.cmc as i32 > cap || !crate::engine::cast::castable(g, p, c, "lib") {
                 return false;
             }
-            let n_cost = crate::engine::mana::cost_of_free(g, p, c);
-            n_cost.generic() == 0 || mana::can_tap_to_pay(g, p, n_cost.generic(), "")
+            let (n, _) = crate::engine::mana::cost_of_free(g, p, c).parts();
+            n == 0 || mana::can_tap_to_pay_for(g, p, c, n, "")
         })
         .collect();
     // (cast as the trigger resolves: not under an opponent's Teferi, Time Raveler)
@@ -261,34 +261,46 @@ fn squire_go(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     g.perm_mut(m).tapped = true;
     crate::glog!(g, "  {} activates Brass Squire: {} to {}", pname(g, p), g.perm(e).name, g.perm(to).name);
     let (eqs0, cre0) = (eqs.clone(), cre.clone());
-    stack::ability_run_w(g, p, Some(m), None, "attach Equipment", Some(5.0), Some(to), 0.0, |g, is_copy| {
-        let (mut e, mut to) = (e, to);
-        if is_copy {
-            // "you may choose new targets for the copy": the Equipment and the creature
-            let es: Vec<PermId> = eqs0.iter().copied().filter(|&x| live(g, x)).collect();
-            if !es.is_empty() {
-                let labels: Vec<String> = es.iter().map(|&x| g.perm(x).name.to_string()).collect();
-                let prompt = "The copy of Brass Squire's ability: attach which Equipment?";
-                if let Some(i) = choices::choose(g, p, "target", prompt, &labels, Some("keep the target"), None)? {
-                    e = es[i];
+    let at = std::cell::Cell::new(to);
+    stack::ability_run_w(
+        g,
+        p,
+        Some(m),
+        None,
+        "attach Equipment",
+        Some(5.0),
+        crate::engine::stack::aim_cell(&at, crate::engine::stack::rule::among(&cre0))
+            .map(crate::engine::stack::AimCell::one_of_more),
+        0.0,
+        |g, is_copy| {
+            let (mut e, mut to) = (e, at.get());
+            if is_copy {
+                // "you may choose new targets for the copy": the Equipment and the creature
+                let es: Vec<PermId> = eqs0.iter().copied().filter(|&x| live(g, x)).collect();
+                if !es.is_empty() {
+                    let labels: Vec<String> = es.iter().map(|&x| g.perm(x).name.to_string()).collect();
+                    let prompt = "The copy of Brass Squire's ability: attach which Equipment?";
+                    if let Some(i) = choices::choose(g, p, "target", prompt, &labels, Some("keep the target"), None)? {
+                        e = es[i];
+                    }
+                }
+                let cs: Vec<PermId> = cre0.iter().copied().filter(|&x| live(g, x)).collect();
+                if !cs.is_empty() {
+                    let labels: Vec<String> =
+                        cs.iter().map(|&c| legal::describe_target(g, p, super::Target::Perm(c))).collect();
+                    let prompt =
+                        format!("The copy of Brass Squire's ability: attach {} to which creature?", g.perm(e).name);
+                    if let Some(j) = choices::choose(g, p, "target", &prompt, &labels, Some("keep the target"), None)? {
+                        to = cs[j];
+                    }
                 }
             }
-            let cs: Vec<PermId> = cre0.iter().copied().filter(|&x| live(g, x)).collect();
-            if !cs.is_empty() {
-                let labels: Vec<String> =
-                    cs.iter().map(|&c| legal::describe_target(g, p, super::Target::Perm(c))).collect();
-                let prompt =
-                    format!("The copy of Brass Squire's ability: attach {} to which creature?", g.perm(e).name);
-                if let Some(j) = choices::choose(g, p, "target", &prompt, &labels, Some("keep the target"), None)? {
-                    to = cs[j];
-                }
+            if live(g, e) && live(g, to) {
+                crate::impls::cloud::attach(g, e, to);
             }
-        }
-        if live(g, e) && live(g, to) {
-            crate::impls::cloud::attach(g, e, to);
-        }
-        Ok(())
-    })?;
+            Ok(())
+        },
+    )?;
     Ok(None)
 }
 
@@ -411,29 +423,40 @@ fn jaxis_go(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     zones::discard_cards(g, p, &[d])?;
     crate::glog!(g, "  {} activates Jaxis: copy {} (discards {})", pname(g, p), g.perm(t).name, cards_name(g, d));
     let label = format!("copy {}", g.perm(t).name);
-    stack::ability_run_w(g, p, Some(m), None, &label, None, Some(t), 0.0, |g, is_copy| {
-        let mut t = t;
-        if is_copy {
-            // "you may choose a new target for the copy"
-            let now: Vec<PermId> = cre.iter().copied().filter(|&c| live(g, c)).collect();
-            let labels: Vec<String> =
-                now.iter().map(|&c| legal::describe_target(g, p, super::Target::Perm(c))).collect();
-            let prompt = "The copy of Jaxis's ability: copy which creature?";
-            if let Some(k) = choices::choose(g, p, "target", prompt, &labels, Some("keep the target"), None)? {
-                t = now[k];
+    let at = std::cell::Cell::new(t);
+    stack::ability_run_w(
+        g,
+        p,
+        Some(m),
+        None,
+        &label,
+        None,
+        crate::engine::stack::aim_cell(&at, crate::engine::stack::rule::among(&cre)),
+        0.0,
+        |g, is_copy| {
+            let mut t = at.get();
+            if is_copy {
+                // "you may choose a new target for the copy"
+                let now: Vec<PermId> = cre.iter().copied().filter(|&c| live(g, c)).collect();
+                let labels: Vec<String> =
+                    now.iter().map(|&c| legal::describe_target(g, p, super::Target::Perm(c))).collect();
+                let prompt = "The copy of Jaxis's ability: copy which creature?";
+                if let Some(k) = choices::choose(g, p, "target", prompt, &labels, Some("keep the target"), None)? {
+                    t = now[k];
+                }
             }
-        }
-        if !live(g, t) {
-            return Ok(());
-        }
-        let cd = g.perm(t).cd.unwrap();
-        if let Some(tok) = zones::enter_token_copy(g, p, cd)? {
-            let y = g.perm_mut(tok);
-            y.sick = false; // haste
-            y.data.set(DataKey::JaxisCopy, Val::Bool(true)); // drawn for and sacrificed at the end step (Jaxis's own hook)
-        }
-        crate::engine::life::check_state(g)
-    })?;
+            if !live(g, t) {
+                return Ok(());
+            }
+            if let Some(tok) = zones::enter_copy_of(g, p, t, None)? {
+                let y = g.perm_mut(tok);
+                y.sick = false; // haste
+                y.data.set(DataKey::JaxisCopy, Val::Bool(true)); // drawn for and sacrificed at the end step (Jaxis's own hook)
+                y.data.set(DataKey::CopySac, Val::Player(p));
+            }
+            crate::engine::life::check_state(g)
+        },
+    )?;
     Ok(None)
 }
 
@@ -549,7 +572,7 @@ fn twinflame_tokens_in(g: &mut Game, p: PlayerId, targets: &[PermId], spell: Opt
             continue;
         }
         let cp = match g.perm(m).cd {
-            Some(cd) => zones::enter_token_copy(g, p, cd)?,
+            Some(_) => zones::enter_copy_of(g, p, m, None)?,
             None => {
                 // a token with no card: the same creature token
                 let x = g.perm(m);
@@ -567,7 +590,10 @@ fn twinflame_tokens_in(g: &mut Game, p: PlayerId, targets: &[PermId], spell: Opt
         x.sick = false; // haste; exiled at the end step
         x.temp = true;
         if g.perm(cp).on_bf && g.perm(cp).cd.is_some_and(|c| cards_name(g, c) == DUALCASTER) {
-            dualcaster_etb(g, p, cp, spell)?;
+            let original = spell.and_then(|(c, _)| {
+                cards::copyable_spells(g).into_iter().find(|&id| cards::spell_there(g, id).is_some_and(|x| x.0 == c))
+            });
+            dualcaster_etb(g, p, cp, original)?;
         }
     }
     Ok(())
@@ -613,13 +639,10 @@ fn bf_last_named(g: &Game, p: PlayerId, name: &str) -> Option<PermId> {
 /// spell. You may choose new targets for the copy." `spell` is the spell it responds to, on the stack with its
 /// targets; with no spell there is nothing to copy. The person may copy it (once, by hand) or, with Twinflame under
 /// their own control before combat, run the loop.
-pub fn dualcaster_etb(g: &mut Game, p: PlayerId, dm: PermId, spell: Option<(CardId, &Ctx)>) -> Res {
-    let Some((sc, sctx)) = spell else { return Ok(()) };
+pub fn dualcaster_etb(g: &mut Game, p: PlayerId, dm: PermId, spell: Option<u32>) -> Res {
+    let Some((id, (sc, ..))) = spell.and_then(|id| Some((id, cards::spell_there(g, id)?))) else { return Ok(()) };
     let d = g.db.get(sc);
-    if !(d.instant || d.sorcery)
-        || !live(g, dm)
-        || !g.stack.iter().any(|it| it.kind == StackKind::Spell && it.card == Some(sc))
-    {
+    if !(d.instant || d.sorcery) || !live(g, dm) {
         return Ok(());
     }
     let sname = d.name.to_string();
@@ -629,7 +652,7 @@ pub fn dualcaster_etb(g: &mut Game, p: PlayerId, dm: PermId, spell: Option<(Card
     let can_loop = sname == TWINFLAME
         && g.active == Some(p)
         && g.step == Step::Main1
-        && g.stack.iter().any(|it| it.kind == StackKind::Spell && it.card == Some(sc) && it.controller == p);
+        && cards::spell_there(g, id).is_some_and(|it| it.1 == p);
     let mut labels = vec![format!("copy {sname} (you may choose new targets)")];
     if can_loop {
         labels.push(
@@ -640,8 +663,9 @@ pub fn dualcaster_etb(g: &mut Game, p: PlayerId, dm: PermId, spell: Option<(Card
     let prompt = format!("Dualcaster Mage: copy {sname}?");
     let Some(k) = choices::choose(g, p, "choose", &prompt, &labels, Some("don't copy"), None)? else { return Ok(()) };
     if k == 0 {
+        let Some((sc, _, ctx)) = cards::spell_there(g, id) else { return Ok(()) };
         crate::glog!(g, "    Dualcaster Mage copies {sname}");
-        return crate::engine::cast::copy_spell(g, p, sc, Some(sctx), false);
+        return crate::engine::cast::copy_spell(g, p, sc, Some(&ctx), false);
     }
     dualcaster_loop(g, p, dm)
 }
@@ -667,11 +691,10 @@ fn dualcaster_loop(g: &mut Game, p: PlayerId, dm: PermId) -> Res {
         return Ok(());
     }
     let n = loop_tokens(g, p);
-    let cd = g.perm(dm).cd.unwrap();
     let mut made = 0;
     let batch = choices::batch_begin(g, p); // Terror of the Peaks and the like: one question for all the tokens
     for _ in 0..n {
-        let r = zones::enter_token_copy(g, p, cd);
+        let r = zones::enter_copy_of(g, p, dm, None);
         let Some(t) = r.inspect_err(|_| choices::batch_end(g, batch))? else { break };
         let x = g.perm_mut(t);
         x.sick = false;
@@ -686,24 +709,26 @@ fn dualcaster_loop(g: &mut Game, p: PlayerId, dm: PermId) -> Res {
     crate::engine::life::check_state(g)
 }
 
-/// The person casts Dualcaster Mage in response to `spell` (on the stack, controlled by `caster`): the creature spell
-/// resolves, then its enter trigger. None, or why not
-pub fn dualcaster_flash(g: &mut Game, p: PlayerId, c: CardId, spell: CardId, ctx: Option<Ctx>) -> Res<Why> {
-    let sd = g.db.get(spell);
-    if !(sd.instant || sd.sorcery) {
-        return Ok(Some(format!("Dualcaster Mage copies an instant or sorcery spell; {} is not one.", sd.name)));
+/// The person casts Dualcaster Mage in response to a spell: the creature spell resolves, then its enter trigger copies
+/// the instant or sorcery spell they pick. None, or why not
+pub fn dualcaster_flash(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
+    // (rules let it be cast with no spell to copy; a person who asks for that gets the refusal instead of a lost card)
+    if cards::copyable_spells(g).is_empty() {
+        return Ok(Some("Dualcaster Mage: there is no instant or sorcery spell to copy.".into()));
+    }
+    if !crate::engine::cast::castable(g, p, c, "hand") {
+        return Ok(Some("Something on the battlefield stops you casting that right now.".into()));
     }
     let cost = crate::engine::mana::named_cost(g, p, c, 1, "RR");
-    if let Some(why) = mana::pay_card_from_pool(g, p, c, &cost) {
+    if let Some(why) = mana::pay_card_from_pool(g, p, c, cost.generic(), cost.pips()) {
         return Ok(Some(format!("Can't cast Dualcaster Mage. {why}")));
     }
-    crate::glog!(g, "  {} flashes in Dualcaster Mage to copy {}", pname(g, p), cards_name(g, spell));
-    if crate::engine::cast::cast_card(g, p, c, "hand", Default::default())?.resolved()
+    crate::glog!(g, "  {} flashes in Dualcaster Mage", pname(g, p));
+    if crate::engine::cast::cast_card(g, p, c, "hand", Default::default())?
         && !g.over
         && let Some(dm) = bf_last_named(g, p, DUALCASTER)
     {
-        let ctx = ctx.unwrap_or_default();
-        dualcaster_etb(g, p, dm, Some((spell, &ctx)))?;
+        cards::dualcaster_copy(g, p, dm)?;
     }
     Ok(None)
 }
@@ -915,9 +940,8 @@ fn garth_finish<const R: usize>(g: &mut Game, p: PlayerId) -> Res {
         let mut made = 0;
         last.clear();
         'round: for &t in &targets {
-            let Some(cd) = g.perm(t).cd else { continue };
             for _ in 0..per {
-                let Some(tok) = zones::enter_token_copy_with(g, p, cd, Some(exc))? else { break 'round };
+                let Some(tok) = zones::enter_copy_of(g, p, t, Some(exc))? else { break 'round };
                 if g.perm(tok).on_bf {
                     let x = g.perm_mut(tok);
                     x.sick = false; // haste

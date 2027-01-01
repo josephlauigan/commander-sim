@@ -22,7 +22,7 @@ const BLIGHTSTEEL: &str = "Blightsteel Colossus";
 
 /// seat 0 plays the Karn, Legacy Reforged deck
 fn tbl() -> Game {
-    table(&["jin_gitaxias", "kefka", "seph", "sauron"])
+    table(&["jin_gitaxias_retired", "kefka", "seph", "sauron"])
 }
 
 fn on(g: &Game, m: PermId) -> bool {
@@ -110,7 +110,6 @@ fn putting_a_creature_in_is_not_a_cast_so_the_on_cast_trigger_and_cast_counts_do
     let lev = hand(&mut g, P0, &["Cityscape Leveler"])[0];
     assert!(
         cast::cast_card(&mut g, P0, lev, "hand", Ctx::default())
-            .map(sim_core::engine::cast::CastOutcome::resolved)
             .unwrap()
     );
     assert!(!on(&g, victim), "control: the cast trigger fires");

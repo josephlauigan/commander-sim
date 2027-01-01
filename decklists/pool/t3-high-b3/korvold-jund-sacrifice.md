@@ -4,6 +4,7 @@ Opponent pool deck — **Tier 3: High Bracket 3**. Axis: Sacrifice value engine.
 
 - **Commander:** Korvold, Fae-Cursed King
 - **Color identity:** Black, Red, Green
+- **Bracket:** 4 under Wizards' 2026-12-14 Brackets update: a two-card combo, which Bracket 3 does not allow: Chatterfang, Squirrel General with Pitiless Plunderer.
 - **Game Changers (3):** Demonic Tutor, Vampiric Tutor, Worldly Tutor
 - **Combos:** Chatterfang + Pitiless Plunderer with sacrifice fodder, an outlet and a supported death payoff; late-game.
 - **Lands:** 35 (21 nonbasic + 14 basic)

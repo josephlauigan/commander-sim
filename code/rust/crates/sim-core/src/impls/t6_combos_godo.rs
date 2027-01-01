@@ -23,13 +23,14 @@ use super::line_check::{self as check, Takes, TakesFn};
 use super::t6_godo::{godo_fetch, godo_wants};
 use crate::engine::cast::castable;
 use crate::engine::life::check_state;
-use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay_spell};
+use crate::engine::mana::{can_pay, can_pay_price, cost_of, pay_price};
 use crate::engine::reserve::Later;
 use crate::engine::stack::camera_ready;
+use crate::engine::stack::cast_window;
 use crate::engine::zones::{Enter, enter, enter_token_copy};
 use crate::flow::Res;
 use crate::ids::{CardId, PermId, PlayerId};
-use crate::state::{DataKey, Game, Val};
+use crate::state::{Ctx, DataKey, Game, Val};
 
 pub(crate) const GODO: &str = "Godo, Bandit Warlord";
 pub(crate) const HELM: &str = "Helm of the Host";
@@ -104,7 +105,12 @@ pub(crate) fn no() -> Ready {
 
 /// the loop of every Godo line: a hasty Godo each combat, each adding a combat
 pub(crate) fn godo_takes(g: &Game, p: PlayerId) -> Takes {
-    check::attacked(g, p, false)
+    // where the token copies enter tapped, only a Godo already there and able to attack starts the loop (its attack
+    // untaps the Samurai)
+    if bf(g, p, GODO).is_some_and(|m| crate::human::combat::can_attack(g, p, m)) {
+        return check::attacked(g, p, false);
+    }
+    check::token_attack(g, p, false)
 }
 
 /// the copy of Godo (or Godo himself) fetches with an enters trigger that searches the library, and the loop wins by
@@ -126,6 +132,13 @@ pub(crate) fn godo_base(g: &Game, p: PlayerId) -> Option<Cost> {
         return None;
     }
     Some(cost(g, p, c))
+}
+
+/// `first` (from hand) and then Godo can be cast this turn
+pub(crate) fn godo_after(g: &Game, p: PlayerId, first: CardId) -> bool {
+    let Some(c) = godo_card(g, p) else { return false };
+    let zone = if g.player(p).hand.contains(&c) { "hand" } else { "cmd" };
+    casts_in_a_row(g, p, &[(first, "hand"), (c, zone)])
 }
 
 /// Godo and then `after` (from hand) can be cast this turn (no one-spell lock in the way)
@@ -256,7 +269,7 @@ pub(crate) fn ready_jaxis(g: &Game, p: PlayerId) -> Ready {
 
 /// infinite hasty bodies: one attack with any number of them
 fn dualcaster_takes(g: &Game, p: PlayerId) -> Takes {
-    check::attacked(g, p, true)
+    check::token_attack(g, p, true)
 }
 
 /// line 6: Dualcaster Mage and a copy spell, and a creature to target
@@ -346,11 +359,11 @@ pub(crate) fn godo_keys(g: &Game, p: PlayerId) -> Vec<PermId> {
 /// the token copy is hasty and goes at the end step. Not resolved: the spell stays "on the stack" (Dualcaster copies it)
 /// and ends in the graveyard.
 pub(crate) fn cast_copy_spell(g: &mut Game, p: PlayerId, c: CardId, target: PermId, resolve: bool) -> Res<bool> {
-    let cost = cost_of(g, p, c);
-    if !g.player(p).hand.contains(&c) || !castable(g, p, c, "hand") || !can_pay_spell(g, p, c, &cost, false) {
+    let (gn, pips) = cost(g, p, c);
+    if !g.player(p).hand.contains(&c) || !castable(g, p, c, "hand") || !can_pay_price(g, p, c, gn, &pips, false) {
         return Ok(false);
     }
-    if !pay_spell(g, p, c, &cost, false)?.checked() {
+    if !pay_price(g, p, c, gn, &pips, false)? {
         return Ok(false);
     }
     let hand = &mut g.player_mut(p).hand;
@@ -362,14 +375,14 @@ pub(crate) fn cast_copy_spell(g: &mut Game, p: PlayerId, c: CardId, target: Perm
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c);
     crate::glog!(g, "  {} casts {} -> {}", g.player(p).name, cname(g, c), nm(g, target));
-    let mut through = crate::engine::cast::cast_unstacked(g, p, c)?;
-    if g.over || !through.window(g, p, c, 6.0, vec![])? {
-        crate::engine::cast::countered(g, p, c, "hand", &through)?;
+    let aimed = Ctx { target: Some(target), ..Ctx::default() };
+    let Some((who, now)) = cast_window(g, p, c, "hand", aimed, 6.0, vec![])? else { return Ok(false) };
+    let Some(target) = crate::engine::stack::still_aimed(g, who, p, c, &now) else {
+        g.player_mut(p).gy.push(c);
         return Ok(false);
-    }
+    };
     if resolve && live(g, target) {
-        let cd = g.perm(target).cd.unwrap();
-        if let Some(t) = enter_token_copy(g, p, cd)?
+        if let Some(t) = crate::engine::zones::enter_copy_of(g, who, target, None)?
             && g.perm(t).on_bf
         {
             let x = g.perm_mut(t);
@@ -383,7 +396,7 @@ pub(crate) fn cast_copy_spell(g: &mut Game, p: PlayerId, c: CardId, target: Perm
     }
     g.player_mut(p).gy.push(c);
     check_state(g)?;
-    Ok(true)
+    Ok(who == p)
 }
 
 /// (c) a copy spell on Godo: the token's own enter trigger runs for real (fetches Helm; Hammer attaches it)
@@ -398,11 +411,11 @@ pub(crate) fn cast_copier_on_godo(g: &mut Game, p: PlayerId) -> Res<bool> {
 /// (c) Cursed Mirror (or Sculpting Steel copying it) enters as a copy of Godo
 pub(crate) fn cast_mirror(g: &mut Game, p: PlayerId) -> Res<bool> {
     let Some(c) = mirror_card(g, p) else { return Ok(false) };
-    let cost = cost_of(g, p, c);
-    if !castable(g, p, c, "hand") || !can_pay_spell(g, p, c, &cost, false) {
+    let (gn, pips) = cost(g, p, c);
+    if !castable(g, p, c, "hand") || !can_pay_price(g, p, c, gn, &pips, false) {
         return Ok(false);
     }
-    if !pay_spell(g, p, c, &cost, false)?.checked() {
+    if !pay_price(g, p, c, gn, &pips, false)? {
         return Ok(false);
     }
     let hand = &mut g.player_mut(p).hand;
@@ -412,12 +425,8 @@ pub(crate) fn cast_mirror(g: &mut Game, p: PlayerId) -> Res<bool> {
     g.player_mut(p).spells_this_turn += 1;
     g.player_mut(p).cast_names.insert(c);
     crate::glog!(g, "  {} casts {} as a copy of Godo", g.player(p).name, cname(g, c));
-    let mut through = crate::engine::cast::cast_unstacked(g, p, c)?;
-    if g.over || !through.window(g, p, c, 6.0, vec![])? {
-        crate::engine::cast::countered(g, p, c, "hand", &through)?;
-        return Ok(false);
-    }
-    enter(g, p, c, Enter { was_cast: true, ..Enter::default() })?;
+    let Some((who, _)) = cast_window(g, p, c, "hand", Ctx::default(), 6.0, vec![])? else { return Ok(false) };
+    enter(g, who, c, Enter { was_cast: true, orig: (who != p).then_some(p), ..Enter::default() })?;
     Ok(bf(g, p, GODO).is_some())
 }
 
@@ -468,16 +477,19 @@ pub(crate) fn cast_original_copy_spell(g: &mut Game, p: PlayerId) -> Res<bool> {
 
 pub(crate) fn cast_dualcaster(g: &mut Game, p: PlayerId) -> Res<bool> {
     let Some(c) = in_hand(g, p, DUALCASTER) else { return Ok(false) };
-    let cost = cost_of(g, p, c);
-    if !castable(g, p, c, "hand") || !can_pay_spell(g, p, c, &cost, false) {
+    let (gn, pips) = cost(g, p, c);
+    if !castable(g, p, c, "hand") || !can_pay_price(g, p, c, gn, &pips, false) {
         return Ok(false);
     }
-    if !pay_spell(g, p, c, &cost, false)?.checked() {
-        return Ok(false);
-    }
-    crate::glog!(g, "  {} flashes in Dualcaster Mage over its own copy spell", g.player(p).name);
-    let ok = crate::engine::cast::cast_card(g, p, c, "hand", crate::state::Ctx::default())?;
-    Ok(ok.resolved() && bf(g, p, DUALCASTER).is_some())
+    let pay = |h: &mut Game| {
+        let paid = pay_price(h, p, c, gn, &pips, false)?;
+        if paid {
+            crate::glog!(h, "  {} flashes in Dualcaster Mage over its own copy spell", h.player(p).name);
+        }
+        Ok(paid)
+    };
+    let ok = crate::engine::cast::cast_held(g, p, c, "hand", "hand", crate::state::Ctx::default(), pay)?.resolved();
+    Ok(ok && bf(g, p, DUALCASTER).is_some())
 }
 
 pub(crate) fn dualcaster_src(g: &Game, p: PlayerId) -> Option<PermId> {

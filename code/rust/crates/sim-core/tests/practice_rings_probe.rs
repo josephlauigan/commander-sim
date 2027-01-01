@@ -31,8 +31,24 @@ const P1: PlayerId = PlayerId(1);
 
 /// the decks with Rings of Brighthearth (karn, thanos) or Peter Parker's Camera (sauron) first, then the rest: a card
 /// added to any of them later is covered too
-const DECKS: &[&str] =
-    &["karn", "alela", "cloud", "galadriel", "sheoldred", "noctis", "tymna_esior", "scion_dragons_retired", "yshtola"];
+const DECKS: &[&str] = &[
+    "karn",
+    "alela",
+    "cloud",
+    "galadriel",
+    "sheoldred",
+    "noctis",
+    "tymna_esior",
+    "scion_dragons_retired",
+    "yshtola",
+    "arzakon_retired",
+    "captain_sisay",
+    "loot_retired",
+    "lurrus",
+    "molecule_man",
+    "korvold",
+    "vren",
+];
 
 /// where the ability is used from
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -90,6 +106,7 @@ fn board(g: &mut Game) {
     token(g, P0, 2);
     let big = token(g, P0, 4);
     g.perm_mut(big).ttypes.push("assembly-worker");
+    g.perm_mut(big).ttypes.push("rebel"); // (Otharri's cost)
     g.in_combat.push(big); // an attacking creature (Foundry, Angelic Page ...)
     for _ in 0..6 {
         token(g, P0, 1); // ten nonland permanents to sacrifice (Bolas's Citadel)
@@ -160,6 +177,21 @@ fn prep(g: &mut Game, name: &str, m: PermId) {
             let c = take(g, P0, "Avacyn's Pilgrim");
             g.player_mut(P0).library.push(c);
         }
+        "Professional Face-Breaker" => g.player_mut(P0).treasures = 1, // its cost
+        "Mystic Forge" => {
+            // the menu casts the top card only when it is an artifact or colorless spell: the shuffle must not decide that
+            let c = take(g, P0, "Sol Ring");
+            g.player_mut(P0).library.push(c);
+        }
+        "Kiki-Jiki, Mirror Breaker" => {
+            perm(g, P0, "Llanowar Elves"); // a nonlegendary creature card to copy
+        }
+        "Kozilek, the Great Distortion" => {
+            // its discard counters a spell of that mana value: an opposing one-mana spell (Sol Ring is in hand)
+            let c = take(g, P1, "Lightning Bolt");
+            let it = sim_core::engine::stack::spell_item(g, P1, c, sim_core::state::Ctx::default(), 3.0);
+            g.stack.push(it);
+        }
         "Otherworld Atlas" => g.perm_mut(m).data.set(DataKey::Charge, Val::Int(2)),
         "Dragon's Hoard" => g.perm_mut(m).data.set(DataKey::T45Dragon, Val::Int(2)),
         "Dauthi Voidwalker" => {
@@ -183,25 +215,6 @@ fn place(g: &mut Game, name: &str, land: bool) -> PermId {
     perm(g, P0, name)
 }
 
-/// an ability from the hand or graveyard (not a way to cast the card: transmute, channel, unearth, cycling ...)
-fn activated_way(label: &str) -> bool {
-    let l = label.to_lowercase();
-    [
-        "unearth",
-        "eternalize",
-        "embalm",
-        "encore",
-        "scavenge",
-        "cycling",
-        "channel",
-        "transmute",
-        "ninjutsu",
-        "bloodrush",
-    ]
-    .iter()
-    .any(|k| l.contains(k))
-}
-
 /// the card c put in P0's hand or graveyard, with the activated ways its hooks give a person
 fn ways(g: &mut Game, name: &str, spot: Spot) -> (CardId, Vec<(String, Opt)>) {
     let c = take(g, P0, name);
@@ -212,7 +225,14 @@ fn ways(g: &mut Game, name: &str, spot: Spot) -> (CardId, Vec<(String, Opt)>) {
         g.player_mut(P0).gy.push(c);
         alt::gy_alts(g, P0, c)
     };
-    (c, v.unwrap_or_default().into_iter().filter(|w| activated_way(&w.0)).collect())
+    // an ability of the card (transmute, unearth, "{1}{B}: return it" ...), not a way to cast it
+    (
+        c,
+        v.unwrap_or_default()
+            .into_iter()
+            .filter(|w| alt::use_of(&w.1).is_some_and(sim_core::hooks::CardUse::activated))
+            .collect(),
+    )
 }
 
 struct Probe {
@@ -436,10 +456,16 @@ fn sweep(decks: &[&str]) -> BTreeMap<String, Out> {
 /// `rust/agents/report-model-gaps-b2.md`): not one of them is an activated ability Rings could copy, or the probe cannot
 /// set the position up. An entry that is now offered (or no longer found) fails the test: take it off the list.
 const EXCEPTIONS: &[(&str, &str)] = &[
+    ("molecule_man: Basalt Monolith #0", "the table shortcut for the Rings loop itself"),
+    ("molecule_man: Mystic Forge #1", "casts the top card of the library: a spell, not an ability"),
+    ("molecule_man: Mystic Forge #2", "casts the top card of the library: a spell, not an ability"),
     (
-        "noctis: Bolas's Citadel #0",
-        "playing the top card of the library (Citadel's static permission): a spell cast, not an ability",
+        "vren: Retrofitter Foundry #0",
+        "found 2026-12-30 (JD put it in the Vren list): a real gap, its token abilities go on the stack without asking for Rings' copy; no deck of JD's has both cards; open for JD (not accepted)",
     ),
+    ("captain_sisay: Elven Chorus #0", "casts a creature spell from the top of the library: no ability is activated"),
+    ("lurrus: Bolas's Citadel #0", "plays the top card of the library: a spell, not an ability"),
+    ("lurrus: Phyrexian Tower #0", "a mana ability (CR 605.1a): Rings cannot copy it"),
 ];
 
 /// both boards: a key is bad if either board shows it unanswered, offered if either board offers it
@@ -516,6 +542,53 @@ fn every_ability_a_person_can_use_offers_the_rings_copy() {
 #[test]
 fn the_sweep_covers_the_decks_with_rings() {
     assert!(DECKS.contains(&"karn") && DECKS.contains(&"tymna_esior"));
+}
+
+/// every graveyard hook in the registry, in no deck or any: its abilities offer the copy too, so a new card's cannot
+/// slip by for being in no swept deck
+#[test]
+fn every_graveyard_ability_offers_the_rings_copy() {
+    let names: Vec<String> = {
+        let g: Game = table(&["noctis", "seph"]);
+        (0..g.db.len())
+            .map(|i| CardId(i as u16))
+            .filter(|&c| g.registry.get(c).is_some_and(|i| i.gy_options.is_some()))
+            .map(|c| g.db.get(c).name.to_string())
+            .collect()
+    };
+    let (mut bad, mut seen) = (vec![], vec![]);
+    for name in &names {
+        for k in 0..menu_len("noctis", name, Spot::Graveyard) {
+            let runs = [Step::Main1, Step::Main2].map(|step| run_case("noctis", name, Spot::Graveyard, k, step));
+            if !runs.contains(&Out::Offered) {
+                bad.push(format!("{name} #{k}: {runs:?}"));
+            }
+            seen.push(name.as_str());
+        }
+    }
+    assert!(bad.is_empty(), "{bad:#?}");
+    for name in [
+        "Archfiend of Sorrows",
+        "Crown of Skemfar",
+        "Earthquake Dragon",
+        "Multani, Yavimaya's Avatar",
+        "Otharri, Suns' Glory",
+        "Postmortem Professor",
+        "Reassembling Skeleton",
+        "Impulsive Pilferer",
+        "Gryff's Boon",
+    ] {
+        assert!(seen.contains(&name), "{name}: its graveyard ability was not swept: {seen:?}");
+    }
+}
+
+/// every deck the player owns is swept
+#[test]
+fn the_sweep_covers_every_owned_deck() {
+    for d in json_file("decks.json")["mine"].as_array().unwrap() {
+        let key = d["key"].as_str().unwrap();
+        assert!(DECKS.contains(&key), "{key} is not in DECKS");
+    }
 }
 
 /// (scan) the permanents of the owned decks whose abilities reach a person through the AI's `options` hook (no person

@@ -146,7 +146,7 @@ fn an_aimed_rite_of_oblivion_sacrifices() {
 /// "sacrifice a creature or discard a card"
 #[test]
 fn an_aimed_bone_shards_pays_its_additional_cost() {
-    let mut g = board("mikaeus");
+    let mut g = board("mikaeus_retired");
     lands(&mut g, P, "Swamp", 1, false);
     ready_perm(&mut g, P, "Memnite");
     ready_perm(&mut g, Q, "Grave Titan");
@@ -195,7 +195,7 @@ fn gravecrawler_pays_a_tax_with_the_scion_it_leaves() {
     for (extra, tax) in
         [("Pitiless Plunderer", true), ("Pawn of Ulamog", false), ("Pawn of Ulamog", true), ("Sifter of Skulls", true)]
     {
-        for deck in [TEYSA, "mikaeus"] {
+        for deck in [TEYSA, "mikaeus_retired"] {
             let mut g = board(deck);
             for n in ["Gravecrawler", "Phyrexian Altar", "Butcher Ghoul", "Blood Artist", extra] {
                 ready_perm(&mut g, P, n);
@@ -278,7 +278,7 @@ fn a_person_may_start_a_loop_beside_a_tax() {
 #[test]
 fn a_line_with_a_known_top_card_is_offered_beside_a_lock() {
     let mut bad = vec![];
-    for deck in ["prosper-rakdos-exile-treasure", "mikaeus"] {
+    for deck in ["prosper-rakdos-exile-treasure", "mikaeus_retired"] {
         for (who, hook) in [(Q, ""), (Q, "Grand Abolisher"), (P, "Jet Medallion"), (P, "Urza's Incubator")] {
             let mut g = board(deck);
             for n in ["Bolas's Citadel", "Aetherflux Reservoir"] {
@@ -431,7 +431,7 @@ fn a_scion_does_not_convoke_and_make_mana_for_one_spell() {
 /// a spell that is countered does not resolve: it goes to the graveyard, its buyback paid or not (CR 702.27a)
 #[test]
 fn a_countered_buyback_spell_goes_to_the_graveyard() {
-    for (name, deck) in [("Constant Mists", "lord-windgrace-jund-lands"), ("Corpse Dance", "mikaeus")] {
+    for (name, deck) in [("Constant Mists", "lord-windgrace-jund-lands"), ("Corpse Dance", "mikaeus_retired")] {
         for counter in [false, true] {
             let mut g = board(deck);
             lands(&mut g, P, "Forest", 5, false);
@@ -465,7 +465,7 @@ fn owns(g: &Game) -> Has {
 /// library through Bolas's Citadel, with and without a tax, backing out of each question in turn
 fn backs_out(zone: &'static str, on: &[&str]) -> (usize, Vec<String>) {
     let base = {
-        let mut g = board("arzakon");
+        let mut g = board("arzakon_retired");
         for n in ["Command Tower", "Forest", "Swamp", "Island", "Mountain", "Plains"] {
             lands(&mut g, P, n, 2, false);
         }

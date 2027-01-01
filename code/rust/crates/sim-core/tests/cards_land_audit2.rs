@@ -1,7 +1,7 @@
 //! land-audit2: nonbasic lands that made more mana than their Oracle text allows (filter lands, {1},{T} lands, Spire of
 //! Industry, Exotic Orchard, Cavern of Souls, Hall of the Bandit Lord, Spectator Seating, Sulfur Falls, Fabled Passage).
 
-use sim_core::engine::mana::{Source, land_colors_now, mana_units};
+use sim_core::engine::mana::{self, Source, land_colors_with_board, mana_units};
 use sim_core::ids::{PermId, PlayerId};
 use sim_core::state::Game;
 use sim_core::tag::Tag;
@@ -16,7 +16,7 @@ fn amt(g: &Game, l: PermId) -> u32 {
 }
 
 fn cols(g: &Game, l: PermId) -> String {
-    let c = land_colors_now(g, P0, l);
+    let c = land_colors_with_board(g, P0, l);
     "WUBRG".chars().filter(|&ch| c.has(ch)).collect()
 }
 
@@ -51,17 +51,20 @@ fn two_filter_lands_alone_make_nothing_but_a_fed_one_feeds_the_next() {
 #[test]
 fn sungrass_prairie_and_ferrous_lake_need_another_untapped_land_and_net_one_mana() {
     let mut g = table(&["sythis-selesnya-enchantress", "cloud"]);
-    let sp = lands(&mut g, P0, "Sungrass Prairie", 1, false)[0];
-    assert_eq!(amt(&g, sp), 0, "nothing to pay the {{1}}");
+    let made = |g: &Game| mana::total_mana(g, P0, false);
+    lands(&mut g, P0, "Sungrass Prairie", 1, false);
+    assert_eq!(made(&g), 0, "nothing to pay the {{1}}");
     let f = lands(&mut g, P0, "Forest", 1, true)[0];
-    assert_eq!(amt(&g, sp), 0, "a tapped Forest cannot pay");
+    assert_eq!(made(&g), 0, "a tapped Forest cannot pay");
     g.perm_mut(f).tapped = false;
-    assert_eq!(amt(&g, sp), 1);
+    assert_eq!(made(&g), 2, "the Forest's mana goes in, two come out");
+    assert!(mana::can_pay(&g, P0, 0, "GW", false) && !mana::can_pay(&g, P0, 1, "GW", false));
     let mut g = table(&["thrasios", "cloud"]);
-    let fl = lands(&mut g, P0, "Ferrous Lake", 1, false)[0];
-    assert_eq!(amt(&g, fl), 0);
+    lands(&mut g, P0, "Ferrous Lake", 1, false);
+    assert_eq!(made(&g), 0);
     lands(&mut g, P0, "Island", 1, false);
-    assert_eq!(amt(&g, fl), 1);
+    assert_eq!(made(&g), 2);
+    assert!(mana::can_pay(&g, P0, 0, "UR", false) && !mana::can_pay(&g, P0, 1, "UR", false));
 }
 
 #[test]
@@ -70,7 +73,7 @@ fn spire_of_industry_needs_an_artifact_and_costs_a_life() {
     let spire = lands(&mut g, P0, "Spire of Industry", 1, false)[0];
     assert_eq!(cols(&g, spire), "", "no artifact: colourless only");
     perm(&mut g, P0, "Arcane Signet");
-    assert!(land_colors_now(&g, P0, spire).count() > 1, "with an artifact, any colour of the identity");
+    assert!(land_colors_with_board(&g, P0, spire).count() > 1, "with an artifact, any colour of the identity");
     assert!(g.db.get(g.perm(spire).card()).tag(Tag::Pain), "coloured mana costs 1 life (the pain tag)");
 }
 
@@ -116,7 +119,7 @@ fn cavern_of_souls_makes_coloured_mana_for_creature_spells_of_one_type_only() {
         .expect("another creature");
     let spell = lib.iter().copied().find(|&c| !g.db.get(c).creature && !g.db.get(c).land).unwrap();
     g.pay_for = Some(same);
-    assert_eq!(cols(&g, cavern), "WUG", "a creature of the chosen type: any colour of the deck (Chulane)");
+    assert_eq!(cols(&g, cavern), "WUBRG", "a creature of the chosen type: \"any color\" is all five");
     g.pay_for = Some(other);
     assert_eq!(cols(&g, cavern), "", "another creature type");
     g.pay_for = Some(spell);
@@ -137,8 +140,9 @@ fn spectator_seating_makes_red_or_white_and_sulfur_falls_deals_no_damage() {
 fn hidden_grotto_taps_for_colourless() {
     let mut g = table(&["alela", "cloud"]);
     let hg = lands(&mut g, P0, "Hidden Grotto", 1, false)[0];
+    assert_eq!(cols(&g, hg), "", "alone: colourless only");
     lands(&mut g, P0, "Plains", 1, false);
-    assert_eq!(cols(&g, hg), "", "the {{1}},{{T}} any-colour mode nets no mana and is left out");
+    assert_eq!(cols(&g, hg), "WUBRG", "the Plains pays the {{1}} of its {{1}},{{T}} any-colour mode");
     assert_eq!(amt(&g, hg), 1);
 }
 

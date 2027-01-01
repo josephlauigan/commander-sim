@@ -66,20 +66,59 @@ pub fn mana_value(cd: &Cd, hybrid: &[String]) -> i64 {
     cd.cmc + hybrid.iter().filter(|h| h.ends_with('2')).count() as i64
 }
 
-/// a split card's mana value in every zone but the stack: both halves together (CR 709.4b), Scryfall's `cmc`; None for
-/// any other card (`mana_value`, which is then also a split card's first half: what it is as that half on the stack)
-pub fn split_mana_value(cache: &Cache, cd: &Cd) -> Option<i64> {
-    let r = rec(cache, &cd.name).filter(|r| r.s("layout") == Some("split"))?;
-    match r.field("cmc")? {
-        J::Float(f) => Some(*f as i64),
-        v => v.as_i64(),
-    }
-}
-
 /// how many {X} symbols the printed cost has (Torment of Hailfire 1, Hangarback Walker 2): practice mode asks for X
 pub fn xcount(cache: &Cache, cd: &Cd) -> usize {
     let cost = rec(cache, &cd.name).and_then(|r| r.s("mana_cost")).unwrap_or("");
     cost.matches("{X}").count()
+}
+
+/// whose library a card can take cards from with nothing to choose, read from its Oracle text: "s" its controller's, "o"
+/// another player's, both, or "" (`CardDef::takes_own`, `takes_others`). The library reserve's trial runs only for a board
+/// that holds such a card, so a doubtful text is flagged. Not a taking: an activated ability (it is chosen), a "may", and
+/// reminder text that cannot take a card
+pub fn takes(cache: &Cache, cd: &Cd) -> String {
+    let Some(rec) = rec(cache, &cd.name) else { return String::new() };
+    let faces = rec.get("card_faces").and_then(|f| f.as_arr()).filter(|f| !f.is_empty());
+    let text = match faces {
+        Some(f) => f.iter().filter_map(|x| x.s("oracle_text")).collect::<Vec<_>>().join("\n"),
+        None => rec.s("oracle_text").unwrap_or("").to_string(),
+    };
+    takes_of(&text)
+}
+
+/// `takes` for an Oracle text
+pub fn takes_of(text: &str) -> String {
+    let (mut own, mut others) = (false, false);
+    for line in text.to_lowercase().lines() {
+        // Drawing keywords (recruit, connive, learn, blitz, cycling...) may explain the draw only
+        // in reminder text. Keep it conservatively; an extra flag only requests the exact trial.
+        // "{2}, {t}: ..." and "+1: ...": a person or the AI chooses to
+        let activated = line.find(':').is_some_and(|i| !line[..i].contains(['.', '"']))
+            && !["when", "at ", "if "].iter().any(|w| line.starts_with(w));
+        if activated {
+            continue;
+        }
+        for sentence in line.split('.') {
+            let mut s = sentence.to_string();
+            for chosen in
+                ["may draw", "may mill", "may search", "may exile", "may reveal", "may put", "draw step", "can't draw"]
+            {
+                s = s.replace(chosen, "");
+            }
+            let takes = search(r"\bdraws?\b|\bmills?\b|search(es)? (your|their|its owner's) library", &s).is_some()
+                || search(r"\b(exiles?|puts?|reveals?)\b.*\b(top|bottom|from)\b.*\blibrar", &s).is_some();
+            if !takes {
+                continue;
+            }
+            own = true;
+            others |= search(
+                r"\b(each|that|target|another|other|any|chosen|defending|attacking|enchanted) (player|opponent)|\bopponents?\b|\bcontroller\b|\bowner\b|\bthey\b|\bplayers\b|\btheir\b",
+                &s,
+            )
+            .is_some();
+        }
+    }
+    format!("{}{}", if own { "s" } else { "" }, if others { "o" } else { "" })
 }
 
 /// (basic land types, is basic) from the type line ('Land — Island Swamp')
@@ -127,6 +166,8 @@ pub fn enters_rule(cache: &Cache, cd: &Cd) -> Option<J> {
             return Some(J::Arr(vec![s("legendary")]));
         } else if cond.contains("planeswalker") {
             return Some(J::Arr(vec![s("planeswalker")]));
+        } else if cond.contains("first, second, or third turn of the game") {
+            return Some(J::Arr(vec![s("turn"), 3.into()]));
         } else {
             let ts: Vec<String> =
                 findall(r"an? (\w+)", cond).into_iter().filter(|w| BASIC_TYPES.contains(&w.as_str())).collect();

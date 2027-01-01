@@ -12,12 +12,12 @@ use crate::ids::{PermId, PlayerId};
 use crate::impls::model_gaps_a4 as mg;
 use crate::state::Game;
 
-fn pay(g: &mut Game, p: PlayerId, gn: u32, pips: &str, what: &str) -> Why {
-    mana::pay_from_pool(g, p, gn, pips).map(|why| format!("Can't activate {what}. {why}"))
+fn pay(g: &mut Game, p: PlayerId, gn: u32, pips: &str, what: &str) -> Res<Why> {
+    Ok(mana::pay_ability_from_pool(g, p, gn, pips)?.map(|why| format!("Can't activate {what}. {why}")))
 }
 
 fn problem(g: &Game, p: PlayerId, gn: u32, pips: &str, what: &str) -> Why {
-    mana::cost_problem(g, p, gn, pips).map(|why| format!("Can't activate {what}. {why}"))
+    mana::ability_cost_problem(g, p, gn, pips).map(|why| format!("Can't activate {what}. {why}"))
 }
 
 fn live(g: &Game, m: PermId) -> bool {
@@ -88,7 +88,7 @@ fn siege(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
         };
         f
     };
-    if let Some(why) = pay(g, p, 1, "R", WHAT) {
+    if let Some(why) = pay(g, p, 1, "R", WHAT)? {
         return Ok(Some(why));
     }
     crate::glog!(g, "  {} activates {}: sacrifices {}", g.player(p).name, g.perm(m).name, g.perm(f).name);
@@ -102,7 +102,7 @@ fn konrad(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     if let Some(why) = problem(g, p, 1, "B", "Syr Konrad") {
         return Ok(Some(why));
     }
-    if let Some(why) = pay(g, p, 1, "B", "Syr Konrad") {
+    if let Some(why) = pay(g, p, 1, "B", "Syr Konrad")? {
         return Ok(Some(why));
     }
     crate::glog!(g, "  {} activates {}: each player mills a card", g.player(p).name, g.perm(m).name);
@@ -121,7 +121,7 @@ fn face_breaker(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
 }
 
 fn tinybones(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
-    if let Some(why) = pay(g, p, 4, "BB", "Tinybones, Trinket Thief") {
+    if let Some(why) = pay(g, p, 4, "BB", "Tinybones, Trinket Thief")? {
         return Ok(Some(why));
     }
     crate::glog!(g, "  {} activates {}", g.player(p).name, g.perm(m).name);
@@ -130,7 +130,7 @@ fn tinybones(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
 }
 
 fn ezuri(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
-    if let Some(why) = pay(g, p, 2, "GGG", "Ezuri, Renegade Leader") {
+    if let Some(why) = pay(g, p, 2, "GGG", "Ezuri, Renegade Leader")? {
         return Ok(Some(why));
     }
     crate::glog!(g, "  {} activates {}", g.player(p).name, g.perm(m).name);

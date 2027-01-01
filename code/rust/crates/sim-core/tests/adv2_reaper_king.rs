@@ -91,7 +91,6 @@ fn every_colour_subset_can_pay_exactly_with_floating_mana() {
         assert!(pay_spell(&mut g, P0, c, generic, &pips, false).unwrap());
         assert!(
             cast_card(&mut g, P0, c, "hand", Ctx::default())
-                .map(sim_core::engine::cast::CastOutcome::resolved)
                 .unwrap(),
             "mask {mask}"
         );
@@ -112,7 +111,7 @@ fn generic_tax_is_reduced_without_removing_a_coloured_symbol() {
     assert_eq!((generic, pips.len()), (0, 5));
     assert!(pay_spell(&mut g, P0, c, generic, &pips, false).unwrap());
     assert!(
-        cast_card(&mut g, P0, c, "hand", Ctx::default()).map(sim_core::engine::cast::CastOutcome::resolved).unwrap()
+        cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap()
     );
     assert_eq!(g.player(P0).mana.total(), 0);
 }
@@ -602,7 +601,7 @@ fn simultaneous_living_death_return_sees_a_scarecrow_entering_with_king() {
     let (generic, pips) = cost_of(&g, P0, c);
     assert!(pay_spell(&mut g, P0, c, generic, &pips, false).unwrap());
     assert!(
-        cast_card(&mut g, P0, c, "hand", Ctx::default()).map(sim_core::engine::cast::CastOutcome::resolved).unwrap()
+        cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap()
     );
     assert!(has_perm(&g, P0, KING) && has_perm(&g, P0, TILLER));
     assert!(!on(&g, target), "CR 603.6a: newcomers see the other simultaneous entrants");

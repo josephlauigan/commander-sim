@@ -4,14 +4,17 @@
 
 use crate::cards::Colors;
 use crate::engine::choice::{self, Slot, Spec, Tgt, TrigChoice};
+use crate::engine::activation::Plain;
 use crate::engine::mana::{Shape, Source, Unit, can_pay, pay};
 use crate::engine::pool::Restr;
 use crate::engine::repl;
-use crate::engine::stack::{ability_run, may_window_ask, target_window, trigger_window};
+use crate::engine::stack::{ability_run, may_target_window, trigger_window};
+use crate::engine::values::colors_of;
 use crate::engine::values::{epow, pval, untargetable};
 use crate::engine::zones::{Enter, die, draw, enter, max_by};
 use crate::flow::Res;
 use crate::hooks::{Action, Event, Opt, Registry, Src};
+use crate::human::mana::{could_pay, may_pay_asking};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::impls::partials::{pack, unpack};
 use crate::state::{DataKey, Game, Val};
@@ -129,52 +132,55 @@ fn untap_land(g: &Game, p: PlayerId) -> Option<(crate::ids::PermId, f64)> {
         })
 }
 
-/// the AI's target for Derevi: its own tapped mana source (or creature) of the most worth; else, on p's own turn, the
-/// best untapped creature an opponent could block with. None: nothing worth it.
-fn derevi_pick(g: &Game, p: PlayerId) -> Option<PermId> {
-    let mine: Vec<PermId> = g.player(p).perms.clone();
-    let bp = max_by(&mine, |m| untap_gain(g, p, m)).filter(|&m| untap_gain(g, p, m) > 0.0);
-    let bl = untap_land(g, p);
-    let pv = bp.map_or(0.0, |m| untap_gain(g, p, m));
-    let lv = bl.map_or(0.0, |x| x.1);
-    if pv > 0.0 && pv >= lv {
-        return bp;
-    }
-    if let Some((l, _)) = bl.filter(|x| x.1 > 0.0) {
-        return Some(l);
-    }
-    if g.active != Some(p) {
-        return None;
-    }
-    let cs: Vec<PermId> = g
-        .opps(p)
-        .flat_map(|q| g.player(q).perms.clone())
-        .filter(|&m| live(g, m) && g.is_creature(m) && !g.perm(m).tapped && !untargetable(g, m))
-        .collect();
-    max_by(&cs, |m| pval(g, m)).filter(|&m| epow(g, m) >= 2)
-}
-
-/// Derevi's "tap or untap target permanent": any permanent is chosen as the trigger goes on the stack; whether to tap it,
-/// untap it or do neither is chosen as it resolves (the AI untaps its own and taps an opponent's)
-fn derevi_trigger(g: &mut Game, src: PermId, p: PlayerId) -> Res {
-    let any = |_: &Game, _: PermId| true;
-    let cands = |g: &Game| choice::perms_where(g, p, Some(src), &any);
-    let legal = |g: &Game, t: Tgt| matches!(t, Tgt::Perm(m) if choice::perm_legal(g, p, Some(src), m, &any));
-    let slot = Slot::one("Derevi: tap or untap which permanent?", &cands, &legal);
-    let ai = |g: &Game| derevi_pick(g, p).map(TrigChoice::of_perm);
-    let name = "tap or untap target permanent";
-    let Some(ch) = target_window(g, p, Some(src), name, None, &Spec::single(&slot), &ai)? else { return Ok(()) };
-    let Some(m) = ch.perm(0) else { return Ok(()) };
-    let tap = if crate::human::is_human(g, p) {
-        let prompt = format!("Derevi: tap or untap {}?", g.perm(m).name);
-        let labels = ["tap it".to_string(), "untap it".to_string()];
-        let pick = crate::human::choices::choose(g, p, "choose", &prompt, &labels, Some("neither"), None)?;
-        let Some(k) = pick else { return Ok(()) };
-        k == 0
-    } else {
-        g.perm(m).owner != p
+/// Derevi's "you may tap or untap target permanent", the target chosen as it goes on the stack and "tap or untap" as
+/// it resolves. The AI untaps its tapped mana source (or creature) of the most worth; else, on its own turn, taps the
+/// best untapped creature an opponent could block with; else does nothing.
+fn derevi_target_window(g: &mut Game, src: PermId, p: PlayerId) -> Res {
+    let ai = |g: &Game| {
+        let mine: Vec<PermId> = g.player(p).perms.clone();
+        let bp = max_by(&mine, |m| untap_gain(g, p, m)).filter(|&m| untap_gain(g, p, m) > 0.0);
+        let bl = untap_land(g, p);
+        let pv = bp.map_or(0.0, |m| untap_gain(g, p, m));
+        let lv = bl.map_or(0.0, |x| x.1);
+        if pv > 0.0 && pv >= lv {
+            return bp.map(TrigChoice::of_perm);
+        }
+        if let Some((l, _)) = bl.filter(|x| x.1 > 0.0 && lv > 0.0) {
+            return Some(TrigChoice::of_perm(l));
+        }
+        if g.active != Some(p) {
+            return None;
+        }
+        let cs: Vec<PermId> = g
+            .opps(p)
+            .flat_map(|q| g.player(q).perms.clone())
+            .filter(|&m| live(g, m) && g.is_creature(m) && !g.perm(m).tapped && !untargetable(g, m))
+            .collect();
+        max_by(&cs, |m| pval(g, m)).filter(|&m| epow(g, m) >= 2).map(TrigChoice::of_perm)
     };
-    if g.perm(m).owner != p && !crate::engine::ward::pay_ward(g, p, m)? {
+    let cands = |g: &Game| -> Vec<Tgt> {
+        let colors = colors_of(g, src);
+        let all = g.players.iter().filter(|x| x.alive).flat_map(|x| x.perms.iter().chain(&x.lands).copied());
+        all.filter(|&m| crate::engine::values::may_target(g, p, colors, m)).map(Tgt::Perm).collect()
+    };
+    let legal = |g: &Game, t: Tgt| cands(g).contains(&t);
+    let slot = Slot::one("Derevi: tap or untap which permanent?", &cands, &legal);
+    let what = "tap or untap target permanent";
+    let spec = Spec::single(&slot);
+    let may = "Derevi: tap or untap it?";
+    let Some(m) = may_target_window(g, p, Some(src), what, None, &spec, &ai, may)?.and_then(|c| c.perm(0)) else {
+        return Ok(());
+    };
+    let theirs = g.perm(m).owner != p;
+    let tap = match crate::human::is_human(g, p) {
+        true => {
+            let labels = ["tap".to_string(), "untap".to_string()];
+            let prompt = format!("Derevi: tap or untap {}?", g.perm(m).name);
+            crate::human::choices::choose_one(g, p, "choose", &prompt, &labels)? == 0
+        }
+        false => theirs,
+    };
+    if theirs && !crate::engine::ward::pay_ward(g, p, m)? {
         return Ok(()); // (a ward countered it)
     }
     g.perm_mut(m).tapped = tap;
@@ -187,7 +193,8 @@ fn derevi_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     if m != src || p != owner(g, src) {
         return Ok(());
     }
-    derevi_trigger(g, src, p)
+    derevi_target_window(g, src, p)?;
+    Ok(())
 }
 
 /// whenever a creature you control deals combat damage to a player: tap or untap target permanent
@@ -195,29 +202,28 @@ fn derevi_hit(g: &mut Game, src: Src, p: PlayerId, _a: PermId, d: PlayerId, _dmg
     if p != owner(g, src) || d == p || !live(g, src) {
         return Ok(());
     }
-    derevi_trigger(g, src, p)
+    derevi_target_window(g, src, p)?;
+    Ok(())
 }
 
 // ================================================================== Emiel the Blessed
 /// **Emiel the Blessed**: {3}: blink another creature you control (compiled from the Oracle text). Whenever another
 /// creature you control enters, you may pay {G/W} (paid with W, else G) to put a +1/+1 counter on it (two if it is a
 /// Unicorn). The AI pays whenever it can spare the mana.
+const EMIEL_ASK: &str = "Emiel the Blessed: pay {G/W} for a +1/+1 counter?";
+
 fn emiel_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     // (no `live(src)` test: a triggered ability exists apart from its source, CR 113.7a; `hooked` already left out a source that was
     // gone as the creature entered)
     if m == src || p != owner(g, src) || !live(g, m) || !g.is_creature(m) || owner(g, m) != p {
         return Ok(());
     }
-    let col = if can_pay(g, p, 0, "W", false) {
-        "W"
-    } else if can_pay(g, p, 0, "G", false) {
-        "G"
-    } else {
+    if !could_pay(g, p, 0, "W") && !could_pay(g, p, 0, "G") {
         return Ok(());
-    };
-    // ("you may pay": a person is asked at resolution; for the AI this is `trigger_window`, its value test above)
-    let ask = "Emiel the Blessed: pay {G/W} for a +1/+1 counter?";
-    if !may_window_ask(g, p, Some(src), "pay {G/W} for a +1/+1 counter", None, ask)? || !pay(g, p, 0, col, false)?.ok()
+    }
+    // ("you may pay": a person is asked at resolution; the AI pays whenever it can)
+    if !trigger_window(g, p, Some(src), "pay {G/W} for a +1/+1 counter", None)?
+        || may_pay_asking(g, p, &[(0, "W"), (0, "G")], "Emiel the Blessed, a +1/+1 counter", Some(EMIEL_ASK))?.is_none()
     {
         return Ok(());
     }
@@ -254,16 +260,10 @@ fn selvala_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     if all.iter().any(|&x| epow(g, x) >= pw) {
         return Ok(());
     }
-    if trigger_window(g, p, Some(src), "draw a card (greatest power)", None)? {
+    if crate::engine::stack::may_window(g, p, Some(src), "draw a card (greatest power)", None)? {
         draw(g, p, 1, false)?;
     }
     Ok(())
-}
-
-fn selvala_mana(g: &Game, p: PlayerId, _m: PermId) -> u32 {
-    let x =
-        g.player(p).perms.iter().filter(|&&y| live(g, y) && g.is_creature(y)).map(|&y| epow(g, y)).max().unwrap_or(0);
-    (x - 1).max(0) as u32
 }
 
 // ================================================================== Agatha's Soul Cauldron
@@ -511,7 +511,7 @@ fn cauldron_mana(g: &Game, src: Src, p: PlayerId, units: &[Unit]) -> Vec<Unit> {
         let mut best: Option<Unit> = None;
         for u in borrowed {
             best = Some(match best {
-                Some(mut b) if b.amt == u.amt => {
+                Some(mut b) if b.amt == u.amt && b.act.is_none() && u.act.is_none() => {
                     b.cols = b.cols.union(u.cols);
                     if b.shape != u.shape {
                         b.shape = Shape::Free;
@@ -540,6 +540,10 @@ fn borrowed_mana(g: &Game, p: PlayerId, m: PermId, cd: CardId) -> Option<Unit> {
     if d.mana_restr != Restr::None {
         return None;
     }
+    // an ability that costs mana (Selvala's): as the engine makes its own card's
+    if d.activation.is_some_and(|s| s.plain == Plain::None) {
+        return crate::engine::mana::borrowed_activation(g, p, m, cd);
+    }
     let amt = match g.registry.get(cd).and_then(|i| i.dyn_mana_perm) {
         Some(f) => f(g, p, m),
         None => d.tags.int(Tag::Amt).unwrap_or(1).max(0) as u32,
@@ -556,7 +560,7 @@ fn borrowed_mana(g: &Game, p: PlayerId, m: PermId, cd: CardId) -> Option<Unit> {
     } else {
         (tagged, if d.tags.has(Tag::Oneclr) && amt >= 2 { Shape::One } else { Shape::Free })
     };
-    (amt > 0).then_some(Unit { src: Source::Perm(m), cols, amt, shape, convoke: false })
+    (amt > 0).then_some(Unit::shaped(Source::Perm(m), cols, amt, shape))
 }
 
 // ================================================================== Deadpool, Trading Card
@@ -598,7 +602,6 @@ pub fn register(r: &mut Registry, db: &crate::cards::CardDb) -> Result<(), Strin
     *c = c.enter_queues(Event::TokensEnter); // queues the real triggers once per token; blanked as a trigger
     let c = r.card(db, "Selvala, Heart of the Wilds")?;
     c.etb = Some(selvala_etb);
-    c.dyn_mana_perm = Some(selvala_mana);
     let c = r.card(db, CAULDRON)?;
     c.options = Some(cauldron_options);
     c.extra_mana = Some(cauldron_mana);

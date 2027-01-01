@@ -29,7 +29,7 @@ fn perm_named(g: &Game, p: PlayerId, name: &str) -> PermId {
 
 fn cast_free(g: &mut Game, p: PlayerId, name: &str, ctx: Ctx) -> bool {
     let c = hand(g, p, &[name])[0];
-    cast::cast_card(g, p, c, "hand", ctx).map(sim_core::engine::cast::CastOutcome::resolved).unwrap()
+    cast::cast_card(g, p, c, "hand", ctx).unwrap()
 }
 
 fn set_library(g: &mut Game, p: PlayerId, names: &[&str]) {
@@ -742,6 +742,7 @@ fn the_discard_choice_keeps_a_held_crawler() {
 fn oppression_makes_every_caster_discard_a_card() {
     let mut g = table(&["kefka", "seph", "cloud"]);
     perm(&mut g, P0, "Oppression");
+    token(&mut g, P0, 1); // a creature for Swords to Plowshares (without one it can't be cast, CR 601.2c)
     // an opponent casts a spell with two cards left in hand: one is discarded
     hand(&mut g, P1, &["Swords to Plowshares", "Forest", "Island"]);
     let c = g.player(P1).hand[0];
@@ -749,7 +750,6 @@ fn oppression_makes_every_caster_discard_a_card() {
     let before = g.player(P1).hand.len();
     assert!(
         cast::cast_card(&mut g, P1, c, "hand", Ctx::default())
-            .map(sim_core::engine::cast::CastOutcome::resolved)
             .unwrap_or(false)
             || g.player(P1).hand.len() < before
     );
@@ -764,9 +764,10 @@ fn oppression_makes_every_caster_discard_a_card() {
     assert_eq!(g.player(P0).hand.len(), b0 - 2, "Kefka discards too");
     // an empty hand: nothing to discard, no panic
     g.player_mut(P2).hand.clear();
-    hand(&mut g, P2, &["Counterspell"]);
+    // (a spell with no target: a counterspell can't be cast with nothing on the stack, CR 601.2c)
+    hand(&mut g, P2, &["Dark Ritual"]);
     let e = g.player(P2).hand[0];
-    let _ = cast::cast_card(&mut g, P2, e, "hand", Ctx::default()).unwrap();
+    assert!(cast::cast_card(&mut g, P2, e, "hand", Ctx::default()).unwrap(), "the spell is cast");
     assert!(g.player(P2).hand.is_empty());
 }
 

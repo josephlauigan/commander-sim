@@ -39,7 +39,7 @@ use crate::cards::CardDb;
 use crate::engine::cast::castable;
 use crate::engine::hooks::fire_trigger_where;
 use crate::engine::life::{check_state, lose_life};
-use crate::engine::mana::{can_pay, can_pay_spell, cost_of};
+use crate::engine::mana::{can_pay, can_pay_price, cost_of};
 use crate::engine::stack::{ability_run, flush_triggers, trigger_window};
 use crate::engine::values::{hand_proper, silenced, stopped};
 use crate::engine::zones::{TEFERIS_PROTECTION, cast_teferis_protection_then};
@@ -261,8 +261,8 @@ pub fn nde_line_possible(g: &Game, p: PlayerId, tp_arriving: bool) -> bool {
     }
     match tp_in_hand(g, p) {
         Some(c) => {
-            let cost = cost_of(g, p, c);
-            if silenced(g, p) || !castable(g, p, c, "hand") || !can_pay_spell(g, p, c, &cost, false) {
+            let (gn, pips) = cost_of(g, p, c).parts();
+            if silenced(g, p) || !castable(g, p, c, "hand") || !can_pay_price(g, p, c, gn, &pips, false) {
                 return false;
             }
         }
