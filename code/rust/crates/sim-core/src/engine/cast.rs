@@ -3753,25 +3753,13 @@ pub fn cast_spell_copy(g: &mut Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>) 
     // (a person at the table gets their round of priority on any copy, whatever the AI rates it; an AI answers it when
     // it would with nobody there)
     let answered = imp > 0.0 || !aff.is_empty() || crate::impls::cloud::judgment_watch(g, &ctx);
-    let spell = if answered || g.humans.any() {
-        let pending = crate::engine::stack::cast_begin(g, p, c, "copy", ctx.clone(), imp, aff)?;
-        if !answered {
-            crate::engine::stack::only_people(g, pending.id());
-        }
-        Some(pending)
-    } else {
-        on_cast(g, p, c)?;
-        crate::impls::card_models3::spell_targeted(g, &ctx)?; // the copy is a spell: its target "becomes the target"
-        None
-    };
-    let (who, ctx) = match spell {
-        Some(spell) => match crate::engine::stack::cast_finish(g, p, spell)? {
-            Some(x) => x,
-            None => return Ok(false),
-        },
-        None if g.over || !g.player(p).alive => return Ok(false),
-        None => (p, ctx),
-    };
+    // what was paid for this cast (a cost increase, or nothing): not what the caller's `ctx` says of another spell
+    (ctx.mana_spent, ctx.mana_colored) = take_mana_record(g, p);
+    let spell = crate::engine::stack::cast_begin(g, p, c, "copy", ctx, imp, aff)?;
+    if !answered {
+        crate::engine::stack::only_people(g, spell.id());
+    }
+    let Some((who, ctx)) = crate::engine::stack::cast_finish(g, p, spell)? else { return Ok(false) };
     if crate::human::is_human(g, who) && &*g.db.get(c).name == "Twinflame" {
         crate::human::urdragon::twinflame_copy(g, who, c, &ctx)?; // (no card code to resolve: see `copy_spell`)
         return Ok(true);

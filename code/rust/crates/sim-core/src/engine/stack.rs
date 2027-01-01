@@ -2836,14 +2836,19 @@ pub fn flush_above(g: &mut Game, spell: &Pending) -> Res {
     flush_since(g, spell.mark)
 }
 
-/// The round of priority of a card-coded spell, and what became of it. Some: it resolves; the player is who controls it
+/// The round of priority of a card-coded spell, and what became of it. A permanent that counters a spell as it is cast
+/// (`cast::countered_as_cast`) is asked here, once, when the cast triggers have happened. Some: it resolves; the player is who controls it
 /// now (the caster, or whoever took it: the caller carries out what it says for them), the `Ctx` is what it has now (a
 /// target a response changed), and the caller puts the card away. None: it doesn't, and the card has already been put
 /// where that sends it (`cast::countered_to_zone`); the caller does nothing more with it
 pub fn cast_finish(g: &mut Game, p: PlayerId, spell: Pending) -> Res<Option<(PlayerId, Ctx)>> {
     let Pending { id, phys, zone, sent, .. } = spell;
-    let Some(it) = item(g, id).cloned() else { return Ok(None) };
-    let out = if g.over || !g.player(p).alive || it.countered {
+    let Some(mut it) = item(g, id).cloned() else { return Ok(None) };
+    let gone = g.over || !g.player(p).alive;
+    if !gone && !it.countered {
+        it.countered = it.card.is_some_and(|c| crate::engine::cast::countered_as_cast(g, p, c, &it.ctx));
+    }
+    let out = if gone || it.countered {
         remove_item(g, id);
         it
     } else {

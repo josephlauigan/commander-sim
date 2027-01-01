@@ -1682,25 +1682,17 @@ fn overture_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pl.stat("spells_cast", 1);
     crate::glog!(g, "  {} casts Overture (the adventure of Jidoor)", g.player(p).name);
     let ctx = Ctx { face: Some(q), ..Default::default() };
-    let prev = g.cur_cast.replace((spell, ctx.clone(), "hand"));
-    let cast = crate::engine::cast::on_cast(g, p, spell);
-    g.cur_cast = prev;
-    cast?;
-    let (ok, by) = crate::engine::stack::counter_window_by(g, p, spell, 2.0, vec![(q, 1.5)])?;
-    if !ok {
-        // Counter destinations are determined by the sorcery face, then applied to its physical card.
-        crate::engine::cast::countered_to_zone(g, p, spell, "hand", &ctx, by)?;
-        let pl = g.player_mut(p);
-        if pl.exile.take(spell) {
-            pl.exile.push(c);
-        }
-        for zone in [&mut pl.gy, &mut pl.hand, &mut pl.library] {
-            if let Some(at) = zone.iter().position(|&x| x == spell) {
-                zone[at] = c;
-            }
-        }
+    // countered, the card goes where the sorcery face's counter sends it
+    let pending = crate::engine::stack::cast_begin(g, p, spell, "hand", ctx, 2.0, vec![(q, 1.5)])?.of(c);
+    let Some((who, ctx)) = crate::engine::stack::cast_finish(g, p, pending)? else { return Ok(true) };
+    if who != p {
+        // taken (Commandeer): it resolves for its new controller, and the card goes to its owner's graveyard
+        crate::engine::cast::resolve(g, who, spell, &ctx, crate::sym::intern("copy"))?;
+        crate::engine::zones::put_in_gy(g, p, c);
+        crate::engine::stack::flush_gy_shuffles(g)?;
         return Ok(true);
     }
+    let q = ctx.face.unwrap_or(q);
     // "target opponent", still one as it resolves (CR 608.2b): with no legal target it does not resolve, so the card
     // goes to the graveyard and not on its adventure
     let colors = g.db.get(spell).colors;

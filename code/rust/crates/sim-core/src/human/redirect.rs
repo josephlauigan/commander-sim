@@ -585,8 +585,10 @@ fn cast_at(g: &mut Game, q: PlayerId, c: CardId, id: u32) -> Res<Result<Option<P
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c);
     let Some((owner, imp, what)) = item(g, id).map(|x| (x.controller, x.imp, x.name.clone())) else {
-        engine::cast::on_cast(g, q, c)?;
-        g.player_mut(q).gy.push(c);
+        // what it was aimed at has left the stack: still a cast, which may be countered
+        if stack::cast_window(g, q, c, "hand", Ctx::default(), 0.0, vec![])?.is_some() {
+            g.player_mut(q).gy.push(c);
+        }
         return Ok(Ok(None));
     };
     crate::glog!(g, "  {} casts {name} at {what}", g.player(q).name);
