@@ -3766,8 +3766,19 @@ pub fn cast_spell_copy(g: &mut Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>) 
     if !ctx.announced && (crate::impls::slotted::has(g, c) || crate::dsl::regrow_cands(g, p, c).is_some()) {
         announce(g, p, c, &mut ctx, false)?;
     }
+    // nor without its additional costs (CR 118.9d, 601.2f-h): that they can be paid is asked before anything is paid
+    let extra = !ctx.extra_paid && has_extra_cost(g, c);
+    if extra && !extra_payable(g, p, c) {
+        return Ok(false);
+    }
     if !pay_free_resolving(g, p, c, "copy")?.ok() {
         return Ok(false); // a copy is cast without paying its mana cost, but not without the cost increases
+    }
+    if extra {
+        if !pay_extra_cost(g, p, c, &mut ctx)? {
+            return Ok(false);
+        }
+        ctx.extra_paid = true;
     }
     let pl = g.player_mut(p);
     pl.spells_this_turn += 1;
@@ -3778,8 +3789,11 @@ pub fn cast_spell_copy(g: &mut Game, p: PlayerId, c: CardId, ctx: Option<&Ctx>) 
     // (a person at the table gets their round of priority on any copy, whatever the AI rates it; an AI answers it when
     // it would with nobody there)
     let answered = imp > 0.0 || !aff.is_empty() || crate::impls::cloud::judgment_watch(g, &ctx);
-    // what was paid for this cast (a cost increase, or nothing): not what the caller's `ctx` says of another spell
+    // what was paid for this cast (a cost increase, mana as an additional cost, or nothing): not what the caller's `ctx`
+    // says of another spell
     (ctx.mana_spent, ctx.mana_colored) = take_mana_record(g, p);
+    ctx.mana_spent += ctx.additional_mana.0;
+    ctx.mana_colored |= ctx.additional_mana.1;
     let spell = crate::engine::stack::cast_begin(g, p, c, "copy", ctx, imp, aff)?;
     if !answered {
         crate::engine::stack::only_people(g, spell.id());
