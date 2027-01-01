@@ -332,7 +332,7 @@ source = "guide: Recast engine, What to tutor for; JD 2026-12-26 (keep today's n
 [[deck.molecule_man.invariant]]
 name = "Commander protection"
 count = "cards"
-cards = ["Mithril Coat", "Swiftfoot Boots", "Whispersilk Cloak", "Lavaspur Boots", "Command Beacon"]
+cards = ["Mithril Coat", "Swiftfoot Boots", "Whispersilk Cloak", "Lavaspur Boots"]
 min = 4
 why = "Losing Molecule Man stops the free casts."
 source = "guide: Weak to, Protecting the engine; floor confirmed by JD 2026-12-26"
@@ -421,7 +421,7 @@ source = "guide: Weak to, Protecting the engine; JD answer 35; floor confirmed b
 [[deck.captain_sisay.invariant]]
 name = "Mana creatures"
 count = "cards"
-cards = ["Llanowar Elves", "Elvish Mystic", "Delighted Halfling", "Paradise Druid", "Selvala, Heart of the Wilds", "Faeburrow Elder", "Priest of Titania", "Elvish Archdruid"]
+cards = ["Llanowar Elves", "Elvish Mystic", "Delighted Halfling", "Paradise Druid", "Selvala, Explorer Returned", "Faeburrow Elder", "Priest of Titania", "Elvish Archdruid"]
 min = 8
 why = "They land Captain Sisay early and pay for the legends she finds."
 source = "guide: Game plan, Mulligans; floor set by JD 2026-12-27"

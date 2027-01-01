@@ -140,6 +140,7 @@ updated = "2026-12-31"
 [deck.molecule_man]
 # 2026-12-31 (JD, from JD's tagged Archidekt list; no list change): no status change; Mystic Forge's printing is cmm 964. Proxies 19 (the five Wastes, also proxies, are basics and are not listed).
 # 2026-12-31 (JD, from the retagged Archidekt list after the card-sharing plan; `borrow` is new; no list change): lends none, borrows five. Proxies 19 => 16.
+# 2026-12-31 (JD; list change only, not simulated): Conduit Pylons and Command Beacon (`proxy`) out for Zhalfirin Void and Buried Ruin (`have`: ordered); Shrine of the Forsaken Gods (bfz 245) and It That Heralds the End (mh3 9) `proxy` => `have`. Proxies 16 => 12.
 # 2026-12-30 (JD, from JD's leftover cards; list change only, not simulated): Blasting Station (`proxy`) out for Belbe's Portal (`have`: JD's copy). Proxies 20 => 19.
 # 2026-12-30 (JD; list change only, not simulated): Ulamog's Dreadsire and Helm of the Host (both `proxy`; no spare record) out for Blightsteel Colossus and Rings of Brighthearth (`have`: JD's copies, from the Arzakon deck, printings carried over). Basalt Monolith `proxy` => `have` (JD's copy, from the Arzakon deck, 3ed 235). Proxies 23 => 20.
 # 2026-12-30 (JD; no list change): the Urza's Incubator here is now JD's foil dmr 453, from the Loot deck; the uds 142 copy was on the trade list for Vren.
@@ -170,6 +171,7 @@ have = [
   "Belbe's Portal",
   "Blightsteel Colossus",
   "Bonders' Enclave",
+  "Buried Ruin",
   "Collector's Vault",
   "Cosmic Cube",
   "Crystal Grotto",
@@ -190,6 +192,7 @@ have = [
   "Hedron Archive",
   "Helm of Possession",
   "Hidden Grotto",
+  "It That Heralds the End",
   "Kozilek's Command",
   "Kozilek, Butcher of Truth",
   "Kozilek, the Great Distortion",
@@ -210,6 +213,7 @@ have = [
   "Rocket Launcher",
   "Sanctum of Ugin",
   "Sensei's Divining Top",
+  "Shrine of the Forsaken Gods",
   { card = "Sol Ring", copies = 5 },
   "Spawnbed Protector",
   "Spawnsire of Ulamog",
@@ -235,6 +239,7 @@ have = [
   "Wayfarer's Bauble",
   "Whispersilk Cloak",
   "Worn Powerstone",
+  "Zhalfirin Void",
   "Zhulodok, Void Gorger",
 ]
 borrow = [
@@ -246,18 +251,14 @@ borrow = [
 ]
 proxy = [
   "Cavern of Souls",
-  "Command Beacon",
   "Conduit of Ruin",
-  "Conduit Pylons",
   "Echoes of Eternity",
   "Forsaken Monument",
   "Glaring Fleshraker",
   "Inventors' Fair",
-  "It That Heralds the End",
   "Mystic Forge",
   "Planetarium of Wan Shi Tong",
   "Portal to Phyrexia",
-  "Shrine of the Forsaken Gods",
   "Strip Mine",
   "Ulamog, the Ceaseless Hunger",
   "Wasteland",
@@ -394,6 +395,7 @@ missing = []
 [deck.tymna_esior]
 # 2026-12-31 (JD, from JD's tagged Archidekt list; no list change): Enlightened Tutor `proxy` => `have`; Overlord of the Mistmoors `missing` => `have` (printing dsk 23). Proxies 16 => 15, nothing missing.
 # 2026-12-31 (JD, from the retagged Archidekt list after the card-sharing plan; `borrow` is new; no list change): lends four (Entomb, Mana Confluence, Urborg, Vampiric Tutor: `have`), borrows four; its own Counterspell is not shared. Proxies 15 => 10.
+# 2026-12-31 (JD; list change only, not simulated): Concealed Courtyard (`proxy`) out for Sunlit Marsh (`have`: ordered, foil). Proxies 10 => 9.
 # 2026-12-30 (JD, from JD's leftover cards; list change only, not simulated): Morphic Pool (`proxy`), The Eldest Reborn (`have`; no deck now) and Shark Typhoon (`have`; JD's copy goes to Vren) out for Tolaria West, Geist of Saint Thalia (JD has a second copy, in no deck) and Orim's Chant (`have`: JD's copies). Proxies 17 => 16.
 # 2026-12-30 (JD; list change only, not simulated): Hullbreaker Horror (`have`; JD's copy moves to the Vren deck) and Elspeth Tirel (`have`; no deck now, JD keeps the card) out for Thassa, Deep-Dwelling (`have`: JD's copy, from the Loot deck) and Overlord of the Mistmoors (`missing`: to buy). Proxies 17.
 # 2026-12-24 (JD: JD has the card; list change only, not simulated): Idyllic Tutor (`proxy`) out for The Wind Crystal (`have`: JD's copy, no printing line yet). Proxy 21 => 20.
@@ -479,6 +481,7 @@ have = [
   { card = "Spire of Industry", copies = 2 },
   "Spirited Companion",
   "Stiltzkin, Moogle Merchant",
+  "Sunlit Marsh",
   "Swords to Plowshares",
   "Talisman of Hierarchy",
   "Talon Gates of Madara",
@@ -507,7 +510,6 @@ borrow = [
   "Otawara, Soaring City",
 ]
 proxy = [
-  "Concealed Courtyard",
   "Flooded Strand",
   "Hall of Heliod's Generosity",
   "Ishgard, the Holy See // Faith & Grief",
@@ -660,6 +662,7 @@ missing = []
 # 2026-12-31 (JD, from the retagged Archidekt list after the card-sharing plan; `borrow` is new; no list change): lends none, borrows two. Proxies 11.
 # 2026-12-31 (JD; no list change): lends Tireless Tracker to Korvold (lends one).
 # 2026-12-31 (JD; no list change): Korvold lends nothing from here on, so Heroic Intervention and Worldly Tutor live here again (`borrow` => `have`). Lends three, borrows none.
+# 2026-12-31 (JD; list change only, not simulated): Temple Garden, Patriar's Seal, Selvala, Heart of the Wilds and Loran of the Third Path (`proxy`) out for Fortified Village, Puppet Strings, Selvala, Explorer Returned and She-Hulk, Jade Defender (`have`: ordered, She-Hulk foil); Shalai, Voice of Plenty `proxy` => `have` (ordered, woc 74). Proxies 11 => 6.
 # 2026-12-24 (JD, list change only, not simulated): Master Chef (`proxy`) out for Conjurer's Closet (`have`: JD's copy, moved from the Lurrus deck with its printing inr 321). Proxy 20 => 19.
 # 2026-12-21 (JD): Gavony Township (`proxy`) out for Karn's Bastion (`have`: JD's copy, no printing line yet).
 # 2026-12-21 (JD, Bracket 3 mana bases; list change only, not simulated by the engine): Temple Garden => Canopy Vista. Temple Garden was `proxy` and leaves no spare record. Canopy Vista is `proxy`, PROVISIONAL (JD has not said whether JD owns it; no printing line). Evolving Wilds and Fabled Passage (JD's own copies, landfall fuel) stay.
@@ -715,6 +718,7 @@ have = [
   "Fabled Passage",
   "Faeburrow Elder",
   "Flowering of the White Tree",
+  "Fortified Village",
   "Generous Gift",
   "Guardian Project",
   "Heroic Intervention",
@@ -733,11 +737,15 @@ have = [
   "Path to Exile",
   "Priest of Titania",
   "Privileged Position",
+  "Puppet Strings",
   "Reclamation Sage",
   "Relic of Legends",
   { card = "Restoration Angel", copies = 2 },
   "Satyr Wayfinder",
   "Seedborn Muse",
+  "Selvala, Explorer Returned",
+  "Shalai, Voice of Plenty",
+  "She-Hulk, Jade Defender",
   { card = "Sol Ring", copies = 5 },
   "Song of the Dryads",
   "Sphere of Safety",
@@ -760,12 +768,7 @@ proxy = [
   "Chord of Calling",
   "Elspeth, Storm Slayer",
   "Finale of Devastation",
-  "Loran of the Third Path",
-  "Patriar's Seal",
   "Reki, the History of Kamigawa",
-  "Selvala, Heart of the Wilds",
-  "Shalai, Voice of Plenty",
-  "Temple Garden",
   "Thousand-Year Elixir",
   "Three Tree City",
 ]
@@ -776,6 +779,7 @@ missing = []
 # 2026-12-31 (JD, from the retagged Archidekt list after the card-sharing plan; `borrow` is new; no list change): lends seven (Bitterblossom, Cyclonic Rift, Demonic Tutor, Fierce Guardianship, Otawara, Scroll Rack, Swiftfoot Boots: `have`), borrows five (the Counterspell is the Noctis copy); eight marked Don't Have are `missing`. Proxies 26 => 6.
 # 2026-12-31 (JD; list change only, not simulated): the eight `missing` cards out for Dreadhorde Invasion (`have`: JD's copy) and seven bought cards (`have`: Archidekt tag Getting). Nothing missing. Proxies 6.
 # 2026-12-31 (JD; no list change): Korvold, played least, lends nothing from here on, so Deadly Dispute lives here (`borrow` => `have`). Lends eight, borrows four.
+# 2026-12-31 (JD; list change only, not simulated): Darkslick Shores, Swan Song and Drowned Catacomb (`proxy`) out for River of Tears, Spell Pierce and Creeping Tar Pit (`have`: ordered). Proxies 6 => 3.
 # 2026-12-30 (JD, from JD's leftover cards; list change only, not simulated): Infernal Grasp, Frantic Search and Baleful Mastery (all `proxy`) out for Bitter Triumph (the copy that left Noctis on 2026-12-29; Lurrus keeps the other), Impulse and Innocent Blood (`have`: JD's copies). Shark Typhoon `proxy` => `have`: JD's copy from the Tymna deck. Proxies 35 => 31.
 # 2026-12-30 (JD, from JD's tagged Archidekt list; no list change): statuses and printings re-recorded (Have and Getting are `have`, no tag is `proxy`), so nothing is `missing`: every card JD does not own is a proxy. Confirmed.
 # 2026-12-30 (JD; list only, not simulated): new deck, built from the broken-up Arzakon and Loot decks. `have`: JD's cards from those decks, Hullbreaker Horror (Tymna/Esior) and the bought Vren (foil) and Polymorph (no printing line yet); `missing`: to buy. Proxies 21. Not confirmed from a tagged list yet.
@@ -790,6 +794,7 @@ have = [
   "Choked Estuary",
   "Coalition Relic",
   { card = "Command Tower", copies = 5 },
+  "Creeping Tar Pit",
   "Crippling Fear",
   "Curse of the Swine",
   "Curtains' Call",
@@ -836,10 +841,12 @@ have = [
   "Reconnaissance Mission",
   "Resculpt",
   "Rewind",
+  "River of Tears",
   "Scroll Rack",
   "Shark Typhoon",
   "Snap",
   "Solve the Equation",
+  "Spell Pierce",
   "Swiftfoot Boots",
   "Synthetic Destiny",
   { card = "Talisman of Dominance", copies = 2 },
@@ -856,12 +863,9 @@ borrow = [
   "Watery Grave",
 ]
 proxy = [
-  "Darkslick Shores",
-  "Drowned Catacomb",
   "Jace, the Mind Sculptor",
   "Retrofitter Foundry",
   "Sol Ring",
-  "Swan Song",
 ]
 missing = []
 
@@ -870,6 +874,7 @@ missing = []
 # 2026-12-31 (JD, from the retagged Archidekt list after the card-sharing plan; `borrow` is new; no list change): lends four (Deadly Dispute, Heroic Intervention, Toxic Deluge, Worldly Tutor: `have`), borrows four; seven with no tag are `missing` (JD: same as Don't Have). Proxies 24 => 9.
 # 2026-12-31 (JD; list change only, not simulated): the seven `missing` cards out for Storm-Kiln Artist (`have`: JD's copy), four bought cards (`have`: Archidekt tag Getting), and Marionette Apprentice and Tireless Tracker (`borrow`: homes Noctis and Captain Sisay). Borrows six, nothing missing. Proxies 9.
 # 2026-12-31 (JD; no list change): JD plays this deck least (banned cards), so it lends nothing: Deadly Dispute (home Vren), Heroic Intervention and Worldly Tutor (home Captain Sisay) and Toxic Deluge (home Noctis) `have` => `borrow`. Borrows ten.
+# 2026-12-31 (JD; list change only, not simulated): Treasure Vault (`proxy`) out for Riveteers Overlook (`have`: ordered). Proxies 9 => 8.
 # 2026-12-30 (JD, from JD's leftover cards; list change only, not simulated): Infernal Grasp and Assassin's Trophy (both `proxy`) out for Lash of the Balrog and Grub's Command (`have`: JD's copies). Proxies 29 => 27.
 # 2026-12-30 (JD, from JD's tagged Archidekt list; no list change): statuses and printings re-recorded (Have and Getting are `have`, no tag is `proxy`), so nothing is `missing`: every card JD does not own is a proxy. Confirmed.
 # 2026-12-30 (JD, later; list change only, not simulated): Atsushi, the Blazing Sky (`missing`: JD traded the foil) out for Big Score (`have`: JD's copy, from the Loot deck, snc 102).
@@ -919,6 +924,7 @@ have = [
   "Peregrin Took",
   "Professional Face-Breaker",
   "Ragavan, Nimble Pilferer",
+  "Riveteers Overlook",
   "Rootbound Crag",
   "Sakura-Tribe Elder",
   "Seize the Day",
@@ -959,6 +965,5 @@ proxy = [
   "Overgrown Tomb",
   "Sol Ring",
   "Stomping Ground",
-  "Treasure Vault",
 ]
 missing = []

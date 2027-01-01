@@ -11,6 +11,15 @@ put it in), and Thassa's Oracle with Demonic Consultation or Tainted Pact (Under
 line). **First sims 2026-11-26 (Cali, final list: t5 23.6%, t6 34.8%): see the entry of that date.** The findings of the artifacts-and-Dragons list are in `FINDINGS-artifacts-and-dragons-list.md`,
 those of the cEDH list in `FINDINGS-old-list.md`.
 
+## 2026-12-31: Concealed Courtyard => Sunlit Marsh (JD's choice; list change only, not simulated)
+
+- **Why:** a proxy gives way to a cheap real card.
+- **Jobs lost:** an untapped white or black source as one of the first three lands. **Jobs gained:** a Plains Swamp that Marsh Flats, Flooded Strand and Polluted Delta all find.
+- **Counts:** lands 28, colour sources (white 15 direct, black 11 direct) unchanged; lands that always enter tapped 3 => 4. Every minimum holds with no number changed.
+- **Ownership:** Courtyard was a proxy; the Marsh is ordered (foil). 81 have, 4 borrow, 9 proxy. **Spellbook:** refetched, 2 included and 46 near-misses, unchanged.
+- **Engine facts (after the verdict):** Sunlit Marsh is Full.
+- **KB:** `cardgen find --name NAME --full` for the cards in and out; `cardgen census --deck tymna_esior` on the new list (data 2026-12-27, roles rules-only; `?` role tags unreviewed).
+
 ## 2026-12-30 (later): Tolaria West, Geist of Saint Thalia, Orim's Chant (JD's choice, from JD's leftover cards; list change only, not simulated)
 - **Swaps:** Morphic Pool => Tolaria West; The Eldest Reborn => Geist of Saint Thalia; Shark Typhoon => Orim's Chant. A package change, not slot for slot.
 - **Why:** JD wants several cost reducers for density, so Pearl Medallion stays beside Geist, and JD chose The Eldest Reborn as the cut.

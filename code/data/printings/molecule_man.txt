@@ -8,11 +8,10 @@
 1 Belbe's Portal (nem) 127
 1 Blightsteel Colossus (mbs) 99
 1 Bonders' Enclave (fic) 376
+1 Buried Ruin (m12) 224
 1 Cavern of Souls (2x2) 402
 1 Collector's Vault (woe) 244
-1 Command Beacon (trc) 520
 1 Conduit of Ruin (bfz) 4
-1 Conduit Pylons (otj) 254
 1 Cosmic Cube (msh) 312
 1 Crystal Grotto (woe) 254
 1 Currency Converter (frc) 55
@@ -36,7 +35,7 @@
 1 Helm of Possession (tmp) 291
 1 Hidden Grotto (blb) 254
 1 Inventors' Fair (eos) 21
-1 It That Heralds the End (mh3) 385
+1 It That Heralds the End (mh3) 9
 1 Kozilek's Command (mh3) 11
 1 Kozilek, Butcher of Truth (roe) 6
 1 Kozilek, the Great Distortion (sld) 493
@@ -62,7 +61,7 @@
 1 Sanctum of Ugin (bfz) 242
 1 Scroll Rack (tmp) 308
 1 Sensei's Divining Top (mb2) 231
-1 Shrine of the Forsaken Gods (m3c) 376
+1 Shrine of the Forsaken Gods (bfz) 245
 1 Sol Ring (sld) 1696
 1 Spawnbed Protector (m3c) 36
 1 Spawnsire of Ulamog (roe) 11
@@ -92,5 +91,6 @@
 1 Wayfarer's Bauble (sld) 7113
 1 Whispersilk Cloak (dst) 160
 1 Worn Powerstone (lcc) 120
+1 Zhalfirin Void (dom) 249
 1 Zhulodok, Void Gorger (cmm) 779
 5 Wastes (eoc) 191

@@ -2,7 +2,7 @@
 
 The deck's living list of strengths and weaknesses and what was tested.
 
-**List:** `decklists/JD/vren_gift_and_switch.md`, registered 2026-12-30 (JD's design, built from the broken-up Loot and Arzakon decks). U/B, Bracket 3, 36 lands. **Tiers:** t3 and t4 (`code/data/my_decks.toml`), chosen from the bracket, PROVISIONAL. **Ownership:** 67 `have`, 4 `borrow`, 6 `proxy`, none missing (basics excluded); confirmed 2026-12-31 (JD's own tagged list).
+**List:** `decklists/JD/vren_gift_and_switch.md`, registered 2026-12-30 (JD's design, built from the broken-up Loot and Arzakon decks). U/B, Bracket 3, 36 lands. **Tiers:** t3 and t4 (`code/data/my_decks.toml`), chosen from the bracket, PROVISIONAL. **Ownership:** 70 `have`, 4 `borrow`, 3 `proxy`, none missing (basics excluded); confirmed 2026-12-31 (JD's own tagged list).
 
 ## Plan (what the deck is meant to do)
 - **Engine:** cheap removal on opponents' creatures; with Vren out each one also makes a Rat at the next end step.
@@ -14,6 +14,15 @@ The deck's living list of strengths and weaknesses and what was tested.
 Not measured (no sim has run on this list). Nothing here is a finding yet.
 
 ## Tested
+
+### 2026-12-31 (later): River of Tears, Spell Pierce, Creeping Tar Pit (JD's choice; list change only, not simulated)
+- **Why:** three proxies give way to cheap real cards.
+- **Swaps:** Darkslick Shores => River of Tears; Swan Song => Spell Pierce; Drowned Catacomb => Creeping Tar Pit.
+- **Jobs lost:** a one-mana hard counter for enchantments, instants and sorceries; an untapped two-colour land on turns one to three, and one next to an Island or Swamp. **Jobs gained:** a one-mana counter for artifacts and planeswalkers too (soft: they may pay {2}); a land that attacks late.
+- **Counts:** counterspells 9, lands 36 and sources (23 of each colour, River of Tears counted for both though it makes one at a time) unchanged; lands that always enter tapped 2 => 3. Every minimum holds with no number changed.
+- **Ownership:** the three out were proxies, the three in are ordered. 70 have, 4 borrow, 3 proxy. **Spellbook:** refetched, 2 included and 14 near-misses, unchanged.
+- **Engine facts (after the verdict):** Spell Pierce is Full. Creeping Tar Pit is Partial (becoming a creature). River of Tears is listed as Full (mana only) but its record makes {U} or {B} at any time, not {B} only on a turn a land was played: too generous. Open for JD, not accepted.
+- **KB:** `cardgen find --name NAME --full` for the cards in and out; `cardgen census --deck vren` on the new list (data 2026-12-27, roles rules-only; `?` role tags unreviewed).
 
 ### 2026-12-31: eight cards JD did not have (JD's choice; list change only, not simulated)
 - **Why:** JD had neither the card nor a proxy, and wanted cheap cards in stock at a local store.

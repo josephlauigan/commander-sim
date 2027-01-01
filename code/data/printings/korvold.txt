@@ -55,6 +55,7 @@
 1 Pitiless Plunderer (rix) 81
 1 Professional Face-Breaker (snc) 426
 1 Ragavan, Nimble Pilferer (mh2) 315
+1 Riveteers Overlook (snc) 255
 1 Rootbound Crag (fic) 416
 1 Sakura-Tribe Elder (scd) 208
 1 Seize the Day (mar) 73
@@ -71,7 +72,6 @@
 1 Terminate (dmc) 172
 1 Tireless Tracker (inr) 318
 1 Toxic Deluge (mh3) 412
-1 Treasure Vault (drc) 180
 1 Vampiric Tutor (soa) 100
 1 Vernal Fen (tmc) 81
 1 Viscera Seer (soc) 229

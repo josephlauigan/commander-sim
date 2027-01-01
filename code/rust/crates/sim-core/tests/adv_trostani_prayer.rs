@@ -467,8 +467,15 @@ fn guide_fixture_types_packages_and_ownership_agree_with_the_swap() {
         );
     }
     // 2026-12-29 (JD): Mondrak (a proxy) left for Karn, Scion of Urza (JD's copy, from the Noctis deck)
-    for incoming in ["Three Tree City", "Elspeth, Storm Slayer", "Selvala, Heart of the Wilds"] {
+    for incoming in ["Three Tree City", "Elspeth, Storm Slayer"] {
         assert!(proxy.iter().any(|v| v.as_str() == Some(incoming)), "{incoming} is a proxy");
+    }
+    // 2026-12-31 (JD): four cheap real cards (ordered) for four proxies, which have no row now
+    for incoming in ["Fortified Village", "Puppet Strings", "Selvala, Explorer Returned", "She-Hulk, Jade Defender"] {
+        assert!(have.iter().any(|v| v.as_str() == Some(incoming)), "{incoming} is ordered");
+    }
+    for cut in ["Temple Garden", "Patriar's Seal", "Selvala, Heart of the Wilds", "Loran of the Third Path"] {
+        assert!(!proxy.iter().any(|v| v.as_str() == Some(cut)), "{cut} left the deck");
     }
     assert!(
         !ownership["deck"]["captain_sisay"]["have"]

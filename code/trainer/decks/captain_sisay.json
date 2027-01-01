@@ -31,13 +31,13 @@
         "double": "Sisay finds both doublers, because they are legends.",
         "finish": "Natural Order puts Craterhoof Behemoth onto the battlefield.",
         "protect": "Sisay finds Shalai or Dragonlord Dromoka.",
-        "remove": "Sisay finds Loran or Umezawa's Jitte."
+        "remove": "Sisay finds She-Hulk or Umezawa's Jitte."
       }
     },
     {
       "id": "untap",
       "name": "Extra searches",
-      "what": "Elixir, Seal and Muse let Sisay search repeatedly.",
+      "what": "Elixir, Strings and Muse let Sisay search repeatedly.",
       "feeds": {
         "tutor": "Each untap lets Sisay search again.",
         "mana": "An untapped mana creature can tap for mana again."
@@ -154,7 +154,7 @@
       "role": "Taps to put any legendary card into your hand, turn after turn.",
       "partners": [
         "Thousand-Year Elixir",
-        "Patriar's Seal",
+        "Puppet Strings",
         "Reki, the History of Kamigawa"
       ],
       "bad": "She needs a turn before tapping unless Elixir is out, and she is an exposed 2/2.",
@@ -199,7 +199,7 @@
         "Elesh Norn, Mother of Machines"
       ],
       "bad": "If it leaves the battlefield, the exiled creature comes back.",
-      "without": "You lose creature-tutorable exile for non-Assassins; Loran, Sage and Witch still answer artifact or enchantment creatures."
+      "without": "You lose creature-tutorable exile for non-Assassins; She-Hulk, Sage and Witch still answer artifact or enchantment creatures."
     },
     {
       "name": "Aragorn and Arwen, Wed",
@@ -260,7 +260,7 @@
       "partners": [
         "Priest of Titania",
         "Elvish Archdruid",
-        "Loran of the Third Path"
+        "She-Hulk, Jade Defender"
       ],
       "bad": "It works only at sorcery speed, and the steps are fixed.",
       "without": "You lose a tutor that stays on the battlefield."
@@ -514,7 +514,7 @@
       "role": "Your enters triggers happen twice, and permanents entering trigger nothing for opponents.",
       "partners": [
         "Yoshimaru, Ever Faithful",
-        "Loran of the Third Path",
+        "Reclamation Sage",
         "Cathars' Crusade"
       ],
       "bad": "She does not double tokens from loyalty abilities or upkeep triggers.",
@@ -728,7 +728,7 @@
       "quiz": true,
       "role": "Gets a creature from library or graveyard. At X 10 or more, the whole board gets big and hasty.",
       "partners": [
-        "Selvala, Heart of the Wilds",
+        "Selvala, Explorer Returned",
         "Craterhoof Behemoth"
       ],
       "bad": "Without big mana it is only a tutor.",
@@ -784,7 +784,7 @@
       "role": "Draws when a nontoken creature enters with no matching name among your other creatures or creature cards in your graveyard.",
       "partners": [
         "Eternal Witness",
-        "Loran of the Third Path"
+        "Reclamation Sage"
       ],
       "bad": "Tokens draw nothing; the draw is mandatory, so count your remaining library.",
       "without": "Less card flow from your creatures."
@@ -870,25 +870,22 @@
       "without": "Fewer early Sisays."
     },
     {
-      "name": "Loran of the Third Path",
+      "name": "She-Hulk, Jade Defender",
       "qty": 1,
-      "cost": "{2}{W}",
-      "mv": 3.0,
-      "type": "Legendary Creature — Human Artificer",
-      "text": "Vigilance\nWhen Loran enters, destroy up to one target artifact or enchantment.\n{T}: You and target opponent each draw a card.",
+      "cost": "{3}{G}",
+      "mv": 4.0,
+      "type": "Legendary Creature — Gamma Hero",
+      "text": "Reach, trample\nPower-up — {4}{G}{G}: Destroy up to one target artifact or enchantment. Put a +1/+1 counter on She-Hulk. (Activate each power-up ability only once. Reduce the cost by her mana cost if she entered this turn.)",
       "job": "remove",
-      "also": [
-        "blink",
-        "flow"
-      ],
+      "also": [],
       "quiz": true,
-      "role": "Destroys up to one artifact or enchantment on entering; tapping her draws for you and one opponent.",
+      "role": "A 4/4 with reach and trample whose power-up destroys an artifact or enchantment: {1}{G} on the turn she enters, {4}{G}{G} later.",
       "partners": [
         "Captain Sisay",
-        "Elesh Norn, Mother of Machines"
+        "Natural Order"
       ],
-      "bad": "The draw helps an opponent too, and she cannot normally tap the turn she enters.",
-      "without": "Sisay loses a cheap creature answer for artifacts and enchantments; Sage and Witch remain."
+      "bad": "The power-up works only once, and costs six mana after the turn she enters.",
+      "without": "Sisay loses a creature answer for artifacts and enchantments; Sage and Witch remain."
     },
     {
       "name": "Minas Tirith",
@@ -1045,27 +1042,25 @@
       "without": "You lose your cheapest instant answer."
     },
     {
-      "name": "Patriar's Seal",
+      "name": "Puppet Strings",
       "qty": 1,
       "cost": "{3}",
       "mv": 3.0,
       "type": "Artifact",
-      "text": "{T}: Add one mana of any color.\n{1}, {T}: Untap target legendary creature you control.",
-      "job": "mana",
+      "text": "{2}, {T}: You may tap or untap target creature.",
+      "job": "untap",
       "also": [
         "flow",
-        "tutor",
-        "untap"
+        "tutor"
       ],
       "quiz": true,
-      "role": "Makes any colour, or pays {1} and taps to untap your legendary creature.",
+      "role": "Pays {2} and taps to untap Sisay for another search, or to tap a blocker or attacker.",
       "partners": [
         "Captain Sisay",
-        "Selvala, Heart of the Wilds",
         "Seedborn Muse"
       ],
-      "bad": "Untapping does not remove summoning sickness; it cannot also make mana while tapped for the untap.",
-      "without": "One fewer fixer and one fewer repeatable way to search again."
+      "bad": "It makes no mana, and untapping does not remove summoning sickness.",
+      "without": "One fewer repeatable way to search again."
     },
     {
       "name": "Priest of Titania",
@@ -1117,11 +1112,11 @@
       "quiz": true,
       "role": "Destroys an artifact or enchantment each time it enters.",
       "partners": [
-        "Loran of the Third Path",
+        "Elesh Norn, Mother of Machines",
         "Worldly Tutor"
       ],
       "bad": "With nothing to destroy it is a 2/1 Elf.",
-      "without": "You lose the green Elf answer. Loran and Witch can still clear artifacts and enchantments through blinks."
+      "without": "You lose the green Elf answer. Witch can still clear artifacts and enchantments through blinks, and She-Hulk once with her power-up."
     },
     {
       "name": "Reki, the History of Kamigawa",
@@ -1225,28 +1220,28 @@
         "Natural Order"
       ],
       "bad": "With nothing worth tapping it is a 2/4 for five.",
-      "without": "You lose untaps on opposing turns; Elixir and Seal can still add searches in a turn cycle."
+      "without": "You lose untaps on opposing turns; Elixir and Strings can still add searches in a turn cycle."
     },
     {
-      "name": "Selvala, Heart of the Wilds",
+      "name": "Selvala, Explorer Returned",
       "qty": 1,
-      "cost": "{1}{G}{G}",
+      "cost": "{1}{G}{W}",
       "mv": 3,
       "type": "Legendary Creature — Elf Scout",
-      "text": "Whenever another creature enters, its controller may draw a card if its power is greater than each other creature's power.\n{G}, {T}: Add X mana in any combination of colors, where X is the greatest power among creatures you control.",
+      "text": "Parley — {T}: Each player reveals the top card of their library. For each nonland card revealed this way, add {G} and you gain 1 life. Then each player draws a card. (Activate only as an instant.)",
       "job": "mana",
       "also": [
         "flow",
         "untap"
       ],
       "quiz": true,
-      "role": "Turns your biggest creature into that much mana, in any colours.",
+      "role": "Taps for {G} and 1 life for each nonland card on top of the libraries; then each player draws.",
       "partners": [
         "Thousand-Year Elixir",
-        "Dragonlord Dromoka"
+        "Seedborn Muse"
       ],
-      "bad": "With only small creatures it gains little, and opponents can draw from it too.",
-      "without": "Less coloured mana late, and one fewer legend for Sisay to find."
+      "bad": "The mana is green only and varies, and opponents draw too.",
+      "without": "One fewer mana source, and one fewer legend for Sisay to find."
     },
     {
       "name": "Shalai, Voice of Plenty",
@@ -1401,21 +1396,21 @@
       "without": "One fewer source that fixes both colours early."
     },
     {
-      "name": "Temple Garden",
+      "name": "Fortified Village",
       "qty": 1,
       "cost": "",
       "mv": 0,
-      "type": "Land — Forest Plains",
-      "text": "({T}: Add {G} or {W}.)\nAs this land enters, you may pay 2 life. If you don't, it enters tapped.",
+      "type": "Land",
+      "text": "As this land enters, you may reveal a Forest or Plains card from your hand. If you don't, this land enters tapped.\n{T}: Add {G} or {W}.",
       "job": "land",
       "also": [],
       "quiz": true,
-      "role": "A Forest Plains that makes either colour; untapped entry costs 2 life.",
+      "role": "Green or white, untapped when you can show a Forest or Plains card from hand.",
       "partners": [
-        "Castle Ardenvale",
-        "Sunpetal Grove"
+        "Forest",
+        "Plains"
       ],
-      "bad": "Entering untapped costs 2 life.",
+      "bad": "With no Forest or Plains card in hand it enters tapped.",
       "without": "One fewer green-white land."
     },
     {
@@ -1475,7 +1470,7 @@
       "role": "Sisay and mana creatures can activate immediately; {1}, {T} untaps a creature for another use.",
       "partners": [
         "Captain Sisay",
-        "Selvala, Heart of the Wilds"
+        "Selvala, Explorer Returned"
       ],
       "bad": "Does not let new creatures attack. No tutor in this list finds it.",
       "without": "You lose immediate creature abilities and one extra untap."
@@ -1570,10 +1565,10 @@
       "role": "Exiles all nonland permanents that are not legendary, including your own.",
       "partners": [
         "Captain Sisay",
-        "Loran of the Third Path",
+        "She-Hulk, Jade Defender",
         "Yoshimaru, Ever Faithful"
       ],
-      "bad": "Needs a legendary creature or planeswalker to cast; exiles your Elixir, Seal, Relic and disabling Auras too.",
+      "bad": "Needs a legendary creature or planeswalker to cast; exiles your Elixir, Strings, Relic and disabling Auras too.",
       "without": "You lose the searchable exile reset; Ultima and Sun's Champion still sweep more narrowly."
     },
     {
@@ -1715,7 +1710,7 @@
   "checklist": {
     "blue": [
       "Forest",
-      "Temple Garden",
+      "Fortified Village",
       "Command Tower",
       "Path of Ancestry",
       "Exotic Orchard",
@@ -1772,7 +1767,7 @@
       "label": "White source",
       "names": [
         "Plains",
-        "Temple Garden",
+        "Fortified Village",
         "Command Tower",
         "Path of Ancestry",
         "Exotic Orchard",
@@ -1786,9 +1781,7 @@
         "Witch Enchanter // Witch-Blessed Meadow",
         "Minas Tirith",
         "Paradise Druid",
-        "Selvala, Heart of the Wilds",
         "The Mind Stone",
-        "Patriar's Seal",
         "Relic of Legends"
       ]
     }
@@ -1895,7 +1888,7 @@
       "cards": [
         "Forest",
         "Priest of Titania",
-        "Selvala, Heart of the Wilds",
+        "Selvala, Explorer Returned",
         "Paradise Druid",
         "Elvish Archdruid",
         "Chord of Calling",
@@ -1943,7 +1936,7 @@
       "cards": [
         "Plains",
         "Plains",
-        "Temple Garden",
+        "Fortified Village",
         "Paradise Druid",
         "Shalai, Voice of Plenty",
         "Reclamation Sage",
@@ -2114,7 +2107,7 @@
         "question": "You want Elspeth, Storm Slayer on the battlefield this turn. What do you fetch?",
         "options": [
           "Three Tree City",
-          "Selvala, Heart of the Wilds",
+          "Selvala, Explorer Returned",
           "Black Panther, Wakandan King",
           "The Mind Stone"
         ],
@@ -2122,7 +2115,7 @@
         "ok": [],
         "why": "Play City naming Elf. Pay {2} and tap it: the three Elves provide three white mana, enough for Storm Slayer's {W}{W}.",
         "wrong": {
-          "Selvala, Heart of the Wilds": "She cannot tap this turn without haste.",
+          "Selvala, Explorer Returned": "She cannot tap this turn without haste.",
           "Black Panther, Wakandan King": "He makes no mana.",
           "The Mind Stone": "Casting it spends your existing white; it does not provide the two white needed together."
         },
@@ -2206,7 +2199,7 @@
         "options": [
           "Seedborn Muse",
           "Shalai, Voice of Plenty",
-          "Loran of the Third Path",
+          "Thalia, Heretic Cathar",
           "Umezawa's Jitte"
         ],
         "best": "Seedborn Muse",
@@ -2214,7 +2207,7 @@
         "why": "Muse is green and untaps Sisay and your mana during each other player's untap step.",
         "wrong": {
           "Shalai, Voice of Plenty": "Shalai is a white card; green in her ability gives identity, not green colour.",
-          "Loran of the Third Path": "Loran is white.",
+          "Thalia, Heretic Cathar": "Thalia is white.",
           "Umezawa's Jitte": "Jitte is not a creature."
         },
         "open": false,
@@ -2286,37 +2279,37 @@
         "situation": ""
       },
       {
-        "id": "m09",
+        "id": "m35",
         "board": [
           "Captain Sisay",
-          "Thousand-Year Elixir",
-          "Dragonlord Dromoka",
+          "Selvala, Explorer Returned",
           "Forest",
           "Forest",
           "Forest",
-          "Plains",
           "Plains"
         ],
-        "hand": [],
-        "mana": "One green now; at least four mana next turn.",
-        "tutor": "Worldly Tutor",
-        "question": "Which creature turns your five-power Dromoka into coloured mana?",
-        "options": [
-          "Selvala, Heart of the Wilds",
-          "Reclamation Sage",
-          "Craterhoof Behemoth",
-          "Reki, the History of Kamigawa"
+        "hand": [
+          "Dragonlord Dromoka"
         ],
-        "best": "Selvala, Heart of the Wilds",
+        "mana": "Four untapped lands, and an untapped Selvala.",
+        "tutor": "",
+        "question": "You expect two or more nonland cards on top of the four libraries. Can Selvala help cast Dromoka?",
+        "options": [
+          "Yes: tap her now and cast Dromoka in the same phase",
+          "Yes: tap her at the end of the last opponent's turn and cast Dromoka on yours",
+          "No: her mana cannot be spent on a legendary spell",
+          "No: Dromoka needs a second white source"
+        ],
+        "best": "Yes: tap her now and cast Dromoka in the same phase",
         "ok": [],
-        "why": "Selvala pays {G} and taps for five mana in any combination; Elixir permits the ability immediately.",
+        "why": "Each nonland card adds {G}, and the Plains pays {W}. The mana empties when the phase ends, so tap her in your main phase and cast at once. Every player draws a card too.",
         "wrong": {
-          "Reclamation Sage": "Removes a permanent, not a mana source.",
-          "Craterhoof Behemoth": "Costs eight and is a combat finisher.",
-          "Reki, the History of Kamigawa": "Draws for legendary casts, not mana."
+          "Yes: tap her at the end of the last opponent's turn and cast Dromoka on yours": "Unspent mana empties at the end of each step and phase.",
+          "No: her mana cannot be spent on a legendary spell": "Her mana has no spending limit; it is only always green.",
+          "No: Dromoka needs a second white source": "Dromoka costs {4}{G}{W}: one white is enough."
         },
         "open": false,
-        "situation": "End step before your turn; no answer is needed."
+        "situation": "Your main phase. Selvala has been out since your last turn."
       },
       {
         "id": "m10",
@@ -2403,18 +2396,18 @@
         "tutor": "Chord of Calling",
         "question": "Which missing creature can Chord put straight onto the battlefield for mana?",
         "options": [
-          "Selvala, Heart of the Wilds",
+          "Selvala, Explorer Returned",
           "Craterhoof Behemoth",
           "Reki, the History of Kamigawa",
-          "Loran of the Third Path"
+          "She-Hulk, Jade Defender"
         ],
-        "best": "Selvala, Heart of the Wilds",
+        "best": "Selvala, Explorer Returned",
         "ok": [],
-        "why": "X = 3 costs six. Three green creatures can convoke the green pips; the remaining sources cover the generic cost. Dromoka keeps Selvala's output at five.",
+        "why": "X = 3 costs six. Three green creatures can convoke the green pips; the remaining sources cover the generic cost. Selvala then makes green mana for each nonland card revealed.",
         "wrong": {
           "Craterhoof Behemoth": "X = 8 costs eleven, beyond these resources.",
           "Reki, the History of Kamigawa": "A draw payoff, not the missing mana producer.",
-          "Loran of the Third Path": "An answer, not the missing mana producer."
+          "She-Hulk, Jade Defender": "An answer, not the missing mana producer."
         },
         "open": false,
         "situation": "End step before your turn. No immediate removal target; no mandatory draw engine is out."
@@ -2423,7 +2416,7 @@
         "id": "m13",
         "board": [
           "Mirri, Weatherlight Duelist",
-          "Selvala, Heart of the Wilds",
+          "Selvala, Explorer Returned",
           "Llanowar Elves",
           "Elvish Mystic",
           "Forest",
@@ -2437,7 +2430,7 @@
         "question": "You cast Chord of Calling with X = 3. What do you get?",
         "options": [
           "Reclamation Sage",
-          "Loran of the Third Path",
+          "She-Hulk, Jade Defender",
           "Eternal Witness",
           "Shalai, Voice of Plenty"
         ],
@@ -2447,7 +2440,7 @@
         "wrong": {
           "Shalai, Voice of Plenty": "She is in your graveyard. Chord searches only your library, and her mana value is above 3.",
           "Reclamation Sage": "There is nothing you need to destroy, and Shalai stays dead.",
-          "Loran of the Third Path": "An answer does not return Shalai from the graveyard."
+          "She-Hulk, Jade Defender": "Her mana value is 4, above X."
         },
         "open": false,
         "situation": "Shalai was destroyed and is in your graveyard. It is an opponent's end step."
@@ -2455,7 +2448,7 @@
       {
         "id": "m14",
         "board": [
-          "Selvala, Heart of the Wilds",
+          "Selvala, Explorer Returned",
           "Thousand-Year Elixir",
           "Dragonlord Dromoka",
           "Forest",
@@ -2487,29 +2480,29 @@
         "situation": "Sisay is unavailable and there is no opposing artifact or enchantment that needs removal."
       },
       {
-        "id": "m15",
+        "id": "m36",
         "board": [
           "Captain Sisay",
-          "Patriar's Seal",
+          "Puppet Strings",
           "Forest",
           "Forest",
           "Plains"
         ],
         "hand": [],
-        "mana": "Seal untapped, Sisay tapped, one mana available.",
+        "mana": "Puppet Strings untapped, Sisay tapped, two mana available.",
         "tutor": "",
         "question": "How do you get another search this turn?",
         "options": [
-          "Pay {1} and tap Seal to untap Sisay",
-          "Tap Seal for mana, then use the same Seal to untap Sisay",
+          "Pay {2} and tap Puppet Strings to untap Sisay",
+          "Pay {1} and tap Puppet Strings to untap Sisay",
           "Blink Sisay without Elixir",
           "Cast a legendary land"
         ],
-        "best": "Pay {1} and tap Seal to untap Sisay",
+        "best": "Pay {2} and tap Puppet Strings to untap Sisay",
         "ok": [],
-        "why": "The Seal ability untaps a legendary creature. Sisay was controlled since your turn began, so she can search again.",
+        "why": "Puppet Strings untaps a creature. Sisay was controlled since your turn began, so she can search again.",
         "wrong": {
-          "Tap Seal for mana, then use the same Seal to untap Sisay": "Both abilities require tapping the Seal.",
+          "Pay {1} and tap Puppet Strings to untap Sisay": "The ability costs {2}.",
           "Blink Sisay without Elixir": "A blinked Sisay is summoning sick.",
           "Cast a legendary land": "Lands are played, not cast, and do not untap Sisay."
         },
@@ -2566,15 +2559,15 @@
         "question": "You sacrifice Elvish Archdruid. Which creature can Pod find?",
         "options": [
           "Shalai, Voice of Plenty",
-          "Selvala, Heart of the Wilds",
+          "Selvala, Explorer Returned",
           "Seedborn Muse",
           "Yoshimaru, Ever Faithful"
         ],
         "best": "Shalai, Voice of Plenty",
         "ok": [],
-        "why": "Pod finds mana value exactly one greater: Archdruid is three, Shalai four. Shalai protects Sisay and can raise persistent power for Selvala later.",
+        "why": "Pod finds mana value exactly one greater: Archdruid is three, Shalai four. Shalai protects Sisay and can put +1/+1 counters on your creatures later.",
         "wrong": {
-          "Selvala, Heart of the Wilds": "Mana value three, not four.",
+          "Selvala, Explorer Returned": "Mana value three, not four.",
           "Seedborn Muse": "Mana value five, not four.",
           "Yoshimaru, Ever Faithful": "Mana value one, not four."
         },
@@ -2594,7 +2587,7 @@
           "Plains"
         ],
         "hand": [
-          "Loran of the Third Path"
+          "Reclamation Sage"
         ],
         "mana": "Five mana, including white.",
         "tutor": "Captain Sisay",
@@ -2607,7 +2600,7 @@
         ],
         "best": "Elesh Norn, Mother of Machines",
         "ok": [],
-        "why": "Norn stops permanents entering from triggering opposing permanents, and doubles your Loran, Yoshimaru and Crusade enters triggers.",
+        "why": "Norn stops permanents entering from triggering opposing permanents, and doubles your Reclamation Sage, Yoshimaru and Crusade enters triggers.",
         "wrong": {
           "Elspeth, Storm Slayer": "Token doubling does not stop their enters triggers.",
           "Karn, Scion of Urza": "Gives you cards but does not stop their triggers.",
@@ -2698,7 +2691,7 @@
         ],
         "hand": [
           "Overwhelming Stampede",
-          "Selvala, Heart of the Wilds",
+          "Selvala, Explorer Returned",
           "Thousand-Year Elixir"
         ],
         "mana": "Eight available mana, including Halfling.",
@@ -2831,7 +2824,7 @@
           "Captain Sisay",
           "Yoshimaru, Ever Faithful",
           "Reki, the History of Kamigawa",
-          "Loran of the Third Path",
+          "She-Hulk, Jade Defender",
           "Forest",
           "Forest",
           "Plains"
@@ -2866,7 +2859,7 @@
           "Yoshimaru, Ever Faithful",
           "Reki, the History of Kamigawa",
           "Thousand-Year Elixir",
-          "Patriar's Seal",
+          "Puppet Strings",
           "Relic of Legends",
           "Darksteel Mutation",
           "Forest",
@@ -2884,15 +2877,15 @@
         "options": [
           "Yoshimaru, Ever Faithful",
           "Thousand-Year Elixir",
-          "Patriar's Seal",
+          "Puppet Strings",
           "Darksteel Mutation"
         ],
         "best": "Yoshimaru, Ever Faithful",
         "ok": [],
-        "why": "Ruinous Blast exiles nonland permanents that are not legendary. Yoshimaru, Reki, Sisay and lands survive. Elixir, Seal, Relic and Mutation are exiled.",
+        "why": "Ruinous Blast exiles nonland permanents that are not legendary. Yoshimaru, Reki, Sisay and lands survive. Elixir, Strings, Relic and Mutation are exiled.",
         "wrong": {
           "Thousand-Year Elixir": "It is nonlegendary and not a land.",
-          "Patriar's Seal": "It is nonlegendary and not a land.",
+          "Puppet Strings": "It is nonlegendary and not a land.",
           "Darksteel Mutation": "Your Aura is nonlegendary; exiling it frees the enchanted legendary commander."
         },
         "open": false,
@@ -2903,9 +2896,11 @@
         "board": [
           "Captain Sisay",
           "Shalai, Voice of Plenty",
-          "Selvala, Heart of the Wilds",
-          "Thousand-Year Elixir",
           "Dragonlord Dromoka",
+          "Llanowar Elves",
+          "Elvish Mystic",
+          "Elvish Archdruid",
+          "Priest of Titania",
           "Forest",
           "Forest",
           "Plains"
@@ -2913,7 +2908,7 @@
         "hand": [
           "Finale of Devastation"
         ],
-        "mana": "Twelve mana available, including {G}{G}, from the mana creatures and Elixir untap.",
+        "mana": "Twelve mana available, including {G}{G}, from your lands and Elves.",
         "tutor": "",
         "question": "Before combat, how do you turn Finale into a same-turn attack?",
         "options": [

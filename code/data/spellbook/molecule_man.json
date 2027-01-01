@@ -1,12 +1,12 @@
 {
   "source": "Commander Spellbook (https://commanderspellbook.com), find-my-combos API (https://backend.commanderspellbook.com/find-my-combos)",
   "credit": "Combo data by Commander Spellbook, https://commanderspellbook.com. Commander Spellbook is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy.",
-  "fetched": "2026-12-31",
+  "fetched": "2027-01-01",
   "deck": "molecule_man",
   "commanders": [
     "Molecule Man"
   ],
-  "request_sha256": "ac8fbe7263f5338756ed2b706a57e459aa292b9ae78a4535aadf9243d7cdbc1c",
+  "request_sha256": "0b765ac92603dce20d986273d3fcfbb6d156e937ebe9f6600c05463dba23bd75",
   "identity": "C",
   "included": [
     {
@@ -33,7 +33,7 @@
       "mana": "",
       "bracket": null,
       "legal": true,
-      "popularity": 71303
+      "popularity": 71409
     },
     {
       "id": "4131-4235",
@@ -59,7 +59,7 @@
       "mana": "{2}",
       "bracket": null,
       "legal": true,
-      "popularity": 56934
+      "popularity": 56993
     },
     {
       "id": "985-5078-5705",
@@ -92,7 +92,7 @@
       "mana": "{1}",
       "bracket": null,
       "legal": true,
-      "popularity": 29274
+      "popularity": 29352
     },
     {
       "id": "985-2604-5078",
@@ -124,7 +124,7 @@
       "mana": "",
       "bracket": null,
       "legal": true,
-      "popularity": 25238
+      "popularity": 25308
     },
     {
       "id": "5078-5642-5705",
@@ -157,7 +157,7 @@
       "mana": "{1}",
       "bracket": null,
       "legal": true,
-      "popularity": 18771
+      "popularity": 18826
     },
     {
       "id": "2604-5078-5642",
@@ -189,7 +189,7 @@
       "mana": "",
       "bracket": null,
       "legal": true,
-      "popularity": 17772
+      "popularity": 17828
     },
     {
       "id": "2585-4235-4547",
@@ -221,7 +221,7 @@
       "mana": "{2}",
       "bracket": null,
       "legal": true,
-      "popularity": 8322
+      "popularity": 8339
     },
     {
       "id": "2034-2143",
@@ -245,7 +245,7 @@
       "mana": "{4}",
       "bracket": null,
       "legal": true,
-      "popularity": 1347
+      "popularity": 1348
     }
   ],
   "included_by_changing_commanders": [],
@@ -280,7 +280,7 @@
       "mana": "",
       "bracket": null,
       "legal": true,
-      "popularity": 64032,
+      "popularity": 64199,
       "missing": [
         "Foundry Inspector"
       ]
@@ -315,7 +315,7 @@
       "mana": "",
       "bracket": null,
       "legal": true,
-      "popularity": 41266,
+      "popularity": 41373,
       "missing": [
         "Cloud Key"
       ]
@@ -350,7 +350,7 @@
       "mana": "",
       "bracket": null,
       "legal": true,
-      "popularity": 26834,
+      "popularity": 26889,
       "missing": [
         "Jhoira's Familiar"
       ]
@@ -379,7 +379,7 @@
       "mana": "",
       "bracket": null,
       "legal": true,
-      "popularity": 20220,
+      "popularity": 20250,
       "missing": [
         "Cybermen Squadron"
       ]
@@ -414,7 +414,7 @@
       "mana": "",
       "bracket": null,
       "legal": true,
-      "popularity": 14772,
+      "popularity": 14809,
       "missing": [
         "Semblance Anvil"
       ]
@@ -447,7 +447,7 @@
       "mana": "",
       "bracket": null,
       "legal": true,
-      "popularity": 13051,
+      "popularity": 13073,
       "missing": [
         "Staff of Domination"
       ]
@@ -483,7 +483,7 @@
       "mana": "",
       "bracket": null,
       "legal": true,
-      "popularity": 12840,
+      "popularity": 12859,
       "missing": [
         "Voltaic Key"
       ]
@@ -518,7 +518,7 @@
       "mana": "",
       "bracket": null,
       "legal": true,
-      "popularity": 11340,
+      "popularity": 11377,
       "missing": [
         "Foundry Inspector"
       ]
@@ -560,7 +560,7 @@
       "mana": "",
       "bracket": null,
       "legal": true,
-      "popularity": 10694,
+      "popularity": 10714,
       "missing": [
         "Voltaic Key"
       ]
@@ -589,7 +589,7 @@
       "mana": "",
       "bracket": null,
       "legal": true,
-      "popularity": 10510,
+      "popularity": 10516,
       "missing": [
         "Mesmeric Orb"
       ]
@@ -624,7 +624,7 @@
       "mana": "",
       "bracket": null,
       "legal": true,
-      "popularity": 9665,
+      "popularity": 9677,
       "missing": [
         "Helm of Awakening"
       ]
@@ -660,7 +660,7 @@
       "mana": "",
       "bracket": null,
       "legal": true,
-      "popularity": 9465,
+      "popularity": 9478,
       "missing": [
         "Voltaic Key"
       ]
@@ -695,7 +695,7 @@
       "mana": "",
       "bracket": null,
       "legal": true,
-      "popularity": 8559,
+      "popularity": 8588,
       "missing": [
         "Cloud Key"
       ]
@@ -737,7 +737,7 @@
       "mana": "",
       "bracket": null,
       "legal": true,
-      "popularity": 7946,
+      "popularity": 7957,
       "missing": [
         "Voltaic Key"
       ]
@@ -772,7 +772,7 @@
       "mana": "",
       "bracket": null,
       "legal": true,
-      "popularity": 7711,
+      "popularity": 7734,
       "missing": [
         "Jhoira's Familiar"
       ]
@@ -807,7 +807,7 @@
       "mana": "",
       "bracket": null,
       "legal": true,
-      "popularity": 5536,
+      "popularity": 5546,
       "missing": [
         "The Immortal Sun"
       ]
@@ -836,7 +836,7 @@
       "mana": "",
       "bracket": null,
       "legal": true,
-      "popularity": 5021,
+      "popularity": 5027,
       "missing": [
         "Blade of Selves"
       ]
@@ -871,7 +871,7 @@
       "mana": "",
       "bracket": null,
       "legal": true,
-      "popularity": 4447,
+      "popularity": 4461,
       "missing": [
         "Semblance Anvil"
       ]
@@ -900,7 +900,7 @@
       "mana": "",
       "bracket": null,
       "legal": true,
-      "popularity": 4212,
+      "popularity": 4221,
       "missing": [
         "Voltaic Construct"
       ]
@@ -931,7 +931,7 @@
       "mana": "{5}",
       "bracket": null,
       "legal": true,
-      "popularity": 3379,
+      "popularity": 3395,
       "missing": [
         "Chrome Dome"
       ]
@@ -966,7 +966,7 @@
       "mana": "",
       "bracket": null,
       "legal": true,
-      "popularity": 2826,
+      "popularity": 2831,
       "missing": [
         "The Immortal Sun"
       ]
@@ -995,7 +995,7 @@
       "mana": "",
       "bracket": null,
       "legal": true,
-      "popularity": 1618,
+      "popularity": 1619,
       "missing": [
         "Crackdown Construct"
       ]
@@ -1026,7 +1026,7 @@
       "mana": "",
       "bracket": null,
       "legal": true,
-      "popularity": 1599,
+      "popularity": 1597,
       "missing": [
         "Umbral Mantle"
       ]
@@ -1061,7 +1061,7 @@
       "mana": "",
       "bracket": null,
       "legal": true,
-      "popularity": 1462,
+      "popularity": 1465,
       "missing": [
         "Helm of Awakening"
       ]
@@ -1091,7 +1091,7 @@
       "mana": "",
       "bracket": null,
       "legal": true,
-      "popularity": 1084,
+      "popularity": 1083,
       "missing": [
         "Cogwork Assembler"
       ]
@@ -1118,7 +1118,7 @@
       "mana": "",
       "bracket": null,
       "legal": true,
-      "popularity": 577,
+      "popularity": 576,
       "missing": [
         "Thornbite Staff"
       ]
@@ -1145,7 +1145,7 @@
       "mana": "{4} each turn",
       "bracket": null,
       "legal": true,
-      "popularity": 371,
+      "popularity": 372,
       "missing": [
         "Umbilicus"
       ]
@@ -1172,7 +1172,7 @@
       "mana": "{4} each turn",
       "bracket": null,
       "legal": true,
-      "popularity": 331,
+      "popularity": 332,
       "missing": [
         "Blood Clock"
       ]
@@ -1202,7 +1202,7 @@
       "mana": "",
       "bracket": null,
       "legal": true,
-      "popularity": 317,
+      "popularity": 318,
       "missing": [
         "Sword of the Paruns"
       ]
@@ -1264,7 +1264,7 @@
       "mana": "",
       "bracket": null,
       "legal": true,
-      "popularity": 261,
+      "popularity": 260,
       "missing": [
         "Oathkeeper, Takeno's Daisho"
       ]
@@ -1291,7 +1291,7 @@
       "mana": "{4}",
       "bracket": null,
       "legal": true,
-      "popularity": 228,
+      "popularity": 227,
       "missing": [
         "Illusionist's Bracers"
       ]

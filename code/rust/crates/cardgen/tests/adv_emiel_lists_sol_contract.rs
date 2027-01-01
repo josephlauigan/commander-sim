@@ -131,6 +131,13 @@ const KARN_PAIRS: &[(&str, &str)] = &[("Mondrak, Glory Dominus", "Karn, Scion of
 const WED_PAIRS: &[(&str, &str)] = &[("Heroes' Podium", "Aragorn and Arwen, Wed")];
 // 2026-12-29 (JD): Mask of Memory (JD's copy) for the Sword (a proxy).
 const MASK_PAIRS: &[(&str, &str)] = &[("Sword of Forge and Frontier", "Mask of Memory")];
+// 2026-12-31 (JD): four cheap real cards (ordered) for four proxies, applied last.
+const CHEAP_PAIRS: &[(&str, &str)] = &[
+    ("Temple Garden", "Fortified Village"),
+    ("Patriar's Seal", "Puppet Strings"),
+    ("Selvala, Heart of the Wilds", "Selvala, Explorer Returned"),
+    ("Loran of the Third Path", "She-Hulk, Jade Defender"),
+];
 // Relic of Legends is JD's copy from JD's tagged list of 2026-12-27.
 // Flowering of the White Tree since 2026-12-29 (JD is getting it); Thalia and Urza's Ruinous Blast since 2026-12-31 (Getting).
 const LEGEND_OWNED: &[&str] = &[
@@ -140,6 +147,8 @@ const LEGEND_OWNED: &[&str] = &[
     "Flowering of the White Tree",
     "Thalia, Heretic Cathar",
     "Urza's Ruinous Blast",
+    // ordered 2026-12-31
+    "Shalai, Voice of Plenty",
 ];
 
 // The approved baseline, frozen from 7824f7a8:data/decks.json, not the PR's retired copy or regenerated fixture.
@@ -344,6 +353,10 @@ fn live_list_is_exactly_the_approved_pairs_placements_faster_package_commander_c
         assert_eq!(expected.remove(out), Some(1), "2026-12-29 cut {out}");
         assert_eq!(expected.insert(incoming, 1), None, "2026-12-29 card {incoming}");
     }
+    for &(out, incoming) in CHEAP_PAIRS {
+        assert_eq!(expected.remove(out), Some(1), "2026-12-31 cut {out}");
+        assert_eq!(expected.insert(incoming, 1), None, "2026-12-31 card {incoming}");
+    }
     assert_eq!(counts(d.cards.iter().map(String::as_str)), expected);
     assert_eq!(d.cards.len(), 100);
     // Captain Sisay is the commander; Mask of Memory (after the Sword) occupies the former blink-engine slot
@@ -369,6 +382,7 @@ fn incoming_cards_are_legal_in_wg_and_only_basics_repeat() {
         .chain(SWORD_PAIRS)
         .chain(WED_PAIRS)
         .chain(MASK_PAIRS)
+        .chain(CHEAP_PAIRS)
     {
         let r = &c[name.to_lowercase()];
         assert_eq!(r["legalities"]["commander"], "legal", "{name}");
@@ -473,7 +487,7 @@ fn incoming_ownership_is_provisional_proxy_and_printings_name_only_current_cards
     // 2026-12-20 (Captain Sisay): JD said every incoming card is a proxy (not provisional); Emiel the Blessed stays his copy;
     // the eight cut cards have no row now (five were his copies, no spares file)
     assert_eq!(recorded.get("Captain Sisay"), Some(&"have"));
-    for n in ["Elspeth, Storm Slayer", "Selvala, Heart of the Wilds", "Three Tree City"] {
+    for n in ["Elspeth, Storm Slayer", "Three Tree City"] {
         assert_eq!(recorded.get(n), Some(&"proxy"), "{n}");
     }
     // 2026-12-24: Master Chef (a proxy) has no row now
@@ -500,7 +514,7 @@ fn incoming_ownership_is_provisional_proxy_and_printings_name_only_current_cards
     // (2026-12-29: one of them, Heroes' Podium, left for Aragorn and Arwen, Wed, checked below)
     for &(out, incoming) in LEGEND_PAIRS {
         let want = if LEGEND_OWNED.contains(&incoming) { "have" } else { "proxy" };
-        if !WED_PAIRS.iter().any(|&(o, _)| o == incoming) {
+        if !WED_PAIRS.iter().chain(CHEAP_PAIRS).any(|&(o, _)| o == incoming) {
             assert_eq!(recorded.get(incoming), Some(&want), "{incoming}");
         }
         if out != "Plains" {
@@ -513,6 +527,11 @@ fn incoming_ownership_is_provisional_proxy_and_printings_name_only_current_cards
         assert_eq!(recorded.get(out), None, "{out} left the list");
     }
     for &(out, _) in SISAY_PAIRS {
+        assert_eq!(recorded.get(out), None, "{out} left the list");
+    }
+    // 2026-12-31: the four incoming cards are ordered (`have`); the proxies they replace have no row
+    for &(out, incoming) in CHEAP_PAIRS {
+        assert_eq!(recorded.get(incoming), Some(&"have"), "{incoming}");
         assert_eq!(recorded.get(out), None, "{out} left the list");
     }
     // the reshuffle's placements (2026-12-11): the three incoming cards are his copies, and Akroma's Will, the same card
@@ -563,7 +582,7 @@ fn findings_do_not_count_non_mana_elves_as_mana_creatures() {
         "Elvish Mystic",
         "Llanowar Elves",
         "Delighted Halfling",
-        "Selvala, Heart of the Wilds",
+        "Selvala, Explorer Returned",
         "Paradise Druid",
         "Faeburrow Elder",
         "Priest of Titania",

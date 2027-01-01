@@ -536,7 +536,7 @@ const REVIEWED = [
   ['retired_lurrus_edicts', '!keep', 'Massacre Wurm', 'Final Parting', 'The Masamune', 'Plaguecrafter', 'Sol Ring', 'Ash Barrens', 'Feed the Swarm'],
   ['retired_lurrus_edicts', '!ship', 'Reanimate', 'Entomb', 'Toxic Deluge', 'Sign in Blood', 'Swamp', 'Diabolic Intent', 'Priest of Forgotten Gods'],
   ['captain_sisay', 'ship', 'Elven Chorus', 'Heroic Intervention', 'Llanowar Elves', 'Delighted Halfling', 'Reki, the History of Kamigawa', 'Plains', 'Talisman of Unity'],
-  ['captain_sisay', '!ship', 'Restoration Angel', "Akroma's Will", "Patriar's Seal", 'Forest', 'Witch Enchanter // Witch-Blessed Meadow', 'Sol Ring', 'Thousand-Year Elixir'],
+  ['captain_sisay', '!ship', 'Restoration Angel', "Akroma's Will", 'Puppet Strings', 'Forest', 'Witch Enchanter // Witch-Blessed Meadow', 'Sol Ring', 'Thousand-Year Elixir'],
   ['captain_sisay', '!keep', 'Llanowar Elves', 'Path to Exile', 'Heroic Intervention', 'Darksteel Mutation', 'Thousand-Year Elixir', 'Forest', "Karn's Bastion"],
   ['molecule_man', 'ship', 'Ugin, the Spirit Dragon', 'Endbringer', "Ulamog's Crusher", 'It That Heralds the End', 'Thought Vessel', 'Dark Depths', 'Grim Monolith'],
   ['molecule_man', 'ship', 'Wastes', 'Mind Stone', 'Thought Vessel', 'Scroll Rack', 'Ulamog, the Infinite Gyre', 'Kozilek, Butcher of Truth', 'Desolation Twin'],
