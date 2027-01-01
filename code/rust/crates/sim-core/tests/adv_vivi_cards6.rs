@@ -433,7 +433,7 @@ fn replay_eight_of_the_authors_differing_games() {
     for (job, seed, keys) in [
         (27, 4, ["captain_sisay", "yuriko", "chulane", "edgar"]),
         (47, 8, ["jin_gitaxias_retired", "yawgmoth", "zur-esper", "kinnan"]),
-        (49, 2, ["lurrus", "korvold", "marwyn", "tergrid"]),
+        (49, 2, ["lurrus", "garth", "marwyn", "tergrid"]),
         (82, 3, ["molecule_man", "prosper", "yuriko", "chulane"]),
         (115, 4, ["tymna_esior", "zur-esper", "kinnan", "miirym"]),
         (120, 1, ["tymna_esior", "kinnan", "kraum-tymna", "rograkh-silas"]),

@@ -14,7 +14,7 @@ pub const FILES: [(&str, &str, &str); 7] = [
     ("molecule_man", "JD", "molecule_man_eldrazi.md"),
     ("noctis", "JD", "noctis_artifact_recursion.md"),
     ("tymna_esior", "JD", "tymna_esior_replenish.md"),
-    ("korvold", "JD", "korvold_treasure_hoard.md"),
+    ("garth", "JD", "garth_treasure_blink.md"),
     ("lurrus", "JD", "lurrus_aristocrats.md"),
     ("captain_sisay", "JD", "captain_sisay_legends.md"),
     ("vren", "JD", "vren_gift_and_switch.md"),
@@ -22,7 +22,7 @@ pub const FILES: [(&str, &str, &str); 7] = [
 
 /// compare.KEYS / poolmode.MINE: your decks, in the order --all-decks runs them
 pub const MINE: [&str; 7] =
-    ["molecule_man", "noctis", "tymna_esior", "korvold", "lurrus", "captain_sisay", "vren"];
+    ["molecule_man", "noctis", "tymna_esior", "garth", "lurrus", "captain_sisay", "vren"];
 
 pub const TIERS: [&str; 7] = ["t0", "t1", "t2", "t3", "t4", "t5", "t6"];
 
@@ -243,8 +243,8 @@ pub fn refused_key(key: &str) -> Option<&'static str> {
         "arzakon" => Some(
             "deck key arzakon was retired: the deck was broken up on 2026-12-30 and its cards went to the Korvold and Vren decks (its list is the test seat arzakon_retired); commander-sim --help lists the live decks under --deck",
         ),
-        "garth" => Some(
-            "deck key garth was renamed to arzakon, and that deck was broken up on 2026-12-30 (its last list is the test seat arzakon_retired); commander-sim --help lists the live decks under --deck",
+        "korvold" => Some(
+            "deck key korvold was renamed to garth on 2027-01-01 (the deck's commander is now Garth One-Eye); use --deck garth",
         ),
         "emet_selch" => Some(
             "deck key emet_selch was renamed to noctis on 2026-12-17 (the deck's commander is now Noctis, Prince of Lucis); use --deck noctis",
@@ -282,14 +282,15 @@ mod tests {
         }
         assert_eq!(refused_key("jin_gitaxias_retired"), None);
         assert_eq!(refused_key("karn_gilded"), None);
-        for key in ["loot", "zirda", "scion", "urdragon", "arzakon", "garth"] {
+        for key in ["loot", "zirda", "scion", "urdragon", "arzakon"] {
             let message = refused_key(key).unwrap();
             assert!(message.contains("broken up on 2026-12-30"), "{message}");
             assert!(!message.contains("use --deck"), "{message}");
         }
         assert_eq!(refused_key("loot_retired"), None);
         assert_eq!(refused_key("arzakon_retired"), None);
-        assert_eq!(refused_key("korvold"), None);
+        assert!(refused_key("korvold").unwrap().contains("use --deck garth"));
+        assert_eq!(refused_key("garth"), None);
         assert_eq!(refused_key("vren"), None);
         assert_eq!(refused_key("scion_dragons_retired"), None);
         for key in ["bontu", "mikaeus"] {

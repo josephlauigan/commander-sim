@@ -156,11 +156,11 @@ fn validate_fails_on_a_guide_with_history() {
     let (ok, said) = validate(&root);
     assert!(ok && said.contains("all decks passed"), "{said}");
 
-    let guide = root.join("decklists/JD/korvold_treasure_hoard.md");
+    let guide = root.join("decklists/JD/garth_treasure_blink.md");
     let at = append(&guide);
     let (ok, said) = validate(&root);
     assert!(!ok, "{said}");
-    assert!(said.contains("ERR guide decklists/JD/korvold_treasure_hoard.md"), "{said}");
+    assert!(said.contains("ERR guide decklists/JD/garth_treasure_blink.md"), "{said}");
     assert!(said.contains(&format!("line {at}: \"2026-12-20\"")), "{said}");
     assert!(said.contains(&format!("line {at}: \"Artifact => Muddle\"")), "{said}");
     assert!(said.contains("move it to decklists/CHANGELOG.md"), "{said}");

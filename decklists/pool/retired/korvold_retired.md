@@ -1,3 +1,5 @@
+> **Retired 2027-01-01:** replaced by the Garth One-Eye deck (`decklists/JD/garth_treasure_blink.md`, `decklists/CHANGELOG.md`). This list is kept for the record; it is not simulated and is not a test seat.
+
 # Korvold, Fae-Cursed King — Treasure Hoard (Bracket 4)
 
 A black-red-green deck that makes Treasures, spends them, and is paid each time. Korvold draws a card and grows for every permanent you sacrifice, and Pirates, Dragons and Goblins keep the Treasures coming.

@@ -337,56 +337,56 @@ mod tests {
         assert!(e.contains("two commanders") && e.contains("Esior, Wardwing Familiar"), "{e}");
     }
 
-    /// A current single-commander deck (Korvold, B/R/G); partner replacement is checked separately.
+    /// A current single-commander deck (Garth, five colours); partner replacement is checked separately.
     #[test]
     fn check_refuses_a_wrong_old_commander_and_an_unknown_or_illegal_new_one() {
         let s = sim();
-        let k = "Korvold, Fae-Cursed King";
-        let e = check(&s, "korvold", "Sheoldred, the Apocalypse", "Ziatora, the Incinerator", &[]).unwrap_err();
-        assert!(e.contains(k) && e.contains("is not korvold's commander"), "{e}");
-        let e = check(&s, "korvold", k, "No Such Card", &[]).unwrap_err();
+        let k = "Garth One-Eye";
+        let e = check(&s, "garth", "Sheoldred, the Apocalypse", "Sisay, Weatherlight Captain", &[]).unwrap_err();
+        assert!(e.contains(k) && e.contains("is not garth's commander"), "{e}");
+        let e = check(&s, "garth", k, "No Such Card", &[]).unwrap_err();
         assert!(e.contains("not in the engine's card data"), "{e}");
         // not a legendary creature
-        let e = check(&s, "korvold", k, "Swiftfoot Boots", &[]).unwrap_err();
+        let e = check(&s, "garth", k, "Swiftfoot Boots", &[]).unwrap_err();
         assert!(e.contains("is not a legendary creature"), "{e}");
         // Atraxa is WUBG: the red cards of the list are outside her identity
-        let e = check(&s, "korvold", k, "Atraxa, Praetors' Voice", &[]).unwrap_err();
+        let e = check(&s, "garth", k, "Atraxa, Praetors' Voice", &[]).unwrap_err();
         assert!(e.contains("outside colour identity"), "{e}");
         // a commander already in the 99
-        let card = s.mine["korvold"].iter().find(|c| *c != k && c.as_str() != "Sol Ring").unwrap().clone();
-        let e = check(&s, "korvold", k, &card, &[]).unwrap_err();
+        let card = s.mine["garth"].iter().find(|c| *c != k && c.as_str() != "Sol Ring").unwrap().clone();
+        let e = check(&s, "garth", k, &card, &[]).unwrap_err();
         assert!(e.contains("already in the 99") || e.contains("not legal"), "{e}");
     }
 
     #[test]
     fn check_accepts_a_legal_commander_and_combines_with_swaps() {
         let s = sim();
-        let k = "Korvold, Fae-Cursed King";
-        let base = &s.mine["korvold"];
-        let var = check(&s, "korvold", k, "Ziatora, the Incinerator", &[]).unwrap();
+        let k = "Garth One-Eye";
+        let base = &s.mine["garth"];
+        let var = check(&s, "garth", k, "Sisay, Weatherlight Captain", &[]).unwrap();
         let ci = base.iter().position(|c| c == k).unwrap();
-        assert_eq!(var[ci], "Ziatora, the Incinerator");
+        assert_eq!(var[ci], "Sisay, Weatherlight Captain");
         assert!(base.iter().zip(&var).enumerate().all(|(i, (b, v))| i == ci || b == v));
         // a swap whose card in is the old commander, applied to the 99 of the variant
         let out = base.iter().find(|c| c.as_str() != k && !s.engine.db.get(s.engine.db.id(c).unwrap()).land).unwrap();
         let swaps = pairs(&[(out, k)]);
-        let var = check(&s, "korvold", k, "Ziatora, the Incinerator", &swaps).unwrap();
+        let var = check(&s, "garth", k, "Sisay, Weatherlight Captain", &swaps).unwrap();
         let j = base.iter().position(|c| c == out).unwrap();
-        assert_eq!((var[ci].as_str(), var[j].as_str()), ("Ziatora, the Incinerator", k));
+        assert_eq!((var[ci].as_str(), var[j].as_str()), ("Sisay, Weatherlight Captain", k));
         // Mirkwood Bats is a card of the 99, so a plain swap of it is legal next to the commander change
         let swaps = pairs(&[("Mirkwood Bats", "Swiftfoot Boots")]);
-        let var = check(&s, "korvold", k, "Ziatora, the Incinerator", &swaps).unwrap();
+        let var = check(&s, "garth", k, "Sisay, Weatherlight Captain", &swaps).unwrap();
         let j = base.iter().position(|c| c == "Mirkwood Bats").unwrap();
-        assert_eq!((var[ci].as_str(), var[j].as_str()), ("Ziatora, the Incinerator", "Swiftfoot Boots"));
-        // the old commander comes back as a card of the 99 in the same run: Ziatora commands, Korvold takes the
+        assert_eq!((var[ci].as_str(), var[j].as_str()), ("Sisay, Weatherlight Captain", "Swiftfoot Boots"));
+        // the old commander comes back as a card of the 99 in the same run: Sisay commands, Garth takes the
         // slot of a card of the list
         let golem = "Arcane Signet";
-        assert!(base.iter().any(|c| c == golem) && !base.iter().any(|c| c == "Ziatora, the Incinerator"));
-        let var = check(&s, "korvold", k, "Ziatora, the Incinerator", &pairs(&[(golem, k)])).unwrap();
+        assert!(base.iter().any(|c| c == golem) && !base.iter().any(|c| c == "Sisay, Weatherlight Captain"));
+        let var = check(&s, "garth", k, "Sisay, Weatherlight Captain", &pairs(&[(golem, k)])).unwrap();
         let j = base.iter().position(|c| c == golem).unwrap();
-        assert_eq!((var[ci].as_str(), var[j].as_str()), ("Ziatora, the Incinerator", k));
+        assert_eq!((var[ci].as_str(), var[j].as_str()), ("Sisay, Weatherlight Captain", k));
         // a swap that brings the new commander into the 99 too is the singleton clash: refused
-        let err = check(&s, "korvold", k, "Ziatora, the Incinerator", &pairs(&[(golem, "Ziatora, the Incinerator")])).unwrap_err();
+        let err = check(&s, "garth", k, "Sisay, Weatherlight Captain", &pairs(&[(golem, "Sisay, Weatherlight Captain")])).unwrap_err();
         assert!(err.contains("already in the 99"), "{err}");
     }
 
@@ -395,12 +395,12 @@ mod tests {
     #[test]
     fn the_variant_seat_has_the_same_library_as_the_base_seat() {
         let s = sim();
-        let k = "Korvold, Fae-Cursed King";
-        let base = s.seat("korvold", &s.mine["korvold"]).unwrap();
-        let var_list = check(&s, "korvold", k, "Ziatora, the Incinerator", &[]).unwrap();
-        let var = s.seat_with_commander("korvold", &var_list, Some("Ziatora, the Incinerator")).unwrap();
+        let k = "Garth One-Eye";
+        let base = s.seat("garth", &s.mine["garth"]).unwrap();
+        let var_list = check(&s, "garth", k, "Sisay, Weatherlight Captain", &[]).unwrap();
+        let var = s.seat_with_commander("garth", &var_list, Some("Sisay, Weatherlight Captain")).unwrap();
         assert_eq!(base.commander, s.engine.db.id(k).unwrap());
-        assert_eq!(var.commander, s.engine.db.id("Ziatora, the Incinerator").unwrap());
+        assert_eq!(var.commander, s.engine.db.id("Sisay, Weatherlight Captain").unwrap());
         let library = |seat: &sim_core::engine::turn::Seat| {
             let mut lib: Vec<_> = seat.cards.to_vec();
             let i = lib.iter().position(|&c| c == seat.commander).unwrap();
@@ -410,17 +410,17 @@ mod tests {
         assert_eq!(library(&base), library(&var));
         assert_eq!(library(&base).len(), 99);
         // with a swap in the 99 the libraries differ at that one position only
-        let out = s.mine["korvold"].iter().find(|c| c.as_str() != k && s.engine.db.id(c).is_some()).unwrap().clone();
-        let var_list = check(&s, "korvold", k, "Ziatora, the Incinerator", &pairs(&[(&out, "Swiftfoot Boots")])).unwrap();
-        let var = s.seat_with_commander("korvold", &var_list, Some("Ziatora, the Incinerator")).unwrap();
+        let out = s.mine["garth"].iter().find(|c| c.as_str() != k && s.engine.db.id(c).is_some()).unwrap().clone();
+        let var_list = check(&s, "garth", k, "Sisay, Weatherlight Captain", &pairs(&[(&out, "Swiftfoot Boots")])).unwrap();
+        let var = s.seat_with_commander("garth", &var_list, Some("Sisay, Weatherlight Captain")).unwrap();
         let diff = library(&base).iter().zip(library(&var)).filter(|(a, b)| *a != b).count();
         assert_eq!(diff, 1);
-        // the old commander back as a card of the 99 in the same run (Korvold takes the slot of Arcane Signet): one position
+        // the old commander back as a card of the 99 in the same run (Garth takes the slot of Arcane Signet): one position
         // differs, the length is 99
         let golem = "Arcane Signet";
-        let var_list = check(&s, "korvold", k, "Ziatora, the Incinerator", &pairs(&[(golem, k)])).unwrap();
-        let var = s.seat_with_commander("korvold", &var_list, Some("Ziatora, the Incinerator")).unwrap();
-        assert_eq!(var.commander, s.engine.db.id("Ziatora, the Incinerator").unwrap());
+        let var_list = check(&s, "garth", k, "Sisay, Weatherlight Captain", &pairs(&[(golem, k)])).unwrap();
+        let var = s.seat_with_commander("garth", &var_list, Some("Sisay, Weatherlight Captain")).unwrap();
+        assert_eq!(var.commander, s.engine.db.id("Sisay, Weatherlight Captain").unwrap());
         assert_eq!(library(&var).len(), 99);
         let diff = library(&base).iter().zip(library(&var)).filter(|(a, b)| *a != b).count();
         assert_eq!(diff, 1);

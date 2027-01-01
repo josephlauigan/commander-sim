@@ -8,48 +8,52 @@
 1 Bloom Tender (ecl) 166
 1 Breeches, Brazen Plunderer (spg) 6
 1 Captain Lannery Storm (fca) 38
+1 Caves of Koilos (dmu) 378
 1 Chaos Warp (pw24) 7
 1 Chromatic Lantern (grn) 233
 1 Cinder Glade (fic) 380
+1 City of Brass (2x2) 403
 1 Command Tower (mkc) 256
+1 Conjurer's Closet (inr) 321
 1 Conqueror's Flail (fic) 340
 1 Cultivate (m21) 317
+1 Deadeye Navigator (inr) 492
 1 Deadly Dispute (sld) 2091
 1 Demonic Tutor (3ed) 105
-1 Dockside Extortionist (2x2) 360
 1 Doubling Season (pza) 11
 1 Dragonskull Summit (xln) 252
 1 Eternal Witness (cmm) 286
 1 Exotic Orchard (fic) 390
 1 Farseek (m13) 170
 1 Fellwar Stone (4ed) 319
-1 Grub's Command (ecl) 228
-1 Lash of the Balrog (ltr) 408
-6 Forest (mdd) 301
+1 Forest (mdd) 301
+1 Fortified Village (ncc) 404
 1 Gamble (dmr) 433
-1 Game Trail (fic) 398
+1 Garth One-Eye (slz) 211
+1 Glacial Fortress (msc) 248
 1 Goblin Bombardment (c13) 110
 1 Goldspan Dragon (sld) 1780
-1 Grenzo, Havoc Raiser (m3c) 213
+1 Guardian Project (rvr) 433
 1 Hellkite Tyrant (fic) 295
 1 Heroic Intervention (sld) 1750
 1 Hexing Squelcher (ecl) 317
 1 Karplusan Forest (dmu) 250
 1 Kiki-Jiki, Mirror Breaker (sld) 1659
-1 Korvold, Fae-Cursed King (sld) 2761
 1 Kura, the Boundless Sky (neo) 200
+1 Lash of the Balrog (ltr) 408
 1 Lightning Greaves (sld) 1662
 1 Llanowar Wastes (c20) 286
 1 Lotus Petal (p30m) 2
 1 Luxury Suite (msc) 252
+1 Mana Confluence (sld) 1012a
 1 Mana Crypt (2xm) 361
 1 Marionette Apprentice (mh3) 410
 1 Mirkwood Bats (ltr) 421
-7 Mountain (mdd) 298
+1 Mountain (mdd) 298
+1 Mulldrifter (2x2) 349
 1 Nadier's Nightblade (cmm) 641
 1 Nature's Lore (fic) 311
 1 Night's Whisper (slz) 169
-1 Old Gnawbone (afr) 296
 1 Overgrown Tomb (trk) 289
 1 Peregrin Took (ltr) 315
 1 Pitiless Plunderer (rix) 81
@@ -57,6 +61,7 @@
 1 Ragavan, Nimble Pilferer (mh2) 315
 1 Riveteers Overlook (snc) 255
 1 Rootbound Crag (fic) 416
+1 Sakashima the Impostor (sld) 1232
 1 Sakura-Tribe Elder (scd) 208
 1 Seize the Day (mar) 73
 1 Smaug the Magnificent (hob) 229
@@ -66,16 +71,16 @@
 1 Sol Ring (trc) 499
 1 Stomping Ground (trk) 299
 1 Storm-Kiln Artist (cmm) 260
-7 Swamp (mdd) 296
-1 Sword of Feast and Famine (plst) 2XM-296
+1 Sunlit Marsh (dmu) 257
+1 Swamp (mdd) 296
 1 Tainted Pact (slc) 59
 1 Terminate (dmc) 172
+1 Thassa, Deep-Dwelling (sld) 1279
 1 Tireless Tracker (inr) 318
 1 Toxic Deluge (mh3) 412
 1 Vampiric Tutor (soa) 100
 1 Vernal Fen (tmc) 81
-1 Viscera Seer (soc) 229
-1 Woe Strider (clb) 774
+1 Watery Grave (eoe) 286
 1 Wood Elves (exo) 130
 1 Woodland Cemetery (pip) 316
 1 Worldly Tutor (dmr) 442

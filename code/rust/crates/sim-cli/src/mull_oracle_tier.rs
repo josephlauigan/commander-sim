@@ -665,31 +665,31 @@ mod tests {
     #[test]
     fn only_the_decks_own_tiers_are_played() {
         let sim = sim();
-        // korvold is t4-t5, noctis t3-t4
-        let p = check_args(&sim, &args("--mulligan-oracle korvold,noctis --vs-tier")).unwrap();
+        // garth is t4-t5, noctis t3-t4
+        let p = check_args(&sim, &args("--mulligan-oracle garth,noctis --vs-tier")).unwrap();
         assert_eq!(p[0].1, ["t4", "t5"]);
         assert_eq!(p[1].1, ["t3", "t4"]);
-        assert_eq!(check_args(&sim, &args("--mulligan-oracle korvold --vs-tier --pool t4")).unwrap()[0].1, ["t4"]);
+        assert_eq!(check_args(&sim, &args("--mulligan-oracle garth --vs-tier --pool t4")).unwrap()[0].1, ["t4"]);
         // a tier outside the deck's own is refused, as `--deck X --pool tN` is
-        let e = check_args(&sim, &args("--mulligan-oracle korvold --vs-tier --pool t2")).unwrap_err();
+        let e = check_args(&sim, &args("--mulligan-oracle garth --vs-tier --pool t2")).unwrap_err();
         assert!(e.contains("only simulated against") && e.contains("t4, t5"), "{e}");
         assert!(
-            check_args(&sim, &args("--mulligan-oracle noctis,korvold --vs-tier --pool t3")).is_err(),
-            "korvold has no t3"
+            check_args(&sim, &args("--mulligan-oracle noctis,garth --vs-tier --pool t3")).is_err(),
+            "garth has no t3"
         );
         // no --any-tier, no conservative profile, your decks only
         assert!(
-            check_args(&sim, &args("--mulligan-oracle korvold --vs-tier --any-tier")).unwrap_err().contains("--any-tier")
+            check_args(&sim, &args("--mulligan-oracle garth --vs-tier --any-tier")).unwrap_err().contains("--any-tier")
         );
-        assert!(check_args(&sim, &args("--mulligan-oracle korvold --vs-tier --profiles loose,conservative")).is_err());
+        assert!(check_args(&sim, &args("--mulligan-oracle garth --vs-tier --profiles loose,conservative")).is_err());
         assert!(check_args(&sim, &args("--mulligan-oracle t6 --vs-tier")).is_err());
         assert!(check_args(&sim, &args("--mulligan-oracle kinnan --vs-tier")).is_err());
         // the defaults
-        let a = args("--mulligan-oracle korvold --vs-tier");
+        let a = args("--mulligan-oracle garth --vs-tier");
         assert_eq!((a.hands, a.playouts, a.ai.as_str(), a.recheck), (100, 40, "adaptive", 0));
-        assert_eq!(args("--mulligan-oracle korvold --vs-tier --hands 7 --recheck 3 --out x.csv").hands, 7);
-        assert_eq!(args("--mulligan-oracle korvold --hands 5").hands, 5);
-        assert_eq!(args("--mulligan-oracle korvold").hands, 1000);
+        assert_eq!(args("--mulligan-oracle garth --vs-tier --hands 7 --recheck 3 --out x.csv").hands, 7);
+        assert_eq!(args("--mulligan-oracle garth --hands 5").hands, 5);
+        assert_eq!(args("--mulligan-oracle garth").hands, 1000);
     }
 
     /// both arms of a playout have the same table, the same opponents' libraries and hands; the deck's own seat is
@@ -698,7 +698,7 @@ mod tests {
     fn the_arms_are_paired() {
         let sim = sim();
         let e = &sim.engine;
-        for key in ["korvold", "noctis"] {
+        for key in ["garth", "noctis"] {
             let tier = &deck_tiers(&sim, key).unwrap()[0];
             let ctx = TierCtx::new(&sim, key, tier, "loose", 2, false).unwrap();
             for seed in 500000..500006u64 {
@@ -750,7 +750,7 @@ mod tests {
     fn a_small_run_is_deterministic_and_the_csv_has_its_columns() {
         let sim = sim();
         let tiers = vec!["t1".to_string(), "t2".to_string()];
-        let rs = run_deck(&sim, "korvold", &tiers, "loose", 2, 2, 500000).unwrap();
+        let rs = run_deck(&sim, "garth", &tiers, "loose", 2, 2, 500000).unwrap();
         assert!(rs.len() >= 4 && rs.iter().all(|r| r.tries <= 1 && tiers.contains(&r.tier)));
         assert_eq!(rs.iter().filter(|r| r.tries == 0).count(), 4, "two hands x two tiers");
         for r in &rs {
@@ -762,17 +762,17 @@ mod tests {
             assert_eq!(r.cards.len(), 7);
             assert!((r.diff - (r.mull_wr - r.keep_wr)).abs() < 1e-9);
         }
-        let again = run_deck(&sim, "korvold", &tiers, "loose", 2, 2, 500000).unwrap();
+        let again = run_deck(&sim, "garth", &tiers, "loose", 2, 2, 500000).unwrap();
         assert_eq!(rs, again, "the same seed gives the same report");
-        let text = render(&sim, "korvold", &tiers, &rs, 2, 2, "adaptive", 500000, 0.0);
+        let text = render(&sim, "garth", &tiers, &rs, 2, 2, "adaptive", 500000, 0.0);
         assert!(
             text.contains("mulligan oracle vs t1") && text.contains("vs t2") && text.contains("over t1, t2"),
             "{text}"
         );
         assert!(text.contains("Worst disagreements, the rule KEEPS") && text.contains("Win rate by hand"));
-        assert!(text.contains("SUMMARY korvold over t1, t2"));
+        assert!(text.contains("SUMMARY garth over t1, t2"));
         // the CSV
-        let csv = csv_header() + &csv_rows("korvold", &rs);
+        let csv = csv_header() + &csv_rows("garth", &rs);
         let mut lines = csv.lines();
         let head: Vec<&str> = lines.next().unwrap().split(',').collect();
         assert_eq!(head, CSV_COLUMNS);
@@ -790,7 +790,7 @@ mod tests {
             }
             cells.push(cur);
             assert_eq!(cells.len(), CSV_COLUMNS.len(), "{line}");
-            assert_eq!((cells[0].as_str(), cells[1].as_str()), ("korvold", r.tier.as_str()));
+            assert_eq!((cells[0].as_str(), cells[1].as_str()), ("garth", r.tier.as_str()));
             assert_eq!((cells[2].parse::<u64>().unwrap(), cells[3].parse::<i64>().unwrap()), (r.seed, r.tries));
             assert_eq!(cells[4], if r.rule_keeps { "keep" } else { "mulligan" });
             assert_eq!(cells[10].split(" | ").count(), 7);
@@ -806,16 +806,16 @@ mod tests {
         let ctx = crate::poolmode::Ctx { sim: &sim, verbose: false };
         let opp = sim.pool_keys("t2");
         let run = || {
-            let t = ctx.run("korvold", None, &opp, "loose", 6, 500000);
+            let t = ctx.run("garth", None, &opp, "loose", 6, 500000);
             let mut by: Vec<(u64, bool)> = t.by_seed.iter().map(|(k, v)| (*k, *v)).collect();
             by.sort();
             (t.n, t.win, t.win_turns, t.loss_turns, by)
         };
         let before = run();
-        let gf = crate::goldfish::run_deck(&sim, "korvold", "loose", 4, 500000).unwrap();
-        let _ = run_deck(&sim, "korvold", &["t2".to_string()], "loose", 2, 2, 500000).unwrap();
+        let gf = crate::goldfish::run_deck(&sim, "garth", "loose", 4, 500000).unwrap();
+        let _ = run_deck(&sim, "garth", &["t2".to_string()], "loose", 2, 2, 500000).unwrap();
         assert_eq!(before, run());
-        assert_eq!(gf, crate::goldfish::run_deck(&sim, "korvold", "loose", 4, 500000).unwrap());
+        assert_eq!(gf, crate::goldfish::run_deck(&sim, "garth", "loose", 4, 500000).unwrap());
     }
 
     #[test]
