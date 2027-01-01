@@ -136,7 +136,7 @@ fn every_mana_ability_with_mana_in_its_cost_has_an_activation() {
 }
 
 // ------------------------------------------------------------------ pairs
-const PAIRS: [(&str, &str); 14] = [
+const PAIRS: [(&str, &str); 15] = [
     ("Azorius Signet", "WU"),
     ("Dimir Signet", "UB"),
     ("Rakdos Signet", "BR"),
@@ -150,6 +150,7 @@ const PAIRS: [(&str, &str); 14] = [
     ("Sungrass Prairie", "GW"),
     ("Ferrous Lake", "UR"),
     ("Shadowblood Ridge", "BR"),
+    ("Darkwater Catacombs", "UB"),
     ("Talon Gates of Madara", ""),
 ];
 

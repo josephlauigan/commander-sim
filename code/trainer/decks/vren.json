@@ -242,7 +242,7 @@
       "role": "Four mana: trade one creature for a giant right now.",
       "partners": [
         "Hard Evidence",
-        "Lazotep Plating",
+        "Dreadhorde Invasion",
         "Bitterblossom"
       ],
       "bad": "If the target is removed in response, you get nothing.",
@@ -262,7 +262,7 @@
       "partners": [
         "Vren, the Relentless",
         "Bitterblossom",
-        "Lazotep Plating"
+        "Dreadhorde Invasion"
       ],
       "bad": "With one or two creatures you get only that many giants.",
       "without": "You lose one of the two ways to get all three giants."
@@ -386,25 +386,23 @@
       "without": "One bounce giant's rock loop no longer wins the game."
     },
     {
-      "name": "Lazotep Plating",
+      "name": "Dreadhorde Invasion",
       "qty": 1,
-      "cost": "{1}{U}",
+      "cost": "{1}{B}",
       "mv": 2,
-      "type": "Instant",
-      "text": "Amass Zombies 1. (Put a +1/+1 counter on an Army you control. It's also a Zombie. If you don't control an Army, create a 0/0 black Zombie Army creature token first.)\nYou and permanents you control gain hexproof until end of turn. (You and they can't be the targets of spells or abilities your opponents control.)",
-      "job": "counter",
-      "also": [
-        "token"
-      ],
+      "type": "Enchantment",
+      "text": "At the beginning of your upkeep, you lose 1 life and amass Zombies 1. (Put a +1/+1 counter on an Army you control. It's also a Zombie. If you don't control an Army, create a 0/0 black Zombie Army creature token first.)\nWhenever a Zombie token you control with power 6 or greater attacks, it gains lifelink until end of turn.",
+      "job": "token",
+      "also": [],
       "quiz": true,
-      "role": "Hexproof for you and all your permanents, and it adds an Army token.",
+      "role": "Each of your upkeeps, for 1 life, your Army grows, or a new one appears if it is gone.",
       "partners": [
         "Polymorph",
-        "Hullbreaker Horror",
+        "Proteus Staff",
         "Mass Polymorph"
       ],
-      "bad": "Hexproof does not stop sweepers or counterspells.",
-      "without": "You lose a cheap answer to removal aimed at the switch target."
+      "bad": "It feeds one Army, so it is only one creature for a mass switch.",
+      "without": "You lose a token that comes back after you trade it away."
     },
     {
       "name": "Mirrex",
@@ -587,7 +585,7 @@
       "role": "Destroys an opposing creature or enchantment.",
       "partners": [
         "Vren, the Relentless",
-        "Personal Tutor"
+        "Solve the Equation"
       ],
       "bad": "It is a sorcery, and you lose life equal to the mana value.",
       "without": "Black has almost no other answer to an enchantment."
@@ -665,7 +663,7 @@
       "role": "Name Rat: everything else gets -3/-3.",
       "partners": [
         "Vren, the Relentless",
-        "Personal Tutor"
+        "Mastermind's Acquisition"
       ],
       "bad": "Bigger creatures survive it, and so does anything of the type you name.",
       "without": "You lose the four-mana sweeper that keeps your Rats."
@@ -689,21 +687,21 @@
       "without": "You lose the sweeper that kills creatures of any size and spares your Rats."
     },
     {
-      "name": "The Meathook Massacre",
+      "name": "Black Sun's Zenith",
       "qty": 1,
       "cost": "{X}{B}{B}",
       "mv": 2,
-      "type": "Legendary Enchantment",
-      "text": "When The Meathook Massacre enters, each creature gets -X/-X until end of turn.\nWhenever a creature you control dies, each opponent loses 1 life.\nWhenever a creature an opponent controls dies, you gain 1 life.",
+      "type": "Sorcery",
+      "text": "Put X -1/-1 counters on each creature. Shuffle Black Sun's Zenith into its owner's library.",
       "job": "sweep",
       "also": [],
       "quiz": true,
-      "role": "Shrinks all creatures by X. After that it drains when your creatures die.",
+      "role": "X -1/-1 counters on every creature, then it is shuffled back into your library.",
       "partners": [
-        "Bitterblossom",
+        "Vren, the Relentless",
         "Sol Ring"
       ],
-      "bad": "With Vren out, opposing creatures are exiled, so you gain no life from them. It shrinks your creatures too.",
+      "bad": "It shrinks your Rats, Vren and your giants too, and the counters stay.",
       "without": "You lose the sweeper you can size yourself."
     },
     {
@@ -721,7 +719,7 @@
         "Vren, the Relentless",
         "Toxrill, the Corrosive"
       ],
-      "bad": "Your own lone 1/1 tokens die too. Two or more Rats survive.",
+      "bad": "Your own lone 1/1 tokens and a new Army die too. Two or more Rats survive.",
       "without": "Token decks rebuild freely."
     },
     {
@@ -858,44 +856,41 @@
       "without": "You cannot tap out for a switch and still be protected."
     },
     {
-      "name": "Three Steps Ahead",
+      "name": "Disallow",
       "qty": 1,
-      "cost": "{U}",
-      "mv": 1,
+      "cost": "{1}{U}{U}",
+      "mv": 3,
       "type": "Instant",
-      "text": "Spree (Choose one or more additional costs.)\n+ {1}{U} — Counter target spell.\n+ {3} — Create a token that's a copy of target artifact or creature you control.\n+ {2} — Draw two cards, then discard a card.",
+      "text": "Counter target spell, activated ability, or triggered ability. (Mana abilities can't be targeted.)",
+      "job": "counter",
+      "also": [],
+      "quiz": true,
+      "role": "Counters a spell, or an activated or triggered ability.",
+      "partners": [
+        "Polymorph",
+        "Hullbreaker Horror"
+      ],
+      "bad": "It needs {U}{U}, and with nothing to counter it stays in your hand.",
+      "without": "You lose your counterspell that also stops abilities."
+    },
+    {
+      "name": "Neutralize",
+      "qty": 1,
+      "cost": "{1}{U}{U}",
+      "mv": 3,
+      "type": "Instant",
+      "text": "Counter target spell.\nCycling {2} ({2}, Discard this card: Draw a card.)",
       "job": "counter",
       "also": [
         "cards"
       ],
       "quiz": true,
-      "role": "Counters a spell, draws cards or copies one of your creatures or artifacts.",
+      "role": "Counters any spell, or cycle it for {2} to draw a card.",
       "partners": [
-        "Tidespout Tyrant",
-        "Hullbreaker Horror"
+        "Polymorph",
+        "Island"
       ],
-      "bad": "Each mode costs extra mana.",
-      "without": "You lose a counterspell that is useful when there is nothing to counter."
-    },
-    {
-      "name": "Archmage's Charm",
-      "qty": 1,
-      "cost": "{U}{U}{U}",
-      "mv": 3,
-      "type": "Instant",
-      "text": "Choose one —\n• Counter target spell.\n• Target player draws two cards.\n• Gain control of target nonland permanent with mana value 1 or less.",
-      "job": "counter",
-      "also": [
-        "cards",
-        "removal"
-      ],
-      "quiz": true,
-      "role": "Counters a spell, draws two cards or takes a permanent of mana value 1 or less.",
-      "partners": [
-        "Island",
-        "Command Tower"
-      ],
-      "bad": "{U}{U}{U} is hard with twelve Swamps.",
+      "bad": "Countering needs {U}{U}, and it cannot stop an ability.",
       "without": "One fewer counterspell that is never a dead card."
     },
     {
@@ -1240,23 +1235,22 @@
       "without": "One fewer tutor for a switch or a counterspell."
     },
     {
-      "name": "Personal Tutor",
+      "name": "Mastermind's Acquisition",
       "qty": 1,
-      "cost": "{U}",
-      "mv": 1,
+      "cost": "{2}{B}{B}",
+      "mv": 4,
       "type": "Sorcery",
-      "text": "Search your library for a sorcery card, reveal it, then shuffle and put that card on top.",
+      "text": "Choose one —\n• Search your library for a card, put it into your hand, then shuffle.\n• Put a card you own from outside the game into your hand.",
       "job": "tutor",
       "also": [],
       "quiz": true,
-      "role": "Puts a sorcery on top of your library for one mana.",
+      "role": "Finds any card in your library for four mana.",
       "partners": [
         "Polymorph",
-        "Crippling Fear",
-        "Mass Polymorph"
+        "Crippling Fear"
       ],
-      "bad": "You wait for a draw, and it cannot find instants.",
-      "without": "One fewer one-mana way to find Polymorph."
+      "bad": "Four mana is most of a turn.",
+      "without": "One fewer card that finds anything."
     },
     {
       "name": "Quicksilver Amulet",
@@ -1420,7 +1414,7 @@
       "quiz": true,
       "role": "Untapped, blue or black.",
       "partners": [
-        "Archmage's Charm",
+        "Neutralize",
         "Counterspell"
       ],
       "bad": "It is not an Island or a Swamp.",
@@ -1517,22 +1511,22 @@
       "without": "One fewer early land for both colours."
     },
     {
-      "name": "Shipwreck Marsh",
+      "name": "Temple of Deceit",
       "qty": 1,
       "cost": "",
       "mv": 0,
       "type": "Land",
-      "text": "This land enters tapped unless you control two or more other lands.\n{T}: Add {U} or {B}.",
+      "text": "This land enters tapped.\nWhen this land enters, scry 1. (Look at the top card of your library. You may put that card on the bottom.)\n{T}: Add {U} or {B}.",
       "job": "land",
       "also": [],
       "quiz": true,
-      "role": "Blue or black, untapped from your third land on.",
+      "role": "Blue or black, and a scry as it enters, which can put a giant on the bottom.",
       "partners": [
-        "Island",
-        "Vren, the Relentless"
+        "Polymorph",
+        "Hullbreaker Horror"
       ],
-      "bad": "On turns one and two it enters tapped.",
-      "without": "One fewer land for both colours."
+      "bad": "It always enters tapped.",
+      "without": "One fewer land that improves your next draw."
     },
     {
       "name": "Darkslick Shores",
@@ -1553,22 +1547,22 @@
       "without": "One fewer untapped land for both colours early."
     },
     {
-      "name": "Clearwater Pathway // Murkwater Pathway",
+      "name": "Fetid Pools",
       "qty": 1,
       "cost": "",
       "mv": 0,
-      "type": "Land // Land",
-      "text": "{T}: Add {U}.\n//\n{T}: Add {B}.",
+      "type": "Land — Island Swamp",
+      "text": "({T}: Add {U} or {B}.)\nThis land enters tapped.\nCycling {2} ({2}, Discard this card: Draw a card.)",
       "job": "land",
       "also": [],
       "quiz": true,
-      "role": "Untapped blue or black: you choose once, when you play it.",
+      "role": "An Island and a Swamp that enters tapped, or cycle it for {2}.",
       "partners": [
-        "Counterspell",
-        "Necrodominance"
+        "Drowned Catacomb",
+        "Choked Estuary"
       ],
-      "bad": "It never changes colour after that.",
-      "without": "One fewer untapped land that fixes your first turns."
+      "bad": "It always enters tapped.",
+      "without": "One fewer land for both colours that can become a new card."
     },
     {
       "name": "Exotic Orchard",
@@ -1589,22 +1583,22 @@
       "without": "One fewer land that can make both colours."
     },
     {
-      "name": "Forbidden Orchard",
+      "name": "Darkwater Catacombs",
       "qty": 1,
       "cost": "",
       "mv": 0,
       "type": "Land",
-      "text": "{T}: Add one mana of any color.\nWhenever you tap this land for mana, target opponent creates a 1/1 colorless Spirit creature token.",
+      "text": "{1}, {T}: Add {U}{B}.",
       "job": "land",
       "also": [],
       "quiz": true,
-      "role": "Any colour, and each use gives an opponent a 1/1 Spirit.",
+      "role": "Turns {1} from another source into {U}{B}.",
       "partners": [
-        "Vren, the Relentless",
-        "Night of Souls' Betrayal"
+        "Island",
+        "Sol Ring"
       ],
-      "bad": "Without Vren, those Spirits only help your opponents.",
-      "without": "One fewer untapped land for both colours."
+      "bad": "It makes no mana by itself.",
+      "without": "One fewer land that fixes both colours."
     },
     {
       "name": "Island",
@@ -1648,13 +1642,13 @@
       "Island",
       "Otawara, Soaring City",
       "Choked Estuary",
-      "Clearwater Pathway // Murkwater Pathway",
+      "Fetid Pools",
       "Command Tower",
       "Darkslick Shores",
       "Drowned Catacomb",
       "Exotic Orchard",
-      "Forbidden Orchard",
-      "Shipwreck Marsh",
+      "Darkwater Catacombs",
+      "Temple of Deceit",
       "Sunken Hollow",
       "Underground River",
       "Watery Grave",
@@ -1679,7 +1673,7 @@
       "Diabolic Tutor",
       "Lim-Dûl's Vault",
       "Solve the Equation",
-      "Personal Tutor"
+      "Mastermind's Acquisition"
     ],
     "engine": [
       "Brainstorm",
@@ -1691,6 +1685,7 @@
       "Jace, the Mind Sculptor",
       "Necrodominance",
       "Bitterblossom",
+      "Dreadhorde Invasion",
       "Retrofitter Foundry",
       "Hard Evidence",
       "Pongify",
@@ -1705,7 +1700,7 @@
     ],
     "combo": [],
     "pairs": [],
-    "note": "Keep three or four lands with both colours or a rock, and card selection, a token maker or cheap interaction. A giant in hand is a problem unless you also have Brainstorm, Scroll Rack, Jace or Quicksilver Amulet. Mirrex is colourless after its first turn.",
+    "note": "Keep three or four lands with both colours or a rock, and card selection, a token maker or cheap interaction. A giant in hand is a problem unless you also have Brainstorm, Scroll Rack, Jace or Quicksilver Amulet. Mirrex is colourless after its first turn. Darkwater Catacombs makes no mana by itself, and Fetid Pools and Temple of Deceit enter tapped.",
     "lands": {
       "min": 2,
       "rocks_for_one": 2,
@@ -1713,7 +1708,8 @@
     },
     "weak_blue": [
       "Exotic Orchard",
-      "Fellwar Stone"
+      "Fellwar Stone",
+      "Darkwater Catacombs"
     ],
     "check_mana": true,
     "second": {
@@ -1721,13 +1717,13 @@
       "names": [
         "Swamp",
         "Choked Estuary",
-        "Clearwater Pathway // Murkwater Pathway",
+        "Fetid Pools",
         "Command Tower",
         "Darkslick Shores",
         "Drowned Catacomb",
         "Exotic Orchard",
-        "Forbidden Orchard",
-        "Shipwreck Marsh",
+        "Darkwater Catacombs",
+        "Temple of Deceit",
         "Sunken Hollow",
         "Underground River",
         "Watery Grave",
@@ -1796,12 +1792,12 @@
         "Swamp",
         "Hullbreaker Horror",
         "Tidespout Tyrant",
-        "Archmage's Charm",
+        "Neutralize",
         "Counterspell"
       ],
       "call": "ship",
-      "plan": "Lands only. The blue cards wait for blue mana.",
-      "why": "No blue source, and two of the three giants are stuck in your hand.",
+      "plan": "Lands only, though you can cycle Neutralize for a card. The other blue cards wait for blue mana.",
+      "why": "No blue source, and two of the three giants are stuck in your hand. Cycling gives one new card, not a plan.",
       "open": false
     },
     {
@@ -1940,12 +1936,12 @@
         "Swamp",
         "Synthetic Destiny",
         "Mass Polymorph",
-        "The Meathook Massacre",
+        "Black Sun's Zenith",
         "Kindred Dominance"
       ],
       "call": "ship",
-      "plan": "Turns 4 to 6: at best a small Meathook Massacre.",
-      "why": "Only expensive switches and sweepers, and no creature to switch.",
+      "plan": "Nothing until you draw a second black source. Then at best a small Black Sun's Zenith.",
+      "why": "Only expensive switches and sweepers, no creature to switch, and one black source.",
       "open": false
     },
     {
@@ -1955,13 +1951,13 @@
         "Island",
         "Swamp",
         "Proteus Staff",
-        "Lazotep Plating",
+        "Dreadhorde Invasion",
         "Ponder",
         "Mind Stone"
       ],
       "call": "keep",
-      "plan": "Turn 1: Choked Estuary, showing an Island, and Ponder. Turn 2: Mind Stone. Turn 3: Proteus Staff. Turn 4 with a fourth land: Lazotep Plating for an Army, then the Staff on it.",
-      "why": "Three lands, a rock, card selection, and a token with its switch: a giant on turn 4.",
+      "plan": "Turn 1: Choked Estuary, showing an Island, and Ponder. Turn 2: Island and Dreadhorde Invasion. Turn 3: your upkeep makes an Army, then play Swamp and Proteus Staff. Turn 4: use the Staff on the Army. Mind Stone comes when you have spare mana.",
+      "why": "Three lands, a rock, card selection, and a token maker with its switch: a giant on turn 4 without a fourth land.",
       "open": false
     },
     {
@@ -1969,15 +1965,15 @@
       "cards": [
         "Island",
         "Swamp",
-        "Shipwreck Marsh",
+        "Temple of Deceit",
         "Sol Ring",
         "Demonic Tutor",
         "Rapid Hybridization",
         "Jace, the Mind Sculptor"
       ],
       "call": "keep",
-      "plan": "Turn 1: Island and Sol Ring. Turn 2: Swamp and Demonic Tutor, with Rapid Hybridization ready. Turn 3: Shipwreck Marsh and Jace, if he is safe.",
-      "why": "Fast mana, both colours, a tutor, cheap removal and a card engine.",
+      "plan": "Turn 1: Island and Sol Ring. Turn 2: Swamp and Demonic Tutor, with Rapid Hybridization ready. Turn 3: Temple of Deceit, which enters tapped, so scry and keep Rapid Hybridization up. Turn 4: Jace with two blue mana, if he is safe.",
+      "why": "Fast mana, both colours, a tutor, cheap removal and a card engine. The tapped Temple costs little with Sol Ring out.",
       "open": false
     }
   ],
@@ -2092,28 +2088,29 @@
         "situation": "You control Vren and two Rat tokens."
       },
       {
-        "id": "p05",
+        "id": "p28",
         "board": [],
         "hand": [
-          "Lazotep Plating"
+          "Disallow",
+          "Neutralize"
         ],
-        "mana": "Two lands.",
+        "mana": "Three untapped Islands.",
         "tutor": "",
-        "question": "You cast Polymorph on your only token. An opponent aims a removal spell at that token. What do you do?",
+        "question": "An opponent activates an ability that destroys your token. What do you do?",
         "options": [
-          "Cast Lazotep Plating after the removal resolves",
-          "Cast Lazotep Plating in response",
-          "Let it resolve and keep Lazotep Plating"
+          "Counter the ability with Neutralize",
+          "Counter the ability with Disallow",
+          "Nothing: an ability cannot be countered"
         ],
-        "best": "Cast Lazotep Plating in response",
+        "best": "Counter the ability with Disallow",
         "ok": [],
-        "why": "Your permanents gain hexproof, so the removal spell has no legal target. Your own Polymorph still works.",
+        "why": "The token stays, so Polymorph still has its target.",
         "wrong": {
-          "Let it resolve and keep Lazotep Plating": "Polymorph then has no target and does nothing.",
-          "Cast Lazotep Plating after the removal resolves": "The token is already gone, so Polymorph does nothing."
+          "Counter the ability with Neutralize": "Neutralize counters spells only, not abilities.",
+          "Nothing: an ability cannot be countered": "Disallow counters activated and triggered abilities too. Only mana abilities are safe from it."
         },
         "open": false,
-        "situation": "Polymorph is on the stack. You control one Crab token."
+        "situation": "Polymorph is on the stack, aimed at your Crab token, which is your only creature."
       },
       {
         "id": "p06",
@@ -2225,30 +2222,32 @@
         "situation": "You control Vren, two Rat tokens and one Faerie token."
       },
       {
-        "id": "p10",
+        "id": "p29",
         "board": [
           "Vren, the Relentless"
         ],
         "hand": [
-          "The Meathook Massacre"
+          "Black Sun's Zenith"
         ],
-        "mana": "Five lands.",
+        "mana": "Five lands, two of them Swamps.",
         "tutor": "",
-        "question": "You cast The Meathook Massacre with X = 3 and five opposing creatures die to it. What do you gain?",
+        "question": "You cast Black Sun's Zenith with X = 3. What do you have after the end step?",
         "options": [
-          "Five Rats and 5 life",
-          "5 life and no Rats",
-          "Five Rats and no life"
+          "Vren as a 3/4, and five 6/6 Rats",
+          "Vren as a 0/1, and seven 8/8 Rats",
+          "Vren as a 0/1, and five 6/6 Rats",
+          "Vren alone"
         ],
-        "best": "Five Rats and no life",
+        "best": "Vren as a 0/1, and five 6/6 Rats",
         "ok": [],
-        "why": "Vren exiles creatures that would die, so the Massacre does not see them die. Vren counts the exiled ones.",
+        "why": "Your two old Rats die and Vren keeps three -1/-1 counters. The five opposing creatures are exiled, so five new Rats arrive with no counters.",
         "wrong": {
-          "Five Rats and 5 life": "Exiled creatures did not die, so you gain no life.",
-          "5 life and no Rats": "Vren exiles them, and he makes a Rat for each."
+          "Vren as a 3/4, and five 6/6 Rats": "The counters go on each creature, Vren too, and they stay.",
+          "Vren as a 0/1, and seven 8/8 Rats": "Your two old Rats are 3/3, so three counters kill them.",
+          "Vren alone": "Opposing creatures that would die are exiled by Vren, and he makes a Rat for each."
         },
         "open": false,
-        "situation": "Vren is a 3/4, so he survives. You have no other creatures."
+        "situation": "You control Vren and two Rat tokens. Your opponents control five creatures in total, each with toughness 3 or less."
       },
       {
         "id": "p11",
@@ -2277,28 +2276,28 @@
         "situation": "You control Vren, three Rat tokens and one Faerie token."
       },
       {
-        "id": "p12",
+        "id": "p30",
         "board": [],
         "hand": [],
-        "mana": "Three lands now, four next turn.",
-        "tutor": "Personal Tutor",
-        "question": "What do you put on top?",
+        "mana": "Eight lands.",
+        "tutor": "Mastermind's Acquisition",
+        "question": "What do you fetch to get a giant this turn?",
         "options": [
-          "Polymorph",
           "Mass Polymorph",
-          "Kindred Dominance",
-          "Crippling Fear"
+          "Proteus Staff",
+          "Polymorph",
+          "Synthetic Destiny"
         ],
         "best": "Polymorph",
         "ok": [],
-        "why": "You draw it next turn and turn the Crab into a giant with your four lands.",
+        "why": "Four mana for the tutor and four for Polymorph: the Crab becomes a giant now.",
         "wrong": {
-          "Mass Polymorph": "It costs six, and with one creature it finds only one giant.",
-          "Kindred Dominance": "It costs seven, and it would not win the game.",
-          "Crippling Fear": "There is nothing on the table that you need to remove."
+          "Mass Polymorph": "It costs six, and you have four left after the tutor.",
+          "Synthetic Destiny": "It costs six, and you have four left after the tutor.",
+          "Proteus Staff": "You can cast it, but its first use costs three more, and you have only one left."
         },
         "open": false,
-        "situation": "You control one Crab token. The table is calm, and you have a fourth land in hand."
+        "situation": "Your main phase. You control one Crab token, and no opponent has mana open."
       },
       {
         "id": "p13",
@@ -2588,29 +2587,30 @@
         "situation": "You are at 30 with two cards in hand."
       },
       {
-        "id": "p24",
+        "id": "p31",
         "board": [
-          "Tidespout Tyrant",
-          "Toxrill, the Corrosive"
+          "Temple of Deceit"
         ],
         "hand": [
-          "Three Steps Ahead"
+          "Polymorph"
         ],
-        "mana": "Four lands.",
+        "mana": "Three other lands.",
         "tutor": "",
-        "question": "You use the mode that copies a creature. What do you copy?",
+        "question": "Temple of Deceit enters, and you scry Toxrill. What do you do?",
         "options": [
-          "Tidespout Tyrant",
-          "Toxrill, the Corrosive"
+          "Leave it on top for Polymorph",
+          "Put it on the bottom",
+          "Cast Polymorph next turn before you draw"
         ],
-        "best": "Tidespout Tyrant",
+        "best": "Put it on the bottom",
         "ok": [],
-        "why": "The copy stays, and then each spell you cast returns two permanents.",
+        "why": "You draw before you can cast Polymorph, so a giant left on top goes into your hand. On the bottom, a switch still finds it.",
         "wrong": {
-          "Toxrill, the Corrosive": "Toxrill is legendary, so you keep only one of the two."
+          "Leave it on top for Polymorph": "Your draw step comes first, and takes it into your hand.",
+          "Cast Polymorph next turn before you draw": "Polymorph is a sorcery, so you cannot cast it before your draw."
         },
         "open": false,
-        "situation": "No opponent has mana open."
+        "situation": "The Temple is tapped, so Polymorph waits for your next turn. You control one Crab token and nothing that puts a card back."
       },
       {
         "id": "p25",

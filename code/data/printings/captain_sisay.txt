@@ -67,7 +67,7 @@
 1 Sylvan Library (5ed) 329
 1 Talisman of Unity (mrd) 257
 1 Temple Garden (ecl) 351
-1 Thalia, Heretic Cathar (slc) 2016
+1 Thalia, Heretic Cathar (pemn) 46
 1 The Mind Stone (msh) 21
 1 Thousand-Year Elixir (spg) 148
 1 Three Tree City (blb) 340

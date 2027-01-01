@@ -1,9 +1,8 @@
-1 Academy Manufactor (blc) 264
 1 Arcane Signet (soc) 127
 1 Beast Within (dmc) 129
 1 Big Score (snc) 102
 1 Birds of Paradise (dmr) 439
-1 Black Market Connections (msc) 155
+1 Black Market Connections (plst) LCC-181
 1 Blasphemous Act (soc) 238
 1 Blood Crypt (trk) 278
 1 Bloom Tender (ecl) 166
@@ -14,9 +13,9 @@
 1 Cinder Glade (fic) 380
 1 Command Tower (mkc) 256
 1 Conqueror's Flail (fic) 340
-1 Cultivate (trc) 460
-1 Deadly Dispute (msc) 794
-1 Demonic Tutor (cmm) 150
+1 Cultivate (m21) 317
+1 Deadly Dispute (sld) 2091
+1 Demonic Tutor (3ed) 105
 1 Dockside Extortionist (2x2) 360
 1 Doubling Season (pza) 11
 1 Dragonskull Summit (xln) 252
@@ -33,7 +32,7 @@
 1 Goldspan Dragon (sld) 1780
 1 Grenzo, Havoc Raiser (m3c) 213
 1 Hellkite Tyrant (fic) 295
-1 Heroic Intervention (trc) 465
+1 Heroic Intervention (sld) 1750
 1 Hexing Squelcher (ecl) 317
 1 Karplusan Forest (dmu) 250
 1 Kiki-Jiki, Mirror Breaker (sld) 1659
@@ -44,40 +43,41 @@
 1 Lotus Petal (p30m) 2
 1 Luxury Suite (msc) 252
 1 Mana Crypt (2xm) 361
-1 Mayhem Devil (eoc) 121
-1 Mirkwood Bats (ltr) 95
+1 Marionette Apprentice (mh3) 410
+1 Mirkwood Bats (ltr) 421
 7 Mountain (mdd) 298
+1 Nadier's Nightblade (cmm) 641
 1 Nature's Lore (fic) 311
 1 Night's Whisper (slz) 169
 1 Old Gnawbone (afr) 296
 1 Overgrown Tomb (trk) 289
-1 Pitiless Plunderer (fic) 281
-1 Professional Face-Breaker (trc) 453
+1 Peregrin Took (ltr) 315
+1 Pitiless Plunderer (rix) 81
+1 Professional Face-Breaker (snc) 426
 1 Ragavan, Nimble Pilferer (mh2) 315
-1 Revel in Riches (plst) XLN-117
 1 Rootbound Crag (fic) 416
 1 Sakura-Tribe Elder (scd) 208
 1 Seize the Day (mar) 73
 1 Smaug the Magnificent (hob) 229
+1 Smoldering Marsh (ncc) 428
 1 Sneak Attack (sld) 2178
 1 Snuff Out (mb2) 187
 1 Sol Ring (trc) 499
 1 Stomping Ground (trk) 299
-1 Sulfurous Springs (frc) 85
+1 Storm-Kiln Artist (cmm) 260
 7 Swamp (mdd) 296
 1 Sword of Feast and Famine (plst) 2XM-296
 1 Tainted Pact (slc) 59
 1 Terminate (dmc) 172
-1 Tireless Provisioner (j25) 728
-1 Toxic Deluge (trc) 448
+1 Tireless Tracker (inr) 318
+1 Toxic Deluge (mh3) 412
 1 Treasure Vault (drc) 180
-1 Undergrowth Stadium (tmc) 80
-1 Vampiric Tutor (dmr) 108
+1 Vampiric Tutor (soa) 100
+1 Vernal Fen (tmc) 81
 1 Viscera Seer (soc) 229
 1 Woe Strider (clb) 774
 1 Wood Elves (exo) 130
 1 Woodland Cemetery (pip) 316
-1 Worldly Tutor (dmr) 185
-1 Xorn (afr) 167
+1 Worldly Tutor (dmr) 442
 1 Yawgmoth's Bargain (uds) 75
 1 Zealous Conscripts (avr) 166

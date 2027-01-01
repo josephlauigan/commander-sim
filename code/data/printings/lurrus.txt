@@ -40,6 +40,7 @@
 1 Lurrus of the Dream-Den (mul) 51
 1 Mana Vault (4ed) 334
 1 Marauding Blight-Priest (znr) 112
+1 Marionette Apprentice (mh3) 410
 1 Mikaeus, the Unhallowed (sld) 490
 1 Mirkwood Bats (ltr) 421
 1 Necropotence (5ed) 182

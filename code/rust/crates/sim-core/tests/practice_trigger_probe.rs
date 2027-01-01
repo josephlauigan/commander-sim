@@ -1001,7 +1001,6 @@ const TO_FIX: &[&str] = &[
     "noctis: Tezzeret the Seeker (Activate(0), Activate(1))", // found 2026-12-20 in the Jin-Gitaxias list, in the Noctis list since 2026-12-27: the +1 (untap up to two artifacts) and the -X search resolve without asking the person; cause not investigated, open for JD (not accepted).
     "korvold: Goldspan Dragon (Combat)", // found 2026-12-19 (JD put it in the Zirda list): the attack/target Treasure trigger resolves without asking the person; cause not investigated, open for JD (not accepted).
     "molecule_man: Bag of Holding (Activate(1))", // found 2026-12-21 (JD put it in the Molecule Man list, the Library of Leng package): the {2}, {T} loot (draw, then discard) resolves without asking the person; Bag of Holding is Partial (its discard-exile trigger is not modelled); cause not investigated, open for JD (not accepted).
-    "lurrus: Vengeful Bloodwitch (DieSelf, DieOwn)", // found 2026-12-30 (JD put it in the Lurrus list): the "target opponent" of its death drain is chosen without asking the person; cause not investigated, open for JD (not accepted).
     "vren: Jace, the Mind Sculptor (Activate(0))", // found 2026-12-30 (JD put it in the Vren list): the +2's "may" put on the bottom resolves without asking the person (its player is now chosen as it is activated; the 0 now asks); open for JD (not accepted).
     "vren: Reconnaissance Mission (Combat)", // found 2026-12-30 (JD put it in the Vren list): the "may draw a card" on combat damage resolves without asking the person; cause not investigated, open for JD (not accepted).
 ];
@@ -1019,6 +1018,10 @@ const FALSE_ALARMS: &[(&str, &str)] = &[
     (
         "korvold: Korvold, Fae-Cursed King (SacOwn (state only))",
         "\"whenever you sacrifice a permanent, put a +1/+1 counter on Korvold and draw a card\": a mandatory trigger with no target and no choice (the probe matched \"sacrifice another permanent\" in his enters/attacks ability)",
+    ),
+    (
+        "korvold: Tireless Tracker (SacOwn)",
+        "a mandatory +1/+1 counter with no target and no choice, as for the Captain Sisay copy",
     ),
     ("korvold: Mirkwood Bats (Token)", "a mandatory drain with no target and no choice, as for the Lurrus copy"),
     (
@@ -1165,10 +1168,6 @@ const UNPROBED: &[(&str, &str)] = &[
     (
         "captain_sisay: Thousand-Year Elixir",
         "found 2026-12-27 (JD put it in the Captain Sisay list): the untap is the AI's hand-written path; no choice fired in the driven moments; open for JD (not accepted).",
-    ),
-    (
-        "vren: Forbidden Orchard",
-        "found 2026-12-30 (JD put it in the Vren list): the Spirit it gives an opponent (\"target opponent\") did not fire a choice in the driven moments; cause not investigated, open for JD (not accepted).",
     ),
     (
         "vren: Proteus Staff",

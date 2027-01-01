@@ -27,18 +27,18 @@
       "name": "Treasure makers",
       "what": "Make Treasures: each one is mana now, and a card once Korvold is out.",
       "feeds": {
-        "payoff": "Every Treasure you spend is a sacrifice, so it sets off Korvold, Mayhem Devil and Mirkwood Bats.",
+        "payoff": "Every Treasure you spend is a sacrifice, so it sets off Korvold and your drains.",
         "multi": "Each time you make Treasures, the multipliers add more.",
-        "win": "Ten Treasures win with Revel in Riches."
+        "win": "Treasures pay for the big turn, and they count toward Hellkite Tyrant's twenty artifacts."
       }
     },
     {
       "id": "multi",
       "name": "Multipliers",
-      "what": "Turn each Treasure you make into two or more artifacts.",
+      "what": "Add extra tokens each time you make Treasures.",
       "feeds": {
         "payoff": "More tokens mean more sacrifices to be paid for.",
-        "win": "Extra artifacts reach ten Treasures or twenty artifacts sooner."
+        "win": "Extra artifacts reach Hellkite Tyrant's twenty sooner."
       }
     },
     {
@@ -173,25 +173,25 @@
       "without": "Treasures are only mana, and the deck runs out of cards."
     },
     {
-      "name": "Academy Manufactor",
+      "name": "Peregrin Took",
       "qty": 1,
-      "cost": "{3}",
+      "cost": "{2}{G}",
       "mv": 3,
-      "type": "Artifact Creature — Assembly-Worker",
-      "text": "If you would create a Clue, Food, or Treasure token, instead create one of each.",
+      "type": "Legendary Creature — Halfling Citizen",
+      "text": "If one or more tokens would be created under your control, those tokens plus an additional Food token are created instead. (It's an artifact with \"{2}, {T}, Sacrifice this token: You gain 3 life.\")\nSacrifice three Foods: Draw a card.",
       "job": "multi",
       "also": [
-        "treasure"
+        "draw"
       ],
       "quiz": true,
-      "role": "Each Treasure you make also brings a Food and a Clue.",
+      "role": "Each time you make tokens, you get one extra Food. Sacrifice three Foods to draw a card.",
       "partners": [
-        "Dockside Extortionist",
-        "Hellkite Tyrant",
-        "Korvold, Fae-Cursed King"
+        "Doubling Season",
+        "Mirkwood Bats",
+        "Hellkite Tyrant"
       ],
-      "bad": "It does nothing until something makes a Treasure, Food or Clue.",
-      "without": "Hellkite Tyrant's twenty artifacts are much further away."
+      "bad": "One Food each time you make tokens, not one for each token.",
+      "without": "Fewer tokens for your drains and for Hellkite Tyrant."
     },
     {
       "name": "Arcane Signet",
@@ -261,7 +261,7 @@
       "quiz": true,
       "role": "An instant that draws two cards and makes two Treasures.",
       "partners": [
-        "Revel in Riches",
+        "Storm-Kiln Artist",
         "Korvold, Fae-Cursed King",
         "Doubling Season"
       ],
@@ -320,7 +320,7 @@
       "role": "Clears the creatures for as little as one mana.",
       "partners": [
         "Pitiless Plunderer",
-        "Revel in Riches"
+        "Marionette Apprentice"
       ],
       "bad": "It kills your own creatures too, unless they are very big.",
       "without": "You lose the cheap reset against wide boards."
@@ -338,7 +338,7 @@
       "role": "Taps for one mana of each colour among your permanents: three with Korvold out.",
       "partners": [
         "Korvold, Fae-Cursed King",
-        "Mayhem Devil"
+        "Goblin Bombardment"
       ],
       "bad": "With only green permanents out it makes one {G}.",
       "without": "One fewer turn-two ramp creature."
@@ -449,7 +449,7 @@
       "quiz": true,
       "role": "One basic onto the battlefield and one into your hand.",
       "partners": [
-        "Tireless Provisioner",
+        "Tireless Tracker",
         "Forest"
       ],
       "bad": "Three mana, and the land enters tapped.",
@@ -510,7 +510,7 @@
       "partners": [
         "Kiki-Jiki, Mirror Breaker",
         "Sneak Attack",
-        "Xorn"
+        "Peregrin Took"
       ],
       "bad": "Early it may make only one or two Treasures. Wait for more.",
       "without": "You lose your biggest burst of Treasures."
@@ -531,7 +531,7 @@
       "partners": [
         "Korvold, Fae-Cursed King",
         "Dockside Extortionist",
-        "Revel in Riches"
+        "Peregrin Took"
       ],
       "bad": "Five mana that does nothing by itself.",
       "without": "The big turns are half the size."
@@ -626,7 +626,7 @@
       "partners": [
         "Pitiless Plunderer",
         "Kiki-Jiki, Mirror Breaker",
-        "Mayhem Devil"
+        "Marionette Apprentice"
       ],
       "bad": "It sacrifices creatures only, not Treasures.",
       "without": "You lose an outlet that also kills players."
@@ -684,12 +684,12 @@
       "quiz": true,
       "role": "Takes all artifacts of a player it hits, and wins at your upkeep with twenty artifacts.",
       "partners": [
-        "Academy Manufactor",
+        "Peregrin Took",
         "Dockside Extortionist",
         "Sneak Attack"
       ],
       "bad": "The win is checked only at your upkeep, so you must keep the artifacts.",
-      "without": "You lose one of the two upkeep wins."
+      "without": "You lose your only upkeep win."
     },
     {
       "name": "Heroic Intervention",
@@ -821,7 +821,7 @@
       "role": "A free mana, and a card and a counter with Korvold out.",
       "partners": [
         "Korvold, Fae-Cursed King",
-        "Mayhem Devil"
+        "Marionette Apprentice"
       ],
       "bad": "It works once.",
       "without": "One fewer free sacrifice."
@@ -845,26 +845,25 @@
       "without": "Fewer turn-three Korvolds."
     },
     {
-      "name": "Mayhem Devil",
+      "name": "Nadier's Nightblade",
       "qty": 1,
-      "cost": "{1}{B}{R}",
+      "cost": "{2}{B}",
       "mv": 3,
-      "type": "Creature — Devil",
-      "text": "Whenever a player sacrifices a permanent, this creature deals 1 damage to any target.",
+      "type": "Creature — Elf Warrior",
+      "text": "Whenever a token you control leaves the battlefield, each opponent loses 1 life and you gain 1 life.",
       "job": "payoff",
       "also": [
-        "win",
-        "removal"
+        "win"
       ],
       "quiz": true,
-      "role": "Deals 1 damage to any target each time a player sacrifices a permanent.",
+      "role": "Each time a token of yours leaves the battlefield, each opponent loses 1 life and you gain 1.",
       "partners": [
         "Korvold, Fae-Cursed King",
         "Dockside Extortionist",
-        "Pitiless Plunderer"
+        "Mirkwood Bats"
       ],
-      "bad": "One target at a time: ten sacrifices are 10 damage in total, not to each opponent.",
-      "without": "Your sacrifices stop killing creatures and players."
+      "bad": "Only tokens count: a sacrificed land or creature card does nothing.",
+      "without": "You lose a drain that also keeps your life total up."
     },
     {
       "name": "Mirkwood Bats",
@@ -882,10 +881,10 @@
       "partners": [
         "Dockside Extortionist",
         "Doubling Season",
-        "Academy Manufactor"
+        "Peregrin Took"
       ],
       "bad": "Only tokens count: a sacrificed land or creature card does nothing.",
-      "without": "You lose the drain that hits the whole table."
+      "without": "You lose the drain that also fires when you make a token."
     },
     {
       "name": "Nature's Lore",
@@ -939,11 +938,11 @@
       "role": "Makes a Treasure for each point of combat damage your creatures deal to players.",
       "partners": [
         "Korvold, Fae-Cursed King",
-        "Revel in Riches",
+        "Hellkite Tyrant",
         "Seize the Day"
       ],
       "bad": "Seven mana, and it needs damage to a player.",
-      "without": "One fewer way to reach ten Treasures in one attack."
+      "without": "You lose your biggest burst of Treasures from combat."
     },
     {
       "name": "Pitiless Plunderer",
@@ -1006,25 +1005,25 @@
       "without": "You lose the best turn-one Treasure maker."
     },
     {
-      "name": "Revel in Riches",
+      "name": "Marionette Apprentice",
       "qty": 1,
-      "cost": "{4}{B}",
-      "mv": 5,
-      "type": "Enchantment",
-      "text": "Whenever a creature an opponent controls dies, create a Treasure token. (It's an artifact with \"{T}, Sacrifice this token: Add one mana of any color.\")\nAt the beginning of your upkeep, if you control ten or more Treasures, you win the game.",
-      "job": "win",
+      "cost": "{1}{B}",
+      "mv": 2,
+      "type": "Creature — Human Artificer",
+      "text": "Fabricate 1 (When this creature enters, put a +1/+1 counter on it or create a 1/1 colorless Servo artifact creature token.)\nWhenever another creature or artifact you control is put into a graveyard from the battlefield, each opponent loses 1 life.",
+      "job": "payoff",
       "also": [
-        "treasure"
+        "win"
       ],
       "quiz": true,
-      "role": "Wins the game at your upkeep with ten Treasures.",
+      "role": "Drains each opponent for 1 when another creature or artifact of yours goes from the battlefield to the graveyard.",
       "partners": [
+        "Korvold, Fae-Cursed King",
         "Dockside Extortionist",
-        "Doubling Season",
-        "Old Gnawbone"
+        "Pitiless Plunderer"
       ],
-      "bad": "Opponents get a turn cycle to answer it, and you cannot spend below ten.",
-      "without": "You lose the win that needs no combat."
+      "bad": "It gains you no life, and its own death drains nothing.",
+      "without": "You lose a two-mana drain that your Treasures set off."
     },
     {
       "name": "Sakura-Tribe Elder",
@@ -1042,7 +1041,7 @@
       "partners": [
         "Korvold, Fae-Cursed King",
         "Pitiless Plunderer",
-        "Tireless Provisioner"
+        "Tireless Tracker"
       ],
       "bad": "The land enters tapped.",
       "without": "One fewer ramp card that is also a sacrifice."
@@ -1197,31 +1196,29 @@
       "role": "Destroys any creature for two mana, with no drawback.",
       "partners": [
         "Eternal Witness",
-        "Revel in Riches"
+        "Storm-Kiln Artist"
       ],
       "bad": "It hits only creatures.",
       "without": "One fewer cheap answer to a creature."
     },
     {
-      "name": "Tireless Provisioner",
+      "name": "Tireless Tracker",
       "qty": 1,
       "cost": "{2}{G}",
       "mv": 3,
-      "type": "Creature — Elf Scout",
-      "text": "Landfall — Whenever a land you control enters, create a Food token or a Treasure token. (Food is an artifact with \"{2}, {T}, Sacrifice this token: You gain 3 life.\" Treasure is an artifact with \"{T}, Sacrifice this token: Add one mana of any color.\")",
-      "job": "treasure",
-      "also": [
-        "ramp"
-      ],
+      "type": "Creature — Human Scout",
+      "text": "Landfall — Whenever a land you control enters, investigate. (Create a Clue token. It's an artifact with \"{2}, Sacrifice this token: Draw a card.\")\nWhenever you sacrifice a Clue, put a +1/+1 counter on this creature.",
+      "job": "draw",
+      "also": [],
       "quiz": true,
-      "role": "Each land you play makes a Treasure or a Food.",
+      "role": "Each land that enters makes a Clue. Pay {2} to crack it for a card, and the Tracker grows.",
       "partners": [
         "Cultivate",
         "Sakura-Tribe Elder",
         "Wood Elves"
       ],
-      "bad": "On turns without a land it does nothing.",
-      "without": "Land drops and ramp spells stop making Treasures."
+      "bad": "Each card from a Clue costs {2}.",
+      "without": "Land drops and ramp spells stop giving you cards."
     },
     {
       "name": "Toxic Deluge",
@@ -1254,7 +1251,7 @@
       "role": "Puts any card on top of your library at instant speed for one mana.",
       "partners": [
         "Kiki-Jiki, Mirror Breaker",
-        "Revel in Riches",
+        "Zealous Conscripts",
         "Dockside Extortionist"
       ],
       "bad": "You wait for a draw to get the card, and you lose 2 life.",
@@ -1274,7 +1271,7 @@
       "partners": [
         "Pitiless Plunderer",
         "Kura, the Boundless Sky",
-        "Mayhem Devil"
+        "Marionette Apprentice"
       ],
       "bad": "It sacrifices creatures only, not Treasures.",
       "without": "One fewer free outlet that costs one mana."
@@ -1293,7 +1290,7 @@
       "partners": [
         "Pitiless Plunderer",
         "Korvold, Fae-Cursed King",
-        "Mayhem Devil"
+        "Marionette Apprentice"
       ],
       "bad": "It cannot sacrifice itself.",
       "without": "One fewer free outlet with something to feed it."
@@ -1337,25 +1334,23 @@
       "without": "Dockside and the Kiki-Jiki combo are harder to find."
     },
     {
-      "name": "Xorn",
+      "name": "Storm-Kiln Artist",
       "qty": 1,
-      "cost": "{2}{R}",
-      "mv": 3,
-      "type": "Creature — Elemental",
-      "text": "If you would create one or more Treasure tokens, instead create those tokens plus an additional Treasure token.",
-      "job": "multi",
-      "also": [
-        "treasure"
-      ],
+      "cost": "{3}{R}",
+      "mv": 4,
+      "type": "Creature — Dwarf Shaman",
+      "text": "This creature gets +1/+0 for each artifact you control.\nMagecraft — Whenever you cast or copy an instant or sorcery spell, create a Treasure token. (It's an artifact with \"{T}, Sacrifice this token: Add one mana of any color.\")",
+      "job": "treasure",
+      "also": [],
       "quiz": true,
-      "role": "Each time you make Treasures, you get one more.",
+      "role": "Makes a Treasure for each instant or sorcery you cast or copy.",
       "partners": [
-        "Captain Lannery Storm",
-        "Smaug the Magnificent",
+        "Big Score",
+        "Seize the Day",
         "Doubling Season"
       ],
-      "bad": "With one big burst it adds only one Treasure.",
-      "without": "Your small Treasure makers give half as many."
+      "bad": "Your creatures and rocks make nothing with it.",
+      "without": "Your ramp spells and removal stop making Treasures."
     },
     {
       "name": "Yawgmoth's Bargain",
@@ -1615,22 +1610,22 @@
       "without": "Your ramp has a harder time finding red."
     },
     {
-      "name": "Sulfurous Springs",
+      "name": "Smoldering Marsh",
       "qty": 1,
       "cost": "",
       "mv": 0,
-      "type": "Land",
-      "text": "{T}: Add {C}.\n{T}: Add {B} or {R}. This land deals 1 damage to you.",
+      "type": "Land — Swamp Mountain",
+      "text": "({T}: Add {B} or {R}.)\nThis land enters tapped unless you control two or more basic lands.",
       "job": "land",
       "also": [],
       "quiz": true,
-      "role": "Untapped black or red, for 1 damage.",
+      "role": "A Swamp and a Mountain, untapped once you control two basics.",
       "partners": [
-        "Terminate",
-        "Mayhem Devil"
+        "Farseek",
+        "Snuff Out"
       ],
-      "bad": "Coloured mana costs you 1 life each time, and it makes no green.",
-      "without": "One fewer untapped black and red source."
+      "bad": "It enters tapped unless you control two basics, and it makes no green.",
+      "without": "Farseek loses a target, and Snuff Out is free less often."
     },
     {
       "name": "Treasure Vault",
@@ -1647,29 +1642,30 @@
       "role": "An artifact land that turns spare mana into Treasures late.",
       "partners": [
         "Doubling Season",
-        "Revel in Riches",
+        "Hellkite Tyrant",
         "Korvold, Fae-Cursed King"
       ],
       "bad": "X Treasures cost twice X mana, and it makes only {C} until then.",
-      "without": "You lose a land that can finish the ten Treasures."
+      "without": "You lose a land that can finish Hellkite Tyrant's twenty artifacts."
     },
     {
-      "name": "Undergrowth Stadium",
+      "name": "Vernal Fen",
       "qty": 1,
       "cost": "",
       "mv": 0,
-      "type": "Land",
-      "text": "This land enters tapped unless you have two or more opponents.\n{T}: Add {B} or {G}.",
+      "type": "Land — Swamp Forest",
+      "text": "({T}: Add {B} or {G}.)\nThis land enters tapped unless you control two or more basic lands.",
       "job": "land",
       "also": [],
       "quiz": true,
-      "role": "Untapped black or green while you have two or more opponents.",
+      "role": "A Swamp and a Forest, untapped once you control two basics.",
       "partners": [
-        "Birds of Paradise",
-        "Korvold, Fae-Cursed King"
+        "Nature's Lore",
+        "Farseek",
+        "Wood Elves"
       ],
-      "bad": "Against one last opponent it enters tapped.",
-      "without": "One fewer untapped green source on turn one."
+      "bad": "It enters tapped unless you control two basics.",
+      "without": "One fewer black and green land that your ramp can find."
     },
     {
       "name": "Woodland Cemetery",
@@ -1756,7 +1752,7 @@
       "Overgrown Tomb",
       "Rootbound Crag",
       "Stomping Ground",
-      "Undergrowth Stadium",
+      "Vernal Fen",
       "Woodland Cemetery",
       "Arcane Signet",
       "Chromatic Lantern",
@@ -1791,7 +1787,8 @@
       "Captain Lannery Storm",
       "Smaug the Magnificent",
       "Pitiless Plunderer",
-      "Tireless Provisioner",
+      "Storm-Kiln Artist",
+      "Tireless Tracker",
       "Professional Face-Breaker",
       "Goldspan Dragon",
       "Black Market Connections",
@@ -1802,7 +1799,7 @@
     ],
     "combo": [],
     "pairs": [],
-    "note": "Keep three lands, or two with a mana creature or a rock, with green or a rock for early ramp, and one card that makes Treasures or draws. Ship hands of five- and six-drops with no ramp. Exotic Orchard and Fellwar Stone depend on your opponents' lands.",
+    "note": "Keep three lands, or two with a mana creature or a rock, with green or a rock for early ramp, and one card that makes Treasures or draws. Ship hands of five- and six-drops with no ramp. Exotic Orchard and Fellwar Stone depend on your opponents' lands. Smoldering Marsh and Vernal Fen enter tapped unless you control two or more basic lands.",
     "lands": {
       "min": 2,
       "rocks_for_one": 2,
@@ -1959,11 +1956,11 @@
         "Mountain",
         "Swamp",
         "Swamp",
-        "Revel in Riches"
+        "Marionette Apprentice"
       ],
       "call": "ship",
-      "plan": "Turn 5: Revel in Riches, with nothing that makes Treasures.",
-      "why": "Six lands and one card that needs all the others.",
+      "plan": "Turn 2: Marionette Apprentice, with nothing to set it off.",
+      "why": "Six lands and one small drain, with no Treasure maker and no card draw.",
       "open": false
     },
     {
@@ -1991,7 +1988,7 @@
         "Sneak Attack",
         "Goldspan Dragon",
         "Chaos Warp",
-        "Revel in Riches"
+        "Storm-Kiln Artist"
       ],
       "call": "ship",
       "plan": "Turns 1 and 2: lands. Then you need more lands before you can cast anything.",
@@ -2005,13 +2002,13 @@
         "Woodland Cemetery",
         "Forest",
         "Sol Ring",
-        "Tireless Provisioner",
+        "Tireless Tracker",
         "Sakura-Tribe Elder",
         "Toxic Deluge"
       ],
       "call": "keep",
-      "plan": "Turn 1: Swamp and Sol Ring. Turn 2: Woodland Cemetery and Tireless Provisioner. Turn 3: Forest makes a Treasure, then Sakura-Tribe Elder for another land and another Treasure.",
-      "why": "Fast mana, ramp and a Treasure maker that every land feeds.",
+      "plan": "Turn 1: Swamp and Sol Ring. Turn 2: Woodland Cemetery and Tireless Tracker. Turn 3: Forest makes a Clue, then Sakura-Tribe Elder fetches a land for a second Clue, and you have mana to crack one.",
+      "why": "Fast mana, ramp and a card engine that every land feeds.",
       "open": false
     },
     {
@@ -2021,12 +2018,12 @@
         "Mana Crypt",
         "Sol Ring",
         "Deadly Dispute",
-        "Revel in Riches",
+        "Marionette Apprentice",
         "Kura, the Boundless Sky",
         "Goldspan Dragon"
       ],
       "call": "ship",
-      "plan": "Turn 1: a pile of rocks, and no coloured mana after the Petal.",
+      "plan": "Turn 1: a pile of rocks, and only the Petal gives a coloured mana, once.",
       "why": "Three fast rocks are tempting, but there is no land.",
       "open": false
     },
@@ -2216,9 +2213,9 @@
         "situation": "Your opponents control one artifact and no enchantments."
       },
       {
-        "id": "c06",
+        "id": "c29",
         "board": [
-          "Xorn",
+          "Peregrin Took",
           "Doubling Season"
         ],
         "hand": [
@@ -2226,7 +2223,7 @@
         ],
         "mana": "Two lands.",
         "tutor": "",
-        "question": "What is the most Treasures Dockside can make?",
+        "question": "What is the most tokens Dockside can give you?",
         "options": [
           "10",
           "6",
@@ -2235,42 +2232,39 @@
         ],
         "best": "12",
         "ok": [],
-        "why": "You choose the order: Xorn adds one first, then Doubling Season doubles. (5 + 1) x 2 = 12.",
+        "why": "You choose the order: Peregrin Took adds its Food first, then Doubling Season doubles. (5 + 1) x 2 = 12.",
         "wrong": {
-          "11": "That is doubling first and adding Xorn's Treasure after. The other order is better.",
-          "10": "That leaves out Xorn.",
+          "11": "That is doubling first and adding the Food after. The other order is better.",
+          "10": "That leaves out Peregrin Took's Food.",
           "6": "That leaves out Doubling Season."
         },
         "open": false,
         "situation": "Your opponents control five artifacts and enchantments in total."
       },
       {
-        "id": "c07",
+        "id": "c30",
         "board": [
-          "Academy Manufactor"
+          "Korvold, Fae-Cursed King",
+          "Peregrin Took"
         ],
-        "hand": [
-          "Dockside Extortionist"
-        ],
-        "mana": "Two lands.",
+        "hand": [],
+        "mana": "No mana needed.",
         "tutor": "",
-        "question": "How many artifacts does Dockside give you?",
+        "question": "You sacrifice three Foods to Peregrin Took. How many cards do you draw?",
         "options": [
-          "4",
-          "8",
-          "6",
-          "12"
+          "1",
+          "3",
+          "4"
         ],
-        "best": "12",
+        "best": "4",
         "ok": [],
-        "why": "Academy Manufactor turns each Treasure into a Treasure, a Food and a Clue. 4 x 3 = 12.",
+        "why": "Peregrin Took draws one, and each of the three Foods sets off Korvold: four cards and three counters.",
         "wrong": {
-          "4": "That leaves out the Food and the Clue for each one.",
-          "8": "You get three tokens for each Treasure, not two.",
-          "6": "Every one of the four Treasures is replaced, not only the first."
+          "1": "Each Food is a permanent you sacrifice, so Korvold draws for all three.",
+          "3": "Peregrin Took's own ability draws one more."
         },
         "open": false,
-        "situation": "Your opponents control four artifacts and enchantments in total."
+        "situation": "You control three Food tokens."
       },
       {
         "id": "c08",
@@ -2297,9 +2291,9 @@
         "situation": "All of your opponents are still in the game."
       },
       {
-        "id": "c09",
+        "id": "c32",
         "board": [
-          "Revel in Riches"
+          "Hellkite Tyrant"
         ],
         "hand": [
           "Big Score",
@@ -2315,26 +2309,26 @@
         ],
         "best": "Now, paying with lands",
         "ok": [],
-        "why": "Two more Treasures make eleven. Revel in Riches checks at your upkeep, and you win.",
+        "why": "Two more Treasures make twenty artifacts. Hellkite Tyrant checks at your upkeep, and you win.",
         "wrong": {
-          "On your own turn, after you draw": "Your upkeep has passed by then, and you had only nine.",
-          "Now, paying with Treasures": "You spend four and make two, so you end with seven."
+          "On your own turn, after you draw": "Your upkeep has passed by then, and you had only eighteen.",
+          "Now, paying with Treasures": "You spend four and make two, so you end with sixteen."
         },
         "open": false,
-        "situation": "The end step of the player just before you. You control nine Treasures."
+        "situation": "The end step of the player just before you. You control eighteen artifacts, most of them Treasures."
       },
       {
-        "id": "c10",
+        "id": "c31",
         "board": [
           "Hellkite Tyrant",
-          "Academy Manufactor"
+          "Peregrin Took"
         ],
         "hand": [
           "Dockside Extortionist"
         ],
         "mana": "Two lands.",
         "tutor": "",
-        "question": "You control eight artifacts now. What is the best plan?",
+        "question": "You control twelve artifacts now. What is the best plan?",
         "options": [
           "Cast Dockside, then spend the Treasures on more spells",
           "Hold Dockside until opponents control more",
@@ -2342,13 +2336,13 @@
         ],
         "best": "Cast Dockside, then keep every artifact until your upkeep",
         "ok": [],
-        "why": "Four Treasures become twelve artifacts, so you have exactly twenty. Hellkite Tyrant wins at your next upkeep.",
+        "why": "Seven Treasures and one Food make eight more, so you have exactly twenty. Hellkite Tyrant wins at your next upkeep.",
         "wrong": {
           "Cast Dockside, then spend the Treasures on more spells": "You drop below twenty, and the Tyrant's trigger does nothing.",
           "Hold Dockside until opponents control more": "He already makes exactly what you need."
         },
         "open": false,
-        "situation": "Your second main phase. Your opponents control four artifacts and enchantments in total."
+        "situation": "Your second main phase. Your opponents control seven artifacts and enchantments in total."
       },
       {
         "id": "c11",
@@ -2539,27 +2533,27 @@
         "situation": "Korvold is on the battlefield."
       },
       {
-        "id": "c18",
+        "id": "c33",
         "board": [
           "Korvold, Fae-Cursed King"
         ],
         "hand": [],
-        "mana": "Six lands with all your colours.",
+        "mana": "Four lands with all your colours.",
         "tutor": "Demonic Tutor",
         "question": "What do you fetch to win now?",
         "options": [
-          "Revel in Riches",
+          "Nadier's Nightblade",
           "Doubling Season",
-          "Mirkwood Bats",
-          "Mayhem Devil"
+          "Marionette Apprentice",
+          "Mirkwood Bats"
         ],
-        "best": "Mirkwood Bats",
+        "best": "Marionette Apprentice",
         "ok": [],
-        "why": "The lands pay for the tutor and the Bats. Then sacrifice the six Treasures: each opponent loses 6.",
+        "why": "Four lands pay for the tutor and the Apprentice. Then sacrifice the six Treasures: each opponent loses 6.",
         "wrong": {
-          "Mayhem Devil": "Six sacrifices are 6 damage in total, enough for only one opponent.",
-          "Revel in Riches": "You need ten Treasures, and it checks only at your upkeep.",
-          "Doubling Season": "It makes no Treasures by itself."
+          "Nadier's Nightblade": "With the tutor it costs five, so one Treasure is spent before it arrives: only 5 life.",
+          "Mirkwood Bats": "With the tutor it costs six, so two Treasures are spent before it arrives: only 4 life.",
+          "Doubling Season": "It drains nothing."
         },
         "open": false,
         "situation": "You control six Treasures. Your three opponents are at 6 life each, and Korvold has already attacked."
@@ -2573,7 +2567,7 @@
         "question": "What do you fetch and cast?",
         "options": [
           "Captain Lannery Storm",
-          "Xorn",
+          "Storm-Kiln Artist",
           "Black Market Connections",
           "Dockside Extortionist"
         ],
@@ -2582,35 +2576,35 @@
         "why": "The tutor costs two and Dockside costs two: nine Treasures on the same turn.",
         "wrong": {
           "Captain Lannery Storm": "You cannot cast her after the tutor, and she makes one Treasure each attack.",
-          "Xorn": "It adds a Treasure only when something else makes one.",
-          "Black Market Connections": "One Treasure a turn, and you cannot cast it this turn."
+          "Black Market Connections": "One Treasure a turn, and you cannot cast it this turn.",
+          "Storm-Kiln Artist": "You cannot cast it after the tutor."
         },
         "open": false,
         "situation": "Your opponents control nine artifacts and enchantments in total."
       },
       {
-        "id": "c20",
+        "id": "c34",
         "board": [],
         "hand": [],
         "mana": "Seven lands with all your colours.",
         "tutor": "Demonic Tutor",
         "question": "What do you fetch?",
         "options": [
-          "Revel in Riches",
+          "Marionette Apprentice",
           "Mirkwood Bats",
           "Hellkite Tyrant",
           "Dockside Extortionist"
         ],
-        "best": "Revel in Riches",
+        "best": "Hellkite Tyrant",
         "ok": [],
-        "why": "Seven lands pay for both. You keep all eleven Treasures and win at your next upkeep.",
+        "why": "Seven lands and one Treasure pay for both. You keep twenty artifacts, and Hellkite Tyrant wins at your next upkeep.",
         "wrong": {
-          "Mirkwood Bats": "Eleven sacrifices are 11 life each, and your opponents are at 30.",
-          "Hellkite Tyrant": "It needs twenty artifacts, or a hit.",
+          "Marionette Apprentice": "Spending them drains each opponent for only 21, and they are at 30.",
+          "Mirkwood Bats": "Twenty-one sacrifices drain each opponent for only 21, and they are at 30.",
           "Dockside Extortionist": "More Treasures, but no way to win with them yet."
         },
         "open": false,
-        "situation": "You control eleven Treasures. Your opponents are at 30, and none of them can attack you well or has shown an answer."
+        "situation": "You control twenty-one Treasures. Your opponents are at 30, and none of them can attack you well or has shown an answer."
       },
       {
         "id": "c21",

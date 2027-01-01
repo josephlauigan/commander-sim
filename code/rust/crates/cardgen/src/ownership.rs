@@ -1,5 +1,5 @@
-//! `cardgen ownership --check`: validates `data/ownership.toml`, JD's record of which cards of his decks he has, plays
-//! as a proxy or is missing, against the deck lists in `data/decks.json` (`mine`) and, when there is one, the card
+//! `cardgen ownership --check`: validates `data/ownership.toml`, JD's record of which cards of his decks he has, borrows
+//! from another of his decks, plays as a proxy or is missing, against the deck lists in `data/decks.json` (`mine`) and, when there is one, the card
 //! catalog (`data/knowledge/oracle.json`). Read-only: it writes nothing. See README.md ("Ownership").
 //!
 //! The file (TOML, version 1):
@@ -10,6 +10,7 @@
 //! [deck.yshtola]
 //! confirmed = "2026-11-22"          # optional: absent = JD has not confirmed the deck yet (treat it as unknown)
 //! have = ["Sol Ring", { card = "Lightning Bolt", copies = 2 }]
+//! borrow = []                        # optional: the one real copy lives in another deck, where it is `have`
 //! proxy = []
 //! missing = []
 //! [spare]
@@ -25,7 +26,7 @@ use std::path::PathBuf;
 pub const USAGE: &str = "usage: cardgen ownership --check [--file PATH] [--data-dir DIR] [--json] [--strict]";
 
 /// the only statuses a card of a deck can have
-const STATUSES: [&str; 3] = ["have", "proxy", "missing"];
+const STATUSES: [&str; 4] = ["have", "borrow", "proxy", "missing"];
 
 /// basic lands are never listed (and are left out of the deck lists they are compared with)
 const BASICS: [&str; 12] = [
@@ -102,6 +103,8 @@ pub struct DeckLine {
     pub have: usize,
     pub proxy: usize,
     pub missing: usize,
+    /// cards whose real copy lives in another deck
+    pub borrow: usize,
     pub confirmed: Option<String>,
 }
 
@@ -141,11 +144,12 @@ impl Report {
         }
         for d in &self.decks {
             out += &format!(
-                "{}: have {}, proxy {}, missing {}; {}\n",
+                "{}: have {}, proxy {}, missing {}, borrow {}; {}\n",
                 d.key,
                 d.have,
                 d.proxy,
                 d.missing,
+                d.borrow,
                 match (&d.confirmed, d.listed) {
                     (Some(c), _) => format!("confirmed {c}"),
                     (None, true) => "unconfirmed".to_string(),
@@ -183,7 +187,7 @@ impl Report {
             })).collect::<Vec<_>>(),
             "decks": self.decks.iter().map(|d| json!({
                 "key": d.key, "listed": d.listed, "have": d.have, "proxy": d.proxy, "missing": d.missing,
-                "confirmed": d.confirmed,
+                "borrow": d.borrow, "confirmed": d.confirmed,
             })).collect::<Vec<_>>(),
             "spare": self.spare,
         });
@@ -436,8 +440,11 @@ pub fn check(project: &Project, opts: &Options) -> Result<Report, String> {
     // card key -> its name and, per deck that has it, the `copies` written there (for the second-copies checks)
     type HaveIn = BTreeMap<String, (String, Vec<(String, Option<u64>)>)>;
     let mut have_in: HaveIn = BTreeMap::new();
+    // (card key, its name, the deck that borrows it)
+    let mut borrowed: Vec<(String, String, String)> = vec![];
     for ((key, list), (_, deck_names)) in lists.iter().zip(&decks) {
-        let mut line = DeckLine { key: key.to_string(), listed: false, have: 0, proxy: 0, missing: 0, confirmed: None };
+        let mut line =
+            DeckLine { key: key.to_string(), listed: false, have: 0, proxy: 0, missing: 0, borrow: 0, confirmed: None };
         let Some(section) = sections.get(*key) else {
             sink.err(Some(key), None, "the deck is in data/decks.json `mine` but has no [deck.KEY] section");
             report.decks.push(line);
@@ -450,7 +457,11 @@ pub fn check(project: &Project, opts: &Options) -> Result<Report, String> {
         };
         line.listed = true;
         for k in section.keys().filter(|k| *k != "confirmed" && !STATUSES.contains(&k.as_str())) {
-            sink.err(Some(key), None, format!("unknown key {k:?} in deck.{key} (confirmed, have, proxy, missing)"));
+            sink.err(
+                Some(key),
+                None,
+                format!("unknown key {k:?} in deck.{key} (confirmed, have, borrow, proxy, missing)"),
+            );
         }
         match section.get("confirmed") {
             None => {}
@@ -472,6 +483,7 @@ pub fn check(project: &Project, opts: &Options) -> Result<Report, String> {
             let es = entries(section.get(status), Some(key), status, &mut sink);
             match status {
                 "have" => line.have = es.len(),
+                "borrow" => line.borrow = es.len(),
                 "proxy" => line.proxy = es.len(),
                 _ => line.missing = es.len(),
             }
@@ -495,6 +507,9 @@ pub fn check(project: &Project, opts: &Options) -> Result<Report, String> {
                         Some(&e.name),
                         format!("copies on a {status} card must be 1 or absent (copies only confirm a have card held in several decks)"),
                     );
+                }
+                if status == "borrow" {
+                    borrowed.push((k.clone(), e.name.clone(), key.to_string()));
                 }
                 seen.entry(k).or_default().push((status, e.name));
             }
@@ -528,6 +543,13 @@ pub fn check(project: &Project, opts: &Options) -> Result<Report, String> {
             }
         }
         report.decks.push(line);
+    }
+
+    // a borrowed card needs a real copy to borrow: another deck has it as have
+    for (k, name, deck) in &borrowed {
+        if !have_in.get(k).is_some_and(|(_, uses)| uses.iter().any(|(d, _)| d != deck)) {
+            sink.err(Some(deck), Some(name), "status borrow, but no other deck has it as have (nothing to borrow)");
+        }
     }
 
     // a have card in k decks needs k copies: confirmed when every deck's entry says copies = k

@@ -195,7 +195,7 @@ source = "guide: How the deck wins (The sacrifice loops), The packages (Sacrific
 [[deck.lurrus.invariant]]
 name = "Death drains"
 count = "cards"
-cards = ["Blood Artist", "Zulaport Cutthroat", "Vengeful Bloodwitch", "Bastion of Remembrance", "Syr Konrad, the Grim"]
+cards = ["Blood Artist", "Zulaport Cutthroat", "Marionette Apprentice", "Bastion of Remembrance", "Syr Konrad, the Grim"]
 min = 3
 why = "A sacrifice loop wins only when a death drains the table."
 source = "guide: Rule 0 (the loops); JD answer 15"
@@ -273,7 +273,7 @@ source = "guide: Mana; FINDINGS 2026-12-19 (Lake of the Dead)"
 [[deck.lurrus.invariant]]
 name = "Lurrus targets"
 count = "cards"
-cards = ["Animate Dead", "Bitterbloom Bearer", "Bitterblossom", "Blood Artist", "Carrion Feeder", "Chrome Mox", "Dark Confidant", "Gravecrawler", "Jadar, Ghoulcaller of Nephalia", "Jet Medallion", "Mana Vault", "Nim Deathmantle", "Orcish Bowmasters", "Putrid Goblin", "Skullclamp", "Sol Ring", "The Soul Stone", "Vengeful Bloodwitch", "Viscera Seer", "Zulaport Cutthroat"]
+cards = ["Animate Dead", "Bitterbloom Bearer", "Bitterblossom", "Blood Artist", "Carrion Feeder", "Chrome Mox", "Dark Confidant", "Gravecrawler", "Jadar, Ghoulcaller of Nephalia", "Jet Medallion", "Mana Vault", "Marionette Apprentice", "Nim Deathmantle", "Orcish Bowmasters", "Putrid Goblin", "Skullclamp", "Sol Ring", "The Soul Stone", "Viscera Seer", "Zulaport Cutthroat"]
 min = 15
 why = "Lurrus casts one permanent of mana value 2 or less from the graveyard each turn."
 source = "guide: The commander (Targets)"
@@ -455,7 +455,7 @@ source = "guide: The switch"
 [[deck.vren.invariant]]
 name = "Tutors"
 count = "cards"
-cards = ["Demonic Tutor", "Diabolic Tutor", "Lim-Dûl's Vault", "Solve the Equation", "Personal Tutor"]
+cards = ["Demonic Tutor", "Diabolic Tutor", "Lim-Dûl's Vault", "Solve the Equation", "Mastermind's Acquisition"]
 min = 5
 why = "Each one finds a switch or a sweeper."
 source = "guide: The packages (Tutors)"
@@ -471,7 +471,7 @@ source = "guide: At a glance (The gift)"
 [[deck.vren.invariant]]
 name = "Token makers"
 count = "cards"
-cards = ["Bitterblossom", "Retrofitter Foundry", "Hard Evidence", "Shark Typhoon"]
+cards = ["Bitterblossom", "Dreadhorde Invasion", "Retrofitter Foundry", "Hard Evidence", "Shark Typhoon"]
 min = 3
 why = "Fodder for a switch when Vren is not out."
 source = "guide: The packages (Token makers)"
@@ -497,7 +497,7 @@ confirmed = "2026-12-30"
 [[deck.korvold.invariant]]
 name = "Treasure makers"
 count = "cards"
-cards = ["Dockside Extortionist", "Ragavan, Nimble Pilferer", "Captain Lannery Storm", "Smaug the Magnificent", "Pitiless Plunderer", "Tireless Provisioner", "Professional Face-Breaker", "Goldspan Dragon", "Old Gnawbone", "Black Market Connections", "Big Score"]
+cards = ["Dockside Extortionist", "Ragavan, Nimble Pilferer", "Captain Lannery Storm", "Smaug the Magnificent", "Pitiless Plunderer", "Storm-Kiln Artist", "Professional Face-Breaker", "Goldspan Dragon", "Old Gnawbone", "Black Market Connections", "Big Score"]
 min = 9
 why = "Korvold draws from the Treasures they make."
 source = "guide: The packages (Treasure makers)"
@@ -505,7 +505,7 @@ source = "guide: The packages (Treasure makers)"
 [[deck.korvold.invariant]]
 name = "Multipliers"
 count = "cards"
-cards = ["Doubling Season", "Academy Manufactor", "Xorn"]
+cards = ["Doubling Season", "Peregrin Took"]
 min = 2
 why = "They turn each Treasure into more."
 source = "guide: The packages (Multipliers)"
@@ -521,15 +521,15 @@ source = "guide: How the deck wins"
 [[deck.korvold.invariant]]
 name = "Upkeep wins"
 count = "cards"
-cards = ["Revel in Riches", "Hellkite Tyrant"]
-min = 2
-why = "The wins that need no attack or combo."
-source = "guide: How the deck wins"
+cards = ["Hellkite Tyrant"]
+min = 1
+why = "A win that needs no attack or combo."
+source = "guide: How the deck wins; min 2 to 1 when JD cut Revel in Riches, 2026-12-31"
 
 [[deck.korvold.invariant]]
 name = "Sacrifice payoffs"
 count = "cards"
-cards = ["Mayhem Devil", "Mirkwood Bats"]
+cards = ["Nadier's Nightblade", "Marionette Apprentice", "Mirkwood Bats"]
 min = 2
 why = "They turn spent Treasures into damage."
 source = "guide: How the deck wins"
