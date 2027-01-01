@@ -129,7 +129,8 @@ fn inventory_every_compiled_zone_filter_against_every_card() {
     // The Noctis list (2026-12-13) adds Myr Retriever's compiled artifact regrow: 116.
     // Captain Sisay (the Captain Sisay deck, 2026-12-20) adds one compiled library search for a legendary card: 117.
     // Pinnacle Monk // Mystic Peak (the Vivi Ornitier list, 2026-12-23) returns an instant or sorcery card, as printed: 118.
-    assert_eq!(count, 118);
+    // Mastermind's Acquisition (the Vren list, 2026-12-31) adds one compiled library search for any card, as printed: 119.
+    assert_eq!(count, 119);
     assert_eq!(
         changed,
         [

@@ -119,7 +119,7 @@ const fn any(name: &'static str) -> Spec {
     spec(name, 1, Makes::Any, Plain::Colorless)
 }
 
-pub static SPECS: [Spec; 47] = [
+pub static SPECS: [Spec; 48] = [
     pair("Azorius Signet", "WU"),
     pair("Dimir Signet", "UB"),
     pair("Rakdos Signet", "BR"),
@@ -134,6 +134,7 @@ pub static SPECS: [Spec; 47] = [
     pair("Shadowblood Ridge", "BR"),
     pair("Sungrass Prairie", "WG"),
     pair("Ferrous Lake", "UR"),
+    pair("Darkwater Catacombs", "UB"),
     either("Mystic Gate", "WU"),
     either("Fetid Heath", "WB"),
     either("Cascade Bluffs", "UR"),

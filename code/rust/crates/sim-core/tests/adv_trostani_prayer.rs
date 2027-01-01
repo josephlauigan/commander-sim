@@ -499,6 +499,7 @@ fn guide_fixture_types_packages_and_ownership_agree_with_the_swap() {
         "Mother of Runes",
         "Yoshimaru, Ever Faithful",
         "Minas Tirith",
+        "Worldly Tutor",
     ] {
         assert!(
             ownership["deck"]["captain_sisay"]["have"].as_array().unwrap().iter().any(|v| v.as_str() == Some(owned)),
@@ -506,9 +507,6 @@ fn guide_fixture_types_packages_and_ownership_agree_with_the_swap() {
         );
         assert!(!proxy.iter().any(|v| v.as_str() == Some(owned)), "{owned} is not a proxy");
     }
-    // 2026-12-31 (JD): the one Worldly Tutor lives in Korvold and this deck borrows it
-    let borrow = ownership["deck"]["captain_sisay"]["borrow"].as_array().unwrap();
-    assert!(borrow.iter().any(|v| v.as_str() == Some("Worldly Tutor")), "Worldly Tutor is borrowed");
     // 2026-12-27: the legends package leaves no ownership rows for either cut.
     for cut in ["Wood Elves", "Conjurer's Closet"] {
         for flag in ["have", "borrow", "proxy", "missing"] {

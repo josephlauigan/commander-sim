@@ -9,9 +9,9 @@ A black-red-green deck that makes Treasures, spends them, and is paid each time.
 > - **Commander:** Korvold, Fae-Cursed King ({2}{B}{R}{G}, 4/4 flier).
 > - **Bracket:** 4 (High-Power) under Wizards' 2026-12-14 Brackets update. Five Game Changers (Demonic Tutor, Vampiric Tutor, Worldly Tutor, Gamble, Tainted Pact) and a two-card infinite combo. It also plays three Commander-banned cards allowed by JD's house rule: Dockside Extortionist, Mana Crypt and Yawgmoth's Bargain.
 > - **The engine:** a Treasure is a mana, a card and a +1/+1 counter with Korvold out.
-> - **Multipliers:** Doubling Season, Academy Manufactor and Xorn make each Treasure into more.
-> - **Drains:** Mayhem Devil deals 1 damage for each permanent sacrificed; Mirkwood Bats makes each opponent lose 1 life for each token you create and each token you sacrifice.
-> - **Wins:** a huge Korvold; Kiki-Jiki with Zealous Conscripts; Revel in Riches at ten Treasures; Hellkite Tyrant at twenty artifacts; the drains.
+> - **Multipliers:** Doubling Season doubles every Treasure, and Peregrin Took adds a Food each time you make tokens.
+> - **Drains:** Nadier's Nightblade and Marionette Apprentice make each opponent lose 1 life for each Treasure you spend; Mirkwood Bats does it for each token you create and each token you sacrifice.
+> - **Wins:** a huge Korvold; Kiki-Jiki with Zealous Conscripts; Hellkite Tyrant at twenty artifacts; the drains.
 > - **Weak to:**
 >   - removal on Korvold in response to a sacrifice, and each recast costs {2} more;
 >   - artifact hate that stops Treasures (Null Rod, Stony Silence, Collector Ouphe);
@@ -34,17 +34,18 @@ A black-red-green deck that makes Treasures, spends them, and is paid each time.
 
 ### The packages
 
-- **Treasure makers (11):** Dockside Extortionist, Ragavan, Captain Lannery Storm, Smaug the Magnificent, Pitiless Plunderer, Tireless Provisioner, Professional Face-Breaker, Goldspan Dragon, Old Gnawbone, Black Market Connections, Big Score. Treasure Vault, Deadly Dispute and Revel in Riches add more.
+- **Treasure makers (11):** Dockside Extortionist, Ragavan, Captain Lannery Storm, Smaug the Magnificent, Pitiless Plunderer, Storm-Kiln Artist, Professional Face-Breaker, Goldspan Dragon, Old Gnawbone, Black Market Connections, Big Score. Treasure Vault and Deadly Dispute add more.
   - **Dockside Extortionist** ({1}{R}): a Treasure for each artifact and enchantment your opponents control. Wait until they have several. Kiki-Jiki copies it every turn, and Sneak Attack brings it in for {R}.
   - **Goldspan Dragon** makes each Treasure worth two mana. **Old Gnawbone** makes as many Treasures as the combat damage your creatures deal to players, Korvold's included.
+  - **Storm-Kiln Artist** makes a Treasure for each instant or sorcery you cast (21 in the deck).
   - **Big Score** ({3}{R}, instant, discard a card): two cards and two Treasures, at an opponent's end step or in the middle of a big turn.
-- **Multipliers (3):** Doubling Season, Academy Manufactor (each Treasure also brings a Food and a Clue), Xorn (one more Treasure each time). Doubling Season also doubles Korvold's counters.
-- **Sacrifice outlets (3) and payoffs:** Viscera Seer, Woe Strider and Goblin Bombardment sacrifice creatures for free. Mayhem Devil and Mirkwood Bats turn sacrifices into damage.
+- **Multipliers (2):** Doubling Season, Peregrin Took (one Food each time you make tokens; sacrificing three Foods is free and draws a card, or four with Korvold out). Doubling Season also doubles Korvold's counters.
+- **Sacrifice outlets (3) and payoffs:** Viscera Seer, Woe Strider and Goblin Bombardment sacrifice creatures for free. Nadier's Nightblade, Marionette Apprentice and Mirkwood Bats turn spent Treasures into life loss for every opponent; Nightblade also gains you 1 each time, and the Apprentice counts your nontoken creatures and artifacts too.
 - **Threats and combat:** Hellkite Tyrant, Kura, the Boundless Sky, Grenzo, Havoc Raiser, Breeches, Brazen Plunderer, Kiki-Jiki, Mirror Breaker, Zealous Conscripts, Sneak Attack, Seize the Day, Sword of Feast and Famine.
   - **Sneak Attack** ({R}: a creature from hand, with haste, sacrificed at the end step): the sacrifice also triggers Korvold, and Kura pays you when it dies.
   - **Breeches** plays cards from the top of each opponent's library that a Pirate damages; Ragavan, Lannery Storm, Dockside and Pitiless Plunderer are Pirates too.
 - **Tutors (5):** Demonic Tutor, Vampiric Tutor, Worldly Tutor, Gamble, Tainted Pact.
-- **Cards:** Yawgmoth's Bargain, Night's Whisper, Deadly Dispute, Big Score, Eternal Witness, and Korvold himself.
+- **Cards:** Yawgmoth's Bargain, Night's Whisper, Deadly Dispute, Big Score, Tireless Tracker (a Clue for each land), Eternal Witness, and Korvold himself.
 - **Removal (6) and sweepers (2):** Snuff Out, Lash of the Balrog, Terminate, Grub's Command, Beast Within, Chaos Warp; Blasphemous Act and Toxic Deluge.
   - **Lash of the Balrog** ({B} sorcery): destroy a creature. The extra cost is {4} or a creature, and sacrificing the creature draws a card with Korvold out.
   - **Grub's Command** ({3}{B}{R} sorcery) does two of four things: destroy an artifact or creature; copy one of your Goblins (Dockside Extortionist is the best; Breeches, Grenzo and Kiki-Jiki are legendary, so you keep only one); give a player's creatures +1/+1 and haste; or mill five cards and take the Goblins.
@@ -56,9 +57,8 @@ A black-red-green deck that makes Treasures, spends them, and is paid each time.
 
 1. **Korvold.** Make Treasures, sacrifice them, attack in the air. Seize the Day gives a second attack, and a second sacrifice.
 2. **Kiki-Jiki with Zealous Conscripts.** Tap Kiki-Jiki to copy Conscripts; the copy takes and untaps Kiki-Jiki. Repeat for any number of hasty 3/3s and attack. It costs ten mana over two cards that can come down on different turns; Sneak Attack makes it {R}{R}.
-3. **Revel in Riches:** ten Treasures at your upkeep. Doubling Season, Dockside or Old Gnawbone get there in one turn.
-4. **Hellkite Tyrant:** twenty artifacts at your upkeep, and combat damage takes a player's artifacts. Academy Manufactor counts three for each Treasure made.
-5. **The drains.** With Mirkwood Bats, making and spending ten Treasures is 20 life from each opponent. Mayhem Devil adds 10 damage anywhere.
+3. **Hellkite Tyrant:** twenty artifacts at your upkeep, and combat damage takes a player's artifacts. Foods and Clues count too.
+4. **The drains.** With Mirkwood Bats, making and spending ten Treasures is 20 life from each opponent. Nadier's Nightblade and Marionette Apprentice each add 10 for spending them.
 
 ### Game plan
 
@@ -78,8 +78,7 @@ A black-red-green deck that makes Treasures, spends them, and is paid each time.
 | --- | --- |
 | Opponents with many artifacts and enchantments | Dockside Extortionist |
 | Kiki-Jiki or Zealous Conscripts | the other one |
-| Korvold and several Treasures | a multiplier, Mirkwood Bats or Mayhem Devil |
-| Five or more Treasures and a safe turn cycle | Revel in Riches |
+| Korvold and several Treasures | a multiplier, Mirkwood Bats, Nadier's Nightblade or Marionette Apprentice |
 | Fast mana and an empty hand | Yawgmoth's Bargain |
 | A combo turn into open mana | Conqueror's Flail or Hexing Squelcher |
 
@@ -91,7 +90,7 @@ A black-red-green deck that makes Treasures, spends them, and is paid each time.
 1. Casting Korvold with nothing spare to sacrifice.
 2. Using Kiki-Jiki on a legendary creature: it copies only nonlegendary ones. Dockside, Conscripts, Goldspan Dragon, Eternal Witness and Mirkwood Bats are good targets.
 3. Casting Dockside on turn two for one Treasure when it could be eight later.
-4. Spending all Treasures before Revel in Riches or Hellkite Tyrant checks at your upkeep.
+4. Spending all Treasures before Hellkite Tyrant checks at your upkeep.
 5. Putting Lightning Greaves on Korvold before the Sword of Feast and Famine or Conqueror's Flail: shroud stops your own equipment. Attach Greaves last.
 6. Forgetting that Yawgmoth's Bargain skips your draw step.
 
@@ -99,18 +98,18 @@ A black-red-green deck that makes Treasures, spends them, and is paid each time.
 
 ## Mana
 
-36 lands: Command Tower, Exotic Orchard, Blood Crypt, Overgrown Tomb, Stomping Ground, Cinder Glade, Karplusan Forest, Llanowar Wastes, Sulfurous Springs, Dragonskull Summit, Woodland Cemetery, Rootbound Crag, Game Trail, Luxury Suite, Undergrowth Stadium, Treasure Vault, 7 Swamp, 7 Mountain and 6 Forest.
+36 lands: Command Tower, Exotic Orchard, Blood Crypt, Overgrown Tomb, Stomping Ground, Cinder Glade, Karplusan Forest, Llanowar Wastes, Smoldering Marsh, Vernal Fen, Dragonskull Summit, Woodland Cemetery, Rootbound Crag, Game Trail, Luxury Suite, Treasure Vault, 7 Swamp, 7 Mountain and 6 Forest.
 
 | Colour | Lands (of 36) | Pips in nonland costs |
 | --- | --- | --- |
-| Red | 18 | 29 |
+| Red | 18 | 28 |
 | Black | 17 | 19 |
-| Green | 17 | 18 |
+| Green | 17 | 19 |
 
 - **Green first:** the ramp needs it on turn one or two. Red is the main colour after that, with {R}{R} in four cards and {R}{R}{R} for Kiki-Jiki.
-- **Nature's Lore and Wood Elves** find Overgrown Tomb, Stomping Ground, Cinder Glade or a Forest. **Farseek** finds Blood Crypt, Overgrown Tomb, Stomping Ground or Cinder Glade by their other type.
+- **Nature's Lore and Wood Elves** find Overgrown Tomb, Stomping Ground, Cinder Glade, Vernal Fen or a Forest. **Farseek** finds Blood Crypt, Smoldering Marsh, Overgrown Tomb, Vernal Fen, Stomping Ground or Cinder Glade by their other type.
 - **Treasure Vault** makes X Treasures for {X}{X}, and its own sacrifice draws with Korvold.
-- **Average mana value** of the nonland cards: 2.97.
+- **Average mana value** of the nonland cards: 2.94.
 
 ---
 
@@ -121,7 +120,7 @@ Bracket 4 (High-Power) under Wizards' 2026-12-14 Brackets update. Tell the table
 - **Five Game Changers:** Demonic Tutor, Vampiric Tutor, Worldly Tutor, Gamble, Tainted Pact.
 - **Three Commander-banned cards, allowed by JD's house rule:** Dockside Extortionist, Mana Crypt and Yawgmoth's Bargain. Banned cards sit outside the bracket system, so ask whether the table accepts them.
 - **Kiki-Jiki with Zealous Conscripts** is a two-card infinite combo.
-- **Revel in Riches and Hellkite Tyrant** win the game outright at your upkeep. Commander Spellbook lists Revel in Riches with Dockside Extortionist (variant 914-2429) and with Old Gnawbone (1800-2429) as two-card wins, beside Kiki-Jiki with Zealous Conscripts (618-1537).
+- **Hellkite Tyrant** wins the game outright at your upkeep with twenty artifacts.
 - **No extra turns, no mass land destruction.** Seize the Day adds a combat.
 
 ---
@@ -130,24 +129,23 @@ Bracket 4 (High-Power) under Wizards' 2026-12-14 Brackets update. Tell the table
 
 **Commander (1).** Korvold, Fae-Cursed King
 
-**Creatures (27).** Academy Manufactor, Birds of Paradise, Bloom Tender, Breeches, Brazen Plunderer, Captain Lannery Storm, Dockside Extortionist, Eternal Witness, Goldspan Dragon, Grenzo, Havoc Raiser, Hellkite Tyrant, Hexing Squelcher, Kiki-Jiki, Mirror Breaker, Kura, the Boundless Sky, Mayhem Devil, Mirkwood Bats, Old Gnawbone, Pitiless Plunderer, Professional Face-Breaker, Ragavan, Nimble Pilferer, Sakura-Tribe Elder, Smaug the Magnificent, Tireless Provisioner, Viscera Seer, Woe Strider, Wood Elves, Xorn, Zealous Conscripts
+**Creatures (28).** Birds of Paradise, Bloom Tender, Breeches, Brazen Plunderer, Captain Lannery Storm, Dockside Extortionist, Eternal Witness, Goldspan Dragon, Grenzo, Havoc Raiser, Hellkite Tyrant, Hexing Squelcher, Kiki-Jiki, Mirror Breaker, Kura, the Boundless Sky, Marionette Apprentice, Mirkwood Bats, Nadier's Nightblade, Old Gnawbone, Peregrin Took, Pitiless Plunderer, Professional Face-Breaker, Ragavan, Nimble Pilferer, Sakura-Tribe Elder, Smaug the Magnificent, Storm-Kiln Artist, Tireless Tracker, Viscera Seer, Woe Strider, Wood Elves, Zealous Conscripts
 
 **Artifacts (9).** Arcane Signet, Chromatic Lantern, Conqueror's Flail, Fellwar Stone, Lightning Greaves, Lotus Petal, Mana Crypt, Sol Ring, Sword of Feast and Famine
 
-**Enchantments (6).** Black Market Connections, Doubling Season, Goblin Bombardment, Revel in Riches, Sneak Attack, Yawgmoth's Bargain
+**Enchantments (5).** Black Market Connections, Doubling Season, Goblin Bombardment, Sneak Attack, Yawgmoth's Bargain
 
 **Instants (10).** Beast Within, Big Score, Chaos Warp, Deadly Dispute, Heroic Intervention, Snuff Out, Tainted Pact, Terminate, Vampiric Tutor, Worldly Tutor
 
 **Sorceries (11).** Blasphemous Act, Cultivate, Demonic Tutor, Farseek, Gamble, Grub's Command, Lash of the Balrog, Nature's Lore, Night's Whisper, Seize the Day, Toxic Deluge
 
-**Lands (36).** Blood Crypt, Cinder Glade, Command Tower, Dragonskull Summit, Exotic Orchard, 6 Forest, Game Trail, Karplusan Forest, Llanowar Wastes, Luxury Suite, 7 Mountain, Overgrown Tomb, Rootbound Crag, Stomping Ground, Sulfurous Springs, 7 Swamp, Treasure Vault, Undergrowth Stadium, Woodland Cemetery
+**Lands (36).** Blood Crypt, Cinder Glade, Command Tower, Dragonskull Summit, Exotic Orchard, Game Trail, Karplusan Forest, Llanowar Wastes, Luxury Suite, Overgrown Tomb, Rootbound Crag, Smoldering Marsh, Stomping Ground, Treasure Vault, Vernal Fen, Woodland Cemetery, 6 Forest, 7 Mountain, 7 Swamp
 
 ---
 
 ## Import list (100)
 
 ```
-1 Academy Manufactor
 1 Arcane Signet
 1 Beast Within
 1 Big Score
@@ -192,39 +190,40 @@ Bracket 4 (High-Power) under Wizards' 2026-12-14 Brackets update. Tell the table
 1 Lotus Petal
 1 Luxury Suite
 1 Mana Crypt
-1 Mayhem Devil
+1 Marionette Apprentice
 1 Mirkwood Bats
+1 Nadier's Nightblade
 1 Nature's Lore
 1 Night's Whisper
 1 Old Gnawbone
 1 Overgrown Tomb
+1 Peregrin Took
 1 Pitiless Plunderer
 1 Professional Face-Breaker
 1 Ragavan, Nimble Pilferer
-1 Revel in Riches
 1 Rootbound Crag
 1 Sakura-Tribe Elder
 1 Seize the Day
 1 Smaug the Magnificent
+1 Smoldering Marsh
 1 Sneak Attack
 1 Snuff Out
 1 Sol Ring
 1 Stomping Ground
-1 Sulfurous Springs
+1 Storm-Kiln Artist
 1 Sword of Feast and Famine
 1 Tainted Pact
 1 Terminate
-1 Tireless Provisioner
+1 Tireless Tracker
 1 Toxic Deluge
 1 Treasure Vault
-1 Undergrowth Stadium
 1 Vampiric Tutor
+1 Vernal Fen
 1 Viscera Seer
 1 Woe Strider
 1 Wood Elves
 1 Woodland Cemetery
 1 Worldly Tutor
-1 Xorn
 1 Yawgmoth's Bargain
 1 Zealous Conscripts
 6 Forest

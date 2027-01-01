@@ -4,14 +4,23 @@ The key seeds the shuffle, so seeded results of runs before the 2026-12-17 renam
 
 The deck's living list of strengths and weaknesses and what was tested.
 
-**List:** `decklists/JD/lurrus_aristocrats.md`. Commander plus 99: Lurrus of the Dream-Den; 33 lands (22 Swamp); eleven Game Changers (Demonic Tutor, Vampiric Tutor, Imperial Seal, Necropotence, Ad Nauseam, Mana Vault, Chrome Mox, Ancient Tomb, Bolas's Citadel, Orcish Bowmasters, Tergrid, God of Fright). Bracket 5. **Tiers:** t4 and t5 (`code/data/my_decks.toml`). **Ownership:** `code/data/ownership.toml` section `[deck.lurrus]`: 77 `have`, 1 `proxy`.
+**List:** `decklists/JD/lurrus_aristocrats.md`. Commander plus 99: Lurrus of the Dream-Den; 33 lands (22 Swamp); eleven Game Changers (Demonic Tutor, Vampiric Tutor, Imperial Seal, Necropotence, Ad Nauseam, Mana Vault, Chrome Mox, Ancient Tomb, Bolas's Citadel, Orcish Bowmasters, Tergrid, God of Fright). Bracket 5. **Tiers:** t4 and t5 (`code/data/my_decks.toml`). **Ownership:** `code/data/ownership.toml` section `[deck.lurrus]`: 72 `have`, 5 `borrow`, 1 `proxy`.
 
 **The deck changed on 2026-12-28.** Everything below dated before that day is about the old sacrifice-lock and edicts list (Bracket 3, t3-t4; now the test seat `lurrus_edicts_retired`, `decklists/pool/retired/lurrus_edicts_retired.md`). Findings on the combo plan before that day are in `documents/audit/retired/mikaeus/FINDINGS.md`.
 
 ## Plan (what the deck is meant to do)
 - **Engine:** cheap bodies and free outlets feed death and life-gain drains; Lurrus casts one permanent of mana value 2 or less from the graveyard each turn (20 targets).
-- **Wins:** the loops in the guide (Warren Soultrader with Gravecrawler; Mikaeus with Putrid Goblin, Plague Belcher or Yawgmoth; Nim Deathmantle with Ashnod's Altar; the life-gain pairs), Gray Merchant, Bolas's Citadel, combat.
-- **Rule 0:** 30 included Commander Spellbook combinations and 589 near-misses (fetched 2026-12-30).
+- **Wins:** the loops in the guide (Warren Soultrader with Gravecrawler; Mikaeus with Putrid Goblin, Plague Belcher or Yawgmoth; Nim Deathmantle with Ashnod's Altar, where Marionette Apprentice wins alone; the life-gain pairs), Gray Merchant, Bolas's Citadel, combat.
+- **Rule 0:** 30 included Commander Spellbook combinations and 581 near-misses (fetched 2026-12-31).
+
+## 2026-12-31: Vengeful Bloodwitch => Marionette Apprentice (JD's choice; list change only, not simulated)
+- **Why:** JD did not have Bloodwitch. The Apprentice is JD's own card, shared from Noctis, so the two decks can no longer both be complete on one night (JD accepts that).
+- **Job lost:** life gain on each death, so it does not pay for the Soultrader or Yawgmoth loop by itself; a Vampire for Sorin; a non-Human body for Mikaeus.
+- **Job gained:** every opponent loses 1, not one; artifacts count, so each Soultrader pass is 2; and with Nim Deathmantle and Ashnod's Altar it is a loop that needs no other payoff (2034-5003-6199).
+- **Counts:** death drains 5, Lurrus targets 20, death payoffs 10, Game Changers 11, all unchanged. Every recorded minimum holds with no number changed.
+- **Ownership:** `borrow`; nothing is missing. **Spellbook:** refetched; included 30 => 30 (2577-5670-6094 out, 2034-5003-6199 in), near-misses 589 => 581.
+- **Engine facts (after the verdict):** Marionette Apprentice is Full.
+- **KB:** `cardgen find --name NAME --full` for both cards; `cardgen census --deck lurrus` on the new list (data 2026-12-27, roles rules-only; `?` role tags unreviewed).
 
 ## 2026-12-30: Bontu the Glorified => Vengeful Bloodwitch (JD's choice; list change only, not simulated)
 - **Why:** Bontu was for trade.

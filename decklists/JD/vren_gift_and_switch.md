@@ -47,8 +47,8 @@ A blue-black control deck with only three creature cards in the 99. Removal and 
 - **Vren can be one of them.** Mass Polymorph and Synthetic Destiny exile him with the rest; send him to the command zone. He is never in the library, so he is never the card revealed.
 - **Synthetic Destiny on the turn of the player before you**, before their end step begins, gives giants that can attack on your turn. Cast during an end step, it waits for the next one.
 - **Best token to switch with Polymorph or the Staff:** a Crab, a Servo, a lone Rat or a Faerie. Do not use Vren unless nothing else is there.
-- **Fodder without Vren:** Bitterblossom, Retrofitter Foundry, Hard Evidence, Shark Typhoon, Lazotep Plating and Mirrex.
-- **A target removed in response** makes Polymorph do nothing. Lazotep Plating or a counterspell protects it.
+- **Fodder without Vren:** Bitterblossom, Dreadhorde Invasion, Retrofitter Foundry, Hard Evidence, Shark Typhoon and Mirrex.
+- **A target removed in response** makes Polymorph do nothing. Keep a counterspell for it.
 - **Once all three giants are out or drawn, a switch finds nothing.** Do not cast one: Mass Polymorph would exile the giants themselves and only bring back what it can find.
 
 ### The giants
@@ -69,16 +69,16 @@ You cannot choose which giant a switch finds unless the order is set: Scroll Rac
 
 - **Switches (4):** Polymorph, Mass Polymorph, Synthetic Destiny, Proteus Staff.
 - **Giants (3):** Hullbreaker Horror, Tidespout Tyrant, Toxrill, the Corrosive.
-- **Tutors (5):** Demonic Tutor, Diabolic Tutor, Lim-Dûl's Vault (any card), Solve the Equation (an instant or sorcery), Personal Tutor (a sorcery, on top).
+- **Tutors (5):** Demonic Tutor, Diabolic Tutor, Mastermind's Acquisition, Lim-Dûl's Vault (any card), Solve the Equation (an instant or sorcery).
 - **Removal (10):** Pongify, Rapid Hybridization, Reality Shift, Resculpt, Ravenform, Curse of the Swine, Bitter Triumph, Innocent Blood, Feed the Swarm, Curtains' Call.
   - **Innocent Blood** ({B} sorcery): each player sacrifices a creature. With Vren out that is up to three Rats for one mana. You sacrifice one too, so have a token ready.
   - **Bitter Triumph** ({1}{B} instant): any creature or planeswalker, for 3 life or a discarded card. A spare land is the best discard; a giant in the graveyard is lost to the switches.
-- **Sweepers (6):** Crippling Fear and Kindred Dominance (name Rat: Vren and his tokens stay), The Meathook Massacre, Night of Souls' Betrayal, Gruesome Realization, Cyclonic Rift with overload.
-- **Token makers (4):** Bitterblossom, Retrofitter Foundry, Hard Evidence, Shark Typhoon. Mirrex and Lazotep Plating help.
-- **Counterspells (9) and Snap:** Counterspell, Swan Song, An Offer You Can't Refuse, Arcane Denial, Fierce Guardianship, Three Steps Ahead, Archmage's Charm, Mystic Confluence, Rewind. Snap saves a creature or resets a blocker for no net mana.
+- **Sweepers (6):** Crippling Fear and Kindred Dominance (name Rat: Vren and his tokens stay), Black Sun's Zenith ({X}{B}{B}: X -1/-1 counters on each creature, yours too; then it is shuffled back into the library), Night of Souls' Betrayal, Gruesome Realization, Cyclonic Rift with overload.
+- **Token makers (5):** Bitterblossom, Dreadhorde Invasion (1 life each upkeep for an Army that grows, or a new one once the last is spent), Retrofitter Foundry, Hard Evidence, Shark Typhoon. Mirrex helps.
+- **Counterspells (9) and Snap:** Counterspell, Swan Song, An Offer You Can't Refuse, Arcane Denial, Fierce Guardianship, Disallow (abilities too), Neutralize (or cycle it for {2}), Mystic Confluence, Rewind. Snap saves a creature or resets a blocker for no net mana.
 - **Cards (9):** Brainstorm, Ponder, Preordain, Impulse, Fact or Fiction, Jace, the Mind Sculptor, Scroll Rack, Necrodominance, Reconnaissance Mission. Deadly Dispute turns a token or a spent rock into two cards. Impulse puts the giants it sees on the bottom, where a switch still finds them.
 - **Rocks (7):** Sol Ring, Arcane Signet, Dimir Signet, Talisman of Dominance, Fellwar Stone, Mind Stone, Coalition Relic.
-- **Support:** Swiftfoot Boots, Lazotep Plating, Quicksilver Amulet, Duress.
+- **Support:** Swiftfoot Boots, Quicksilver Amulet, Duress.
 
 **Necrodominance** ({B}{B}{B}): you skip your draw step; at your end step pay any amount of life and draw that many cards; your maximum hand size is five. Play it when your hand is nearly empty and fill up to about five. Each big draw makes it more likely that you draw a giant, so cast the switch first when you hold one. Your cards and tokens are exiled instead of going to your graveyard, which costs this deck nothing.
 
@@ -119,9 +119,9 @@ You cannot choose which giant a switch finds unless the order is set: Scroll Rac
 ### Common mistakes
 
 1. Casting Mass Polymorph with one or two creatures when a third is a turn away.
-2. Leaving Night of Souls' Betrayal out with your own 1/1 tokens: Faeries, Servos, Mites and a lone Rat (without Vren) die at once. Two or more Rats survive.
+2. Leaving Night of Souls' Betrayal out with your own 1/1 tokens: Faeries, Servos, Mites, a fresh Army and a lone Rat (without Vren) die at once. Two or more Rats survive.
 3. Forgetting to name Rat with Crippling Fear or Kindred Dominance.
-4. Expecting The Meathook Massacre to gain life from opponents' creatures while Vren is out: they are exiled and do not die. Your own creatures that die still drain.
+4. Casting Black Sun's Zenith with your own board out: the -1/-1 counters go on Vren, your tokens and your giants too, and they stay.
 5. Tapping out for the switch with no counterspell when an opponent has open blue mana.
 6. Paying Necrodominance far past five cards: you discard down to five.
 7. Adding any other creature card: every one makes the switch worse.
@@ -130,17 +130,17 @@ You cannot choose which giant a switch finds unless the order is set: Scroll Rac
 
 ## Mana
 
-36 lands: Command Tower, Exotic Orchard, Forbidden Orchard, Underground River, Watery Grave, Sunken Hollow, Drowned Catacomb, Choked Estuary, Shipwreck Marsh, Darkslick Shores, Clearwater Pathway, Otawara, Mirrex, 11 Island and 12 Swamp.
+36 lands: Command Tower, Exotic Orchard, Underground River, Watery Grave, Sunken Hollow, Drowned Catacomb, Choked Estuary, Darkslick Shores, Darkwater Catacombs, Fetid Pools, Temple of Deceit, Otawara, Mirrex, 11 Island and 12 Swamp.
 
 | Colour | Lands (of 36) | Pips in nonland costs |
 | --- | --- | --- |
-| Blue | 23 | 47 |
-| Black | 23 | 26 |
+| Blue | 23 | 45 |
+| Black | 23 | 29 |
 
-- Exotic Orchard depends on opponents' lands; Clearwater Pathway is one colour, chosen when played; Mirrex makes a colour only on the turn it enters and is not counted.
-- **Hard costs:** {U}{U} from Counterspell on, {U}{U}{U} for Archmage's Charm, {B}{B}{B} for Necrodominance, and {B}{B} for most sweepers. Prefer an Island and a Swamp early.
-- **Forbidden Orchard** gives an opponent a Spirit each time it makes mana. With Vren out that is one more creature to exile.
-- **Average mana value** of the nonland cards: 2.83.
+- Exotic Orchard depends on opponents' lands; Darkwater Catacombs needs {1} to make {U}{B} and makes nothing alone; Fetid Pools and Temple of Deceit always enter tapped; Mirrex makes a colour only on the turn it enters and is not counted.
+- **Hard costs:** {U}{U} from Counterspell on, {B}{B}{B} for Necrodominance, and {B}{B} for most sweepers. Prefer an Island and a Swamp early.
+- **Temple of Deceit:** scry a giant to the bottom, where a switch still finds it.
+- **Average mana value** of the nonland cards: 2.90.
 
 ---
 
@@ -164,13 +164,13 @@ Bracket 3 (Upgraded) under Wizards' 2026-12-14 Brackets update. Tell the table b
 
 **Artifacts (12).** Arcane Signet, Coalition Relic, Dimir Signet, Fellwar Stone, Mind Stone, Proteus Staff, Quicksilver Amulet, Retrofitter Foundry, Scroll Rack, Sol Ring, Swiftfoot Boots, Talisman of Dominance
 
-**Enchantments (6).** Bitterblossom, Necrodominance, Night of Souls' Betrayal, Reconnaissance Mission, Shark Typhoon, The Meathook Massacre
+**Enchantments (6).** Bitterblossom, Dreadhorde Invasion, Necrodominance, Night of Souls' Betrayal, Reconnaissance Mission, Shark Typhoon
 
-**Instants (24).** An Offer You Can't Refuse, Arcane Denial, Archmage's Charm, Bitter Triumph, Brainstorm, Counterspell, Curtains' Call, Cyclonic Rift, Deadly Dispute, Fact or Fiction, Fierce Guardianship, Impulse, Lazotep Plating, Lim-Dûl's Vault, Mystic Confluence, Pongify, Rapid Hybridization, Reality Shift, Resculpt, Rewind, Snap, Swan Song, Synthetic Destiny, Three Steps Ahead
+**Instants (23).** An Offer You Can't Refuse, Arcane Denial, Bitter Triumph, Brainstorm, Counterspell, Curtains' Call, Cyclonic Rift, Deadly Dispute, Disallow, Fact or Fiction, Fierce Guardianship, Impulse, Lim-Dûl's Vault, Mystic Confluence, Neutralize, Pongify, Rapid Hybridization, Reality Shift, Resculpt, Rewind, Snap, Swan Song, Synthetic Destiny
 
-**Sorceries (17).** Crippling Fear, Curse of the Swine, Demonic Tutor, Diabolic Tutor, Duress, Feed the Swarm, Gruesome Realization, Hard Evidence, Innocent Blood, Kindred Dominance, Mass Polymorph, Personal Tutor, Polymorph, Ponder, Preordain, Ravenform, Solve the Equation
+**Sorceries (18).** Black Sun's Zenith, Crippling Fear, Curse of the Swine, Demonic Tutor, Diabolic Tutor, Duress, Feed the Swarm, Gruesome Realization, Hard Evidence, Innocent Blood, Kindred Dominance, Mass Polymorph, Mastermind's Acquisition, Polymorph, Ponder, Preordain, Ravenform, Solve the Equation
 
-**Lands (36).** Choked Estuary, Clearwater Pathway // Murkwater Pathway, Command Tower, Darkslick Shores, Drowned Catacomb, Exotic Orchard, Forbidden Orchard, 11 Island, Mirrex, Otawara, Soaring City, Shipwreck Marsh, Sunken Hollow, 12 Swamp, Underground River, Watery Grave
+**Lands (36).** Choked Estuary, Command Tower, Darkslick Shores, Darkwater Catacombs, Drowned Catacomb, Exotic Orchard, Fetid Pools, Mirrex, Otawara, Soaring City, Sunken Hollow, Temple of Deceit, Underground River, Watery Grave, 11 Island, 12 Swamp
 
 ---
 
@@ -180,12 +180,11 @@ Bracket 3 (Upgraded) under Wizards' 2026-12-14 Brackets update. Tell the table b
 1 An Offer You Can't Refuse
 1 Arcane Denial
 1 Arcane Signet
-1 Archmage's Charm
 1 Bitter Triumph
 1 Bitterblossom
+1 Black Sun's Zenith
 1 Brainstorm
 1 Choked Estuary
-1 Clearwater Pathway // Murkwater Pathway
 1 Coalition Relic
 1 Command Tower
 1 Counterspell
@@ -194,18 +193,21 @@ Bracket 3 (Upgraded) under Wizards' 2026-12-14 Brackets update. Tell the table b
 1 Curtains' Call
 1 Cyclonic Rift
 1 Darkslick Shores
+1 Darkwater Catacombs
 1 Deadly Dispute
 1 Demonic Tutor
 1 Diabolic Tutor
 1 Dimir Signet
+1 Disallow
+1 Dreadhorde Invasion
 1 Drowned Catacomb
 1 Duress
 1 Exotic Orchard
 1 Fact or Fiction
 1 Feed the Swarm
 1 Fellwar Stone
+1 Fetid Pools
 1 Fierce Guardianship
-1 Forbidden Orchard
 1 Gruesome Realization
 1 Hard Evidence
 1 Hullbreaker Horror
@@ -213,16 +215,16 @@ Bracket 3 (Upgraded) under Wizards' 2026-12-14 Brackets update. Tell the table b
 1 Innocent Blood
 1 Jace, the Mind Sculptor
 1 Kindred Dominance
-1 Lazotep Plating
 1 Lim-Dûl's Vault
 1 Mass Polymorph
+1 Mastermind's Acquisition
 1 Mind Stone
 1 Mirrex
 1 Mystic Confluence
 1 Necrodominance
+1 Neutralize
 1 Night of Souls' Betrayal
 1 Otawara, Soaring City
-1 Personal Tutor
 1 Polymorph
 1 Ponder
 1 Pongify
@@ -238,7 +240,6 @@ Bracket 3 (Upgraded) under Wizards' 2026-12-14 Brackets update. Tell the table b
 1 Rewind
 1 Scroll Rack
 1 Shark Typhoon
-1 Shipwreck Marsh
 1 Snap
 1 Sol Ring
 1 Solve the Equation
@@ -247,8 +248,7 @@ Bracket 3 (Upgraded) under Wizards' 2026-12-14 Brackets update. Tell the table b
 1 Swiftfoot Boots
 1 Synthetic Destiny
 1 Talisman of Dominance
-1 The Meathook Massacre
-1 Three Steps Ahead
+1 Temple of Deceit
 1 Tidespout Tyrant
 1 Toxrill, the Corrosive
 1 Underground River

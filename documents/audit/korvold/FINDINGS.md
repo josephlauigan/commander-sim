@@ -2,17 +2,27 @@
 
 The deck's living list of strengths and weaknesses and what was tested. (The pool deck `korvold-jund-sacrifice` is a different list with its own folder.)
 
-**List:** `decklists/JD/korvold_treasure_hoard.md`, registered 2026-12-30 (JD's design, built from the broken-up Loot and Arzakon decks). B/R/G, Bracket 4, 36 lands. **Tiers:** t4 and t5 (`code/data/my_decks.toml`), chosen from the bracket, PROVISIONAL. **Ownership:** 53 `have`, 27 `proxy`, none missing (basics excluded); confirmed 2026-12-30 (JD's own tagged list).
+**List:** `decklists/JD/korvold_treasure_hoard.md`, registered 2026-12-30 (JD's design, built from the broken-up Loot and Arzakon decks). B/R/G, Bracket 4, 36 lands. **Tiers:** t4 and t5 (`code/data/my_decks.toml`), chosen from the bracket, PROVISIONAL. **Ownership:** 61 `have`, 10 `borrow`, 9 `proxy`, none missing (basics excluded); confirmed 2026-12-31 (JD's own tagged list).
 
 ## Plan (what the deck is meant to do)
 - **Engine:** Treasure makers and multipliers; each Treasure sacrificed draws a card and grows Korvold.
-- **Wins:** a huge Korvold, Kiki-Jiki with Zealous Conscripts, Revel in Riches, Hellkite Tyrant, and Mayhem Devil or Mirkwood Bats with many Treasures.
-- **Rule 0:** three included Commander Spellbook variants and 176 near-misses (fetched 2026-12-30): Kiki-Jiki with Zealous Conscripts (618-1537), Revel in Riches with Old Gnawbone (1800-2429) or Dockside Extortionist (914-2429). Three Commander-banned cards under JD's house rule: Dockside Extortionist, Mana Crypt, Yawgmoth's Bargain.
+- **Wins:** a huge Korvold, Kiki-Jiki with Zealous Conscripts, Hellkite Tyrant, and Mirkwood Bats, Nadier's Nightblade or Marionette Apprentice with many Treasures.
+- **Rule 0:** one included Commander Spellbook variant and 171 near-misses (fetched 2026-12-31): Kiki-Jiki with Zealous Conscripts (618-1537). Three Commander-banned cards under JD's house rule: Dockside Extortionist, Mana Crypt, Yawgmoth's Bargain.
 
 ## Strengths and weaknesses
 Not measured (no sim has run on this list). Nothing here is a finding yet.
 
 ## Tested
+
+### 2026-12-31: seven cards JD did not have (JD's choice; list change only, not simulated)
+- **Why:** JD had neither the card nor a proxy. Cheap cards in stock locally, one card JD owns, and two real cards shared with other decks.
+- **Swaps:** Mayhem Devil => Nadier's Nightblade; Academy Manufactor => Peregrin Took; Xorn => Storm-Kiln Artist; Tireless Provisioner => Tireless Tracker (borrowed from Captain Sisay); Revel in Riches => Marionette Apprentice (borrowed from Noctis); Sulfurous Springs => Smoldering Marsh; Undergrowth Stadium => Vernal Fen.
+- **Jobs lost:** the ten-Treasure win and its two listed two-card combos; two of three multipliers' full effect (Took adds one Food an event, not a Food and a Clue a Treasure); damage that can hit a creature; Treasures from land drops. **Jobs gained:** two drains that hit every opponent for each Treasure spent; a Treasure for each of 21 instants and sorceries; a free sacrifice of three Foods; cards from land drops; two lands that Farseek finds.
+- **Counts:** Treasure makers 11 => 11, multipliers 3 => 2, sacrifice payoffs 2 => 3 (23% => 33% to see one in 12 cards), upkeep wins 2 => 1, lands 36 and sources (18 red, 17 black, 17 green) unchanged, average mana value 2.97 => 2.94. JD lowered the "Upkeep wins" minimum to 1; the others hold.
+- **Considered:** buying Revel in Riches. JD chose the shared Apprentice.
+- **Spellbook:** refetched, included 3 => 1, near-misses 176 => 171.
+- **Engine facts (after the verdict):** below Full: Peregrin Took (Partial: the body only), Nadier's Nightblade (Approximate: a token that is exiled or bounced does not count). Open for JD, not accepted.
+- **KB:** `cardgen find --name NAME --full` for the cards in and out; `cardgen census --deck korvold` on the new list (data 2026-12-27, roles rules-only; `?` role tags unreviewed).
 
 ### 2026-12-30 (later): Lash of the Balrog, Grub's Command (JD's choice, from JD's leftover cards; list change only, not simulated)
 - **Swaps:** Infernal Grasp => Lash of the Balrog (slot for slot; {B} and a creature, or {4}{B}); Assassin's Trophy => Grub's Command (removal for removal, mana value 2 => 5, so not slot for slot).
@@ -32,4 +42,4 @@ Not measured (no sim has run on this list). Nothing here is a finding yet.
 - **KB:** `cardgen find --name NAME --full` for the cards in, out and considered; `cardgen census --deck korvold` (data 2026-12-27, roles rules-only; `?` role tags unreviewed).
 
 ## Counts
-Eleven Treasure makers, three multipliers, the two-card combo, two upkeep wins, two sacrifice payoffs, five tutors, six removal cards (minimum 5, sweepers not counted), five Game Changers. They are recorded in `code/data/knowledge/deck_invariants.toml`; JD confirmed the minimums on 2026-12-30.
+Eleven Treasure makers, two multipliers, the two-card combo, one upkeep win, three sacrifice payoffs, five tutors, six removal cards (minimum 5, sweepers not counted), five Game Changers. They are recorded in `code/data/knowledge/deck_invariants.toml`; JD confirmed the minimums on 2026-12-30 and lowered "Upkeep wins" from 2 to 1 on 2026-12-31.

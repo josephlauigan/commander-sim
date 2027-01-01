@@ -241,6 +241,7 @@ const TO_FIX: &[&str] = &[
     "captain_sisay: Shalai, Voice of Plenty", // found 2026-12-27 (JD put it in the Captain Sisay list): no person activation in the driven state: the {4}{G}{G} counter ability is the AI's hand-written path (impls/legends.rs); open for JD (not accepted).
     "captain_sisay: Thousand-Year Elixir", // found 2026-12-27 (JD put it in the Captain Sisay list): the {1}, {T} untap is the AI's hand-written path (impls/t45_krenko.rs), so a person is offered nothing to activate; open for JD (not accepted).
     "tymna_esior: Thassa, Deep-Dwelling", // found 2026-12-27 (JD put it in the Loot list): the {3}{U} tap ability is unparsed, so a person is offered nothing to activate; open for JD (not accepted).
+    "korvold: Peregrin Took", // found 2026-12-31 (JD put it in the Korvold list): Partial, body only: "Sacrifice three Foods: Draw a card" is unparsed, so a person is offered nothing to activate; open for JD (not accepted).
     "vren: Mirrex", // found 2026-12-30 (JD put it in the Vren list): no person activation in the driven state: the {3}, {T} Mite ability is not offered; cause not investigated, open for JD (not accepted).
     "vren: Proteus Staff", // found 2026-12-30 (JD put it in the Vren list): Unmodeled: the {2}{U}, {T} ability is unparsed, so a person is offered nothing to activate; open for JD (not accepted).
     "vren: Retrofitter Foundry", // found 2026-12-30 (JD put it in the Vren list): no person activation in the driven state; cause not investigated, open for JD (not accepted).

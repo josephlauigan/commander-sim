@@ -373,10 +373,10 @@ mod tests {
         let var = check(&s, "korvold", k, "Ziatora, the Incinerator", &swaps).unwrap();
         let j = base.iter().position(|c| c == out).unwrap();
         assert_eq!((var[ci].as_str(), var[j].as_str()), ("Ziatora, the Incinerator", k));
-        // Mayhem Devil is a card of the 99, so a plain swap of it is legal next to the commander change
-        let swaps = pairs(&[("Mayhem Devil", "Swiftfoot Boots")]);
+        // Mirkwood Bats is a card of the 99, so a plain swap of it is legal next to the commander change
+        let swaps = pairs(&[("Mirkwood Bats", "Swiftfoot Boots")]);
         let var = check(&s, "korvold", k, "Ziatora, the Incinerator", &swaps).unwrap();
-        let j = base.iter().position(|c| c == "Mayhem Devil").unwrap();
+        let j = base.iter().position(|c| c == "Mirkwood Bats").unwrap();
         assert_eq!((var[ci].as_str(), var[j].as_str()), ("Ziatora, the Incinerator", "Swiftfoot Boots"));
         // the old commander comes back as a card of the 99 in the same run: Ziatora commands, Korvold takes the
         // slot of a card of the list
