@@ -198,11 +198,15 @@ fn nde_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
 /// Teferi's Protection's price for the line, with Silence's cost when `with_silence` and p holds it (the reservation and the
 /// line's own check read it): (generic, pips)
 fn line_cost(g: &Game, p: PlayerId, tp: Option<CardId>, with_silence: bool) -> (u32, String) {
-    let (mut gn, mut pips) = tp.map_or((2, "W".to_string()), |c| cost_of(g, p, c));
+    let (mut gn, mut pips) = tp.or_else(|| g.db.id(TEFERIS_PROTECTION)).map_or((2, "W".to_string()), |c| {
+        let cost = cost_of(g, p, c);
+        (cost.generic(), cost.pips().to_string())
+    });
     if with_silence && let Some(s) = silence_in_hand(g, p) {
-        let (sg, sp) = cost_of(g, p, s);
-        gn += sg;
-        pips.push_str(&sp);
+        let sg_cost = cost_of(g, p, s);
+        // (under Damping Sphere the spell after Silence costs one more)
+        gn += sg_cost.generic() + super::line_check::damping(g);
+        pips.push_str(sg_cost.pips());
     }
     (gn, pips)
 }
@@ -257,13 +261,15 @@ pub fn nde_line_possible(g: &Game, p: PlayerId, tp_arriving: bool) -> bool {
     }
     match tp_in_hand(g, p) {
         Some(c) => {
-            let (gn, pips) = cost_of(g, p, c);
-            if silenced(g, p) || !castable(g, p, c, "hand") || !can_pay_price(g, p, c, gn, &pips, false) {
+            let cost = cost_of(g, p, c);
+            if silenced(g, p) || !castable(g, p, c, "hand") || !can_pay_price(g, p, c, &cost, false) {
                 return false;
             }
         }
         None => {
-            if !tp_arriving || !can_pay(g, p, 2, "W", false) {
+            // (not in hand yet: at its price now, a tax included)
+            let (gn, pips) = line_cost(g, p, None, false);
+            if !tp_arriving || !can_pay(g, p, gn, &pips, false) {
                 return false;
             }
         }
@@ -281,8 +287,13 @@ fn nde_end_step(g: &mut Game, src: Src, p: PlayerId) -> Res {
         return Ok(());
     }
     if stoppers(g, p) > 0 && !crate::impls::doomsday::silence_up(g, p) {
-        let need = line_cost(g, p, tp_in_hand(g, p), false);
-        let reprice = |_: &Game, _: CardId| Some(need.clone());
+        let tp = tp_in_hand(g, p);
+        let need = line_cost(g, p, tp, false);
+        // (nor a protection spell that a one-spell limit would leave no spell after)
+        let reprice = |g: &Game, s: CardId| {
+            tp.is_some_and(|t| super::combos::casts_in_a_row(g, p, &[(s, "hand"), (t, "hand")]))
+                .then(|| (need.0 + super::line_check::damping(g), need.1.clone()))
+        };
         // Silence first when it is held and payable together with the spell; else only a risk the table's threshold covers
         let cast = crate::ai::t6_table::protect_before_go_opt_in(g, p, need.clone(), &reprice)?;
         if !cast && crate::ai::t6_table::go_risk_covered(g, p, false) > crate::ai::t6_table::go_threshold(g, p) {

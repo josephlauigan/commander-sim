@@ -5,6 +5,7 @@ use sim_core::engine::cast;
 use sim_core::ids::{CardId, PlayerId};
 use sim_core::impls::t6_blue as t6;
 use sim_core::state::{Ctx, Game};
+use sim_core::testkit::parts;
 use sim_core::testkit::*;
 
 const P0: PlayerId = PlayerId(0);
@@ -18,7 +19,7 @@ fn game() -> Game {
 
 fn cast_free(g: &mut Game, p: PlayerId, name: &str) -> CardId {
     let c = hand(g, p, &[name])[0];
-    cast::cast_card(g, p, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(g, p, c, "hand", Ctx::default()).unwrap();
     c
 }
 
@@ -158,7 +159,7 @@ fn sevinnes_reclamation_flashback_is_copied_and_exiled() {
     put_gy(&mut g, P0, "Sol Ring");
     put_gy(&mut g, P0, "Fellwar Stone");
     let rec = put_gy(&mut g, P0, "Sevinne's Reclamation");
-    cast::cast_card(&mut g, P0, rec, "gy", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, rec, "gy", Ctx::default()).unwrap();
     assert!(on_bf(&g, P0, "Sol Ring") && on_bf(&g, P0, "Fellwar Stone"), "the copy returns a second card");
     assert!(g.player(P0).exile.contains(&rec), "flashback exiles it");
     assert!(!g.player(P0).gy.contains(&rec));
@@ -191,7 +192,8 @@ fn tidecaller_mills_ten_when_five_mana_was_spent() {
     let mut g = game();
     perm(&mut g, P0, "Exhibition Tidecaller");
     let before = lib_len(&g, P1);
-    cast_free(&mut g, P0, "Dark Petition"); // mana value 5
+    (g.mana_spent, g.mana_colored) = (5, true); // cast for its cost: what was paid
+    cast_free(&mut g, P0, "Dark Petition");
     assert_eq!(before - lib_len(&g, P1), 10);
 }
 
@@ -290,17 +292,17 @@ fn drift_of_phantasms_transmutes_only_at_sorcery_speed() {
 fn emrakul_costs_one_less_per_card_type_in_the_graveyard() {
     let mut g = game();
     let c = hand(&mut g, P0, &["Emrakul, the Promised End"])[0];
-    assert_eq!(sim_core::engine::mana::cost_of(&g, P0, c), (13, String::new()));
+    assert_eq!(parts::cost_of(&g, P0, c), (13, String::new()));
     put_gy(&mut g, P0, "Island");
     put_gy(&mut g, P0, "Forest"); // a second land adds nothing
     put_gy(&mut g, P0, "Opt");
     put_gy(&mut g, P0, "Grave Titan");
     assert_eq!(t6::graveyard_types(&g, P0), 3);
-    assert_eq!(sim_core::engine::mana::cost_of(&g, P0, c).0, 10, "land, instant, creature");
+    assert_eq!(parts::cost_of(&g, P0, c).0, 10, "land, instant, creature");
     put_gy(&mut g, P0, "Sol Ring");
     put_gy(&mut g, P0, "Mnemonic Betrayal");
-    assert_eq!(sim_core::engine::mana::cost_of(&g, P0, c).0, 8, "artifact and sorcery too");
-    assert_eq!(sim_core::engine::mana::cost_of(&g, P1, c).0, 13, "an opponent's graveyard does not count");
+    assert_eq!(parts::cost_of(&g, P0, c).0, 8, "artifact and sorcery too");
+    assert_eq!(parts::cost_of(&g, P1, c).0, 13, "an opponent's graveyard does not count");
 }
 
 // ======================================================== Rograkh, Son of Rohgahh

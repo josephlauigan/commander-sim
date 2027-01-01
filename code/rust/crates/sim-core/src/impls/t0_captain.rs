@@ -840,12 +840,13 @@ fn wave_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res
 
 fn wave_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    let Some(i) = g.player(p).hand.iter().position(|&x| x == c) else { return Ok(false) };
-    if !can_pay(g, p, 6, "WW", false) || !pay(g, p, 6, "WW", false)? {
+    if !g.player(p).hand.contains(&c) {
         return Ok(false);
     }
-    g.player_mut(p).hand.remove(i);
-    g.player_mut(p).gy.push(c);
+    if !can_pay(g, p, 6, "WW", false) || !pay(g, p, 6, "WW", false)?.ok() {
+        return Ok(false);
+    }
+    crate::engine::zones::discard_cards(g, p, &[c])?; // cycling discards it: a cost
     crate::glog!(g, "  {} cycles Dismantling Wave", pname(g, p));
     draw(g, p, 1, false)?;
     if ability_window_card(g, p, c, "destroy all artifacts and enchantments", Some(6.0), None)? {
@@ -981,8 +982,8 @@ fn sac_defend(
     {
         return Ok(());
     }
-    let (gn, pips) = cost_of(g, d, c);
-    if !can_pay_price(g, d, c, gn, &pips, false) {
+    let cost = cost_of(g, d, c);
+    if !can_pay_price(g, d, c, &cost, false) {
         return Ok(());
     }
     let Some(t) = sac_pick(g, d) else { return Ok(()) };
@@ -1001,7 +1002,7 @@ fn sac_defend(
     if !(open >= life.min(8).max(life / 3) || at_risk >= 5.0) {
         return Ok(());
     }
-    if !pay_price(g, d, c, gn, &pips, false)? {
+    if !pay_price(g, d, c, &cost, false)?.ok() {
         return Ok(());
     }
     if let Some(i) = g.player(d).hand.iter().position(|&x| x == c) {

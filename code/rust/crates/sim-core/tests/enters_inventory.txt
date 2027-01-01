@@ -503,6 +503,7 @@ Verdant Sun's Avatar | TokensEnter | T |  | enter_queues: runs once; queues each
 Vibrance | Etb | T
 Void Winnower | Etb | S
 Volatile Stormdrake | Etb | T
+Wan Shi Tong, Librarian | Etb | T
 Weftstalker Ardent | Etb | T
 Weftstalker Ardent | TokenCreated | T
 Welcoming Vampire | Etb | T
@@ -523,3 +524,5 @@ Youthful Valkyrie | Etb | T
 Youthful Valkyrie | TokensEnter | T |  | a trigger that runs at once (marked enter_trigger)
 Zealous Conscripts | Etb | T
 _____ Goblin | Etb | T
+
+Hazezon Tamar | Etb | T | fix_choices11::hazezon_waits_for_the_next_upkeep_even_after_leaving

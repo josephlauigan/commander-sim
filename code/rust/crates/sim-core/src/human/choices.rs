@@ -9,6 +9,7 @@ use super::{Target, human_of, legal};
 use crate::cards::{Colors, Types};
 use crate::control::{Answer, Request};
 use crate::dsl::model::{Effect, Num, To};
+use crate::engine::cost::Paid;
 use crate::engine::values::{is_artifact_perm, no_sac, protected_from, untargetable, untargetable_by_its_controller};
 use crate::engine::zones::{self, Zone};
 use crate::engine::{self};
@@ -257,7 +258,8 @@ pub fn sacrifice_permanent(g: &mut Game, q: PlayerId, cands: &[PermId], why: &st
 // ------------------------------------------------------------------ searching the library
 /// p searches their library for up to k cards matching `pred`, no two with one name; returns them (taken out of the
 /// library, not yet put anywhere). Then the library is shuffled, found or not (`tutors::shuffle_library`: what watches
-/// searches sees it). `allow_none`: only where the card's text names a quality, or says "up to" (CR 701.23b, d).
+/// searches sees it). Under an opponent's Opposition Agent its controller searches and nothing is
+/// returned. `allow_none`: only where the card's text names a quality, or says "up to" (CR 701.23b, d).
 pub fn search(
     g: &mut Game,
     p: PlayerId,
@@ -280,6 +282,10 @@ pub fn search_cards(
     allow_none: bool,
     distinct: bool,
 ) -> Res<Vec<CardId>> {
+    let legal: Vec<CardId> = zones::searchable(g, p).into_iter().filter(|&c| pred(g, c)).collect();
+    if zones::agent_search(g, p, &legal, k, prompt, !allow_none)? {
+        return Ok(vec![]); // Opposition Agent: its controller searched
+    }
     let mut got = vec![];
     let mut taken: Vec<CardId> = vec![]; // every card picked, what an Opposition Agent took too
     let mut seen = zones::searchable(g, p); // what the search saw as it began (Aven Mindcensor: the top four)
@@ -384,6 +390,7 @@ pub fn scry(g: &mut Game, p: PlayerId, n: usize, to_gy: bool) -> Res {
     for &c in order.iter().rev() {
         pl.library.push(c); // the first pick ends on top
     }
+    pl.saw(order.iter().copied());
     let name = pl.name;
     crate::glog!(g, "  {} {} {}: {} on top", name, if to_gy { "surveils" } else { "scries" }, n, order.len());
     crate::engine::zones::heard_in_gy(g, p, binned)?;
@@ -827,7 +834,7 @@ pub fn etb_removal(g: &mut Game, p: PlayerId, m: PermId) -> Res {
 /// An opponent's tax (Rhystic Study, Smothering Tithe, Mystic Remora): ask p whether to pay {n}. Paid from p's
 /// floating mana first, then by tapping p's sources (as you would at the table). Returns true if paid.
 pub fn pay_tax(g: &mut Game, p: PlayerId, n: u32, what: &str) -> Res<bool> {
-    super::mana::pay_tax(g, p, n, what)
+    super::mana::pay_tax(g, p, n, what).map(Paid::ok)
 }
 
 // ------------------------------------------------------------------ reanimation and filling the graveyard

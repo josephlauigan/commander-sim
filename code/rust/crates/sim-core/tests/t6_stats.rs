@@ -122,8 +122,15 @@ fn no_keys(_g: &Game, _p: PlayerId) -> Vec<PermId> {
 }
 
 fn synthetic(kind: StepKind) -> Combo {
-    let st: &'static [Step] =
-        Box::leak(Box::new([Step { label: "the step", kind, src: no_src, pay: (0, ""), run: yes, keys: no_keys }]));
+    let st: &'static [Step] = Box::leak(Box::new([Step {
+        label: "the step",
+        kind,
+        src: no_src,
+        pay: (0, ""),
+        run: yes,
+        keys: no_keys,
+        bill: sim_core::impls::combos::no_bill,
+    }]));
     Combo {
         name: "synthetic",
         groups: &[],
@@ -195,6 +202,7 @@ fn a_removal_spell_on_a_key_piece_names_itself_as_the_stopper() {
                 pay: (0, ""),
                 run: yes,
                 keys: |g, p| g.player(p).perms.iter().copied().filter(|&m| g.perm(m).on_bf).collect(),
+                bill: sim_core::impls::combos::no_bill,
             }]));
             c.steps = st;
             c

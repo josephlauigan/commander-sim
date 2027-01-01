@@ -14,9 +14,9 @@
 
 use super::mine::{etb_value, is_legendary, spell_copy_value};
 use crate::cards::{CardDb, Types};
-use crate::engine::cast::{cast_card, copy_spell, on_cast};
+use crate::engine::cast::{cast_card, copy_spell};
 use crate::engine::life::check_state;
-use crate::engine::mana::{can_pay, can_pay_price, can_pay_spell, cost_of_x, pay, pay_spell};
+use crate::engine::mana::{can_pay_spell, cost_of_x, pay_spell};
 use crate::engine::stack::cast_window;
 use crate::engine::values::{epow, pval, untargetable};
 use crate::engine::zones::{die, max_by};
@@ -188,17 +188,17 @@ const MOCKINGBIRD: &str = "Mockingbird";
 fn mockingbird_plan(g: &Game, p: PlayerId, c: CardId) -> Option<(u32, PermId, f64)> {
     // priced by `cost_of_x`: a reducer applies to the generic part that includes X, a tax after it
     let payable = |x: u32| {
-        let (gn, pips) = cost_of_x(g, p, c, x as i32);
-        can_pay_price(g, p, c, gn, &pips, false)
+        let cost = cost_of_x(g, p, c, x as i32);
+        can_pay_spell(g, p, c, &cost, false)
     };
     if !payable(0) {
         return None;
     }
     let most = crate::ai::brain::max_x(g, p, c, 1, false) as u32;
-    // the mana spent (generic and pips, taxes included) is what a copy's mana value may not exceed
+    // the mana spent (generic and cost.pips(), taxes included) is what a copy's mana value may not exceed
     let spent = |x: u32| {
-        let (gn, pips) = cost_of_x(g, p, c, x as i32);
-        gn + pips.chars().count() as u32
+        let cost = cost_of_x(g, p, c, x as i32);
+        cost.total()
     };
     let (t, v) = best_copy(g, p, Kind::Creature, None, Some(spent(most)))?;
     g.perm(t).cd?;
@@ -354,7 +354,7 @@ fn photo_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Re
     if post.is_some() && g.active == Some(p) {
         return Ok(vec![]); // its own main phase: the usual cast
     }
-    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, 2, "UU", false) {
+    if !g.player(p).hand.contains(&c) || !crate::engine::mana::can_pay_cast(g, p, c, 2, "UU") {
         return Ok(vec![]);
     }
     let mine: Vec<PermId> = g.player(p).perms.clone();
@@ -376,7 +376,7 @@ fn photo_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !copyable(g, p, t, Kind::Any) || g.perm(t).owner != p {
         return Ok(false);
     }
-    if !pay_spell(g, p, c, 2, "UU", false)? {
+    if !crate::engine::mana::pay_cast(g, p, c, 2, "UU")?.ok() {
         return Ok(false);
     }
     cast_card(g, p, c, "hand", Ctx { target: Some(t), ..Ctx::default() })?;
@@ -417,32 +417,39 @@ fn copier_hook(g: &mut Game, c: CardId, p: PlayerId, spell: CardId) -> Res {
     if worth < if flare { 4.0 } else { 3.0 } {
         return Ok(());
     }
-    let by_mana = if flare { can_pay_spell(g, p, c, 1, "RR", false) } else { can_pay_spell(g, p, c, 0, "UU", false) };
+    let cost = crate::engine::mana::cost_of(g, p, c); // {1}{R}{R} or {U}{U}, with the cost increases
+    let by_mana = can_pay_spell(g, p, c, &cost, false);
     let fodder = if flare && !by_mana { flare_fodder(g, p, worth) } else { None };
     if !by_mana && fodder.is_none() {
         return Ok(());
     }
     g.in_rtf = true;
-    let r = copier_go(g, c, p, spell, flare, if by_mana { None } else { fodder });
+    let r = copier_go(g, c, p, spell, if by_mana { None } else { fodder });
     g.in_rtf = false;
     r
 }
 
-fn copier_go(g: &mut Game, c: CardId, p: PlayerId, spell: CardId, flare: bool, sac: Option<PermId>) -> Res {
+fn copier_go(g: &mut Game, c: CardId, p: PlayerId, spell: CardId, sac: Option<PermId>) -> Res {
     if !crate::engine::cast::castable(g, p, c, "hand") {
         return Ok(()); // asked before the sacrifice or the mana
     }
     let ctx = g.cur_cast.as_ref().filter(|x| x.0 == spell).map(|x| x.1.clone());
+    if sac.is_some() && crate::engine::cast::ai_wastes_free_cast(g, p, c) {
+        return Ok(());
+    }
     let item = crate::engine::stack::spell_item_of(g, spell);
     if let Some(m) = sac {
-        crate::glog!(g, "  {} sacrifices {} to cast {}", g.player(p).name, g.perm(m).name, name_of(g, c));
-        die(g, m, "sac")?;
-    } else if flare {
-        if !pay_spell(g, p, c, 1, "RR", false)? {
+        // the sacrifice instead of the mana cost: the cost increases are still paid
+        if !crate::engine::cast::pay_free(g, p, c, "hand")?.ok() {
             return Ok(());
         }
+        let spent = crate::engine::cast::take_mana_record(g, p);
+        crate::glog!(g, "  {} sacrifices {} to cast {}", g.player(p).name, g.perm(m).name, name_of(g, c));
+        die(g, m, "sac")?;
+        crate::engine::cast::put_mana_record(g, spent);
     } else {
-        if !pay_spell(g, p, c, 0, "UU", false)? {
+        let cost = crate::engine::mana::cost_of(g, p, c);
+        if !pay_spell(g, p, c, &cost, false)?.ok() {
             return Ok(());
         }
     }
@@ -453,10 +460,6 @@ fn copier_go(g: &mut Game, c: CardId, p: PlayerId, spell: CardId, flare: bool, s
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c);
     crate::glog!(g, "  {} casts {}: copy {}", g.player(p).name, name_of(g, c), name_of(g, spell));
-    on_cast(g, p, c)?;
-    if g.over || !g.player(p).alive {
-        return Ok(());
-    }
     // taken (Commandeer): the copy is the taker's (countered: `cast_window` has moved the card)
     if let Some((who, _)) = cast_window(g, p, c, "hand", Ctx::default(), 3.0, vec![])? {
         if crate::engine::stack::still_copyable(g, item) {
@@ -497,10 +500,14 @@ pub fn camera_copy(g: &mut Game, q: PlayerId, item: u32) -> Res<bool> {
         return Ok(false);
     };
     let Some(it) = g.stack.iter().find(|x| x.id == item).cloned() else { return Ok(false) };
-    if it.controller != q || it.countered || !crate::engine::stack::copyable(&it) || !can_pay(g, q, 2, "", false) {
+    if it.controller != q
+        || it.countered
+        || !crate::engine::stack::copyable(&it)
+        || !crate::engine::mana::can_pay_tapping(g, q, &[cam], 2, "")
+    {
         return Ok(false);
     }
-    if !pay(g, q, 2, "", false)? {
+    if !crate::engine::reserve::pay_tapping(g, q, &[cam], 2, "")? {
         return Ok(false);
     }
     g.perm_mut(cam).tapped = true;

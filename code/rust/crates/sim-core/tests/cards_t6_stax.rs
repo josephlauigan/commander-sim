@@ -1,9 +1,10 @@
 //! Tier 6 "stax" batch (impls/t6_stax.rs): each card on a hand-built position with its Oracle text as the
 //! expectation.
 
-use sim_core::engine::mana::{cost_of, seq_cost, total_mana};
+use sim_core::engine::mana::{seq_cost, total_mana};
 use sim_core::ids::PlayerId;
 use sim_core::state::Game;
+use sim_core::testkit::parts::cost_of;
 use sim_core::testkit::*;
 
 const P0: PlayerId = PlayerId(0);

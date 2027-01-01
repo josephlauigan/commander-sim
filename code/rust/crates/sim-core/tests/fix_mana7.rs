@@ -37,7 +37,7 @@ fn the_ai_keeps_its_food_and_its_spirit_guide() {
     perm(&mut g, P0, "Gilded Goose");
     g.player_mut(P0).foods = 1;
     hand(&mut g, P0, &["Elvish Spirit Guide"]);
-    assert!(pay(&mut g, P0, 0, "G", false).unwrap());
+    assert!(pay(&mut g, P0, 0, "G", false).unwrap().ok());
     assert_eq!((g.player(P0).foods, g.player(P0).hand.len(), untapped(&g)), (1, 1, 0));
 }
 
@@ -46,7 +46,7 @@ fn the_ai_spends_the_food_when_nothing_else_pays() {
     let mut g = board();
     perm(&mut g, P0, "Gilded Goose");
     g.player_mut(P0).foods = 1;
-    assert!(pay(&mut g, P0, 0, "G", false).unwrap());
+    assert!(pay(&mut g, P0, 0, "G", false).unwrap().ok());
     assert_eq!(g.player(P0).foods, 0);
 }
 

@@ -866,6 +866,18 @@ pub fn crack_fetch(g: &mut Game, p: PlayerId, l: PermId) -> Res {
         }
         return Ok(());
     }
+    if agent_for(g, p).is_some() {
+        let fetch = g.perm(l).card();
+        let went = remove_land(g, p, l, Some(Zone::Gy));
+        if kinds.is_some() {
+            lose_life(g, p, 1, Some(p), "other", None)?;
+        }
+        crate::engine::zones::agent_search(g, p, &cands, 1, "search for a land card", false)?;
+        if went && !g.hooks.is_empty() {
+            crate::engine::hooks::fire_trigger_for_land(g, l, Event::LandGy, Call::Cards { p, cards: vec![fetch] })?;
+        }
+        return Ok(());
+    }
     let have = colors_have(g, p, Some(l));
     let mut scored = vec![];
     // --- ai-planner: the line planner chose the land to fetch (`Player::plan_tutor`, legal: one of `cands`)
@@ -1010,6 +1022,7 @@ pub const ACTIVATED_ENGINES: [&str; 5] = [
 
 /// p's upkeep. Python's `ais.upkeep`.
 pub fn upkeep(g: &mut Game, p: PlayerId) -> Res {
+    let hazezon = crate::impls::green_cards::hazezon_due(g, p);
     for q in g.players.iter_mut() {
         q.nc_dmg_last = q.nc_dmg_this; // "dealt noncombat damage last turn" (Command the Stage)
         q.nc_dmg_this = false;
@@ -1040,11 +1053,11 @@ pub fn upkeep(g: &mut Game, p: PlayerId) -> Res {
             if human {
                 // practice mode: the person decides, creature by creature, whether to pay {1}
                 let what = format!("The Tabernacle at Pendrell Vale: pay {{1}} to keep {}?", g.perm(m).name);
-                if !crate::human::mana::pay_tax_ask(g, p, 1, "The Tabernacle at Pendrell Vale", Some(what))? {
+                if !crate::human::mana::pay_tax_ask(g, p, 1, "The Tabernacle at Pendrell Vale", Some(what))?.ok() {
                     die(g, m, "destroy")?;
                     g.player_mut(p).stat("tabernacle_lost", 1);
                 }
-            } else if !(pval(g, m) >= 0.5 && can_pay(g, p, 1, "", false) && pay(g, p, 1, "", false)?) {
+            } else if !(pval(g, m) >= 0.5 && can_pay(g, p, 1, "", false) && pay(g, p, 1, "", false)?.checked()) {
                 die(g, m, "destroy")?;
                 g.player_mut(p).stat("tabernacle_lost", 1);
             }
@@ -1089,6 +1102,7 @@ pub fn upkeep(g: &mut Game, p: PlayerId) -> Res {
         fire_trigger(g, Event::Upkeep, Call::Player { p })?;
         crate::impls::kr_weaponry::echo_lapse(g, p); // a Thran Weaponry with no abilities or phased out had no echo trigger now
     }
+    crate::impls::green_cards::hazezon_upkeep(g, p, &hazezon)?;
     cardcode::gy_upkeep(g)?;
     crate::impls::t6_copies::vanishing_upkeep(g, p)?; // --- card-models-2: vanishing (Flesh Duplicate)
     for m in g.player(p).perms.clone() {
@@ -1167,12 +1181,31 @@ pub fn upkeep(g: &mut Game, p: PlayerId) -> Res {
         }
         if t.has(Tag::Mycoloth) && g.perm(m).plus > 0 && trigger_window(g, p, Some(m), "Saprolings", None)? {
             let n = g.perm(m).plus as u32;
-            make_tokens(g, p, Tokens { color: Some(crate::cards::Colors::from_letters("G")), ..Tokens::new(n, 1) })?;
+            make_tokens(
+                g,
+                p,
+                Tokens {
+                    types: vec!["saproling"],
+                    color: Some(crate::cards::Colors::from_letters("G")),
+                    ..Tokens::new(n, 1)
+                },
+            )?;
         }
         if let Some(n) = t.int(Tag::Tokup)
             && trigger_window(g, p, Some(m), "tokens", None)?
         {
-            make_tokens(g, p, Tokens { warrior: t.has(Tag::Warrior), ..Tokens::new(n.max(0) as u32, 1) })?;
+            let color = crate::engine::zones::maker_colors(&t);
+            if name == "Kemba, Kha Regent" {
+                let n = g
+                    .player(p)
+                    .perms
+                    .iter()
+                    .filter(|&&e| g.perm(e).attached == Some(m) && !g.perm(e).phased && has_type(g, e, "equipment"))
+                    .count() as u32;
+                make_tokens(g, p, Tokens { color, types: vec!["cat"], ..Tokens::new(n, 2) })?;
+            } else {
+                make_tokens(g, p, Tokens { warrior: t.has(Tag::Warrior), color, ..Tokens::new(n.max(0) as u32, 1) })?;
+            }
         }
         if t.has(Tag::SheoW) && trigger_window(g, p, Some(m), "return a creature; each opponent sacrifices", Some(6.0))?
         {
@@ -1236,7 +1269,7 @@ pub fn erebos_draw(g: &mut Game, p: PlayerId) -> Res<bool> {
     if human && !crate::human::choices::yes_no(g, p, "Erebos: pay {1}{B} and 2 life to draw a card?")? {
         return Ok(false);
     }
-    if !pay(g, p, 1, "B", false)? {
+    if !pay(g, p, 1, "B", false)?.ok() {
         return Ok(false);
     }
     lose_life(g, p, 2, Some(p), "other", None)?;
@@ -1326,11 +1359,38 @@ fn end_turn_plays(g: &mut Game) {
                 pl.hand.remove(i);
                 // a card taken from another player's library (Ragavan, Grenzo) goes back to its owner's exile
                 let owner = pl.stolen.swap_remove(&c).unwrap_or(q);
-                pl.agent_ids.retain(|&x| x != c);
+                pl.end_taken(c);
                 g.player_mut(owner).exile.push(c);
             }
         }
     }
+}
+
+/// the permanents to be exiled at the beginning of this end step (`DataKey::EndExile`), of every player
+fn end_exiles_due(g: &Game) -> Vec<(PlayerId, PermId)> {
+    g.players
+        .iter()
+        .flat_map(|pl| pl.perms.iter().copied())
+        .filter_map(|m| match g.perm(m).data.get(crate::state::DataKey::EndExile) {
+            Some(crate::state::Val::Player(q)) => Some((*q, m)),
+            _ => None,
+        })
+        .collect()
+}
+
+/// the delayed exiles `end_exiles_due` took: used up either way; a permanent that is phased out or gone stays as it is
+fn end_exile(g: &mut Game, due: Vec<(PlayerId, PermId)>) -> Res {
+    for (q, m) in due {
+        g.perm_mut(m).data.remove(crate::state::DataKey::EndExile);
+        if !g.perm(m).on_bf || g.perm(m).phased {
+            continue;
+        }
+        let name = format!("exile {} (end step)", g.perm(m).name);
+        if trigger_window(g, q, None, &name, Some(1.0))? && g.perm(m).on_bf && !g.perm(m).phased {
+            crate::engine::zones::exile_perm(g, m)?;
+        }
+    }
+    Ok(())
 }
 
 pub fn end_step(g: &mut Game, p: PlayerId) -> Res {
@@ -1355,6 +1415,7 @@ pub fn end_step(g: &mut Game, p: PlayerId) -> Res {
         })
         .collect();
     let copy_sacs = copy_sacs_due(g); // The Fire Crystal's token copies, captured the same way
+    let end_exiles = end_exiles_due(g); // Manaform Hellkite's Dragons, captured the same way
     cardcode::necro_deliver(g, p)?;
     cardcode::delayed_end_step(g, p)?; // Marchesa, The Eternal Wanderer, Eerie Interlude, Memory Jar
     if !g.player(p).emblems.is_empty() {
@@ -1405,6 +1466,7 @@ pub fn end_step(g: &mut Game, p: PlayerId) -> Res {
         }
     }
     sacrifice_copies(g, copy_sacs)?;
+    end_exile(g, end_exiles)?;
     for (q, m) in sneak_sacs {
         g.perm_mut(m).data.set(crate::state::DataKey::SneakAttack, crate::state::Val::Bool(true));
         // Only the player instructed to sacrifice can do so. The delayed trigger is used up either way.
@@ -1433,6 +1495,7 @@ pub fn end_step(g: &mut Game, p: PlayerId) -> Res {
         if pl.hand.contains(&c) && t <= turns {
             let i = pl.hand.iter().position(|&x| x == c).unwrap();
             pl.hand.remove(i);
+            pl.any_type_ids.retain(|&x| x != c);
             pl.exile.push(c);
         } else if pl.hand.contains(&c) {
             keep.push((c, t));

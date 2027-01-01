@@ -101,7 +101,9 @@ fn balan(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     if let Some(why) = need(g, p, 1, "W", "Balan") {
         return Ok(Some(why));
     }
-    mana::pay_from_pool(g, p, 1, "W");
+    if let Some(why) = mana::pay_from_pool(g, p, 1, "W") {
+        return Ok(Some(why));
+    }
     crate::glog!(g, "  {} activates Balan", g.player(p).name);
     let at = std::cell::Cell::new(m);
     let aim = crate::engine::stack::aim_cell(&at, crate::engine::stack::rule::untargeted);
@@ -140,7 +142,9 @@ fn cid(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
         return Ok(None); // targets first, then the costs
     };
     let c = cs[k];
-    mana::pay_from_pool(g, p, 2, "");
+    if let Some(why) = mana::pay_from_pool(g, p, 2, "") {
+        return Ok(Some(why));
+    }
     g.perm_mut(m).tapped = true;
     crate::glog!(g, "  {} activates Cid", g.player(p).name);
     let what = format!("return {} to hand", g.db.get(c).name);
@@ -287,7 +291,9 @@ fn stoneforge(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     if eq.is_empty() {
         return Ok(Some("You have no Equipment card in your hand.".into()));
     }
-    mana::pay_from_pool(g, p, 1, "W");
+    if let Some(why) = mana::pay_from_pool(g, p, 1, "W") {
+        return Ok(Some(why));
+    }
     g.perm_mut(m).tapped = true;
     crate::glog!(g, "  {} activates Stoneforge Mystic", g.player(p).name);
     stack::ability_run(g, p, Some(m), None, "put an Equipment card onto the battlefield", Some(5.0), None, |g| {
@@ -372,7 +378,9 @@ fn plaza(g: &mut Game, p: PlayerId, l: PermId) -> Res<Why> {
     else {
         return Ok(None);
     };
-    mana::pay_from_pool(g, p, 3, "");
+    if let Some(why) = mana::pay_from_pool(g, p, 3, "") {
+        return Ok(Some(why));
+    }
     g.perm_mut(l).tapped = true;
     let cd = g.perm(l).real_card();
     crate::engine::turn::remove_land(g, p, l, Some(crate::engine::zones::Zone::Exile));

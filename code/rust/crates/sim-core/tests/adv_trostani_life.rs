@@ -389,11 +389,17 @@ fn trostani_cannot_pay_populate_using_her_own_mana_tap() {
     lands(&mut g, P0, "Plains", 1, false);
     assert!(sim_core::engine::mana::can_pay(&g, P0, 1, "GW", false), "fixture includes Trostani's mana");
     let options = g.registry.get(g.perm(t).cd.unwrap()).unwrap().options.unwrap();
+    assert!(options(&mut g, t, P0, None).unwrap().is_empty(), "not offered when only her own mana would pay");
+    // the action of a board that can pay it, run on the board that can't: the payment refuses too
+    let spare = lands(&mut g, P0, "Forest", 1, false)[0];
     let opts = options(&mut g, t, P0, None).unwrap();
     let Some(Action::Ability { src, f, arg }) = opts.first().and_then(|o| o.act.clone()) else {
-        panic!("populate must be offered: the test checks that its payment cannot use Trostani's own {{T}}");
+        panic!("with a third land populate is offered");
     };
+    g.perm_mut(spare).tapped = true;
     assert!(!f(&mut g, src, P0, arg).unwrap(), "cannot tap Trostani twice to pay one activation");
+    assert!(!g.perm(t).tapped);
+    assert_eq!(tokens(&g).len(), 1);
 }
 
 fn upkeep(g: &mut Game) {

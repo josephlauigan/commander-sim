@@ -95,6 +95,7 @@ pub mod slotted;
 pub mod smaug;
 pub mod snapcaster; // --- Snapcaster Mage: flashback until end of turn (Arzakon deck)
 pub mod sorin; // --- Sorin, Vengeful Bloodlord: lifelink on your turn, +2 and -X (Yoshimaru/Tymna deck)
+pub mod split;
 pub mod sweepers;
 pub mod t0_anikthea;
 pub mod t0_captain;

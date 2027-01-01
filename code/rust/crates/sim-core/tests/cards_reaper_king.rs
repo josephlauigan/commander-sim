@@ -10,11 +10,11 @@
 mod play_common;
 use play_common::*;
 use sim_core::engine::cast::cast_card;
-use sim_core::engine::mana::{can_pay_spell, cost_of};
 use sim_core::engine::values::{epow, etgh};
 use sim_core::engine::{repl, zones};
 use sim_core::hooks::{Call, Event};
 use sim_core::state::{Ctx, DataKey, Step, Val};
+use sim_core::testkit::parts::{can_pay_spell, cost_of};
 use std::sync::Arc;
 
 const RK: &str = "Reaper King";

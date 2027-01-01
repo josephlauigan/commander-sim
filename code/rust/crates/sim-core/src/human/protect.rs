@@ -79,10 +79,13 @@ pub fn not_of_this_world(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<Str
     let Some(k) = pick_item(g, q, NOTW, &items)? else { return Ok(Some("Cancelled.".into())) };
     let (id, _, t) = items[k];
     let cost = notw_cost(g, id, t);
-    if let Some(why) = mana::card_cost_problem(g, q, c, cost, "") {
+    let cost = engine::mana::named_cost(g, q, c, cost, ""); // with every increase and reduction
+    if let Some(why) = mana::card_cost_problem(g, q, c, &cost) {
         return Ok(Some(format!("Can't cast {NOTW}. {why}")));
     }
-    mana::pay_card_from_pool(g, q, c, cost, "");
+    if let Some(why) = mana::pay_card_from_pool(g, q, c, &cost) {
+        return Ok(Some(format!("Can't cast {NOTW}. {why}")));
+    }
     let mark = g.trig_queue.len();
     if !stack::cast_counter_spell_paid(g, q, c, id, &[], None, None, mark)? {
         return Ok(Some(format!("{NOTW} couldn't be cast.")));
@@ -119,8 +122,11 @@ pub fn deflecting_swat(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<Strin
         return Ok(Some("Something on the battlefield stops you casting that right now.".into()));
     }
     let free = engine::values::commander_out(g, q);
-    let (gn, pips) = if free { (engine::altcost::tax(g, q, c), "") } else { (2, "R") };
-    if let Some(why) = mana::card_cost_problem(g, q, c, gn, pips) {
+    let cost = match free {
+        true => engine::mana::cost_of_free(g, q, c),
+        false => engine::mana::named_cost(g, q, c, 2, "R"),
+    };
+    if let Some(why) = mana::card_cost_problem(g, q, c, &cost) {
         return Ok(Some(format!("Can't cast {SWAT}. {why}")));
     }
     let mut new = None;
@@ -132,7 +138,9 @@ pub fn deflecting_swat(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<Strin
         };
         new = Some(news[j].clone());
     }
-    mana::pay_card_from_pool(g, q, c, gn, pips);
+    if let Some(why) = mana::pay_card_from_pool(g, q, c, &cost) {
+        return Ok(Some(format!("Can't cast {SWAT}. {why}")));
+    }
     let pl = g.player_mut(q);
     let i = pl.hand.iter().position(|&x| x == c).unwrap();
     pl.hand.remove(i);

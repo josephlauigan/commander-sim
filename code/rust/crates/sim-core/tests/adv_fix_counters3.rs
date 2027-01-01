@@ -157,7 +157,7 @@ fn alt_paid(name: &str, tax: &str, n: usize) -> (bool, bool, usize) {
     let c = hand(&mut g, P1, &[name])[0];
     lands(&mut g, P1, "Swamp", n, false);
     let open = altcost::available(&g, P1, c, None);
-    let paid = altcost::pay_alt(&mut g, P1, c, None).unwrap();
+    let paid = altcost::pay_alt(&mut g, P1, c, None).unwrap().ok();
     (open, paid, tapped_lands(&g, P1))
 }
 
@@ -197,7 +197,7 @@ fn an_alternative_cost_and_its_tax_leave_the_coloured_mana_for_its_colour() {
         lands(&mut g, P1, "Swamp", 1, false);
         lands(&mut g, P1, "Plains", others, false);
         let paid = altcost::pay_alt(&mut g, P1, c, None).unwrap();
-        assert!(paid, "{name}, {tax}: one Swamp and {others} Plains pay for it ({} tapped)", tapped_lands(&g, P1));
+        assert!(paid.ok(), "{name}, {tax}: one Swamp and {others} Plains pay for it ({} tapped)", tapped_lands(&g, P1));
     }
 }
 

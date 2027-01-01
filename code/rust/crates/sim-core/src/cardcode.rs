@@ -3,6 +3,7 @@
 //! The engine calls these exactly where the Python does; each delegates to the ported card code (`impls/*`, `ai/*`).
 
 use crate::ai::hand_key; // --- phase4-hand-off
+use crate::engine::cost::Cost;
 use crate::engine::hooks;
 use crate::engine::repl;
 use crate::flow::Res;
@@ -10,7 +11,7 @@ use crate::hooks::{CardImpl, Event, Opt};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::pysum::PySum;
 use crate::state::{DataKey, Game, Val};
-use crate::sym::Sym;
+use crate::sym::{Sym, intern};
 
 /// cardimpl.blood_moon: Blood Moon / Magus of the Moon in play (nonbasic lands tap for R)
 pub fn blood_moon(g: &Game) -> bool {
@@ -150,7 +151,8 @@ pub fn revolt(g: &Game, p: PlayerId) -> bool {
 /// anyway don't stop it paying.
 pub fn spare_after(g: &Game, p: PlayerId, n: u32) -> bool {
     use crate::engine::mana::{can_pay, cost_of, total_mana};
-    if !can_pay(g, p, n, "", false) {
+    // (nor what a line under way still has to pay: `reserve::keeping`)
+    if !can_pay(g, p, n, "", false) || !crate::engine::reserve::spares(g, p, n) {
         return false;
     }
     let avail = total_mana(g, p, false);
@@ -164,8 +166,8 @@ pub fn spare_after(g: &Game, p: PlayerId, n: u32) -> bool {
             !d.land && (own || d.instant || d.tag(crate::tag::Tag::Flash) || crate::engine::cast::grants_flash(g, p, c))
         })
         .map(|&c| {
-            let (gn, pips) = cost_of(g, p, c);
-            gn + pips.len() as u32
+            let cost = cost_of(g, p, c);
+            cost.total()
         })
         .filter(|&mv| mv <= avail)
         .max()
@@ -188,10 +190,7 @@ fn tithe_unpaid_inner(g: &mut Game, p: PlayerId) -> Res<bool> {
         return Ok(!paid);
     }
     if spare_after(g, p, 2) {
-        if !crate::engine::mana::pay(g, p, 2, "", false)? {
-            return Ok(false);
-        }
-        return Ok(false);
+        return Ok(!crate::engine::mana::pay(g, p, 2, "", false)?.checked());
     }
     Ok(true)
 }
@@ -210,10 +209,7 @@ fn rhystic_unpaid_inner(g: &mut Game, p: PlayerId) -> Res<bool> {
         return Ok(!paid);
     }
     if spare_after(g, p, 1) {
-        if !crate::engine::mana::pay(g, p, 1, "", false)? {
-            return Ok(false);
-        }
-        return Ok(false);
+        return Ok(!crate::engine::mana::pay(g, p, 1, "", false)?.checked());
     }
     Ok(true)
 }
@@ -1001,17 +997,25 @@ pub fn turn_start(g: &mut Game, p: PlayerId) -> Res {
             f(g, l, p)?;
         }
     }
+    use crate::engine::reserve::Later;
     let pacts = std::mem::take(&mut g.player_mut(p).pacts);
-    for _ in 0..pacts {
-        if !pay_pact(g, p, 3, "UU", "Pact of Negation")? {
+    let owed = |from: usize, debts: &[(u32, String)]| -> Vec<Later> {
+        let pacts = (from..pacts as usize).map(|_| Later::ability(3, "UU"));
+        pacts.chain(debts.iter().map(|(generic, pips)| Later::ability(*generic, pips))).collect()
+    };
+    let waiting = g.player(p).pact_debts.clone();
+    for i in 0..pacts {
+        let rest = owed(i as usize + 1, &waiting);
+        if !pay_pact(g, p, 3, "UU", "Pact of Negation", rest)? {
             crate::glog!(g, "  {} can't pay for Pact of Negation and loses", g.player(p).name);
             lose_to_pact(g, p)?;
             break;
         }
     }
     let debts = std::mem::take(&mut g.player_mut(p).pact_debts);
-    for (generic, pips) in debts {
-        if !pay_pact(g, p, generic, &pips, "a pact")? {
+    for (i, (generic, pips)) in debts.iter().enumerate() {
+        let (generic, rest) = (*generic, owed(pacts as usize, &debts[i + 1..]));
+        if !pay_pact(g, p, generic, pips, "a pact", rest)? {
             crate::glog!(g, "  {} can't pay for a pact and loses", g.player(p).name);
             lose_to_pact(g, p)?;
             break;
@@ -1030,14 +1034,23 @@ pub fn turn_start(g: &mut Game, p: PlayerId) -> Res {
 }
 
 /// a pact's "pay at your next upkeep, or lose": a person is asked (and may tap for it); false: not paid
-fn pay_pact(g: &mut Game, p: PlayerId, generic: u32, pips: &str, what: &str) -> Res<bool> {
+fn pay_pact(
+    g: &mut Game,
+    p: PlayerId,
+    generic: u32,
+    pips: &str,
+    what: &str,
+    rest: Vec<crate::engine::reserve::Later>,
+) -> Res<bool> {
     use crate::engine::mana::{can_pay, pay};
     if crate::human::is_human(g, p) {
         let cost = crate::human::mana::cost_text(generic, pips);
         let prompt = format!("{what}: pay {cost}? If you don't, you lose the game.");
-        return crate::human::mana::pay_cost_ask(g, p, generic, pips, what, Some(prompt));
+        return Ok(crate::human::mana::pay_cost_ask(g, p, generic, pips, what, Some(prompt))?.ok());
     }
-    Ok(can_pay(g, p, generic, pips, false) && pay(g, p, generic, pips, false)?)
+    // (the AI leaves what the pacts after this one still ask payable)
+    Ok(can_pay(g, p, generic, pips, false)
+        && crate::engine::reserve::keeping(g, p, rest, |g| pay(g, p, generic, pips, false))?.ok())
 }
 
 fn lose_to_pact(g: &mut Game, p: PlayerId) -> Res {
@@ -1207,4 +1220,32 @@ pub fn tithe_prio(g: &Game, p: PlayerId, c: CardId) -> i32 {
 /// mine.flicker_worth (what flickering Sephiroth's creature m is worth); t2.flicker_worth calls it for Sephiroth's deck
 pub fn seph_flicker_worth(g: &Game, p: PlayerId, m: PermId) -> f64 {
     crate::impls::mine::flicker_worth(g, p, m)
+}
+
+/// A cost the AI chooses as it casts c (CR 601.2b, 601.2f: an overload, an entwine, 2 life for a Phyrexian symbol it
+/// would rather not pay with mana): the whole price it then pays and the mode the spell has on the stack. `cost` is the
+/// spell's cost without it. None: cast as priced. A person is asked in their own cast flow (`human::specs`)
+pub fn cast_option(g: &Game, p: PlayerId, c: CardId, cost: &Cost) -> Option<(Cost, Option<Sym>)> {
+    use crate::engine::mana::{can_pay_spell, named_cost, total_mana_spell};
+    let can = |x: &Cost| can_pay_spell(g, p, c, x, false);
+    match &*g.db.get(c).name {
+        // overload {4}{W}{W}, an alternative cost
+        "Winds of Abandon" => Some((named_cost(g, p, c, 4, "WW"), Some(intern("overload")))).filter(|x| can(&x.0)),
+        // entwine {1}{R}, an additional cost
+        "Savage Beating" => Some((cost.plus(1, "R"), Some(intern("entwine")))).filter(|x| can(&x.0)),
+        // {U/P}: the Doomsday pile pays what keeps its line winning; otherwise {U} when three mana is up, else 2 life
+        // (the caller charges the life for the symbol left out, `mana::phyrexian_life`)
+        "Gitaxian Probe" => {
+            if !cost.pips().contains('U') || !crate::engine::mana::can_pay_life(g, p, 2) {
+                return None;
+            }
+            let life = match crate::impls::doomsday::pile_probe_life(g, p) {
+                Some(l) => l || !can(cost),
+                None => !(can(cost) && total_mana_spell(g, p, c, false) >= 3),
+            };
+            // (priced again by life: a minimum does not count a Phyrexian symbol paid that way)
+            life.then(|| (crate::engine::mana::cost_of_choosing(g, p, c, true), None))
+        }
+        _ => None,
+    }
 }

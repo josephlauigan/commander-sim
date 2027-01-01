@@ -30,7 +30,7 @@
 use crate::cards::{CardDb, Colors};
 use crate::engine::cast::{cast_card, castable};
 use crate::engine::life::lose_life;
-use crate::engine::mana::{can_pay, can_pay_price, can_pay_spell, cost_of, pay, pay_price, pay_spell};
+use crate::engine::mana::{can_pay, can_pay_price, cost_of, pay, pay_price};
 use crate::engine::pool::Kind;
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
@@ -134,8 +134,8 @@ fn footsteps_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -
         return Ok(vec![]);
     }
     let spell = super::faces::face(g, "Fertile Footsteps");
-    let (gn, pips) = cost_of(g, p, spell);
-    if !can_pay_price(g, p, spell, gn, &pips, false) || can_pay_spell(g, p, c, 6, "G", false) {
+    let cost = cost_of(g, p, spell);
+    if !can_pay_price(g, p, spell, &cost, false) || can_pay_price(g, p, c, &cost_of(g, p, c), false) {
         return Ok(vec![]);
     }
     let basic = pl.library.iter().any(|&x| g.db.get(x).basic && g.db.get(x).land);
@@ -153,8 +153,8 @@ fn footsteps_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -
 fn footsteps_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
     let spell = super::faces::face(g, "Fertile Footsteps");
-    let (gn, pips) = cost_of(g, p, spell);
-    if !g.player(p).hand.contains(&c) || !pay_price(g, p, spell, gn, &pips, false)? {
+    let cost = cost_of(g, p, spell);
+    if !g.player(p).hand.contains(&c) || !pay_price(g, p, spell, &cost, false)?.ok() {
         return Ok(false);
     }
     cast_card(g, p, c, "hand", Ctx { mode: Some("adventure"), ..Ctx::default() })
@@ -214,7 +214,12 @@ fn loot_fits(g: &Game, p: PlayerId, c: CardId) -> bool {
 /// {4}{G}{G}, {T}: used with the mana to spare (a main phase with nothing better, or the end-of-turn window)
 fn loot_options(g: &mut Game, src: Src, p: PlayerId, _post: Option<bool>) -> Res<Vec<Opt>> {
     let x = g.perm(src);
-    if owner(g, src) != p || !live(g, src) || x.tapped || x.sick || !can_pay(g, p, 4, "GG", false) {
+    if owner(g, src) != p
+        || !live(g, src)
+        || x.tapped
+        || x.sick
+        || !crate::engine::mana::can_pay_tapping(g, p, &[src], 4, "GG")
+    {
         return Ok(vec![]);
     }
     if !crate::ai::guards::may_draw_keeping(g, p, 1, 10) {
@@ -231,7 +236,11 @@ fn loot_options(g: &mut Game, src: Src, p: PlayerId, _post: Option<bool>) -> Res
 /// the number of lands you control from among them and put it onto the battlefield. Put the rest on the bottom in a
 /// random order.
 fn loot_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
-    if !live(g, src) || g.perm(src).tapped || !can_pay(g, p, 4, "GG", false) || !pay(g, p, 4, "GG", false)? {
+    if !live(g, src)
+        || g.perm(src).tapped
+        || !can_pay(g, p, 4, "GG", false)
+        || !crate::engine::reserve::pay_tapping(g, p, &[src], 4, "GG")?
+    {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;
@@ -435,7 +444,7 @@ fn drivnod_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if cs.len() < 3 || !live(g, src) {
         return Ok(false);
     }
-    if !pips.is_empty() && !pay(g, p, 0, pips, false)? {
+    if !pips.is_empty() && !pay(g, p, 0, pips, false)?.ok() {
         return Ok(false);
     }
     if life > 0 {
@@ -463,7 +472,7 @@ fn indebted_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) ->
     if post != Some(false)
         || g.active != Some(p)
         || !g.player(p).hand.contains(&c)
-        || !can_pay_spell(g, p, c, 2, "W", false)
+        || !crate::engine::mana::can_pay_cast(g, p, c, 2, "W")
     {
         return Ok(vec![]);
     }
@@ -480,11 +489,14 @@ fn indebted_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) ->
 
 fn indebted_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let (c, host) = (CardId((arg & 0xffff) as u16), PermId((arg >> 16) as u32));
-    if !g.player(p).hand.contains(&c) || !live(g, host) || owner(g, host) != p || !can_pay_spell(g, p, c, 2, "W", false)
+    if !g.player(p).hand.contains(&c)
+        || !live(g, host)
+        || owner(g, host) != p
+        || !crate::engine::mana::can_pay_cast(g, p, c, 2, "W")
     {
         return Ok(false);
     }
-    if !pay_spell(g, p, c, 2, "W", false)? {
+    if !crate::engine::mana::pay_cast(g, p, c, 2, "W")?.ok() {
         return Ok(false);
     }
     remove_card(&mut g.player_mut(p).hand, c);

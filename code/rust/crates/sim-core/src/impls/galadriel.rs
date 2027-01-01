@@ -24,13 +24,13 @@ use super::partials::at_once;
 use crate::ai::decks::protect_response;
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::cast_card;
-use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell, restr_ok, total_mana};
+use crate::engine::mana::{can_pay, pay, restr_ok, total_mana};
 use crate::engine::pool::Kind;
 use crate::engine::pool::Restr;
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
 use crate::engine::stack::{ability_window, ability_window_card, trigger_window};
-use crate::engine::tutors::{card_worth, shuffle_library};
+use crate::engine::tutors::card_worth;
 use crate::engine::values::{
     ALL_TYPES, card_name, colors_of, epow, etgh, has_type, is_artifact_perm, maskwood as maskwood_on, once_per_turn,
     protected_from, pval, subtypes, untargetable,
@@ -348,7 +348,13 @@ fn maskwood_ai(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<V
         || x.phased
         || post.is_some()
         || g.active == Some(p)
-        || !can_pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 3, 0), "", false)
+        || !crate::engine::mana::can_pay_tapping(
+            g,
+            p,
+            &[src],
+            crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 3, 0),
+            "",
+        )
     {
         return Ok(vec![]);
     }
@@ -360,7 +366,7 @@ fn maskwood_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if g.perm(src).tapped || !can_pay(g, p, cost, "", false) {
         return Ok(false);
     }
-    if !pay(g, p, cost, "", false)? {
+    if !crate::engine::reserve::pay_tapping(g, p, &[src], cost, "")? {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;
@@ -596,38 +602,34 @@ fn best_rebel(g: &Game, p: PlayerId, cap: u32, zone: Option<&[CardId]>) -> Optio
 /// galadriel.put_rebel: search (or, from the graveyard, return) a Rebel permanent card with mana value cap or less onto
 /// the battlefield: you pick; the AI takes the most useful one.
 pub fn put_rebel(g: &mut Game, p: PlayerId, src: &str, cap: u32, from_gy: bool) -> Res<Option<PermId>> {
-    let pool = if from_gy { g.player(p).gy.clone() } else { searchable(g, p) };
-    let cs = rebel_cards(g, p, &pool, cap);
-    let c = if human_of(g, p).is_some() {
-        if cs.is_empty() {
-            crate::glog!(g, "    {}: no Rebel to find", src);
-            if !from_gy {
-                shuffle_library(g, p);
+    let c = if from_gy {
+        let cs = rebel_cards(g, p, &g.player(p).gy, cap);
+        let c = if human_of(g, p).is_some() {
+            if cs.is_empty() {
+                crate::glog!(g, "    {}: no Rebel to find", src);
+                return Ok(None);
             }
-            return Ok(None);
+            let labels: Vec<String> =
+                cs.iter().map(|&c| format!("{} (mana value {})", g.db.get(c).name, g.db.get(c).cmc)).collect();
+            let prompt = format!("{src}: put which Rebel (mana value {cap} or less) onto the battlefield?");
+            choices::choose(g, p, "search", &prompt, &labels, Some("find nothing"), None)?.map(|k| cs[k])
+        } else {
+            first_max(&cs, |c| (rebel_value(g, p, c), g.db.get(c).cmc))
+        };
+        if let Some(c) = c {
+            remove_first(&mut g.player_mut(p).gy, c);
         }
-        let labels: Vec<String> =
-            cs.iter().map(|&c| format!("{} (mana value {})", g.db.get(c).name, g.db.get(c).cmc)).collect();
+        c
+    } else {
+        let rebel = |g: &Game, c: CardId| !rebel_cards(g, p, &[c], cap).is_empty();
         let prompt = format!("{src}: put which Rebel (mana value {cap} or less) onto the battlefield?");
-        choices::choose(g, p, "search", &prompt, &labels, Some("find nothing"), None)?.map(|k| cs[k])
-    } else {
-        first_max(&cs, |c| (rebel_value(g, p, c), g.db.get(c).cmc))
+        let got = crate::engine::zones::search_cards(g, p, 1, &prompt, &rebel, &mut |g, cs| {
+            first_max(cs, |c| (rebel_value(g, p, c), g.db.get(c).cmc)).into_iter().collect()
+        })?;
+        got.first().copied()
     };
-    let Some(c) = c else {
-        if !from_gy {
-            shuffle_library(g, p);
-        }
-        return Ok(None);
-    };
-    if from_gy {
-        remove_first(&mut g.player_mut(p).gy, c);
-    } else {
-        let found = crate::engine::zones::take_found(g, p, c);
-        shuffle_library(g, p);
-        if !found {
-            return Ok(None);
-        }
-    }
+    // (`search_cards` took the card out of the library and shuffled it, found or not)
+    let Some(c) = c else { return Ok(None) };
     crate::glog!(g, "    {} puts {} onto the battlefield", src, g.db.get(c).name);
     g.player_mut(p).stat("rebels_fetched", 1);
     Ok(Some(enter(g, p, c, Enter::default())?))
@@ -655,7 +657,8 @@ fn when_ok(g: &Game, p: PlayerId, post: Option<bool>) -> bool {
 fn searcher_opts(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     let name = name_of(g, src);
     let Some((cost, cap)) = searcher(name) else { return Ok(vec![]) };
-    if !searcher_ok(g, p, src) || !when_ok(g, p, post) || !can_pay(g, p, cost, "", false) {
+    if !searcher_ok(g, p, src) || !when_ok(g, p, post) || !crate::engine::mana::can_pay_tapping(g, p, &[src], cost, "")
+    {
         return Ok(vec![]);
     }
     let Some(c) = best_rebel(g, p, cap, None) else { return Ok(vec![]) };
@@ -669,7 +672,7 @@ fn searcher_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !searcher_ok(g, p, src) || !can_pay(g, p, cost, "", false) {
         return Ok(false);
     }
-    if !pay(g, p, cost, "", false)? {
+    if !crate::engine::reserve::pay_tapping(g, p, &[src], cost, "")? {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;
@@ -698,7 +701,11 @@ fn lin(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>>
             ));
         }
     }
-    if p == g.perm(src).owner && post == Some(true) && !ability_locked(g, src) && can_pay(g, p, 3, "", false) {
+    if p == g.perm(src).owner
+        && post == Some(true)
+        && !ability_locked(g, src)
+        && crate::engine::mana::can_pay_tapping(g, p, &[src], 3, "")
+    {
         let gy = rebel_cards(g, p, &g.player(p).gy, 99);
         if !gy.is_empty() && rebel_cards(g, p, &g.player(p).library, 99).is_empty() {
             let c2 = max_by(&gy, |c| rebel_value(g, p, c)).unwrap();
@@ -719,7 +726,7 @@ fn lin_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !searcher_ok(g, p, src) || !can_pay(g, p, x, "", false) {
         return Ok(false);
     }
-    if !pay(g, p, x, "", false)? {
+    if !crate::engine::reserve::pay_tapping(g, p, &[src], x, "")? {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;
@@ -735,7 +742,7 @@ fn lin_back(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).gy.contains(&c2) || !can_pay(g, p, 3, "", false) {
         return Ok(false);
     }
-    if !pay(g, p, 3, "", false)? {
+    if !pay(g, p, 3, "", false)?.ok() {
         return Ok(false);
     }
     let n = g.db.get(c2).name.clone();
@@ -753,7 +760,7 @@ fn lin_back(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
 /// battlefield. The AI picks the target as it activates (rule 602.2b: it is in the option's argument); the ability
 /// does nothing if that card has left the graveyard by the time it resolves.
 fn revivalist(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    if !searcher_ok(g, p, src) || !when_ok(g, p, post) || !can_pay(g, p, 6, "", false) {
+    if !searcher_ok(g, p, src) || !when_ok(g, p, post) || !crate::engine::mana::can_pay_tapping(g, p, &[src], 6, "") {
         return Ok(vec![]);
     }
     let gy = g.player(p).gy.clone();
@@ -767,7 +774,7 @@ fn revivalist_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> 
     if !searcher_ok(g, p, src) || !can_pay(g, p, 6, "", false) || !g.player(p).gy.contains(&c) {
         return Ok(false); // (the target must be in the graveyard to activate)
     }
-    if !pay(g, p, 6, "", false)? {
+    if !crate::engine::reserve::pay_tapping(g, p, &[src], 6, "")? {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;
@@ -878,10 +885,14 @@ fn tapper_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
 
 /// galadriel.tapper_use
 fn tapper_use(g: &mut Game, p: PlayerId, src: PermId, t: PermId, gen_: u32, pips: &str) -> Res<bool> {
-    if !searcher_ok(g, p, src) || !on_bf(g, t) || g.perm(t).tapped || !can_pay(g, p, gen_, pips, false) {
+    if !searcher_ok(g, p, src)
+        || !on_bf(g, t)
+        || g.perm(t).tapped
+        || !crate::engine::mana::can_pay_tapping(g, p, &[src], gen_, pips)
+    {
         return Ok(false);
     }
-    if !pay(g, p, gen_, pips, false)? {
+    if !crate::engine::reserve::pay_tapping(g, p, &[src], gen_, pips)? {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;
@@ -928,7 +939,7 @@ pub fn precombat(g: &mut Game, q: PlayerId) -> Res {
     for src in tappers {
         let name = name_of(g, src);
         let (gen_, pips) = tapper_cost(name).unwrap();
-        if !searcher_ok(g, q, src) || !can_pay(g, q, gen_, pips, false) {
+        if !searcher_ok(g, q, src) || !crate::engine::mana::can_pay_tapping(g, q, &[src], gen_, pips) {
             continue;
         }
         let tough = if name == "Errant Doomsayers" { 2 } else { 99 };
@@ -980,7 +991,11 @@ pub fn attack_answers(g: &Game, d: PlayerId, p: PlayerId, atk: &[PermId]) -> Vec
                     continue;
                 }
                 let x = etgh(g, a);
-                if x > have || crate::engine::values::indestructible(g, a) {
+                // {T} is part of the cost: the Squad is no mana for it
+                if x > have
+                    || crate::engine::values::indestructible(g, a)
+                    || !crate::engine::mana::can_pay_tapping(g, d, &[src], x.max(0) as u32, "W")
+                {
                     continue;
                 }
                 let v = pval(g, a) + 0.3 * epow(g, a) as f64 - 0.4 * x as f64;
@@ -1011,7 +1026,7 @@ fn ballista_use(g: &mut Game, p: PlayerId, src: PermId, t: PermId, x: u32) -> Re
     if !searcher_ok(g, p, src) || !on_bf(g, t) || !can_pay(g, p, x, "W", false) {
         return Ok(false);
     }
-    if !pay(g, p, x, "W", false)? {
+    if !crate::engine::reserve::pay_tapping(g, p, &[src], x, "W")? {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;
@@ -1075,7 +1090,7 @@ fn nimbus_regen(g: &mut Game, m: PermId) -> Res<bool> {
                 g.perm_mut(m).data.set(DataKey::Noregen, Val::Stamp(st));
                 return Ok(false);
             }
-        } else if can_pay(g, q, 2, "", false) && pval(g, m) >= 1.5 && pay(g, q, 2, "", false)? {
+        } else if can_pay(g, q, 2, "", false) && pval(g, m) >= 1.5 && pay(g, q, 2, "", false)?.ok() {
             crate::glog!(g, "    {} pays {{2}}: Knight of the Holy Nimbus can't regenerate", pname(g, q));
             g.perm_mut(m).data.set(DataKey::Noregen, Val::Stamp(st));
             return Ok(false);
@@ -1573,7 +1588,7 @@ fn genesis_eot(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<
     if post.is_some()
         || g.active == Some(p)
         || !g.player(p).hand.contains(&c)
-        || !can_pay_spell(g, p, c, 0, "GU", false)
+        || !crate::engine::mana::can_pay_cast(g, p, c, 0, "GU")
     {
         return Ok(vec![]);
     }
@@ -1586,13 +1601,13 @@ fn genesis_eot(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<
 
 fn genesis_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, 0, "GU", false) {
+    if !g.player(p).hand.contains(&c) || !crate::engine::mana::can_pay_cast(g, p, c, 0, "GU") {
         return Ok(false);
     }
-    if !pay_spell(g, p, c, 0, "GU", false)? {
+    if !crate::engine::mana::pay_cast(g, p, c, 0, "GU")?.checked() {
         return Ok(false);
     }
-    cast_card(g, p, c, "hand", Ctx::default())?; // it takes the card from the hand and counts the spell
+    cast_card(g, p, c, "hand", Ctx::default())?; // (it takes the card from the hand and counts it)
     Ok(true)
 }
 

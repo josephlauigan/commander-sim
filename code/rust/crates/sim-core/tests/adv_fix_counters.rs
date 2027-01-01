@@ -134,7 +134,7 @@ fn x_zero_one_large_restrictions_and_drain() {
         stack::resolve_counter(&mut g, P0, c, id).unwrap();
         assert_eq!(g.player(P0).drain_mana, (2 * n) as u32);
         let shoal = take(&mut g, P0, "Disrupting Shoal");
-        assert_eq!(stack::counter_cost(&g, shoal, Some(s), Some(P0)).0, (2 * n) as u32);
+        assert_eq!(stack::counter_cost(&g, shoal, Some(s), Some(P0)).generic(), (2 * n) as u32);
     }
 }
 
@@ -702,7 +702,6 @@ fn card_colors_not_mana_symbols_decide_pitch_legality() {
 }
 
 #[test]
-#[ignore = "adv: Kozilek reads only one split half in hand, open"]
 fn split_card_in_hand_has_combined_mana_value_for_kozilek() {
     let mut g = game();
     perm(&mut g, P0, eldrazi_core::DISTORTION);
@@ -720,7 +719,6 @@ fn modal_front_face_x_counts_for_mana_value() {
 }
 
 #[test]
-#[ignore = "adv: Malice half retains Spite color, open"]
 fn malice_is_black_on_the_stack() {
     let mut g = game();
     let ctr = take(&mut g, P0, "Precise Redaction");

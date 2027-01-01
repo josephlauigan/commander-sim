@@ -3,10 +3,11 @@
 
 use sim_core::cardcode;
 use sim_core::engine::life::check_state;
-use sim_core::engine::mana::{can_pay, mana_units, pay, total_mana};
+use sim_core::engine::mana::{can_pay, mana_units, total_mana};
 use sim_core::engine::zones::enter_token_copy_with;
 use sim_core::ids::{PermId, PlayerId};
 use sim_core::state::{CopyExc, Game};
+use sim_core::testkit::parts::pay;
 use sim_core::testkit::*;
 
 const P0: PlayerId = PlayerId(0);

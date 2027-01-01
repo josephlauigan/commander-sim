@@ -1,6 +1,7 @@
 //! Independent probes of dd15c5b0 against Oracle text in the local Scryfall cache.
 mod deck_fixture;
 use deck_fixture::table;
+use sim_core::testkit::parts;
 mod play_common;
 use play_common::*;
 use sim_core::cards::Colors;
@@ -105,7 +106,7 @@ fn urza_trio_keeps_seven_colourless_or_three_single_colours() {
             assert!(fits(&g, l, 0, "U"));
             assert!(!fits(&g, l, 0, "UU"));
         }
-        assert!(mana::pay(&mut g, P0, 0, "WUB", false).unwrap());
+        assert!(parts::pay(&mut g, P0, 0, "WUB", false).unwrap());
         assert_eq!(g.player(P0).mana.total(), 0);
     }
 }
@@ -124,7 +125,7 @@ fn tomb_low_life_and_necessary_pain_sources() {
             assert_eq!(mana::can_pay(&g, P0, 2, "", false), life > 2);
             assert_eq!(mana::can_pay(&g, P0, 0, "U", false), grants);
             if grants {
-                assert!(mana::pay(&mut g, P0, 0, "U", false).unwrap());
+                assert!(parts::pay(&mut g, P0, 0, "U", false).unwrap());
                 assert_eq!(g.player(P0).life, life);
             }
         }
@@ -135,7 +136,7 @@ fn tomb_low_life_and_necessary_pain_sources() {
             let l = lands(&mut g, P0, name, 1, false)[0];
             lands(&mut g, P0, "Command Tower", 1, false);
             g.player_mut(P0).life = life;
-            assert!(mana::pay(&mut g, P0, 2, "", false).unwrap());
+            assert!(parts::pay(&mut g, P0, 2, "", false).unwrap());
             assert!(g.perm(l).tapped, "{name} was needed");
             assert_eq!(g.player(P0).life, life - 1);
         }
@@ -186,8 +187,8 @@ fn workshop_granted_mana_is_unrestricted() {
     lands(&mut g, P0, "Mishra's Workshop", 1, false);
     grant(&mut g, "Chromatic Lantern");
     let c = card(&g, "Swords to Plowshares");
-    assert!(mana::can_pay_spell(&g, P0, c, 0, "W", false), "restriction belongs to Workshop's own ability");
-    assert!(mana::pay_spell(&mut g, P0, c, 0, "W", false).unwrap());
+    assert!(parts::can_pay_spell(&g, P0, c, 0, "W", false), "restriction belongs to Workshop's own ability");
+    assert!(parts::pay_spell(&mut g, P0, c, 0, "W", false).unwrap());
 }
 
 #[test]
@@ -214,7 +215,7 @@ fn nyxbloom_triples_the_granted_ability_too() {
         assert_eq!(mana::total_mana(&g, P0, false), 6);
         assert!(!mana::can_pay(&g, P0, 0, "UUUU", false));
         let life = g.player(P0).life;
-        if !mana::pay(&mut g, P0, 0, "UUU", false).unwrap() {
+        if !parts::pay(&mut g, P0, 0, "UUU", false).unwrap() {
             refused.push(both);
         }
         assert_eq!(g.player(P0).life, life);
@@ -250,7 +251,7 @@ fn moon_controls_only_the_two_named_ignored_limits() {
     grant(&mut g, "Chromatic Lantern");
     let moon = perm(&mut g, P0, "Blood Moon");
     g.player_mut(P0).life = 1;
-    assert!(mana::pay(&mut g, P0, 0, "R", false).unwrap());
+    assert!(parts::pay(&mut g, P0, 0, "R", false).unwrap());
     assert_eq!(g.player(P0).life, 1);
     g.perm_mut(g.player(P0).lands[0]).tapped = false;
     assert!(!mana::can_pay(&g, P0, 0, "U", false)); // accepted named limit
@@ -261,9 +262,9 @@ fn moon_controls_only_the_two_named_ignored_limits() {
     g.player_mut(P0).life = 2;
     // the life of both is counted in one payment: the AI never pays itself to 0
     assert!(!mana::can_pay(&g, P0, 0, "WU", false));
-    assert!(!mana::pay(&mut g, P0, 0, "WU", false).unwrap());
+    assert!(!parts::pay(&mut g, P0, 0, "WU", false).unwrap());
     assert_eq!(g.player(P0).life, 2);
-    assert!(mana::pay(&mut g, P0, 0, "W", false).unwrap());
+    assert!(parts::pay(&mut g, P0, 0, "W", false).unwrap());
     assert_eq!(g.player(P0).life, 1);
 }
 
@@ -284,8 +285,8 @@ fn confluence_locks_grants_and_estimates_agree() {
                 assert_eq!(mana::total_mana(&g, P0, false), u32::from(expected));
                 let spell = card(&g, "Swords to Plowshares");
                 assert_eq!(mana::total_mana_spell(&g, P0, spell, false), u32::from(expected));
-                assert_eq!(mana::can_pay_spell(&g, P0, spell, 0, "W", false), expected);
-                assert_eq!(mana::pay_spell(&mut g, P0, spell, 0, "W", false).unwrap(), expected);
+                assert_eq!(parts::can_pay_spell(&g, P0, spell, 0, "W", false), expected);
+                assert_eq!(parts::pay_spell(&mut g, P0, spell, 0, "W", false).unwrap(), expected);
                 assert_eq!(g.player(P0).life, life - i32::from(expected && effect.is_empty()));
             }
         }
@@ -399,8 +400,8 @@ fn confluence_x_estimate_matches_a_payable_cost_under_locks() {
                 let c = card(&g, "Exsanguinate");
                 let x = sim_core::ai::brain::max_x(&g, P0, c, 1, false);
                 assert_eq!(x, i32::from(free || (!locked && life > 1)));
-                let (gn, pips) = mana::cost_of_x(&g, P0, c, x);
-                assert!(mana::pay_spell(&mut g, P0, c, gn, &pips, false).unwrap());
+                let (gn, pips) = parts::cost_of_x(&g, P0, c, x);
+                assert!(parts::pay_spell(&mut g, P0, c, gn, &pips, false).unwrap());
             }
         }
     }
@@ -423,7 +424,7 @@ fn actual_teferi_and_flare_effects_block_only_the_costed_ability() {
             }
             assert!(g.player(P0).life_locked);
             assert_eq!(mana::total_mana(&g, P0, false), u32::from(free));
-            assert_eq!(mana::pay(&mut g, P0, 1, "", false).unwrap(), free);
+            assert_eq!(parts::pay(&mut g, P0, 1, "", false).unwrap(), free);
             assert_eq!(g.player(P0).life, 40);
         }
     }
@@ -439,7 +440,7 @@ fn world_tree_grants_confluence_free_mana_at_one_life_or_under_lock() {
         g.player_mut(P0).life = 1;
         g.player_mut(P0).life_locked = locked;
         assert_eq!(mana::total_mana(&g, P0, false), 1);
-        assert!(mana::pay(&mut g, P0, 0, "U", false).unwrap());
+        assert!(parts::pay(&mut g, P0, 0, "U", false).unwrap());
         assert_eq!(g.player(P0).life, 1);
     }
 }

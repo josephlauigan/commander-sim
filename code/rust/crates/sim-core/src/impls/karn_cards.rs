@@ -18,7 +18,6 @@ use crate::engine::mana::{can_pay, pay};
 use crate::engine::repl;
 use crate::engine::stack::target_window;
 use crate::engine::stack::{ability_run, ability_run_w, ability_window, trigger_window};
-use crate::engine::tutors::shuffle_library;
 use crate::engine::values::{card_name, colors_of, epow, indestructible, ptypes, pval, untargetable};
 use crate::engine::zones::{Enter, Tokens, die, enter, enter_token_copy, exile_perm, make_tokens, max_by};
 use crate::flow::Res;
@@ -220,7 +219,7 @@ fn disk_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<
     if post.is_none() || owner(g, src) != p || !live(g, src) || g.perm(src).tapped || crate::human::is_human(g, p) {
         return Ok(vec![]);
     }
-    if !can_pay(g, p, 1, "", false) {
+    if !crate::engine::mana::can_pay_tapping(g, p, &[src], 1, "") {
         return Ok(vec![]);
     }
     let (ol, ml) = eval(g, p, Wipe::Disk, None);
@@ -233,7 +232,11 @@ fn disk_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<
 
 /// {1}, {T}: destroy all artifacts, creatures and enchantments
 pub(crate) fn disk_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
-    if !live(g, src) || owner(g, src) != p || g.perm(src).tapped || !pay(g, p, 1, "", false)? {
+    if !live(g, src)
+        || owner(g, src) != p
+        || g.perm(src).tapped
+        || !crate::engine::reserve::pay_tapping(g, p, &[src], 1, "")?
+    {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;
@@ -269,12 +272,25 @@ fn stone_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
     let mut out = vec![];
     let (ol, ml) = stone_swing(g, p, src);
     let u = wipe_util(ol, ml);
-    if can_pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 5, 0), "", false) && ol >= 5.0 && u >= 0.8 {
+    if crate::engine::mana::can_pay_tapping(
+        g,
+        p,
+        &[src],
+        crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 5, 0),
+        "",
+    ) && ol >= 5.0
+        && u >= 0.8
+    {
         out.push(ability(u.min(9.0), "Oblivion Stone (destroy)", src, stone_wipe, 0));
     }
     // a fate counter on our best permanent, when the wipe would be good with it (this turn's mana is spare)
-    if can_pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 4, 0), "", false)
-        && let Some(t) = fate_target(g, p, src)
+    if crate::engine::mana::can_pay_tapping(
+        g,
+        p,
+        &[src],
+        crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 4, 0),
+        "",
+    ) && let Some(t) = fate_target(g, p, src)
     {
         let (ol2, ml2) = {
             let held = fate(g, t);
@@ -298,7 +314,13 @@ pub(crate) fn stone_mark(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Re
         || owner(g, src) != p
         || g.perm(src).tapped
         || !live(g, t)
-        || !pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 4, 0), "", false)?
+        || !crate::engine::reserve::pay_tapping(
+            g,
+            p,
+            &[src],
+            crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 4, 0),
+            "",
+        )?
     {
         return Ok(false);
     }
@@ -342,7 +364,13 @@ pub(crate) fn stone_wipe(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> R
     if !live(g, src)
         || owner(g, src) != p
         || g.perm(src).tapped
-        || !pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 5, 0), "", false)?
+        || !crate::engine::reserve::pay_tapping(
+            g,
+            p,
+            &[src],
+            crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 5, 0),
+            "",
+        )?
     {
         return Ok(false);
     }
@@ -459,7 +487,7 @@ const LIBERATOR: &str = "Liberator, Urza's Battlethopter";
 
 /// Liberator: whenever you cast a spell, if the mana spent is greater than its power, +1/+1 counter on it
 fn liberator_cast(g: &mut Game, src: Src, p: PlayerId, c: CardId) -> Res {
-    let spent = g.cur_cast.as_ref().filter(|x| x.0 == c).map_or(0, |x| x.1.mana_spent) as i32; // the mana the payment spent
+    let spent = crate::engine::cast::mana_spent_on(g, c) as i32; // the mana the payment spent
     if p != owner(g, src) || !live(g, src) || spent <= epow(g, src) {
         return Ok(());
     }
@@ -669,9 +697,9 @@ fn forgemaster_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool
     if ability_window(g, p, Some(src), "search for an artifact", Some(6.0), None)? {
         let seen = crate::engine::zones::searchable(g, p);
         let c = if seen.contains(&c) { Some(c) } else { forge_pick(g, p).map(|x| x.0) };
-        let found = c.filter(|&c| crate::engine::zones::take_found(g, p, c));
-        shuffle_library(g, p); // before the artifact's arrival sets anything off
-        if let Some(c) = found {
+        let it = |_: &Game, x: CardId| Some(x) == c;
+        let got = crate::engine::zones::search_cards(g, p, 1, "Kuldotha Forgemaster", &it, &mut |_, cs| cs.to_vec())?;
+        for c in got {
             crate::glog!(g, "    Kuldotha Forgemaster fetches {}", g.db.get(c).name);
             enter(g, p, c, Enter::default())?;
         }
@@ -707,10 +735,10 @@ fn replicator_cast(g: &mut Game, src: Src, p: PlayerId, c: CardId) -> Res {
     if human {
         // "you may pay {1}": the person decides (the AI pays whenever it can)
         let prompt = Some("Mishra's Self-Replicator: pay {1} to create a token that's a copy of it?".to_string());
-        if !crate::human::mana::pay_tax_ask(g, p, 1, "Mishra's Self-Replicator", prompt)? {
+        if !crate::human::mana::pay_tax_ask(g, p, 1, "Mishra's Self-Replicator", prompt)?.ok() {
             return Ok(());
         }
-    } else if !pay(g, p, 1, "", false)? {
+    } else if !pay(g, p, 1, "", false)?.ok() {
         return Ok(());
     }
     let cd = g.db.id(REPLICATOR).expect("Mishra's Self-Replicator");
@@ -852,7 +880,13 @@ fn obelisk_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> R
         return Ok(vec![]);
     }
     let Some(t) = obelisk_target(g, p) else { return Ok(vec![]) };
-    if !can_pay(g, p, crate::impls::t45_urza_yawgmoth::act_cost(g, p, src, 7, 0), "", false) {
+    if !crate::engine::mana::can_pay_tapping(
+        g,
+        p,
+        &[src],
+        crate::impls::t45_urza_yawgmoth::act_cost(g, p, src, 7, 0),
+        "",
+    ) {
         return Ok(vec![]);
     }
     Ok(vec![ability(0.5 + 0.35 * pval(g, t).min(9.0), "Unstable Obelisk", src, obelisk_go, 0)])
@@ -864,7 +898,13 @@ fn obelisk_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
         return Ok(false);
     }
     let Some(t) = obelisk_target(g, p) else { return Ok(false) };
-    if !pay(g, p, crate::impls::t45_urza_yawgmoth::act_cost(g, p, src, 7, 0), "", false)? {
+    if !crate::engine::reserve::pay_tapping(
+        g,
+        p,
+        &[src],
+        crate::impls::t45_urza_yawgmoth::act_cost(g, p, src, 7, 0),
+        "",
+    )? {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;
@@ -1002,7 +1042,7 @@ pub fn hellkite_pump_lethal(
     for _ in 0..need {
         // the table answers between pumps (an Aura destroyed in response): each pump costs what it costs now
         let pump = pump_cost(g);
-        if !can_pay(g, p, pump, "", false) || !pay(g, p, pump, "", false)? {
+        if !can_pay(g, p, pump, "", false) || !pay(g, p, pump, "", false)?.ok() {
             break;
         }
         if !ability_window(g, p, Some(h), "+1/+0", Some(5.0), None)? || !live(g, h) {
@@ -1022,7 +1062,7 @@ pub(crate) fn hellkite_go(g: &mut Game, src: PermId, p: PlayerId, x: i64) -> Res
         return Ok(false);
     }
     let hit = hit_players(g, src);
-    if hit.is_empty() || !pay(g, p, x as u32, "", false)? {
+    if hit.is_empty() || !pay(g, p, x as u32, "", false)?.ok() {
         return Ok(false);
     }
     let st = g.turn_stamp();
@@ -1138,7 +1178,7 @@ fn leveler_unearth_opts(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>
 
 fn leveler_unearth(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    if !g.player(p).gy.contains(&c) || !pay(g, p, 8, "", false)? {
+    if !g.player(p).gy.contains(&c) || !pay(g, p, 8, "", false)?.ok() {
         return Ok(false);
     }
     ability_run(g, p, None, Some(c), "unearth", None, None, |g| {
@@ -1290,8 +1330,8 @@ fn amulet_twin(g: &Game, p: PlayerId, c: CardId) -> bool {
 
 /// what it costs p to cast c now, in mana
 fn cast_total(g: &Game, p: PlayerId, c: CardId) -> u32 {
-    let (gn, pips) = crate::engine::mana::cost_of(g, p, c);
-    gn + pips.chars().count() as u32
+    let cost = crate::engine::mana::cost_of(g, p, c);
+    cost.total()
 }
 
 /// the creature cards in p's hand the AI would put in: no twin of a legendary one already in play, and a cost above the
@@ -1310,8 +1350,8 @@ fn amulet_castable_now(g: &Game, p: PlayerId, c: CardId, at_eot: bool) -> bool {
     if at_eot && !(d.instant || d.tag(Tag::Flash) || crate::engine::cast::grants_flash(g, p, c)) {
         return false;
     }
-    let (gn, pips) = crate::engine::mana::cost_of(g, p, c);
-    crate::engine::mana::can_pay_price(g, p, c, gn, &pips, false)
+    let cost = crate::engine::mana::cost_of(g, p, c);
+    crate::engine::mana::can_pay_price(g, p, c, &cost, false)
         && (!g.cast_checks() || crate::engine::cast::castable(g, p, c, "hand"))
 }
 
@@ -1345,8 +1385,8 @@ fn amulet_competes(g: &Game, p: PlayerId, at_eot: bool) -> bool {
         if d.land || (at_eot && !(d.instant || d.tag(Tag::Flash))) {
             return false;
         }
-        let (gn, pips) = crate::engine::mana::cost_of(g, p, c);
-        crate::engine::mana::can_pay_price(g, p, c, gn, &pips, d.tag(Tag::Convoke))
+        let cost = crate::engine::mana::cost_of(g, p, c);
+        crate::engine::mana::can_pay_price(g, p, c, &cost, d.tag(Tag::Convoke))
             && (!g.cast_checks() || crate::engine::cast::castable(g, p, c, "hand"))
             && crate::ai::brain::card_utility(g, p, &s, c).is_some()
     })
@@ -1359,7 +1399,7 @@ fn amulet_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Re
     let cost = amulet_cost(g, p, src);
     if !(at_eot || (post == Some(true) && g.active == Some(p)))
         || !amulet_ready(g, p, src)
-        || !can_pay(g, p, cost, "", false)
+        || !crate::engine::mana::can_pay_tapping(g, p, &[src], cost, "")
     {
         return Ok(vec![]);
     }
@@ -1379,7 +1419,10 @@ fn amulet_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Re
 /// ability resolves (the chosen one when it is still in hand, else the best wanted one; none when nothing is left)
 fn amulet_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     let cost = amulet_cost(g, p, src);
-    if !amulet_ready(g, p, src) || !can_pay(g, p, cost, "", false) || !pay(g, p, cost, "", false)? {
+    if !amulet_ready(g, p, src)
+        || !can_pay(g, p, cost, "", false)
+        || !crate::engine::reserve::pay_tapping(g, p, &[src], cost, "")?
+    {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true; // the cost

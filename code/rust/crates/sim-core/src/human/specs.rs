@@ -4,7 +4,7 @@
 //! resolve hook reads it. For a person the cast flow (`human::cast_inner`) used to hand the hook an empty `Ctx`, so
 //! the card did nothing or the code picked for the person. A card lists here, in the order the person is asked, what
 //! it needs: a target, a mode, cards from the graveyard, an additional cost, X. The cast flow runs `choose_pre`
-//! before paying, `pay_costs` once the mana is paid, and `choose_post` for what comes out of the mana left in the pool.
+//! and then `choose_post` before paying, and `pay_costs` once the mana is paid.
 //! The result lands in the same `Ctx` fields the AI's plan fills, so the hook reads both alike.
 //!
 //! Never reached for an AI seat.
@@ -12,6 +12,7 @@
 use super::cards::pick_perm;
 use super::{Target, choices, legal, mana};
 use crate::cards::{Colors, Types};
+use crate::engine::cost::Cost;
 use crate::engine::values::{protected_from, untargetable};
 use crate::engine::zones;
 use crate::flow::Res;
@@ -61,8 +62,11 @@ pub enum Ask {
     Scout,
     /// Comet Storm: kicks, X, and one distinct target for each
     Comet,
-    /// a kicker of these coloured pips, from what is left in the pool; `ctx.kicks` = 1 if paid (Orim's Chant)
-    Kick(&'static str),
+    /// a kicker of this generic and these pips, from what is left in the pool; `ctx.kicks` = 1 if paid (Orim's Chant,
+    /// Sowing Mycospawn)
+    Kick(u32, &'static str),
+    /// additional cost: sacrifice a land (Crop Rotation)
+    SacLand,
     /// a storm spell (Brain Freeze, Grapeshot): the target of the spell and of each copy, asked as it is cast
     Storm,
     /// a creature you control that does the work of a sweeper (Chandra's Ignition, Nibelheim Aflame) -> `ctx.host`
@@ -75,6 +79,8 @@ pub enum Ask {
     /// Winds of Abandon: its overload {4}{W}{W} (every creature you don't control) or a target creature you don't
     /// control; `ctx.mode` = overload when overloaded
     Overload,
+    /// Savage Beating: entwine {1}{R} (double strike too); `ctx.mode` = entwine
+    Entwine,
     /// Galadriel's Dismissal: a target creature, or kicked {2}{W}: a target player; `ctx.mode` = kicked when kicked
     Dismissal,
     /// Constant Mists' buyback: you may sacrifice a land as you cast it; `ctx.mode` = buyback
@@ -90,12 +96,12 @@ const BLOOD: &[(&str, &str)] = &[("destroy all creatures", "creatures"), ("destr
 /// The asks for a card, if the person's cast flow needs any.
 pub fn spec(name: &str) -> Option<&'static [Ask]> {
     Some(match name {
-        "Kor Sanctifiers" => &[Ask::Kick("W")],
+        "Kor Sanctifiers" => &[Ask::Kick(0, "W")],
         "Ray of Command" => &[Ask::Target(Tk::OppCreature)],
-        "Lethal Throwdown" => &[Ask::Target(Tk::CreatureOrPw), Ask::SacModified],
+        "Lethal Throwdown" => &[Ask::Target(Tk::CreatureOrPw)],
         "Presumed Dead" | "Dark Endurance" => &[Ask::Target(Tk::Creature)],
         "Stargaze" => &[Ask::X],
-        "Grab the Prize" => &[Ask::DiscardNonland],
+        "Grab the Prize" => &[],
         "Splatter Technique" => &[Ask::Mode(SPLATTER)],
         "Blood on the Snow" => &[Ask::Mode(BLOOD)],
         "Comet Storm" => &[Ask::Comet],
@@ -112,7 +118,10 @@ pub fn spec(name: &str) -> Option<&'static [Ask]> {
         "Victimize" => &[Ask::Gy { n: 2, min: 2, max_cmc: None, pw: false }],
         "Daydream" => &[Ask::Target(Tk::OwnCreature)],
         "Scout the City" => &[Ask::Scout],
-        "Orim's Chant" => &[Ask::Target(Tk::Player), Ask::Kick("W")],
+        "Orim's Chant" => &[Ask::Target(Tk::Player), Ask::Kick(0, "W")],
+        "Sowing Mycospawn" => &[Ask::Kick(1, "C")],
+        "Crop Rotation" => &[],
+        "Grow from the Ashes" => &[Ask::Kick(2, "")],
         "Brain Freeze" | "Grapeshot" => &[Ask::Storm],
         "Glimpse the Unthinkable" | "Hymn to Tourach" => &[Ask::Target(Tk::Player)],
         "Chandra's Ignition" | "Nibelheim Aflame" => &[Ask::Host],
@@ -121,6 +130,7 @@ pub fn spec(name: &str) -> Option<&'static [Ask]> {
         "Decimate" => &[Ask::Decimate],
         "Akroma's Will" => &[Ask::Will],
         "Winds of Abandon" => &[Ask::Overload],
+        "Savage Beating" => &[Ask::Entwine],
         "Galadriel's Dismissal" => &[Ask::Dismissal],
         "Constant Mists" => &[Ask::Buyback],
         "Dizzy Spell" | "Icy Reception" => &[Ask::Target(Tk::Creature)],
@@ -134,6 +144,7 @@ pub fn spec(name: &str) -> Option<&'static [Ask]> {
 #[derive(Debug, Default)]
 pub struct Costs {
     pub sac: Option<PermId>,
+    pub sac_land: Option<PermId>,
     pub discard: Option<CardId>,
     pub land: Option<PermId>,
 }
@@ -257,6 +268,9 @@ pub fn problem(g: &Game, p: PlayerId, c: CardId) -> Option<String> {
             }
             Ask::Sac | Ask::SacModified if my_creatures(g, p, None).is_empty() => {
                 return Some(format!("{} needs a creature to sacrifice as you cast it, and you control none.", d.name));
+            }
+            Ask::SacLand if g.player(p).lands.is_empty() => {
+                return Some(format!("{} needs a land to sacrifice as you cast it, and you control none.", d.name));
             }
             Ask::Host if perm_cands(g, p, c, Tk::OwnCreature).is_empty() => {
                 return Some(format!("{} needs a creature you control.", d.name));
@@ -496,7 +510,8 @@ pub fn choose_pre(g: &Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> Res<Pre> {
             }
             Ask::Overload => {
                 // overload {4}{W}{W} (instead of {1}{W}): offered when the pool can pay it; it has no target
-                let can = mana::card_cost_problem(g, p, c, 4, "WW").is_none();
+                let whole = crate::engine::mana::named_cost(g, p, c, 4, "WW");
+                let can = mana::card_cost_problem(g, p, c, &whole).is_none();
                 let mut over = false;
                 if can {
                     let labels = vec![
@@ -524,6 +539,15 @@ pub fn choose_pre(g: &Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> Res<Pre> {
                         return Ok(Pre::Cancel);
                     };
                     ctx.target = Some(ms[k]);
+                }
+            }
+            Ask::Entwine => {
+                // offered when the pool can pay both costs together
+                let whole = crate::engine::mana::cost_of(g, p, c).plus(1, "R");
+                if mana::card_cost_problem(g, p, c, &whole).is_none()
+                    && choices::yes_no(g, p, &format!("{name}: entwine it for {{1}}{{R}} (double strike as well)?"))?
+                {
+                    ctx.mode = Some(intern("entwine"));
                 }
             }
             Ask::Buyback => {
@@ -554,7 +578,8 @@ pub fn choose_pre(g: &Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> Res<Pre> {
             }
             Ask::Dismissal => {
                 // kicker {2}{W}: each creature target player controls phases out instead of one target creature
-                let can = mana::card_cost_problem(g, p, c, 2, "WW").is_none();
+                let kicked_cost = crate::engine::mana::cost_of(g, p, c).plus(2, "W");
+                let can = mana::card_cost_problem(g, p, c, &kicked_cost).is_none();
                 let mut kicked = false;
                 if can {
                     let labels = vec![
@@ -592,7 +617,16 @@ pub fn choose_pre(g: &Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> Res<Pre> {
                     ctx.target = Some(ms[k]);
                 }
             }
-            Ask::X | Ask::Comet | Ask::Kick(_) => {} // after the mana is paid (choose_post)
+            Ask::SacLand => {
+                let ls = g.player(p).lands.clone();
+                let t: Vec<Target> = ls.iter().map(|&m| Target::Perm(m)).collect();
+                let pr = format!("{name}: sacrifice which land?");
+                let Some(k) = choices::choose(g, p, "choose", &pr, &labels_of(g, p, &t), Some("cancel"), None)? else {
+                    return Ok(Pre::Cancel);
+                };
+                costs.sac_land = Some(ls[k]);
+            }
+            Ask::X | Ask::Comet | Ask::Kick(..) => {} // chosen next, before the mana is paid (choose_post)
         }
     }
     Ok(Pre::Ok(costs))
@@ -609,6 +643,9 @@ pub fn pay_costs(g: &mut Game, p: PlayerId, c: CardId, costs: &Costs) -> Res {
         crate::glog!(g, "  {} sacrifices {} for {name}", g.player(p).name, g.perm(f).name);
         zones::die(g, f, "sac")?;
     }
+    if let Some(l) = costs.sac_land {
+        crate::impls::fixes::sacrifice_land_cost(g, p, l, &name)?;
+    }
     if let Some(x) = costs.discard {
         zones::discard_cards(g, p, &[x])?;
     }
@@ -619,7 +656,7 @@ pub fn pay_costs(g: &mut Game, p: PlayerId, c: CardId, costs: &Costs) -> Res {
 /// the one total, which is paid at once (CR 601.2b, 601.2f)
 pub struct Price<'a> {
     /// the whole price with `more` generic mana and `syms` symbols of additional cost in the total
-    pub at: &'a dyn Fn(&Game, u32, &str) -> (u32, String),
+    pub at: &'a dyn Fn(&Game, u32, &str) -> Cost,
     /// what the choices so far have added
     pub add: (u32, String),
     /// cast without paying its mana cost: X = 0 (CR 107.3b)
@@ -634,8 +671,8 @@ impl Price<'_> {
     /// can the whole price, with `more` and `syms` added to what has been chosen, be paid: from the pool, and with life
     /// where a symbol takes it (`legal::payment_ways`)
     pub fn payable(&self, g: &Game, p: PlayerId, c: CardId, more: u32, syms: &str) -> bool {
-        let (gn, pips) = (self.at)(g, self.add.0 + more, &format!("{}{syms}", self.add.1));
-        !crate::human::legal::payment_ways(g, p, c, gn, &pips, self.life).is_empty()
+        let cost = (self.at)(g, self.add.0 + more, &format!("{}{syms}", self.add.1));
+        !crate::human::legal::payment_ways(g, p, c, &cost, self.life).is_empty()
     }
 
     /// the largest n, at most `cap`, for which `per` * n more generic mana is still payable (0 when nothing is)
@@ -662,29 +699,37 @@ impl Price<'_> {
 /// the most mana a person can be asked to choose an amount of
 pub const X_MOST: u32 = 1 << 20;
 
-/// What comes out of the pool beyond the mana cost (X, kicks) and the targets that depend on it, added to `price`
-pub fn choose_post(g: &mut Game, p: PlayerId, c: CardId, ctx: &mut Ctx, price: &mut Price) -> Res {
+/// What comes out of the pool beyond the mana cost (X, kicks) and the targets that depend on it, added to `price`. False: the person
+/// backed out and nothing is cast (backing out of X does not mean X = 0)
+pub fn choose_post(g: &mut Game, p: PlayerId, c: CardId, ctx: &mut Ctx, price: &mut Price) -> Res<bool> {
     let name = g.db.get(c).name.to_string();
-    let Some(asks) = spec(&name) else { return Ok(()) };
+    let Some(asks) = spec(&name) else { return Ok(true) };
     for a in asks {
         match *a {
             Ask::X => {
                 let top = if price.x_locked { 0 } else { price.most(g, p, c, 1, price.x_cap) };
                 let x = if top > 0 {
                     let labels: Vec<String> = (0..=top).map(|x| format!("X = {x}")).collect();
-                    let pr = format!("{name}: choose X (paid from what is left in your pool)");
-                    choices::choose(g, p, "choose", &pr, &labels, None, None)?.unwrap_or(0) as u32
+                    let pr = format!("{name}: choose X (paid from your pool)");
+                    // (backing out here undoes the cast: it does not mean X = 0)
+                    match choices::choose(g, p, "choose", &pr, &labels, Some("cancel"), None)? {
+                        Some(x) => x as u32,
+                        None => return Ok(false),
+                    }
                 } else {
                     0
                 };
                 price.add.0 += x;
                 ctx.x = x as i32;
             }
-            Ask::Kick(pips) => {
-                let ok = price.payable(g, p, c, 0, pips);
-                let pr = format!("{name}: pay the kicker {{{pips}}}?");
-                let labels = vec![format!("kick it ({{{pips}}})"), "no kicker".to_string()];
+            Ask::Kick(generic, pips) => {
+                let ok = price.payable(g, p, c, generic, pips);
+                let mut cost = if generic > 0 { format!("{{{generic}}}") } else { String::new() };
+                cost.extend(pips.chars().map(|x| format!("{{{x}}}")));
+                let pr = format!("{name}: pay the kicker {cost}?");
+                let labels = vec![format!("kick it ({cost})"), "no kicker".to_string()];
                 if ok && choices::choose(g, p, "choose", &pr, &labels, None, None)? == Some(0) {
+                    price.add.0 += generic;
                     price.add.1.push_str(pips);
                     ctx.kicks = 1;
                 }
@@ -706,7 +751,10 @@ pub fn choose_post(g: &mut Game, p: PlayerId, c: CardId, ctx: &mut Ctx, price: &
                 let rest = if price.x_locked { 0 } else { price.most(g, p, c, 1, price.x_cap) };
                 let xl: Vec<String> = (0..=rest).map(|x| format!("X = {x}")).collect();
                 let pr = format!("{name}: choose X (damage to each target)");
-                let x = choices::choose(g, p, "choose", &pr, &xl, None, None)?.unwrap_or(0) as u32;
+                let Some(x) = choices::choose(g, p, "choose", &pr, &xl, Some("cancel"), None)? else {
+                    return Ok(false);
+                };
+                let x = x as u32;
                 price.add.0 += x;
                 ctx.x = x as i32;
                 ctx.kicks = k as u32;
@@ -742,10 +790,14 @@ pub fn choose_post(g: &mut Game, p: PlayerId, c: CardId, ctx: &mut Ctx, price: &
                     ctx.face = None;
                 }
             }
+            Ask::Entwine if ctx.mode.is_some_and(|m| m == "entwine") => {
+                price.add.0 += 1; // entwine {1}{R}, part of the one total
+                price.add.1.push('R');
+            }
             _ => {}
         }
     }
-    Ok(())
+    Ok(true)
 }
 
 /// The person names a player (any alive, targetable one; you too). None: there is none

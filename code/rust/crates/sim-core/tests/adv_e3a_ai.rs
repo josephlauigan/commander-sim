@@ -4,9 +4,10 @@
 mod play_common;
 use play_common::*;
 use sim_core::engine::cast;
-use sim_core::engine::mana::{self, can_pay_spell, cost_of, pay_spell};
+use sim_core::engine::mana;
 use sim_core::engine::pool::{Kind, Restr};
 use sim_core::state::{Ctx, Step};
+use sim_core::testkit::parts::{can_pay_spell, cost_of, pay_spell};
 
 fn tbl() -> Game {
     let mut g = table(&["molecule_man", "sheoldred"]);
@@ -146,7 +147,7 @@ fn voltaic_key_untap_mana_is_not_coloured_for_void_mirror() {
         pay_spell(&mut g, P0, c, gn, &pips, false).unwrap(),
         "Sol Ring + Wastes + Voltaic Key's net mana pay {{3}}{{C}}"
     );
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     assert!(g.player(P0).gy.contains(&c), "every mana was colourless: Void Mirror counters it");
 }
 
@@ -160,7 +161,7 @@ fn control_sol_ring_and_wastes_into_void_mirror() {
     let c = hand(&mut g, P0, &["Thought-Knot Seer"])[0];
     let (gn, pips) = cost_of(&g, P0, c);
     assert!(pay_spell(&mut g, P0, c, gn, &pips, false).unwrap());
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     assert!(g.player(P0).gy.contains(&c), "every mana was colourless: Void Mirror counters it");
 }
 

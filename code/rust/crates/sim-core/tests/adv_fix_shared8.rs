@@ -358,9 +358,9 @@ fn shock_counts_the_creatures_that_can_convoke_a_spell() {
     let chord = hand(&mut g, P, &["Chord of Calling"])[0];
     let shock = card(&g, "Breeding Pool");
     let pays = turn::pays_for_land(&g, P, shock, 2);
-    assert!(!sim_core::engine::mana::can_pay_spell(&g, P, chord, 1, "GGG", true));
+    assert!(!sim_core::testkit::parts::can_pay_spell(&g, P, chord, 1, "GGG", true));
     g.add_land(P, shock, false);
-    assert!(sim_core::engine::mana::can_pay_spell(&g, P, chord, 1, "GGG", true));
+    assert!(sim_core::testkit::parts::can_pay_spell(&g, P, chord, 1, "GGG", true));
     assert!(pays, "the Pool and three convokers cast Chord for X=1");
 }
 

@@ -24,7 +24,7 @@ use crate::cards::{CardDb, Colors, Types};
 use crate::engine::chars::colors;
 use crate::engine::choice::{Slot, Spec, Tgt, TrigChoice};
 use crate::engine::life::{check_state, gain, lose_life_dealt};
-use crate::engine::mana::{can_pay, pay};
+use crate::engine::mana::can_pay;
 use crate::engine::repl;
 use crate::engine::stack::{ability_run, ability_run_w, target_window, trigger_window};
 use crate::engine::values::{
@@ -365,7 +365,20 @@ fn breya_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     }
     let (mode, fodder, target, victim) = if arg >= 0 {
         let Some((mode, _, t, q)) = breya_plan(g, p, src, Some(arg)) else { return Ok(false) };
-        let Some(f) = breya_fodder(g, p, src) else { return Ok(false) };
+        let Some(mut f) = breya_fodder(g, p, src) else { return Ok(false) };
+        if !crate::engine::reserve::can_pay_sparing(g, p, 2, "", &f)? {
+            // the mana needs one of the two: the two it does not need, if there are
+            let mut spare = vec![];
+            for m in artifacts(g, p).into_iter().filter(|&m| m != src) {
+                if crate::engine::reserve::can_pay_sparing(g, p, 2, "", &[m])? {
+                    spare.push(m);
+                }
+            }
+            spare.sort_by(|&a, &b| sac_worth(g, a).total_cmp(&sac_worth(g, b)));
+            if let [a, b, ..] = spare[..] {
+                f = [a, b];
+            }
+        }
         (mode, f.to_vec(), t, q)
     } else {
         let modes = vec![
@@ -405,7 +418,7 @@ fn breya_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if fodder.len() < 2 || fodder.iter().any(|&m| !live(g, m) || owner(g, m) != p) {
         return Ok(false);
     }
-    if !pay(g, p, 2, "", false)? {
+    if !crate::engine::reserve::pay_sparing(g, p, 2, "", &fodder)? {
         return Ok(false);
     }
     for m in fodder {
@@ -1816,7 +1829,7 @@ fn fire_crystal_ai(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool
         return Ok(false);
     }
     let v = copy_value(g, p, src, t, at_eot);
-    if copy_utility(v, at_eot).is_none() || !pay(g, p, 4, "RR", false)? {
+    if copy_utility(v, at_eot).is_none() || !crate::engine::reserve::pay_tapping(g, p, &[src], 4, "RR")? {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true; // the cost
@@ -1895,8 +1908,8 @@ pub fn crystal_reserve_broken(g: &Game, p: PlayerId, c: CardId) -> bool {
     {
         return false;
     }
-    let (cg, cp) = crate::engine::mana::cost_of(g, p, c);
-    !can_pay(g, p, cg + 4, &format!("{cp}RR"), false)
+    let cost = crate::engine::mana::cost_of(g, p, c);
+    !can_pay(g, p, cost.generic() + 4, &format!("{}RR", cost.pips()), false)
 }
 
 // ================================================================== registration

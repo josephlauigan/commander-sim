@@ -290,7 +290,8 @@ fn myriad_copies(g: &mut Game, p: PlayerId, m: PermId, q: PlayerId) -> Res<Vec<P
         }
     } else if g.perm(m).cd.is_some() {
         if divine_visitation(g, p) {
-            made = make_tokens(g, p, Tokens { attacking: true, sick: false, ..Tokens::new(1, 4) })?;
+            let color = Some(Colors::from_letters("W")); // Divine Visitation: white Angels
+            made = make_tokens(g, p, Tokens { attacking: true, sick: false, color, ..Tokens::new(1, 4) })?;
         } else {
             for _ in 0..repl::creature_token_mult(g, p) {
                 if let Some(t) = crate::engine::zones::enter_copy_of(g, p, m, None)? {
@@ -534,7 +535,11 @@ fn fodder(g: &Game, p: PlayerId, except: Option<PermId>, cap: f64) -> Option<Per
 /// {1}{B}, sacrifice a creature: target creature gets -2/-2. Aimed at a creature the -2/-2 kills that is worth more
 /// than the sacrifice (a token, usually).
 fn witch_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    if owner(g, src) != p || post.is_none() || !on_bf(g, src) || !can_pay(g, p, 1, "B", false) {
+    if owner(g, src) != p
+        || post.is_none()
+        || !on_bf(g, src)
+        || !crate::engine::mana::can_pay_tapping(g, p, &[src], 1, "B")
+    {
         return Ok(vec![]);
     }
     let Some(f) = fodder(g, p, None, 2.5) else { return Ok(vec![]) };
@@ -558,7 +563,7 @@ fn witch_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !can_pay(g, p, 1, "B", false) {
         return Ok(false);
     }
-    if !pay(g, p, 1, "B", false)? {
+    if !crate::engine::reserve::pay_sparing(g, p, 1, "B", &[f])? {
         return Ok(false);
     }
     die(g, f, "sac")?;
@@ -599,7 +604,7 @@ fn drover_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !on_bf(g, src) || owner(g, src) != p || g.perm(src).plus < 1 || !can_pay(g, p, 2, "W", false) {
         return Ok(false);
     }
-    if !pay(g, p, 2, "W", false)? {
+    if !pay(g, p, 2, "W", false)?.ok() {
         return Ok(false);
     }
     g.perm_mut(src).plus -= 1;
@@ -904,8 +909,8 @@ fn kaya_minus_val(g: &Game, p: PlayerId, _src: PermId) -> Option<f64> {
         .iter()
         .filter(|&&c| TOKEN_SPELLS.contains(&&*g.db.get(c).name))
         .filter(|&&c| {
-            let (cg, cp) = cost_of(g, p, c);
-            can_pay_price(g, p, c, cg, &cp, false)
+            let cost = cost_of(g, p, c);
+            can_pay_price(g, p, c, &cost, false)
         })
         .count();
     let v = 1.3 * attackers as f64 + 1.0 * spells as f64;
@@ -1054,7 +1059,13 @@ fn eliminate_cands(g: &Game, p: PlayerId, c: CardId) -> Vec<PermId> {
 /// Eliminate the Competition: as an additional cost sacrifice X creatures; destroy X target creatures. The AI picks X
 /// (the cheapest bodies for the best targets) when it casts the spell (`eliminate_options`).
 fn eliminate_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
-    let tg = crate::engine::ward::pick_n(g, p, &eliminate_cands(g, p, c), ctx.x.max(0) as usize);
+    let cands = eliminate_cands(g, p, c);
+    let x = ctx.x.max(0) as usize;
+    let tg: Vec<PermId> = if crate::human::is_human(g, p) {
+        cands.into_iter().filter(|m| ctx.perms.contains(m)).take(x).collect() // the targets the person named
+    } else {
+        crate::engine::ward::pick_n(g, p, &cands, x)
+    };
     crate::engine::damage::with_targets(g, p, &tg, |g| {
         for &t in &tg {
             apply_removal(g, Some(p), t, "destroy", Some(c))?;
@@ -1064,13 +1075,19 @@ fn eliminate_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym
     Ok("gy")
 }
 
+/// the creatures the AI sacrifices to Eliminate the Competition, in order: the least valuable, never a commander
+fn eliminate_fodder(g: &Game, p: PlayerId) -> Vec<PermId> {
+    let mut fod: Vec<PermId> =
+        creatures(g, p).into_iter().filter(|&m| !g.perm(m).is_cmd && !crate::engine::values::no_sac(g, m)).collect();
+    fod.sort_by(|&a, &b| pval(g, a).total_cmp(&pval(g, b)));
+    fod
+}
+
 /// (X, value of what dies, less what it costs): sacrificing the cheapest creatures for the best targets while each
 /// trade is worth it and the wards of the targets can all be paid
 fn eliminate_plan(g: &Game, p: PlayerId, c: CardId) -> (usize, f64) {
     let tg = eliminate_cands(g, p, c);
-    let mut fod: Vec<PermId> =
-        creatures(g, p).into_iter().filter(|&m| !g.perm(m).is_cmd && !crate::engine::values::no_sac(g, m)).collect();
-    fod.sort_by(|&a, &b| pval(g, a).total_cmp(&pval(g, b)));
+    let fod = eliminate_fodder(g, p);
     for x in (1..=tg.len().min(fod.len())).rev() {
         let paid = crate::engine::ward::once_paid(g, p, |g| {
             if !crate::engine::ward::pay_printed(g, p, c)? {
@@ -1095,8 +1112,8 @@ fn eliminate_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -
     if crate::human::is_human(g, p) || g.active != Some(p) || post.is_none() {
         return Ok(vec![]);
     }
-    let (cg, cp) = cost_of(g, p, c);
-    if !crate::engine::cast::castable(g, p, c, "hand") || !can_pay_price(g, p, c, cg, &cp, false) {
+    let cost = cost_of(g, p, c);
+    if !crate::engine::cast::castable(g, p, c, "hand") || !can_pay_price(g, p, c, &cost, false) {
         return Ok(vec![]);
     }
     let (x, gain) = eliminate_plan(g, p, c);
@@ -1112,8 +1129,8 @@ fn eliminate_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -
 
 fn eliminate_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let (c, x) = (CardId((arg & 0xffff) as u16), (arg >> 16) as usize);
-    let (cg, cp) = cost_of(g, p, c);
-    if !g.player(p).hand.contains(&c) || !can_pay_price(g, p, c, cg, &cp, false) {
+    let cost = cost_of(g, p, c);
+    if !g.player(p).hand.contains(&c) || !can_pay_price(g, p, c, &cost, false) {
         return Ok(false);
     }
     let (best, _) = eliminate_plan(g, p, c);
@@ -1121,13 +1138,9 @@ fn eliminate_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if x == 0 {
         return Ok(false);
     }
-    let mut fod: Vec<PermId> =
-        creatures(g, p).into_iter().filter(|&m| !g.perm(m).is_cmd && !crate::engine::values::no_sac(g, m)).collect();
-    fod.sort_by(|&a, &b| pval(g, a).total_cmp(&pval(g, b)));
-    for &f in fod.iter().take(x) {
-        die(g, f, "sac")?;
-    }
-    crate::ai::brain::do_cast_with(g, p, c, None, Ctx { x: x as i32, ..Ctx::default() })
+    // the creatures the plan was scored on
+    let gives_perms = eliminate_fodder(g, p).into_iter().take(x).collect();
+    crate::ai::brain::do_cast_with(g, p, c, None, Ctx { x: x as i32, gives_perms, ..Ctx::default() })
 }
 
 /// Divine Visitation: worth casting once the deck has tokens to turn into Angels
@@ -1200,12 +1213,14 @@ fn windbrisk_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !pl.lands.contains(&l) || g.perm(l).tapped || pl.atk_count.0 != Some(g.turn_stamp()) || pl.atk_count.1 < 3 {
         return Ok(false);
     }
-    // a spell that would not be cast stays hidden, and nothing is paid
     let mut asked = Ctx::default();
     if !g.db.get(c).land && !crate::engine::cast::will_cast(g, p, c, "lib", "exile", &mut asked)? {
         return Ok(false);
     }
-    if !crate::impls::lands::pay_without(g, p, l, 0, "W")? {
+    if (!g.db.get(c).land
+        && (!crate::engine::cast::castable(g, p, c, "exile") || crate::engine::cast::ai_wastes_free_cast(g, p, c)))
+        || !crate::impls::lands::pay_without(g, p, l, 0, "W")?
+    {
         return Ok(false);
     }
     g.perm_mut(l).tapped = true;
@@ -1218,7 +1233,11 @@ fn windbrisk_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         crate::impls::lands::play_land_card_free(g, p, c)?;
     } else {
         // asked again as the ability resolves: not cast then, it stays hidden
-        let _ = crate::engine::cast::cast_held(g, p, c, "lib", "exile", asked, |h| {
+        let _ = crate::engine::cast::cast_held(g, p, c, "exile", "exile", asked, |h| {
+            // a cost increase is still paid (CR 601.2f, 118.9d)
+            if !crate::engine::cast::pay_free_resolving(h, p, c, "exile")?.ok() {
+                return Ok(false);
+            }
             super::lands::take_hidden(h, l, c);
             Ok(true)
         })?;
@@ -1345,7 +1364,13 @@ fn idol_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<
     }
     if post.is_none()
         && g.active == Some(p)
-        && can_pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 8, 0), "", false)
+        && crate::engine::mana::can_pay_tapping(
+            g,
+            p,
+            &[src],
+            crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 8, 0),
+            "",
+        )
     {
         out.push(Opt {
             utility: 3.0,
@@ -1370,7 +1395,13 @@ fn idol_draw(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
 fn idol_eldrazi(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !on_bf(g, src)
         || g.perm(src).tapped
-        || !pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 8, 0), "", false)?
+        || !crate::engine::reserve::pay_tapping(
+            g,
+            p,
+            &[src],
+            crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 8, 0),
+            "",
+        )?
     {
         return Ok(false);
     }

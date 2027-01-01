@@ -12,16 +12,15 @@ use crate::engine::mana::{
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
 use crate::engine::stack::{ability_window, trigger_window};
-use crate::engine::tutors::{card_worth, shuffle_library, tutor};
+use crate::engine::tutors::{card_worth, tutor};
 use crate::engine::values::{epow, has_type, pval, threat};
-use crate::engine::zones::take_found;
 use crate::engine::zones::{Enter, Tokens, bounce, die, enter, leave, make_tokens, min_by, searchable};
 use crate::flow::Res;
 use crate::hooks::{Action, Call, Event, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::satsum::SatSum;
 use crate::state::{Ctx, Game};
-use crate::sym::Sym;
+use crate::sym::{Sym, intern};
 use crate::tag::Tag;
 use std::borrow::Cow;
 
@@ -78,8 +77,8 @@ fn aetherize(
     if !g.player(d).hand.contains(&c) || !castable(g, d, c, "hand") {
         return Ok(());
     }
-    let (gn, pips) = cost_of(g, d, c);
-    if !can_pay_price(g, d, c, gn, &pips, false) {
+    let cost = cost_of(g, d, c);
+    if !can_pay_price(g, d, c, &cost, false) {
         return Ok(());
     }
     let power: i32 =
@@ -88,7 +87,7 @@ fn aetherize(
     if (power as f64) < (8.0f64).max(g.player(d).life as f64 / 3.0) && toks < 4 {
         return Ok(());
     }
-    if !pay_price(g, d, c, gn, &pips, false)? {
+    if !pay_price(g, d, c, &cost, false)?.ok() {
         return Ok(());
     }
     remove_card(&mut g.player_mut(d).hand, c);
@@ -261,7 +260,7 @@ fn drs_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<V
     Ok(o)
 }
 
-/// {T} is part of the cost, so Deathrite can't also tap for the mana; the card leaves the graveyard before paying
+/// {T} is part of the cost, so Deathrite can't also tap for the mana; the card moves once the mana is paid
 fn drs_pay(g: &mut Game, src: PermId, p: PlayerId, q: PlayerId, x: CardId, pip: &str) -> Res<bool> {
     if g.perm(src).tapped || !g.player(q).gy.contains(&x) {
         return Ok(false);
@@ -273,7 +272,7 @@ fn drs_pay(g: &mut Game, src: PermId, p: PlayerId, q: PlayerId, x: CardId, pip: 
     }
     let at = g.player(q).gy.iter().position(|&c| c == x).unwrap_or(0);
     remove_card(&mut g.player_mut(q).gy, x);
-    if !pay(g, p, 0, pip, false)? {
+    if !pay(g, p, 0, pip, false)?.ok() {
         // cancelled: nothing was paid
         let gy = &mut g.player_mut(q).gy;
         gy.insert(at.min(gy.len()), x);
@@ -317,7 +316,12 @@ fn drs_hate(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
 /// {4}{G}{G},{T}: a card named Elvish Clancaller onto the battlefield
 fn clancaller(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     let x = g.perm(src);
-    if x.owner != p || x.tapped || x.sick || post.is_none() || !can_pay(g, p, 4, "GG", false) {
+    if x.owner != p
+        || x.tapped
+        || x.sick
+        || post.is_none()
+        || !crate::engine::mana::can_pay_tapping(g, p, &[src], 4, "GG")
+    {
         return Ok(vec![]);
     }
     if !g.player(p).library.iter().any(|&c| &*g.db.get(c).name == "Elvish Clancaller") {
@@ -335,24 +339,20 @@ fn clancaller_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool>
     if g.perm(src).tapped || find(g).is_none() || !can_pay(g, p, 4, "GG", false) {
         return Ok(false);
     }
-    if !pay(g, p, 4, "GG", false)? {
+    if !crate::engine::reserve::pay_tapping(g, p, &[src], 4, "GG")? {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;
     if !ability_window(g, p, Some(src), "search for Elvish Clancaller", None, None)? {
         return Ok(true);
     }
-    let Some(c) = find(g) else {
-        shuffle_library(g, p);
-        return Ok(true);
-    };
-    let found = take_found(g, p, c);
-    shuffle_library(g, p);
-    if !found {
-        return Ok(true);
+    let named = |g: &Game, c: CardId| &*g.db.get(c).name == "Elvish Clancaller";
+    let prompt = "Search your library for Elvish Clancaller";
+    let got = crate::engine::zones::search_cards(g, p, 1, prompt, &named, &mut |_, cs| cs.to_vec())?;
+    for c in got {
+        enter(g, p, c, Enter::default())?;
+        crate::glog!(g, "  {} fetches another Elvish Clancaller", pname(g, p));
     }
-    enter(g, p, c, Enter::default())?;
-    crate::glog!(g, "  {} fetches another Elvish Clancaller", pname(g, p));
     Ok(true)
 }
 
@@ -602,17 +602,8 @@ fn reshape_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 /// Full: sacrifices the least valuable artifact; X = spare mana; the best artifact with MV X or less onto the
 /// battlefield
 fn reshape(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
-    let arts: Vec<PermId> =
-        g.player(p).perms.iter().copied().filter(|&m| of_type(g, m, Types::ARTIFACT) && !g.perm(m).phased).collect();
-    let person = crate::human::is_human(g, p);
-    let sac = if person {
-        crate::human::cards::pick_perm(g, p, "pick", "Reshape: sacrifice an artifact", &arts, None)?
-    } else {
-        min_by(&arts, |m| pval(g, m))
-    };
-    let Some(sac) = sac else { return Ok("gy") };
-    die(g, sac, "sac")?;
     let x = ctx.x;
+    let person = crate::human::is_human(g, p);
     if person {
         let pred = move |g: &Game, y: CardId| g.db.get(y).types.has(Types::ARTIFACT) && g.db.get(y).cmc as i32 <= x;
         let prompt = format!("Reshape: search your library for an artifact card with mana value {x} or less");
@@ -622,21 +613,18 @@ fn reshape(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
         }
         return Ok("gy");
     }
-    let cs: Vec<CardId> = searchable(g, p)
+    let art = |g: &Game, y: CardId| g.db.get(y).types.has(Types::ARTIFACT) && g.db.get(y).cmc as i32 <= x;
+    let prompt = "Reshape: search your library for an artifact card";
+    let got = crate::engine::zones::search_cards(g, p, 1, prompt, &art, &mut |g, cs| {
+        first_max(cs, |y| {
+            let d = g.db.get(y);
+            (IC_COMBO_ART.contains(&&*d.name), card_worth(g, p, y, false), d.cmc)
+        })
         .into_iter()
-        .filter(|&y| g.db.get(y).types.has(Types::ARTIFACT) && g.db.get(y).cmc as i32 <= x)
-        .collect();
-    if let Some(y) = first_max(&cs, |y| {
-        let d = g.db.get(y);
-        (IC_COMBO_ART.contains(&&*d.name), card_worth(g, p, y, false), d.cmc)
-    }) {
-        let found = take_found(g, p, y);
-        shuffle_library(g, p);
-        if found {
-            enter(g, p, y, Enter::default())?;
-        }
-    } else {
-        shuffle_library(g, p);
+        .collect()
+    })?;
+    for y in got {
+        enter(g, p, y, Enter::default())?;
     }
     Ok("gy")
 }
@@ -649,8 +637,13 @@ fn foundry(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<O
     }
     if g.perm(src).tapped {
         // the untap and the spare mana it wants (5 for the {3}: two more than the cost) move down with a Power Artifact
-        if !can_pay(g, p, crate::impls::t45_urza_yawgmoth::act_cost(g, p, src, 3, 0), "", false)
-            || total_mana(g, p, false) < 5 - crate::impls::power_artifact::saved(g, p, src, 3, 0)
+        if !crate::engine::mana::can_pay_tapping(
+            g,
+            p,
+            &[src],
+            crate::impls::t45_urza_yawgmoth::act_cost(g, p, src, 3, 0),
+            "",
+        ) || total_mana(g, p, false) < 5 - crate::impls::power_artifact::saved(g, p, src, 3, 0)
         {
             return Ok(vec![]);
         }
@@ -667,11 +660,17 @@ fn foundry(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<O
         )]);
     }
     if let Some(sv) = tok("servo")
-        && can_pay(g, p, 1, "", false)
+        && crate::engine::mana::can_pay_tapping(g, p, &[src], 1, "")
     {
         return Ok(vec![opt_ability(2.0, "Retrofitter Foundry: Thopter".into(), src, foundry_make, pack(1, sv.0 + 1))]);
     }
-    if can_pay(g, p, crate::impls::t45_urza_yawgmoth::act_cost(g, p, src, 2, 0), "", false) {
+    if crate::engine::mana::can_pay_tapping(
+        g,
+        p,
+        &[src],
+        crate::impls::t45_urza_yawgmoth::act_cost(g, p, src, 2, 0),
+        "",
+    ) {
         return Ok(vec![opt_ability(1.5, "Retrofitter Foundry: Servo".into(), src, foundry_make, pack(2, 0))]);
     }
     Ok(vec![])
@@ -682,7 +681,7 @@ fn foundry_untap(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool>
     if !g.perm(src).tapped || !can_pay(g, p, cost, "", false) {
         return Ok(false);
     }
-    if !pay(g, p, cost, "", false)? {
+    if !pay(g, p, cost, "", false)?.ok() {
         return Ok(false);
     }
     if ability_window(g, p, Some(src), "untap", None, None)? {
@@ -704,7 +703,7 @@ fn foundry_make(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     {
         return Ok(false);
     }
-    if !pay(g, p, cost, "", false)? {
+    if !crate::engine::reserve::pay_tapping(g, p, &[src], cost, "")? {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;
@@ -720,6 +719,7 @@ fn foundry_make(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         1 => Tokens { fly: true, types: vec!["thopter", "artifact"], ..Tokens::new(1, 1) },
         _ => Tokens { types: vec!["servo", "artifact"], ..Tokens::new(1, 1) },
     };
+    let spec = Tokens { color: Some(Colors::NONE), ..spec };
     make_tokens(g, p, spec)?;
     Ok(true)
 }
@@ -807,66 +807,67 @@ fn crop_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
     if target.is_none() || gain < 2 { 0 } else { 80.min(50 + 6 * gain) }
 }
 
-/// Approximate: sacrifices your least useful land (tapped first) for Gaea's Cradle with three or more creatures, or a
-/// fetch land when landfall payoffs are out; held otherwise
-fn crop_rotation(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
-    if g.player(p).lands.is_empty() {
-        return Ok("gy");
-    }
-    let lands = g.player(p).lands.clone();
-    let mut keys = vec![];
-    for &l in &lands {
-        let d = g.db.get(g.perm(l).card());
-        // --- Tiers 1/2 (windgrace): Dark Depths and Thespian's Stage stay too
-        let keep = matches!(&*d.name, "Gaea's Cradle" | "Ancient Tomb" | "Dark Depths" | "Thespian's Stage");
-        let k = (keep, !g.perm(l).tapped, d.tags.str(Tag::C).map_or(0, |s| s.chars().count()), g.rng.random());
-        keys.push(k);
-    }
-    let i = first_min(&(0..lands.len()).collect::<Vec<_>>(), |i| keys[i]).unwrap();
-    let person = crate::human::is_human(g, p);
-    let sac = if person {
-        let picked = crate::human::cards::pick_perm(g, p, "pick", "Crop Rotation: sacrifice a land", &lands, None)?;
-        picked.unwrap_or(lands[i])
-    } else {
-        lands[i]
-    };
-    let (mut target, _) = crop_target(g, p);
-    let cd = g.perm(sac).real_card();
-    let went = crate::engine::turn::remove_land(g, p, sac, Some(crate::engine::zones::Zone::Gy));
+/// the additional cost: sacrifice land `l` (Crop Rotation)
+pub fn sacrifice_land_cost(g: &mut Game, p: PlayerId, l: PermId, by: &str) -> Res {
+    sacrifice_land(g, p, l, by)?;
+    // a person paid this as they cast it (`human::specs`): `crop_cost` must not take a second land
+    let st = g.turn_stamp();
+    g.player_mut(p).flag_turn.insert(intern("crop_paid"), st);
+    Ok(())
+}
+
+/// p sacrifices land `l` (for `by`): it goes to the graveyard, and both events are heard (Mayhem Devil)
+pub fn sacrifice_land(g: &mut Game, p: PlayerId, l: PermId, by: &str) -> Res {
+    let cd = g.perm(l).real_card();
+    crate::glog!(g, "  {} sacrifices {} for {by}", pname(g, p), g.db.get(cd).name);
+    let went = crate::engine::turn::remove_land(g, p, l, Some(crate::engine::zones::Zone::Gy));
     if went && !g.hooks.is_empty() {
-        crate::engine::hooks::fire_trigger_for_land(g, sac, Event::LandGy, Call::Cards { p, cards: vec![cd] })?;
+        crate::engine::hooks::fire_trigger_for_land(g, l, Event::LandGy, Call::Cards { p, cards: vec![cd] })?;
     }
-    if person {
-        let pred = |g: &Game, c: CardId| g.db.get(c).land;
-        let prompt = "Crop Rotation: search your library for a land card";
-        target = crate::human::choices::search(g, p, &pred, 1, prompt, true)?.first().copied();
+    if !g.hooks.is_empty() {
+        let what = Call::Sacrifice { p, what: crate::hooks::Sacrificed::Card(cd) };
+        crate::engine::hooks::fire_trigger_for_land(g, l, Event::Sacrifice, what)?;
     }
-    let Some(target) = target.filter(|t| person || g.player(p).library.contains(t)) else {
-        if !person {
-            shuffle_library(g, p);
-        }
-        return Ok("gy");
+    Ok(())
+}
+
+/// the land the AI takes when no line wants a particular one: the most new colours, then a nonbasic
+fn crop_any(g: &Game, p: PlayerId) -> Option<CardId> {
+    let colours = |c: CardId| g.db.get(c).tags.str(Tag::C).unwrap_or("").to_string();
+    let have: String = g.player(p).lands.iter().map(|&l| colours(g.perm(l).card())).collect();
+    let lib: Vec<CardId> = searchable(g, p).into_iter().filter(|&c| g.db.get(c).land).collect();
+    let worth = |c: &CardId| {
+        let new = colours(*c).chars().filter(|&x| !have.contains(x)).count();
+        (new, !g.db.get(*c).basic)
     };
-    if !person {
-        let found = take_found(g, p, target);
-        shuffle_library(g, p);
-        if !found {
+    lib.iter().copied().max_by_key(worth)
+}
+
+/// Full: sacrifice a land as you cast it; search for any land card and put it onto the battlefield. The AI casts it
+/// for Gaea's Cradle with three or more creatures, or a fetch land when landfall payoffs are out; held otherwise
+fn crop_rotation(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
+    if g.player_mut(p).flag_turn.shift_remove(intern("crop_unpaid")) == Some(g.turn_stamp()) {
+        return Ok("gy"); // cast with no land to sacrifice (only a cast that skipped the cost check gets here)
+    }
+    let found = if crate::human::is_human(g, p) {
+        let land = |g: &Game, c: CardId| g.db.get(c).land;
+        let prompt = "Search your library for a land card to put onto the battlefield";
+        crate::human::choices::search(g, p, &land, 1, prompt, true)?.first().copied()
+    } else {
+        let lands: Vec<CardId> = searchable(g, p).into_iter().filter(|&c| g.db.get(c).land).collect();
+        if crate::engine::zones::agent_search(g, p, &lands, 1, "search for a land card", false)? {
             return Ok("gy");
         }
-    }
+        let t = crop_target(g, p).0.filter(|t| g.player(p).library.contains(t)).or_else(|| crop_any(g, p));
+        if let Some(t) = t {
+            remove_card(&mut g.player_mut(p).library, t);
+        }
+        crate::engine::zones::searched(g, p, t.into_iter().collect()).first().copied()
+    };
+    let Some(target) = found else { return Ok("gy") };
     g.player_mut(p).stat("tutored", 1);
-    crate::glog!(
-        g,
-        "    Crop Rotation: {} sacrifices {} for {}",
-        pname(g, p),
-        g.db.get(cd).name,
-        g.db.get(target).name
-    );
-    crate::engine::turn::land_put_in(g, p, target, Default::default())?;
-    if !person && g.db.get(target).tag(Tag::F) {
-        let l = *g.player(p).lands.last().unwrap(); // `p.lands[-1]`, after the landfall triggers
-        crate::engine::turn::crack_fetch(g, p, l)?;
-    }
+    crate::glog!(g, "    Crop Rotation: {} puts {} onto the battlefield", pname(g, p), g.db.get(target).name);
+    crate::impls::common::put_land(g, p, target)?;
     Ok("gy")
 }
 
@@ -900,7 +901,7 @@ fn vault_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
     if avail - 1 < need {
         return Ok(());
     }
-    if !pay(g, o, 4, "", false)? {
+    if !pay(g, o, 4, "", false)?.ok() {
         return Ok(());
     }
     g.perm_mut(src).tapped = false;

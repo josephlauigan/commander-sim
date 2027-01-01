@@ -1178,7 +1178,7 @@ fn a_failed_payment_leaves_the_amulet_charged() {
     let mut g = game();
     let a = perm(&mut g, P, "Jeweled Amulet");
     g.perm_mut(a).data.set(sim_core::state::DataKey::Charge, sim_core::state::Val::Str("U"));
-    assert!(!sim_core::engine::mana::pay(&mut g, P, 3, "U", false).unwrap());
+    assert!(!sim_core::engine::mana::pay(&mut g, P, 3, "U", false).unwrap().ok());
     assert!(!g.perm(a).tapped);
     assert!(sim_core::engine::mana::can_pay(&g, P, 0, "U", false), "still charged");
 }

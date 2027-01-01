@@ -4,6 +4,7 @@
 
 use super::abilities::{LandAbility, PermAbility, Why, ability};
 use super::{Target, choices, legal};
+use crate::engine::cost::Cost;
 use crate::engine::repl;
 use crate::flow::Res;
 use crate::ids::{CardId, PermId, PlayerId};
@@ -139,6 +140,9 @@ pub fn ephemerate_rebound(g: &mut Game, p: PlayerId, c: CardId) -> Res {
     else {
         return Ok(());
     };
+    if !crate::engine::cast::pay_free_resolving(g, p, c, "exile")?.ok() {
+        return Ok(()); // the cost increase is declined or can't be paid: it stays in exile
+    }
     let pl = g.player_mut(p);
     if let Some(i) = pl.exile.iter().position(|&x| x == c) {
         pl.exile.remove(i);
@@ -780,9 +784,12 @@ fn prepared(g: &Game, m: PermId) -> Vec<PermAbility> {
                 Box::new(move |g, who, _| crate::engine::tutors::tutor(g, who, "is", "Wild Idea"))
             }
         };
+        crate::engine::cast::clear_mana_record(g);
         if let Some(why) = super::mana::pay_ability_from_pool(g, p, gn, pips)? {
             return Ok(Some(why));
         }
+        g.mana_spent = gn + pips.len() as u32; // the prepared spell's cost (`cast_copy_with` takes the record)
+        g.mana_colored = pips.chars().any(|c| c != 'C');
         g.perm_mut(m).data.set(DataKey::Prepared, Val::Bool(false));
         crate::impls::mine::cast_copy_aimed(g, p, num, Some(spell), instant, 4.0, aim, &mut *eff)?;
         Ok(None)
@@ -795,7 +802,9 @@ fn mind_stone(_g: &Game) -> Vec<PermAbility> {
         if let Some(why) = tapped(g, m, None).or_else(|| cost(g, p, 1, "", "Mind Stone")) {
             return Ok(Some(why));
         }
-        super::mana::pay_from_pool(g, p, 1, "");
+        if let Some(why) = super::mana::pay_from_pool(g, p, 1, "") {
+            return Ok(Some(why));
+        }
         g.perm_mut(m).tapped = true;
         crate::glog!(g, "  {} sacrifices Mind Stone: draw a card", pname(g, p));
         let cd = g.perm(m).cd;
@@ -839,7 +848,9 @@ fn heliod(_g: &Game) -> Vec<PermAbility> {
             else {
                 return Ok(None);
             };
-            super::mana::pay_from_pool(g, p, 1, "W");
+            if let Some(why) = super::mana::pay_from_pool(g, p, 1, "W") {
+                return Ok(Some(why));
+            }
             crate::glog!(g, "  {} activates Heliod, Sun-Crowned: {} gains lifelink", pname(g, p), g.perm(t).name);
             let at = std::cell::Cell::new(t);
             crate::engine::stack::ability_run(
@@ -1092,6 +1103,77 @@ fn dementia(g: &mut Game, p: PlayerId, _m: PermId, pw: i32) -> Res {
     Ok(())
 }
 
+/// Grinding Station: {T}, sacrifice an artifact (itself, or a Treasure, Clue, Food or Blood too): target player mills
+/// three cards
+fn station() -> Vec<PermAbility> {
+    vec![ability(
+        "{T}, sacrifice an artifact: target player mills three cards",
+        |g: &mut Game, p: PlayerId, m: PermId| {
+            use crate::engine::choice::player_legal;
+            if let Some(why) = tapped(g, m, None) {
+                return Ok(Some(why));
+            }
+            let ps: Vec<PlayerId> =
+                g.players.iter().filter(|q| q.alive && player_legal(g, p, q.id, &|_, _| true)).map(|q| q.id).collect();
+            let labels: Vec<String> =
+                ps.iter().map(|&q| format!("{}{}", pname(g, q), if q == p { " (you)" } else { "" })).collect();
+            let prompt = "Grinding Station: which player mills three cards?";
+            let Some(k) = pick(g, p, "target", prompt, &labels)? else { return Ok(None) };
+            let q = ps[k];
+            let pl = g.player(p);
+            let arts: Vec<PermId> = pl
+                .perms
+                .iter()
+                .chain(&pl.lands) // (an artifact land is an artifact)
+                .copied()
+                .filter(|&x| !g.perm(x).phased && crate::impls::partials::of_type(g, x, crate::cards::Types::ARTIFACT))
+                .collect();
+            let kinds = [("Treasure", pl.treasures), ("Clue", pl.clues), ("Food", pl.foods), ("Blood", pl.bloods)];
+            let tokens: Vec<&'static str> = kinds.iter().filter(|x| x.1 > 0).map(|x| x.0).collect();
+            let mut labels: Vec<String> = arts.iter().map(|&x| legal::describe_target(g, p, Target::Perm(x))).collect();
+            labels.extend(tokens.iter().map(|k| format!("a {k} token")));
+            let prompt = "Grinding Station: sacrifice which artifact?";
+            let Some(k) = pick(g, p, "choose", prompt, &labels)? else { return Ok(None) };
+            g.perm_mut(m).tapped = true;
+            crate::glog!(g, "  {} activates Grinding Station", pname(g, p));
+            if let Some(&x) = arts.get(k) {
+                if g.player(p).lands.contains(&x) {
+                    crate::impls::fixes::sacrifice_land(g, p, x, "Grinding Station")?;
+                } else {
+                    crate::engine::zones::die(g, x, "sac")?;
+                }
+            } else {
+                sacrifice_token(g, p, tokens[k - arts.len()])?;
+            }
+            let name = "target player mills three cards";
+            crate::engine::stack::ability_run(g, p, Some(m), None, name, None, None, |g| {
+                crate::engine::zones::mill(g, q, 3)?;
+                Ok(())
+            })?;
+            crate::engine::life::check_state(g)?;
+            Ok(None)
+        },
+    )]
+}
+
+/// sacrifice one of p's Treasure, Clue, Food or Blood tokens (kept as counters on the player)
+fn sacrifice_token(g: &mut Game, p: PlayerId, kind: &'static str) -> Res {
+    use crate::hooks::{Call, Event, Sacrificed};
+    let pl = g.player_mut(p);
+    match kind {
+        "Treasure" => pl.sac_treasure(),
+        "Food" => pl.foods -= 1,
+        "Clue" => pl.clues -= 1,
+        _ => pl.bloods -= 1,
+    }
+    crate::glog!(g, "  {} sacrifices a {kind} token", pname(g, p));
+    if !g.hooks.is_empty() {
+        let what = Call::Sacrifice { p, what: Sacrificed::Token(kind) };
+        crate::engine::hooks::fire_trigger(g, Event::Sacrifice, what)?;
+    }
+    Ok(())
+}
+
 fn coalition(_g: &Game) -> Vec<PermAbility> {
     vec![ability(
         "{T}: put a charge counter on it (each one is a mana of any colour at your next precombat main phase)",
@@ -1216,7 +1298,7 @@ fn citadel(g: &Game, p: PlayerId) -> Vec<PermAbility> {
 /// Cards that have compiled (DSL) abilities AND an entry in `abilities` below that asks the person what the Oracle text
 /// lets them choose: the entry stands alone, the compiled abilities (which choose for the person) aren't listed too.
 pub fn replaces_dsl(g: &Game, m: PermId) -> bool {
-    g.perm(m).cd.is_some_and(|c| matches!(&*g.db.get(c).name, "Blightspeaker"))
+    g.perm(m).cd.is_some_and(|c| matches!(&*g.db.get(c).name, "Blightspeaker" | "Grinding Station"))
 }
 
 /// cards.abilities: the abilities of your permanent m, or None when its card isn't listed here (its card-code
@@ -1261,6 +1343,7 @@ pub fn abilities(g: &Game, p: PlayerId, m: PermId) -> Option<Vec<PermAbility>> {
             Ok(())
         }),
         "Goblin Bombardment" => bombardment(g),
+        "Grinding Station" => station(),
         "Altar of Dementia" => outlet("target player mills cards equal to the sacrificed creature's power", dementia),
         "Coalition Relic" => coalition(g),
         "Vraska, Betrayal's Sting" => walker(&[
@@ -1364,7 +1447,9 @@ fn lighthouse(_g: &Game) -> Vec<LandAbility> {
         {
             return Ok(Some(why));
         }
-        super::mana::pay_from_pool(g, p, 1, "UR");
+        if let Some(why) = super::mana::pay_from_pool(g, p, 1, "UR") {
+            return Ok(Some(why));
+        }
         g.perm_mut(l).tapped = true;
         crate::glog!(g, "  {} loots with Desolate Lighthouse", pname(g, p));
         let cd = g.perm(l).card();
@@ -1381,7 +1466,9 @@ fn summit(_g: &Game) -> Vec<LandAbility> {
         if let Some(why) = land_tapped(g, l, "Spectacle Summit").or_else(|| cost(g, p, 2, "UR", "Spectacle Summit")) {
             return Ok(Some(why));
         }
-        super::mana::pay_from_pool(g, p, 2, "UR");
+        if let Some(why) = super::mana::pay_from_pool(g, p, 2, "UR") {
+            return Ok(Some(why));
+        }
         g.perm_mut(l).tapped = true;
         let cd = g.perm(l).card();
         crate::engine::stack::ability_run(g, p, None, Some(cd), "surveil 1", None, None, |g| {
@@ -1445,7 +1532,9 @@ fn mistrise(_g: &Game) -> Vec<LandAbility> {
             {
                 return Ok(Some(why));
             }
-            super::mana::pay_from_pool(g, p, 0, "U");
+            if let Some(why) = super::mana::pay_from_pool(g, p, 0, "U") {
+                return Ok(Some(why));
+            }
             g.perm_mut(l).tapped = true;
             crate::glog!(
                 g,
@@ -1555,11 +1644,11 @@ fn faith_and_grief(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
             None => break,
         }
     }
-    let (gn, pips) = crate::engine::mana::cost_of(g, p, h);
-    if let Some(why) = super::mana::cost_problem(g, p, gn, &pips) {
+    let cost = crate::engine::mana::cost_of(g, p, h);
+    if let Some(why) = super::mana::cost_problem(g, p, cost.generic(), cost.pips()) {
         return Ok(Some(format!("Can't cast {name}. {why}")));
     }
-    if !crate::engine::mana::pay_price(g, p, h, gn, &pips, false)? {
+    if !crate::engine::mana::pay_price(g, p, h, &cost, false)?.ok() {
         return Ok(Some(format!("Can't cast {name}: not enough mana in your pool.")));
     }
     let ctx = Ctx { mode: Some("adventure"), cards: chosen, ..Ctx::default() };
@@ -1583,7 +1672,9 @@ fn cycle2(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
     if let Some(why) = super::mana::cost_problem(g, p, 2, "") {
         return Ok(Some(format!("Can't cycle {}. {why}", cname(g, c))));
     }
-    super::mana::pay_from_pool(g, p, 2, "");
+    if let Some(why) = super::mana::pay_from_pool(g, p, 2, "") {
+        return Ok(Some(why));
+    }
     crate::glog!(g, "  {} cycles {}", pname(g, p), cname(g, c));
     crate::engine::zones::discard_cards(g, p, &[c])?; // a discard: the payoffs and Tergrid see it
     crate::engine::stack::ability_run(g, p, None, Some(c), "cycling: draw a card", None, None, |g| {
@@ -1620,8 +1711,9 @@ fn twinflame(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
             break;
         }
         let n = picked.len();
-        let (gn, pips) = crate::impls::mine::twinflame_cost(g, p, c, n + 1);
-        let prompt = format!("Twinflame: target creature #{} ({} in all)", n + 1, super::mana::cost_text(gn, &pips));
+        let cost = crate::impls::mine::twinflame_cost(g, p, c, n + 1);
+        let text = super::mana::cost_text(cost.generic(), cost.pips());
+        let prompt = format!("Twinflame: target creature #{} ({text} in all)", n + 1);
         let cancel = if picked.is_empty() { "cancel" } else { "done" };
         let Some(m) = pick_perm(g, p, "target", &prompt, &left, Some(cancel))? else { break };
         picked.push(m);
@@ -1630,8 +1722,8 @@ fn twinflame(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
         return Ok(None);
     }
     // strive's {2}{R} for each target beyond the first, in the one total with every tax and reduction (601.2f)
-    let (gn, pips) = crate::impls::mine::twinflame_cost(g, p, c, picked.len());
-    if let Some(why) = super::mana::pay_card_from_pool(g, p, c, gn, &pips) {
+    let cost = crate::impls::mine::twinflame_cost(g, p, c, picked.len());
+    if let Some(why) = super::mana::pay_card_from_pool(g, p, c, &cost) {
         return Ok(Some(format!("Can't cast Twinflame on {} creatures. {why}", picked.len())));
     }
     let what = format!("Twinflame copying {}", names_of(g, &picked));
@@ -1669,7 +1761,10 @@ fn ephemerate(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
     else {
         return Ok(None);
     };
-    super::mana::pay_card_from_pool(g, p, c, 0, "W");
+    let cost = crate::engine::mana::cost_of(g, p, c);
+    if let Some(why) = super::mana::pay_card_from_pool(g, p, c, &cost) {
+        return Ok(Some(format!("Can't cast Ephemerate. {why}")));
+    }
     let what = format!("Ephemerate on {}", g.perm(m).name);
     let prev = g.cur_cast.replace((c, Ctx { target: Some(m), ..Ctx::default() }, crate::sym::intern("hand")));
     let cast = spell_cast_aimed(g, p, c, 3.0, Some(&what));
@@ -1708,12 +1803,15 @@ fn sokenzan(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
     if let Some(why) = super::mana::cost_problem(g, p, n, "R") {
         return Ok(Some(format!("Can't channel Sokenzan. {why}")));
     }
-    super::mana::pay_from_pool(g, p, n, "R");
+    if let Some(why) = super::mana::pay_from_pool(g, p, n, "R") {
+        return Ok(Some(why));
+    }
     crate::engine::zones::channel_discard(g, p, c)?; // a discard: one event, before the ability
     crate::glog!(g, "  {} channels Sokenzan: two 1/1 Spirits with haste", pname(g, p));
     crate::engine::stack::ability_run_w(g, p, None, Some(c), "two 1/1 Spirits", None, None, 0.0, |g, _| {
         let mut spec = crate::engine::zones::Tokens::new(2, 1);
         spec.sick = false;
+        spec.color = Some(crate::cards::Colors::NONE);
         spec.types = vec!["spirit"];
         crate::engine::zones::make_tokens(g, p, spec).map(|_| ())
     })?;
@@ -1740,7 +1838,9 @@ fn eiganjo(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
     }
     let prompt = "Eiganjo: 4 damage to which attacking or blocking creature?";
     let Some(t) = pick_perm(g, p, "target", prompt, &cre, Some("cancel"))? else { return Ok(None) };
-    super::mana::pay_from_pool(g, p, n, "W");
+    if let Some(why) = super::mana::pay_from_pool(g, p, n, "W") {
+        return Ok(Some(why));
+    }
     crate::engine::zones::channel_discard(g, p, c)?; // a discard: one event, before the ability
     let what = format!("4 damage to {}", g.perm(t).name);
     crate::glog!(g, "  {} channels Eiganjo: {}", pname(g, p), what);
@@ -1916,7 +2016,9 @@ fn channel(g: &mut Game, p: PlayerId, c: CardId, which: u8) -> Res<Why> {
         let Some(t) = pick_perm(g, p, "target", &prompt, &cands, Some("cancel"))? else { return Ok(None) };
         target = Some(t);
     }
-    super::mana::pay_from_pool(g, p, gn, pips);
+    if let Some(why) = super::mana::pay_from_pool(g, p, gn, pips) {
+        return Ok(Some(format!("Can't channel {short}. {why}")));
+    }
     crate::engine::zones::channel_discard(g, p, c)?; // a discard: one event, before the ability
     crate::glog!(g, "  {} channels {short}", pname(g, p));
     let what = target.map_or_else(|| format!("{short}'s channel"), |t| format!("{short} on {}", g.perm(t).name));
@@ -1983,11 +2085,12 @@ fn insight(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
         return Ok(Some(why));
     }
     let gn = crate::impls::mine::insight_cost(g, p);
-    let Some(ok) = ["BB", "BR", "RR"].into_iter().find(|pp| super::mana::card_cost_problem(g, p, c, gn, pp).is_none())
-    else {
+    let price = |g: &Game, pips: &str| crate::impls::mine::insight_price(g, p, c, pips);
+    let owed = |g: &Game, pips: &str| super::mana::card_cost_problem(g, p, c, &price(g, pips));
+    let Some(ok) = ["BB", "BR", "RR"].into_iter().find(|pp| owed(g, pp).is_none()) else {
         return Ok(Some(format!(
             "Can't cast Bloodsoaked Insight. It costs {{{gn}}}{{B/R}}{{B/R}} ({{1}} less for each life your opponents lost this turn). {}",
-            super::mana::card_cost_problem(g, p, c, gn, "BB").unwrap_or_default()
+            owed(g, "BB").unwrap_or_default()
         )));
     };
     let opps: Vec<PlayerId> = g.opps(p).collect();
@@ -1997,7 +2100,10 @@ fn insight(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
     let labels: Vec<String> = opps.iter().map(|&q| pname(g, q)).collect();
     let Some(k) = pick(g, p, "target", "Bloodsoaked Insight: whose library?", &labels)? else { return Ok(None) };
     let q = opps[k];
-    super::mana::pay_card_from_pool(g, p, c, gn, ok);
+    let cost = price(g, ok);
+    if let Some(why) = super::mana::pay_card_from_pool(g, p, c, &cost) {
+        return Ok(Some(format!("Can't cast Bloodsoaked Insight. {why}")));
+    }
     let what = format!("Bloodsoaked Insight on {}", pname(g, q));
     let prev = g.cur_cast.replace((c, Ctx { face: Some(q), ..Ctx::default() }, crate::sym::intern("hand")));
     let cast = spell_cast_aimed(g, p, c, 2.0, Some(&what));
@@ -2015,6 +2121,7 @@ fn insight(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
     let pl = g.player_mut(who);
     pl.hand.extend(top.iter().copied());
     pl.impulse_long.extend(top.iter().map(|&x| (x, until)));
+    pl.any_type_ids.extend(top.iter().copied()); // "mana of any type can be spent to cast it"
     let names: Vec<String> = top.iter().map(|&x| cname(g, x)).collect();
     crate::glog!(g, "    {} from {}: playable until the end of your next turn", names.join(", "), pname(g, q));
     gy_push(g, p, c);
@@ -2179,9 +2286,9 @@ pub fn needs(g: &Game, p: PlayerId, c: CardId) -> Option<String> {
 // ------------------------------------------------------------------ cards first written for the Zur deck
 /// cards.convoke_pay: convoke: tap your creatures to help pay (each pays {1} or one coloured pip of its colour), the
 /// rest from your pool. None once paid, or why not (nothing is tapped or spent then)
-pub fn convoke_pay(g: &mut Game, p: PlayerId, c: CardId, gn: u32, pips: &str) -> Res<Why> {
-    let mut gn = gn;
-    let mut pips = pips.to_string();
+pub fn convoke_pay(g: &mut Game, p: PlayerId, c: CardId, cost: &Cost) -> Res<Why> {
+    let mut gn = cost.generic();
+    let mut pips = cost.pips().to_string();
     let mut tapped_ms: Vec<PermId> = vec![];
     while gn > 0 || !pips.is_empty() {
         let left: Vec<PermId> = g
@@ -2190,6 +2297,8 @@ pub fn convoke_pay(g: &mut Game, p: PlayerId, c: CardId, gn: u32, pips: &str) ->
             .iter()
             .copied()
             .filter(|&m| g.is_creature(m) && !g.perm(m).tapped && !g.perm(m).phased && !tapped_ms.contains(&m))
+            // (only one that can pay something of what is left: a colourless creature pays no pip)
+            .filter(|&m| gn > 0 || pips.chars().any(|x| crate::engine::values::colors_of(g, m).has(x)))
             .collect();
         if left.is_empty() {
             break;
@@ -2201,23 +2310,55 @@ pub fn convoke_pay(g: &mut Game, p: PlayerId, c: CardId, gn: u32, pips: &str) ->
         );
         let Some(m) = pick_perm(g, p, "choose", &prompt, &left, Some("pay the rest with mana"))? else { break };
         let cols = crate::engine::values::colors_of(g, m);
-        if let Some(col) = pips.chars().find(|&x| cols.has(x)) {
-            let i = pips.find(col).unwrap();
-            pips.remove(i);
-        } else if gn > 0 {
-            gn -= 1;
+        let mut ways: Vec<Option<char>> = pips.chars().filter(|&x| cols.has(x)).map(Some).collect();
+        ways.dedup();
+        if gn > 0 {
+            ways.push(None);
+        }
+        let mut excluded = tapped_ms.clone();
+        excluded.push(m);
+        ways.retain(|&letter| {
+            let mut left = pips.clone();
+            if let Some(x) = letter {
+                left.remove(left.find(x).unwrap());
+            }
+            let generic = gn - u32::from(letter.is_none());
+            super::mana::convoke_left_except(g, p, c, &cost.left(generic, left), &excluded).is_some()
+        });
+        if ways.is_empty() {
+            return Ok(Some("That creature cannot complete this convoke payment.".into()));
+        }
+        let labels: Vec<String> =
+            ways.iter().map(|x| x.map_or("pay {1}".to_string(), |c| format!("pay {{{c}}}"))).collect();
+        let k = if ways.len() > 1 {
+            choices::choose_one(
+                g,
+                p,
+                "choose",
+                &format!("{}: which part of the cost does this creature convoke?", cname(g, c)),
+                &labels,
+            )?
         } else {
-            continue;
+            0
+        };
+        if let Some(letter) = ways[k] {
+            pips.remove(pips.find(letter).unwrap());
+        } else {
+            gn -= 1;
         }
         tapped_ms.push(m);
     }
-    if let Some(why) = super::mana::card_cost_problem(g, p, c, gn, &pips) {
+    if let Some(why) = super::mana::pay_card_from_pool(g, p, c, &cost.left(gn, pips)) {
         return Ok(Some(format!("Can't cast {}. {why}", cname(g, c))));
     }
+    // the creatures tapped are no mana spent (CR 702.51a); they become tapped, after the mana is paid
+    let record = crate::engine::cast::take_mana_record(g, p);
     for &m in &tapped_ms {
         g.perm_mut(m).tapped = true;
+        crate::impls::t0_captain::became_tapped(g, m);
+        crate::impls::t3_marwyn::on_tapped(g, m)?;
     }
-    super::mana::pay_card_from_pool(g, p, c, gn, &pips);
+    crate::engine::cast::put_mana_record(g, record);
     if !tapped_ms.is_empty() {
         crate::glog!(g, "  {} taps {} to convoke {}", pname(g, p), names_of(g, &tapped_ms), cname(g, c));
     }
@@ -2265,7 +2406,8 @@ fn concealment(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
     if picked.is_empty() {
         return Ok(None);
     }
-    if let Some(why) = convoke_pay(g, p, c, 2, "WW")? {
+    let cost = crate::engine::mana::named_cost(g, p, c, 2, "WW");
+    if let Some(why) = convoke_pay(g, p, c, &cost)? {
         return Ok(Some(why));
     }
     let what = format!("Clever Concealment on {}", names_of(g, &picked));
@@ -2298,12 +2440,15 @@ fn concealment(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
 
 /// cards._rootborn
 fn rootborn(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
-    if let Some(why) = timing(g, p, c).or_else(|| super::mana::card_cost_problem(g, p, c, 2, "W")) {
+    let cost = crate::engine::mana::named_cost(g, p, c, 2, "W");
+    if let Some(why) = timing(g, p, c).or_else(|| super::mana::card_cost_problem(g, p, c, &cost)) {
         let keep =
             (why.starts_with("You") || why.starts_with("Cast") || why.starts_with("It")) && !why.contains("costs");
         return Ok(Some(if keep { why } else { format!("Can't cast {}. {why}", cname(g, c)) }));
     }
-    super::mana::pay_card_from_pool(g, p, c, 2, "W");
+    if let Some(why) = super::mana::pay_card_from_pool(g, p, c, &cost) {
+        return Ok(Some(format!("Can't cast {}. {why}", cname(g, c))));
+    }
     let Some(who) = spell_cast(g, p, c, 3.0, None)? else { return Ok(None) };
     crate::impls::zur::rootborn(g, who)?;
     gy_push(g, p, c);
@@ -2315,7 +2460,8 @@ fn triplicate(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
     if let Some(why) = timing(g, p, c) {
         return Ok(Some(why));
     }
-    if let Some(why) = convoke_pay(g, p, c, 4, "WW")? {
+    let cost = crate::engine::mana::named_cost(g, p, c, 4, "WW");
+    if let Some(why) = convoke_pay(g, p, c, &cost)? {
         return Ok(Some(why));
     }
     let Some(who) = spell_cast(g, p, c, 3.0, None)? else { return Ok(None) };
@@ -2330,11 +2476,18 @@ fn triplicate(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
 
 /// cards._morph_cast
 fn morph_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
-    if let Some(why) = timing(g, p, c).or_else(|| super::mana::card_cost_problem(g, p, c, 3, "")) {
+    let cost = crate::engine::mana::cost_of_alt(g, p, c, 3, ""); // {3} with the cost increases
+    if let Some(why) = timing(g, p, c).or_else(|| super::mana::card_cost_problem(g, p, c, &cost)) {
         return Ok(Some(why.replace("Can't activate", "Can't cast")));
     }
-    super::mana::pay_card_from_pool(g, p, c, 3, "");
-    let Some(who) = spell_cast(g, p, c, 2.0, Some("a face-down creature (morph)"))? else { return Ok(None) };
+    if let Some(why) = super::mana::pay_card_from_pool(g, p, c, &cost) {
+        return Ok(Some(why));
+    }
+    // face down: mana value 0 (CR 708.4)
+    let prev = g.cur_cast.replace((c, Ctx { mv: Some(0), ..Ctx::default() }, crate::sym::intern("hand")));
+    let cast = spell_cast(g, p, c, 2.0, Some("a face-down creature (morph)"));
+    g.cur_cast = prev;
+    let Some(who) = cast? else { return Ok(None) };
     crate::impls::galadriel::enter_face_down(g, who, c)?;
     Ok(None)
 }
@@ -2431,7 +2584,9 @@ fn guildmage_tap(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     let Some(t) = pick_perm(g, p, "target", "Azorius Guildmage: tap which creature?", &cre, Some("cancel"))? else {
         return Ok(None);
     };
-    super::mana::pay_from_pool(g, p, 2, "W");
+    if let Some(why) = super::mana::pay_from_pool(g, p, 2, "W") {
+        return Ok(Some(why));
+    }
     crate::glog!(g, "  {} activates Azorius Guildmage: tap {}", pname(g, p), g.perm(t).name);
     let what = format!("tap {}", g.perm(t).name);
     let at = std::cell::Cell::new(t);
@@ -2487,7 +2642,9 @@ fn guildmage_counter(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
         k = i;
     }
     let (id, name, _) = abil[k].clone();
-    super::mana::pay_from_pool(g, p, 2, "U");
+    if let Some(why) = super::mana::pay_from_pool(g, p, 2, "U") {
+        return Ok(Some(why));
+    }
     crate::glog!(g, "  {} activates Azorius Guildmage: counter {}", pname(g, p), name);
     crate::engine::stack::ability_run_w(
         g,
@@ -2654,9 +2811,9 @@ fn twincast_in_response(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
     if ids.is_empty() {
         return Ok(Some(format!("{name}: there is no instant or sorcery spell to copy.")));
     }
-    let (gn, pips) = crate::engine::mana::cost_of(g, p, c);
+    let cost = crate::engine::mana::cost_of(g, p, c);
     let fodder = flare_fodder(g, p, c);
-    let short = super::mana::card_cost_problem(g, p, c, gn, &pips);
+    let short = super::mana::card_cost_problem(g, p, c, &cost);
     let mut sacrifice = short.is_some();
     if sacrifice && fodder.is_empty() {
         return Ok(Some(format!("Can't cast {name}. {}", short.unwrap_or_default())));
@@ -2668,7 +2825,7 @@ fn twincast_in_response(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
     let Some((spell, ..)) = spell_there(g, id) else { return Ok(None) };
     if !sacrifice && !fodder.is_empty() {
         let labels = vec![
-            format!("pay {}", super::mana::cost_text(gn, &pips)),
+            format!("pay {}", super::mana::cost_text(cost.generic(), cost.pips())),
             "sacrifice a nontoken red creature instead".to_string(),
         ];
         let Some(k) = pick(g, p, "choose", &format!("{name}: how do you pay?"), &labels)? else { return Ok(None) };
@@ -2678,12 +2835,12 @@ fn twincast_in_response(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
         let labels: Vec<String> = fodder.iter().map(|&m| g.perm(m).name.to_string()).collect();
         let prompt = format!("{name}: sacrifice which creature?");
         let Some(k) = pick(g, p, "target", &prompt, &labels)? else { return Ok(None) };
-        if !crate::engine::altcost::pay_tax(g, p, c)? {
+        if !crate::engine::altcost::pay_tax(g, p, c)?.ok() {
             return Ok(Some(format!("Can't pay the extra cost of casting {name}.")));
         }
         crate::glog!(g, "  {} sacrifices {} to cast {name}", pname(g, p), labels[k]);
         crate::engine::zones::die(g, fodder[k], "sac")?;
-    } else if let Some(why) = super::mana::pay_card_from_pool(g, p, c, gn, &pips) {
+    } else if let Some(why) = super::mana::pay_card_from_pool(g, p, c, &cost) {
         return Ok(Some(why));
     }
     let what = format!("{name} at {}", g.db.get(spell).name);
@@ -2735,8 +2892,8 @@ pub fn copy_in_response(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
     let Some(k) = pick(g, p, "choose", "Return the Favor (spree): which modes?", &labels)? else { return Ok(None) };
     let chosen: Vec<&str> = if k < modes.len() { vec![modes[k].0] } else { modes.iter().map(|m| m.0).collect() };
     // spree: each mode's {1} is in the one total with {R}{R} and every tax and reduction (601.2f)
-    let (gn, pips) = crate::engine::cast::price_with(g, p, c, chosen.len() as u32, "");
-    if let Some(why) = super::mana::card_cost_problem(g, p, c, gn, &pips) {
+    let cost = crate::engine::cast::price_with(g, p, c, chosen.len() as u32, "");
+    if let Some(why) = super::mana::card_cost_problem(g, p, c, &cost) {
         return Ok(Some(format!("Can't cast Return the Favor. {why}")));
     }
     if !crate::engine::cast::castable(g, p, c, "hand") {
@@ -2778,7 +2935,9 @@ pub fn copy_in_response(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
         };
         redirect = Some((id, tg[j]));
     }
-    super::mana::pay_card_from_pool(g, p, c, gn, &pips);
+    if let Some(why) = super::mana::pay_card_from_pool(g, p, c, &cost) {
+        return Ok(Some(format!("Can't cast Return the Favor. {why}")));
+    }
     let shown = copy.or(redirect.map(|x| x.0)).and_then(|id| spell_there(g, id)).map(|x| cname(g, x.0));
     let what = format!("Return the Favor ({}) at {}", chosen.join(" and "), shown.unwrap_or_default());
     let Some(who) = spell_cast(g, p, c, 5.0, Some(&what))? else { return Ok(None) };
@@ -3353,7 +3512,9 @@ fn maskwood(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     if let Some(why) = tapped(g, m, None).or_else(|| cost(g, p, 3, "", "Maskwood Nexus")) {
         return Ok(Some(why));
     }
-    super::mana::pay_from_pool(g, p, 3, "");
+    if let Some(why) = super::mana::pay_from_pool(g, p, 3, "") {
+        return Ok(Some(why));
+    }
     g.perm_mut(m).tapped = true;
     crate::glog!(g, "  {} activates Maskwood Nexus", pname(g, p));
     crate::engine::stack::ability_run(g, p, Some(m), None, "a 2/2 Shapeshifter with changeling", None, None, |g| {
@@ -3475,7 +3636,9 @@ fn turn_up(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     if let Some(why) = cost(g, p, 0, "W", "turn Whipcorder face up") {
         return Ok(Some(why));
     }
-    super::mana::pay_from_pool(g, p, 0, "W");
+    if let Some(why) = super::mana::pay_from_pool(g, p, 0, "W") {
+        return Ok(Some(why));
+    }
     crate::impls::galadriel::turn_face_up(g, p, m);
     Ok(None)
 }
@@ -3562,7 +3725,9 @@ fn jesters_cap(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     let Some(k) = pick(g, p, "target", "Jester's Cap: search which player's library?", &labels)? else {
         return Ok(None);
     };
-    super::mana::pay_from_pool(g, p, 2, "");
+    if let Some(why) = super::mana::pay_from_pool(g, p, 2, "") {
+        return Ok(Some(why));
+    }
     crate::impls::yshtola::cap_use(g, p, m, ps[k])?;
     Ok(None)
 }
@@ -3673,13 +3838,18 @@ fn cast_or_alt(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
     if alts.is_empty() {
         return cast_normally(g, p, c);
     }
-    let mut labels = vec![format!("cast {} normally", cname(g, c).split(" // ").next().unwrap_or(""))];
+    // (a land is not cast: its hand abilities only)
+    let normal = !g.db.get(c).land;
+    let mut labels = vec![];
+    if normal {
+        labels.push(format!("cast {} normally", cname(g, c).split(" // ").next().unwrap_or("")));
+    }
     labels.extend(alts.iter().map(|a| a.0.clone()));
     let Some(k) = pick(g, p, "choose", &format!("{}: which?", cname(g, c)), &labels)? else { return Ok(None) };
-    if k == 0 {
+    if normal && k == 0 {
         return cast_normally(g, p, c);
     }
-    let ways = vec![alts.into_iter().nth(k - 1).unwrap()];
+    let ways = vec![alts.into_iter().nth(k - usize::from(normal)).unwrap()];
     super::alt::pick_and_run(g, p, c, ways)
 }
 
@@ -3711,7 +3881,8 @@ fn ragavan_dash_person(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
     if let Some(why) = timing(g, p, c) {
         return Ok(Some(why));
     }
-    if let Some(why) = super::mana::card_cost_problem(g, p, c, 1, "R") {
+    let dash = crate::engine::mana::named_cost(g, p, c, 1, "R");
+    if let Some(why) = super::mana::card_cost_problem(g, p, c, &dash) {
         return Ok(Some(format!("Can't dash {}. {why}", cname(g, c))));
     }
     crate::impls::rules2::ragavan_go(g, p, c.0 as i64)?;
@@ -3807,18 +3978,20 @@ pub fn embrace_person(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).gy.contains(&c) || !crate::engine::mana::can_pay_life(g, p, 3) || g.player(p).hand.is_empty() {
         return Ok(false);
     }
-    if !crate::engine::mana::can_pay_spell(g, p, c, 1, "BB", false) {
+    if !crate::engine::mana::can_pay_cast(g, p, c, 1, "BB") {
         return Ok(false);
     }
     let prompt = "Demonic Embrace: discard a card to cast it from your graveyard";
     let hand = g.player(p).hand.clone();
     let labels: Vec<String> = hand.iter().map(|&x| choices::card_label(g, x)).collect();
     let Some(k) = pick(g, p, "choose", prompt, &labels)? else { return Ok(true) };
-    if !crate::engine::mana::pay_spell(g, p, c, 1, "BB", false)? {
+    if !crate::engine::mana::pay_cast(g, p, c, 1, "BB")?.ok() {
         return Ok(false);
     }
+    let spent = crate::engine::cast::take_mana_record(g, p);
     crate::engine::life::lose_life(g, p, 3, Some(p), "life", None)?;
     crate::engine::zones::discard_cards(g, p, &[hand[k]])?;
+    crate::engine::cast::put_mana_record(g, spent);
     crate::engine::cast::cast_card(g, p, c, "escape", crate::state::Ctx::default())?;
     crate::impls::kefka::gy_left(g, p, 1)?;
     Ok(true)

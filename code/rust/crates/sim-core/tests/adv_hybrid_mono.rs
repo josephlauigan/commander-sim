@@ -8,9 +8,10 @@
 
 mod play_common;
 use play_common::*;
-use sim_core::engine::mana::{can_pay_spell, cost_of, cost_of_with, cost_of_x};
 use sim_core::engine::{cast, chars};
 use sim_core::ids::CardId;
+use sim_core::testkit::parts;
+use sim_core::testkit::parts::{can_pay_spell, cost_of, cost_of_with, cost_of_x};
 use sim_core::testkit::{set_commander, table};
 
 const KARN: &str = "Karn, Gilded Guardian";
@@ -323,7 +324,7 @@ fn the_persons_displayed_cost_with_an_empty_pool_follows_the_untapped_lands() {
     seat(&mut g, P0, vec![]);
     let c = hand(&mut g, P0, &[KARN])[0];
     src(&mut g, &[('W', 1), ('U', 1), ('B', 1), ('C', 4)]);
-    let (gn, pips) = sim_core::human::legal::base_cost(&g, P0, c);
+    let (gn, pips) = parts::base_cost(&g, P0, c);
     assert_eq!((gn, sorted(&pips)), (4, "BUW".to_string()), "the displayed cost: {{2}}{{2}}{{W}}{{U}}{{B}}");
 }
 
@@ -381,7 +382,7 @@ fn metamorph_copy_of_courier_is_five_colours() {
     let mut g = tbl();
     let original = perm(&mut g, P0, COURIER);
     let meta = hand(&mut g, P0, &["Phyrexian Metamorph"])[0];
-    cast::cast_card(&mut g, P0, meta, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, meta, "hand", Ctx::default()).unwrap();
     let copies: Vec<_> = g
         .player(P0)
         .perms
@@ -496,7 +497,8 @@ fn every_two_hybrid_has_its_colour_in_pips_and_the_mana_value_adds_up() {
         }
         let printed_pairs = d.hybrid.len() / 2;
         assert_eq!(d.hybrid.len() % 2, 0, "{}: hybrid is whole pairs", d.name);
-        assert_eq!(d.cmc as usize, d.generic as usize + d.pips.chars().count() + twos.len(), "{}", d.name);
+        // (the printed cost is the face's: a split card's mana value is both halves together, CR 709.4b)
+        assert_eq!(d.face_mv as usize, d.generic as usize + d.pips.chars().count() + twos.len(), "{}", d.name);
         let _ = printed_pairs;
     }
 }

@@ -19,7 +19,7 @@ fn game() -> Game {
 
 fn cast_spell(g: &mut Game, p: PlayerId, name: &str) {
     let c = hand(g, p, &[name])[0];
-    cast::cast_card(g, p, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(g, p, c, "hand", Ctx::default()).unwrap();
 }
 
 fn alive(g: &Game, m: PermId) -> bool {
@@ -402,7 +402,7 @@ fn presumed_dead_gives_plus_two_and_returns_the_creature_suspected_when_it_dies(
     let m = perm(&mut g, P0, "Dread Slaver");
     let c = hand(&mut g, P0, &["Presumed Dead"])[0];
     let base = sim_core::engine::values::epow(&g, m);
-    cast::cast_card(&mut g, P0, c, "hand", Ctx { target: Some(m), ..Ctx::default() }).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx { target: Some(m), ..Ctx::default() }).unwrap();
     assert_eq!(sim_core::engine::values::epow(&g, m), base + 2);
     zones::die(&mut g, m, "destroy").unwrap();
     assert!(has(&g, P0, "Dread Slaver"), "it returns to the battlefield");
@@ -431,7 +431,7 @@ fn rewrite_regrets_returns_the_best_creature_from_our_graveyard_and_empowers_jac
     let c = hand(&mut g, P0, &["Rewrite Regrets"])[0];
     let pr = sim_core::impls::sephfs::sephfs_prio(&g, P0, c);
     assert!(pr > 0, "the AI casts it with a good target");
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     assert!(has(&g, P0, "Massacre Wurm"), "the best of our own graveyard (cmc 6)");
     assert!(!has(&g, P0, "Dread Slaver"), "not an opponent's");
     let j = g.player(P0).perms.iter().copied().find(|&x| g.perm(x).name == "Jace Token").expect("a Jace token");
@@ -452,7 +452,7 @@ fn braids_frightful_return_reads_ahead_to_chapter_two_then_three_and_is_sacrific
     bury(&mut g, P0, "Massacre Wurm");
     let c = hand(&mut g, P0, &["Braids's Frightful Return"])[0];
     assert!(sim_core::impls::sephfs::sephfs_prio(&g, P0, c) > 0);
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     assert!(g.player(P0).hand.iter().any(|&x| &*g.db.get(x).name == "Massacre Wurm"), "chapter II returns it to hand");
     assert!(has(&g, P0, "Braids's Frightful Return"));
     let life = g.player(P1).life;
@@ -467,7 +467,7 @@ fn braids_frightful_return_skips_to_chapter_three_with_nothing_to_return() {
     let c = hand(&mut g, P0, &["Braids's Frightful Return"])[0];
     let life = g.player(P1).life;
     let cards = g.player(P0).hand.len();
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     assert_eq!(g.player(P1).life, life - 2);
     assert_eq!(g.player(P0).hand.len(), cards, "cast one (-1), drew one (+1)");
     assert!(!has(&g, P0, "Braids's Frightful Return"));
@@ -479,7 +479,7 @@ fn call_of_the_ring_is_cast_and_tempts_at_upkeep() {
     g.active = Some(P0);
     let c = hand(&mut g, P0, &["Call of the Ring"])[0];
     assert!(sim_core::impls::sephfs::sephfs_prio(&g, P0, c) > 0);
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     perm(&mut g, P0, "Dread Slaver");
     turn::upkeep(&mut g, P0).unwrap();
     assert!(g.player(P0).ring_level >= 1, "the Ring tempted us");
@@ -492,7 +492,7 @@ fn zombify_returns_a_creature_from_our_graveyard() {
     bury(&mut g, P1, "Dread Slaver");
     let c = hand(&mut g, P0, &["Zombify"])[0];
     assert!(sim_core::impls::sephfs::sephfs_prio(&g, P0, c) > 0);
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     assert!(has(&g, P0, "Massacre Wurm"));
     assert!(!has(&g, P0, "Dread Slaver"));
 }

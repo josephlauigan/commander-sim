@@ -127,6 +127,9 @@ pub fn tutor(g: &mut Game, p: PlayerId, kind: &str, by: &str) -> Res {
         }
         return Ok(());
     }
+    if agent_search_kind(g, p, kind)? {
+        return Ok(()); // Opposition Agent: its controller made the search
+    }
     let wanted = g.loop_wants.iter().copied().find(|c| g.player(p).library.contains(c));
     let name = wanted.or_else(|| ai::tutor_pick(g, p, kind));
     let Some(c) = name.and_then(|name| searchable(g, p).into_iter().find(|&c| c == name)) else {
@@ -147,6 +150,12 @@ pub fn tutor(g: &mut Game, p: PlayerId, kind: &str, by: &str) -> Res {
     Ok(())
 }
 
+/// `zones::agent_search` for a tutor of this kind: one card, which must be found when the kind names no quality
+fn agent_search_kind(g: &mut Game, p: PlayerId, kind: &str) -> Res<bool> {
+    let legal: Vec<CardId> = searchable(g, p).into_iter().filter(|&c| crate::ai::decks::tutor_ok(g, kind, c)).collect();
+    crate::engine::zones::agent_search(g, p, &legal, 1, "search for a card", crate::ai::decks::unrestricted(kind))
+}
+
 /// p shuffles their library. A shuffle is not a search: what a search sets off (Archivist of Oghma, Wan Shi Tong)
 /// is `shuffle_library`'s.
 pub fn shuffle_only(g: &mut Game, p: PlayerId) {
@@ -154,6 +163,7 @@ pub fn shuffle_only(g: &mut Game, p: PlayerId) {
     g.rng.shuffle(&mut lib);
     g.player_mut(p).library = lib;
     g.player_mut(p).known_top.clear(); // --- ai-fix: B: a shuffle ends what p knew of its top cards
+    g.player_mut(p).scried.clear();
 }
 
 /// p shuffles their library after a search
@@ -329,14 +339,22 @@ pub fn pile_tutor(g: &mut Game, p: PlayerId, n: usize, keep: usize) -> Res {
         }
     }
     if cs.is_empty() {
-        shuffle_library(g, p);
+        shuffle_library(g, p); // it searched and found nothing
+        return Ok(());
+    }
+    let found = searchable(g, p);
+    if crate::engine::zones::agent_search(g, p, &found, n, "search for a pile of cards", false)? {
         return Ok(());
     }
     if crate::human::is_human(g, p) {
         // practice mode: you pick the cards; the opponent (the AI) still splits them. Only the chosen cards are scored,
         // with no person seated: the AI's scoring of a card can run its targeting, which asked the person (six stray
         // "choose a target" questions before the search)
-        let prompt = format!("Search for up to {n} cards with different names");
+        let prompt = if gifts {
+            format!("Search for up to {n} cards with different names")
+        } else {
+            format!("Search for {n} cards")
+        };
         // Gifts Ungiven says "up to"; Intuition's three cards have no quality to fail to find
         let pile = crate::human::choices::search(g, p, &|_: &Game, _: CardId| true, n, &prompt, gifts)?;
         if pile.is_empty() {
@@ -405,9 +423,7 @@ pub fn pile_tutor(g: &mut Game, p: PlayerId, n: usize, keep: usize) -> Res {
         }
     }
     let (_, pile, mut hand) = best.unwrap();
-    if agent_for(g, p).is_none()
-        && let Some(h) = opp_choice(g, p, opp, &pile, gifts, keep)?
-    {
+    if let Some(h) = opp_choice(g, p, opp, &pile, gifts, keep)? {
         hand = h; // a person who is the opponent chooses the split themselves
     }
     let pile: Vec<CardId> = pile.into_iter().filter(|&c| take_found(g, p, c)).collect();
@@ -551,10 +567,12 @@ pub fn jeskas_will(g: &mut Game, p: PlayerId) -> Res {
 }
 
 // --- t6 fast mana
-/// the cards in p's hand Chrome Mox would imprint (nonartifact, nonland, of p's colours); a Tier 6 AI never imprints
-/// a piece of the deck's own lines (Demonic Consultation, Underworld Breach)
+/// the cards in p's hand Chrome Mox would imprint (nonartifact, nonland): the AI's coloured ones, since a colourless
+/// card gives it no mana; a person's any (a colourless one too). A Tier 6 AI never imprints a piece of the deck's own
+/// lines (Demonic Consultation, Underworld Breach)
 pub fn chrome_imprint_cands(g: &Game, p: PlayerId) -> Vec<CardId> {
-    let t6_ai = crate::impls::t6_plans::is_t6(g, p) && !crate::human::is_human(g, p);
+    let human = crate::human::is_human(g, p);
+    let t6_ai = !human && crate::impls::t6_plans::is_t6(g, p);
     g.player(p)
         .hand
         .iter()
@@ -563,7 +581,7 @@ pub fn chrome_imprint_cands(g: &Game, p: PlayerId) -> Vec<CardId> {
             let d = g.db.get(c);
             !d.land
                 && !d.types.has(crate::cards::Types::ARTIFACT)
-                && !d.colors.is_empty()
+                && (human || !d.colors.is_empty())
                 && !(t6_ai && crate::impls::t6_pieces::is_line_piece(g, p, &d.name))
         })
         .collect()
@@ -572,7 +590,19 @@ pub fn chrome_imprint_cands(g: &Game, p: PlayerId) -> Vec<CardId> {
 /// Chrome Mox: you may exile a nonartifact, nonland card from your hand; it taps for that card's colours
 pub fn chrome_imprint(g: &mut Game, p: PlayerId, m: PermId) -> Res {
     let cs = chrome_imprint_cands(g, p); // --- t6 fast mana: the filter is shared with the Tier 6 must-cast rule
-    let Some(c) = min_by(&cs, |c| card_worth(g, p, c, false)) else { return Ok(()) };
+    let c = if crate::human::is_human(g, p) {
+        let labels: Vec<String> = cs.iter().map(|&c| crate::human::choices::card_label(g, c)).collect();
+        let prompt = "Chrome Mox: exile a nonartifact, nonland card from your hand?";
+        let pick = if cs.is_empty() {
+            None
+        } else {
+            crate::human::choices::choose(g, p, "choose", prompt, &labels, Some("exile nothing"), None)?
+        };
+        pick.map(|k| cs[k])
+    } else {
+        min_by(&cs, |c| card_worth(g, p, c, false))
+    };
+    let Some(c) = c else { return Ok(()) };
     let pl = g.player_mut(p);
     let i = pl.hand.iter().position(|&x| x == c).unwrap();
     pl.hand.remove(i);
@@ -614,6 +644,9 @@ pub fn tutor_to_top(g: &mut Game, p: PlayerId, kind: &str, life: i32, by: &str) 
     g.player_mut(p).to_top = false;
     if life > 0 {
         lose_life(g, p, life, Some(p), "other", None)?;
+    }
+    if agent_search_kind(g, p, kind)? {
+        return Ok(()); // Opposition Agent: its controller made the search
     }
     let Some(c) = name.and_then(|name| searchable(g, p).into_iter().find(|&c| c == name)) else {
         shuffle_library(g, p);

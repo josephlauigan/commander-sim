@@ -2,11 +2,11 @@
 //! titania deck, seat 1 the seph deck.
 
 use sim_core::ai::{act, brain};
-use sim_core::engine::mana::cost_of;
 use sim_core::engine::{cast, combat, removal};
 use sim_core::hooks::Opt;
 use sim_core::ids::{CardId, PermId, PlayerId};
 use sim_core::state::{Ctx, Game};
+use sim_core::testkit::parts::cost_of;
 use sim_core::testkit::*;
 
 const P0: PlayerId = PlayerId(0);
@@ -36,7 +36,7 @@ fn take_option(g: &mut Game, prefix: &str) -> bool {
 /// cast a spell from hand with these choices (nothing is paid)
 fn cast_with(g: &mut Game, name: &str, ctx: Ctx) -> CardId {
     let c = hand(g, P0, &[name])[0];
-    cast::cast_card(g, P0, c, "hand", ctx).unwrap();
+    let _ = cast::cast_card(g, P0, c, "hand", ctx).unwrap();
     c
 }
 

@@ -18,6 +18,11 @@ fn x_answer(x: u32, asked: Arc<Mutex<Vec<(String, Vec<String>)>>>) -> F {
     })
 }
 
+/// the highest X offered (the choice after it is the way back)
+fn top_x(choices: &[String]) -> Option<&str> {
+    choices.iter().rev().map(String::as_str).find(|c| c.starts_with("X = "))
+}
+
 #[test]
 fn cards_with_x_in_their_cost_say_so() {
     let g = table(&["yshtola", "cloud"]);
@@ -37,7 +42,7 @@ fn torment_of_hailfire_asks_for_x_and_pays_it() {
     main(&mut g, P0, vec![act(json!({"do": "cast", "card": 0})), x_answer(11, asked.clone())]);
     let a = asked.lock().unwrap();
     assert!(a[0].0.contains("Torment of Hailfire: choose X"), "{a:?}");
-    assert_eq!(a[0].1.last().map(String::as_str), Some("X = 11"), "X up to 11: {a:?}");
+    assert_eq!(top_x(&a[0].1), Some("X = 11"), "X up to 11: {a:?}");
     assert_eq!(pool_total(&g, P0), 0, "X = 11 and {{B}}{{B}} paid");
 }
 
@@ -50,7 +55,7 @@ fn hangarback_walker_costs_two_per_x_and_enters_with_x_counters() {
     main(&mut g, P0, vec![act(json!({"do": "cast", "card": 0})), x_answer(3, asked.clone())]);
     let a = asked.lock().unwrap();
     assert!(a[0].0.contains("2 mana for each"), "{a:?}");
-    assert_eq!(a[0].1.last().map(String::as_str), Some("X = 3"), "{{X}}{{X}} with 7 mana: X up to 3: {a:?}");
+    assert_eq!(top_x(&a[0].1), Some("X = 3"), "{{X}}{{X}} with 7 mana: X up to 3: {a:?}");
     assert_eq!(pool_total(&g, P0), 1, "6 paid for X = 3");
     let w = perms_named(&g, P0, "Hangarback Walker");
     assert_eq!(w.len(), 1, "it survives as a 3/3");
@@ -96,7 +101,7 @@ fn chalice_of_the_void_costs_two_per_x_and_enters_with_x_charge_counters() {
     let asked = Arc::new(Mutex::new(vec![]));
     main(&mut g, P0, vec![act(json!({"do": "cast", "card": 0})), x_answer(1, asked.clone())]);
     let a = asked.lock().unwrap();
-    assert_eq!(a[0].1.last().map(String::as_str), Some("X = 2"), "{{X}}{{X}} with 4 mana: X up to 2: {a:?}");
+    assert_eq!(top_x(&a[0].1), Some("X = 2"), "{{X}}{{X}} with 4 mana: X up to 2: {a:?}");
     assert_eq!(pool_total(&g, P0), 2, "2 paid for X = 1");
     let c = perms_named(&g, P0, "Chalice of the Void");
     assert_eq!(c.len(), 1);

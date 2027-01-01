@@ -396,7 +396,7 @@ fn p1_casts(g: &mut Game, name: &str) -> CardId {
     g.player_mut(P1).hand.clear();
     let c = hand(g, P1, &[name])[0];
     g.active = Some(P1);
-    sim_core::engine::cast::cast_card(g, P1, c, "hand", sim_core::state::Ctx::default()).unwrap();
+    let _ = sim_core::engine::cast::cast_card(g, P1, c, "hand", sim_core::state::Ctx::default()).unwrap();
     c
 }
 

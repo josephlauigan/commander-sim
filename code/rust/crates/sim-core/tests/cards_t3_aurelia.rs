@@ -1,6 +1,7 @@
 //! Tier 3 deck `aurelia-boros-extra-combats`: the cards modeled for it (impls/t3_aurelia.rs and the "Tier 3
 //! (aurelia)" ability-language patterns) on hand-built positions. Seat 0 plays the Aurelia deck.
 
+use sim_core::ai::brain;
 use sim_core::engine::combat::{self, double_strike, first_strike};
 use sim_core::engine::life::lose_life;
 use sim_core::engine::removal::apply_removal;
@@ -240,7 +241,7 @@ fn bruna_returns_an_angel_from_the_graveyard_when_cast() {
     let angel = take(&mut g, P0, "Firemane Avenger");
     g.player_mut(P0).gy.push(angel);
     let b = hand(&mut g, P0, &["Bruna, the Fading Light"])[0];
-    cast::cast_card(&mut g, P0, b, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, b, "hand", Ctx::default()).unwrap();
     assert!(on_bf(&g, P0, "Firemane Avenger").is_some(), "the Angel returns");
     assert!(on_bf(&g, P0, "Bruna, the Fading Light").is_some());
     assert!(!g.player(P0).gy.contains(&angel));
@@ -286,7 +287,7 @@ fn chance_for_glory_makes_creatures_indestructible_and_queues_a_losing_extra_tur
     let mut g = game();
     let t = token(&mut g, P0, 2);
     let c = hand(&mut g, P0, &["Chance for Glory"])[0];
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     assert!(indestructible(&g, t));
     assert_eq!(g.extra_turns, vec![(P0, true)], "an extra turn, lost at its end step");
 }
@@ -328,7 +329,7 @@ fn trouble_in_pairs_draws_on_second_card_second_spell_and_double_attacks() {
     g.active = Some(P1);
     for name in ["Sol Ring", "Arcane Signet"] {
         let c = hand(&mut g, P1, &[name])[0];
-        cast::cast_card(&mut g, P1, c, "hand", Ctx::default()).unwrap();
+        let _ = cast::cast_card(&mut g, P1, c, "hand", Ctx::default()).unwrap();
     }
     assert_eq!(hand_len(&g, P0), h + 2, "the second spell");
     let atk: Vec<PermId> = (0..2).map(|_| token(&mut g, P1, 1)).collect();
@@ -346,9 +347,11 @@ fn wear_tear_fuses_when_both_targets_and_white_are_there() {
     let mut g = game();
     let ring = perm(&mut g, P1, "Sol Ring");
     let tithe = perm(&mut g, P1, "Smothering Tithe");
-    lands(&mut g, P0, "Plains", 1, false);
+    // fused is chosen and paid ({1}{R}{W}) as the spell is cast (CR 702.102), not as it resolves
+    lands(&mut g, P0, "Plateau", 3, false);
     let c = hand(&mut g, P0, &["Wear // Tear"])[0];
-    cast::cast_card(&mut g, P0, c, "hand", Ctx { target: Some(ring), ..Ctx::default() }).unwrap();
+    assert!(brain::cast_removal(&mut g, P0, c, &[ring], 0, None).unwrap());
+    assert!(g.player(P0).lands.iter().all(|&l| g.perm(l).tapped), "three mana for both halves");
     assert!(!g.perm(ring).on_bf, "Wear destroys the artifact");
     assert!(!g.perm(tithe).on_bf, "Tear, fused with {{W}}, the enchantment");
 }
@@ -359,7 +362,7 @@ fn wear_tear_without_white_destroys_one() {
     let ring = perm(&mut g, P1, "Sol Ring");
     let tithe = perm(&mut g, P1, "Smothering Tithe");
     let c = hand(&mut g, P0, &["Wear // Tear"])[0];
-    cast::cast_card(&mut g, P0, c, "hand", Ctx { target: Some(tithe), ..Ctx::default() }).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx { target: Some(tithe), ..Ctx::default() }).unwrap();
     assert!(!g.perm(tithe).on_bf);
     assert!(g.perm(ring).on_bf, "no {{W}} left to fuse");
 }

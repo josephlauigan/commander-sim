@@ -3,16 +3,18 @@
 //! (equip, Skullclamp, Deadly Dispute, reanimation, X spells) and attack rules.
 
 use super::brain::Situation;
-use super::{Style, decks, plans};
+use super::{Style, decks, plans, prereq};
 use crate::cards::Types;
-use crate::engine::cast::{castable, discard_worst, sac_fodder};
+use crate::engine::cast::{LIKELY_IMP, WIN_IMP, castable, casts_this_turn, discard_worst, sac_fodder};
 use crate::engine::combat::can_block;
+use crate::engine::cost::Paid;
 use crate::engine::life::check_state;
 use crate::engine::mana::{
     can_pay, can_pay_price, can_pay_spell, cost_of, pay, pay_price, pay_spell, total_mana_spell,
 };
 use crate::engine::removal::{apply_removal, legal_targets};
 use crate::engine::repl;
+use crate::engine::reserve;
 use crate::engine::values::{commander_out, epow, etgh, find, has_type, pval, stopped, untargetable};
 use crate::engine::zones::{Enter, die, draw, enter, leave, max_by, min_by, searchable, teferis_protection};
 use crate::flow::Res;
@@ -553,22 +555,9 @@ pub fn card_threat_value(g: &Game, c: CardId) -> f64 {
     v
 }
 
-/// cardimpl.spell_importance: how much opponents want to counter spell c (0-9; 6-7 is the usual threshold)
+/// cardimpl.spell_importance: how much opponents want to counter spell c by what it does (0-9; 6-7 is the usual
+/// threshold). A spell that wins or very likely wins is raised above this by `win_danger`.
 pub fn spell_importance(g: &Game, p: PlayerId, c: CardId) -> f64 {
-    if t6_win_spell(g, p, c) {
-        return 8.0; // Tier 6: Ad Nauseam is a win spell like any other, a counter target
-    }
-    spell_importance_generic(g, p, c)
-}
-
-/// a Tier 6 player's Ad Nauseam: a win spell to the Tier 6 table (`spell_importance` 8), an ordinary spell to anyone
-/// else (`engine::stack::imp_seen_by`)
-pub fn t6_win_spell(g: &Game, p: PlayerId, c: CardId) -> bool {
-    g.db.get(c).tag(Tag::Adnaus) && crate::impls::t6_plans::is_t6(g, p)
-}
-
-/// `spell_importance` without the Tier 6 rule: what spell c of p's is worth countering by the generic rules
-pub fn spell_importance_generic(g: &Game, p: PlayerId, c: CardId) -> f64 {
     let imp = g.registry.get(c);
     if let Some(f) = imp.and_then(|i| i.spell_imp) {
         return f(g, p, c);
@@ -598,6 +587,136 @@ pub fn spell_importance_generic(g: &Game, p: PlayerId, c: CardId) -> f64 {
     v.min(9.0)
 }
 
+/// How close spell c of p's, cast with `ctx`, comes to winning, read from public information only (the board,
+/// graveyards, library sizes, life totals, hand sizes, the stack, the storm count, the decklist's known combos; never
+/// what is in a hand or a library). `WIN_IMP`: it wins as it resolves. `LIKELY_IMP`: it very likely wins from what is
+/// visible. 0: neither, or the win cannot happen as the board stands (`ai::prereq`); the spell keeps its ordinary value.
+pub fn win_danger(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> f64 {
+    win_threat(g, p, c, ctx).0
+}
+
+/// `win_danger` with the opponents it would take out: a "win the game" takes all of them or, past a Platinum Angel or an
+/// Angel's Grace of an opponent's, none; damage, life loss and mill take those they can reach who can lose. (0, none)
+/// when it takes out nobody
+pub(crate) fn win_threat(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> (f64, Vec<PlayerId>) {
+    let (danger, reach) = if_nothing_stops_the_win(g, p, c, ctx);
+    if danger > 0.0 && !reach.is_empty() { (danger, reach) } else { (0.0, vec![]) }
+}
+
+fn if_nothing_stops_the_win(g: &Game, p: PlayerId, c: CardId, ctx: &Ctx) -> (f64, Vec<PlayerId>) {
+    use crate::impls::combos::{Kill, can_kill, targets};
+    use crate::impls::line_check as check;
+    let d = g.db.get(c);
+    let pl = g.player(p);
+    let lib = pl.library.len();
+    let labman = repl::labman(g, p);
+    // in the graveyard, or a permanent that is there and has its abilities
+    let visible =
+        |name: &str| pl.gy.iter().any(|&x| &*g.db.get(x).name == name) || prereq::live_perm(g, p, name).is_some();
+    let led = "Lion's Eye Diamond";
+    let locked = || g.db.id(led).is_some_and(|c| crate::impls::rules::card_ability_locked(g, p, c));
+    let diamond = || visible(led) && !stopped(g, led) && !locked();
+    let escapes = || check::graveyard_works(g, p);
+    // copies the storm count gives a spell being cast (this cast is already counted)
+    let storm = || (g.players.iter().map(|q| casts_this_turn(g, q.id)).sum::<i32>() - 1).max(0);
+    let who = |f: &dyn Fn(PlayerId) -> bool| check::opps_where(g, p, f);
+    let can_lose = || who(&|q| check::can_lose(g, q));
+    let outright = || check::outright(g, p).who;
+    let win_if = |yes: bool| if yes { (WIN_IMP, outright()) } else { (0.0, vec![]) };
+    let kills = |reach: Vec<PlayerId>| (WIN_IMP, reach);
+    let wins = match &*d.name {
+        // its trigger looks at as many cards as p's devotion to blue, its own {U}{U} included
+        "Thassa's Oracle" => win_if(prereq::etb_fires(g, p) && crate::impls::rules2::devotion(g, p, 'U') + 2 >= lib),
+        "Laboratory Maniac" if lib == 0 => (prereq::draw_win(g, p), outright()),
+        // +1: target player (p) mills two, then p draws a card
+        "Jace, Wielder of Mysteries" if lib <= 2 => {
+            let now = !stopped(g, &d.name) && g.active == Some(p) && prereq::draw_cap(g, p, 1) > 0;
+            let v = if now {
+                WIN_IMP
+            } else if prereq::draw_step_ahead(g, p) {
+                LIKELY_IMP
+            } else {
+                0.0
+            };
+            (v, outright())
+        }
+        // they empty the library: a win with the draw already replaced or a Doom ready, with the Oracle's trigger still
+        // to come, or with a Laboratory Maniac and a draw
+        "Demonic Consultation" | "Tainted Pact" => {
+            if pl.lib_win_pending > 0
+                || crate::impls::library_out::doom_ready(g, p).is_some()
+                || prereq::oracle_pending(g, p)
+            {
+                win_if(true)
+            } else if labman {
+                (prereq::draw_win(g, p), outright())
+            } else {
+                (0.0, vec![])
+            }
+        }
+        // the copies are divided among the players as their controller likes
+        "Grapeshot" => {
+            kills(who(&|q| targets(g, p, q) && can_kill(g, p, q, Kill::Damage) && g.player(q).life <= storm() + 1))
+        }
+        // each opponent can spare as many nonland permanents and cards as they have
+        "Torment of Hailfire" => kills(who(&|q| {
+            let o = g.player(q);
+            let spare = (o.perms.len() + o.hand.len()) as i32;
+            can_kill(g, p, q, Kill::LifeLoss) && o.life <= 3 * (ctx.x - spare).max(0)
+        })),
+        _ => win_if(labman && prereq::draw_cap(g, p, prereq::draws_of(g, c)) > lib as u32),
+    };
+    if wins.0 > 0.0 && !wins.1.is_empty() {
+        return wins;
+    }
+    let likely = match &*d.name {
+        // it halves their life (rounded up) and searches: not at 1 life, not into an Opposition Agent
+        "Doomsday" if (pl.life >= 2 || crate::impls::t0_giada::cant_lose(g, p)) && !prereq::search_stolen(g, p) => {
+            outright()
+        }
+        "Final Fortune" | "Last Chance" | "Chance for Glory" | "Temporal Mastery" | "Temporal Trespass" => can_lose(),
+        "Ad Nauseam" if lib > 0 => outright(),
+        "Intuition" if crate::impls::t6_plans::is_t6(g, p) && lib > 0 && !prereq::search_stolen(g, p) => outright(),
+        "Finale of Devastation" if ctx.x >= 10 && prereq::finale_has_creatures(g, p) => check::swung(g, p).who,
+        "Brain Freeze" => {
+            // three cards a copy, the copies divided among the players
+            let copies = storm() + 1;
+            if escapes() && visible("Underworld Breach") && diamond() {
+                check::milled(g, p).who
+            } else {
+                who(&|q| check::can_lose(g, q) && targets(g, p, q) && g.player(q).library.len() as i32 <= 3 * copies)
+            }
+        }
+        "Lion's Eye Diamond" if escapes() && visible("Underworld Breach") && visible("Brain Freeze") => {
+            check::milled(g, p).who
+        }
+        // the escapes: a Diamond or a Freeze everyone sees, or a graveyard full enough to pay for them
+        _ if d.tag(Tag::Breach)
+            && escapes()
+            && (diamond() || visible("Brain Freeze") || pl.gy.len() >= FULL_GRAVEYARD) =>
+        {
+            can_lose()
+        }
+        _ => vec![],
+    };
+    if !likely.is_empty() {
+        return (LIKELY_IMP, likely);
+    }
+    // a Breach whose pieces nobody sees: a player assumes what that commander's deck plays
+    if d.tag(Tag::Breach)
+        && escapes()
+        && pl.gy.len() >= 3
+        && crate::impls::combos::deck_has_line(g, p, "Underworld Breach")
+    {
+        return (7.0, can_lose());
+    }
+    // Intuition is a tutor to anyone else
+    if &*d.name == "Intuition" { (5.0, outright()) } else { (0.0, vec![]) }
+}
+
+/// graveyard cards that pay for several escapes (three each)
+const FULL_GRAVEYARD: usize = 10;
+
 // ------------------------------------------------------------------ tutors
 /// pool_ai.tutor_pick: the deck's wish list first (combo pieces it's missing): the first one it may find that isn't
 /// in hand or on the battlefield; None: the caller falls back to priority
@@ -615,8 +734,8 @@ pub fn tutor_pick(g: &Game, p: PlayerId, ok: impl Fn(CardId) -> bool) -> Option<
 const EQUIP_COST: [(&str, u32); 3] = [("Lightning Greaves", 0), ("Swiftfoot Boots", 1), ("Whispersilk Cloak", 2)];
 
 fn can_pay_any(g: &Game, p: PlayerId, c: CardId) -> bool {
-    let (cg, cp) = cost_of(g, p, c);
-    can_pay_price(g, p, c, cg, &cp, false) && castable(g, p, c, "hand")
+    let cost = cost_of(g, p, c);
+    can_pay_price(g, p, c, &cost, false) && castable(g, p, c, "hand")
 }
 
 /// what p pays to equip the protection Equipment `e` (printed `base`): the Aura's {2} off, never under {1}; {0} stays {0}
@@ -716,7 +835,7 @@ fn equip_protection(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !crate::engine::stack::may_equip(g, p, e, best) {
         return Ok(false);
     }
-    if !pay(g, p, n, "", false)? {
+    if !pay(g, p, n, "", false)?.ok() {
         return Ok(false);
     }
     let en = g.perm(e).name;
@@ -820,8 +939,8 @@ pub fn spell_options(g: &Game, p: PlayerId, s: &Situation, post: Option<bool>) -
         let fill = t.str(Tag::Fill);
         let payable = || {
             castable(g, p, c, "hand") && {
-                let (cg, cp) = cost_of(g, p, c);
-                can_pay_price(g, p, c, cg, &cp, false)
+                let cost = cost_of(g, p, c);
+                can_pay_price(g, p, c, &cost, false)
             }
         };
         if fill == Some("grisly")
@@ -839,11 +958,7 @@ pub fn spell_options(g: &Game, p: PlayerId, s: &Situation, post: Option<bool>) -
             });
         }
         if fill == Some("dispute") && payable() {
-            let ok = match sac_fodder(g, p, "artifact or creature", None) {
-                None => false,
-                Some(crate::engine::cast::Fodder::Treasure) => true,
-                Some(crate::engine::cast::Fodder::Perm(m)) => pval(g, m) < 3.0,
-            };
+            let ok = dispute_fodder(g, p, c).is_some();
             if ok {
                 o.push(Opt {
                     utility: 3.5,
@@ -952,14 +1067,14 @@ fn card_arg(arg: i64) -> CardId {
 /// cast a card from hand for its cost (`cost_of`: taxes included), no choices
 fn plain_cast(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = card_arg(arg);
-    let (gn, pips) = cost_of(g, p, c);
-    if !g.player(p).hand.contains(&c) || !can_pay_price(g, p, c, gn, &pips, false) {
+    let cost = cost_of(g, p, c);
+    if !g.player(p).hand.contains(&c) || !can_pay_price(g, p, c, &cost, false) {
         return Ok(false);
     }
     if crate::ai::guards::kills_caster(g, p, c, |h| plain_cast(h, p, arg)) {
         return Ok(false);
     }
-    if !pay_price(g, p, c, gn, &pips, false)? {
+    if !pay_price(g, p, c, &cost, false)?.ok() {
         return Ok(false);
     }
     crate::engine::cast::cast_card(g, p, c, "hand", Ctx::default())?;
@@ -967,11 +1082,40 @@ fn plain_cast(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 }
 
 /// Deadly Dispute: sacrifice an artifact or creature (a Treasure first), then cast it
+/// what Deadly Dispute sacrifices: the cheapest Treasure, artifact or creature, or the cheapest one that the mana
+/// does not need (`mana::can_pay_leaving`). A permanent has to be worth little; None: the card isn't offered
+fn dispute_fodder(g: &Game, p: PlayerId, c: CardId) -> Option<crate::engine::cast::Fodder> {
+    use crate::engine::cast::Fodder;
+    let cost = cost_of(g, p, c);
+    let leaves = |f: Fodder| crate::engine::mana::can_pay_leaving(g, p, c, &cost, f);
+    let first = sac_fodder(g, p, "artifact or creature", None)?;
+    let fits = |f: Fodder| matches!(f, Fodder::Treasure) || matches!(f, Fodder::Perm(m) if pval(g, m) < 3.0);
+    if !fits(first) {
+        return None;
+    }
+    if leaves(first) {
+        return Some(first);
+    }
+    // the others in the order `sac_fodder` prefers them: a permanent worth next to nothing, a Treasure, the rest
+    let others = crate::ai::values::read_as(g, p, || {
+        let worth = |m: PermId| crate::engine::zones::sac_worth(g, m);
+        let mut ms = crate::engine::cast::sac_candidates(g, p, "artifact or creature", None);
+        ms.sort_by(|&a, &b| worth(a).total_cmp(&worth(b)));
+        let at = ms.iter().position(|&m| worth(m) > 0.6).unwrap_or(ms.len());
+        let mut fs: Vec<Fodder> = ms.into_iter().map(Fodder::Perm).collect();
+        if g.player(p).treasures > 0 {
+            fs.insert(at, Fodder::Treasure);
+        }
+        fs
+    });
+    others.into_iter().find(|&f| fits(f) && leaves(f))
+}
+
 fn dispute(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     use crate::engine::cast::Fodder;
     let c = card_arg(arg);
-    let (gn, pips) = cost_of(g, p, c);
-    let fod = sac_fodder(g, p, "artifact or creature", None);
+    let cost = cost_of(g, p, c);
+    let fod = dispute_fodder(g, p, c);
     if !g.player(p).hand.contains(&c) || fod.is_none() {
         return Ok(false);
     }
@@ -979,26 +1123,23 @@ fn dispute(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     // the sacrificed Treasure can't also pay for the spell (Python pays first and can sacrifice a Treasure it spent,
-    // leaving -1 Treasures; a u32 here would wrap to four billion)
+    // leaving -1 Treasures; a u32 here would wrap to four billion), and the permanent sacrificed is not used up by
+    // paying (`reserve::hold_for`)
     let tre = fod == Some(Fodder::Treasure);
-    let saved = g.player(p).tapped_treasures;
+    let keep = reserve::Held { treasures: tre as u32, ..Default::default() };
+    let paid = reserve::holding(g, p, keep, |g| -> Res<bool> {
+        let left = |g: &mut Game| Ok(!matches!(fod, Some(Fodder::Perm(m)) if !g.perm(m).on_bf));
+        let Some(h) = reserve::hold_for(g, p, c, &cost, false, left)? else { return Ok(false) };
+        // (the price as main's pays it: a symbol may take life)
+        reserve::holding(g, p, h, |g| crate::engine::mana::pay_price(g, p, c, &cost, false).map(Paid::ok))
+    })?;
+    if !paid {
+        return Ok(false);
+    }
     if tre {
         g.player_mut(p).sac_treasure();
     }
-    if !can_pay_price(g, p, c, gn, &pips, false) {
-        if tre {
-            g.player_mut(p).treasures += 1;
-            g.player_mut(p).tapped_treasures = saved;
-        }
-        return Ok(false);
-    }
-    if !pay_price(g, p, c, gn, &pips, false)? {
-        if tre {
-            g.player_mut(p).treasures += 1;
-            g.player_mut(p).tapped_treasures = saved;
-        }
-        return Ok(false);
-    }
+    let spent = crate::engine::cast::take_mana_record(g, p);
     match fod.unwrap() {
         Fodder::Treasure => {
             if !g.hooks.is_empty() {
@@ -1011,7 +1152,8 @@ fn dispute(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         }
         Fodder::Perm(m) => die(g, m, "sac")?,
     }
-    crate::engine::cast::cast_card(g, p, c, "hand", Ctx::default())?;
+    crate::engine::cast::put_mana_record(g, spent);
+    crate::engine::cast::cast_card(g, p, c, "hand", Ctx { extra_paid: true, ..Ctx::default() })?;
     Ok(true)
 }
 
@@ -1021,14 +1163,14 @@ fn reanimate(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let cd = CardId(((arg >> 16) & 0xffff) as u16);
     let src = PlayerId(((arg >> 32) & 0xff) as u8);
     let v = (arg >> 40) as f64 / 100.0;
-    let (gn, pips) = cost_of(g, p, c);
-    if !g.player(p).hand.contains(&c) || !g.player(src).gy.contains(&cd) || !can_pay_price(g, p, c, gn, &pips, false) {
+    let cost = cost_of(g, p, c);
+    if !g.player(p).hand.contains(&c) || !g.player(src).gy.contains(&cd) || !can_pay_price(g, p, c, &cost, false) {
         return Ok(false);
     }
     if crate::ai::guards::kills_caster(g, p, c, |h| reanimate(h, p, arg)) {
         return Ok(false);
     }
-    if !pay_price(g, p, c, gn, &pips, false)? {
+    if !pay_price(g, p, c, &cost, false)?.ok() {
         return Ok(false);
     }
     if !g.hooks.is_empty() && crate::cardcode::gy_response(g, p, v, src)? {
@@ -1067,12 +1209,10 @@ fn krasis(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pl.cast_names.insert(c);
     pl.spells_this_turn += 1;
     let spell = crate::engine::stack::cast_begin(g, p, c, "hand", Ctx { x, ..Ctx::default() }, 6.0, vec![])?;
-    // "when you cast this spell": that trigger is above it, and happens even if the spell is countered
-    crate::engine::life::gain(g, p, x / 2)?;
-    draw(g, p, (x / 2) as u32, false)?;
+    // (its cast trigger, `green_cards::krasis_cast`, is above it and happens even if the spell is countered)
     let Some((who, _)) = crate::engine::stack::cast_finish(g, p, spell)? else { return Ok(true) };
     // it enters with its X counters (a 0/0 would die as it entered)
-    enter(g, who, c, Enter { was_cast: true, plus: x, orig: (who != p).then_some(p), ..Enter::default() })?;
+    enter(g, who, c, Enter { was_cast: true, x, orig: (who != p).then_some(p), ..Enter::default() })?;
     Ok(true)
 }
 
@@ -1110,12 +1250,12 @@ fn primal_might(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 
 /// None: not cast. Some(None): cast and countered. Some(who): it resolves for who
 fn wildspeaker_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res<Option<Option<PlayerId>>> {
-    let (gn, pips) = cost_of(g, p, c);
-    if !g.player(p).hand.contains(&c) || !can_pay_price(g, p, c, gn, &pips, false) {
+    let cost = cost_of(g, p, c);
+    if !g.player(p).hand.contains(&c) || !can_pay_price(g, p, c, &cost, false) {
         return Ok(None);
     }
     decks::remove_from_hand(g, p, c);
-    if !pay_price(g, p, c, gn, &pips, false)? {
+    if !pay_price(g, p, c, &cost, false)?.ok() {
         g.player_mut(p).hand.push(c); // unpaid: the card stays in hand
         return Ok(None);
     }
@@ -1383,8 +1523,11 @@ fn use_protector(g: &mut Game, p: PlayerId, i: usize, src: Option<PermId>, m: Op
             }
             // --- generic-paths: Not of This World costs {7} less against removal aimed at a creature of power 7+
             let notw = name == "Not of This World" && m.is_some_and(|m| g.is_creature(m) && epow(g, m) >= 7);
-            let free = (free_cmd && commander_out(g, p)) || notw;
+            // (a hoser counters what nothing is paid for: Vexing Bauble, Lavinia, Boromir, Void Mirror, Chalice)
+            let wasted = crate::engine::cast::ai_wastes_free_cast(g, p, c);
+            let free = ((free_cmd && commander_out(g, p)) || notw) && !wasted;
             let (cg, cp) = cost.unwrap();
+            let cost = crate::engine::mana::cost_of_alt(g, p, c, cg, cp); // cost increases apply (CR 601.2f)
             // --- Tiers 4/5 (winota): Flare of Fortitude's alternative cost, a nontoken white creature
             // Ghostly Flicker exiles two: the creature saved and something else (with nothing else it can't be cast)
             let slotted = crate::impls::slotted::has(g, c);
@@ -1394,22 +1537,26 @@ fn use_protector(g: &mut Game, p: PlayerId, i: usize, src: Option<PermId>, m: Op
                 let (Some(m), Some(second)) = (m, second) else { return Ok(false) };
                 both = vec![m, second];
             }
-            let fodder = if !free && !can_pay_spell(g, p, c, cg, cp, false) {
-                match crate::impls::t45_winota::flare_fodder(g, p, name, None) {
+            let fodder = if !free && !can_pay_spell(g, p, c, &cost, false) {
+                match crate::impls::t45_winota::flare_fodder(g, p, name, None).filter(|_| !wasted) {
                     Some(f) => Some(f),
                     None => return Ok(false),
                 }
             } else {
                 None
             };
+            // no mana cost (the creature, or the commander's permission): the cost increases are still paid
+            if (free || fodder.is_some()) && !crate::engine::cast::pay_free(g, p, c, "hand")?.ok() {
+                return Ok(false);
+            }
             decks::remove_from_hand(g, p, c); // off the hand before paying: a Treasure payment can trigger responses
             if let Some(f) = fodder {
+                let spent = crate::engine::cast::take_mana_record(g, p);
                 die(g, f, "sac")?;
-            } else if !free {
-                if !pay_spell(g, p, c, cg, cp, false)? {
-                    g.player_mut(p).hand.push(c); // unpaid: the card stays in hand
-                    return Ok(false);
-                }
+                crate::engine::cast::put_mana_record(g, spent);
+            } else if !free && !pay_spell(g, p, c, &cost, false)?.checked() {
+                g.player_mut(p).hand.push(c); // nothing was paid: the card never left
+                return Ok(false);
             }
             let pl = g.player_mut(p);
             pl.spells_this_turn += 1;
@@ -1502,7 +1649,7 @@ fn use_protector(g: &mut Game, p: PlayerId, i: usize, src: Option<PermId>, m: Op
                         if !can_pay(g, p, cg, cp, false) {
                             return Ok(false);
                         }
-                        if !pay(g, p, cg, cp, false)? {
+                        if !pay(g, p, cg, cp, false)?.ok() {
                             return Ok(false);
                         }
                     }

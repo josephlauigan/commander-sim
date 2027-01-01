@@ -50,7 +50,7 @@ fn a_tax_is_not_paid_with_mana_for_creature_abilities() {
         let pays = |g: &Game| if human { hm::can_tap_to_pay(g, P0, 2, "") } else { can_pay(g, P0, 2, "", false) };
         assert!(pays(&g), "Shang-Chi's mana pays the ability");
         if human {
-            assert!(!hm::pay_tax(&mut g, P0, 2, "a tax").unwrap());
+            assert!(!hm::pay_tax(&mut g, P0, 2, "a tax").unwrap().ok());
         }
         assert_eq!(hm::may_pay(&mut g, P0, &[(2, "")], "a trigger").unwrap(), None, "person {human}");
         assert!(!tapped(&g, shang));
@@ -69,7 +69,7 @@ fn one_marked_mana_is_reserved_where_reserving_both_strands_a_filter() {
     // one {C} only a creature spell may use: it cannot start the Signet
     pool.add_key(Key { restr: Restr::CreatureSpell, kind: Kind::C, keep: Keep::Turn }, 1);
     let c = card(&g, "Goblin Electromancer");
-    assert!(pay_spell(&mut g, P0, c, 1, "UR", false).unwrap());
+    assert!(sim_core::testkit::parts::pay_spell(&mut g, P0, c, 1, "UR", false).unwrap());
     assert!(tapped(&g, signet));
     assert!(g.haste_cast.is_some(), "no marked mana paid for the creature");
 }
@@ -82,7 +82,7 @@ fn an_activation_cost_takes_plain_red_before_arenas() {
     pool.add(Kind::R, 2);
     pool.mark_haste(1);
     // {U} from the Signet, which a floating {R} starts
-    assert!(pay(&mut g, P0, 0, "U", false).unwrap());
+    assert!(pay(&mut g, P0, 0, "U", false).unwrap().ok());
     assert_eq!(g.player(P0).mana.haste(), 1, "the marked {{R}} started the Signet");
 }
 
@@ -134,7 +134,7 @@ fn a_damped_lent_ability_adds_one_colourless_without_the_lands_damage() {
     perm(&mut g, P1, "Damping Sphere");
     lands(&mut g, P1, "Urborg, Tomb of Yawgmoth", 1, true);
     // the Tomb's own tap makes {C}{C}{C} and deals its damage; the {B} Urborg lends is one {C}, not three
-    assert!(pay(&mut g, P0, 3, "", false).unwrap());
+    assert!(pay(&mut g, P0, 3, "", false).unwrap().ok());
     assert_eq!(g.player(P0).life, 38);
 }
 
@@ -147,7 +147,7 @@ fn keeps(name: &str, n: usize, step: Step) -> bool {
         lands(&mut g, P0, l, 1, false);
     }
     let m = perm(&mut g, P0, name);
-    assert!(pay(&mut g, P0, 1, "", false).unwrap());
+    assert!(pay(&mut g, P0, 1, "", false).unwrap().ok());
     !tapped(&g, m)
 }
 
@@ -188,7 +188,7 @@ fn loot_adds_three_mana_of_one_colour_once() {
         assert!(pays(&g, "RRR"));
         let paid = |g: &mut Game| match human {
             true => hm::tap_to_pay(g, P0, 0, "RRR").unwrap() && hm::pay_from_pool(g, P0, 0, "RRR").is_none(),
-            false => pay(g, P0, 0, "RRR", false).unwrap(),
+            false => pay(g, P0, 0, "RRR", false).unwrap().ok(),
         };
         assert!(paid(&mut g), "person {human}");
         assert!(tapped(&g, loot) && tapped(&g, forest));
@@ -221,7 +221,7 @@ fn vivi_adds_her_power_once_in_each_of_her_controllers_turns_sick_or_tapped() {
     g.active = Some(P1);
     assert!(!can_pay(&g, P0, 0, "U", false));
     g.active = Some(P0);
-    assert!(pay(&mut g, P0, 1, "UR", false).unwrap());
+    assert!(pay(&mut g, P0, 1, "UR", false).unwrap().ok());
     assert!(!can_pay(&g, P0, 0, "U", false), "once each turn");
     g.round += 1;
     assert!(can_pay(&g, P0, 0, "U", false));
@@ -247,7 +247,7 @@ fn a_filter_land_is_not_activated_by_colourless_mana() {
     perm(&mut g, P0, "Sol Ring");
     g.player_mut(P0).life = 2;
     // {R} through the Cairns, fed {B} or {R} by a source that hurts
-    assert!(pay(&mut g, P0, 1, "R", false).unwrap());
+    assert!(pay(&mut g, P0, 1, "R", false).unwrap().ok());
     assert_eq!(g.player(P0).life, 1);
 }
 
@@ -306,7 +306,7 @@ fn seed_931223_the_elf_stays_back_to_attack() {
         perm(&mut g, P0, n);
     }
     let elf = perm(&mut g, P0, "Arbor Elf");
-    assert!(pay(&mut g, P0, 1, "", false).unwrap());
+    assert!(pay(&mut g, P0, 1, "", false).unwrap().ok());
     assert!(!tapped(&g, elf));
 }
 
@@ -319,7 +319,7 @@ fn seed_931246_the_mind_stone_is_kept() {
         lands(&mut g, P0, n, 1, false);
     }
     let stone = perm(&mut g, P0, "Mind Stone");
-    assert!(pay(&mut g, P0, 2, "B", false).unwrap());
-    assert!(pay(&mut g, P0, 2, "R", false).unwrap());
+    assert!(pay(&mut g, P0, 2, "B", false).unwrap().ok());
+    assert!(pay(&mut g, P0, 2, "R", false).unwrap().ok());
     assert!(!tapped(&g, stone));
 }

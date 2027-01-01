@@ -3,6 +3,7 @@
 //! recorded in the cards' notes in data/card_overrides.toml (it is not a regression); remove the ignore when the gap is fixed.
 mod deck_fixture;
 use deck_fixture::table;
+use sim_core::testkit::parts;
 mod play_common;
 use play_common::*;
 use sim_core::cards::Colors;
@@ -23,9 +24,9 @@ fn leyline(g: &mut Game, p: PlayerId) -> PermId {
     perm(g, p, LEYLINE)
 }
 fn paid_cast(g: &mut Game, p: PlayerId, c: CardId, zone: &'static str) {
-    let (gn, pi) = mana::cost_of(g, p, c);
-    assert!(mana::pay_spell(g, p, c, gn, &pi, false).unwrap(), "payment for {}: {gn} {pi}", g.db.get(c).name);
-    assert!(cast::cast_card(g, p, c, zone.into(), Ctx::default()).unwrap(), "cast {}", g.db.get(c).name);
+    let (gn, pi) = parts::cost_of(g, p, c);
+    assert!(parts::pay_spell(g, p, c, gn, &pi, false).unwrap(), "payment for {}: {gn} {pi}", g.db.get(c).name);
+    assert!(cast::cast_card(g, p, c, zone, Ctx::default()).unwrap(), "cast {}", g.db.get(c).name);
 }
 fn choose(g: &mut Game, p: PlayerId, word: &'static str) -> Arc<ScriptHuman> {
     let h = Arc::new(ScriptHuman::from_fn(move |r| {
@@ -172,7 +173,7 @@ fn kyodai_four_commander_casts_tax_and_grants() {
         for l in g.player(P0).lands.clone() {
             g.perm_mut(l).tapped = false;
         }
-        let (gn, pi) = mana::cost_of(&g, P0, c);
+        let (gn, pi) = parts::cost_of(&g, P0, c);
         assert_eq!(gn + pi.len() as u32, 4 + 2 * n, "commander total cost");
         paid_cast(&mut g, P0, c, "cmd");
         let k = perms_named(&g, P0, KYODAI)[0];
@@ -298,7 +299,7 @@ fn hybrid_spell_colours_for_blast_counterspells() {
     let mut g = game();
     let c = hand(&mut g, P0, &["Yorion, Sky Nomad"])[0];
     lands(&mut g, P0, "Plains", 5, false);
-    let _ = mana::cost_of(&g, P0, c);
+    let _ = parts::cost_of(&g, P0, c);
     for n in ["Pyroblast", "Red Elemental Blast"] {
         assert!(stack::counter_ok(&g, card(&g, n), c), "Yorion is blue when paid WW: {n}");
     }
@@ -350,8 +351,8 @@ fn hybrid_all_assignments_across_catalog_cards() {
                 token(&mut g, P0, 2);
             }
             lands(&mut g, P0, "Wastes", generic as usize, false);
-            let (gn, pi) = mana::cost_of(&g, P0, c);
-            assert!(mana::pay_spell(&mut g, P0, c, gn, &pi, false).unwrap(), "{name}, assignment {mask}: {gn} {pi}");
+            let (gn, pi) = parts::cost_of(&g, P0, c);
+            assert!(parts::pay_spell(&mut g, P0, c, gn, &pi, false).unwrap(), "{name}, assignment {mask}: {gn} {pi}");
             assert!(cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap(), "cast {name}, assignment {mask}");
         }
     }
@@ -379,8 +380,8 @@ fn hybrid_nonland_mana_sources() {
                 lands(&mut g, P0, "City of Brass", 4, false);
             }
         }
-        let (gn, pi) = mana::cost_of(&g, P0, c);
-        assert!(mana::pay_spell(&mut g, P0, c, gn, &pi, false).unwrap(), "{kind}: {pi}");
+        let (gn, pi) = parts::cost_of(&g, P0, c);
+        assert!(parts::pay_spell(&mut g, P0, c, gn, &pi, false).unwrap(), "{kind}: {pi}");
     }
 }
 /// Hybrid assignments work on graveyard/exile casting paths as on hand casts.
@@ -420,11 +421,11 @@ fn vibrance_pricing_other_game_does_not_rewrite_paid_cast() {
     let mut g = game();
     lands(&mut g, P0, "Mountain", 5, false);
     let c = hand(&mut g, P0, &["Vibrance"])[0];
-    let (gn, pi) = mana::cost_of(&g, P0, c);
-    assert!(mana::pay_spell(&mut g, P0, c, gn, &pi, false).unwrap());
+    let (gn, pi) = parts::cost_of(&g, P0, c);
+    assert!(parts::pay_spell(&mut g, P0, c, gn, &pi, false).unwrap());
     let mut other = game();
     lands(&mut other, P0, "Forest", 5, false);
-    let _ = mana::cost_of(&other, P0, c);
+    let _ = parts::cost_of(&other, P0, c);
     let before = g.player(P0).life;
     let opp = g.player(P1).life;
     assert!(cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap());
@@ -437,11 +438,11 @@ fn vibrance_paid_state_is_thread_independent() {
     let mut g = game();
     lands(&mut g, P0, "Forest", 5, false);
     let c = hand(&mut g, P0, &["Vibrance"])[0];
-    let (gn, pi) = mana::cost_of(&g, P0, c);
-    assert!(mana::pay_spell(&mut g, P0, c, gn, &pi, false).unwrap());
+    let (gn, pi) = parts::cost_of(&g, P0, c);
+    assert!(parts::pay_spell(&mut g, P0, c, gn, &pi, false).unwrap());
     let before = g.player(P0).life;
     let after = std::thread::spawn(move || {
-        cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+        let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
         g.player(P0).life
     })
     .join()
@@ -455,9 +456,9 @@ fn workshop_leyline_ability_pays_nonartifact_spell() {
     leyline(&mut g, P0);
     lands(&mut g, P0, "Mishra's Workshop", 1, false);
     let c = hand(&mut g, P0, &["Llanowar Elves"])[0];
-    let (gn, pi) = mana::cost_of(&g, P0, c);
+    let (gn, pi) = parts::cost_of(&g, P0, c);
     assert!(
-        mana::pay_spell(&mut g, P0, c, gn, &pi, false).unwrap(),
+        parts::pay_spell(&mut g, P0, c, gn, &pi, false).unwrap(),
         "Workshop's Forest ability has no artifact restriction"
     );
 }
@@ -467,7 +468,7 @@ fn karoo_leyline_can_make_blue() {
     let mut g = game();
     leyline(&mut g, P0);
     lands(&mut g, P0, "Golgari Rot Farm", 1, false);
-    assert!(mana::pay(&mut g, P0, 0, "U", false).unwrap(), "Rot Farm has an Island ability");
+    assert!(parts::pay(&mut g, P0, 0, "U", false).unwrap(), "Rot Farm has an Island ability");
     assert_eq!(g.player(P0).mana.total(), 0);
 }
 /// A zero-creature Cradle still has basic-type abilities under Leyline.
@@ -476,7 +477,7 @@ fn empty_cradle_still_has_leyline_ability() {
     let mut g = game();
     leyline(&mut g, P0);
     lands(&mut g, P0, "Gaea's Cradle", 1, false);
-    assert!(mana::pay(&mut g, P0, 0, "U", false).unwrap(), "zero creatures must not remove Island ability");
+    assert!(parts::pay(&mut g, P0, 0, "U", false).unwrap(), "zero creatures must not remove Island ability");
 }
 /// Coffers can use its Island ability without the printed ability's two-mana activation.
 #[test]
@@ -484,7 +485,7 @@ fn coffers_leyline_free_blue_with_no_other_sources() {
     let mut g = game();
     leyline(&mut g, P0);
     lands(&mut g, P0, "Cabal Coffers", 1, false);
-    assert!(mana::pay(&mut g, P0, 0, "U", false).unwrap(), "Island ability requires no 2-mana activation");
+    assert!(parts::pay(&mut g, P0, 0, "U", false).unwrap(), "Island ability requires no 2-mana activation");
 }
 /// Damping Sphere replaces CC but not the separate single-blue ability.
 #[test]
@@ -493,7 +494,7 @@ fn sphere_preserves_tombs_single_blue_ability() {
     leyline(&mut g, P0);
     lands(&mut g, P0, "Ancient Tomb", 1, false);
     perm(&mut g, P1, "Damping Sphere");
-    assert!(mana::pay(&mut g, P0, 0, "U", false).unwrap(), "Sphere only replaces two or more mana");
+    assert!(parts::pay(&mut g, P0, 0, "U", false).unwrap(), "Sphere only replaces two or more mana");
     assert_eq!(g.player(P0).life, 40);
 }
 /// Nyxbloom triples the gained Island ability: UUU without Tomb damage.
@@ -503,7 +504,7 @@ fn nyxbloom_triples_tombs_blue_ability_without_pain() {
     leyline(&mut g, P0);
     lands(&mut g, P0, "Ancient Tomb", 1, false);
     perm(&mut g, P0, "Nyxbloom Ancient");
-    assert!(mana::pay(&mut g, P0, 0, "UUU", false).unwrap(), "Nyxbloom triples selected Island ability");
+    assert!(parts::pay(&mut g, P0, 0, "UUU", false).unwrap(), "Nyxbloom triples selected Island ability");
     assert_eq!(g.player(P0).life, 40);
 }
 /// Crypt Ghast sees the gained Swamp type: one Tomb makes UB without Tomb damage.
@@ -513,7 +514,7 @@ fn crypt_ghast_adds_black_to_leyline_blue() {
     leyline(&mut g, P0);
     lands(&mut g, P0, "Ancient Tomb", 1, false);
     perm(&mut g, P0, "Crypt Ghast");
-    assert!(mana::pay(&mut g, P0, 0, "UB", false).unwrap(), "tap Swamp for U, Ghast adds B");
+    assert!(parts::pay(&mut g, P0, 0, "UB", false).unwrap(), "tap Swamp for U, Ghast adds B");
     assert_eq!(g.player(P0).life, 40);
 }
 /// At one/two life Tomb's gained ability works; invalid payments spend nothing and cannot double-use it.
@@ -525,11 +526,11 @@ fn tomb_low_life_and_atomic_failed_payments() {
         let t = lands(&mut g, P0, "Ancient Tomb", 1, false)[0];
         g.player_mut(P0).life = hp;
         for pi in ["WU", "CCW", "CW"] {
-            assert!(!mana::pay(&mut g, P0, 0, pi, false).unwrap(), "cannot double-use Tomb for {pi}");
+            assert!(!parts::pay(&mut g, P0, 0, pi, false).unwrap(), "cannot double-use Tomb for {pi}");
             assert!(!g.perm(t).tapped);
             assert_eq!(g.player(P0).life, hp);
         }
-        assert!(mana::pay(&mut g, P0, 0, "U", false).unwrap());
+        assert!(parts::pay(&mut g, P0, 0, "U", false).unwrap());
         assert_eq!(g.player(P0).life, hp);
     }
 }
@@ -641,7 +642,7 @@ fn later_leyline_adds_types_after_blood_moon() {
         Colors::from_letters("WUBRG"),
         "later additive type effect applies after Moon"
     );
-    assert!(mana::pay(&mut g, P0, 0, "U", false).unwrap());
+    assert!(parts::pay(&mut g, P0, 0, "U", false).unwrap());
 }
 /// Additive Urborg/Yavimaya/Leyline type effects commute and affect the appropriate controllers.
 #[test]
@@ -796,7 +797,7 @@ fn alt_planner_preserves_large_own_ability_for_generic_cost() {
     }
     lands(&mut g, P0, "Gaea's Cradle", 1, false);
     lands(&mut g, P0, "Ancient Tomb", 1, false);
-    assert!(mana::pay(&mut g, P0, 3, "U", false).unwrap(), "Tomb U plus Cradle GGG pays 3U");
+    assert!(parts::pay(&mut g, P0, 3, "U", false).unwrap(), "Tomb U plus Cradle GGG pays 3U");
     assert_eq!(g.player(P0).life, 40);
 }
 /// A person's selected U ability is tripled by Nyxbloom just like its other mana abilities.
@@ -835,7 +836,7 @@ fn hybrid_spell_protection_includes_unpaid_half() {
     g.perm_mut(t).eot_kw.push("pro_W");
     let c = card(&g, "Steel of the Godhead");
     lands(&mut g, P0, "Island", 3, false);
-    assert_eq!(mana::cost_of(&g, P0, c).1, "U");
+    assert_eq!(parts::cost_of(&g, P0, c).1, "U");
     assert!(
         sim_core::engine::values::protected_from(&g, t, g.db.get(c).colors),
         "white half of W/U makes Steel a white source"
@@ -849,8 +850,8 @@ fn hybrid_insufficient_mixed_sources_spend_nothing() {
     perm(&mut g, P0, "Lotus Petal");
     g.player_mut(P0).treasures = 1;
     let c = hand(&mut g, P0, &[LEYLINE])[0];
-    let (gn, pi) = mana::cost_of(&g, P0, c);
-    assert!(!mana::pay_spell(&mut g, P0, c, gn, &pi, false).unwrap());
+    let (gn, pi) = parts::cost_of(&g, P0, c);
+    assert!(!parts::pay_spell(&mut g, P0, c, gn, &pi, false).unwrap());
     assert_eq!(g.player(P0).treasures, 1);
     assert!(!g.perm(g.player(P0).lands[0]).tapped);
     assert!(has_perm(&g, P0, "Lotus Petal"));

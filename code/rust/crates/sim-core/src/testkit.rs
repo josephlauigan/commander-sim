@@ -478,7 +478,8 @@ pub fn perm(g: &mut Game, p: PlayerId, name: &str) -> crate::ids::PermId {
 
 /// a vanilla creature token, not summoning sick: Python's `token`
 pub fn token(g: &mut Game, p: PlayerId, power: i32) -> crate::ids::PermId {
-    let spec = crate::engine::zones::Tokens { sick: false, ..crate::engine::zones::Tokens::new(1, power) };
+    let color = Some(crate::cards::Colors::NONE);
+    let spec = crate::engine::zones::Tokens { sick: false, color, ..crate::engine::zones::Tokens::new(1, power) };
     crate::engine::zones::make_tokens(g, p, spec).unwrap()[0]
 }
 
@@ -545,4 +546,106 @@ pub fn play_audited(keys: &[&str], seed: u64) -> Game {
 /// the decks of a tier ('t1' ... 't5'), in file order
 pub fn tier(t: &str) -> Vec<&'static str> {
     decks().iter().filter(|d| d.tier.as_deref() == Some(t)).map(|d| &*d.key).collect()
+}
+
+/// Costs as `(generic, pips)` for tests that state one or read its two parts: the engine's own functions take and
+/// return `engine::cost::Cost`, which card code cannot make or split (the census in `tests/fix_choices7.rs`)
+pub mod parts {
+    use crate::engine::cost::Cost;
+    use crate::engine::mana;
+    use crate::flow::Res;
+    use crate::ids::{CardId, PlayerId};
+    use crate::state::Game;
+
+    type Pair = (u32, String);
+
+    fn of(c: Cost) -> Pair {
+        c.parts()
+    }
+    pub fn cost_of(g: &Game, p: PlayerId, c: CardId) -> Pair {
+        of(mana::cost_of(g, p, c))
+    }
+    pub fn cost_of_x(g: &Game, p: PlayerId, c: CardId, x: i32) -> Pair {
+        of(mana::cost_of_x(g, p, c, x))
+    }
+    pub fn cost_of_with(g: &Game, p: PlayerId, c: CardId, x: i32, pips: &str) -> Pair {
+        of(mana::cost_of_with(g, p, c, x, pips))
+    }
+    pub fn cost_of_alt(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> Pair {
+        of(mana::cost_of_alt(g, p, c, generic, pips))
+    }
+    pub fn cost_of_mode(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> Pair {
+        of(mana::cost_of_mode(g, p, c, generic, pips))
+    }
+    pub fn cost_of_free(g: &Game, p: PlayerId, c: CardId) -> Pair {
+        of(mana::cost_of_free(g, p, c))
+    }
+    pub fn base_cost(g: &Game, p: PlayerId, c: CardId) -> Pair {
+        of(crate::human::legal::base_cost(g, p, c))
+    }
+    pub fn gy_mode(g: &Game, p: PlayerId, c: CardId) -> Option<(crate::human::legal::GyKind, u32, String)> {
+        crate::human::legal::gy_mode(g, p, c).map(|(kind, cost)| {
+            let (generic, pips) = of(cost);
+            (kind, generic, pips)
+        })
+    }
+    pub fn gycast_price(g: &Game, p: PlayerId, c: CardId, x: i32) -> Pair {
+        of(crate::engine::gycast::price(g, p, c, x))
+    }
+    pub fn flashback_price(g: &Game, p: PlayerId, c: CardId) -> Option<Pair> {
+        crate::engine::gycast::flashback_price(g, p, c).map(of)
+    }
+    pub fn madness_priced(g: &Game, p: PlayerId, c: CardId) -> Option<Pair> {
+        crate::impls::madness::priced(g, p, c).map(of)
+    }
+    /// a card held out of every zone, cast as one exiled from `owner` is (a cascade, a discover): put in that exile and
+    /// cast from there; not cast, it is taken back
+    pub fn cast_held(
+        g: &mut Game,
+        p: PlayerId,
+        c: CardId,
+        owner: PlayerId,
+        ctx: crate::state::Ctx,
+    ) -> Res<crate::engine::cast::CastOutcome> {
+        g.player_mut(owner).exile.push(c);
+        let ctx = crate::state::Ctx { owner: (owner != p).then_some(owner), ..ctx };
+        let r = crate::engine::cast::cast_outcome(g, p, c, crate::sym::intern("exile"), ctx)?;
+        if !r.was_cast() {
+            g.player_mut(owner).exile.take(c);
+        }
+        Ok(r)
+    }
+    pub fn can_pay_spell(g: &Game, p: PlayerId, c: CardId, gn: u32, pips: &str, convoke: bool) -> bool {
+        mana::can_pay_spell(g, p, c, &Cost::stated(gn, pips), convoke)
+    }
+    pub fn pay_spell(g: &mut Game, p: PlayerId, c: CardId, gn: u32, pips: &str, convoke: bool) -> Res<bool> {
+        Ok(mana::pay_spell(g, p, c, &Cost::stated(gn, pips), convoke)?.ok())
+    }
+    pub fn pay(g: &mut Game, p: PlayerId, gn: u32, pips: &str, convoke: bool) -> Res<bool> {
+        Ok(mana::pay(g, p, gn, pips, convoke)?.ok())
+    }
+    pub fn use_alt(g: &Game, p: PlayerId, c: CardId, spell: Option<CardId>, gn: u32, pips: &str) -> bool {
+        crate::engine::altcost::use_alt(g, p, c, spell, &Cost::stated(gn, pips))
+    }
+    pub fn card_cost_problem(g: &Game, p: PlayerId, c: CardId, gn: u32, pips: &str) -> Option<String> {
+        crate::human::mana::card_cost_problem(g, p, c, &Cost::stated(gn, pips))
+    }
+    pub fn pay_card_from_pool(g: &mut Game, p: PlayerId, c: CardId, gn: u32, pips: &str) -> Option<String> {
+        crate::human::mana::pay_card_from_pool(g, p, c, &Cost::stated(gn, pips))
+    }
+    pub fn can_tap_to_pay_for(g: &Game, p: PlayerId, c: CardId, gn: u32, pips: &str) -> bool {
+        crate::human::mana::can_tap_to_pay_for(g, p, c, &Cost::stated(gn, pips))
+    }
+    pub fn madness_cast(g: &mut Game, p: PlayerId, c: CardId, gn: u32, pips: &str) -> Res<bool> {
+        crate::human::gix::madness_cast(g, p, c, &Cost::stated(gn, pips))
+    }
+    fn ways(list: Vec<mana::SymbolPayment>) -> Vec<(i32, String)> {
+        list.into_iter().map(|w| (w.life, of(w.cost).1)).collect()
+    }
+    pub fn payment_ways(g: &Game, p: PlayerId, c: CardId, gn: u32, pips: &str, besides: i32) -> Vec<(i32, String)> {
+        ways(crate::human::legal::payment_ways(g, p, c, &Cost::stated(gn, pips), besides))
+    }
+    pub fn phyrexian_ways(g: &Game, p: PlayerId, c: CardId, gn: u32, pips: &str) -> Vec<(i32, String)> {
+        ways(crate::human::legal::phyrexian_ways(g, p, c, &Cost::stated(gn, pips)))
+    }
 }

@@ -46,6 +46,12 @@ pub fn draw(g: &mut Game, p: PlayerId, n: u32, step: bool) -> Res {
     Ok(())
 }
 
+/// would an opponent take a draw of p's made outside the draw step (Notion Thief)?
+pub(crate) fn draw_stolen(g: &Game, p: PlayerId) -> bool {
+    !g.hooks.is_empty()
+        && hooks::hooked(g, Event::StealDraw).into_iter().any(|(src, imp)| (imp.steal_draw.unwrap())(g, src, p))
+}
+
 fn draw_cards(g: &mut Game, p: PlayerId, n: u32, step: bool, reveal: &mut Option<CardId>) -> Res {
     for k in 0..n {
         if !g.player(p).alive {
@@ -66,7 +72,8 @@ fn draw_cards(g: &mut Game, p: PlayerId, n: u32, step: bool, reveal: &mut Option
             return Ok(());
         }
         let extra = !(step && k == 0);
-        if !g.hooks.is_empty() && extra {
+        // from an empty library the player picks Laboratory Maniac's replacement over Notion Thief's (CR 616.1)
+        if !g.hooks.is_empty() && extra && !(g.player(p).library.is_empty() && repl::labman(g, p)) {
             // Notion Thief: an opponent's extra draws are stolen (614.5: each replacement applies once per draw)
             let chain = g.thief_chain.clone();
             let thief = hooks::hooked(g, Event::StealDraw)
@@ -202,11 +209,8 @@ fn draw_cards(g: &mut Game, p: PlayerId, n: u32, step: bool, reveal: &mut Option
                                 )
                             })?;
                         } else {
-                            let ll = crate::engine::life::has_lifelink(g, bm);
-                            let dealt = crate::impls::noncombat_damage::dealing(g, Some(bm), |g| {
-                                crate::engine::life::lose_life_dealt(g, p, 1, Some(q), "triggers", None)
-                            })?;
-                            crate::engine::life::lifelink(g, bm, ll, dealt)?;
+                            let ch = bowmasters_ping_pick(g, q, bm, p);
+                            bowmasters_apply(g, q, bm, &ch)?;
                         }
                     }
                 }
@@ -444,6 +448,12 @@ impl Tokens {
             data: PermData::default(),
         }
     }
+}
+
+/// the printed colours of the tokens a card's tag maker creates (Tag::Tokc: "WG"; "C": colourless). A card with none
+/// recorded makes colourless ones
+pub fn maker_colors(tags: &crate::cards::Tags) -> Option<Colors> {
+    Some(Colors::from_letters(tags.str(Tag::Tokc).unwrap_or("")))
 }
 
 /// p creates tokens; returns the ones that stayed on the battlefield. Python's `make_tokens`.
@@ -1004,15 +1014,14 @@ pub fn cast_teferis_protection_then(
     if g.player(q).life_locked
         || silenced(g, q)
         || !crate::engine::cast::castable(g, q, c, "hand")
-        || !crate::engine::mana::can_pay_spell(g, q, c, gn, &pips, false)
+        || !crate::engine::mana::can_pay_cast(g, q, c, gn, &pips)
     {
         return Ok(false);
     }
-    g.player_mut(q).hand.retain(|&x| x != c);
-    if !crate::engine::mana::pay_spell(g, q, c, gn, &pips, false)? {
-        g.player_mut(q).hand.push(c); // unpaid: the card stays in hand
+    if !crate::engine::mana::pay_cast(g, q, c, gn, &pips)?.checked() {
         return Ok(false);
     }
+    g.player_mut(q).hand.retain(|&x| x != c);
     let pl = g.player_mut(q);
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
@@ -1084,10 +1093,23 @@ pub fn still_dies(g: &Game, q: PlayerId) -> bool {
         && !crate::impls::t6_stax::grace_active(g, q)
 }
 
+/// the window before an opponent wins outright ("you win the game"): q may cast Angel's Grace ("your opponents can't
+/// win the game this turn"); a person holding it gets priority
+pub fn grace_window(g: &mut Game, q: PlayerId) -> Res {
+    if g.humans.get(q).is_some() {
+        if crate::engine::values::hand_proper(g, q).iter().any(|&c| &*g.db.get(c).name == "Angel's Grace") {
+            crate::human::human::loop_priority(g, q)?;
+        }
+        return Ok(());
+    }
+    grace_last_chance(g, q)?;
+    Ok(())
+}
+
 /// Angel's Grace in force for q this turn, or cast now (a Tier 6 seat holding it with {W} open): q can't lose
 fn grace_last_chance(g: &mut Game, q: PlayerId) -> Res<bool> {
     use crate::impls::t6_stax::grace_active;
-    Ok(grace_active(g, q) || (crate::impls::t6_plans::is_t6(g, q) && crate::ai::t6_table::grace_save(g, q)))
+    Ok(grace_active(g, q) || (crate::impls::t6_plans::is_t6(g, q) && crate::ai::t6_table::grace_save(g, q)?))
 }
 
 // ------------------------------------------------------------------ dying
@@ -1745,6 +1767,15 @@ pub fn enter(g: &mut Game, p: PlayerId, cd: CardId, how: Enter) -> Res<PermId> {
     }
     entry_events(g, &e, false)?;
     held_triggers_go(g, e.m)
+}
+
+/// `cd` put on p's battlefield with no entry events: what the board would hold, for a question asked of a copy of the
+/// game (`combos::line_threat`)
+pub(crate) fn place_quietly(g: &mut Game, p: PlayerId, cd: CardId) -> Res {
+    if let Made::On(e) = make_entry(g, p, cd, Enter { sick: false, ..Default::default() })? {
+        place_entry(g, &e)?;
+    }
+    Ok(())
 }
 
 /// `enter` for a land card: by the lands' own path (`turn::land_put_in`), with the owner and the counters `how` names
@@ -2608,6 +2639,38 @@ fn bowmasters_pick(g: &Game, p: PlayerId, src: PermId) -> Option<crate::engine::
     max_by(&named, |o| threat(g, p, o)).map(TrigChoice::of_player).or_else(|| opposing_perm_pick(g, p, &legal))
 }
 
+/// the AI's target for Bowmasters' 1 damage on an opponent's extra draw: an opponent's last point of life, else a key
+/// creature it kills, else the player who drew
+fn bowmasters_ping_pick(g: &Game, p: PlayerId, src: PermId, drew: PlayerId) -> crate::engine::choice::TrigChoice {
+    use crate::engine::choice::{Tgt, TrigChoice};
+    let legal = crate::engine::choice::any_target(g, p, Some(src));
+    if let Some(o) = g.opps(p).find(|&o| g.player(o).life <= 1 && legal.contains(&Tgt::Player(o))) {
+        return TrigChoice::of_player(o);
+    }
+    let dies: Vec<PermId> = g
+        .opps(p)
+        .flat_map(|q| g.player(q).perms.iter().copied())
+        .filter(|&x| {
+            g.is_creature(x)
+                && etgh(g, x) - crate::human::combos::marked(g, x) <= 1
+                && !crate::engine::values::indestructible(g, x)
+                && pval(g, x) >= 2.0
+                && !untargetable(g, x)
+                && legal.contains(&Tgt::Perm(x))
+        })
+        .collect();
+    if let Some(b) = max_by(&dies, |x| pval(g, x)) {
+        return TrigChoice::of_perm(b);
+    }
+    // the player who drew, else another opponent, else an opposing creature or planeswalker: only a legal target
+    let players: Vec<PlayerId> =
+        std::iter::once(drew).chain(g.opps(p)).filter(|&q| legal.contains(&Tgt::Player(q))).collect();
+    match players.first() {
+        Some(&q) => TrigChoice::of_player(q),
+        None => opposing_perm_pick(g, p, &legal).unwrap_or_else(|| TrigChoice::of_player(p)),
+    }
+}
+
 /// no opponent can be named: the legal creature or planeswalker of an opponent's that is worth most, never one of `p`'s own
 /// (with none, nothing is named)
 pub fn opposing_perm_pick(
@@ -2829,7 +2892,11 @@ pub fn etb_once(g: &mut Game, p: PlayerId, m: PermId) -> Res {
         crate::engine::tutors::tutor(g, p, "cre2", "Imperial Recruiter")?; // Imperial Recruiter: creature with power 2 or less
     }
     if t.has(Tag::Titan) {
-        make_tokens(g, p, Tokens { color: Some(Colors::from_letters("B")), ..Tokens::new(2, 2) })?;
+        make_tokens(
+            g,
+            p,
+            Tokens { types: vec!["zombie"], color: Some(Colors::from_letters("B")), ..Tokens::new(2, 2) },
+        )?;
     }
     if t.has(Tag::Archon)
         && !opps.is_empty()
@@ -2941,7 +3008,21 @@ pub fn etb_once(g: &mut Game, p: PlayerId, m: PermId) -> Res {
                 fly: t.has(Tag::Tokfly),
                 lifelink: !dt && !t.has(Tag::Tokp),
                 dt,
-                color: if dt { Some(Colors::from_letters("G")) } else { None },
+                types: match &*g.db.get(cd).name {
+                    "Hornet Queen" | "Nest of Scarabs" => vec!["insect"],
+                    "Legion's Landing // Adanto, the First Fort"
+                    | "Charismatic Conqueror"
+                    | "Mavren Fein, Dusk Apostle" => vec!["vampire"],
+                    "Abdel Adrian, Gorion's Ward" | "Firebender Ascension" => vec!["soldier"],
+                    "Jadar, Ghoulcaller of Nephalia" | "Tymaret Calls the Dead" => vec!["zombie"],
+                    "Kazuul, Tyrant of the Cliffs" => vec!["ogre"],
+                    "Moseo, Vein's New Dean" => vec!["pest"],
+                    "Saheeli, Consul of Oversight" => vec!["thopter", "artifact"],
+                    "Three Blind Mice" => vec!["mouse"],
+                    "Urza's Saga" => vec!["construct", "artifact"],
+                    _ => vec![],
+                },
+                color: maker_colors(&t),
                 ..Tokens::new(n.max(0) as u32, t.int(Tag::Tokp).unwrap_or(1))
             },
         )?;
@@ -2968,8 +3049,19 @@ pub fn etb_once(g: &mut Game, p: PlayerId, m: PermId) -> Res {
         }
     }
     if t.has(Tag::Tokbig) {
-        for sz in [2, 3, 4] {
-            make_tokens(g, p, Tokens::new(1, sz))?; // Trostani's Summoner: 2/2, 3/3, 4/4
+        // Trostani's Summoner: a 2/2 white Knight, a 3/3 green Centaur, a 4/4 green Rhino
+        for (sz, col, kind, kw) in
+            [(2, "W", "knight", "vigilance"), (3, "G", "centaur", ""), (4, "G", "rhino", "trample")]
+        {
+            let mut data = PermData::default();
+            if !kw.is_empty() {
+                data.set(DataKey::Kws, Val::List(vec![Val::Str(kw)]));
+            }
+            make_tokens(
+                g,
+                p,
+                Tokens { color: Some(Colors::from_letters(col)), types: vec![kind], data, ..Tokens::new(1, sz) },
+            )?;
         }
     }
     match t.str(Tag::Fill) {
@@ -3113,7 +3205,11 @@ fn basics_in(g: &Game, p: PlayerId) -> Vec<CardId> {
 pub fn land_ramp(g: &mut Game, p: PlayerId, n: u32, tapped: bool) -> Res {
     // nothing the lands set off resolves before the shuffle (CR 701.23, 603.3)
     crate::engine::repl::resolving_with(g, |g| {
-        ramp_lands(g, p, n, tapped, &mut basics_in(g, p))?;
+        let mut basics = basics_in(g, p);
+        if agent_search(g, p, &basics, n as usize, "search for basic land cards", false)? {
+            return Ok(()); // Opposition Agent: its controller made the search
+        }
+        ramp_lands(g, p, n, tapped, &mut basics)?;
         crate::engine::tutors::shuffle_library(g, p); // one search, shuffled once, found or not
         Ok(())
     })
@@ -3158,6 +3254,9 @@ pub fn search_land_mandatory(g: &mut Game, p: PlayerId, ok: &dyn Fn(&Game, CardI
     crate::engine::repl::resolving_with(g, |g| {
         let cands: Vec<CardId> = searchable(g, p).into_iter().filter(|&c| g.db.get(c).land && ok(g, c)).collect();
         let prompt = format!("Search for a land to put onto the battlefield{}", if tapped { " tapped" } else { "" });
+        if agent_search(g, p, &cands, 1, "search for a land card", false)? {
+            return Ok(()); // Opposition Agent
+        }
         if let Some(c) = pick_land(g, p, cands, &prompt)?
             && take_found(g, p, c)
         {
@@ -3251,8 +3350,9 @@ pub fn landfall(g: &mut Game, p: PlayerId) -> Res {
 
 /// the landfall event of one land of p's, already swept by `lands_entered`; `land` is its cause
 pub(crate) fn landfall_of(g: &mut Game, p: PlayerId, land: Option<PermId>) -> Res {
-    let inline =
-        (has(g, p, Tag::Landfall2) || crate::impls::lands::controlled(g, p).any(|l| card_tag(g, l, Tag::Fotd))).then_some(p);
+    let inline = (has(g, p, Tag::Landfall2)
+        || crate::impls::lands::controlled(g, p).any(|l| card_tag(g, l, Tag::Fotd)))
+    .then_some(p);
     let copies = hooks::listener_copies_for(g, Event::Landfall, "landfall", land, inline);
     let passes = 1 + copies.iter().copied().max().unwrap_or(0);
     // one landfall event: no queued trigger of it resolves before every pass has triggered (CR 603.3), so what an
@@ -3313,7 +3413,11 @@ fn landfall_once(g: &mut Game, p: PlayerId, pass: i32, copies: &[i32], land: Opt
     if own_pass && !blanked && fields > 0 && names.len() >= 7 {
         // Field of the Dead: 7+ lands with different names
         for _ in 0..fields {
-            make_tokens(g, p, Tokens { color: Some(Colors::from_letters("B")), ..Tokens::new(1, 2) })?;
+            make_tokens(
+                g,
+                p,
+                Tokens { types: vec!["zombie"], color: Some(Colors::from_letters("B")), ..Tokens::new(1, 2) },
+            )?;
         }
     }
     if g.dsl_on {
@@ -3339,15 +3443,18 @@ fn landfall_once(g: &mut Game, p: PlayerId, pass: i32, copies: &[i32], land: Opt
     if repeat || hushed_land { Ok(()) } else { cardcode::gy_landfall(g, p) }
 }
 
-/// search for a basic land and put it into your hand. Every such search in the pool reveals the land (landcycling,
-/// Land Tax, Cultivate, Strixhaven Skycoach), so the log names it for everyone
+/// search for a basic land and put it into your hand (landcycling, Land Tax)
 pub fn land_to_hand(g: &mut Game, p: PlayerId) -> Res {
     lands_to_hand(g, p, 1)
 }
 
 /// one search for up to n basic lands, then one shuffle
 pub fn lands_to_hand(g: &mut Game, p: PlayerId, n: u32) -> Res {
-    hand_lands(g, p, n, &mut basics_in(g, p))?;
+    let mut basics = basics_in(g, p);
+    if agent_search(g, p, &basics, n as usize, "search for basic land cards", false)? {
+        return Ok(());
+    }
+    hand_lands(g, p, n, &mut basics)?;
     crate::engine::tutors::shuffle_library(g, p);
     Ok(())
 }
@@ -3356,6 +3463,9 @@ pub fn lands_to_hand(g: &mut Game, p: PlayerId, n: u32) -> Res {
 pub fn land_ramp_and_hand(g: &mut Game, p: PlayerId, n: u32, tapped: bool, to_hand: u32) -> Res {
     crate::engine::repl::resolving_with(g, |g| {
         let mut basics = basics_in(g, p);
+        if agent_search(g, p, &basics, (n + to_hand) as usize, "search for basic land cards", false)? {
+            return Ok(());
+        }
         ramp_lands(g, p, n, tapped, &mut basics)?;
         hand_lands(g, p, to_hand, &mut basics)?;
         crate::engine::tutors::shuffle_library(g, p);
@@ -3413,6 +3523,105 @@ pub fn take_found(g: &mut Game, p: PlayerId, c: CardId) -> bool {
         }
         None => true,
     }
+}
+
+/// The end of p's search, for the cards it found (already out of the library): an opponent's Opposition Agent takes
+/// them, then the library is shuffled (`tutors::shuffle_library`: what hears a search hears it once, also when nothing
+/// was found). Returns the cards p has to put somewhere.
+pub fn searched(g: &mut Game, p: PlayerId, mut found: Vec<CardId>) -> Vec<CardId> {
+    if let Some(a) = agent_for(g, p) {
+        for c in found.drain(..) {
+            agent_take(g, a, p, c); // Opposition Agent
+        }
+    }
+    crate::engine::tutors::shuffle_library(g, p);
+    found
+}
+
+/// Opposition Agent: "You control your opponents while they're searching their libraries." Its controller makes every
+/// decision of p's search: which of the cards `legal` (what the searching effect lets p find among what p can search)
+/// are found, at most k. `must`: the effect asks for a card of no named quality, so one is found (CR 701.19b). The cards
+/// found are exiled for that player (`searched`), and the library is shuffled. False when nobody controls p's search:
+/// then nothing happens here and p's own code searches.
+pub fn agent_search(g: &mut Game, p: PlayerId, legal: &[CardId], k: usize, what: &str, must: bool) -> Res<bool> {
+    let Some(a) = agent_for(g, p) else { return Ok(false) };
+    let found = agent_picks(g, a, p, legal, k, what, must)?;
+    searched(g, p, found);
+    Ok(true)
+}
+
+/// `agent_search`'s choice alone: what a (the Agent's controller) finds for p, taken out of the zone it was in. The
+/// caller ends the search (`searched`)
+pub fn agent_picks(
+    g: &mut Game,
+    a: PlayerId,
+    p: PlayerId,
+    legal: &[CardId],
+    k: usize,
+    what: &str,
+    must: bool,
+) -> Res<Vec<CardId>> {
+    let mut left = legal.to_vec();
+    let mut found = vec![];
+    while found.len() < k && !left.is_empty() {
+        let pick = if crate::human::is_human(g, a) {
+            let mut pool: Vec<CardId> = vec![];
+            for &c in &left {
+                if !pool.iter().any(|&x| g.db.get(x).name == g.db.get(c).name) {
+                    pool.push(c);
+                }
+            }
+            pool.sort_by(|&x, &y| g.db.get(x).name.cmp(&g.db.get(y).name));
+            let labels: Vec<String> = pool.iter().map(|&c| crate::human::choices::card_label(g, c)).collect();
+            let prompt = format!("Opposition Agent: you search {}'s library ({what})", g.player(p).name);
+            let way_out = (!must).then_some("find nothing");
+            crate::human::choices::choose(g, a, "search", &prompt, &labels, way_out, None)?.map(|i| pool[i])
+        } else {
+            max_by(&left, |c| crate::engine::tutors::card_worth(g, p, c, false) * 100.0 + g.db.get(c).cmc as f64)
+        };
+        let Some(c) = pick else { break };
+        if let Some(i) = left.iter().position(|&x| x == c) {
+            left.remove(i);
+        }
+        let pl = g.player_mut(p);
+        if let Some(i) = pl.library.iter().position(|&x| x == c) {
+            pl.library.remove(i);
+            found.push(c);
+        } else if let Some(i) = pl.gy.iter().position(|&x| x == c) {
+            pl.gy.remove(i); // a search of library and graveyard (Doomsday)
+            found.push(c);
+        }
+    }
+    Ok(found)
+}
+
+/// p searches its library for up to k cards matching `pred`, for a person and the AI alike: a person picks them
+/// (`choices::search`, and may fail to find), the AI takes what `ai` picks of the matching cards it can find. Returns
+/// the cards p has to put somewhere, taken out of the library, which is shuffled (`searched`).
+pub fn search_cards(
+    g: &mut Game,
+    p: PlayerId,
+    k: usize,
+    prompt: &str,
+    pred: &dyn Fn(&Game, CardId) -> bool,
+    ai: &mut dyn FnMut(&mut Game, &[CardId]) -> Vec<CardId>,
+) -> Res<Vec<CardId>> {
+    if crate::human::is_human(g, p) {
+        return crate::human::choices::search(g, p, pred, k, prompt, true);
+    }
+    let cands: Vec<CardId> = searchable(g, p).into_iter().filter(|&c| pred(g, c)).collect();
+    if agent_search(g, p, &cands, k, prompt, false)? {
+        return Ok(vec![]);
+    }
+    let mut found = vec![];
+    for c in ai(g, &cands).into_iter().take(k) {
+        let lib = &mut g.player_mut(p).library;
+        if let Some(i) = lib.iter().position(|&x| x == c) {
+            lib.remove(i);
+            found.push(c);
+        }
+    }
+    Ok(searched(g, p, found))
 }
 
 /// p creates n Treasure tokens (through the token machinery, so Academy Manufactor, Xorn, Chatterfang and token
@@ -3630,6 +3839,9 @@ fn take_play_mark(g: &mut Game, p: PlayerId, c: CardId) -> bool {
         pl.impulse_long.iter().enumerate().filter(|(_, x)| x.0 == c && x.1 < u32::MAX / 2).min_by_key(|(_, x)| x.1);
     if let Some((i, _)) = soonest {
         pl.impulse_long.remove(i);
+        if !pl.impulse_long.iter().any(|x| x.0 == c) {
+            pl.any_type_ids.retain(|&x| x != c);
+        }
         return true;
     }
     false
@@ -3768,7 +3980,8 @@ pub fn tergrid_steal(g: &mut Game, loser: PlayerId, c: CardId, gy_owner: PlayerI
 
 /// the opponent controlling Opposition Agent while p searches, if any
 pub fn agent_for(g: &Game, p: PlayerId) -> Option<PlayerId> {
-    g.opps(p).find(|&q| g.player(q).perms.iter().any(|&m| card_tag(g, m, Tag::Agent) && !g.perm(m).phased))
+    let works = |m: PermId| card_tag(g, m, Tag::Agent) && !g.perm(m).phased && !g.perm(m).neutered;
+    g.opps(p).find(|&q| g.player(q).perms.iter().any(|&m| works(m)))
 }
 
 /// Opposition Agent: the searching player exiles the card; a may play it (held in a's hand here)

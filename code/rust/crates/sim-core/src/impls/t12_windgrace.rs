@@ -45,14 +45,11 @@ use crate::cards::{CardDb, Colors};
 use crate::engine::cast::{cast_card, castable};
 use crate::engine::hooks::hooked;
 use crate::engine::life::{gain, lose_life};
-use crate::engine::mana::{
-    can_pay, can_pay_price, land_colors_added, pay, pay_price, total_mana, total_mana_spell,
-};
+use crate::engine::mana::{can_pay, can_pay_price, land_colors_added, pay, pay_price, total_mana, total_mana_spell};
 use crate::engine::repl;
 use crate::engine::stack::{ability_window, ability_window_card, trigger_window};
-use crate::engine::tutors::{card_worth, shuffle_library};
+use crate::engine::tutors::card_worth;
 use crate::engine::values::epow;
-use crate::engine::zones::take_found;
 use crate::engine::zones::{Enter, Tokens, discard_cards, draw, enter, make_tokens, max_by, mill, min_by, searchable};
 use crate::flow::Res;
 use crate::hooks::{Action, Event, Opt, Registry, Src};
@@ -438,8 +435,17 @@ pub static COMBOS: [Combo; 1] = [Combo {
             pay: (0, ""),
             run: stage_copy,
             keys: crate::impls::combos::no_keys,
+            bill: crate::impls::combos::no_bill,
         },
-        Step { label: "Marit Lage", kind: StepKind::Permanent, src: no_src, pay: (0, ""), run: done, keys: lages },
+        Step {
+            label: "Marit Lage",
+            kind: StepKind::Permanent,
+            src: no_src,
+            pay: (0, ""),
+            run: done,
+            keys: lages,
+            bill: crate::impls::combos::no_bill,
+        },
     ],
 }];
 
@@ -501,7 +507,9 @@ fn reclaimer_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) ->
     if p != owner(g, src) || !live(g, src) || x.tapped || (x.sick && !crate::engine::combat::has_haste(g, src)) {
         return Ok(vec![]);
     }
-    if worst_land(g, p, None).is_none_or(|l| key_land(g, l)) || !can_pay(g, p, 2, "", false) {
+    if worst_land(g, p, None).is_none_or(|l| key_land(g, l))
+        || !crate::engine::mana::can_pay_tapping(g, p, &[src], 2, "")
+    {
         return Ok(vec![]);
     }
     let Some((c, v)) = reclaimer_target(g, p) else { return Ok(vec![]) };
@@ -521,7 +529,7 @@ fn reclaimer_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> 
     if !live(g, src) || g.perm(src).tapped || !can_pay(g, p, 2, "", false) {
         return Ok(false);
     }
-    if !pay(g, p, 2, "", false)? {
+    if !crate::engine::reserve::pay_tapping(g, p, &[src], 2, "")? {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;
@@ -531,9 +539,11 @@ fn reclaimer_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> 
     if !ability_window(g, p, Some(src), "search for a land card", None, None)? {
         return Ok(true);
     }
-    let found = reclaimer_target(g, p).map(|x| x.0).filter(|&c| take_found(g, p, c));
-    shuffle_library(g, p);
-    if let Some(c) = found {
+    let land = |g: &Game, c: CardId| g.db.get(c).land;
+    let got = crate::engine::zones::search_cards(g, p, 1, "Elvish Reclaimer", &land, &mut |g, _| {
+        reclaimer_target(g, p).map(|x| x.0).into_iter().collect()
+    })?;
+    for c in got {
         land_onto_bf(g, p, c, true)?;
     }
     Ok(true)
@@ -565,7 +575,7 @@ fn mina_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !live(g, src) || !can_pay(g, p, 0, "RG", false) {
         return Ok(false);
     }
-    if !pay(g, p, 0, "RG", false)? {
+    if !pay(g, p, 0, "RG", false)?.ok() {
         return Ok(false);
     }
     // a tapped land first (it comes back untapped), a fetch land or bounce land before a basic
@@ -640,8 +650,8 @@ fn six_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<V
         if d.land || !d.perm || !castable(g, p, c, "gy") {
             continue;
         }
-        let (gn, pips) = crate::engine::mana::cost_of(g, p, c);
-        if !can_pay_price(g, p, c, gn, &pips, false) {
+        let cost = crate::engine::mana::cost_of(g, p, c);
+        if !can_pay_price(g, p, c, &cost, false) {
             continue;
         }
         let v = crate::ai::decks::deck_prio(g, p, c) as f64 / 10.0 + 0.3 * card_worth(g, p, c, true) / 10.0 - 0.3;
@@ -659,15 +669,16 @@ fn six_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<V
 
 fn retrace_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    let (gn, pips) = crate::engine::mana::cost_of(g, p, c);
+    let cost = crate::engine::mana::cost_of(g, p, c);
     let ls = hand_lands(g, p);
     let Some(land) = min_by(&ls, |x| land_want(g, p, x, &[])) else { return Ok(false) };
-    if !g.player(p).gy.contains(&c) || !can_pay_price(g, p, c, gn, &pips, false) {
+    if !g.player(p).gy.contains(&c) || !can_pay_price(g, p, c, &cost, false) {
         return Ok(false);
     }
-    if !pay_price(g, p, c, gn, &pips, false)? {
+    if !pay_price(g, p, c, &cost, false)?.ok() {
         return Ok(false);
     }
+    let spent = crate::engine::cast::take_mana_record(g, p);
     discard_cards(g, p, &[land])?;
     crate::glog!(
         g,
@@ -676,6 +687,7 @@ fn retrace_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         cname(g, c),
         cname(g, land)
     );
+    crate::engine::cast::put_mana_record(g, spent);
     cast_card(g, p, c, "mgy", Ctx::default())?;
     Ok(true)
 }
@@ -709,8 +721,8 @@ pub(crate) fn emblem_retrace_options(g: &mut Game, p: PlayerId, post: Option<boo
         if t.has(Tag::Wipe) || t.has(Tag::Ctr) || t.has(Tag::Tokx) || t.has(Tag::Xtutor) || t.has(Tag::Needsac) {
             continue;
         }
-        let (gn, pips) = crate::engine::mana::cost_of(g, p, c);
-        if !can_pay_price(g, p, c, gn, &pips, false) || !castable(g, p, c, "gy") {
+        let cost = crate::engine::mana::cost_of(g, p, c);
+        if !can_pay_price(g, p, c, &cost, false) || !castable(g, p, c, "gy") {
             continue;
         }
         let u = if t.has(Tag::Rem) {
@@ -741,12 +753,12 @@ pub(crate) fn emblem_retrace_options(g: &mut Game, p: PlayerId, post: Option<boo
 fn emblem_retrace_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
     let d = g.db.get(c);
-    let (gn, pips) = crate::engine::mana::cost_of(g, p, c);
+    let cost = crate::engine::mana::cost_of(g, p, c);
     let ls = hand_lands(g, p);
     let Some(land) = min_by(&ls, |x| land_want(g, p, x, &[])) else { return Ok(false) };
     if !g.player(p).emblems.contains(&WRENN_EMBLEM)
         || !g.player(p).gy.contains(&c)
-        || !can_pay_price(g, p, c, gn, &pips, false)
+        || !can_pay_price(g, p, c, &cost, false)
     {
         return Ok(false);
     }
@@ -757,9 +769,10 @@ fn emblem_retrace_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         let Some(t) = max_by(&tg, |m| crate::ai::values::pval_for(g, p, m)) else { return Ok(false) };
         ctx.target = Some(t);
     }
-    if !pay_price(g, p, c, gn, &pips, false)? {
+    if !pay_price(g, p, c, &cost, false)?.ok() {
         return Ok(false);
     }
+    let spent = crate::engine::cast::take_mana_record(g, p);
     discard_cards(g, p, &[land])?;
     crate::glog!(
         g,
@@ -768,6 +781,7 @@ fn emblem_retrace_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         cname(g, c),
         cname(g, land)
     );
+    crate::engine::cast::put_mana_record(g, spent);
     cast_card(g, p, c, "mgy", ctx)?;
     Ok(true)
 }
@@ -935,8 +949,8 @@ fn mists_defend(
     if g.fog == Some(st) || !g.player(d).hand.contains(&c) || !castable(g, d, c, "hand") {
         return Ok(());
     }
-    let (gn, pips) = crate::engine::mana::cost_of(g, d, c);
-    if !can_pay_price(g, d, c, gn, &pips, false) {
+    let cost = crate::engine::mana::cost_of(g, d, c);
+    if !can_pay_price(g, d, c, &cost, false) {
         return Ok(());
     }
     let power: i32 = atk
@@ -948,9 +962,10 @@ fn mists_defend(
     if power < life && (power as f64) < (7.0f64).max(life as f64 * 0.4) {
         return Ok(());
     }
-    if !pay_price(g, d, c, gn, &pips, false)? {
+    if !pay_price(g, d, c, &cost, false)?.ok() {
         return Ok(());
     }
+    let spent = crate::engine::cast::take_mana_record(g, d);
     remove_card(&mut g.player_mut(d).hand, c);
     crate::glog!(g, "  {} casts Constant Mists", pname(g, d));
     // buyback: sacrifice a land as it is cast (seven or more, or four with lands to replay from the graveyard)
@@ -960,6 +975,7 @@ fn mists_defend(
         crate::glog!(g, "    buyback: {} sacrifices {}", pname(g, d), lname(g, l));
         sac_land(g, d, l)?;
     }
+    crate::engine::cast::put_mana_record(g, spent);
     // ("all combat damage" is the same whoever controls it; bought back, it returns to its owner's hand)
     if crate::engine::stack::cast_window(g, d, c, "hand", Ctx::default(), 4.0, vec![])?.is_none() {
         return Ok(());
@@ -977,10 +993,10 @@ fn mists_defend(
 // ================================================================== Realms Uncharted
 /// up to four lands with different names; an opponent puts the two best into the graveyard, the rest go to hand
 fn realms_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
-    let lib: Vec<CardId> = searchable(g, p).into_iter().filter(|&c| g.db.get(c).land).collect();
-    let mut got = pick_lands(g, p, &lib, 4, true);
-    got.retain(|&c| take_found(g, p, c));
-    shuffle_library(g, p);
+    let land = |g: &Game, c: CardId| g.db.get(c).land;
+    let prompt = "Realms Uncharted: search for up to four land cards";
+    let mut got =
+        crate::engine::zones::search_cards(g, p, 4, prompt, &land, &mut |g, lib| pick_lands(g, p, lib, 4, true))?;
     got.sort_by(|&a, &b| land_want(g, p, b, &[]).total_cmp(&land_want(g, p, a, &[])));
     for (i, &c) in got.iter().enumerate() {
         // the opponent chooses two (all of them, with two or fewer found): the best ones
@@ -1031,10 +1047,10 @@ fn shift_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> 
         crate::impls::lands::unanimate(g, p, l);
         sac_land(g, p, l)?;
     }
-    let lib: Vec<CardId> = searchable(g, p).into_iter().filter(|&c| g.db.get(c).land).collect();
-    let mut got = pick_lands(g, p, &lib, n, false);
-    got.retain(|&c| take_found(g, p, c));
-    shuffle_library(g, p);
+    let land = |g: &Game, c: CardId| g.db.get(c).land;
+    let prompt = "Scapeshift: search for land cards";
+    let got =
+        crate::engine::zones::search_cards(g, p, n, prompt, &land, &mut |g, lib| pick_lands(g, p, lib, n, false))?;
     crate::glog!(g, "    Scapeshift: {} sacrifices {n} lands and finds {}", pname(g, p), got.len());
     for c in got {
         land_onto_bf(g, p, c, true)?;
@@ -1078,10 +1094,19 @@ fn rage_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
     Ok("gy")
 }
 
+/// Constant Mists cast from the menu (a person's, or a free cast): no combat damage this turn. (The AI casts it in the
+/// declare-blockers window, `mists_defend`.)
+fn mists_resolve(g: &mut Game, _p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
+    g.fog = Some(g.turn_stamp());
+    crate::glog!(g, "    Constant Mists prevents all combat damage this turn");
+    Ok("gy")
+}
+
 // ================================================================== registration
 pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     let c = r.card(db, "Constant Mists")?;
     c.hand_defend = Some(mists_defend);
+    c.resolve = Some(mists_resolve);
     c.prio = Some(|_, _, _| 0); // a response only (`mists_defend`)
     walker(r, db, "Nissa of Shadowed Boughs", &NISSA)?;
     let c = r.card(db, "Nissa of Shadowed Boughs")?;

@@ -44,7 +44,7 @@ fn elementals(g: &Game, p: PlayerId) -> Vec<PermId> {
 
 fn cast_spell(g: &mut Game, p: PlayerId, name: &str) -> CardId {
     let c = hand(g, p, &[name])[0];
-    cast::cast_card(g, p, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(g, p, c, "hand", Ctx::default()).unwrap();
     c
 }
 
@@ -199,7 +199,7 @@ fn something_worth_saving_mills_four_takes_a_permanent_and_gains_one() {
     hand(&mut g, P0, &["Something Worth Saving"]);
     let n = g.player(P0).library.len();
     let c = g.player(P0).hand[0];
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     assert_eq!(g.player(P0).library.len(), n - 4);
     assert!(in_hand(&g, P0, "Hornet Queen"), "the best permanent card");
     assert!(in_gy(&g, P0, "Evolving Wilds") && in_gy(&g, P0, "Cultivate"));
@@ -225,7 +225,7 @@ fn scout_the_city_bring_down_destroys_a_flier() {
     let c = hand(&mut g, P0, &["Scout the City"])[0];
     let n = g.player(P0).library.len();
     let target = on_bf(&g, P1, "Serra Angel");
-    cast::cast_card(&mut g, P0, c, "hand", Ctx { target, ..Ctx::default() }).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx { target, ..Ctx::default() }).unwrap();
     assert!(on_bf(&g, P1, "Serra Angel").is_none(), "destroyed");
     assert_eq!(g.player(P0).library.len(), n, "nothing milled");
     assert_eq!(g.player(P0).life, life);
@@ -270,14 +270,14 @@ fn glorious_decay_destroys_an_artifact_damages_a_flier_or_exiles_and_draws() {
     let mut g = game();
     let a = perm(&mut g, P1, "Sol Ring");
     let c = hand(&mut g, P0, &["Glorious Decay"])[0];
-    cast::cast_card(&mut g, P0, c, "hand", Ctx { target: Some(a), ..Ctx::default() }).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx { target: Some(a), ..Ctx::default() }).unwrap();
     assert!(on_bf(&g, P1, "Sol Ring").is_none());
     // 4 damage kills a 2/3 flier but a 5-toughness flier is not a target
     let mut g = game();
     perm(&mut g, P1, "Baleful Strix");
     let c = hand(&mut g, P0, &["Glorious Decay"])[0];
     let t = on_bf(&g, P1, "Baleful Strix");
-    cast::cast_card(&mut g, P0, c, "hand", Ctx { target: t, ..Ctx::default() }).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx { target: t, ..Ctx::default() }).unwrap();
     assert!(on_bf(&g, P1, "Baleful Strix").is_none());
     // no target: exile a card from the graveyard and draw
     let mut g = game();
@@ -298,7 +298,7 @@ fn annoyed_altisaur_cascades_into_a_cheaper_spell() {
     // the top of the library: a land (exiled), then Rampant Growth (cast free), then the rest
     gy_to_top(&mut g, P0, &["Cultivate", "Rampant Growth", "Forest"]);
     let c = hand(&mut g, P0, &["Annoyed Altisaur"])[0];
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     assert!(in_gy(&g, P0, "Rampant Growth"), "Rampant Growth was cast free");
     assert!(in_hand(&g, P0, "Cultivate") || !in_gy(&g, P0, "Cultivate"), "Cultivate was not touched");
 }

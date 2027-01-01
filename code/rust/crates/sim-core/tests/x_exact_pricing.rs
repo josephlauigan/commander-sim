@@ -6,13 +6,15 @@
 mod play_common;
 
 use sim_core::ai::brain;
-use sim_core::engine::mana::{self, cost_of, cost_of_with, cost_of_x, seq_cost, seq_cost_x};
+use sim_core::engine::mana::{self, seq_cost, seq_cost_x};
 use sim_core::hooks::Opt;
 use sim_core::ids::{CardId, PermId, PlayerId};
 use sim_core::impls::combos;
 use sim_core::impls::karn_engines::hangar_x;
 use sim_core::impls::t6_stax::chalice_x;
 use sim_core::state::{DataKey, Game};
+use sim_core::testkit::parts;
+use sim_core::testkit::parts::{cost_of, cost_of_with, cost_of_x};
 use sim_core::testkit::*;
 
 const P: PlayerId = PlayerId(0);
@@ -332,7 +334,7 @@ fn harmonize_under_trinisphere_a_sphere_and_two_medallions_floors_exactly() {
         let oo = f(&mut g, c, P, Some(false)).unwrap();
         let paid = (0..=64).rev().find(|&x| {
             let (gn, pips) = cost_of_with(&g, P, c, x, "GGGG");
-            mana::can_pay_spell(&g, P, c, gn, &pips, false)
+            parts::can_pay_spell(&g, P, c, gn, &pips, false)
         });
         let Some(paid) = paid else {
             assert!(oo.is_empty());

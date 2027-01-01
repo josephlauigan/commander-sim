@@ -8,6 +8,7 @@ use sim_core::hooks::Action;
 use sim_core::ids::{PermId, PlayerId};
 use sim_core::impls::t1;
 use sim_core::state::{DataKey, Game, Val};
+use sim_core::testkit::parts;
 use sim_core::testkit::*;
 
 const P0: PlayerId = PlayerId(0);
@@ -176,7 +177,7 @@ fn heritage_druid_taps_three_other_elves_for_ggg() {
     let hd = perm(&mut g, P0, "Heritage Druid");
     let elves = t1::elf_tokens(&mut g, P0, 3).unwrap(); // summoning sick: they still pay
     assert_eq!(mana::total_mana(&g, P0, false), 3);
-    assert!(mana::pay(&mut g, P0, 0, "GGG", false).unwrap());
+    assert!(parts::pay(&mut g, P0, 0, "GGG", false).unwrap());
     assert!(!g.perm(hd).tapped);
     assert!(elves.iter().all(|&m| g.perm(m).tapped));
 }
@@ -250,7 +251,7 @@ fn light_paws_fetches_an_aura_onto_itself_when_an_aura_is_cast() {
     let lp = perm(&mut g, P0, "Light-Paws, Emperor's Voice");
     lands(&mut g, P0, "Plains", 3, false);
     let a = hand(&mut g, P0, &["Ethereal Armor"])[0];
-    sim_core::engine::cast::cast_card(&mut g, P0, a, "hand", sim_core::state::Ctx::default()).unwrap();
+    let _ = sim_core::engine::cast::cast_card(&mut g, P0, a, "hand", sim_core::state::Ctx::default()).unwrap();
     let on_lp = g.auras.iter().filter(|&&x| g.perm(x).attached == Some(lp) && g.perm(x).on_bf).count();
     assert_eq!(on_lp, 2); // the cast Aura and the one Light-Paws fetched
 }

@@ -3,11 +3,12 @@ mod play_common;
 use play_common::*;
 use sim_core::ai::{act, brain, planner};
 use sim_core::cards::Colors;
-use sim_core::engine::{cast, chars, combat, control, mana, stack, zones};
+use sim_core::engine::{cast, chars, combat, control, stack, zones};
 use sim_core::hooks::{Action, Opt};
 use sim_core::ids::CardId;
 use sim_core::settings::{AiMode, Profile, Settings};
 use sim_core::state::{Ctx, Step};
+use sim_core::testkit::parts;
 
 const RINGER: &str = "Village Bell-Ringer";
 const WATCHER: &str = "Eyeless Watcher";
@@ -63,11 +64,11 @@ fn all_devoid_costs_still_require_the_printed_colored_mana() {
         assert_eq!(d.identity, Some(Colors::from_letters(ident)), "{name}");
         assert!(d.pips.contains(ident), "{name}: devoid does not erase casting pips");
         lands(&mut g, P0, "Wastes", 10, false);
-        let (generic, pips) = mana::cost_of(&g, P0, c);
-        assert!(!mana::can_pay_spell(&g, P0, c, generic, &pips, false), "{name}: only colorless mana");
+        let (generic, pips) = parts::cost_of(&g, P0, c);
+        assert!(!parts::can_pay_spell(&g, P0, c, generic, &pips, false), "{name}: only colorless mana");
         lands(&mut g, P0, basic, 2, false);
-        let (generic, pips) = mana::cost_of(&g, P0, c);
-        assert!(mana::can_pay_spell(&g, P0, c, generic, &pips, false), "{name}: printed pips are payable");
+        let (generic, pips) = parts::cost_of(&g, P0, c);
+        assert!(parts::can_pay_spell(&g, P0, c, generic, &pips, false), "{name}: printed pips are payable");
     }
 }
 
@@ -79,7 +80,7 @@ fn devoid_cost_reduction_and_flash_use_color_without_erasing_pips() {
     let c = hand(&mut g, P0, &[WATCHER])[0];
     lands(&mut g, P0, "Wastes", 1, false);
     lands(&mut g, P0, "Forest", 1, false);
-    assert_eq!(mana::cost_of(&g, P0, c), (1, "G".into()));
+    assert_eq!(parts::cost_of(&g, P0, c), (1, "G".into()));
     g.active = Some(P1);
     g.step = Step::Combat;
     assert!(cast::castable(&g, P0, c, "hand"), "Liberator grants this colorless spell flash");
@@ -96,7 +97,7 @@ fn krrik_can_pay_devoid_black_pips_but_does_not_get_a_black_cast_trigger() {
     let c = hand(&mut g, P0, &["Sifter of Skulls"])[0];
     lands(&mut g, P0, "Wastes", 3, false);
     let life = g.player(P0).life;
-    assert_eq!(mana::cost_of(&g, P0, c), (3, "".into()));
+    assert_eq!(parts::cost_of(&g, P0, c), (3, "".into()));
     assert!(brain::do_cast(&mut g, P0, c, None).unwrap());
     settle(&mut g);
     assert_eq!(g.player(P0).life, life - 2);

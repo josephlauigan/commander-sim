@@ -205,6 +205,19 @@ pub fn lose_life_dealt(
         }
         return Ok(dealt); // Phyrexian Unlife at 0 or less life: the damage is dealt as poison counters
     }
+    // Angel's Grace is cast before the loss that would kill (a Tier 6 seat holding it), so that what its cast sets off
+    // happens while it is still on the stack
+    if n >= g.player(p).life
+        && g.humans.get(p).is_none()
+        && crate::impls::t6_plans::is_t6(g, p)
+        && !crate::impls::t6_stax::grace_active(g, p)
+        && !crate::impls::t0_giada::cant_lose(g, p)
+    {
+        crate::ai::t6_table::grace_save(g, p)?;
+        if !g.player(p).alive {
+            return Ok(0);
+        }
+    }
     // --- card-models-3: Angel's Grace: damage that would reduce p's life total to less than 1 reduces it to 1
     let n = if damage && n > 0 && crate::impls::t6_stax::grace_active(g, p) {
         n.min((g.player(p).life - 1).max(0))
@@ -649,17 +662,13 @@ pub fn check_state(g: &mut Game) -> Res {
         return Ok(());
     }
     for i in 0..g.players.len() {
-        let pl = &g.players[i];
-        let dying = pl.alive
-            && ((pl.life <= 0 && !crate::impls::tymna_cards::unlife(g, PlayerId(i as u8)))
-                || pl.decked
-                || pl.cmd_dmg.iter().chain(pl.cmd2_dmg.iter()).any(|&d| d >= 21)
-                || pl.poison >= 10);
+        let dying = dying(g, PlayerId(i as u8));
         if dying
             && crate::impls::t6_plans::is_t6(g, PlayerId(i as u8))
             && !crate::impls::t6_stax::grace_active(g, PlayerId(i as u8))
+            && !crate::impls::t0_giada::cant_lose(g, PlayerId(i as u8))
         {
-            crate::ai::t6_table::grace_save(g, PlayerId(i as u8)); // Angel's Grace, if it holds one and {W} is open
+            crate::ai::t6_table::grace_save(g, PlayerId(i as u8))?; // Angel's Grace, if it holds one and {W} is open
         }
         if dying
             && !crate::impls::t0_giada::cant_lose(g, PlayerId(i as u8))
@@ -693,6 +702,16 @@ pub fn check_state(g: &mut Game) -> Res {
         }
     }
     Ok(())
+}
+
+/// does p meet a condition of 704.5 that loses the game (life, a draw from an empty library, commander damage, poison)?
+pub(crate) fn dying(g: &Game, p: PlayerId) -> bool {
+    let pl = g.player(p);
+    pl.alive
+        && ((pl.life <= 0 && !crate::impls::tymna_cards::unlife(g, p))
+            || pl.decked
+            || pl.cmd_dmg.iter().chain(pl.cmd2_dmg.iter()).any(|&d| d >= 21)
+            || pl.poison >= 10)
 }
 
 /// has creature m lethal damage marked on it (CR 704.5g)?

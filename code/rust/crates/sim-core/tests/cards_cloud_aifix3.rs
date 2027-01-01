@@ -59,7 +59,7 @@ fn open_the_armory_fetches_only_aura_or_equipment() {
         .map(|n| card(&g, n))
         .collect();
     let c = hand(&mut g, P0, &["Open the Armory"])[0];
-    sim_core::engine::cast::cast_card(&mut g, P0, c, "hand", sim_core::state::Ctx::default()).unwrap();
+    let _ = sim_core::engine::cast::cast_card(&mut g, P0, c, "hand", sim_core::state::Ctx::default()).unwrap();
     let names: Vec<String> = g.player(P0).hand.iter().map(|&c| g.db.get(c).name.to_string()).collect();
     assert_eq!(names, vec!["Sword of Fire and Ice"], "Sol Ring, Relic and Cid are not Auras or Equipment");
 }
@@ -70,6 +70,6 @@ fn open_the_armory_with_no_equipment_in_the_library_fetches_nothing() {
     lands(&mut g, P0, "Plains", 4, false);
     g.player_mut(P0).library = ["Sol Ring", "Cid, Freeflier Pilot"].iter().map(|n| card(&g, n)).collect();
     let c = hand(&mut g, P0, &["Open the Armory"])[0];
-    sim_core::engine::cast::cast_card(&mut g, P0, c, "hand", sim_core::state::Ctx::default()).unwrap();
+    let _ = sim_core::engine::cast::cast_card(&mut g, P0, c, "hand", sim_core::state::Ctx::default()).unwrap();
     assert!(g.player(P0).hand.is_empty());
 }

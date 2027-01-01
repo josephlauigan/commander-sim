@@ -7,6 +7,7 @@ use sim_core::human::{alt, mana as hm};
 use sim_core::ids::CardId;
 use sim_core::impls::{exigent_doom as ed, generic_paths};
 use sim_core::state::{Ctx, DataKey, Step, Val};
+use sim_core::testkit::parts;
 use std::sync::{Arc, Mutex};
 
 const EM: &str = "Emrakul, the Exigent Doom";
@@ -211,7 +212,7 @@ fn granted_mana_confluence_does_not_charge_printed_life_cost() {
             assert_eq!(hm::tap(&mut g, P0, source.id as i64, Some('C')).unwrap(), None);
             assert_eq!(pool_total(&g, P0), 2);
         } else {
-            assert!(mana::pay(&mut g, P0, 2, "", false).unwrap());
+            assert!(parts::pay(&mut g, P0, 2, "", false).unwrap());
         }
         observations.push((person_seat, g.player(P0).life - life));
     }
@@ -225,7 +226,7 @@ fn granted_city_of_brass_still_deals_tap_damage() {
     let land = lands(&mut g, P0, "City of Brass", 1, false)[0];
     exile(&mut g, P0, land);
     let life = g.player(P0).life;
-    assert!(mana::pay(&mut g, P0, 2, "", false).unwrap());
+    assert!(parts::pay(&mut g, P0, 2, "", false).unwrap());
     assert_eq!(g.player(P0).life, life - 1);
 }
 
@@ -246,7 +247,6 @@ fn ward_sacrifices_three_creatures_simultaneously() {
 }
 
 #[test]
-#[ignore = "BUG: T-wipe (batch look-back in hand_tag_death)"]
 fn ward_sacrifice_of_two_drain_observers_drains_for_every_death_each_saw() {
     // CR 603.10a: Blood Artist and Zulaport Cutthroat sacrificed with a third permanent each see all three leave: 3 + 3 = 6
     // drains. The engine counts a death only for observers still on the battlefield, so the earlier one misses the later.
@@ -319,7 +319,7 @@ fn cast_from_hand_library_and_exile_untaps_only_casters_lands() {
         g.perm_mut(rock).tapped = true;
         let c = hand(&mut g, P0, &[EM])[0];
         // cast_card is the post-payment engine entry; its `zone` selects the cast event's origin.
-        cast::cast_card(&mut g, P0, c, zone, Ctx::default()).unwrap();
+        let _ = cast::cast_card(&mut g, P0, c, zone, Ctx::default()).unwrap();
         assert!(!g.perm(mine).tapped, "cast from {zone}");
         assert!(g.perm(theirs).tapped && g.perm(rock).tapped);
     }
@@ -332,7 +332,7 @@ fn cast_trigger_does_not_untap_a_phased_out_land() {
     let land = lands(&mut g, P0, "Wastes", 1, true)[0];
     g.perm_mut(land).phased = true;
     let c = hand(&mut g, P0, &[EM])[0];
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     assert!(g.perm(land).tapped, "untap all lands ignores phased-out lands");
 }
 
@@ -357,9 +357,9 @@ fn exile_cast_uses_grant_to_pay_then_ends_it_even_if_countered() {
     let (c, _) = exile(&mut g, P0, ls[0]);
     perm(&mut g, P1, "Void Mirror");
     // Force the post-payment cast, since the AI sensibly declines a countered spell.
-    assert!(mana::pay_spell(&mut g, P0, c, 10, "", false).unwrap());
+    assert!(parts::pay_spell(&mut g, P0, c, 10, "", false).unwrap());
     generic_paths::warp_leaves_exile(&mut g, P0, c);
-    cast::cast_card(&mut g, P0, c, "lib", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "lib", Ctx::default()).unwrap();
     assert!(!mana::exigent_grant(&g, ls[0]));
     assert!(g.player(P0).gy.contains(&c));
     assert!(ls.iter().all(|&l| !g.perm(l).tapped));

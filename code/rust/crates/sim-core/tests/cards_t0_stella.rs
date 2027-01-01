@@ -4,10 +4,11 @@
 use sim_core::ai::act;
 use sim_core::engine::hooks::fire_trigger;
 use sim_core::engine::pool::Kind;
-use sim_core::engine::{cast, mana, values};
+use sim_core::engine::{cast, values};
 use sim_core::hooks::{Call, Event, Opt};
 use sim_core::ids::{CardId, PermId, PlayerId};
 use sim_core::state::{Ctx, DataKey, Game, Val};
+use sim_core::testkit::parts;
 use sim_core::testkit::*;
 
 const P0: PlayerId = PlayerId(0);
@@ -19,7 +20,7 @@ fn game() -> Game {
 
 fn cast_spell(g: &mut Game, p: PlayerId, name: &str, ctx: Ctx) -> CardId {
     let c = hand(g, p, &[name])[0];
-    cast::cast_card(g, p, c, "hand", ctx).unwrap();
+    let _ = cast::cast_card(g, p, c, "hand", ctx).unwrap();
     c
 }
 
@@ -82,15 +83,15 @@ fn elemental_eruption_makes_a_dragon_and_a_copy_for_each_earlier_spell() {
 fn crackling_spellslinger_gives_the_next_spell_storm_once() {
     let mut g = game();
     let c = hand(&mut g, P0, &["Crackling Spellslinger", "Opt", "Ponder"]);
-    cast::cast_card(&mut g, P0, c[0], "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c[0], "hand", Ctx::default()).unwrap();
     assert!(g.player(P0).t0s.storm_next.is_some());
     let n = g.player(P0).hand.len();
-    cast::cast_card(&mut g, P0, c[1], "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c[1], "hand", Ctx::default()).unwrap();
     // Opt draws, and its storm copy (one spell before it) draws too
     assert_eq!(g.player(P0).hand.len(), n - 1 + 2);
     assert!(g.player(P0).t0s.storm_next.is_none());
     let n = g.player(P0).hand.len();
-    cast::cast_card(&mut g, P0, c[2], "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c[2], "hand", Ctx::default()).unwrap();
     assert!(g.player(P0).hand.len() <= n, "Ponder has no storm: it draws one card and leaves the hand");
 }
 
@@ -108,14 +109,14 @@ fn kaza_makes_the_next_instant_or_sorcery_cheaper_by_your_wizards() {
     let k = perm(&mut g, P0, "Kaza, Roil Chaser");
     perm(&mut g, P0, "Goblin Electromancer");
     let e = hand(&mut g, P0, &["Elemental Eruption", "Opt"]);
-    let before = mana::cost_of(&g, P0, e[0]).0;
+    let before = parts::cost_of(&g, P0, e[0]).0;
     let opts = perm_opts(&mut g, k, P0, Some(false));
     assert!(perform(&mut g, P0, &opts[0]));
     assert!(g.perm(k).tapped);
     // Kaza and the Electromancer are Wizards; the Electromancer also makes instants and sorceries cost {1} less
-    assert_eq!(mana::cost_of(&g, P0, e[0]).0, before - 2);
-    cast::cast_card(&mut g, P0, e[1], "hand", Ctx::default()).unwrap();
-    assert_eq!(mana::cost_of(&g, P0, e[0]).0, before, "used up by the next spell");
+    assert_eq!(parts::cost_of(&g, P0, e[0]).0, before - 2);
+    let _ = cast::cast_card(&mut g, P0, e[1], "hand", Ctx::default()).unwrap();
+    assert_eq!(parts::cost_of(&g, P0, e[0]).0, before, "used up by the next spell");
 }
 
 #[test]
@@ -131,7 +132,7 @@ fn thunderclap_drake_copies_the_next_spell_once_per_commander_cast() {
     assert!(perform(&mut g, P0, &opts[0]));
     assert!(on_bf(&g, P0, "Thunderclap Drake").is_none(), "sacrificed");
     let n = g.player(P0).hand.len();
-    cast::cast_card(&mut g, P0, c[1], "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c[1], "hand", Ctx::default()).unwrap();
     // Preordain: draws 1; its one copy draws 1 more (the original left the hand)
     assert_eq!(g.player(P0).hand.len(), n - 1 + 2);
     assert!(g.player(P0).t0s.drake_next.is_none());
@@ -141,13 +142,13 @@ fn thunderclap_drake_copies_the_next_spell_once_per_commander_cast() {
 fn octavia_costs_eight_less_and_sets_a_creature_to_8_8() {
     let mut g = game();
     let o = hand(&mut g, P0, &["Octavia, Living Thesis"])[0];
-    assert_eq!(mana::cost_of(&g, P0, o).0, 8);
+    assert_eq!(parts::cost_of(&g, P0, o).0, 8);
     fill_gy(
         &mut g,
         P0,
         &["Opt", "Ponder", "Preordain", "Big Score", "Deep Analysis", "Dig Through Time", "Pongify", "Chaos Warp"],
     );
-    assert_eq!(mana::cost_of(&g, P0, o).0, 0, "eight instants and sorceries");
+    assert_eq!(parts::cost_of(&g, P0, o).0, 0, "eight instants and sorceries");
     perm(&mut g, P0, "Octavia, Living Thesis");
     let t = token(&mut g, P0, 2);
     cast_spell(&mut g, P0, "Opt", Ctx::default());
@@ -394,7 +395,7 @@ fn forger_s_foundry_exiles_the_spell_its_mana_paid_for_and_casts_it_later() {
     let tapped = g.registry.get(g.perm(f).cd.unwrap()).and_then(|i| i.mana_tapped).unwrap();
     tapped(&mut g, f, P0, f, 1).unwrap();
     g.pay_for = None;
-    cast::cast_card(&mut g, P0, o, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, o, "hand", Ctx::default()).unwrap();
     assert!(g.player(P0).exile.contains(&o) && !g.player(P0).gy.contains(&o), "exiled with the Foundry");
     let n = g.player(P0).hand.len();
     let opts = perm_opts(&mut g, f, P0, Some(false));

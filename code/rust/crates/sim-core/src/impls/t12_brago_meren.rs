@@ -169,11 +169,11 @@ fn together(g: &mut Game, f: impl FnOnce(&mut Game) -> Res) -> Res {
 
 /// pay a hand card's cost and cast it
 fn pay_and_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
-    let (cg, cp) = cost_of(g, p, c);
-    if !g.player(p).hand.contains(&c) || !castable(g, p, c, "hand") || !can_pay_price(g, p, c, cg, &cp, false) {
+    let price = cost_of(g, p, c);
+    if !g.player(p).hand.contains(&c) || !castable(g, p, c, "hand") || !can_pay_price(g, p, c, &price, false) {
         return Ok(false);
     }
-    let ok = pay_price(g, p, c, cg, &cp, false)?;
+    let ok = pay_price(g, p, c, &price, false)?.ok();
     if !ok {
         return Ok(false);
     }
@@ -322,7 +322,7 @@ fn relic_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
 }
 
 fn relic_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
-    if !live(g, src) || !pay(g, p, 1, "U", false)? {
+    if !live(g, src) || !pay(g, p, 1, "U", false)?.ok() {
         return Ok(false);
     }
     let t = (arg >= 0).then(|| PermId(arg as u32));
@@ -610,8 +610,8 @@ fn flicker_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> 
     if post.is_some() && g.active != Some(p) {
         return Ok(vec![]);
     }
-    let (cg, cp) = cost_of(g, p, c);
-    if !castable(g, p, c, "hand") || !can_pay_price(g, p, c, cg, &cp, false) {
+    let cost = cost_of(g, p, c);
+    if !castable(g, p, c, "hand") || !can_pay_price(g, p, c, &cost, false) {
         return Ok(vec![]);
     }
     let v: f64 = flicker_picks(g, p).iter().map(|x| x.0).sum();
@@ -825,7 +825,7 @@ pub fn resonator_wants(g: &Game, q: PlayerId, it: &StackItem) -> bool {
 pub fn resonator_copy(g: &mut Game, q: PlayerId, item: u32) -> Res<bool> {
     let Some(r) = resonator(g, q) else { return Ok(false) };
     let Some(it) = g.stack.iter().find(|x| x.id == item).cloned() else { return Ok(false) };
-    if !resonator_wants(g, q, &it) || !pay(g, q, 2, "", false)? {
+    if !resonator_wants(g, q, &it) || !crate::engine::reserve::pay_tapping(g, q, &[r], 2, "")? {
         return Ok(false);
     }
     g.perm_mut(r).tapped = true;
@@ -931,8 +931,8 @@ fn buried_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> R
     if post.is_some() && g.active != Some(p) {
         return Ok(vec![]);
     }
-    let (cg, cp) = cost_of(g, p, c);
-    if !castable(g, p, c, "hand") || !can_pay_price(g, p, c, cg, &cp, false) || !can_return(g, p) {
+    let cost = cost_of(g, p, c);
+    if !castable(g, p, c, "hand") || !can_pay_price(g, p, c, &cost, false) || !can_return(g, p) {
         return Ok(vec![]);
     }
     let picks = buried_picks(g, p);
@@ -952,6 +952,11 @@ fn buried_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 fn buried_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
     if crate::ai::is_main(hand_key(g, p)) || crate::human::is_human(g, p) {
         crate::ai::seph_fill_resolve(g, p, "buried", ctx)?; // JD's decks: their own plan
+        return Ok("gy");
+    }
+    let creatures: Vec<CardId> =
+        crate::engine::zones::searchable(g, p).into_iter().filter(|&c| g.db.get(c).creature).collect();
+    if crate::engine::zones::agent_search(g, p, &creatures, 3, "search for up to three creature cards", false)? {
         return Ok("gy");
     }
     for c in buried_picks(g, p) {
@@ -1013,7 +1018,7 @@ fn atzal_options(g: &mut Game, l: PermId, p: PlayerId, _post: Option<bool>) -> R
     if g.perm(l).tapped || g.perm(l).owner != p || crate::human::is_human(g, p) {
         return Ok(vec![]);
     }
-    if !can_pay(g, p, 4, "BG", false) {
+    if !crate::engine::mana::can_pay_tapping(g, p, &[l], 3, "BG") {
         return Ok(vec![]); // Atzal taps for the ability, so the cost comes from the other sources
     }
     let Some(c) = atzal_pick(g, p) else { return Ok(vec![]) };
@@ -1030,7 +1035,7 @@ fn atzal_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     g.perm_mut(l).tapped = true;
-    if !can_pay(g, p, 3, "BG", false) || !pay(g, p, 3, "BG", false)? {
+    if !can_pay(g, p, 3, "BG", false) || !pay(g, p, 3, "BG", false)?.ok() {
         g.perm_mut(l).tapped = false;
         return Ok(false);
     }

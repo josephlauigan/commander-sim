@@ -5,6 +5,7 @@ use sim_core::engine::cast;
 use sim_core::ids::{CardId, PermId, PlayerId};
 use sim_core::impls::t6_green2 as t6;
 use sim_core::state::{Ctx, Game};
+use sim_core::testkit::parts;
 use sim_core::testkit::*;
 
 const P0: PlayerId = PlayerId(0);
@@ -18,7 +19,7 @@ fn game() -> Game {
 
 fn cast_spell(g: &mut Game, p: PlayerId, name: &str) -> CardId {
     let c = hand(g, p, &[name])[0];
-    cast::cast_card(g, p, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(g, p, c, "hand", Ctx::default()).unwrap();
     c
 }
 
@@ -114,7 +115,7 @@ fn noxious_revival_puts_the_best_graveyard_card_on_top_of_the_library() {
     let c = hand(&mut g, P0, &["Oboro Breezecaller", "Noxious Revival"]);
     sim_core::engine::zones::discard_cards(&mut g, P0, &[c[0]]).unwrap();
     let lib = g.player(P0).library.len();
-    cast::cast_card(&mut g, P0, c[1], "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c[1], "hand", Ctx::default()).unwrap();
     assert!(top_is(&g, P0, "Oboro Breezecaller"), "on top of its owner's library");
     assert_eq!(g.player(P0).library.len(), lib + 1);
     assert!(!in_gy(&g, P0, "Oboro Breezecaller"));
@@ -125,7 +126,7 @@ fn noxious_revival_puts_the_best_graveyard_card_on_top_of_the_library() {
 fn noxious_revival_costs_g_or_two_life() {
     let mut g = game();
     let c = hand(&mut g, P0, &["Noxious Revival"])[0];
-    assert_eq!(sim_core::engine::mana::cost_of(&g, P0, c).0, 0);
+    assert_eq!(parts::cost_of(&g, P0, c).0, 0);
     assert_eq!(sim_core::engine::mana::phyrexian_life(&g, P0, c, ""), 2, "unpaid {{G/P}} is 2 life");
     assert_eq!(sim_core::engine::mana::phyrexian_life(&g, P0, c, "G"), 0);
 }
@@ -136,7 +137,7 @@ fn noxious_revival_with_every_graveyard_empty_is_not_cast() {
     let mut g = game();
     let c = hand(&mut g, P0, &["Noxious Revival"])[0];
     let lib = g.player(P0).library.len();
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     assert_eq!(g.player(P0).library.len(), lib);
     assert!(g.player(P0).hand.contains(&c));
 }
@@ -164,7 +165,7 @@ fn mycospawn_cast_fetches_a_land_onto_the_battlefield() {
     let lib_lands = g.player(P0).library.iter().filter(|&&x| g.db.get(x).land).count();
     assert!(lib_lands > 0);
     let n = g.player(P0).lands.len();
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     assert!(g.player(P0).lands.len() > n, "a land came from the library");
     assert!(g.player(P0).library.iter().filter(|&&x| g.db.get(x).land).count() < lib_lands);
     assert!(on_bf(&g, P0, "Sowing Mycospawn").is_some(), "the 3/3 resolves too");
@@ -215,7 +216,7 @@ fn endurance_puts_an_opponent_graveyard_on_the_bottom_of_their_library() {
     let c = hand(&mut g, P0, &["Endurance"])[0];
     let lib = g.player(P1).library.len();
     let bottom: Vec<_> = g.player(P1).library.iter().take(2).copied().collect();
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     assert!(on_bf(&g, P0, "Endurance").is_some());
     assert!(g.player(P1).gy.is_empty(), "graveyard emptied");
     assert_eq!(g.player(P1).library.len(), lib + 5);
@@ -229,7 +230,7 @@ fn endurance_aims_at_its_own_graveyard_with_faerie_mastermind() {
     fill_gy(&mut g, P0, &["Opt", "Ponder"]);
     fill_gy(&mut g, P1, &["Opt", "Ponder", "Brainstorm", "Preordain", "Swords to Plowshares"]);
     let c = hand(&mut g, P0, &["Endurance"])[0];
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     assert!(g.player(P0).gy.is_empty());
     assert_eq!(g.player(P1).gy.len(), 5, "the opponent's stays");
 }
@@ -239,7 +240,7 @@ fn endurance_with_small_graveyards_does_nothing() {
     let mut g = game();
     fill_gy(&mut g, P1, &["Opt"]);
     let c = hand(&mut g, P0, &["Endurance"])[0];
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     assert_eq!(g.player(P1).gy.len(), 1);
 }
 
@@ -346,7 +347,7 @@ fn merchant_taps_two_foods_for_one_mana_of_any_colour() {
     assert!(sim_core::engine::mana::can_pay(&g, P0, 0, "U", false));
     assert!(sim_core::engine::mana::can_pay(&g, P0, 0, "UW", false), "two pairs: two mana");
     assert!(!sim_core::engine::mana::can_pay(&g, P0, 0, "UWB", false));
-    assert!(sim_core::engine::mana::pay(&mut g, P0, 0, "UW", false).unwrap());
+    assert!(parts::pay(&mut g, P0, 0, "UW", false).unwrap());
     assert_eq!(g.player(P0).foods, 4, "tapped, not sacrificed");
     assert!(!g.perm(m).tapped, "the ability does not tap the Merchant");
     assert_eq!(t6::foods_untapped(&g, m), 0);
@@ -358,7 +359,7 @@ fn merchant_foods_untap_at_its_controllers_upkeep() {
     let mut g = game();
     let m = perm(&mut g, P0, "The Cabbage Merchant");
     g.player_mut(P0).foods = 2;
-    assert!(sim_core::engine::mana::pay(&mut g, P0, 0, "G", false).unwrap());
+    assert!(parts::pay(&mut g, P0, 0, "G", false).unwrap());
     assert_eq!(t6::foods_untapped(&g, m), 0);
     let f = g.registry.get(g.perm(m).cd.unwrap()).and_then(|i| i.upkeep).unwrap();
     f(&mut g, m, P1).unwrap();
@@ -433,7 +434,7 @@ const IKORIA: &str = "Invasion of Ikoria // Zilortha, Apex of Ikoria";
 
 fn ikoria_cast(g: &mut Game, x: i32) {
     let c = hand(g, P0, &[IKORIA])[0];
-    cast::cast_card(g, P0, c, "hand", Ctx { x, ..Ctx::default() }).unwrap();
+    let _ = cast::cast_card(g, P0, c, "hand", Ctx { x, ..Ctx::default() }).unwrap();
 }
 
 /// a library with no creature cards in it
@@ -450,7 +451,7 @@ fn ikoria_finds_a_non_human_creature_with_mana_value_x_or_less() {
     let h = hand(&mut g, P0, &["Oboro Breezecaller", "Eternal Witness", "Sol Ring"]);
     g.player_mut(P0).library.extend(&h[..2]);
     let ik = hand(&mut g, P0, &[IKORIA])[0];
-    cast::cast_card(&mut g, P0, ik, "hand", Ctx { x: 3, ..Ctx::default() }).unwrap();
+    let _ = cast::cast_card(&mut g, P0, ik, "hand", Ctx { x: 3, ..Ctx::default() }).unwrap();
     assert!(on_bf(&g, P0, "Eternal Witness").is_none(), "a Human is not found");
     assert!(on_bf(&g, P0, "Oboro Breezecaller").is_some(), "the non-Human creature is");
     assert!(!g.player(P0).library.contains(&h[0]));

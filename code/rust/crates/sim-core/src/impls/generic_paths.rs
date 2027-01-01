@@ -15,9 +15,7 @@
 
 use crate::cards::CardDb;
 use crate::engine::cast::cast_card;
-use crate::engine::mana::{
-    can_pay, can_pay_price, can_pay_spell, cost_of, pay, pay_price, pay_spell, total_mana_spell,
-};
+use crate::engine::mana::{can_pay, can_pay_price, cost_of, pay_price, total_mana_spell};
 use crate::engine::stack::trigger_window;
 use crate::engine::values::has;
 use crate::engine::zones::{discard_cards, draw, exile_perm};
@@ -61,7 +59,7 @@ fn archivist_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) ->
     if crate::engine::values::stopped(g, ARCHIVIST)
         || g.player(p).arch_t == Some(g.player(p).turns)
         || !archivist_worth(g, p)
-        || !can_pay(g, p, 0, "U", false)
+        || !crate::engine::mana::can_pay_tapping(g, p, &[src], 0, "U")
     {
         return Ok(vec![]);
     }
@@ -77,7 +75,7 @@ fn archivist_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> 
     if x.owner != p || !x.on_bf || x.tapped || x.sick || !archivist_worth(g, p) || !can_pay(g, p, 0, "U", false) {
         return Ok(false);
     }
-    if !pay(g, p, 0, "U", false)? {
+    if !crate::engine::reserve::pay_tapping(g, p, &[src], 0, "U")? {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;
@@ -123,13 +121,13 @@ fn archivist_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> 
 pub fn will_value(g: &Game, p: PlayerId) -> Option<f64> {
     let w = g.db.id("Yawgmoth's Will")?;
     let pl = g.player(p);
-    if pl.yawg || g.active != Some(p) || !can_pay_spell(g, p, w, 2, "B", false) {
+    if pl.yawg || g.active != Some(p) || !crate::engine::mana::can_pay_cast(g, p, w, 2, "B") {
         return None;
     }
     let left = total_mana_spell(g, p, w, false).saturating_sub(3);
     let cost = |c: CardId| {
-        let (cg, cp) = cost_of(g, p, c);
-        cg + cp.chars().count() as u32
+        let cost = cost_of(g, p, c);
+        cost.total()
     };
     let rituals = pl
         .gy
@@ -172,7 +170,7 @@ fn will_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&w) || will_value(g, p).is_none() {
         return Ok(false);
     }
-    if !pay_spell(g, p, w, 2, "B", false)? {
+    if !crate::engine::mana::pay_cast(g, p, w, 2, "B")?.checked() {
         return Ok(false);
     }
     cast_card(g, p, w, "hand", Ctx::default())?;
@@ -195,9 +193,9 @@ pub fn exile_options(g: &mut Game, p: PlayerId, post: Option<bool>) -> Res<Vec<O
             continue;
         }
         let Some(c) = g.player(p).exile.iter().copied().find(|&c| &*g.db.get(c).name == name) else { continue };
-        let (cg, cp) = cost_of(g, p, c);
+        let cost = cost_of(g, p, c);
         // (cast from exile is a cast from the "lib" zone to the can_cast hooks: Drannith Magistrate stops it)
-        if !crate::engine::cast::castable(g, p, c, "exile") || !can_pay_price(g, p, c, cg, &cp, false) {
+        if !crate::engine::cast::castable(g, p, c, "exile") || !can_pay_price(g, p, c, &cost, false) {
             continue;
         }
         out.push(Opt {
@@ -224,8 +222,8 @@ fn may_cast_options(g: &Game, p: PlayerId) -> Res<Vec<Opt>> {
         {
             continue; // (an instant or sorcery would be cast at its own time: nothing here needs it yet)
         }
-        let (cg, cp) = cost_of(g, p, c);
-        if !crate::engine::cast::castable(g, p, c, "exile") || !can_pay_price(g, p, c, cg, &cp, false) {
+        let cost = cost_of(g, p, c);
+        if !crate::engine::cast::castable(g, p, c, "exile") || !can_pay_price(g, p, c, &cost, false) {
             continue;
         }
         let Some(u) = crate::ai::brain::card_utility(g, p, &s, c) else { continue };
@@ -316,10 +314,10 @@ pub fn warp_leaves_exile(g: &mut Game, p: PlayerId, c: CardId) {
 
 fn warped_from_exile(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    let (cg, cp) = cost_of(g, p, c);
+    let cost = cost_of(g, p, c);
     if !g.player(p).exile.contains(&c)
         || !crate::engine::cast::castable(g, p, c, "exile")
-        || !can_pay_price(g, p, c, cg, &cp, false)
+        || !can_pay_price(g, p, c, &cost, false)
     {
         return Ok(false);
     }
@@ -329,7 +327,7 @@ fn warped_from_exile(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     {
         return Ok(false); // not cast: nothing is paid and it stays in exile, still warped
     }
-    if !pay_price(g, p, c, cg, &cp, false)? {
+    if !pay_price(g, p, c, &cost, false)?.ok() {
         return Ok(false);
     }
     warp_leaves_exile(g, p, c);

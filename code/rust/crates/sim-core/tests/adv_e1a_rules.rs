@@ -151,7 +151,6 @@ fn settled_countered_kozilek_shuffle_precedes_underlying_draw_spell() {
 }
 
 #[test]
-#[ignore = "ELD-CAST: proposed limit, cast triggers resolve before the spell is put on the stack"]
 fn cast_spell_is_already_on_stack_while_its_cast_trigger_waits() {
     use std::sync::atomic::{AtomicBool, Ordering};
     struct Observe(std::sync::Arc<AtomicBool>);

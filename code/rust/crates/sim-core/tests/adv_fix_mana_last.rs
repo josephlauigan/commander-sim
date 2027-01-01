@@ -62,7 +62,7 @@ fn a_person_at_one_life_uses_the_painless_lent_colourless_mana() {
     lands(&mut g, P1, "Urborg, Tomb of Yawgmoth", 1, true);
     g.player_mut(P0).life = 1;
     person(&mut g);
-    assert!(hm::pay_tax(&mut g, P0, 2, "a tax").unwrap());
+    assert!(hm::pay_tax(&mut g, P0, 2, "a tax").unwrap().ok());
     assert_eq!(g.player(P0).life, 1);
 }
 
@@ -118,7 +118,7 @@ fn a_krenko_that_completes_its_combo_still_gets_arenas_haste() {
     perm(&mut g, P2, "Wall of Omens");
     let c = hand(&mut g, P0, &["Krenko, Mob Boss"])[0];
     assert!(sim_core::cardcode::combo_imp(&g, P0, c) >= 9.0);
-    assert!(sim_core::engine::mana::pay_spell(&mut g, P0, c, 2, "RR", false).unwrap());
+    assert!(sim_core::testkit::parts::pay_spell(&mut g, P0, c, 2, "RR", false).unwrap());
     assert_eq!(g.perm(arena).data.int(DataKey::Frozen), 1, "no haste for the combo's Krenko");
 }
 
@@ -139,7 +139,7 @@ fn a_persons_filter_activation_uses_up_arenas_mana() {
         assert_eq!(hm::tap(&mut g, P0, id, None).unwrap(), None);
     }
     let c = card(&g, "Goblin Lackey");
-    assert_eq!(hm::pay_card_from_pool(&mut g, P0, c, 0, "R"), None);
+    assert_eq!(sim_core::testkit::parts::pay_card_from_pool(&mut g, P0, c, 0, "R"), None);
     assert!(g.haste_cast.is_none(), "the Mountain's {{R}} gave haste");
 }
 
@@ -154,7 +154,7 @@ fn a_persons_automatic_activation_spends_plain_red_before_arenas() {
     assert!(hm::tap_to_pay(&mut g, P0, 0, "WU").unwrap());
     assert!(hm::pay_from_pool(&mut g, P0, 0, "WU").is_none());
     let c = card(&g, "Goblin Lackey");
-    assert_eq!(hm::pay_card_from_pool(&mut g, P0, c, 0, "R"), None);
+    assert_eq!(sim_core::testkit::parts::pay_card_from_pool(&mut g, P0, c, 0, "R"), None);
     assert!(g.haste_cast.is_some(), "the marked {{R}} paid the Signet though a plain {{R}} floated");
 }
 
@@ -165,6 +165,6 @@ fn floating_mana_is_spent_before_a_land_is_tapped() {
     let mut g = board("GU");
     lands(&mut g, P0, "Forest", 2, false);
     g.player_mut(P0).mana.add(Kind::G, 1);
-    assert!(sim_core::engine::mana::pay(&mut g, P0, 1, "", false).unwrap());
+    assert!(sim_core::engine::mana::pay(&mut g, P0, 1, "", false).unwrap().ok());
     assert_eq!(g.player(P0).mana.total(), 0, "a Forest was tapped and the floating {{G}} left to empty");
 }

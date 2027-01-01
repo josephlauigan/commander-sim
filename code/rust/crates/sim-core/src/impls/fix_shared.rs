@@ -311,7 +311,7 @@ fn launcher_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
                 break;
             }
             let cost = launcher_cost(g, p);
-            if !pay(g, p, cost, "", false)? {
+            if !pay(g, p, cost, "", false)?.ok() {
                 break;
             }
             launcher_spent(g, m);
@@ -322,7 +322,7 @@ fn launcher_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         }
     } else if let Some(x) = launcher_victim(g, p, m) {
         let cost = launcher_cost(g, p);
-        if !pay(g, p, cost, "", false)? {
+        if !pay(g, p, cost, "", false)?.ok() {
             return Ok(false);
         }
         launcher_spent(g, m);
@@ -352,7 +352,7 @@ fn person_launch(g: &mut Game, p: PlayerId, m: PermId) -> Res<bool> {
         Target::Perm(x) => Tgt::Perm(x),
     };
     let cost = launcher_cost(g, p);
-    if !pay(g, p, cost, "", false)? {
+    if !pay(g, p, cost, "", false)?.ok() {
         return Ok(false);
     }
     launcher_spent(g, m);
@@ -427,6 +427,9 @@ fn rector_dies(g: &mut Game, src: Src, m: PermId, _cause: Sym) -> Res {
         choices::search(g, p, &pred, 1, "Academy Rector: search for an enchantment", true)?.first().copied()
     } else {
         let candidates: Vec<_> = crate::engine::zones::searchable(g, p).into_iter().filter(|&c| pred(g, c)).collect();
+        if crate::engine::zones::agent_search(g, p, &candidates, 1, "search for an enchantment card", false)? {
+            return Ok(()); // Opposition Agent
+        }
         let picked = crate::engine::zones::max_by(&candidates, |c| crate::engine::tutors::card_worth(g, p, c, false));
         let picked = picked.filter(|&c| crate::engine::zones::take_found(g, p, c));
         crate::engine::tutors::shuffle_library(g, p);
@@ -450,6 +453,10 @@ fn final_parting(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> 
         )?
     } else {
         let mut seen = crate::engine::zones::searchable(g, p);
+        // (two cards of no named quality: both are found, CR 701.19b)
+        if crate::engine::zones::agent_search(g, p, &seen, 2, "search for two cards", true)? {
+            return Ok("gy"); // Opposition Agent
+        }
         let mut found = vec![];
         for _ in 0..2 {
             let Some(c) = crate::engine::zones::max_by(&seen, |c| crate::engine::tutors::card_worth(g, p, c, false))

@@ -142,6 +142,12 @@ pub fn card_types(g: &Game, m: PermId) -> Types {
         x.cd.map_or(Types::CREATURE, |c| g.db.get(c).types)
     };
     let base = if station_met(g, x) { Types::union(base, Types::CREATURE) } else { base }; // an artifact creature
+    let base = if x.token && (x.data.truthy(DataKey::Artifact) || x.ttypes.contains(&"artifact")) {
+        Types::union(base, Types::ARTIFACT)
+    } else {
+        base
+    };
+    let base = if x.token && x.ttypes.contains(&"enchantment") { Types::union(base, Types::ENCHANTMENT) } else { base };
     Types::union(base, also)
 }
 
@@ -166,8 +172,26 @@ pub const ALL_TYPES: [&str; 19] = [
     "druid",
     "spirit",
 ];
-pub const NONCREATURE_TYPES: [&str; 9] =
-    ["aura", "equipment", "vehicle", "saga", "treasure", "food", "clue", "curse", "shrine"];
+pub const NONCREATURE_TYPES: [&str; 18] = [
+    "aura",
+    "equipment",
+    "vehicle",
+    "saga",
+    "treasure",
+    "food",
+    "clue",
+    "curse",
+    "shrine",
+    "artifact",
+    "battle",
+    "creature",
+    "enchantment",
+    "instant",
+    "kindred",
+    "land",
+    "planeswalker",
+    "sorcery",
+];
 
 /// m's subtypes (lower case): printed for Scryfall-built cards, set on tokens by their maker (Python's `subtypes`)
 pub fn subtypes(g: &Game, m: PermId) -> Vec<Sym> {
@@ -240,7 +264,11 @@ pub fn maskwood(g: &Game, p: PlayerId) -> bool {
 
 /// m (a creature) is every creature type: Maskwood Nexus, or Mirror Entity's "all types" this turn
 fn all_creature_types(g: &Game, m: PermId) -> bool {
-    maskwood(g, g.perm(m).owner) || g.perm(m).eot_kw.contains(&"all types")
+    let x = g.perm(m);
+    let changeling = x.cd.is_none()
+        && !x.neutered
+        && matches!(x.data.get(DataKey::Kws), Some(Val::List(kws)) if kws.contains(&Val::Str("changeling")));
+    maskwood(g, x.owner) || x.eot_kw.contains(&"all types") || changeling
 }
 
 /// m has subtype t (Mirror Entity and Maskwood Nexus make creatures every type)
@@ -265,6 +293,9 @@ pub fn colors(g: &Game, m: PermId) -> Colors {
     // colour. Lands (manlands and a land's other face too) keep theirs. Only a game with hooked cards pays for the scan
     if !g.hooks.is_empty() && !is_land_perm(g, m) && leyline(g, x.owner) {
         return Colors::from_letters("WUBRG");
+    }
+    if x.data.truthy(DataKey::Facedown) {
+        return Colors::NONE; // face down it is a colourless creature, whatever the card (CR 708.2a)
     }
     if let Some(c) = x.exc.colors {
         return c;

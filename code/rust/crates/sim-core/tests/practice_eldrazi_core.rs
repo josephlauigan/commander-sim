@@ -129,7 +129,7 @@ fn ulamog_cast_asks_the_target_first_and_has_no_decline() {
         }
     });
     let u = hand(&mut g, P0, &[ULAMOG])[0];
-    cast::cast_card(&mut g, P0, u, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, u, "hand", Ctx::default()).unwrap();
     let asked = h.asked();
     let first = asked.iter().position(|r| r.prompt == ULAMOG_ASK).expect("the person was asked");
     assert_eq!(first, 0, "the target is the first question: {:?}", asked.iter().map(|r| &r.prompt).collect::<Vec<_>>());
@@ -150,7 +150,7 @@ fn ulamog_cast_the_person_may_pick_their_own_permanent() {
         }
     });
     let u = hand(&mut g, P0, &[ULAMOG])[0];
-    cast::cast_card(&mut g, P0, u, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, u, "hand", Ctx::default()).unwrap();
     assert!(!on(&g, own) && on(&g, theirs), "any permanent: the rule does not say 'opponent's'");
 }
 
@@ -169,7 +169,7 @@ fn artisan_the_person_picks_the_card_then_says_yes() {
         }
     });
     let c = hand(&mut g, P0, &[ARTISAN])[0];
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     assert!(h.asked().iter().any(|r| r.prompt == ARTISAN_ASK));
     assert!(has_perm(&g, P0, "Llanowar Elves"), "the person's pick, not the AI's best card");
     assert!(!has_perm(&g, P0, "Lyra Dawnbringer"));
@@ -182,7 +182,7 @@ fn artisan_the_person_may_say_no() {
     g.player_mut(P0).gy.push(a);
     person(&mut g, P0, |r| if r.prompt == ARTISAN_ASK { Answer::Pick(0) } else { Answer::Pick(1) }); // "no"
     let c = hand(&mut g, P0, &[ARTISAN])[0];
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     assert!(!has_perm(&g, P0, "Lyra Dawnbringer"), "'may': the person declined");
     assert!(g.player(P0).gy.contains(&a));
 }
@@ -194,7 +194,7 @@ fn artisan_is_not_asked_without_a_creature_card() {
     g.player_mut(P0).gy.push(a);
     let h = person(&mut g, P0, |_| Answer::Pick(0));
     let c = hand(&mut g, P0, &[ARTISAN])[0];
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     assert!(h.asked().iter().all(|r| r.prompt != ARTISAN_ASK), "no target, no trigger, no question");
 }
 
@@ -346,7 +346,7 @@ fn ulamog_cast_target_rechecked() {
     }));
     g.humans.add(P1, h.clone());
     let u = hand(&mut g, P0, &[ULAMOG])[0];
-    cast::cast_card(&mut g, P0, u, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, u, "hand", Ctx::default()).unwrap();
     assert!(g.player(P1).exile.contains(&sim_core::testkit::card(&g, "Lyra Dawnbringer")), "{:?}", g.log);
     assert!(!on(&g, lyra));
     assert!(on(&g, ring), "nothing else was destroyed: the trigger had lost its target: {:?}", g.log);
@@ -376,7 +376,7 @@ fn person_casts_kozilek_no_prompt_draws_four_item_seen_by_table() {
     let k = hand(&mut g, P0, &[KOZILEK])[0];
     let before = g.player(P0).hand.len();
     let pushes = g.stack_pushes;
-    cast::cast_card(&mut g, P0, k, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, k, "hand", Ctx::default()).unwrap();
     assert_eq!(g.player(P0).hand.len(), before - 1 + 4, "Kozilek left the hand, four cards came in");
     assert!(g.stack_pushes >= pushes + 2, "the trigger and the spell were on the stack");
     assert!(
@@ -472,7 +472,7 @@ fn ulamog_cast_target_phased_out_in_response_does_nothing() {
         })),
     );
     let u = hand(&mut g, P0, &[ULAMOG])[0];
-    cast::cast_card(&mut g, P0, u, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, u, "hand", Ctx::default()).unwrap();
     assert!(g.perm(lyra).phased, "Teferi's Protection phased it out: {:?}", g.log);
     assert!(g.perm(lyra).on_bf, "it was not destroyed");
     assert!(g.player(P1).gy.iter().all(|&c| c != sim_core::testkit::card(&g, "Lyra Dawnbringer")));
@@ -502,7 +502,7 @@ fn ulamog_cast_target_gains_hexproof_in_response_does_nothing() {
         })),
     );
     let u = hand(&mut g, P0, &[ULAMOG])[0];
-    cast::cast_card(&mut g, P0, u, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, u, "hand", Ctx::default()).unwrap();
     assert!(on(&g, lyra), "hexproof: the trigger lost its target: {:?}", g.log);
     assert!(g.player(P1).gy.iter().all(|&c| c != sim_core::testkit::card(&g, "Lyra Dawnbringer")));
     assert!(has_perm(&g, P0, ULAMOG));

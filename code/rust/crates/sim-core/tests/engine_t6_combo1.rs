@@ -54,8 +54,15 @@ fn ready_now(_g: &Game, _p: PlayerId) -> combos::Ready {
 }
 
 fn synthetic(kind: StepKind, keys: fn(&Game, PlayerId) -> Vec<PermId>) -> Combo {
-    let st: &'static [Step] =
-        Box::leak(Box::new([Step { label: "the step", kind, src: no_src, pay: (0, ""), run: yes, keys }]));
+    let st: &'static [Step] = Box::leak(Box::new([Step {
+        label: "the step",
+        kind,
+        src: no_src,
+        pay: (0, ""),
+        run: yes,
+        keys,
+        bill: sim_core::impls::combos::no_bill,
+    }]));
     Combo {
         name: "synthetic",
         groups: &[],
@@ -299,6 +306,9 @@ fn ertai_on_godos_enter_trigger_stops_the_line_at_the_trigger() {
     mountains(&mut g, 6);
     blue_black(&mut g, P1);
     hand(&mut g, P1, &["Ertai Resurrected"]);
+    // Godo itself can't be countered this turn (Veil of Summer), so Ertai's only answer is the trigger: the AI would
+    // otherwise counter the Godo spell, which it now rates as part of a winning line
+    g.player_mut(P0).veil_turn = Some(g.turn_stamp());
     go(&mut g, "Hammer of Nazahn out");
     assert_eq!(g.winner, None);
     assert!(on_bf(&g, P0, "Godo, Bandit Warlord").is_some(), "Godo resolved");
@@ -382,7 +392,8 @@ fn ertai_on_dualcasters_enter_trigger_stops_the_loop() {
     hand(&mut g, P1, &["Ertai Resurrected"]);
     go(&mut g, "Dualcaster Mage + a copy spell");
     assert_eq!(g.winner, None);
-    assert!(on_bf(&g, P0, "Dualcaster Mage").is_some(), "it resolved, its trigger did not");
+    // Ertai answers the winning spell itself: its importance counts the copy spell it is flashed in over
+    assert!(on_bf(&g, P0, "Dualcaster Mage").is_none(), "countered as a spell");
 }
 
 #[test]

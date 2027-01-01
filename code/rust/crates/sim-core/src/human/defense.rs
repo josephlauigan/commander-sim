@@ -14,7 +14,7 @@ use std::cell::Cell;
 
 /// "you may pay": p is asked, and pays from their floating mana and untapped sources. False when they can't or won't.
 pub fn may_pay(g: &mut Game, p: PlayerId, generic: u32, pips: &str, what: &str, prompt: &str) -> Res<bool> {
-    mana::pay_cost_ask(g, p, generic, pips, what, Some(prompt.to_string()))
+    Ok(mana::pay_cost_ask(g, p, generic, pips, what, Some(prompt.to_string()))?.ok())
 }
 
 /// p could pay it (no question, nothing is tapped)
@@ -146,6 +146,10 @@ pub fn cast_free(g: &mut Game, p: PlayerId, c: CardId, owner: Option<PlayerId>) 
     let Some((mut ctx, costs)) = super::triggers_t1::free_cast(g, p, c)? else { return Ok(false) };
     ctx.owner = owner;
     let cast = crate::engine::cast::cast_held(g, p, c, "lib", "exile", ctx, |h| {
+        // (a cost increase is still paid, CR 601.2f, 118.9d)
+        if !crate::engine::cast::pay_free_resolving(h, p, c, "exile")?.ok() {
+            return Ok(false);
+        }
         super::specs::pay_costs(h, p, c, &costs)?;
         crate::glog!(h, "    {} casts {} without paying its mana cost", h.player(p).name, h.db.get(c).name);
         Ok(true)

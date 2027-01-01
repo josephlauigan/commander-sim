@@ -412,7 +412,7 @@ fn run(card: &str, key1: &str, text: &str, m: M) -> Result<Out, String> {
                 g.player_mut(P1).hand.push(c);
                 let mut ctx = if spell { cast::spell_targets(&g, P1, c, None) } else { Ctx::default() };
                 ctx.x = 3; // an X spell (Torment of Hailfire) is cast for three
-                cast::cast_card(&mut g, P1, c, "hand".into(), ctx).map_err(err)?;
+                let _ = cast::cast_card(&mut g, P1, c, "hand".into(), ctx).map_err(err)?;
             }
         }
         M::P0CastSpell | M::P0CastCreature | M::P0CastInstant => {
@@ -427,7 +427,7 @@ fn run(card: &str, key1: &str, text: &str, m: M) -> Result<Out, String> {
             before = snap(&g);
             g.active = Some(P0);
             let ctx = if m == M::P0CastInstant { Ctx { face: Some(P1), ..Ctx::default() } } else { Ctx::default() };
-            cast::cast_card(&mut g, P0, x, "hand".into(), ctx).map_err(err)?;
+            let _ = cast::cast_card(&mut g, P0, x, "hand".into(), ctx).map_err(err)?;
         }
         M::P0Draw => zones::draw(&mut g, P0, 1, false).map_err(err)?,
         M::P0DrawStep => {
@@ -482,7 +482,7 @@ fn run(card: &str, key1: &str, text: &str, m: M) -> Result<Out, String> {
             let n = if m == M::P1CastSpell { "Mind Stone" } else { "Goblin Roughrider" };
             let x = take(&mut g, P1, n);
             g.player_mut(P1).hand.push(x);
-            cast::cast_card(&mut g, P1, x, "hand".into(), Ctx::default()).map_err(err)?;
+            let _ = cast::cast_card(&mut g, P1, x, "hand".into(), Ctx::default()).map_err(err)?;
         }
         M::P1Land | M::P0Land => {
             let p = if m == M::P1Land { P1 } else { P0 };
@@ -517,7 +517,7 @@ fn run(card: &str, key1: &str, text: &str, m: M) -> Result<Out, String> {
             cast_card_of_p0 = Some(bolt);
             before = snap(&g);
             g.active = Some(P0);
-            cast::cast_card(&mut g, P0, bolt, "hand".into(), Ctx::default()).map_err(err)?;
+            let _ = cast::cast_card(&mut g, P0, bolt, "hand".into(), Ctx::default()).map_err(err)?;
         }
         M::HandAbility(k) => {
             g.player_mut(P1).hand.push(c);

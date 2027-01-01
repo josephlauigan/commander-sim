@@ -43,7 +43,7 @@ fn can(g: &Game, generic: u32, pips: &str) -> bool {
 }
 
 fn pays(g: &mut Game, generic: u32, pips: &str) -> bool {
-    pay(g, P0, generic, pips, false).unwrap()
+    pay(g, P0, generic, pips, false).unwrap().ok()
 }
 
 fn land(g: &mut Game, name: &str) -> PermId {

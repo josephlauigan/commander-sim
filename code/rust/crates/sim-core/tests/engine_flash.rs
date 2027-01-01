@@ -20,7 +20,7 @@ fn game() -> Game {
 
 fn cast_free(g: &mut Game, p: PlayerId, name: &str) -> CardId {
     let c = hand(g, p, &[name])[0];
-    cast::cast_card(g, p, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(g, p, c, "hand", Ctx::default()).unwrap();
     c
 }
 
@@ -61,7 +61,7 @@ fn scouts_warning_covers_only_the_next_creature_card() {
     cast_free(&mut g, P0, "Scout's Warning");
     assert!(legal::instant_speed(&g, P0, crea));
     assert!(!legal::instant_speed(&g, P0, sorc), "creature cards only");
-    cast::cast_card(&mut g, P0, crea, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, crea, "hand", Ctx::default()).unwrap();
     let c2 = take(&mut g, P0, "Aven Fisher");
     assert!(!legal::instant_speed(&g, P0, c2), "the grant is spent");
 }

@@ -114,7 +114,7 @@ fn jin_gitaxias_copy_for_a_person_offers_to_keep_the_original_target() {
     let log =
         person(&mut g, |r| if r.prompt.starts_with("The copy of Terror") { Some(text(r, "Birds")) } else { None });
     let ctx = sim_core::state::Ctx { target: Some(elves), ..Default::default() };
-    cast::cast_card(&mut g, P0, terror, "hand".into(), ctx).unwrap();
+    let _ = cast::cast_card(&mut g, P0, terror, "hand".into(), ctx).unwrap();
     let l = dump(&log);
     let q = l.lines().find(|x| x.contains("The copy of Terror")).unwrap_or_else(|| panic!("no copy question: {l}"));
     assert!(q.contains("keep the same target (Llanowar Elves"), "the original's target is offered: {q}");
@@ -135,7 +135,7 @@ fn jin_gitaxias_copy_for_a_person_can_keep_the_same_target() {
     // Decline at the copy's question is the "keep the same target" choice
     person(&mut g, |r| if r.prompt.starts_with("The copy of Terror") { Some(Answer::Decline) } else { None });
     let ctx = sim_core::state::Ctx { target: Some(elves), ..Default::default() };
-    cast::cast_card(&mut g, P0, terror, "hand".into(), ctx).unwrap();
+    let _ = cast::cast_card(&mut g, P0, terror, "hand".into(), ctx).unwrap();
     assert!(!g.perm(elves).on_bf, "the copy kept the target");
     assert!(g.perm(birds).on_bf, "the other creature was never chosen");
 }

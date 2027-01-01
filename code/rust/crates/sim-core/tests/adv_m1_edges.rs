@@ -1,11 +1,12 @@
 //! Independent M1 adversarial positions. Failing assertions state Oracle-required outcomes.
 mod play_common;
 use play_common::*;
-use sim_core::engine::{cast, control, mana, removal, turn, zones};
+use sim_core::engine::{cast, control, removal, turn, zones};
 use sim_core::hooks::Registry;
 use sim_core::ids::CardId;
 use sim_core::impls::{combos, mikaeus_recursion as mr, sheoldred};
 use sim_core::state::Ctx;
+use sim_core::testkit::parts;
 use std::sync::Arc;
 
 const NM: &str = "Recurring Nightmare";
@@ -31,8 +32,8 @@ fn gy(g: &mut Game, p: PlayerId, name: &str) -> CardId {
 fn feign(g: &mut Game, m: PermId) {
     let c = hand(g, P0, &[FEIGN])[0];
     lands(g, P0, "Swamp", 1, false);
-    let (n, pips) = mana::cost_of(g, P0, c);
-    assert!(mana::pay_spell(g, P0, c, n, &pips, false).unwrap());
+    let (n, pips) = parts::cost_of(g, P0, c);
+    assert!(parts::pay_spell(g, P0, c, n, &pips, false).unwrap());
     assert!(cast::cast_card(g, P0, c, "hand", Ctx { target: Some(m), ..Default::default() }).unwrap());
 }
 
@@ -58,7 +59,7 @@ fn feign_ai_must_pay_noncreature_spell_tax() {
     perm(&mut g, P1, "Thalia, Guardian of Thraben");
     let c = hand(&mut g, P0, &[FEIGN])[0];
     lands(&mut g, P0, "Swamp", 1, false);
-    assert_eq!(mana::cost_of(&g, P0, c), (1, "B".to_string()));
+    assert_eq!(parts::cost_of(&g, P0, c), (1, "B".to_string()));
     assert!(!mr::feign_protect(&mut g, P0, m, "destroy").unwrap(), "one Swamp cannot pay {{1}}{{B}}");
     assert!(g.player(P0).hand.contains(&c));
     assert!(!g.perm(m).eot_kw.contains(&mr::FEIGN_KW));
@@ -171,7 +172,7 @@ fn two_feign_grants_survive_one_countered_dies_trigger() {
     // Two players can legally cast their own copy on the same creature. These grant two separate triggered abilities.
     let c = hand(&mut g, P1, &[FEIGN])[0];
     lands(&mut g, P1, "Swamp", 1, false);
-    assert!(mana::pay_spell(&mut g, P1, c, 0, "B", false).unwrap());
+    assert!(parts::pay_spell(&mut g, P1, c, 0, "B", false).unwrap());
     assert!(cast::cast_card(&mut g, P1, c, "hand", Ctx { target: Some(m), ..Default::default() }).unwrap());
     hand(&mut g, P1, &["Tishana's Tidebinder"]);
     lands(&mut g, P1, "Island", 3, false);

@@ -112,7 +112,7 @@ fn oboro_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !can_pay(g, p, cost, "", false) {
         return Ok(false);
     }
-    if !pay(g, p, cost, "", false)? {
+    if !pay(g, p, cost, "", false)?.ok() {
         return Ok(false);
     }
     // the cost: return a land you control to its owner's hand
@@ -256,7 +256,7 @@ fn can_tap(g: &Game, m: PermId) -> bool {
 /// the tapped lands to untap for "{X},{T}: untap X target lands": the X best ones, and X, chosen to maximise the mana
 /// they make less the ability's cost; None unless that nets at least {2} and p can pay it. `creature`: the cost is
 /// reduced by Training Grounds / Biomancer's Familiar (Magus), `false` for the artifact.
-fn candelabra_plan(g: &Game, p: PlayerId, creature: bool) -> Option<Vec<PermId>> {
+fn candelabra_plan(g: &Game, p: PlayerId, src: PermId, creature: bool) -> Option<Vec<PermId>> {
     let mut tapped: Vec<(u32, PermId)> =
         g.player(p).lands.iter().copied().filter(|&l| g.perm(l).tapped).map(|l| (land_yield(g, p, l), l)).collect();
     tapped.sort_by_key(|x| std::cmp::Reverse(x.0));
@@ -266,7 +266,8 @@ fn candelabra_plan(g: &Game, p: PlayerId, creature: bool) -> Option<Vec<PermId>>
         let x = i as u32 + 1;
         let cost = if creature { creature_ability_cost(g, p, x) } else { x };
         let net = sum - cost as i64;
-        if net >= 2 && can_pay(g, p, cost, "", false) && best.is_none_or(|(_, n)| net > n) {
+        if net >= 2 && crate::engine::mana::can_pay_tapping(g, p, &[src], cost, "") && best.is_none_or(|(_, n)| net > n)
+        {
             best = Some((x, net));
         }
     }
@@ -278,7 +279,7 @@ fn candelabra_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -
         return Ok(vec![]);
     }
     let creature = g.is_creature(src);
-    let Some(ls) = candelabra_plan(g, p, creature) else { return Ok(vec![]) };
+    let Some(ls) = candelabra_plan(g, p, src, creature) else { return Ok(vec![]) };
     Ok(vec![ability(2.2, "untap lands (Candelabra)", src, candelabra_go, ls.len() as i64)])
 }
 
@@ -290,13 +291,13 @@ fn candelabra_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> 
     if owner(g, src) != p || !can_tap(g, src) {
         return Ok(false);
     }
-    let Some(ls) = candelabra_plan(g, p, creature).filter(|l| l.len() as i64 == arg) else { return Ok(false) };
+    let Some(ls) = candelabra_plan(g, p, src, creature).filter(|l| l.len() as i64 == arg) else { return Ok(false) };
     let cost = if creature {
         creature_ability_cost(g, p, ls.len() as u32)
     } else {
         crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, ls.len() as u32, 0)
     };
-    if !pay(g, p, cost, "", false)? {
+    if !crate::engine::reserve::pay_tapping(g, p, &[src], cost, "")? {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true; // the cost
@@ -366,7 +367,7 @@ fn untap_value(g: &Game, p: PlayerId, m: PermId) -> i64 {
     let name = &*g.db.get(c).name;
     if matches!(name, "Candelabra of Tawnos" | "Magus of the Candelabra") {
         let creature = g.is_creature(m);
-        return candelabra_plan(g, p, creature).map_or(0, |ls| {
+        return candelabra_plan(g, p, m, creature).map_or(0, |ls| {
             let sum: i64 = ls.iter().map(|&l| land_yield(g, p, l) as i64).sum();
             let n = ls.len() as u32;
             sum - if creature { creature_ability_cost(g, p, n) } else { n } as i64
@@ -385,7 +386,7 @@ fn speaker_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> R
         return Ok(vec![]);
     }
     let cost = creature_ability_cost(g, p, 1);
-    if !can_pay(g, p, cost, "", false) {
+    if !crate::engine::mana::can_pay_tapping(g, p, &[src], cost, "") {
         return Ok(vec![]);
     }
     // chain onto a tapped Candelabra / Magus / mana rock when that nets more than the best land
@@ -423,7 +424,7 @@ fn speaker_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         None if !land_on(g, p, PermId(arg as _)) => return Ok(false),
         _ => {}
     }
-    if !pay(g, p, cost, "", false)? {
+    if !crate::engine::reserve::pay_tapping(g, p, &[src], cost, "")? {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;
@@ -508,8 +509,8 @@ fn vibrance_hand(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Re
         return Ok(o);
     }
     // the full cast ({3}{R}{R}) is the engine's own; evoke is for when that is out of reach
-    let (fg, fp) = crate::engine::mana::cost_of(g, p, c);
-    if can_pay_price(g, p, c, fg, &fp, false) {
+    let price = crate::engine::mana::cost_of(g, p, c);
+    if can_pay_price(g, p, c, &price, false) {
         return Ok(o);
     }
     let plan = |u: f64, l: &str, mode: i64| Opt {
@@ -517,7 +518,11 @@ fn vibrance_hand(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Re
         label: l.into(),
         act: Some(Action::Plan { f: vibrance_evoke, arg: mode }),
     };
-    if can_pay_spell(g, p, c, 0, "RR", false) {
+    let evoke = |g: &Game, pips: &str| {
+        let n_cost = crate::engine::mana::cost_of_mode(g, p, c, 0, pips); // the evoke cost with the cost increases
+        can_pay_spell(g, p, c, &n_cost, false)
+    };
+    if evoke(g, "RR") {
         let kill = g
             .opps(p)
             .flat_map(|q| g.player(q).perms.clone())
@@ -529,7 +534,7 @@ fn vibrance_hand(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Re
             o.push(plan(if lethal { 6.0 } else { kill - 0.5 }, "evoke Vibrance ({R}{R}: 3 damage)", 1));
         }
     }
-    if can_pay_spell(g, p, c, 0, "GG", false) && vibrance_land_wanted(g, p) {
+    if evoke(g, "GG") && vibrance_land_wanted(g, p) {
         o.push(plan(2.6, "evoke Vibrance ({G}{G}: land, 2 life)", 2));
     }
     Ok(o)
@@ -538,15 +543,18 @@ fn vibrance_hand(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Re
 fn vibrance_evoke(g: &mut Game, p: PlayerId, mode: i64) -> Res<bool> {
     let Some(c) = g.db.id("Vibrance") else { return Ok(false) };
     let pips = if mode == 2 { "GG" } else { "RR" };
-    let Some(i) = g.player(p).hand.iter().position(|&x| x == c) else { return Ok(false) };
-    if !can_pay_spell(g, p, c, 0, pips, false) {
+    if !g.player(p).hand.contains(&c) {
         return Ok(false);
     }
-    g.player_mut(p).hand.remove(i);
-    if !pay_spell(g, p, c, 0, pips, false)? {
-        g.player_mut(p).hand.push(c); // unpaid: the card stays in hand
+    let n_cost = crate::engine::mana::cost_of_mode(g, p, c, 0, pips);
+    if !can_pay_spell(g, p, c, &n_cost, false) {
         return Ok(false);
     }
+    if !pay_spell(g, p, c, &n_cost, false)?.checked() {
+        return Ok(false);
+    }
+    // (the payment may have exiled another card of the hand, a Spirit Guide: found again)
+    crate::impls::partials::remove_card(&mut g.player_mut(p).hand, c);
     g.player_mut(p).spells_this_turn += 1;
     crate::glog!(g, "  {} evokes Vibrance ({})", g.player(p).name, pips);
     let Some((who, _)) = crate::engine::stack::cast_window(g, p, c, "hand", crate::state::Ctx::default(), 3.0, vec![])?

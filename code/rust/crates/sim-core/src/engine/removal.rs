@@ -213,8 +213,8 @@ pub fn x_extra(g: &Game, p: PlayerId, c: CardId, m: PermId) -> Option<(u32, Stri
 }
 
 fn x_payable(g: &Game, p: PlayerId, c: CardId, more: u32, syms: &str) -> bool {
-    let (gn, pips) = crate::engine::cast::price_with(g, p, c, more, syms);
-    crate::engine::mana::can_pay_price(g, p, c, gn, &pips, false)
+    let cost = crate::engine::cast::price_with(g, p, c, more, syms);
+    crate::engine::mana::can_pay_price(g, p, c, &cost, false)
 }
 
 /// what aiming c at m adds to its mana cost (for `cast::price_with`): the {X} that target's mana value asks, or
@@ -756,7 +756,13 @@ pub fn apply_removal_rest(g: &mut Game, actor: Option<PlayerId>, m: PermId, kind
         }
         if let Some(n) = t.int(Tag::Rtok) {
             let color = if sname.contains("Reality") { "" } else { "G" };
-            make_tokens(g, owner, Tokens { color: Some(Colors::from_letters(color)), ..Tokens::new(1, n) })?;
+            let types = match sname.as_str() {
+                "Pongify" => vec!["ape"],
+                "Generous Gift" => vec!["elephant"],
+                "Beast Within" => vec!["beast"],
+                _ => vec![],
+            };
+            make_tokens(g, owner, Tokens { types, color: Some(Colors::from_letters(color)), ..Tokens::new(1, n) })?;
         }
         if let Some(a) = actor {
             if t.has(Tag::Losemv) {
@@ -974,7 +980,7 @@ pub fn apply_wipe(g: &mut Game, p: PlayerId, kind: Sym, card: Option<CardId>, ct
     Ok(())
 }
 
-fn apply_wipe_inner(g: &mut Game, p: PlayerId, kind: Sym, card: Option<CardId>, ctx: &Ctx) -> Res {
+fn apply_wipe_inner(g: &mut Game, p: PlayerId, kind: Sym, _card: Option<CardId>, ctx: &Ctx) -> Res {
     crate::glog!(g, "    board wipe resolves ({})", kind);
     if crate::impls::sweepers::is_kind(kind) {
         return crate::impls::sweepers::resolve(g, p, kind, ctx);
@@ -994,21 +1000,6 @@ fn apply_wipe_inner(g: &mut Game, p: PlayerId, kind: Sym, card: Option<CardId>, 
         _ => g.players.iter().filter(|q| q.alive).map(|q| q.id).collect(),
     };
     let deluge_x = ctx.deluge_x;
-    if kind == "minus" && card.is_some_and(|c| g.db.get(c).tag(Tag::Deluge)) {
-        let x = match ctx.deluge_x {
-            Some(x) => x, // practice mode: the person chose X
-            None => {
-                let xs: Vec<i32> = g
-                    .opps(p)
-                    .flat_map(|q| g.player(q).perms.iter().copied())
-                    .filter(|&m| g.is_creature(m))
-                    .map(|m| etgh(g, m))
-                    .collect();
-                xs.iter().copied().max().unwrap_or(1).min(10) // Toxic Deluge: pay X life
-            }
-        };
-        lose_life(g, p, x, Some(p), "other", None)?;
-    }
     let modes: Vec<Sym> = if matches!(kind, "farewell" | "austere2") {
         let m = if crate::human::is_human(g, p) {
             crate::human::choices::wipe_modes(g, p, kind)?

@@ -59,6 +59,10 @@ pub fn cipher_encode(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> &'stati
 /// without paying its mana cost." Called by `cardcode::combat_damage_cards` for each creature that connects. An
 /// encoded card must still be in exile (its owner's); the AI always casts the copy.
 pub fn cipher_hit(g: &mut Game, p: PlayerId, a: PermId) -> Res {
+    // the copy is cast as the trigger resolves: not past an opponent's Teferi, Time Raveler
+    if !crate::impls::line_check::instant_speed_ok(g, p) {
+        return Ok(());
+    }
     let Some(Val::List(list)) = g.perm(a).data.get(DataKey::Cipher) else { return Ok(()) };
     let cards: Vec<CardId> = list
         .iter()
@@ -182,6 +186,12 @@ pub const ZILORTHA: &str = "Zilortha, Apex of Ikoria";
 /// Invasion of Ikoria's back face, cast from exile without paying its mana cost: a legendary 8/8 Dinosaur with reach
 /// (the card's own keywords). The card's permanent is made a creature (`DataKey::Anim`) under Zilortha's name.
 fn zilortha_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
+    if crate::engine::cast::ai_wastes_free_cast(g, p, c) {
+        return Ok(()); // it stays in exile
+    }
+    if !crate::engine::cast::pay_free_resolving(g, p, c, "exile")?.ok() {
+        return Ok(());
+    }
     let ex = &mut g.player_mut(p).exile;
     let Some(i) = ex.iter().rposition(|&x| x == c) else { return Ok(()) };
     ex.remove(i);
@@ -348,12 +358,12 @@ fn mandate_defend(
     if unblocked < life && (unblocked < 10 || 2 * unblocked < life) {
         return Ok(());
     }
-    let (gn, pips) = crate::engine::mana::cost_of(g, d, c);
-    if !crate::engine::mana::can_pay_price(g, d, c, gn, &pips, false) {
+    let cost = crate::engine::mana::cost_of(g, d, c);
+    if !crate::engine::mana::can_pay_price(g, d, c, &cost, false) {
         return Ok(());
     }
     let pay = |h: &mut Game| {
-        let paid = crate::engine::mana::pay_price(h, d, c, gn, &pips, false)?;
+        let paid = crate::engine::mana::pay_price(h, d, c, &cost, false)?.ok();
         if paid {
             crate::glog!(h, "  {} casts {MANDATE} ({unblocked} damage coming)", h.player(d).name);
         }
@@ -444,7 +454,7 @@ fn innkeeper_level_up(g: &mut Game, src: PermId, p: PlayerId, level: i64) -> Res
     {
         return Ok(false);
     }
-    if !crate::engine::mana::pay(g, p, generic, "G", false)? {
+    if !crate::engine::mana::pay(g, p, generic, "G", false)?.ok() {
         return Ok(false);
     }
     if crate::engine::stack::ability_window(g, p, Some(src), &format!("level {level}"), None, None)? && live(g, src) {

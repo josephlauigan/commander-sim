@@ -301,7 +301,7 @@ fn lili_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
             None => return Ok(false),
         }
     };
-    if !pay(g, p, 5, "B", false)? {
+    if !pay(g, p, 5, "B", false)?.ok() {
         return Ok(false);
     }
     g.perm_mut(src).data.set(DataKey::Exhausted, Val::Bool(true));
@@ -353,8 +353,8 @@ fn stairwell_pending(g: &Game, p: PlayerId) -> bool {
     g.player(p).perms.iter().any(|&m| live(g, m) && &*g.perm(m).name == STAIRWELL)
         || g.player(p).hand.iter().any(|&c| {
             name_is(g, c, STAIRWELL) && g.registry.get(c).and_then(|i| i.prio).is_some_and(|f| f(g, p, c) > 0) && {
-                let (gn, pips) = cost_of(g, p, c);
-                can_pay_price(g, p, c, gn, &pips, false)
+                let cost = cost_of(g, p, c);
+                can_pay_price(g, p, c, &cost, false)
             }
         })
 }
@@ -564,8 +564,8 @@ fn unmarked_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) ->
     if crate::ai::is_main(crate::ai::hand_key(g, p)) || is_human(g, p) || post.is_none() || !sorcery_time(g, p) {
         return Ok(vec![]);
     }
-    let (gn, cp) = cost_of(g, p, c);
-    if !can_pay_price(g, p, c, gn, &cp, false) || !castable(g, p, c, "hand") || !unmarked_wanted(g, p, c) {
+    let cost = cost_of(g, p, c);
+    if !can_pay_price(g, p, c, &cost, false) || !castable(g, p, c, "hand") || !unmarked_wanted(g, p, c) {
         return Ok(vec![]);
     }
     let Some((pick, _)) = unmarked_pick(g, p) else { return Ok(vec![]) };
@@ -574,11 +574,11 @@ fn unmarked_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) ->
 
 fn unmarked_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    let (gn, cp) = cost_of(g, p, c);
-    if !g.player(p).hand.contains(&c) || !can_pay_price(g, p, c, gn, &cp, false) {
+    let price = cost_of(g, p, c);
+    if !g.player(p).hand.contains(&c) || !can_pay_price(g, p, c, &price, false) {
         return Ok(false);
     }
-    if !pay_price(g, p, c, gn, &cp, false)? {
+    if !pay_price(g, p, c, &price, false)?.ok() {
         return Ok(false);
     }
     cast_card(g, p, c, intern("hand"), Ctx::default())?;
@@ -612,6 +612,11 @@ fn unmarked_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym
             note_pick(g, p, c);
         }
         cards_to_gy(g, p, found)?;
+        return Ok("gy");
+    }
+    let legal: Vec<CardId> =
+        crate::engine::zones::searchable(g, p).into_iter().filter(|&c| !g.db.get(c).tag(Tag::Leg)).collect();
+    if crate::engine::zones::agent_search(g, p, &legal, 1, "search for a nonlegendary card", false)? {
         return Ok("gy");
     }
     let Some((pick, _)) = unmarked_pick(g, p) else {

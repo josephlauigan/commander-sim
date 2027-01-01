@@ -571,6 +571,7 @@ fn an_equip_step_can_be_copied_by_a_camera_and_responded_to() {
         pay: (5, ""),
         run: attach_helm,
         keys: sim_core::impls::combos::no_keys,
+        bill: sim_core::impls::combos::no_bill,
     };
     static STEPS: [sim_core::impls::combos::Step; 1] = [STEP];
     let cmb = sim_core::impls::combos::Combo {
@@ -780,6 +781,7 @@ const QUIET: &[(&str, &str)] = &[
     ("Scourge of Valkas", "{R}: +1/+0 has nothing to choose"),
     ("Kefka, Court Mage // Kefka, Ruler of Ruin", "the opponents (AIs here) choose what they sacrifice"),
     ("Siege-Gang Commander", "asks the target, the Goblin only when several: see its own test"),
+    ("Ranger-Captain of Eos", "sacrifice it: no noncreature spells, nothing to choose"),
 ];
 
 #[test]

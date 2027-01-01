@@ -4,8 +4,9 @@
 
 mod play_common;
 use play_common::*;
-use sim_core::engine::{mana as emana, zones};
+use sim_core::engine::zones;
 use sim_core::human::{human::human_main, mana};
+use sim_core::testkit::parts;
 
 /// more lands of every colour, all tapped for mana into the pool
 fn fund(g: &mut Game, p: PlayerId, each: usize) {
@@ -68,7 +69,7 @@ fn a_recast_pays_that_commanders_tax_and_each_returns_to_the_zone() {
     assert!(g.player(P0).cmd_in_zone && g.player(P0).cmd2_in_zone);
     assert!(!g.player(P0).gy.contains(&tymna) && !g.player(P0).gy.contains(&kraum));
     // the recasts cost the base plus 2 for each earlier cast of that commander only
-    let (t0, k0) = (emana::cost_of(&g, P0, tymna), emana::cost_of(&g, P0, kraum));
+    let (t0, k0) = (parts::cost_of(&g, P0, tymna), parts::cost_of(&g, P0, kraum));
     assert_eq!(t0.0, 3, "Tymna {{1}}{{W}}{{B}} + 2");
     assert_eq!(k0.0, 2, "Thrasios {{{{G}}}}{{{{U}}}} generic 0 + 2 (Thrasios's own cast is its first: tax 2)");
     // pay for Thrasios's recast; Tymna stays in the zone and keeps her own tax

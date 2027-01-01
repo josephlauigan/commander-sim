@@ -218,9 +218,8 @@ fn oracle_covers(g: &Game, p: PlayerId, n: usize, library: usize) -> bool {
         return false;
     }
     let Some(o) = g.db.id("Thassa's Oracle").filter(|c| g.player(p).hand.contains(c)) else { return false };
-    let d = g.db.get(o);
     crate::engine::cast::castable(g, p, o, "hand")
-        && crate::engine::mana::can_pay_spell(g, p, o, d.generic, &d.pips, false)
+        && crate::engine::mana::can_pay_spell(g, p, o, &crate::engine::mana::cost_of(g, p, o), false)
         && library - n <= crate::impls::combos::oracle_devotion(g, p) + 2
 }
 

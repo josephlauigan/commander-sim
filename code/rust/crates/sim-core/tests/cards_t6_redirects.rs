@@ -121,7 +121,7 @@ fn ricochet_trap_hard_cast_costs_four_without_a_blue_spell() {
 // ======================================================== Untimely Malfunction
 fn cast_free(g: &mut Game, p: PlayerId, name: &str, ctx: sim_core::state::Ctx) {
     let c = hand(g, p, &[name])[0];
-    sim_core::engine::cast::cast_card(g, p, c, "hand", ctx).unwrap();
+    let _ = sim_core::engine::cast::cast_card(g, p, c, "hand", ctx).unwrap();
 }
 
 #[test]

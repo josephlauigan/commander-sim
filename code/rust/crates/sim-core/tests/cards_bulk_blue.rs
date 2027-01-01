@@ -18,7 +18,7 @@ fn game() -> Game {
 
 fn cast_spell(g: &mut Game, p: PlayerId, name: &str, ctx: Ctx) -> CardId {
     let c = hand(g, p, &[name])[0];
-    cast::cast_card(g, p, c, "hand", ctx).unwrap();
+    let _ = cast::cast_card(g, p, c, "hand", ctx).unwrap();
     c
 }
 
@@ -499,7 +499,7 @@ fn retrieve_the_esper_makes_a_robot_and_flashback_adds_counters() {
     assert!(in_gy(&g, P0, "Retrieve the Esper"));
     // flashback from the graveyard: 5/5, then exiled
     let c = card(&g, "Retrieve the Esper");
-    cast::cast_card(&mut g, P0, c, "gy", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "gy", Ctx::default()).unwrap();
     assert_eq!(g.player(P0).perms.len(), 2);
     let r2 = g.player(P0).perms[1];
     assert_eq!((values::epow(&g, r2), values::etgh(&g, r2)), (5, 5));
@@ -570,7 +570,7 @@ fn sleight_of_hand_keeps_the_better_of_two_and_bottoms_the_other() {
     let c = hand(&mut g, P0, &["Sleight of Hand"])[0];
     let n = g.player(P0).library.len();
     let h = hand_len(&g, P0);
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     assert_eq!(hand_len(&g, P0), h - 1 + 1, "the spell left, the better card came");
     assert!(g.player(P0).hand.contains(&good), "the better card");
     assert_eq!(g.player(P0).library.len(), n - 1);

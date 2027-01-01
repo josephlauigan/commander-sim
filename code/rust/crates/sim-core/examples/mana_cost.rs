@@ -67,7 +67,7 @@ fn run(g: &Game, label: &str) {
     let copy = time("copy (taken off)", &|| black_box(g.clone()).players.len() as i64);
     let paid = time("copy + pay {3}{G}", &|| {
         let mut c = black_box(g.clone());
-        pay(&mut c, P0, 3, "G", false).unwrap() as i64
+        pay(&mut c, P0, 3, "G", false).unwrap().ok() as i64
     });
     println!("{label:6} {:22} {:8.1} ns", "pay {3}{G}", paid - copy);
 }

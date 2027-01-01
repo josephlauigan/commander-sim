@@ -544,7 +544,7 @@ fn a_copy_of_karn_is_not_karn() {
     let mut g = tbl();
     perm(&mut g, P1, KARN);
     let mirror = hand(&mut g, P0, &["Cursed Mirror"])[0];
-    cast_card(&mut g, P0, mirror, "hand", Ctx::default()).unwrap();
+    let _ = cast_card(&mut g, P0, mirror, "hand", Ctx::default()).unwrap();
     let copy = g.player(P0).perms.iter().copied().find(|&m| g.perm(m).phys == Some(mirror)).expect("the copy");
     assert_eq!(&*g.perm(copy).name, KARN);
     assert_eq!(reenter_bonus(&g, P0, copy, false), None, "a copy of Karn is not Karn");

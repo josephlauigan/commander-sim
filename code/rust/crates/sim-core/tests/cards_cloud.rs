@@ -7,6 +7,7 @@ use sim_core::hooks::{Call, Event, Opt};
 use sim_core::ids::{CardId, PermId, PlayerId};
 use sim_core::impls::cloud;
 use sim_core::state::{Ctx, Game};
+use sim_core::testkit::parts;
 use sim_core::testkit::*;
 
 const P0: PlayerId = PlayerId(0);
@@ -458,7 +459,7 @@ fn cid_makes_equipment_cheaper_and_flies_on_your_turn() {
     let mut g = game();
     let cid = perm(&mut g, P0, "Cid, Freeflier Pilot");
     let sw = card(&g, "Sword of Kaldra");
-    let (generic, _) = sim_core::engine::mana::cost_of(&g, P0, sw);
+    let (generic, _) = parts::cost_of(&g, P0, sw);
     assert_eq!(generic, 3, "Sword of Kaldra costs {{1}} less");
     assert!(sim_core::dsl::has_kw(&g, cid, "flying"), "my turn");
     g.active = Some(P1);
@@ -559,7 +560,7 @@ fn unfinished_business_returns_cloud_with_two_equipment() {
         g.player_mut(P0).gy.push(c);
     }
     let c: CardId = hand(&mut g, P0, &["Unfinished Business"])[0];
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     let cl = on_bf(&g, P0, "Cloud, Midgar Mercenary").expect("Cloud is back");
     assert_eq!(cloud::equipment_on(&g, cl).len(), 2, "up to two Equipment");
     assert!(in_gy(&g, P0, "Unfinished Business"));

@@ -10,9 +10,9 @@ use sim_core::ai;
 use sim_core::ai::act::perform;
 use sim_core::engine::cast::{cast_card, castable};
 use sim_core::engine::combat::{self, attack_limits, attack_restrictions};
-use sim_core::engine::mana::cost_of;
 use sim_core::engine::repl;
 use sim_core::state::{Ctx, Step};
+use sim_core::testkit::parts::cost_of;
 
 const DECK: &str = "trostani_retired";
 const OPP: &str = "seph";

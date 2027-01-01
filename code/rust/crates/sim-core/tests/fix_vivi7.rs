@@ -169,7 +169,7 @@ fn a_board_of_many_draw_sources_is_asked_about_at_any_library_size() {
 
 // ------------------------------------------------------------------ D2, D9: a payment or damage
 fn can(g: &Game, name: &str, pips: &str) -> bool {
-    mana::can_pay_spell(g, P, card(g, name), 0, pips, false)
+    sim_core::testkit::parts::can_pay_spell(g, P, card(g, name), 0, pips, false)
 }
 
 /// p at `life` with one `land` and a colour identity of everything

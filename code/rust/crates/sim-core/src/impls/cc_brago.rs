@@ -20,9 +20,10 @@ use crate::cards::Colors;
 use crate::engine::cast::{cast_card, castable};
 use crate::engine::mana::{Source, can_pay_price, cost_of, mana_units, pay_price};
 use crate::engine::pool::Kind;
+use crate::engine::reserve::Later;
 use crate::flow::Res;
 use crate::ids::{CardId, PermId, PlayerId};
-use crate::impls::combos::{Combo, Ready, Step, StepKind, draws_freely, no_src};
+use crate::impls::combos::{Combo, Ready, Step, StepKind, draws_freely, no_src, spell_bill};
 use crate::impls::line_check::{self as check};
 use crate::state::{Ctx, Game};
 
@@ -59,10 +60,6 @@ fn castable_held(g: &Game, p: PlayerId, name: &str) -> Option<CardId> {
     held(g, p, name).filter(|&c| castable(g, p, c, "hand"))
 }
 
-fn lands(g: &Game, p: PlayerId) -> u32 {
-    g.player(p).lands.len() as u32
-}
-
 /// how p gets Agent of Treachery: the permanent, the card in hand, or the library (dug for with a drawer)
 enum Finish {
     Board(PermId),
@@ -93,12 +90,12 @@ fn finish_keys(f: &Finish) -> Vec<PermId> {
 
 /// the spell that starts the line: paid for and cast as any spell (it can be countered); true if it resolved
 fn cast_start(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
-    let (gn, pips) = cost_of(g, p, c);
-    if !g.player(p).hand.contains(&c) || !castable(g, p, c, "hand") || !can_pay_price(g, p, c, gn, &pips, false) {
+    let cost = cost_of(g, p, c);
+    if !g.player(p).hand.contains(&c) || !castable(g, p, c, "hand") || !can_pay_price(g, p, c, &cost, false) {
         return Ok(false);
     }
     g.combo_spell = true;
-    let pay = |h: &mut Game| pay_price(h, p, c, gn, &pips, false);
+    let pay = |h: &mut Game| pay_price(h, p, c, &cost, false).map(|paid| paid.ok());
     let r = crate::engine::cast::cast_held(g, p, c, "hand", "hand", Ctx::default(), pay);
     g.combo_spell = false;
     Ok(r?.resolved())
@@ -128,6 +125,7 @@ fn get_agent(g: &mut Game, p: PlayerId) -> Res<bool> {
         return Ok(false);
     }
     g.combo_spell = true;
+    crate::engine::cast::put_mana_record(g, (g.db.get(c).cmc, true)); // the loop's mana pays for it
     let r = cast_card(g, p, c, "hand", Ctx::default());
     g.combo_spell = false;
     Ok(r? && mine(g, p, AGENT).is_some())
@@ -140,6 +138,7 @@ const AGENT_STEP: Step = Step {
     pay: (0, ""),
     run: get_agent,
     keys: crate::impls::combos::no_keys,
+    bill: crate::impls::combos::no_bill,
 };
 
 // ------------------------------------------------------------------ Peregrine Drake + Archaeomancer + Ghostly Flicker
@@ -151,8 +150,13 @@ pub fn flicker_ready(g: &Game, p: PlayerId) -> Ready {
         return (false, vec![], vec![]);
     };
     // Archaeomancer's trigger returns the Flicker, cast again and again
-    let again = check::graveyard_works(g, p) && check::recasts(g, p, f, "hand");
-    if lands(g, p) < 4 || !again || !check::enters_work(g, p, true) {
+    // (each round untaps five lands at most and Flicker takes three: what is over pays a tax on it)
+    let made = check::land_yield(g, p, 5);
+    let spare = made.saturating_sub(4);
+    let again = check::graveyard_works(g, p)
+        && check::recasts(g, p, f, "hand")
+        && check::loop_tax(g, p, f, false).is_some_and(|t| t <= spare);
+    if made < 4 || !again || !check::enters_work(g, p, true) {
         return (false, vec![], vec![]);
     }
     let Some(fin) = finish(g, p) else { return (false, vec![], vec![]) };
@@ -178,6 +182,7 @@ pub const FLICKER_STEPS: &[Step] = &[
         pay: (0, ""),
         run: flicker_cast,
         keys: crate::impls::combos::no_keys,
+        bill: bill_flicker,
     },
     AGENT_STEP,
     Step {
@@ -187,6 +192,7 @@ pub const FLICKER_STEPS: &[Step] = &[
         pay: (0, ""),
         run: crate::impls::combos::done,
         keys: flicker_keys,
+        bill: crate::impls::combos::no_bill,
     },
 ];
 
@@ -196,14 +202,14 @@ pub const FLICKER_STEPS: &[Step] = &[
 /// resolves first and blinks the mana creature, so a Ghostly Flicker aimed at it too finds a new object: it untaps once
 /// per loop like the others (Cloud of Faeries with Flicker loses one)
 fn kitten_pick(g: &Game, p: PlayerId) -> Option<(PermId, CardId)> {
-    let n = lands(g, p).min(5);
     let mut best: Option<(i32, PermId, CardId)> = None;
-    for (mana_name, untap) in [(DRAKE, n), (FAERIES, n.min(2))] {
+    for (mana_name, lands) in [(DRAKE, 5), (FAERIES, 2)] {
         let Some(m) = mine(g, p, mana_name) else { continue };
+        let untap = check::land_yield(g, p, lands);
         for spell in [CLOUDSHIFT, BLINK, FLICKER] {
             let Some(c) = castable_held(g, p, spell) else { continue };
-            let (gn, pips) = cost_of(g, p, c);
-            let cost = (gn as usize + pips.len()) as i32;
+            let cost = cost_of(g, p, c);
+            let cost = (cost.generic() as usize + cost.pips().len()) as i32;
             let net = untap as i32 - cost;
             if net > 0 && best.is_none_or(|b| net > b.0) {
                 best = Some((net, m, c));
@@ -219,7 +225,11 @@ fn kitten_ready(g: &Game, p: PlayerId) -> Ready {
         return (false, vec![], vec![]);
     };
     // (Archaeomancer takes the flicker spell back from the graveyard)
-    if !check::graveyard_works(g, p) || !check::recasts(g, p, c, "hand") || !check::enters_work(g, p, true) {
+    if !check::graveyard_works(g, p)
+        || !check::recasts(g, p, c, "hand")
+        || check::loop_tax(g, p, c, false).is_none() // (`kitten_pick` priced it)
+        || !check::enters_work(g, p, true)
+    {
         return (false, vec![], vec![]);
     }
     let Some(fin) = finish(g, p) else { return (false, vec![], vec![]) };
@@ -245,6 +255,7 @@ const KITTEN_STEPS: &[Step] = &[
         pay: (0, ""),
         run: kitten_cast,
         keys: crate::impls::combos::no_keys,
+        bill: bill_kitten,
     },
     AGENT_STEP,
     Step {
@@ -254,6 +265,7 @@ const KITTEN_STEPS: &[Step] = &[
         pay: (0, ""),
         run: crate::impls::combos::done,
         keys: kitten_keys,
+        bill: crate::impls::combos::no_bill,
     },
 ];
 
@@ -360,3 +372,12 @@ pub static COMBOS: [Combo; 1] = [Combo {
     steps: KITTEN_STEPS,
     takes: None,
 }];
+
+// what each step's casts will cost (`Step::bill`)
+fn bill_kitten(g: &Game, p: PlayerId) -> Vec<Later> {
+    spell_bill(g, p, kitten_pick(g, p).map(|x| x.1))
+}
+
+fn bill_flicker(g: &Game, p: PlayerId) -> Vec<Later> {
+    spell_bill(g, p, held(g, p, FLICKER))
+}

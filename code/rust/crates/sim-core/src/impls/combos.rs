@@ -10,16 +10,16 @@
 
 use crate::ai::hand_key; // --- phase4-hand-off
 use crate::ai::plans::DRAIN_PAYOFFS;
+use crate::ai::prereq;
 use crate::cards::{CardDb, Colors};
 use crate::engine::cast::{cast_allowed, castable};
+use crate::engine::cost::Cost;
 use crate::engine::hooks::hooked;
 use crate::engine::life::{check_state, lose_life, prevents_damage};
-use crate::engine::mana::{
-    can_pay, can_pay_price, can_pay_with_rituals, cost_of, cost_of_x, pay, pay_price, seq_cost_x,
-}; // --- ai-fix: C
-use crate::engine::mana::{can_pay_spell, pay_spell};
+use crate::engine::mana::{can_pay, can_pay_price, can_pay_with_rituals, cost_of, cost_of_x, pay, pay_price}; // --- ai-fix: C
 use crate::engine::removal::legal_targets;
 use crate::engine::repl;
+use crate::engine::reserve::{self, Later};
 use crate::engine::stack::{ability_run_w, ability_window, trigger_window};
 use crate::engine::tutors::card_worth;
 use crate::engine::values::{has, pval, stopped, untargetable};
@@ -28,6 +28,7 @@ use crate::flow::Res;
 use crate::hooks::{Action, Event, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::impls::line_check::{self as check, Takes, TakesFn};
+use crate::rng::Rng;
 use crate::state::{Ctx, DataKey, Game, Step as TurnStep, Val};
 use crate::tag::Tag;
 use std::cell::RefCell;
@@ -95,6 +96,29 @@ pub struct Step {
     pub run: fn(&mut Game, PlayerId) -> Res<bool>,
     /// Permanent: what opponents may answer, looked up after `run`
     pub keys: fn(&Game, PlayerId) -> Vec<PermId>,
+    /// what `run` will pay, in order (only what no later step's bill names), read from the position before the step:
+    /// the payments before it leave this payable (`reserve::keeping`). `pay` is not repeated here
+    pub bill: fn(&Game, PlayerId) -> Vec<Later>,
+}
+
+impl Step {
+    pub const fn billed(self, bill: fn(&Game, PlayerId) -> Vec<Later>) -> Step {
+        Step { bill, ..self }
+    }
+}
+
+pub fn no_bill(_g: &Game, _p: PlayerId) -> Vec<Later> {
+    vec![]
+}
+
+/// the bill of a step that casts `c` from p's hand (nothing when it is not there to be cast)
+pub fn spell_bill(g: &Game, p: PlayerId, c: Option<CardId>) -> Vec<Later> {
+    // a card still to be cast: in hand, or a commander in the command zone
+    let pl = g.player(p);
+    c.filter(|&c| pl.hand.contains(&c) || (pl.is_commander(c) && pl.cmd_zone_of(c)))
+        .map(|c| Later::spell(c, &cost_of(g, p, c)))
+        .into_iter()
+        .collect()
 }
 
 pub fn no_src(_g: &Game, _p: PlayerId) -> Option<PermId> {
@@ -289,7 +313,7 @@ pub static BASE: [Combo; 14] = [
         takes: Some(staff_takes),
     },
     Combo {
-        name: "Karn, the Great Creator + Mycosynth Lattice",
+        name: KARN_LOCK,
         groups: &[&["Karn, the Great Creator"], &["Mycosynth Lattice"]],
         ready: karn,
         mana: (0, ""),
@@ -712,7 +736,7 @@ pub(crate) fn paid_by_colourless(g: &Game, p: PlayerId, cards: impl Iterator<Ite
         crate::engine::mana::mana_units(g, p, false).iter().map(|u| (u.cols, u.amt)).collect();
     let mut asked: Vec<(usize, CardId, Vec<char>)> = cards
         .map(|c| {
-            let pips: Vec<char> = cost_of(g, p, c).1.chars().filter(|&x| "WUBRG".contains(x)).collect();
+            let pips: Vec<char> = cost_of(g, p, c).pips().chars().filter(|&x| "WUBRG".contains(x)).collect();
             (pips.len(), c, pips)
         })
         .collect();
@@ -738,15 +762,15 @@ pub(crate) fn paid_by_colourless(g: &Game, p: PlayerId, cards: impl Iterator<Ite
 }
 
 fn can_pay_cost(g: &Game, p: PlayerId, c: CardId) -> bool {
-    let (gn, pips) = cost_of(g, p, c);
-    can_pay_price(g, p, c, gn, &pips, false)
+    let cost = cost_of(g, p, c);
+    can_pay_price(g, p, c, &cost, false)
 }
 
 fn aluren_free(g: &Game, p: PlayerId, c: CardId) -> bool {
     g.db.get(c).creature && g.db.get(c).cmc <= 3 && on_bf(g, p, "Aluren").is_some()
 }
 
-fn combo_cost(g: &Game, p: PlayerId, c: CardId, x: u32) -> (u32, String) {
+fn combo_cost(g: &Game, p: PlayerId, c: CardId, x: u32) -> Cost {
     if aluren_free(g, p, c) {
         crate::engine::mana::cost_of_free(g, p, c)
     } else if x > 0 {
@@ -756,24 +780,17 @@ fn combo_cost(g: &Game, p: PlayerId, c: CardId, x: u32) -> (u32, String) {
     }
 }
 
-/// combos.mana_need: the loop's own mana plus the pieces still to cast, in order, at what the engine will charge for them
-/// (`seq_cost_x`: taxes such as Thorn of Amethyst, Defense Grid and Damping Sphere included), X included: a piece with
-/// an `xcost` is priced at that X through the cost pipeline (a reducer takes its {1} off the generic part that includes X)
-pub fn mana_need(g: &Game, p: PlayerId, cmb: &Combo, casts: &[CardId]) -> (u32, String) {
-    if !casts.iter().any(|&c| aluren_free(g, p, c)) {
-        let xs: Vec<_> = casts.iter().map(|&c| (c, cmb.x_for(name_of(g, c)) as i32)).collect();
-        let (gn, pips) = seq_cost_x(g, p, &xs);
-        return (cmb.mana.0 + gn, format!("{}{pips}", cmb.mana.1));
-    }
-    let sphere = g.players.iter().any(|q| check::bf(g, q.id, "Damping Sphere").is_some());
-    let (mut gn, mut pips) = (cmb.mana.0, cmb.mana.1.to_string());
+/// the line's pieces still to cast, in order, each at what the engine will charge for it after the ones before it (taxes
+/// such as Thorn of Amethyst, Defense Grid and Damping Sphere included), X included: a piece with an `xcost` is priced
+/// at that X through the cost pipeline (a reducer takes its {1} off the generic part that includes X)
+pub(crate) fn cast_costs(g: &Game, p: PlayerId, cmb: &Combo, casts: &[CardId]) -> Vec<(CardId, Cost)> {
+    let sphere = casts.len() > 1 && g.players.iter().any(|q| check::bf(g, q.id, "Damping Sphere").is_some());
     let mut copy = None;
+    let mut out = vec![];
     for (i, &c) in casts.iter().enumerate() {
         let now = copy.as_ref().unwrap_or(g);
-        let (n, cs) = combo_cost(now, p, c, cmb.x_for(name_of(g, c)));
-        gn += n;
-        pips.push_str(&cs);
-        if sphere && i + 1 < casts.len() {
+        out.push((c, combo_cost(now, p, c, cmb.x_for(name_of(g, c)))));
+        if sphere && i + 1 < casts.len() && !g.db.get(c).land {
             let next = copy.get_or_insert_with(|| g.clone());
             let st = next.turn_stamp();
             match &mut next.player_mut(p).turn_casts {
@@ -782,7 +799,41 @@ pub fn mana_need(g: &Game, p: PlayerId, cmb: &Combo, casts: &[CardId]) -> (u32, 
             }
         }
     }
+    out
+}
+
+/// combos.mana_need: the loop's own mana plus the pieces still to cast (`cast_costs`), as one sum
+pub fn mana_need(g: &Game, p: PlayerId, cmb: &Combo, casts: &[CardId]) -> (u32, String) {
+    let (mut gn, mut pips) = (cmb.mana.0, cmb.mana.1.to_string());
+    for (_, cost) in cast_costs(g, p, cmb, casts) {
+        gn += cost.generic();
+        pips.push_str(cost.pips());
+    }
     (gn, pips)
+}
+
+/// what line `cmb` pays, one cost after another: its pieces, then its own mana (`attempt_run`). A line with steps pays
+/// its own mana first, then what its steps bill
+pub(crate) fn line_parts(g: &Game, p: PlayerId, cmb: &Combo, casts: &[CardId]) -> Vec<Later> {
+    let (gn, pips) = cmb.mana;
+    let own = (gn > 0 || !pips.is_empty()).then(|| Later::ability(gn, pips));
+    if !cmb.steps.is_empty() {
+        return own.into_iter().chain(in_place(g, bill_from(g, p, cmb, 0))).collect();
+    }
+    cast_costs(g, p, cmb, casts).iter().map(|(c, cost)| Later::spell(*c, cost)).chain(own).collect()
+}
+
+/// what the steps of `cmb` from the `n`th on pay, each step's own cost before what its `run` pays
+fn bill_from(g: &Game, p: PlayerId, cmb: &Combo, n: usize) -> Vec<Later> {
+    let mut out = vec![];
+    for st in cmb.steps.iter().skip(n) {
+        let (cg, cp) = st.pay;
+        if cg > 0 || !cp.is_empty() {
+            out.push(Later::ability(cg, cp));
+        }
+        out.extend((st.bill)(g, p));
+    }
+    out
 }
 
 /// the combo and its mana (the loop's own and the pieces' still to cast) can be paid for
@@ -800,7 +851,137 @@ fn affordable(g: &Game, p: PlayerId, cmb: &Combo, casts: &[CardId]) -> bool {
 /// again and again (traced: Kraum/Tymna's Thassa's Oracle under Void Winnower, Rograkh/Silas's Tainted Pact under
 /// Rule of Law).
 fn playable(g: &Game, p: PlayerId, cmb: &Combo, casts: &[CardId]) -> bool {
-    affordable(g, p, cmb, casts) && (!crate::ai::t6_stops::on() || casts_castable(g, p, casts))
+    affordable(g, p, cmb, casts)
+        && (!crate::ai::t6_stops::on() || casts_castable(g, p, casts))
+        && (g.line_trial == Some(cmb.name) || !casts_restricted(g) || runs_through(g, p, cmb))
+}
+
+/// something on the battlefield changes what a spell costs or whether it may be cast: what the line's later casts meet
+/// is not what its first one does
+fn casts_restricted(g: &Game) -> bool {
+    g.hooks.iter().any(|&m| {
+        let x = g.perm(m);
+        x.on_bf
+            && !x.phased
+            && !x.neutered
+            && x.cd.and_then(|c| g.registry.get(c)).is_some_and(|i| {
+                [Event::Cost, Event::MinCost, Event::CanCast, Event::CastCounter].into_iter().any(|e| i.handles(e))
+            })
+    })
+}
+
+/// the most engine steps a line's trial may take
+const TRIAL_WORK: u64 = 20_000;
+
+/// the digs and what each may be looking for: the trial puts them on top, one list at a time
+const DIGS: [(&str, &[&[&str]]); 1] = [(
+    "Ad Nauseam into a win",
+    &[
+        &["Thassa's Oracle", "Demonic Consultation", "Tainted Pact"],
+        &["Thassa's Oracle", "Underworld Breach", "Lion's Eye Diamond", "Brain Freeze"],
+    ],
+)];
+
+/// the lines whose steps hang on cards p cannot know (a mill, a flip): one shuffle is no answer to them. Their known
+/// costs are priced, and the chance is left to the line's own odds
+const CHANCE: [&str; 2] = ["Brain Freeze", "Dack Fayden"];
+
+/// how many cards on top of p's library p knows: put there, kept by a scry, or seen (Bolas's Citadel and the like show
+/// the top card, Sensei's Divining Top the top three)
+fn known_run(g: &Game, p: PlayerId) -> usize {
+    let pl = g.player(p);
+    let top_three = pl.perms.iter().any(|&m| {
+        let x = g.perm(m);
+        !x.phased && x.cd.is_some_and(|c| &*g.db.get(c).name == "Sensei's Divining Top")
+    });
+    let seen = if top_three { 3 } else { usize::from(crate::human::legal::top_visible(g, p)) };
+    let put = crate::engine::tutors::known_top(g, p);
+    let known = |(i, c): &(usize, &CardId)| *i < seen || put.contains(c) || pl.scried.contains(c);
+    pl.library.iter().rev().enumerate().take_while(known).count()
+}
+
+/// Line `cmb` run from here on a copy of the game in which nobody else acts: is every cost of it paid and every cast of
+/// it allowed (taxes, Damping Sphere's count of the casts before, one spell a turn)? Nothing hidden is read: the
+/// opponents' hands and libraries are Islands in the copy, p's library is shuffled but for the cards p knows, and a dig
+/// finds what it looks for. A person's trial pays as the person does, from the pool
+fn runs_through(g: &Game, p: PlayerId, cmb: &Combo) -> bool {
+    let Some(i) = all().iter().position(|c| c.name == cmb.name) else { return true };
+    if CHANCE.iter().any(|x| cmb.name.contains(x)) {
+        return reserve::payable(g, p, &line_parts(g, p, cmb, &[]));
+    }
+    let tops = DIGS.iter().find(|x| x.0 == cmb.name).map_or(&[&[] as &[&str]][..], |x| x.1);
+    let seed = (u64::from(g.player(p).turns) << 32) | g.player(p).library.len() as u64;
+    tops.iter().any(|top| {
+        let mut t = unopposed(g, p);
+        t.line_trial = Some(cmb.name);
+        t.rng = Rng::from_u64(seed);
+        let kept = known_run(g, p);
+        let mut library = std::mem::take(&mut t.player_mut(p).library);
+        let known = library.split_off(library.len() - kept);
+        t.rng.shuffle(&mut library);
+        library.extend(known);
+        for name in top.iter().rev() {
+            if let Some(at) = library.iter().position(|&c| name_of(&t, c) == *name) {
+                let c = library.remove(at);
+                library.push(c);
+            }
+        }
+        t.player_mut(p).library = library;
+        let count = |t: &Game, stat| t.player(p).stats.get(stat).copied().unwrap_or(0);
+        let (went, stops) = (count(&t, "combo_attempt"), count(&t, "combo_stopped"));
+        matches!(reserve::counted(|| attempt(&mut t, p, i as i64)), Ok(true))
+            && count(&t, "combo_attempt") > went
+            && count(&t, "combo_stopped") == stops
+    })
+}
+
+fn first_choice(r: &crate::control::Request) -> crate::control::Answer {
+    use crate::control::Answer;
+    if r.kind == "priority" {
+        return Answer::Action(serde_json::json!({"do": "pass"}));
+    }
+    if r.choices.is_empty() { Answer::Yes } else { Answer::Pick(0) }
+}
+
+/// a copy of the game played for p alone: nobody else takes priority, and the opponents' hands and libraries are
+/// Islands (their sizes kept)
+fn unopposed(g: &Game, p: PlayerId) -> Game {
+    let mut t = g.clone();
+    t.log = None;
+    t.audit = None;
+    t.humans = crate::control::Humans::none();
+    if crate::human::is_human(g, p) {
+        // the person plays it out as a person (their pool pays), taking the first choice of each question
+        t.humans.add(p, std::sync::Arc::new(crate::human::script::ScriptHuman::from_fn(first_choice)));
+    }
+    t.in_search = true;
+    t.plan_for = Some(p);
+    t.board_cap = None;
+    t.work_cap = t.work + TRIAL_WORK;
+    if let Some(island) = t.db.id("Island") {
+        for q in t.opps(p).collect::<Vec<_>>() {
+            let pl = t.player_mut(q);
+            pl.hand.fill(island);
+            pl.library.fill(island);
+        }
+    }
+    t
+}
+
+/// the costs `parts`, read from the position as it is, each at its price in its place: under Damping Sphere a spell
+/// costs {1} more for every spell of the plan cast before it
+fn in_place(g: &Game, mut parts: Vec<Later>) -> Vec<Later> {
+    if check::damping(g) == 0 {
+        return parts;
+    }
+    let mut before = 0;
+    for part in &mut parts {
+        if let Later::Spell { cost, .. } = part {
+            *cost = cost.plus(before, ""); // an increase: applied before any minimum (601.2f)
+            before += 1;
+        }
+    }
+    parts
 }
 
 fn casts_castable(g: &Game, p: PlayerId, casts: &[CardId]) -> bool {
@@ -863,9 +1044,12 @@ fn cast_rituals_for(g: &mut Game, p: PlayerId, cmb: &Combo, casts: &[CardId]) ->
             return Ok((true, cast));
         }
         let skip = line_cards(g, p, cmb, casts);
-        let Some(&r) = crate::engine::mana::rituals_in_hand(g, p, &skip).first() else { return Ok((false, cast)) };
+        let rituals = crate::engine::mana::rituals_in_hand(g, p, &skip);
+        let Some(&r) = rituals.first() else { return Ok((false, cast)) };
         crate::glog!(g, "    {} casts {} for {}", g.player(p).name, name_of(g, r), cmb.name);
-        if !crate::ai::brain::do_cast(g, p, r, None)? {
+        // the ritual's own payment leaves what it, with the rituals after it, is to pay for
+        let rest = reserve::ritual_rest(g, p, r, &rituals[1..], &line_parts(g, p, cmb, casts));
+        if !reserve::keeping(g, p, rest, |g| crate::ai::brain::do_cast(g, p, r, None))? {
             return Ok((false, cast));
         }
         cast = true;
@@ -901,7 +1085,8 @@ pub fn attempt(g: &mut Game, p: PlayerId, i: i64) -> Res<bool> {
     // the protection step is Tier 6's, or a plan deck's opt-in (`knobs.protect_before_go`): `go_rules = all` does not
     // widen it (Q-J3)
     // --- stage4: a plan deck may opt in to the protection step alone (`knobs.protect_before_go`)
-    let protects = t6 || crate::ai::plan_data::protect_before_go(g, p);
+    // (a trial run of the line has nobody to protect it from: a protection spell cast in it would change its prices)
+    let protects = g.line_trial.is_none() && (t6 || crate::ai::plan_data::protect_before_go(g, p));
     // --- cali-c4: the win-attempt flag (`t6_going`) follows the table's go rules: Tier 6, or every seat in Cali
     let go = crate::impls::t6_plans::go_rules(g, p);
     if !protects && !go {
@@ -911,17 +1096,24 @@ pub fn attempt(g: &mut Game, p: PlayerId, i: i64) -> Res<bool> {
     // table answers with everything it has
     if protects {
         let cmb = all()[i as usize];
-        let (ok, _, casts) = (cmb.ready)(g, p);
+        let (ok, keys, casts) = (cmb.ready)(g, p);
         let turns = g.player(p).turns;
         if ok && playable(g, p, cmb, &casts) && g.player(p).combo_turn != Some((turns, cmb.name)) {
             let need = mana_need(g, p, cmb, &casts);
+            // what the protection has to leave: the line's costs, and what a Sisay line's plan still fetches and casts
+            let mut parts = line_parts(g, p, cmb, &casts);
+            parts.extend(crate::impls::t6_combos_t6::plan_bill(g, p, cmb.name));
+            // the line's pieces: one that makes mana (a Bloom Tender that must still be able to tap) is left
+            // untapped by the protection where that can be done
+            let mut pieces = keys;
+            pieces.extend(cmb.steps.iter().flat_map(|s| (s.keys)(g, p)));
             if t6 {
-                crate::ai::t6_table::protect_before_go(g, p, need)?;
+                crate::ai::t6_table::protect_line(g, p, need, parts, pieces)?;
             } else {
                 // --- stage4: the opt-in deck's step: Silence also against a single answer when it holds no Orim's Chant,
                 // and only if the line is still playable and priced right with the protection spell counted as cast
                 let reprice = |g: &Game, c: CardId| line_after_cast(g, p, cmb, c);
-                crate::ai::t6_table::protect_before_go_opt_in(g, p, need, &reprice)?;
+                crate::ai::t6_table::protect_line_opt_in(g, p, need, parts, pieces, &reprice)?;
             }
         }
     }
@@ -1014,8 +1206,14 @@ fn attempt_run(g: &mut Game, p: PlayerId, i: i64) -> Res<bool> {
         // the last pieces are cast normally: they can be countered. They cost what any cast costs (taxes included)
         // (a piece with an X is priced at it: the check and the payment are one price, as `mana_need` counted it)
         let x = cmb.x_for(name_of(g, c));
-        let (gn, pips) = combo_cost(g, p, c, x);
-        if !g.player(p).hand.contains(&c) || !castable(g, p, c, "hand") || !can_pay_price(g, p, c, gn, &pips, false) {
+        let cost = combo_cost(g, p, c, x);
+        // what is paid after this piece, read from the position as it is now
+        let mut rest = line_parts(g, p, cmb, &casts[i..]);
+        let now = Later::spell(c, &cost);
+        if !rest.is_empty() {
+            rest.remove(0);
+        }
+        if !g.player(p).hand.contains(&c) || !castable(g, p, c, "hand") || !can_pay_price(g, p, c, &cost, false) {
             if i > 0 {
                 crate::glog!(g, "    ...{} fizzles ({} is gone)", cmb.name, name_of(g, c));
                 g.player_mut(p).stat("combo_stopped", 1);
@@ -1025,12 +1223,32 @@ fn attempt_run(g: &mut Game, p: PlayerId, i: i64) -> Res<bool> {
         }
         g.combo_spell = true;
         let chosen = Ctx { x: (x / g.db.get(c).xcount.max(1)) as i32, ..Ctx::default() }; // `x` is the mana spent on X
-        let pay = |h: &mut Game| pay_price(h, p, c, gn, &pips, false);
-        let r = crate::engine::cast::cast_held(g, p, c, "hand", "hand", chosen, pay);
+        let pay = |h: &mut Game| {
+            let life = crate::engine::mana::price_life(h, p, c, &cost);
+            // a payment after which the line's later costs can still be paid
+            if !reserve::pay_part(h, p, &now, &rest)?.ok() {
+                return Ok(false);
+            }
+            if life > 0 {
+                let spent = crate::engine::cast::take_mana_record(h, p);
+                crate::engine::life::lose_life(h, p, life, Some(p), "life", None)?;
+                crate::engine::cast::put_mana_record(h, spent);
+            }
+            Ok(true)
+        };
+        let r = reserve::keeping(g, p, rest.clone(), |g| {
+            crate::engine::cast::cast_held(g, p, c, "hand", "hand", chosen, pay)
+        });
         g.combo_spell = false;
         let r = r?;
         if !r.was_cast() {
-            return Ok(i > 0); // not cast (forbidden, or it would kill p): nothing was paid, the state is as it was
+            // not cast (forbidden, unpayable with the rest of the line, or it would kill p): nothing was paid
+            if i > 0 {
+                crate::glog!(g, "    ...{} fizzles ({} is gone)", cmb.name, name_of(g, c));
+                g.player_mut(p).stat("combo_stopped", 1);
+                crate::t6stats::combo_stop(g, p, cmb.name, "fizzled");
+            }
+            return Ok(i > 0); // something already happened: the turn state changed
         }
         if !r.resolved() {
             crate::glog!(g, "    ...{} is countered: {} stopped", name_of(g, c), cmb.name);
@@ -1041,10 +1259,9 @@ fn attempt_run(g: &mut Game, p: PlayerId, i: i64) -> Res<bool> {
         }
     }
     let (gn, pips) = cmb.mana;
-    if gn > 0 || !pips.is_empty() {
-        if !pay(g, p, gn, pips, false)? {
-            return Ok(false);
-        }
+    // (the casts above were paid one at a time, and may have spent what the line's own cost needed)
+    if (gn > 0 || !pips.is_empty()) && !pay(g, p, gn, pips, false)?.ok() {
+        return Ok(out_of_mana(g, p, cmb));
     }
     // the Power Artifact route is read again once the table has had its window: the Aura still on that Monolith, the
     // Monolith still p's and not locked (the Rings route is not)
@@ -1091,36 +1308,48 @@ fn finish_line(g: &mut Game, p: PlayerId, cmb: &Combo, takes: Option<Takes>) -> 
     r
 }
 
+/// the line's own mana is not there: it stops, and that is a change to the turn (the line was gone for)
+fn out_of_mana(g: &mut Game, p: PlayerId, cmb: &Combo) -> bool {
+    crate::glog!(g, "    ...{} fizzles (its mana is gone)", cmb.name);
+    g.player_mut(p).stat("combo_stopped", 1);
+    crate::t6stats::combo_stop(g, p, cmb.name, "fizzled");
+    true
+}
+
 fn run_line(g: &mut Game, p: PlayerId, cmb: &Combo, takes: Option<Takes>) -> Res<bool> {
     g.window_passed.clear(); // a new line: everyone is asked again
     let (gn, pips) = cmb.mana;
-    if gn > 0 || !pips.is_empty() {
-        if !pay(g, p, gn, pips, false)? {
-            return Ok(false);
-        }
+    let later = in_place(g, bill_from(g, p, cmb, 0));
+    if (gn > 0 || !pips.is_empty()) && !reserve::keeping(g, p, later, |g| pay(g, p, gn, pips, false))?.ok() {
+        return Ok(out_of_mana(g, p, cmb)); // none of its steps happens
     }
     let mut earlier: Option<CardId> = None; // --- t6-stops: the last answer an earlier step met
     for (n, st) in cmb.steps.iter().enumerate() {
         earlier = g.last_counter.or(earlier);
         g.last_counter = None;
+        // held while the step runs: what it pays after its first cost, and what the steps after it pay
+        let own = (st.bill)(g, p);
+        let n_own = own.len();
+        let priced = in_place(g, own.into_iter().chain(bill_from(g, p, cmb, n + 1)).collect());
+        let (own, after) = priced.split_at(n_own);
+        let rest: Vec<Later> = own.iter().skip(1).chain(after).cloned().collect();
         let ok = match st.kind {
-            StepKind::Spell | StepKind::Engine => (st.run)(g, p)?,
+            StepKind::Spell | StepKind::Engine => reserve::keeping(g, p, rest, |g| (st.run)(g, p))?,
             StepKind::Trigger | StepKind::Ability | StepKind::Equip => {
                 let (cg, cp) = st.pay;
-                if !can_pay(g, p, cg, cp, false) {
+                let all: Vec<Later> = priced.clone();
+                if !can_pay(g, p, cg, cp, false)
+                    || ((cg > 0 || !cp.is_empty())
+                        && !reserve::keeping(g, p, all, |g| pay(g, p, cg, cp, false))?.checked())
+                {
                     false
                 } else {
-                    if cg > 0 || !cp.is_empty() {
-                        if !pay(g, p, cg, cp, false)? {
-                            return Ok(false);
-                        }
-                    }
                     let src = (st.src)(g, p);
                     if st.kind == StepKind::Equip {
                         // model-gaps-a4: the equip is on the stack as a copyable ability (Camera, Rings)
                         let mut ran = false;
                         let resolved = ability_run_w(g, p, src, None, st.label, Some(6.0), None, 0.0, |g, _| {
-                            ran = (st.run)(g, p)?;
+                            ran = reserve::keeping(g, p, rest.clone(), |g| (st.run)(g, p))?;
                             Ok(())
                         })?;
                         resolved && ran
@@ -1130,12 +1359,12 @@ fn run_line(g: &mut Game, p: PlayerId, cmb: &Combo, takes: Option<Takes>) -> Res
                         } else {
                             ability_window(g, p, src, st.label, Some(6.0), None)?
                         };
-                        if resolved && !g.over { (st.run)(g, p)? } else { resolved }
+                        if resolved && !g.over { reserve::keeping(g, p, rest, |g| (st.run)(g, p))? } else { resolved }
                     }
                 }
             }
             StepKind::Permanent => {
-                if !(st.run)(g, p)? {
+                if !reserve::keeping(g, p, rest, |g| (st.run)(g, p))? {
                     false
                 } else {
                     let keys: Vec<PermId> = (st.keys)(g, p).into_iter().filter(|&k| g.perm(k).on_bf).collect();
@@ -1201,12 +1430,20 @@ pub(crate) fn interrupted(g: &mut Game, p: PlayerId, keys: &[PermId]) -> Res<boo
                 .into_iter()
                 .filter(|m| keys.contains(m))
                 .collect();
-            if tg.is_empty() || !can_pay_cost(g, q, c) {
+            // Wear // Tear: the half that hits this target, or both (CR 702.102), with that way's cost
+            let split = &*d.name == crate::impls::split::WEAR_TEAR;
+            if tg.is_empty() || !split && !can_pay_cost(g, q, c) {
                 continue;
             }
-            let (gn, pips) = cost_of(g, q, c);
-            let ctx = Ctx { target: Some(tg[0]), ..Ctx::default() };
-            let pay = |h: &mut Game| pay_price(h, q, c, gn, &pips, false);
+            let mut ctx = Ctx { target: Some(tg[0]), ..Ctx::default() };
+            let cost = if split {
+                let pays = |g: &Game, way: &Cost| crate::engine::mana::can_pay_spell(g, q, c, way, false);
+                let Some(way) = crate::impls::split::ai_prepare(g, q, c, tg[0], &mut ctx, &pays) else { continue };
+                way
+            } else {
+                cost_of(g, q, c)
+            };
+            let pay = |h: &mut Game| pay_price(h, q, c, &cost, false).map(|paid| paid.ok());
             if !crate::engine::cast::cast_held(g, q, c, "hand", "hand", ctx, pay)?.was_cast() {
                 continue;
             }
@@ -1220,10 +1457,10 @@ pub(crate) fn interrupted(g: &mut Game, p: PlayerId, keys: &[PermId]) -> Res<boo
         // Tishana's Tidebinder / Siren Stormtamer style: counter the activated ability
         for c in g.player(q).hand.clone() {
             if name_of(g, c) == "Tishana's Tidebinder"
-                && can_pay_spell(g, q, c, 2, "U", false)
+                && crate::engine::mana::can_pay_cast(g, q, c, 2, "U")
                 && castable(g, q, c, "hand")
             {
-                if !pay_spell(g, q, c, 2, "U", false)? {
+                if !crate::engine::mana::pay_cast(g, q, c, 2, "U")?.checked() {
                     return Ok(false);
                 }
                 let hand = &mut g.player_mut(q).hand;
@@ -1260,6 +1497,77 @@ fn castable_any(g: &Game, q: PlayerId) -> bool {
     }
 }
 
+/// whether p would go for a line now
+enum Offer {
+    No,
+    /// ready, but the Tier 6 go rules say wait: the table can still stop it (or the plan slot says wait)
+    Held,
+    /// `value`: what going for it is worth (`line_value`); `casts`: it casts a spell, so it can be countered
+    Go {
+        value: f64,
+        casts: bool,
+    },
+}
+
+/// the names of p's cards in hand and on the battlefield, built once: the same test as `has_piece` for every combo
+/// which lines name a card p holds (hand, or a permanent not phased out): `all()`'s index by piece name, built once
+/// (the planner asks this at every node: hashing every name of every line against what is held was a fifth of a cEDH
+/// pod's time)
+#[doc(hidden)]
+pub fn touched_lines(g: &Game, p: PlayerId) -> Vec<bool> {
+    static BY_PIECE: std::sync::OnceLock<HashMap<&'static str, Vec<usize>>> = std::sync::OnceLock::new();
+    let by_piece = BY_PIECE.get_or_init(|| {
+        let mut m: HashMap<&'static str, Vec<usize>> = HashMap::new();
+        for (i, cmb) in all().iter().enumerate() {
+            for &n in cmb.groups.iter().flat_map(|grp| grp.iter()) {
+                m.entry(n).or_default().push(i);
+            }
+        }
+        m
+    });
+    let pl = g.player(p);
+    let out = pl.perms.iter().filter(|&&m| !g.perm(m).phased).filter_map(|&m| g.perm(m).cd);
+    let mut touched = vec![false; all().len()];
+    for c in pl.hand.iter().copied().chain(out) {
+        for &i in by_piece.get(name_of(g, c)).into_iter().flatten() {
+            touched[i] = true;
+        }
+    }
+    touched
+}
+
+/// the one test of "p would go for this line now", read by `combo_options` and `ready_line`
+fn offer(g: &Game, p: PlayerId, cmb: &Combo, touched: bool, read: Option<(Ready, Option<Takes>)>) -> Offer {
+    // a line that starts from the command zone or the library (Godo) has no piece in hand to gate on: ask `ready`
+    if !touched && (cmb.steps.is_empty() || !(cmb.ready)(g, p).0) {
+        return Offer::No;
+    }
+    if g.player(p).combo_turn == Some((g.player(p).turns, cmb.name)) {
+        return Offer::No; // already gone for this turn: `attempt_run` refuses a second try
+    }
+    let ((ok, _, casts), takes) = read.unwrap_or_else(|| ready_and_takes(g, p, cmb));
+    if !ok || !playable(g, p, cmb, &casts) {
+        return Offer::No;
+    }
+    if crate::impls::t6_plans::go_rules(g, p) && !crate::ai::t6_table::go_ok(g, p, cmb.name) {
+        return Offer::Held;
+    }
+    match line_value(g, p, cmb, &casts, takes) {
+        Some(value) => Offer::Go { value, casts: !casts.is_empty() },
+        None => Offer::No,
+    }
+}
+
+/// a catalogued line p is about to attempt (`combo_options` would offer it now), so protection is used first
+pub fn ready_line(g: &Game, p: PlayerId) -> Option<&'static str> {
+    if crate::ai::is_main(hand_key(g, p)) {
+        return None; // JD's decks run their lines from their own code
+    }
+    let touched = touched_lines(g, p);
+    let mut lines = all().iter().zip(touched);
+    lines.find(|&(cmb, t)| matches!(offer(g, p, cmb, t, None), Offer::Go { .. })).map(|x| x.0.name)
+}
+
 /// combos.combo_options: go for a ready combo (an outside deck's; ctr_risk: the chance a spell in it is countered)
 pub fn combo_options(g: &mut Game, p: PlayerId, ctr_risk: f64, post: Option<bool>) -> Res<Vec<Opt>> {
     // Tier 6 speed measurement: stats only. What it reads of a line is read once: the loop below takes it over
@@ -1270,41 +1578,21 @@ pub fn combo_options(g: &mut Game, p: PlayerId, ctr_risk: f64, post: Option<bool
     }
     let mut out = vec![];
     let mut held_back = false;
-    // the names of p's cards in hand and on the battlefield, built once: the same test as `has_piece` for every combo
-    let held: std::collections::HashSet<&str> = {
-        let pl = g.player(p);
-        let mut s: std::collections::HashSet<&str> = pl.hand.iter().map(|&c| name_of(g, c)).collect();
-        s.extend(pl.perms.iter().filter(|&&m| !g.perm(m).phased).filter_map(|&m| g.perm(m).cd).map(|c| name_of(g, c)));
-        s
-    };
+    let touched = touched_lines(g, p);
     for (i, cmb) in all().iter().enumerate() {
-        // a line that starts from the command zone or the library (Godo) has no piece in hand to gate on: ask `ready`
-        if !cmb.groups.iter().any(|grp| grp.iter().any(|n| held.contains(n)))
-            && (cmb.steps.is_empty() || !(cmb.ready)(g, p).0)
-        {
-            continue;
+        let seen = read.iter().position(|x| x.0 == i).map(|at| read.swap_remove(at).1);
+        match offer(g, p, cmb, touched[i], seen) {
+            Offer::No => {}
+            Offer::Held => held_back = true, // --- cali-c4: counted below (stats only), once the borrow of `g` ends
+            Offer::Go { value, casts } => {
+                let risk = if casts { ctr_risk } else { 0.0 };
+                out.push(Opt {
+                    utility: value - 6.0 * risk,
+                    label: format!("combo: {}", cmb.name),
+                    act: Some(Action::Plan { f: attempt, arg: i as i64 }),
+                });
+            }
         }
-        if g.player(p).combo_turn == Some((g.player(p).turns, cmb.name)) {
-            continue; // already gone for this turn: `attempt_run` refuses a second try
-        }
-        let ((ok, _, casts), takes) = match read.iter().position(|x| x.0 == i) {
-            Some(at) => read.swap_remove(at).1,
-            None => ready_and_takes(g, p, cmb),
-        };
-        if !ok || !playable(g, p, cmb, &casts) {
-            continue;
-        }
-        if crate::impls::t6_plans::go_rules(g, p) && !crate::ai::t6_table::go_ok(g, p, cmb.name) {
-            held_back = true; // --- cali-c4: counted below (stats only), once the borrow of `g` ends
-            continue; // Tier 6 (every seat under `go_rules = all`): the table can still stop it (or the plan slot says wait)
-        }
-        let Some(value) = line_value(g, p, cmb, &casts, takes) else { continue };
-        let risk = if casts.is_empty() { 0.0 } else { ctr_risk };
-        out.push(Opt {
-            utility: value - 6.0 * risk,
-            label: format!("combo: {}", cmb.name),
-            act: Some(Action::Plan { f: attempt, arg: i as i64 }),
-        });
     }
     if held_back {
         crate::ai::t6_table::note_go_held(g, p);
@@ -1597,9 +1885,9 @@ pub(crate) fn mana_for_lines(g: &Game, p: PlayerId) -> Vec<CardId> {
                 if after.is_some_and(|v| units_pay_with_rituals(g, p, &v, gn, &pips, &skip)) {
                     now.push(c);
                 } else if rock && next < total {
-                    let (cg, cp) = cost_of(g, p, c);
+                    let cost = cost_of(g, p, c);
                     let out: u32 = d.tags.str(Tag::Rock).and_then(|r| r.split(':').next()?.parse().ok()).unwrap_or(1);
-                    if next + out >= total + cg + cp.chars().count() as u32 {
+                    if next + out >= total + cost.total() {
                         later.push(c);
                     }
                 }
@@ -1660,6 +1948,621 @@ pub fn combo_imp(g: &Game, p: PlayerId, c: CardId) -> f64 {
     0.0
 }
 
+/// `combo_imp` as p's opponents can judge it, from public information only: it completes a combo whose other pieces are
+/// all on the battlefield or on the stack (9), or the others are all visible (battlefield, stack, graveyard, a commander
+/// in the command zone), or one is not and p plays a deck built on that combo, so a player assumes p holds it (7). A
+/// combo that cannot happen as the board stands (`PieceRole`) counts for nothing.
+pub fn combo_imp_seen(g: &Game, p: PlayerId, c: CardId) -> f64 {
+    combo_imp_cast(g, p, c, None)
+}
+
+/// `combo_imp_seen` of a spell being cast with this X (None: not known, taken as enough)
+pub(crate) fn combo_imp_cast(g: &Game, p: PlayerId, c: CardId, x: Option<i32>) -> f64 {
+    combo_threats(g, p, c, x).iter().map(|x| x.0).fold(0.0, f64::max)
+}
+
+/// how a line takes the opponents out, for the counter rating. The engine's own `Combo::takes` reads the board as it
+/// stands, which a piece being cast is not on yet
+#[derive(Clone, Copy)]
+enum KillBy {
+    /// "you win the game": every opponent at once, or nobody
+    Win,
+    /// attacks: one attack step (`one_swing`), or any number of combats
+    Attack { one_swing: bool },
+    /// damage aimed at one player at a time
+    Ping,
+    /// life loss
+    Drain,
+    /// emptied libraries
+    Mill,
+}
+
+/// the lines whose kill is one way only; every other line (a mana or draw loop with a finisher) can take anyone who can
+/// lose
+const KILL_BY: &[(&str, KillBy)] = {
+    use KillBy::{Attack, Drain, Mill, Ping, Win};
+    const ONE: KillBy = Attack { one_swing: true };
+    const MANY: KillBy = Attack { one_swing: false };
+    &[
+        ("Thassa's Oracle + Demonic Consultation / Tainted Pact", Win),
+        ("Underworld Breach + Lion's Eye Diamond + Brain Freeze (Thassa's Oracle finish)", Win),
+        ("Ad Nauseam into a win", Win),
+        ("Doomsday + Thassa's Oracle", Win),
+        ("Doctor Doom + Demonic Consultation / Tainted Pact", Win),
+        ("Doctor Doom + Necropotence", Win),
+        ("Kiki-Jiki + Zealous Conscripts / Felidar / Resto", ONE),
+        ("Dualcaster Mage + a copy spell", ONE),
+        ("Umbral Mantle + a big mana Elf + Ezuri", ONE),
+        ("Krenko + Umbral Mantle / Staff of Domination + Ashnod's Altar / Mana Echoes", ONE),
+        ("Kinnan + Basalt Monolith + Thrasios (draw the deck)", ONE),
+        ("Kinnan + Basalt Monolith + Mirage Mirror ({U}{G} outlet)", ONE),
+        ("Dark Depths + Thespian's Stage", MANY),
+        ("Helm of the Host + Combat Celebrant", MANY),
+        ("Rionya, Fire Dancer + Combat Celebrant", MANY),
+        ("Godo + Helm of the Host (Hammer of Nazahn out)", MANY),
+        ("Godo + Helm of the Host (Brass Squire attaches)", MANY),
+        ("Godo + Helm of the Host (Magnetic Theft attaches)", MANY),
+        ("Godo + Helm of the Host (equip {5})", MANY),
+        ("Godo + Peter Parker's Camera copies the enter trigger", MANY),
+        ("Godo + Hammer first, then a copy spell on Godo", MANY),
+        ("Godo + Hammer first, then Cursed Mirror / Sculpting Steel as Godo", MANY),
+        ("Godo + Hammer first, then Jaxis copies Godo", MANY),
+        ("Goblin Welder + Goblin Engineer, then Godo", MANY),
+        ("Godo already out, Hammer out: Cursed Mirror / Sculpting Steel as a second Godo", MANY),
+        ("Godo already out, Hammer out: Jaxis blitzes a copy of Godo", MANY),
+        ("Godo already out, Hammer out: a token copy spell on Godo", MANY),
+        ("Godo + Basalt Monolith + a copied Kinnan", MANY),
+        ("Heliod, Sun-Crowned + Walking Ballista", Ping),
+        ("Heliod, Sun-Crowned + Triskelion", Ping),
+        ("Mikaeus + Triskelion", Ping),
+        ("Wrathful Red Dragon + Blasphemous Act", Ping),
+        ("Bolas's Citadel + Sensei's Divining Top + Aetherflux Reservoir", Ping),
+        ("Sanguine Bond + Exquisite Blood", Drain),
+        (
+            "Vito / Enduring Tenacity / Sanguine Bond / Marauding Blight-Priest + Exquisite Blood / Bloodthirsty Conqueror",
+            Drain,
+        ),
+        ("Preston + Felidar Guardian + Radiant Solar (flicker spell)", Drain),
+        ("Preston + Felidar Guardian + Radiant Solar (loop running)", Drain),
+        ("Dack Fayden: the first flip wins the turn (35 piles)", Drain),
+        ("Nim Deathmantle + Ashnod's Altar + Marionette Apprentice", Drain),
+        ("Underworld Breach + Lion's Eye Diamond + Brain Freeze (at the table)", Mill),
+        ("Scion as Prismari + Underworld Breach + Manamorphose + Brain Freeze (at the table)", Mill),
+    ]
+};
+
+/// the line names `KILL_BY` sorts (a test checks each is a line)
+#[doc(hidden)]
+pub fn kill_by_names() -> impl Iterator<Item = &'static str> {
+    KILL_BY.iter().map(|x| x.0)
+}
+
+/// the opponents line `cmb` could take out, whatever of it is in place
+fn line_reach(g: &Game, p: PlayerId, cmb: &Combo) -> Vec<PlayerId> {
+    // the Karn + Lattice line locks the whole table; it takes nobody out, and no hoser of a kill stops it
+    if cmb.takes.is_none() {
+        return g.opps(p).filter(|&q| g.player(q).alive).collect();
+    }
+    let who = |f: &dyn Fn(PlayerId) -> bool| check::opps_where(g, p, f);
+    match KILL_BY.iter().find(|x| x.0 == cmb.name).map(|x| x.1) {
+        Some(KillBy::Win) => check::outright(g, p).who,
+        Some(KillBy::Attack { one_swing }) => who(&|q| check::attackable(g, p, q, one_swing)),
+        Some(KillBy::Ping) => check::pinged(g, p).who,
+        Some(KillBy::Drain) => who(&|q| can_kill(g, p, q, Kill::LifeLoss)),
+        Some(KillBy::Mill) => check::milled(g, p).who,
+        None => who(&|q| check::can_lose(g, q)),
+    }
+}
+
+/// the lines spell c is a piece of, as the table rates them: (importance, the opponents it would take out). Only lines
+/// that could take someone out
+pub(crate) fn combo_threats(g: &Game, p: PlayerId, c: CardId, x: Option<i32>) -> Vec<(f64, Vec<PlayerId>)> {
+    let name = name_of(g, c);
+    // (in a planner's copy only the planner's player acts: nobody answers its spells, so nobody rates them)
+    if g.in_search || !is_piece_name(name) {
+        return vec![];
+    }
+    (0..all().len()).filter_map(|i| line_threat(g, p, c, x, i)).collect()
+}
+
+/// line i as `combo_threats` rates spell c, a piece of it: None when it is no part of it or cannot take anyone out
+pub fn line_threat(g: &Game, p: PlayerId, c: CardId, x: Option<i32>, i: usize) -> Option<(f64, Vec<PlayerId>)> {
+    let name = name_of(g, c);
+    let cmb = all()[i];
+    if quiet(cmb) || !cmb.groups.iter().any(|grp| grp.contains(&name)) {
+        return None;
+    }
+    let heliod = cmb.groups.iter().any(|grp| grp.contains(&"Heliod, Sun-Crowned"));
+    let others = || cmb.groups.iter().copied().filter(|grp| !grp.contains(&name));
+    // (whatever else is out: a Ballista cast for too little dies as it enters)
+    if !x_enough(name, x, heliod) {
+        return None;
+    }
+    // what the engine itself would do past the cards that stop lines, when any is out; else what the pieces' own
+    // texts allow: a piece that cannot do its part, with no other card for it, and the combo cannot happen
+    match past_stoppers(g, p, c, i) {
+        Some(false) => return None,
+        Some(true) => {}
+        None => {
+            if !cast_piece_works(g, p, c, x, heliod)
+                || others().any(|grp| grp.iter().all(|n| !piece_works(g, p, n, heliod)))
+            {
+                return None;
+            }
+        }
+    }
+    let all_out = others().all(|grp| grp.iter().any(|n| piece_in_place(g, p, n, heliod)));
+    let imp = if all_out || spell_fetches_the_rest(g, p, c, x, i) {
+        // Heliod's lifelink costs {1}{W}: without it now (and no lifelink already), the win waits a turn
+        if heliod && !heliod_lifelink(g, p) { crate::engine::cast::LIKELY_IMP } else { crate::engine::cast::WIN_IMP }
+    } else {
+        let hidden = others().filter(|grp| !visible_piece(g, p, grp)).count();
+        if !(hidden == 0 || (hidden == 1 && deck_combos(g, p).contains(&i))) {
+            return None;
+        }
+        7.0
+    };
+    // (no kill as it goes off: the table still has a turn. A real lock leaves it none)
+    let slow = cmb.takes.is_none() && cmb.name != KARN_LOCK;
+    let imp = if slow { imp.min(crate::engine::cast::LIKELY_IMP) } else { imp };
+    let reach = line_reach(g, p, cmb);
+    (!reach.is_empty()).then_some((imp, reach))
+}
+
+/// the card named n of p's list that spell c itself searches p's library for, as it resolves or enters. Public: p's
+/// list, and that the card lies in nobody's graveyard, exile or battlefield
+fn spell_searches_for(g: &Game, p: PlayerId, c: CardId, x: Option<i32>, n: &str) -> bool {
+    let pl = g.player(p);
+    let Some(t) = pl.deck_names.iter().copied().chain(pl.commanders()).find(|&t| name_of(g, t) == n) else {
+        return false;
+    };
+    let d = g.db.get(t);
+    let wanted = match name_of(g, c) {
+        "Godo, Bandit Warlord" => d.has_subtype("equipment"),
+        "Goblin Engineer" => d.types.has(crate::cards::Types::ARTIFACT),
+        "Finale of Devastation" => d.creature && d.cmc <= x.unwrap_or(0).max(0) as u32,
+        _ => false,
+    };
+    wanted
+        && !g.players.iter().any(|q| {
+            q.gy.contains(&t)
+                || q.exile.contains(&t)
+                || q.perms.iter().chain(&q.lands).any(|&m| g.perm(m).cd == Some(t))
+        })
+}
+
+/// line i with the pieces that are not out still in p's library, where spell c finds them: does the engine's `ready`
+/// say it goes through? (nobody may limit or take over p's search)
+fn spell_fetches_the_rest(g: &Game, p: PlayerId, c: CardId, x: Option<i32>, i: usize) -> bool {
+    let cmb = all()[i];
+    let name = name_of(g, c);
+    let heliod = cmb.groups.iter().any(|grp| grp.contains(&"Heliod, Sun-Crowned"));
+    let fed = cmb
+        .groups
+        .iter()
+        .filter(|grp| !grp.contains(&name) && !grp.iter().any(|n| piece_in_place(g, p, n, heliod)))
+        .all(|grp| grp.iter().any(|n| spell_searches_for(g, p, c, x, n)));
+    if !fed || crate::engine::hooks::min_search_limit(g, p).is_some() || crate::engine::zones::agent_for(g, p).is_some()
+    {
+        return false;
+    }
+    let mut probe = g.clone();
+    probe.humans = crate::control::Humans::none();
+    probe.log = None;
+    probe_spell(&mut probe, p, c, i, false, 0);
+    ready_and_castable(&probe, p, cmb)
+}
+
+/// the engine's `ready` on a probe, and the casts it names can be made one after another
+fn ready_and_castable(probe: &Game, p: PlayerId, cmb: &Combo) -> bool {
+    let (ok, _, casts) = (cmb.ready)(probe, p);
+    ok && {
+        let zone = |x: CardId| {
+            let pl = probe.player(p);
+            if pl.cmd_zone_of(x) {
+                "cmd"
+            } else if pl.gy.contains(&x) {
+                "gy"
+            } else {
+                "hand"
+            }
+        };
+        casts_in_a_row(probe, p, &casts.iter().map(|&x| (x, zone(x))).collect::<Vec<_>>())
+    }
+}
+
+/// Would p's line i go through once p's spell c has resolved? Asked of copies of the game in which p's hand and library
+/// are made up again from what everyone knows (`public_hand`), with and without whatever could stop it: no list of
+/// cards, the engine's own `ready` and cast checks say what stops. Some(true): it would; Some(false): only without them,
+/// so they stop it; None: nothing that could stop it is out, or it is not ready even without them (the pieces' own texts
+/// then decide)
+fn past_stoppers(g: &Game, p: PlayerId, c: CardId, i: usize) -> Option<bool> {
+    let cmb = all()[i];
+    let line_card = |n: &str| cmb.groups.iter().any(|grp| grp.contains(&n));
+    // every permanent of an opponent
+    let theirs: Vec<PermId> = g
+        .players
+        .iter()
+        .filter(|q| q.alive && q.id != p)
+        .flat_map(|q| q.perms.iter().chain(&q.lands).copied())
+        .filter(|&m| !g.perm(m).phased)
+        .collect();
+    // and p's own, no part of the line: one that may stop is taken away alone (Urza makes its Cursed Totem a mana source
+    // too), and all together those that are no source of mana
+    let own: Vec<PermId> =
+        g.player(p).perms.iter().copied().filter(|&m| !g.perm(m).phased && !line_card(g.perm(m).name)).collect();
+    let mana: Vec<PermId> = crate::engine::mana::mana_units(g, p, false)
+        .iter()
+        .filter_map(|u| match u.src {
+            crate::engine::mana::Source::Perm(m) => Some(m),
+            _ => None,
+        })
+        .collect();
+    let idle: Vec<PermId> = own.iter().copied().filter(|m| !mana.contains(m)).collect();
+    let own_may: Vec<PermId> = own.iter().copied().filter(|&m| may_stop(g, m)).collect();
+    let grace = crate::sym::intern("stax_grace");
+    let graced: Vec<PlayerId> =
+        g.opps(p).filter(|&q| g.player(q).flag_turn.get(&grace) == Some(&g.turn_stamp())).collect();
+    let locked = g.silence.is_some_and(|(st, q)| st == g.turn_stamp() && q != p) || !g.player(p).cast_locks.is_empty();
+    // nothing that could stop it is out: the permanents, and what the engine asks by name (a needle on a piece, an
+    // opponent that cannot lose or does not at 0 life, who searches for p and how much)
+    if own_may.is_empty()
+        && graced.is_empty()
+        && !locked
+        && !theirs.iter().any(|&m| may_stop(g, m))
+        && !cmb.groups.iter().any(|grp| grp.iter().any(|n| needled(g, n)))
+        && g.opps(p).all(|q| {
+            !g.player(q).alive || crate::impls::line_check::can_lose(g, q) && !crate::impls::tymna_cards::unlife(g, q)
+        })
+        && crate::engine::zones::agent_for(g, p).is_none()
+        && crate::engine::hooks::min_search_limit(g, p).is_none()
+    {
+        return None;
+    }
+    // two boards: c still to be cast by the line itself, and c already resolved. `without`: the opponents' permanents
+    // and this turn's locks are gone. `off`: those of p's own are too
+    let goes = |without: bool, off: &[PermId], held: u8| {
+        // (an instant or sorcery leaves nothing on the battlefield: one board)
+        [false, true].into_iter().take(1 + usize::from(g.db.get(c).perm)).any(|resolved| {
+            let mut probe = g.clone();
+            probe.humans = crate::control::Humans::none();
+            probe.log = None;
+            if without {
+                // had Rest in Peace not been there, what it exiled would lie in the graveyard
+                if crate::engine::repl::no_graveyard(&probe, p) {
+                    let pl = probe.player_mut(p);
+                    let back = pl.exile.to_vec();
+                    pl.gy.extend(back);
+                    pl.exile.clear();
+                }
+                theirs.iter().for_each(|&m| probe.perm_mut(m).phased = true);
+                for &q in &graced {
+                    probe.player_mut(q).flag_turn.shift_remove(&grace);
+                }
+                probe.silence = None;
+                probe.player_mut(p).cast_locks.clear();
+            }
+            off.iter().for_each(|&m| probe.perm_mut(m).phased = true);
+            probe_board(&mut probe, p, c, i, resolved, held);
+            ready_and_castable(&probe, p, cmb)
+        })
+    };
+    // the fewest assumptions first: the payoffs in the library and the mana that is there; then a payoff may be in p's
+    // hand, and last any card nobody sees (`public_hand`). Only when nothing is ready that way, with or without the
+    // stoppers, is mana taken out of the question (a probe with plenty skips the sources a stopper could be stopping)
+    // the fewest assumptions first: the payoffs in the library; then a payoff may be in p's hand, and last any card
+    // nobody sees (`public_hand`)
+    for held in 0..3 {
+        // p's own one at a time (a line may need the others: the Zombie for Gravecrawler), then all of them
+        let stoppers_gone = goes(true, &[], held)
+            || own_may.iter().any(|&m| goes(true, &[m], held))
+            || !own_may.is_empty() && idle.len() > 1 && goes(true, &idle, held);
+        // (what is not ready with the stoppers gone is not ready with them out)
+        if stoppers_gone {
+            return Some(goes(false, &[], held));
+        }
+    }
+    None
+}
+
+/// could permanent m stop a line: it has a hook, a replacement effect or a static tag that can stop a cast, a search, a
+/// trigger, an activation, a draw, a graveyard's use, damage or a loss
+fn may_stop(g: &Game, m: PermId) -> bool {
+    use crate::hooks::Event as E;
+    // (a `draw` hook hears draws; the ones that stop or take them are `skip_draw`, `steal_draw` and the Narset tag)
+    const STOPS: [E; 15] = [
+        E::CanCast,
+        E::CastCounter,
+        E::Cost,
+        E::MinCost,
+        E::SearchLimit,
+        E::TriggerCopies,
+        E::ManaLock,
+        E::NoCreatureMana,
+        E::NoArtifactMana,
+        E::NoGraveyard,
+        E::Sba,
+        E::SkipDraw,
+        E::StealDraw,
+        E::PlayerHexproof,
+        E::PreventDamage,
+    ];
+    let x = g.perm(m);
+    crate::engine::repl::stops_lines(g, m)
+        || x.cd.is_some_and(|c| {
+            let d = g.db.get(c);
+            d.tag(Tag::Narset) || g.registry.get(c).is_some_and(|i| STOPS.iter().any(|&e| i.handles(e)))
+        })
+}
+
+/// is an ability of the card named `name` shut by a Needle, a Revoker or a Flute
+fn needled(g: &Game, name: &str) -> bool {
+    crate::engine::values::stopped(g, name) || crate::impls::t6_stax::needle_stops(g, name)
+}
+
+/// the one line that takes nobody out and still ends the game: a lock on every opponent
+const KARN_LOCK: &str = "Karn, the Great Creator + Mycosynth Lattice";
+
+/// the cards a line may win through, besides its own pieces
+const PAYOFFS: [&str; 10] = [
+    "Thassa's Oracle",
+    "Laboratory Maniac",
+    "Walking Ballista",
+    "Staff of Domination",
+    "Stroke of Genius",
+    "Aetherflux Reservoir",
+    "Finale of Devastation",
+    "Craterhoof Behemoth",
+    "Gray Merchant of Asphodel",
+    "Mycosynth Lattice",
+];
+
+/// p's hand and library in a probe, from what everyone knows. Which cards are in neither's sight is public (p's list less
+/// every card in plain sight); how they are split between hand and library, and the library's order, are not. So the
+/// two zones are pooled, sorted, and dealt again: the library keeps its size. `held`: 0, the hand holds only what
+/// `probe_board` adds; 1, the unseen payoffs too; 2, every unseen nonland card
+fn public_hand(probe: &mut Game, p: PlayerId, c: CardId, i: usize, held: u8) {
+    let pl = probe.player(p);
+    let unseen: Vec<CardId> = pl.hand.iter().chain(&pl.library).copied().filter(|&x| x != c).collect();
+    let size = pl.library.len();
+    let payoff = |x: CardId| {
+        let n = name_of(probe, x);
+        PAYOFFS.contains(&n) || SINK_TUTORS.iter().any(|t| t.0 == n)
+    };
+    let (mut hand, mut library): (Vec<CardId>, Vec<CardId>) = unseen.into_iter().partition(|&x| held == 1 && payoff(x));
+    if held == 2 {
+        hand.extend(library.iter().copied().filter(|&x| !probe.db.get(x).land));
+    }
+    // (the pieces and payoffs are the last to be left out of the library)
+    let other = |x: CardId| {
+        let n = name_of(probe, x);
+        !payoff(x) && !is_piece_name(n) && !all()[i].groups.iter().any(|grp| grp.contains(&n))
+    };
+    hand.sort_unstable_by_key(|x| x.0);
+    library.sort_by_cached_key(|&x| (other(x), x.0));
+    library.truncate(size);
+    let pl = probe.player_mut(p);
+    pl.hand.clear();
+    pl.hand.extend(hand);
+    pl.library.clear();
+    pl.library.extend(library);
+}
+
+/// a probe's p: hand and library made up from its list (`public_hand`), spell c off the stack and back in hand, or
+/// (`resolved`, a permanent) out. What was paid for a c that is cast once more is back in the pool
+fn probe_spell(probe: &mut Game, p: PlayerId, c: CardId, i: usize, resolved: bool, held: u8) {
+    let casting = probe.stack.iter().any(|it| it.card == Some(c));
+    probe.stack.retain(|it| it.card != Some(c));
+    // (c was cast: it is cast once more below, so its first cast is not counted against it)
+    if let Some((_, cs)) = &mut probe.player_mut(p).turn_casts
+        && let Some(k) = cs.iter().rposition(|&x| x == c)
+    {
+        cs.remove(k);
+    }
+    public_hand(probe, p, c, i, held);
+    let pl = probe.player(p);
+    let out = pl.perms.iter().chain(&pl.lands).any(|&m| probe.perm(m).cd == Some(c));
+    let held_back = !out && !pl.cmds_in_zone().any(|x| x == c);
+    // (a permanent spell that resolved is on the battlefield already)
+    if held_back && !(resolved && probe.db.get(c).perm && crate::engine::zones::place_quietly(probe, p, c).is_ok()) {
+        probe.player_mut(p).hand.push(c);
+        if casting {
+            let cost = crate::engine::mana::cost_of(probe, p, c);
+            probe.player_mut(p).mana.add(crate::engine::pool::Kind::Any, cost.total());
+        }
+    }
+}
+
+/// `past_stoppers`'s board: `probe_spell`, and a card of p's list in hand for each part of line i that is neither out, in
+/// hand nor in the command zone
+fn probe_board(probe: &mut Game, p: PlayerId, c: CardId, i: usize, resolved: bool, held: u8) {
+    probe_spell(probe, p, c, i, resolved, held);
+    for grp in all()[i].groups {
+        let pl = probe.player(p);
+        let has = |x: CardId| grp.contains(&name_of(probe, x));
+        if grp.iter().any(|n| prereq::live_perm(probe, p, n).is_some())
+            || pl.hand.iter().copied().chain(pl.cmds_in_zone()).any(has)
+        {
+            continue;
+        }
+        // (the card stays in the library too: a piece another card of the line searches for is found there)
+        let found = pl.deck_names.iter().copied().chain(pl.commanders()).find(|&x| has(x));
+        probe.player_mut(p).hand.extend(found);
+    }
+}
+
+/// is spell c of p's the part of a two-card line of p's deck that q can stop now but not later: c waits on the
+/// battlefield for the other part, which is not there yet, and a counterspell q could cast at c now can counter none of
+/// the cards that would be the other part (a Red Elemental Blast at the Oracle, whose exile spell is black)
+pub(crate) fn last_chance_part(g: &Game, q: PlayerId, p: PlayerId, c: CardId) -> bool {
+    let name = name_of(g, c);
+    if !g.db.get(c).perm || !is_piece_name(name) {
+        return false;
+    }
+    let held = g.player(q).hand.iter().copied();
+    let mine: Vec<CardId> = held
+        .chain(crate::engine::gycast::gy_counters(g, q).into_iter().map(|x| x.0))
+        .filter(|&x| g.db.get(x).tag(Tag::Ctr) && crate::engine::stack::counter_ok(g, x, c))
+        .filter(|&x| crate::engine::stack::pick_counter_only(g, q, c, Some(name_of(g, x))).is_some())
+        .collect();
+    if mine.is_empty() {
+        return false;
+    }
+    deck_combos(g, p).iter().any(|&i| {
+        let cmb = all()[i];
+        if quiet(cmb) || cmb.groups.len() != 2 || !cmb.groups.iter().any(|grp| grp.contains(&name)) {
+            return false;
+        }
+        let Some(other) = cmb.groups.iter().find(|grp| !grp.contains(&name)) else { return false };
+        if other.iter().any(|n| piece_in_place(g, p, n, false)) {
+            return false; // c completes the line: it is rated as the win it is
+        }
+        let pl = g.player(p);
+        let partners: Vec<CardId> =
+            pl.deck_names.iter().copied().chain(pl.commanders()).filter(|&x| other.contains(&name_of(g, x))).collect();
+        !partners.is_empty()
+            && !partners.iter().any(|&x| g.db.get(x).land)
+            && cast_piece_works(g, p, c, None, false)
+            && !line_reach(g, p, cmb).is_empty()
+            && mine.iter().any(|&ctr| !partners.iter().any(|&x| crate::engine::stack::counter_ok(g, ctr, x)))
+    })
+}
+
+/// Pieces whose part is an enters trigger (their own, or a copy's): nothing under Elesh Norn or Hushbringer
+const ENTERS_PIECES: &[&str] = &[
+    "Thassa's Oracle",
+    "Zealous Conscripts",
+    "Felidar Guardian",
+    "Restoration Angel",
+    "Pestermite",
+    "Deceiver Exarch",
+    "Peregrine Drake",
+    "Cloud of Faeries",
+    "Archaeomancer",
+    "Agent of Treachery",
+    "Shrieking Drake",
+    "Whitemane Lion",
+    "Kor Skyfisher",
+    "Man-o'-War",
+    "Astral Dragon",
+    "Priest of Gix",
+];
+/// pieces whose part is a dies trigger: nothing under Hushbringer
+const DIES_PIECES: &[&str] = &[
+    "Mikaeus, the Unhallowed",
+    "Geralf's Messenger",
+    "Butcher Ghoul",
+    "Young Wolf",
+    "Nether Traitor",
+    "Hancock, Ghoulish Mayor",
+    "Pitiless Plunderer",
+    "Pawn of Ulamog",
+    "Sifter of Skulls",
+    "Zulaport Cutthroat",
+    "Blood Artist",
+    "Marionette Apprentice",
+];
+/// pieces whose part is an activated ability: nothing while Null Rod, Cursed Totem, a Needle or the like stop it
+const ACTIVATED_PIECES: &[&str] = &[
+    "Basalt Monolith",
+    "Grim Monolith",
+    "Isochron Scepter",
+    "Kiki-Jiki, Mirror Breaker",
+    "Walking Ballista",
+    "Staff of Domination",
+    "Thornbite Staff",
+    "Ashnod's Altar",
+    "Phyrexian Altar",
+    "Goblin Bombardment",
+    "Skirk Prospector",
+    "Sensei's Divining Top",
+    "Lion's Eye Diamond",
+    "Yawgmoth, Thran Physician",
+    "Urza, Lord High Artificer",
+    "Helm of the Host",
+];
+
+/// can the card `name` do its part at all, wherever it is now (the triggers it needs are not shut off)?
+fn piece_works(g: &Game, p: PlayerId, name: &str, heliod: bool) -> bool {
+    if ENTERS_PIECES.contains(&name) && !prereq::etb_fires(g, p) {
+        return false;
+    }
+    if DIES_PIECES.contains(&name) && repl::hushed(g) {
+        return false;
+    }
+    if heliod && name == "Walking Ballista" && repl::solemnity(g) {
+        return false;
+    }
+    // a permanent of p's that is there but cannot: stopped, or (Ballista for Heliod) without two counters, or (the
+    // Oracle) on the battlefield with its trigger long resolved. Another copy elsewhere is not counted
+    let Some(m) = prereq::live_perm(g, p, name) else {
+        let locked = || g.db.id(name).is_some_and(|c| crate::impls::rules::card_ability_locked(g, p, c));
+        return !(ACTIVATED_PIECES.contains(&name) && locked());
+    };
+    if ACTIVATED_PIECES.contains(&name)
+        && (crate::engine::values::stopped(g, name) || crate::cardcode::ability_locked(g, m, p))
+    {
+        return false;
+    }
+    if heliod && name == "Walking Ballista" && g.perm(m).plus < 2 {
+        return false;
+    }
+    name != "Thassa's Oracle" || prereq::oracle_pending(g, p)
+}
+
+/// can the piece being cast do its part: its triggers and abilities, and a Ballista enough counters to live
+fn cast_piece_works(g: &Game, p: PlayerId, c: CardId, x: Option<i32>, heliod: bool) -> bool {
+    let name = name_of(g, c);
+    if ENTERS_PIECES.contains(&name) && !prereq::etb_fires(g, p)
+        || DIES_PIECES.contains(&name) && repl::hushed(g)
+        || ACTIVATED_PIECES.contains(&name)
+            && (crate::engine::values::stopped(g, name) || crate::impls::rules::card_ability_locked(g, p, c))
+    {
+        return false;
+    }
+    if name == "Walking Ballista" {
+        return !repl::solemnity(g) && x_enough(name, x, heliod);
+    }
+    true
+}
+
+/// a Ballista needs counters to live (two beside Heliod, to ping and live)
+fn x_enough(name: &str, x: Option<i32>, heliod: bool) -> bool {
+    name != "Walking Ballista" || x.is_none_or(|x| x >= if heliod { 2 } else { 1 })
+}
+
+/// is the piece `name` in place: a spell on the stack, or a permanent that is there and can do its part
+fn piece_in_place(g: &Game, p: PlayerId, name: &str, heliod: bool) -> bool {
+    on_stack(g, p, name) || prereq::live_perm(g, p, name).is_some() && piece_works(g, p, name, heliod)
+}
+
+/// can the Heliod player give the Ballista lifelink now: it has it, or {1}{W} is open
+fn heliod_lifelink(g: &Game, p: PlayerId) -> bool {
+    prereq::live_perm(g, p, "Walking Ballista").is_some_and(|m| crate::dsl::has_kw(g, m, "lifelink"))
+        || can_pay(g, p, 1, "W", false)
+}
+
+/// is a card of the piece group `grp` where everyone sees it: on the battlefield, in p's graveyard, or p's commander
+fn visible_piece(g: &Game, p: PlayerId, grp: &[&str]) -> bool {
+    let pl = g.player(p);
+    grp.iter().any(|n| {
+        prereq::live_perm(g, p, n).is_some()
+            || on_stack(g, p, n)
+            || pl.gy.iter().any(|&c| name_of(g, c) == *n)
+            || pl.commanders().any(|c| pl.cmd_zone_of(c) && name_of(g, c) == *n)
+    })
+}
+
+/// is p's card `name` a spell on the stack (an ability of it is not the card), and not countered?
+fn on_stack(g: &Game, p: PlayerId, name: &str) -> bool {
+    prereq::spell_on_stack(g, p, name)
+}
+
+/// does q's deck have a modeled combo built on the card `name` (public: what a player knows of that commander's deck)
+pub fn deck_has_line(g: &Game, q: PlayerId, name: &str) -> bool {
+    deck_combos(g, q).iter().any(|&i| all()[i].groups.iter().any(|grp| grp.contains(&name)))
+}
+
 /// the creatures whose combo taps them the turn they arrive ({T} or {Q}: summoning sickness stops both, rule 302.6).
 /// No modeled combo needs the cast creature itself to attack without haste (the copies that attack are hasty)
 const TAPS_AT_ONCE: [&str; 9] = [
@@ -1675,10 +2578,10 @@ const TAPS_AT_ONCE: [&str; 9] = [
 ];
 
 /// Does the creature spell c, paid with `generic` and `pips`, complete a combo that needs it to have haste?
-pub(crate) fn combo_needs_haste(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> bool {
+pub(crate) fn combo_needs_haste(g: &Game, p: PlayerId, c: CardId, cost: &Cost) -> bool {
     let name = name_of(g, c);
     // (Jaxis blitzed, {1}{R}, has haste as she is)
-    let blitz = name == "Jaxis, the Troublemaker" && generic == 1 && pips == "R";
+    let blitz = name == "Jaxis, the Troublemaker" && cost.generic() == 1 && cost.pips() == "R";
     if blitz || !TAPS_AT_ONCE.contains(&name) || combo_imp(g, p, c) < 9.0 {
         return false;
     }
@@ -1690,7 +2593,6 @@ pub(crate) fn combo_needs_haste(g: &Game, p: PlayerId, c: CardId, generic: u32, 
     h.bf_ver += 1;
     crate::engine::combat::tap_sick(&h, m)
 }
-
 thread_local! {
     /// search._DECK_COMBOS: each deck's combos, by deck key (fixed per deck)
     static DECK_COMBOS: RefCell<HashMap<&'static str, Vec<usize>>> = RefCell::new(HashMap::new());
@@ -1837,6 +2739,13 @@ fn scepter_plan(g: &Game, p: PlayerId) -> Option<(Vec<PermId>, Vec<CardId>, Take
     if !check::instant_speed_ok(g, p) || !check::free_cast_ok(g, p, reversal, "exile") {
         return None;
     }
+    // (a tax on the free copy comes out of what the sources make each time round: the activation takes {2} of it, and
+    // one at least has to be left over)
+    let tax = check::loop_tax(g, p, reversal, true);
+    let made = nonland_mana(g, p, false);
+    if tax.is_none_or(|t| t as i32 > made - 3) {
+        return None;
+    }
     let mut line: Vec<(CardId, &'static str)> = casts.iter().map(|&c| (c, "hand")).collect();
     line.extend([(reversal, "exile"); 2]);
     // the untapped nonland sources are untapped again each turn: what the first activation takes from them is not spent
@@ -1868,37 +2777,26 @@ fn nonland_colours(g: &Game, p: PlayerId) -> Colors {
     }
     crate::engine::mana::mana_units(&all, p, false)
         .iter()
-        .filter(|u| matches!(u.src, crate::engine::mana::Source::Perm(_)))
+        .filter(|u| matches!(u.src, crate::engine::mana::Source::Perm(m) if check::mana_works(g,p,m)))
         .fold(Colors::NONE, |c, u| c.union(u.cols))
 }
 
 /// combos.nonland_mana: mana p's nonland permanents make, tapped or not (Dramatic Reversal untaps them all), or
 /// (`untapped`) only those that can be tapped now
 fn nonland_mana(g: &Game, p: PlayerId, untapped: bool) -> i32 {
-    use crate::engine::hooks::total_count;
-    use crate::hooks::Event;
-    let hooks = !g.hooks.is_empty();
-    if hooks && total_count(g, Event::ManaLock, p) != 0 {
-        return 0;
+    if !untapped {
+        let perms: Vec<PermId> = g.player(p).perms.iter().copied().filter(|&m| check::mana_works(g, p, m)).collect();
+        return check::untap_yield(g, p, &perms, perms.len()).min(i32::MAX as u32) as i32;
     }
-    let mut n = 0;
-    for &m in &g.player(p).perms {
-        let x = g.perm(m);
-        let Some(c) = x.cd else { continue };
-        if !check::mana_works(g, p, m) || untapped && x.tapped {
-            continue;
-        }
-        let t = &g.db.get(c).tags;
-        if let Some(rock) = t.str(Tag::Rock) {
-            if hooks && total_count(g, Event::NoArtifactMana, p) != 0 {
-                continue;
-            }
-            n += rock.split(':').next().unwrap_or("0").parse::<i32>().unwrap_or(0);
-        } else if t.has(Tag::Dork) && !x.sick && !(hooks && total_count(g, Event::NoCreatureMana, p) != 0) {
-            n += crate::cardcode::dyn_mana_perm(g, p, m).map_or(1, |v| v as i32);
-        }
-    }
-    n
+    crate::engine::mana::units_for(g, p, None, false)
+        .iter()
+        .filter(|w| {
+            w.shape != crate::engine::mana::Shape::Convoke
+                && matches!(w.src, crate::engine::mana::Source::Perm(m) if check::mana_works(g, p, m))
+        })
+        .map(|w| w.amt)
+        .sum::<u32>()
+        .min(i32::MAX as u32) as i32
 }
 
 /// combos.SINK_TUTORS: tutors that put Walking Ballista into hand (not to the top of the library, like Enlightened
@@ -2074,8 +2972,8 @@ pub(crate) fn draw_finish(g: &Game, p: PlayerId, repeat: Option<(u32, &str)>) ->
             );
             units
         });
-        let (gn, pips) = if x > 0 { cost_of_x(g, p, c, x) } else { cost_of(g, p, c) };
-        crate::engine::mana::plan_pay(g, units, gn, &pips).is_some()
+        let cost = if x > 0 { cost_of_x(g, p, c, x) } else { cost_of(g, p, c) };
+        crate::engine::mana::plan_pay(g, units, cost.generic(), cost.pips()).is_some()
     };
     for i in [0, 1] {
         if let Some(c) = drawn(i)
@@ -2643,7 +3541,12 @@ fn aluren_plan(g: &Game, p: PlayerId) -> Option<(Vec<PermId>, Vec<CardId>, Takes
     let a = on_bf(g, p, "Aluren")?;
     let ch = on_bf(g, p, "Chulane, Teller of Tales")?;
     // the bounce is an enters trigger, and each round casts the bouncer again, free
-    let goes = |c: CardId| check::recasts(g, p, c, "hand") && check::free_cast_ok(g, p, c, "hand");
+    // (no mana is made in a round: a tax of any size ends it)
+    let goes = |c: CardId| {
+        check::recasts(g, p, c, "hand")
+            && check::free_cast_ok(g, p, c, "hand")
+            && check::loop_tax(g, p, c, true) == Some(0)
+    };
     let casts = match any_bf(g, p, BOUNCERS) {
         Some(b) => g.perm(b).cd.is_some_and(goes).then(Vec::new)?,
         None => vec![any_hand(g, p, BOUNCERS).filter(|&c| goes(c))?],
@@ -2944,7 +3847,10 @@ fn gravecrawler(g: &Game, p: PlayerId) -> Ready {
     let crawler = on_bf(g, p, "Gravecrawler")
         .and_then(|m| g.perm(m).cd)
         .or_else(|| g.player(p).gy.iter().copied().find(|&c| name_of(g, c) == "Gravecrawler"));
-    if !zombies || !crawler.is_some_and(|c| check::recasts(g, p, c, "gy")) {
+    // (the Altar's one mana for the Zombie is the {B}; what else its death leaves pays a tax)
+    let spare = check::death_yield(g, p, 1);
+    let goes = |c| check::recasts(g, p, c, "gy") && check::loop_tax(g, p, c, false).is_some_and(|t| t <= spare);
+    if !zombies || !crawler.is_some_and(goes) {
         return NOT_READY();
     }
     (true, vec![altar, payoff], vec![])
@@ -3249,8 +4155,8 @@ fn public_piece(g: &Game, q: PlayerId, grp: &[&str]) -> bool {
         on_bf(g, q, n).is_some()
             || pl.commanders().any(|c| {
                 pl.cmd_zone_of(c) && name_of(g, c) == *n && {
-                    let (gn, pips) = cost_of(g, q, c);
-                    can_pay_price(g, q, c, gn, &pips, false) // (`cost_of` has the commander's tax)
+                    let cost = cost_of(g, q, c);
+                    can_pay_price(g, q, c, &cost, false) // (`cost_of` has the commander's tax)
                 }
             })
     })
@@ -3603,7 +4509,7 @@ fn one_tutor_away(g: &Game, p: PlayerId, cmb: &Combo) -> bool {
     if piece.is_empty() {
         return false;
     }
-    let pc = piece.iter().map(|&c| cost_of(g, p, c)).min_by_key(|(gn, pips)| *gn + pips.len() as u32).unwrap();
+    let pc = piece.iter().map(|&c| cost_of(g, p, c)).min_by_key(Cost::total).unwrap();
     for &t in &pl.hand {
         // --- c1-t6-lines: a tutor that can't legally take the missing piece (Mystical Tutor for the Oracle, Green Sun's
         // Zenith for Basalt Monolith) is no tutor for this line; nor is a card that searches nothing (`tutor_for_piece`)
@@ -3611,7 +4517,9 @@ fn one_tutor_away(g: &Game, p: PlayerId, cmb: &Combo) -> bool {
             continue;
         }
         let tc = cost_of(g, p, t);
-        if can_pay(g, p, tc.0 + pc.0 + cmb.mana.0, &format!("{}{}{}", tc.1, pc.1, cmb.mana.1), false) {
+        let (gn, pips) =
+            (tc.generic() + pc.generic() + cmb.mana.0, format!("{}{}{}", tc.pips(), pc.pips(), cmb.mana.1));
+        if can_pay(g, p, gn, &pips, false) {
             return true;
         }
     }
@@ -3623,18 +4531,11 @@ fn one_tutor_away(g: &Game, p: PlayerId, cmb: &Combo) -> bool {
 /// gone for this turn, ready and affordable (rituals in hand counted), and at Tier 6 cleared by the table and the plan
 /// slot (`go_ok`) when `table` is true. Each comes with the cards in p's hand it uses (its pieces and casts).
 pub fn plan_lines(g: &Game, p: PlayerId, table: bool) -> Vec<(usize, Vec<CardId>)> {
-    let held: std::collections::HashSet<&str> = {
-        let pl = g.player(p);
-        let mut s: std::collections::HashSet<&str> = pl.hand.iter().map(|&c| name_of(g, c)).collect();
-        s.extend(pl.perms.iter().filter(|&&m| !g.perm(m).phased).filter_map(|&m| g.perm(m).cd).map(|c| name_of(g, c)));
-        s
-    };
+    let touched = touched_lines(g, p);
     let t6 = crate::impls::t6_plans::is_t6(g, p);
     let mut out = vec![];
     for (i, cmb) in all().iter().enumerate() {
-        if !cmb.groups.iter().any(|grp| grp.iter().any(|n| held.contains(n)))
-            && (cmb.steps.is_empty() || !(cmb.ready)(g, p).0)
-        {
+        if !touched[i] && (cmb.steps.is_empty() || !(cmb.ready)(g, p).0) {
             continue;
         }
         if g.player(p).combo_turn == Some((g.player(p).turns, cmb.name)) {
@@ -3687,3 +4588,44 @@ pub fn public_progress(g: &Game, q: PlayerId) -> f64 {
 
 /// public combo progress at which an opponent counts as near a combo for the counter and hold rules (half the pieces)
 pub const PUBLIC_NEAR: f64 = 0.5;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::testkit::{hand, lands, perm, table_with};
+
+    /// P0's loop stands on `keys`; P1 holds Wear // Tear with `mana` open. The response is fused, or the half that hits
+    /// the piece, at that way's cost (CR 702.102). Returns which of the keys are left and how many lands P1 tapped
+    fn answered(keys: &[&str], mana: &[&str]) -> (Vec<bool>, usize) {
+        let (p, q) = (PlayerId(0), PlayerId(1));
+        for seed in 1..20 {
+            let mut g = table_with(&["sisay-legends-toolbox", "kraum-tymna-blue-breach-midrange"], seed, 40);
+            for x in &mut g.players {
+                x.hand.clear();
+            }
+            g.active = Some(p);
+            g.step = TurnStep::Main1;
+            let ks: Vec<PermId> = keys.iter().map(|n| perm(&mut g, p, n)).collect();
+            let ls: Vec<PermId> = mana.iter().flat_map(|n| lands(&mut g, q, n, 1, false)).collect();
+            hand(&mut g, q, &["Wear // Tear"]);
+            if interrupted(&mut g, p, &ks).unwrap() {
+                let tapped = ls.iter().filter(|&&l| g.perm(l).tapped).count();
+                return (ks.iter().map(|&k| g.perm(k).on_bf).collect(), tapped);
+            }
+        }
+        panic!("never answered: {keys:?} {mana:?}");
+    }
+
+    #[test]
+    fn a_combo_response_with_wear_tear_can_be_fused() {
+        let open = ["Mountain", "Mountain", "Plains"];
+        assert_eq!(answered(&["Sol Ring", "Rhystic Study"], &open), (vec![false, false], 3));
+    }
+
+    /// Tear alone costs {W}, not Wear's {1}{R}
+    #[test]
+    fn a_combo_response_with_tear_pays_tears_cost() {
+        assert_eq!(answered(&["Sylvan Library"], &["Plains"]), (vec![false], 1));
+        assert_eq!(answered(&["Sylvan Library"], &["Mountain", "Mountain", "Plains"]), (vec![false], 1));
+    }
+}

@@ -63,7 +63,7 @@ fn doomsday_keeps_five_cards_when_names_repeat() {
     set_library(&mut g, &["Island", "Island", "Island", "Swamp", "Swamp", "Swamp"]);
     hand(&mut g, P0, &[DD]);
     let c = card(&g, DD);
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     assert_eq!(g.player(P0).library.len(), 5, "{:?}", g.log);
 }
 
@@ -74,7 +74,7 @@ fn doomsday_prefers_different_names_and_fills_with_repeats() {
     set_library(&mut g, &["Island", "Island", "Island", FB, TP, DOOM, "Force of Will", "Counterspell", "Island"]);
     hand(&mut g, P0, &[DD]);
     let c = card(&g, DD);
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     let mut want: Vec<String> = [DOOM, "Counterspell", FB, "Force of Will", TP].iter().map(|s| s.to_string()).collect();
     want.sort();
     assert_eq!(pile_names(&g), want);
@@ -83,7 +83,7 @@ fn doomsday_prefers_different_names_and_fills_with_repeats() {
     set_library(&mut g, &["Island", "Island", FB, TP, "Counterspell", DOOM]);
     hand(&mut g, P0, &[DD]);
     let c = card(&g, DD);
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     assert_eq!(g.player(P0).library.len(), 5, "{:?}", g.log);
 }
 

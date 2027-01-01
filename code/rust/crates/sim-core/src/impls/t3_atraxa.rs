@@ -183,7 +183,7 @@ fn canker_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !live(g, src) || g.perm(src).owner != p || !can_pay(g, p, 1, "", false) {
         return Ok(false);
     }
-    if !pay(g, p, 1, "", false)? {
+    if !pay(g, p, 1, "", false)?.ok() {
         return Ok(false);
     }
     let target = canker_target(g, p);

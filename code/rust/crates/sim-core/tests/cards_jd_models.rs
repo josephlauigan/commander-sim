@@ -65,11 +65,11 @@ fn venat_draws_on_the_first_legendary_spell_each_turn() {
     let cs = hand(&mut g, P0, &["Sol Ring", "Gonti, Lord of Luxury", "Grand Arbiter Augustin IV"]);
     let draws = |g: &Game| g.player(P0).stats.get("jr_venat_draws").copied().unwrap_or(0);
     let lib = g.player(P0).library.len();
-    cast::cast_card(&mut g, P0, cs[0], "hand", Ctx::default()).unwrap(); // not legendary: nothing
+    let _ = cast::cast_card(&mut g, P0, cs[0], "hand", Ctx::default()).unwrap(); // not legendary: nothing
     assert_eq!((draws(&g), g.player(P0).library.len()), (0, lib));
-    cast::cast_card(&mut g, P0, cs[1], "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, cs[1], "hand", Ctx::default()).unwrap();
     assert_eq!((draws(&g), g.player(P0).library.len()), (1, lib - 1));
-    cast::cast_card(&mut g, P0, cs[2], "hand", Ctx::default()).unwrap(); // only once each turn
+    let _ = cast::cast_card(&mut g, P0, cs[2], "hand", Ctx::default()).unwrap(); // only once each turn
     assert_eq!((draws(&g), g.player(P0).library.len()), (1, lib - 1));
 }
 
@@ -128,7 +128,7 @@ fn price_of_progress_hits_each_player_for_twice_their_nonbasics() {
     lands(&mut g, P2, "Forest", 4, false);
     let life: Vec<i32> = [P0, P1, P2].iter().map(|&q| g.player(q).life).collect();
     let c = hand(&mut g, P0, &["Price of Progress"])[0];
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     let after: Vec<i32> = [P0, P1, P2].iter().map(|&q| g.player(q).life).collect();
     assert_eq!(after, vec![life[0] - 2, life[1] - 6, life[2]]);
 }
@@ -194,7 +194,7 @@ fn thanos_table() -> Game {
 fn chant(g: &mut Game, kicks: u32, turn: PlayerId) {
     g.active = Some(turn);
     let c = hand(g, P0, &["Orim's Chant"])[0];
-    cast::cast_card(g, P0, c, "hand", Ctx { face: Some(P1), kicks, ..Ctx::default() }).unwrap();
+    let _ = cast::cast_card(g, P0, c, "hand", Ctx { face: Some(P1), kicks, ..Ctx::default() }).unwrap();
 }
 
 #[test]
@@ -438,7 +438,7 @@ fn glimpse_mills_kefka_itself_with_yawgmoths_will_in_hand() {
     let cs = hand(&mut g, P0, &["Glimpse the Unthinkable", "Yawgmoth's Will"]);
     let (lib, gy) = (g.player(P0).library.len(), g.player(P0).gy.len());
     assert!(sim_core::dsl::card_value(&g, P0, cs[0]) >= 2.0);
-    cast::cast_card(&mut g, P0, cs[0], "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, cs[0], "hand", Ctx::default()).unwrap();
     assert_eq!(g.player(P0).library.len(), lib - 10);
     assert_eq!(g.player(P0).gy.len(), gy + 11, "ten milled and Glimpse itself");
 }
@@ -451,7 +451,7 @@ fn glimpse_mills_out_an_opponent_with_ten_cards_left() {
     g.player_mut(P2).library.truncate(9);
     let c = hand(&mut g, P0, &["Glimpse the Unthinkable"])[0];
     assert!(sim_core::dsl::card_value(&g, P0, c) >= 9.0);
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     assert!(g.player(P2).library.is_empty());
 }
 

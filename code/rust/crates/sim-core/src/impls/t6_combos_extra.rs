@@ -15,16 +15,17 @@
 //!   a token copy spell), and Basalt Monolith with a copied opposing Kinnan.
 
 use super::combos::{
-    self, Combo, QUIET, Ready, Step, StepKind, casts_in_a_row, done, no_keys, no_src, stopped_once_out,
+    self, Combo, QUIET, Ready, Step, StepKind, casts_in_a_row, done, no_keys, no_src, spell_bill, stopped_once_out,
 };
 use super::line_check::{self as check, Takes, TakesFn};
 use super::t6_combos_godo as gd;
-use super::t6_combos_godo::{Cost, affordable, bf, cost, in_hand, in_lib, nm, ok_ready};
+use super::t6_combos_godo::{Mana, affordable, bf, cost, in_hand, in_lib, nm, ok_ready};
 use super::t6_godo::welder_go;
 use crate::cards::Colors;
 use crate::engine::cast::{cast_card, castable};
-use crate::engine::mana::{can_pay, can_pay_price, can_pay_spell, cost_of, pay, pay_price};
+use crate::engine::mana::{can_pay, can_pay_price, cost_of, pay, pay_price};
 use crate::engine::pool::Kind;
+use crate::engine::reserve::Later;
 use crate::engine::zones::die;
 use crate::flow::Res;
 use crate::ids::{CardId, PermId, PlayerId};
@@ -73,11 +74,11 @@ fn cast_hand(g: &mut Game, p: PlayerId, name: &str) -> Res<bool> {
     if !castable(g, p, c, "hand") {
         return Ok(false);
     }
-    let (gn, pips) = cost(g, p, c);
-    if !can_pay_price(g, p, c, gn, &pips, false) {
+    let price = cost_of(g, p, c);
+    if !can_pay_price(g, p, c, &price, false) {
         return Ok(false);
     }
-    let pay = |h: &mut Game| pay_price(h, p, c, gn, &pips, false);
+    let pay = |h: &mut Game| pay_price(h, p, c, &price, false).map(|paid| paid.ok());
     Ok(crate::engine::cast::cast_held(g, p, c, "hand", "hand", Ctx::default(), pay)?.resolved())
 }
 
@@ -91,11 +92,11 @@ fn cast_marked(g: &mut Game, p: PlayerId, names: &[&str]) -> Res<bool> {
     if !castable(g, p, c, "gy") {
         return Ok(false);
     }
-    let (gn, pips) = cost(g, p, c);
-    if !can_pay_price(g, p, c, gn, &pips, false) {
+    let price = cost_of(g, p, c);
+    if !can_pay_price(g, p, c, &price, false) {
         return Ok(false);
     }
-    let pay = |h: &mut Game| pay_price(h, p, c, gn, &pips, false);
+    let pay = |h: &mut Game| pay_price(h, p, c, &price, false).map(|paid| paid.ok());
     Ok(crate::engine::cast::cast_held(g, p, c, "gy", "gy", Ctx::default(), pay)?.resolved())
 }
 
@@ -108,7 +109,7 @@ fn cast_unless_out(g: &mut Game, p: PlayerId, name: &str) -> Res<bool> {
 }
 
 const fn step(label: &'static str, kind: StepKind, run: fn(&mut Game, PlayerId) -> Res<bool>) -> Step {
-    Step { label, kind, src: no_src, pay: (0, ""), run, keys: no_keys }
+    Step { label, kind, src: no_src, pay: (0, ""), run, keys: no_keys, bill: crate::impls::combos::no_bill }
 }
 
 const fn trig(
@@ -117,11 +118,19 @@ const fn trig(
     src: fn(&Game, PlayerId) -> Option<PermId>,
     run: fn(&mut Game, PlayerId) -> Res<bool>,
 ) -> Step {
-    Step { label, kind, src, pay: (0, ""), run, keys: no_keys }
+    Step { label, kind, src, pay: (0, ""), run, keys: no_keys, bill: crate::impls::combos::no_bill }
 }
 
 const fn held(label: &'static str, keys: fn(&Game, PlayerId) -> Vec<PermId>) -> Step {
-    Step { label, kind: StepKind::Permanent, src: no_src, pay: (0, ""), run: done, keys }
+    Step {
+        label,
+        kind: StepKind::Permanent,
+        src: no_src,
+        pay: (0, ""),
+        run: done,
+        keys,
+        bill: crate::impls::combos::no_bill,
+    }
 }
 
 const fn combo(
@@ -181,7 +190,7 @@ fn oracle_second(g: &mut Game, p: PlayerId) -> Res<bool> {
 }
 
 pub const ORACLE_STEPS: [Step; 3] = [
-    step("cast the first spell of the Oracle line", StepKind::Spell, oracle_first),
+    step("cast the first spell of the Oracle line", StepKind::Spell, oracle_first).billed(bill_oracle),
     step("cast the second spell of the Oracle line", StepKind::Spell, oracle_second),
     trig("Thassa's Oracle's trigger: X is at least the library size", StepKind::Trigger, oracle_src, done),
 ];
@@ -332,7 +341,7 @@ fn mirage_keys(g: &Game, p: PlayerId) -> Vec<PermId> {
 fn basalt_start(g: &mut Game, p: PlayerId) -> Res<bool> {
     let Some(b) = bf(g, p, BASALT) else { return Ok(false) };
     let startup = if g.perm(b).tapped { 3 } else { 0 };
-    if !can_pay(g, p, startup, "GG", false) || !pay(g, p, startup, "GG", false)? {
+    if !can_pay(g, p, startup, "GG", false) || !pay(g, p, startup, "GG", false)?.ok() {
         return Ok(false);
     }
     if startup > 0 {
@@ -354,7 +363,7 @@ fn thrasios_finale(g: &mut Game, p: PlayerId) -> Res<bool> {
 
 const THRASIOS_STEPS: [Step; 4] = [
     held("Kinnan, Basalt Monolith and Thrasios stay in play", thrasios_keys),
-    step("start Basalt Monolith", StepKind::Engine, basalt_start),
+    step("start Basalt Monolith", StepKind::Engine, basalt_start).billed(bill_basalt),
     trig("Thrasios: {4}, scry and reveal, again and again (draw the deck)", StepKind::Ability, thrasios_src, done),
     step("cast Finale of Devastation", StepKind::Spell, thrasios_finale),
 ];
@@ -394,7 +403,8 @@ fn oracle_available(g: &Game, p: PlayerId) -> bool {
 
 fn breach_ready(g: &Game, p: PlayerId, with_oracle: bool) -> Ready {
     let breach = bf(g, p, BREACH).is_some()
-        || in_hand(g, p, BREACH).is_some_and(|c| castable(g, p, c, "hand") && can_pay_spell(g, p, c, 1, "R", false));
+        || in_hand(g, p, BREACH)
+            .is_some_and(|c| castable(g, p, c, "hand") && crate::engine::mana::can_pay_cast(g, p, c, 1, "R"));
     let led = bf(g, p, LED).is_some() || in_hand(g, p, LED).is_some_and(|c| castable(g, p, c, "hand"));
     // (escape takes everything from the graveyard: Rest in Peace leaves it empty)
     if !breach || !led || !check::graveyard_works(g, p) {
@@ -508,6 +518,8 @@ fn escape(g: &mut Game, p: PlayerId, name: &str, ctx: Ctx) -> Res<bool> {
         }
     }
     crate::glog!(g, "  {} escapes {} with Underworld Breach", g.player(p).name, name);
+    let mv = g.db.get(c).cmc;
+    crate::engine::cast::put_mana_record(g, (mv, mv > 0)); // Lion's Eye Diamond's mana pays for it
     cast_card(g, p, c, "escape", ctx)
 }
 
@@ -654,9 +666,9 @@ fn table_finish(g: &mut Game, p: PlayerId) -> Res {
 }
 
 const BREACH_OPEN: [Step; 5] = [
-    step("cast Underworld Breach", StepKind::Spell, cast_breach),
+    step("cast Underworld Breach", StepKind::Spell, cast_breach).billed(bill_breach),
     held("Underworld Breach stays in play (enchantment removal before the first escape)", breach_keys),
-    step("cast Lion's Eye Diamond", StepKind::Spell, cast_led),
+    step("cast Lion's Eye Diamond", StepKind::Spell, cast_led).billed(bill_led),
     step("crack Lion's Eye Diamond, escape Brain Freeze on yourself", StepKind::Spell, first_freeze),
     step(
         "Lion's Eye Diamond and Brain Freeze escape again until the library is empty",
@@ -695,13 +707,7 @@ fn ad_ready(g: &Game, p: PlayerId) -> Ready {
     {
         return no();
     }
-    let oracle_line = in_hand_or_lib(g, p, ORACLE)
-        && (in_hand_or_lib(g, p, CONSULT) || in_hand_or_lib(g, p, PACT))
-        && can_pay(g, p, 3, "BBUUB", false);
-    let breach_line = in_hand_or_lib(g, p, BREACH)
-        && in_hand_or_lib(g, p, LED)
-        && in_hand_or_lib(g, p, BRAIN_FREEZE)
-        && can_pay(g, p, 4, "BBR", false);
+    let (oracle_line, breach_line) = (oracle_dig(g, p), breach_dig(g, p));
     if !(oracle_line || breach_line) {
         return no();
     }
@@ -797,8 +803,8 @@ fn found_a_line(g: &mut Game, p: PlayerId) -> Res<bool> {
 }
 
 const AD_STEPS: [Step; 2] = [
-    step("cast Ad Nauseam", StepKind::Spell, cast_ad),
-    step("play the line the cards drawn made ready", StepKind::Engine, found_a_line),
+    step("cast Ad Nauseam", StepKind::Spell, cast_ad).billed(bill_ad),
+    step("play the line the cards drawn made ready", StepKind::Engine, found_a_line).billed(bill_found),
 ];
 
 /// the line found (if any) ran its own steps and finish; nothing more to do
@@ -832,10 +838,26 @@ fn rock_colours(g: &Game, p: PlayerId, c: CardId) -> Colors {
 /// the loop's cast of rock `c`, paid with the mana of the other rock, gets through (Chalice of the Void by its mana
 /// value, Void Mirror unless that mana is coloured, a Vexing Bauble for a free one)
 fn loop_cast(g: &Game, p: PlayerId, c: CardId, other: CardId) -> bool {
-    let (generic, pips) = cost_of(g, p, c);
-    let spent = generic + pips.chars().count() as u32;
+    let cost = cost_of(g, p, c);
+    let spent = cost.total();
     let coloured = spent > 0 && rock_colours(g, p, other) != Colors::NONE;
-    !crate::engine::hooks::would_be_cast_countered(g, p, c, spent, coloured)
+    let spell = Ctx { mana_spent: spent, mana_colored: coloured, ..Ctx::default() };
+    !crate::engine::cast::would_be_countered(g, p, c, &spell)
+}
+
+/// under a tax: do the two rocks make (with Kinnan's one more each) more than their two casts cost?
+fn rocks_pay(g: &Game, p: PlayerId, a: CardId, b: CardId) -> bool {
+    let made = |c: CardId| {
+        g.db.get(c).tags.str(Tag::Rock).and_then(|r| r.split(':').next()).and_then(|n| n.parse().ok()).unwrap_or(0)
+    };
+    let printed = |c: CardId| g.db.get(c).cmc;
+    // (Kinnan's one more for each rock, under a mana doubler three times what the rock prints)
+    let bonus = crate::engine::hooks::total_count(g, crate::hooks::Event::NonlandManaBonus, p).max(1) as u32;
+    let pair = (made(a) + made(b)) * check::doubled(g, p) + 2 * bonus;
+    let spare = pair.saturating_sub(printed(a) + printed(b) + 1);
+    check::loop_tax_beside_horror(g, p, a)
+        .zip(check::loop_tax_beside_horror(g, p, b))
+        .is_some_and(|(x, y)| x + y == 0 || x + y <= spare)
 }
 
 /// (the rock on the battlefield, the rock in hand that is cast and bounces it)
@@ -852,6 +874,7 @@ fn rock_pair(g: &Game, p: PlayerId) -> Option<(PermId, CardId)> {
                 && check::mana_works_once_out(g, p, c)
                 && loop_cast(g, p, c, out)
                 && loop_cast(g, p, out, c)
+                && rocks_pay(g, p, c, out)
             {
                 return Some((m, c));
             }
@@ -891,7 +914,7 @@ fn ready_horror(g: &Game, p: PlayerId) -> Ready {
     if !check::recasts(g, p, rock, "hand") || horror_takes(g, p).is_empty() {
         return no();
     }
-    let mut parts: Vec<Cost> = vec![cost(g, p, rock)];
+    let mut parts: Vec<Mana> = vec![cost(g, p, rock)];
     let horror = bf(g, p, HORROR);
     if horror.is_none() {
         let Some(h) = in_hand(g, p, HORROR) else { return no() };
@@ -918,14 +941,22 @@ fn horror_keys(g: &Game, p: PlayerId) -> Vec<PermId> {
 /// cast the rock in hand; Hullbreaker Horror's trigger bounces the other one
 fn cast_loop_rock(g: &mut Game, p: PlayerId) -> Res<bool> {
     let Some((_, c)) = rock_pair(g, p) else { return Ok(false) };
+    let Some(prefix) = check::horror_prefix(g, p, c) else { return Ok(false) };
+    for extra in prefix {
+        let name = cname(g, extra).to_string();
+        if !cast_hand(g, p, &name)? {
+            return Ok(false);
+        }
+    }
     let name = cname(g, c).to_string();
     cast_hand(g, p, &name)
 }
 
 const HORROR_STEPS: [Step; 5] = [
-    step("cast Hullbreaker Horror (flash, can't be countered)", StepKind::Spell, horror_in),
+    step("cast Hullbreaker Horror (flash, can't be countered)", StepKind::Spell, horror_in).billed(bill_horror),
     held("Kinnan and Hullbreaker Horror stay in play", horror_keys),
-    step("cast the first rock (a counter on any loop spell ends the loop)", StepKind::Spell, cast_loop_rock),
+    step("cast the first rock (a counter on any loop spell ends the loop)", StepKind::Spell, cast_loop_rock)
+        .billed(bill_rock),
     trig(
         "Hullbreaker Horror's trigger returns the other rock to its owner's hand",
         StepKind::Trigger,
@@ -987,7 +1018,7 @@ fn welder_swap(g: &mut Game, p: PlayerId) -> Res<bool> {
 }
 
 const WELDER_STEPS: [Step; 7] = [
-    step("cast Goblin Engineer", StepKind::Spell, cast_engineer),
+    step("cast Goblin Engineer", StepKind::Spell, cast_engineer).billed(bill_engineer),
     step("Goblin Engineer's enter trigger puts Helm of the Host into the graveyard", StepKind::Engine, helm_in_gy),
     gd::S_CAST,
     gd::S_FETCH_HAMMER,
@@ -1055,7 +1086,7 @@ fn copy_kinnan(g: &mut Game, p: PlayerId) -> Res<bool> {
     // Basalt Monolith is tapped for {C}{C}{C} first and pays the copier's generic cost, so the lands keep the coloured
     // pips (the copier's {R} and Godo's {R}) that `ready_basalt_kinnan` counted on them
     if let Some(b) = bf(g, p, BASALT).filter(|&b| g.perm(b).tapped) {
-        if !pay(g, p, 3, "", false)? {
+        if !pay(g, p, 3, "", false)?.ok() {
             return Ok(false); // a Monolith tapped on an earlier turn does not untap by itself
         }
         g.perm_mut(b).tapped = false;
@@ -1088,10 +1119,12 @@ const S_EQUIP_LOOP: Step = Step {
     pay: (0, ""),
     run: gd::equip_helm,
     keys: no_keys,
+    bill: crate::impls::combos::no_bill,
 };
 
 const BASALT_KINNAN_STEPS: [Step; 8] = [
-    step("a copy of the opposing Kinnan (Heat Shimmer / Cursed Mirror)", StepKind::Spell, copy_kinnan),
+    step("a copy of the opposing Kinnan (Heat Shimmer / Cursed Mirror)", StepKind::Spell, copy_kinnan)
+        .billed(bill_shimmer),
     held("the Kinnan copy and Basalt Monolith stay in play", copied_kinnan_keys),
     step("the loop makes unlimited colourless mana", StepKind::Engine, infinite_colourless),
     gd::S_CAST,
@@ -1192,3 +1225,78 @@ pub static COMBOS: [Combo; 11] = [
 const REBUILD_MIRROR: [Step; 5] = [gd::S_MIRROR, gd::S_MIRROR_TRIGGER, gd::S_WORN, gd::S_COMBAT, gd::S_LOOP];
 const REBUILD_JAXIS: [Step; 5] = [gd::S_JAXIS_IN, gd::S_JAXIS_COPY, gd::S_WORN, gd::S_COMBAT, gd::S_LOOP];
 const REBUILD_SPELL: [Step; 4] = [gd::S_COPY_SPELL, gd::S_WORN, gd::S_COMBAT, gd::S_LOOP];
+
+// what each step's casts will cost (`Step::bill`)
+fn bill_oracle(g: &Game, p: PlayerId) -> Vec<Later> {
+    let oracle = spell_bill(g, p, in_hand(g, p, ORACLE).filter(|_| bf(g, p, ORACLE).is_none()));
+    let exiler = spell_bill(g, p, in_hand(g, p, CONSULT).or_else(|| in_hand(g, p, PACT)));
+    let (a, b) = if check::instant_speed_ok(g, p) { (oracle, exiler) } else { (exiler, oracle) };
+    a.into_iter().chain(b).collect()
+}
+
+fn bill_basalt(g: &Game, p: PlayerId) -> Vec<Later> {
+    bf(g, p, BASALT).map(|b| Later::ability(if g.perm(b).tapped { 3 } else { 0 }, "GG")).into_iter().collect()
+}
+
+/// a permanent a step casts unless it is out already
+fn bill_out(g: &Game, p: PlayerId, name: &str) -> Vec<Later> {
+    spell_bill(g, p, in_hand(g, p, name).filter(|_| bf(g, p, name).is_none()))
+}
+
+fn bill_breach(g: &Game, p: PlayerId) -> Vec<Later> {
+    bill_out(g, p, BREACH)
+}
+
+fn bill_led(g: &Game, p: PlayerId) -> Vec<Later> {
+    bill_out(g, p, LED)
+}
+
+fn bill_ad(g: &Game, p: PlayerId) -> Vec<Later> {
+    spell_bill(g, p, in_hand(g, p, AD))
+}
+
+/// the line the dig is for: the mana `ad_ready` asks for besides Ad Nauseam's own, so that nothing paid before the line
+/// is found (a protection spell, an opponent's tax) takes it
+fn bill_found(g: &Game, p: PlayerId) -> Vec<Later> {
+    if oracle_dig(g, p) {
+        vec![Later::ability(0, "UUB")]
+    } else if breach_dig(g, p) {
+        vec![Later::ability(1, "R")]
+    } else {
+        vec![]
+    }
+}
+
+/// Thassa's Oracle with an exile spell can be found and paid for after Ad Nauseam
+fn oracle_dig(g: &Game, p: PlayerId) -> bool {
+    in_hand_or_lib(g, p, ORACLE)
+        && (in_hand_or_lib(g, p, CONSULT) || in_hand_or_lib(g, p, PACT))
+        && can_pay(g, p, 3, "BBUUB", false)
+}
+
+/// the Underworld Breach line can be found and paid for after Ad Nauseam
+fn breach_dig(g: &Game, p: PlayerId) -> bool {
+    in_hand_or_lib(g, p, BREACH)
+        && in_hand_or_lib(g, p, LED)
+        && in_hand_or_lib(g, p, BRAIN_FREEZE)
+        && can_pay(g, p, 4, "BBR", false)
+}
+
+fn bill_horror(g: &Game, p: PlayerId) -> Vec<Later> {
+    bill_out(g, p, HORROR)
+}
+
+fn bill_rock(g: &Game, p: PlayerId) -> Vec<Later> {
+    let Some((_, c)) = rock_pair(g, p) else { return vec![] };
+    let Some(mut cards) = check::horror_prefix(g, p, c) else { return vec![] };
+    cards.push(c);
+    cards.into_iter().flat_map(|c| spell_bill(g, p, Some(c))).collect()
+}
+
+fn bill_engineer(g: &Game, p: PlayerId) -> Vec<Later> {
+    bill_out(g, p, ENGINEER)
+}
+
+fn bill_shimmer(g: &Game, p: PlayerId) -> Vec<Later> {
+    spell_bill(g, p, in_hand(g, p, SHIMMER).or_else(|| in_hand(g, p, gd::MIRROR)))
+}

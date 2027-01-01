@@ -30,7 +30,7 @@ fn kuja_tokens(g: &Game, p: PlayerId) -> Vec<PermId> {
 
 fn cast_free(g: &mut Game, p: PlayerId, name: &str) {
     let c = hand(g, p, &[name])[0];
-    cast::cast_card(g, p, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(g, p, c, "hand", Ctx::default()).unwrap();
 }
 
 fn trance(g: &mut Game, k: PermId) {

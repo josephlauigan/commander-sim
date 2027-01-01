@@ -155,7 +155,7 @@ fn aboard_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     }
     let prompt = "All Aboard: exile and return which creature?";
     let Some(t) = super::mine::copy_target(g, p, &aboard_targets(g, p, src), prompt)? else { return Ok(false) };
-    if !pay(g, p, 0, "U", false)? {
+    if !pay(g, p, 0, "U", false)?.ok() {
         return Ok(false);
     }
     g.perm_mut(src).data.set(DataKey::Prepared, Val::Bool(false));
@@ -355,7 +355,7 @@ fn pathmage_target(g: &Game, p: PlayerId) -> Option<PermId> {
 
 fn pathmage_go(g: &mut Game, _src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     let Some(t) = pathmage_target(g, p) else { return Ok(false) };
-    if !pay(g, p, 2, "U", false)? {
+    if !pay(g, p, 2, "U", false)?.ok() {
         return Ok(false);
     }
     let st = g.turn_stamp();

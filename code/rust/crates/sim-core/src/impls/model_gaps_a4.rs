@@ -169,8 +169,10 @@ fn siege_plan(g: &Game, p: PlayerId, src: PermId) -> Option<(Tgt, f64)> {
     {
         best = Some((Tgt::Player(q), 8.5));
     }
-    // a planeswalker 2 damage finishes, a creature it kills that is worth a Goblin
-    for q in g.opps(p) {
+    // a planeswalker 2 damage finishes, a creature it kills that is worth a Goblin. `siege_go` spends any Goblin only
+    // on a player, so with no cheap one a permanent is no target (and must not hide a finisher)
+    let cheap = siege_fodder(g, p, src, false).is_some();
+    for q in g.opps(p).filter(|_| cheap) {
         for &m in &g.player(q).perms {
             if !ping_legal(g, p, src, Tgt::Perm(m)) {
                 continue;
@@ -213,7 +215,7 @@ fn siege_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     let Some(f) = siege_fodder(g, p, src, lethal) else { return Ok(false) };
-    if !pay(g, p, 1, "R", false)? {
+    if !pay(g, p, 1, "R", false)?.ok() {
         return Ok(false);
     }
     die(g, f, "sac")?;
@@ -292,7 +294,7 @@ fn konrad_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Re
 }
 
 fn konrad_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
-    if !usable(g, src, p) || !pay(g, p, 1, "B", false)? {
+    if !usable(g, src, p) || !pay(g, p, 1, "B", false)?.ok() {
         return Ok(false);
     }
     konrad_resolve(g, p, src)?;
@@ -420,7 +422,7 @@ fn tinybones_options(g: &mut Game, src: Src, p: PlayerId, _post: Option<bool>) -
 }
 
 fn tinybones_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
-    if !usable(g, src, p) || !pay(g, p, 4, "BB", false)? {
+    if !usable(g, src, p) || !pay(g, p, 4, "BB", false)?.ok() {
         return Ok(false);
     }
     tinybones_resolve(g, p, src)?;
@@ -458,6 +460,21 @@ pub fn elves(g: &Game, p: PlayerId) -> Vec<PermId> {
     g.player(p).perms.iter().copied().filter(|&m| live(g, m) && g.is_creature(m) && has_type(g, m, "elf")).collect()
 }
 
+/// q's untapped creatures with their toughness, the smallest first. Each toughness is read once: it reads the whole board,
+/// and a sort inside a loop over the attackers read it millions of times
+pub(crate) fn by_toughness(g: &Game, q: PlayerId) -> Vec<(i32, PermId)> {
+    let mut out: Vec<(i32, PermId)> = g
+        .player(q)
+        .perms
+        .iter()
+        .copied()
+        .filter(|&b| live(g, b) && g.is_creature(b) && !g.perm(b).tapped)
+        .map(|b| (etgh(g, b), b))
+        .collect();
+    out.sort_by_key(|x| x.0); // stable
+    out
+}
+
 /// the damage p's creatures that can attack get through to q when all of them attack it: each blocker of q chumps one
 /// of the biggest attackers it can block (a menace creature needs two), trample passes the excess over the blocker's
 /// toughness. `pumped`: the Elves have +3/+3 and trample.
@@ -475,21 +492,19 @@ fn damage_through(g: &Game, p: PlayerId, q: PlayerId, pumped: bool) -> i32 {
         }
     }
     atk.sort_by_key(|a| -a.1);
-    let mut blockers: Vec<PermId> =
-        g.player(q).perms.iter().copied().filter(|&b| live(g, b) && g.is_creature(b) && !g.perm(b).tapped).collect();
+    let mut blockers = by_toughness(g, q);
     let mut total = 0;
     for (a, pw, trample) in atk {
-        let mut cand: Vec<PermId> = blockers.iter().copied().filter(|&b| can_block(g, b, a)).collect();
         let need = if kw(g, a, "menace") { 2 } else { 1 };
-        if cand.len() < need {
+        let used: Vec<(i32, PermId)> =
+            blockers.iter().copied().filter(|&(_, b)| can_block(g, b, a)).take(need).collect();
+        if used.len() < need {
             total += pw;
             continue;
         }
-        cand.sort_by_key(|&b| etgh(g, b));
-        let used: Vec<PermId> = cand.into_iter().take(need).collect();
         blockers.retain(|b| !used.contains(b));
         if trample {
-            let tough: i32 = used.iter().map(|&b| etgh(g, b).max(0)).sum();
+            let tough: i32 = used.iter().map(|&(t, _)| t.max(0)).sum();
             total += (pw - tough).max(0);
         }
     }
@@ -532,7 +547,7 @@ fn ezuri_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
 }
 
 fn ezuri_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
-    if !usable(g, src, p) || !pay(g, p, 2, "GGG", false)? {
+    if !usable(g, src, p) || !pay(g, p, 2, "GGG", false)?.ok() {
         return Ok(false);
     }
     ezuri_resolve(g, p, src)?;

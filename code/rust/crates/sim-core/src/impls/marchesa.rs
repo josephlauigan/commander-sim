@@ -9,7 +9,7 @@ use super::partials::{at_once, remove_card};
 use crate::cards::{CardDb, Colors};
 use crate::engine::cast::cast_card;
 use crate::engine::life::check_state;
-use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell};
+use crate::engine::mana::{can_pay, pay};
 use crate::engine::pool::Kind;
 use crate::engine::removal::legal_targets;
 use crate::engine::repl;
@@ -222,7 +222,7 @@ fn thief_flash(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<
     if post.is_some()
         || g.active == Some(p)
         || !g.player(p).hand.contains(&c)
-        || !can_pay_spell(g, p, c, 2, "UB", false)
+        || !crate::engine::mana::can_pay_cast(g, p, c, 2, "UB")
     {
         return Ok(vec![]);
     }
@@ -236,10 +236,10 @@ fn thief_flash(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<
 /// marchesa.IC_cast_perm(g, p, c, 2, 'UB')
 fn thief_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, 2, "UB", false) {
+    if !g.player(p).hand.contains(&c) || !crate::engine::mana::can_pay_cast(g, p, c, 2, "UB") {
         return Ok(false);
     }
-    if !pay_spell(g, p, c, 2, "UB", false)? {
+    if !crate::engine::mana::pay_cast(g, p, c, 2, "UB")?.checked() {
         return Ok(false);
     }
     cast_card(g, p, c, "hand", Ctx::default())?;
@@ -462,7 +462,7 @@ fn cumulative_upkeep(g: &mut Game, src: PermId, ctl: PlayerId) -> Res {
         // practice mode: pay the cost (coloured pips included), or sacrifice it
         let what = format!("Tombstone Stairwell (cumulative upkeep, {age} age counters)");
         let cost: String = format!("{{{age}}}{}", pips.chars().map(|c| format!("{{{c}}}")).collect::<String>());
-        crate::human::mana::pay_cost_ask(g, ctl, age as u32, &pips, &what, Some(format!("{what}: pay {cost}?")))?
+        crate::human::mana::pay_cost_ask(g, ctl, age as u32, &pips, &what, Some(format!("{what}: pay {cost}?")))?.ok()
     } else {
         stairwell_ai_pays(g, src, ctl, age)?
     };
@@ -506,7 +506,7 @@ fn stairwell_ai_pays(g: &mut Game, src: PermId, p: PlayerId, age: i64) -> Res<bo
     if !stair_live(g, src) || !can_pay(g, p, n, &pips, false) {
         return Ok(false);
     }
-    if !pay(g, p, n, &pips, false)? {
+    if !pay(g, p, n, &pips, false)?.ok() {
         return Ok(false);
     }
     crate::glog!(g, "    {} pays {{{}}}{} for Tombstone Stairwell", g.player(p).name, n, pips.replace('B', "{B}"));

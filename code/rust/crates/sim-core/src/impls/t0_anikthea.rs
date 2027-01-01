@@ -270,17 +270,12 @@ fn chapter(g: &mut Game, p: PlayerId, src: PermId, n: i64) -> Res {
             Ok(())
         }
         (OLD_GODS, 2) => {
-            let forests: Vec<CardId> = crate::engine::zones::searchable(g, p)
-                .into_iter()
-                .filter(|&c| g.db.get(c).land && g.db.get(c).has_subtype("forest"))
-                .collect();
-            // a basic Forest first (a dual with a Forest type fixes more, but a basic is what the AI keeps)
-            let pick = max_by(&forests, |c| {
-                g.db.get(c).pips.len() as f64 + if g.db.get(c).tag(crate::tag::Tag::F) { 0.0 } else { 0.0 }
-            });
-            let found = pick.filter(|&c| crate::engine::zones::take_found(g, p, c));
-            shuffle_library(g, p); // before the land's arrival sets anything off
-            if let Some(c) = found {
+            let forest = |g: &Game, c: CardId| g.db.get(c).land && g.db.get(c).has_subtype("forest");
+            let got =
+                crate::engine::zones::search_cards(g, p, 1, "Search for a Forest card", &forest, &mut |g, cs| {
+                    max_by(cs, |c| g.db.get(c).pips.len() as f64).into_iter().collect()
+                })?;
+            for c in got {
                 crate::engine::turn::land_put_in(g, p, c, crate::engine::turn::PutIn::TAPPED)?;
             }
             Ok(())
@@ -794,7 +789,7 @@ fn erebos_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     let v = PermId(arg as u32);
     let fodder: Vec<PermId> = creatures(g, p).into_iter().filter(|&x| x != src).collect();
     let Some(f) = min_by(&fodder, |x| pval(g, x)) else { return Ok(false) };
-    if !on_bf(g, v) || !crate::engine::mana::pay(g, p, 1, "B", false)? {
+    if !on_bf(g, v) || !crate::engine::reserve::pay_sparing(g, p, 1, "B", &[f])? {
         return Ok(false);
     }
     die(g, f, "sac")?;
@@ -842,7 +837,7 @@ fn tanuki_channel(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> R
 
 fn tanuki_go(g: &mut Game, p: PlayerId, _arg: i64) -> Res<bool> {
     let Some(c) = g.db.id(TANUKI) else { return Ok(false) };
-    if !crate::engine::values::hand_proper(g, p).contains(&c) || !crate::engine::mana::pay(g, p, 2, "G", false)? {
+    if !crate::engine::values::hand_proper(g, p).contains(&c) || !crate::engine::mana::pay(g, p, 2, "G", false)?.ok() {
         return Ok(false);
     }
     crate::engine::zones::channel_discard(g, p, c)?; // a discard: one event, before the ability
@@ -875,7 +870,7 @@ fn weaver_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Re
 }
 
 fn weaver_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
-    if !on_bf(g, src) || !crate::engine::mana::pay(g, p, 1, "BG", false)? {
+    if !on_bf(g, src) || !crate::engine::mana::pay(g, p, 1, "BG", false)?.ok() {
         return Ok(false);
     }
     crate::engine::zones::exile_perm(g, src)?;
@@ -992,6 +987,9 @@ fn restoration_plains(g: &mut Game, p: PlayerId) -> Res {
         .filter(|&c| g.db.get(c).basic && g.db.get(c).land_types.has('W'))
         .collect();
     let prompt = "Search for a basic Plains card to put into your hand";
+    if crate::engine::zones::agent_search(g, p, &cands, 1, "search for a basic Plains card", false)? {
+        return Ok(()); // Opposition Agent
+    }
     if let Some(c) = crate::engine::zones::pick_land(g, p, cands, prompt)?
         && crate::engine::zones::take_found(g, p, c)
     {
@@ -1343,19 +1341,19 @@ fn demon_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
         let d = g.db.get(c);
         if !is_ench(g, c)
             || d.land
-            || d.cmc == 0
-            || life - (d.cmc as i32) < 12
-            || !crate::engine::mana::can_pay_life(g, p, d.cmc as i32)
+            || d.face_mv == 0
+            || life - (d.face_mv as i32) < 12
+            || !crate::engine::mana::can_pay_life(g, p, d.face_mv as i32)
             || d.tag(crate::tag::Tag::Needsac)
         {
             continue;
         }
-        if !crate::engine::cast::castable(g, p, c, "hand") {
+        if !crate::engine::cast::castable(g, p, c, "hand") || crate::engine::cast::ai_wastes_free_cast(g, p, c) {
             continue;
         }
         out.push(Opt {
-            utility: 1.0 + 0.7 * d.cmc as f64,
-            label: format!("Demon of Fate's Design: cast {} for {} life", d.name, d.cmc),
+            utility: 1.0 + 0.7 * d.face_mv as f64,
+            label: format!("Demon of Fate's Design: cast {} for {} life", d.name, d.face_mv),
             act: Some(Action::Ability { src, f: demon_go, arg: c.0 as i64 }),
         });
     }
@@ -1371,13 +1369,18 @@ fn demon_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if matches!(g.perm(src).data.get(DataKey::Act), Some(Val::Stamp(s)) if *s == st) {
         return Ok(false);
     }
-    let cmc = g.db.get(c).cmc as i32;
+    let cmc = g.db.get(c).face_mv as i32; // of what is cast (a Room: its first half)
     if g.player(p).life - cmc < 12 || !crate::engine::mana::can_pay_life(g, p, cmc) {
         return Ok(false);
     }
+    if !crate::engine::cast::pay_free(g, p, c, "hand")?.ok() {
+        return Ok(false);
+    }
+    let spent = crate::engine::cast::take_mana_record(g, p);
     g.perm_mut(src).data.set(DataKey::Act, Val::Stamp(st));
     lose_life(g, p, cmc, Some(p), "life", None)?;
     crate::glog!(g, "    {} casts {} for {} life", DEMON, g.db.get(c).name, cmc);
+    crate::engine::cast::put_mana_record(g, spent);
     crate::engine::cast::cast_card(g, p, c, "hand", crate::state::Ctx::default())?;
     Ok(true)
 }
@@ -1432,14 +1435,17 @@ fn rhetoric_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> 
                     act: Some(Action::Ability { src, f: rhetoric_go, arg: c.0 as i64 }),
                 });
             }
-        } else if d.cmc > 0 && !crate::engine::mana::can_pay_spell(g, p, c, d.generic, &d.pips, false) {
+        } else if d.face_mv > 0
+            && !crate::engine::mana::can_pay_spell(g, p, c, &crate::engine::mana::cost_of(g, p, c), false)
+        {
             // not payable with its own colours: pay the whole mana value as generic
+            let any = crate::engine::mana::cost_of(g, p, c).any_colour();
             if crate::engine::cast::castable(g, p, c, "exile")
-                && crate::engine::mana::can_pay_spell(g, p, c, d.cmc, "", false)
+                && crate::engine::mana::can_pay_spell(g, p, c, &any, false)
                 && !d.tag(crate::tag::Tag::Ctr)
             {
                 out.push(Opt {
-                    utility: 1.0 + 0.5 * d.cmc as f64,
+                    utility: 1.0 + 0.5 * d.face_mv as f64,
                     label: format!("Cunning Rhetoric: cast {} with any colour", d.name),
                     act: Some(Action::Ability { src, f: rhetoric_go, arg: c.0 as i64 }),
                 });
@@ -1464,9 +1470,9 @@ fn rhetoric_go(g: &mut Game, _src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         crate::engine::turn::play_land_card(g, p, c, "plays")?;
         return Ok(true);
     }
-    let mv = d.cmc;
+    let any = crate::engine::mana::cost_of(g, p, c).any_colour();
     let cast = crate::engine::cast::cast_held(g, p, c, "hand", "exile", crate::state::Ctx::default(), |h| {
-        let paid = crate::engine::mana::pay_spell(h, p, c, mv, "", false)?;
+        let paid = crate::engine::mana::pay_spell(h, p, c, &any, false)?.ok();
         if paid {
             h.player_mut(p).impulse_long.retain(|x| x.0 != c);
         }

@@ -5,11 +5,12 @@
 
 use sim_core::ai::act::perform;
 use sim_core::cardcode;
-use sim_core::engine::{mana, zones};
+use sim_core::engine::zones;
 use sim_core::hooks::Opt;
 use sim_core::ids::{CardId, PlayerId};
 use sim_core::impls::{combos, lands as il};
 use sim_core::state::Game;
+use sim_core::testkit::parts;
 use sim_core::testkit::*;
 
 const P0: PlayerId = PlayerId(0);
@@ -170,7 +171,7 @@ fn silent_clearing_cycles_when_flooded_and_its_mana_costs_life() {
 
     let mut g = table(&["teysa-orzhov-aristocrats", "cloud"]);
     lands(&mut g, P0, "Silent Clearing", 1, false);
-    assert!(mana::pay(&mut g, P0, 0, "W", false).unwrap());
+    assert!(parts::pay(&mut g, P0, 0, "W", false).unwrap());
     assert_eq!(g.player(P0).life, 39);
 }
 

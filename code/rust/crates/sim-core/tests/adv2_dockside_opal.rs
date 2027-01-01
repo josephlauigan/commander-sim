@@ -8,6 +8,7 @@ use sim_core::engine::mana::{self, total_mana};
 use sim_core::engine::zones;
 use sim_core::impls::dockside::opposing_artifacts_and_enchantments as x_of;
 use sim_core::state::CopyExc;
+use sim_core::testkit::parts;
 
 const DOCKSIDE: &str = "Dockside Extortionist";
 
@@ -164,7 +165,7 @@ fn adv2_opal_paying_with_the_treasure_in_the_same_payment() {
     perm(&mut g, P0, "Sol Ring");
     zones::add_treasure(&mut g, P0, 1).unwrap();
     assert!(mana::can_pay(&g, P0, 2, "UU", false));
-    assert!(mana::pay(&mut g, P0, 2, "UU", false).unwrap());
+    assert!(parts::pay(&mut g, P0, 2, "UU", false).unwrap());
     assert_eq!(treasures(&g, P0), 0, "the Treasure was spent");
     assert!(g.perm(opal).tapped, "and Opal's mana was used");
     assert_eq!(mana_of(&g, P0), 0);

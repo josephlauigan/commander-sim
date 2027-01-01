@@ -47,7 +47,7 @@
 use crate::cards::{CardDb, Colors};
 use crate::engine::cast::{cast_card, castable};
 use crate::engine::life::lose_life;
-use crate::engine::mana::{can_pay_price, can_pay_spell, cost_of, pay_price, pay_spell};
+use crate::engine::mana::{can_pay_price, cost_of, pay_price};
 use crate::engine::stack::{ability_window_card, trigger_window};
 use crate::engine::tutors::{card_worth, tutor_to_top};
 use crate::engine::values::{epow, has_type, pval, threat, untargetable};
@@ -254,7 +254,10 @@ fn nashi(g: &mut Game, src: Src, p: PlayerId, a: PermId, _d: PlayerId, _dmg: i32
         .into_iter()
         .filter(|&(c, _)| {
             let d = g.db.get(c);
-            !d.land && (d.cmc as i32) < life - 8 && castable(g, p, c, "exile")
+            !d.land
+                && (d.cmc as i32) < life - 8
+                && castable(g, p, c, "exile")
+                && !crate::engine::cast::ai_wastes_free_cast(g, p, c)
         })
         .collect();
     let Some(best) = ok.iter().copied().max_by(|x, y| {
@@ -270,11 +273,15 @@ fn nashi(g: &mut Game, src: Src, p: PlayerId, a: PermId, _d: PlayerId, _dmg: i32
     let mv = g.db.get(c).cmc as i32;
     let own = if q == p { None } else { Some(q) };
     let Some(ctx) = crate::impls::vivi_cards::effect_ctx(g, p, c, own)? else { return Ok(()) };
-    let _ = crate::engine::cast::cast_held(g, p, c, "hand", "exile", ctx, |h| {
+    let _ = crate::engine::cast::cast_held(g, p, c, "exile", "exile", ctx, |h| {
+        // a cost increase is still paid (CR 601.2f, 118.9d)
+        if !crate::engine::cast::pay_free_resolving(h, p, c, "exile")?.ok() {
+            return Ok(false);
+        }
+        let spent = crate::engine::cast::take_mana_record(h, p);
         crate::glog!(h, "    {} casts {} with Nashi for {} life", pname(h, p), cname(h, c), mv);
-        h.player_mut(q).exile.take(c);
         lose_life(h, p, mv, Some(p), "other", None)?; // the life is the cost
-        h.player_mut(p).hand.push(c);
+        crate::engine::cast::put_mana_record(h, spent);
         Ok(true)
     })?;
     Ok(())
@@ -300,10 +307,11 @@ fn skullsnatcher(g: &mut Game, src: Src, p: PlayerId, a: PermId, d: PlayerId, _d
 }
 
 // ======================================================== Satoru, the Infiltrator
-/// a nontoken creature of yours entering without being cast: draw a card
+/// a nontoken creature of yours entering without being cast, or cast with no mana spent: draw a card
 fn satoru(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     let o = owner(g, src);
-    if p != o || owner(g, m) != o || g.perm(m).token || !g.is_creature(m) || g.last_cast_etb {
+    let paid_for = g.last_cast_etb && g.entering_spent > 0;
+    if p != o || owner(g, m) != o || g.perm(m).token || !g.is_creature(m) || paid_for {
         return Ok(());
     }
     if trigger_window(g, o, Some(src), "draw a card", None)? {
@@ -515,8 +523,6 @@ fn extra_turn(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
 
 /// Temporal Trespass: delve (the least useful graveyard cards), then the extra turn
 fn trespass(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
-    let n = crate::impls::partials::delve_count(g, p, c) as usize;
-    crate::impls::partials::exile_fodder(g, p, c, n);
     extra_turn(g, p, c, ctx)
 }
 
@@ -531,7 +537,7 @@ fn mastery_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> 
     if post.is_none() || st != g.turn_stamp() || mc != c || !g.player(p).hand.contains(&c) {
         return Ok(vec![]);
     }
-    if !can_pay_spell(g, p, c, 1, "U", false) || !castable(g, p, c, "hand") {
+    if !crate::engine::mana::can_pay_cast(g, p, c, 1, "U") || !castable(g, p, c, "hand") {
         return Ok(vec![]);
     }
     Ok(vec![Opt {
@@ -543,10 +549,10 @@ fn mastery_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> 
 
 fn mastery_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, 1, "U", false) {
+    if !g.player(p).hand.contains(&c) || !crate::engine::mana::can_pay_cast(g, p, c, 1, "U") {
         return Ok(false);
     }
-    if !pay_spell(g, p, c, 1, "U", false)? {
+    if !crate::engine::mana::pay_cast(g, p, c, 1, "U")?.checked() {
         return Ok(false);
     }
     g.player_mut(p).miracle = None;
@@ -705,12 +711,12 @@ pub fn specimen_response(g: &mut Game, q: PlayerId, id: u32) -> Res<bool> {
     if !crate::human::legal::could_target(g, it.controller, spell, c) || !castable(g, q, c, "hand") {
         return Ok(false);
     }
-    let (gn, pips) = cost_of(g, q, c);
-    if !can_pay_price(g, q, c, gn, &pips, false) {
+    let cost = cost_of(g, q, c);
+    if !can_pay_price(g, q, c, &cost, false) {
         return Ok(false);
     }
     // cast like any spell (it can be countered); its enters trigger takes the removal (`vivi_lands`)
-    let pay = |h: &mut Game| pay_price(h, q, c, gn, &pips, false);
+    let pay = |h: &mut Game| pay_price(h, q, c, &cost, false).map(|paid| paid.ok());
     Ok(crate::engine::cast::cast_held(g, q, c, "hand", "hand", Ctx::default(), pay)?.was_cast())
 }
 

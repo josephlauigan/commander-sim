@@ -88,7 +88,6 @@ fn ad_nauseam_at_end_of_turn(key: &str, board: &[&str], library: usize) -> Game 
 
 // ================================================================== 1. the trial cast at a low life total
 #[test]
-#[ignore = "closes with the mana branch"]
 fn a_play_that_painless_lands_can_pay_is_made_at_one_life() {
     let mut refused = vec![];
     for (key, land_names, spell) in [

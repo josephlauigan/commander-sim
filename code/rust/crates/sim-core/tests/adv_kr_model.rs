@@ -222,7 +222,6 @@ fn noncombat_damage_does_not_trigger() {
 }
 
 #[test]
-#[ignore = "accepted limit: Pariah's redirected damage has no Jitte hook"]
 fn redirected_combat_damage_still_triggers() {
     let mut g = board();
     let a = body(&mut g, P0, 3, 3);
@@ -642,7 +641,6 @@ fn jitte_combat_trigger_gives_the_opponent_priority() {
 }
 
 #[test]
-#[ignore = "accepted limit: Gisela's damage reduction is not applied by the Jitte hook (Gisela is Approximate)"]
 fn damage_reduced_to_zero_by_gisela_cannot_trigger_jitte() {
     let mut g = board();
     let a = body(&mut g, P0, 1, 10);

@@ -59,7 +59,7 @@ fn person(g: &mut Game, words: &[&'static str]) {
 /// and Trinisphere (CR 601.2f)
 fn total(g: &Game, c: CardId, more: u32, syms: &str) -> usize {
     // (`cost_of_with` adds `more` to the printed generic part)
-    let (gn, pips) = mana::cost_of_with(g, P, c, more as i32, &format!("{}{syms}", g.db.get(c).pips));
+    let (gn, pips) = mana::cost_of_with(g, P, c, more as i32, &format!("{}{syms}", g.db.get(c).pips)).parts();
     gn as usize + pips.len()
 }
 
@@ -614,7 +614,7 @@ fn lavinia_is_asked_before_the_payment() {
     on_stack(&mut g, Q, 77, "Divination");
     let c = hand(&mut g, P, &["Force of Will"])[0];
     let ctx = Ctx { counter: Some(77), ..Ctx::default() };
-    let pay = |h: &mut Game| mana::pay_spell(h, P, c, 3, "UU", false);
+    let pay = |h: &mut Game| sim_core::testkit::parts::pay_spell(h, P, c, 3, "UU", false);
     let got = cast::cast_held(&mut g, P, c, "hand", "hand", ctx, pay).unwrap();
     assert!(got.was_cast(), "{:?}", g.log);
     assert!(g.player(P).gy.contains(&c));

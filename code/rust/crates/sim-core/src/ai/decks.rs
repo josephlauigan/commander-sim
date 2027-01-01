@@ -5,7 +5,8 @@ use super::{is_main, pool};
 use crate::ai::hand_key; // --- phase4-hand-off
 use crate::cards::Types;
 use crate::engine::combat::blocked;
-use crate::engine::mana::{can_pay, can_pay_price, can_pay_spell, cost_of, pay, pay_spell};
+use crate::engine::cost::Cost;
+use crate::engine::mana::{can_pay, can_pay_price, cost_of, pay};
 use crate::engine::removal::legal_targets;
 use crate::engine::tutors::card_worth;
 use crate::engine::values::{army_of, epow, etgh, find, has, pval, silenced, threat};
@@ -124,9 +125,13 @@ pub fn breach_candidates(g: &Game, p: PlayerId, need_mana: bool) -> Vec<(f64, Ca
         if d.sorcery && g.active != Some(p) {
             continue;
         }
+        // (as `breach_escape` asks: Drannith Magistrate, Rule of Law, a Lavinia that would counter it)
+        if need_mana && g.cast_checks() && !crate::engine::cast::castable(g, p, c, "gy") {
+            continue;
+        }
         if need_mana {
-            let (cg, cp) = cost_of(g, p, c);
-            if !can_pay_price(g, p, c, cg, &cp, false) {
+            let cost = cost_of(g, p, c);
+            if !can_pay_price(g, p, c, &cost, false) {
                 continue;
             }
         }
@@ -179,7 +184,7 @@ pub(crate) fn untap_monolith(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     {
         return Ok(false);
     }
-    if !pay(g, p, crate::impls::t45_urza_yawgmoth::act_cost(g, p, m, 4, 0), "", false)? {
+    if !pay(g, p, crate::impls::t45_urza_yawgmoth::act_cost(g, p, m, 4, 0), "", false)?.ok() {
         return Ok(false);
     }
     g.perm_mut(m).tapped = false;
@@ -323,6 +328,12 @@ pub fn tut_kind(g: &Game, p: PlayerId, k: &str) -> String {
     format!("col:{letters}")
 }
 
+/// a search for any card (Demonic Tutor): the searcher must take one (CR 701.23b lets them fail to find only a card
+/// with a stated quality)
+pub fn unrestricted(kind: &str) -> bool {
+    tutor_ok_known(kind) == "any"
+}
+
 /// the kinds TUTOR_OK knows (any other kind finds anything)
 pub(crate) fn tutor_ok_known(kind: &str) -> &str {
     match kind {
@@ -441,8 +452,8 @@ pub fn rean_options(g: &Game, p: PlayerId) -> Vec<(CardId, Sym, u32, String)> {
         let Some(r) = d.tags.str(Tag::Rean) else { continue };
         match r {
             "rites" => {
-                let (gn, pips) = crate::engine::mana::cost_of_alt(g, p, c, 3, "W"); // flashback {3}{W}, taxes and all (601.2f)
-                out.push((c, "fb", gn, pips));
+                let cost = crate::engine::mana::cost_of_alt(g, p, c, 3, "W"); // flashback {3}{W}, taxes and all (601.2f)
+                out.push((c, "fb", cost.generic(), cost.pips().to_string()));
             }
             "dread" => {
                 // --- phase4-values: fodder is no bomb by the reader's reading
@@ -457,8 +468,8 @@ pub fn rean_options(g: &Game, p: PlayerId) -> Vec<(CardId, Sym, u32, String)> {
                     })
                     .count();
                 if fod >= 3 {
-                    let (gn, pips) = crate::engine::mana::cost_of_alt(g, p, c, 0, ""); // the three sacrifices, taxes still paid
-                    out.push((c, "fbsac", gn, pips));
+                    let cost = crate::engine::mana::cost_of_alt(g, p, c, 0, ""); // the three sacrifices, taxes still paid
+                    out.push((c, "fbsac", cost.generic(), cost.pips().to_string()));
                 }
             }
             _ => {
@@ -762,10 +773,10 @@ pub fn wipe_eval(g: &Game, p: PlayerId, kind: &str) -> (f64, f64, Option<PlayerI
 }
 
 /// ais.wipe_cost: Cyclonic Rift overloaded, Vandalblast overloaded, or the card's cost
-pub fn wipe_cost(g: &Game, p: PlayerId, c: CardId) -> (u32, String) {
+pub fn wipe_cost(g: &Game, p: PlayerId, c: CardId) -> Cost {
     match g.db.get(c).tags.str(Tag::Wipe) {
-        Some("rift") => (6, "U".into()),
-        Some("vandal") => (4, "R".into()),
+        Some("rift") => crate::engine::mana::cost_of_alt(g, p, c, 6, "U"), // overload, with cost increases
+        Some("vandal") => crate::engine::mana::cost_of_alt(g, p, c, 4, "R"),
         _ => cost_of(g, p, c),
     }
 }
@@ -824,14 +835,13 @@ pub fn pay_card(g: &mut Game, p: PlayerId, c: CardId, kicked: u32, aimed: Ctx) -
     let d = g.db.get(c);
     let pips = format!("{}{}", d.pips, if kicked > 0 { "W" } else { "" });
     let gn = d.generic + kicked;
-    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, gn, &pips, false) {
+    if !g.player(p).hand.contains(&c) || !crate::engine::mana::can_pay_cast(g, p, c, gn, &pips) {
+        return Ok(None);
+    }
+    if !crate::engine::mana::pay_cast(g, p, c, gn, &pips)?.ok() {
         return Ok(None);
     }
     remove_from_hand(g, p, c);
-    if !pay_spell(g, p, c, gn, &pips, false)? {
-        g.player_mut(p).hand.push(c); // unpaid: the card stays in hand
-        return Ok(None);
-    }
     let pl = g.player_mut(p);
     pl.spells_this_turn += 1;
     pl.cast_names.insert(c);

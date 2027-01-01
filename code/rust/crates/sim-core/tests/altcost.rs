@@ -5,6 +5,7 @@ use sim_core::ai::brain;
 use sim_core::engine::{altcost, stack};
 use sim_core::ids::{CardId, PlayerId};
 use sim_core::state::{Ctx, Game, StackItem, StackKind};
+use sim_core::testkit::parts;
 use sim_core::testkit::*;
 
 const P0: PlayerId = PlayerId(0);
@@ -68,9 +69,9 @@ fn the_slot_is_read_through_the_engine_module() {
     assert_eq!(altcost::tax(&g, P0, daze), 0);
     assert!(altcost::lost(&g, P0, daze, None) < 1.0, "a replayed Island is cheap");
     // the mana cost {1}{U} can't be paid (the only land is tapped): use the alternative
-    assert!(altcost::use_alt(&g, P0, daze, None, 1, "U"));
+    assert!(parts::use_alt(&g, P0, daze, None, 1, "U"));
     lands(&mut g, P0, "Island", 2, false);
-    assert!(!altcost::use_alt(&g, P0, daze, None, 1, "U"), "mana available: keep the Island");
+    assert!(!parts::use_alt(&g, P0, daze, None, 1, "U"), "mana available: keep the Island");
 }
 
 // ======================================================== Daze and Flare of Denial (counters)
@@ -126,7 +127,7 @@ fn disrupting_shoal_needs_a_blue_card_of_the_spells_mana_value() {
     let (_, three) = on_stack(&mut g, P1, "Rhystic Study");
     assert_eq!(stack::pick_counter(&g, P0, three), None, "mana value 3: nothing to pitch, no mana");
     // hard cast: {X}{U}{U} with X the spell's mana value
-    assert_eq!(stack::counter_cost(&g, shoal, Some(three), Some(P0)), (3, "UU".to_string()));
+    assert_eq!(stack::counter_cost(&g, shoal, Some(three), P0), (3, "UU".to_string()));
     lands(&mut g, P0, "Island", 5, false);
     assert_eq!(stack::pick_counter(&g, P0, three), Some(shoal), "five mana pays {{3}}{{U}}{{U}}");
 }
@@ -195,7 +196,7 @@ fn removal_is_not_pitched_when_the_mana_is_there() {
     g.active = Some(P0);
     lands(&mut g, P0, "Mountain", 6, false);
     let p = hand(&mut g, P0, &["Pyrokinesis", "Lightning Bolt"])[0];
-    assert!(!altcost::use_alt(&g, P0, p, None, 4, "RR"));
+    assert!(!parts::use_alt(&g, P0, p, None, 4, "RR"));
     perm(&mut g, P1, "Mulldrifter");
     let s = brain::Situation::new(&g, P0);
     let opts = brain::removal_options(&g, P0, &s);

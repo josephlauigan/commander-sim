@@ -465,7 +465,6 @@ fn first_flag_absent_preserves_hook_iteration_order() {
 }
 
 #[test]
-#[ignore = "finding 1: Protection is absent from the stack during the Necropotence response"]
 fn protection_is_on_the_stack_below_the_necro_activation() {
     struct Observe(Mutex<Vec<Vec<String>>>);
     impl Human for Observe {

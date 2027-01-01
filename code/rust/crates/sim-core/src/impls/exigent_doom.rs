@@ -86,8 +86,8 @@ fn self_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
 
 /// the cast priority: first in the turn once it can be paid (the untap makes the lands pay for the rest of the turn)
 fn prio(g: &Game, p: PlayerId, c: CardId) -> i32 {
-    let (gn, pips) = cost_of(g, p, c);
-    if can_pay_price(g, p, c, gn, &pips, false) { EXIGENT_PRIO } else { 0 }
+    let cost = cost_of(g, p, c);
+    if can_pay_price(g, p, c, &cost, false) { EXIGENT_PRIO } else { 0 }
 }
 
 // ================================================================== the grant
@@ -193,8 +193,8 @@ fn competes(g: &Game, p: PlayerId, c: CardId, at_eot: bool) -> bool {
         if x == c || d.land || (at_eot && !(d.instant || d.tag(Tag::Flash))) {
             return false;
         }
-        let (gn, pips) = cost_of(g, p, x);
-        can_pay_price(g, p, x, gn, &pips, d.tag(Tag::Convoke))
+        let cost = cost_of(g, p, x);
+        can_pay_price(g, p, x, &cost, d.tag(Tag::Convoke))
             && (!g.cast_checks() || crate::engine::cast::castable(g, p, x, "hand"))
             && crate::ai::brain::card_utility(g, p, &s, x).is_some()
     })
@@ -208,8 +208,8 @@ fn ai_wants(g: &Game, p: PlayerId, c: CardId, post: Option<bool>) -> Option<Perm
     if !(at_eot || (post == Some(true) && g.active == Some(p))) || !can_pay(g, p, 3, "", false) {
         return None;
     }
-    let (gn, pips) = cost_of(g, p, c);
-    let need = (gn + pips.chars().count() as u32) as i32;
+    let cost = cost_of(g, p, c);
+    let need = (cost.total()) as i32;
     if need - (total_mana_spell(g, p, c, false) as i32) < EXIGENT_SHORT || quicksilver_up(g, p) {
         return None;
     }
@@ -259,7 +259,7 @@ fn exile_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         let Some(l) = ai_land(g, p) else { return Ok(false) };
         l
     };
-    if !pay(g, p, 3, "", false)? {
+    if !pay(g, p, 3, "", false)?.ok() {
         return Ok(false);
     }
     let pl = g.player_mut(p);

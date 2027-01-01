@@ -241,7 +241,7 @@ fn an_alternative_cost_that_spends_mana_is_floored_once() {
     perm(&mut g, P1, "Trinisphere");
     let c = hand(&mut g, P0, &["Baleful Mastery"])[0];
     let ls = lands(&mut g, P0, "Swamp", 3, false);
-    assert!(altcost::pay_alt(&mut g, P0, c, None).unwrap(), "{{1}}{{B}} and one more, not and three more");
+    assert!(altcost::pay_alt(&mut g, P0, c, None).unwrap().ok(), "{{1}}{{B}} and one more, not and three more");
     assert!(ls.iter().all(|&l| g.perm(l).tapped));
 }
 

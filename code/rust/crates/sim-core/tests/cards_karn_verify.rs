@@ -1,11 +1,12 @@
 //! Karn deck: the cards that were already in the engine, checked against their Oracle text (impls/karn_engines.rs holds
 //! the fixes). Each on a hand-built position.
 
-use sim_core::engine::mana::{can_pay, pay, total_mana};
+use sim_core::engine::mana::{can_pay, total_mana};
 use sim_core::engine::values::{epow, etgh};
 use sim_core::hooks::Opt;
 use sim_core::ids::{CardId, PermId, PlayerId};
 use sim_core::state::{Ctx, DataKey, Game};
+use sim_core::testkit::parts::pay;
 use sim_core::testkit::*;
 
 const P0: PlayerId = PlayerId(0);
@@ -166,7 +167,7 @@ fn solemn_simulacrum_fetches_a_wastes_and_draws_when_it_dies() {
 
 fn cast_free_creature(g: &mut Game, n: &str) {
     let c = hand(g, P0, &[n])[0];
-    sim_core::engine::cast::cast_card(g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = sim_core::engine::cast::cast_card(g, P0, c, "hand", Ctx::default()).unwrap();
     sim_core::engine::stack::settle_stack(g).unwrap();
 }
 

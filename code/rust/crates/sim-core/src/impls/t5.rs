@@ -109,7 +109,7 @@ fn urza_mana(g: &Game, _src: Src, p: PlayerId, u: &[Unit]) -> Vec<Unit> {
 /// {5}: shuffle, then play the top card for free
 fn urza_five(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     let Some(post) = post else { return Ok(vec![]) };
-    if !can_pay(g, p, 5, "", false) || !crate::ai::guards::may_draw_keeping(g, p, 1, 5) {
+    if !crate::engine::mana::can_pay_tapping(g, p, &[src], 5, "") || !crate::ai::guards::may_draw_keeping(g, p, 1, 5) {
         return Ok(vec![]);
     }
     Ok(vec![ability(if post { 1.5 } else { 0.8 }, "Urza: free card".into(), src, urza_go, 0)])
@@ -119,7 +119,7 @@ fn urza_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !can_pay(g, p, 5, "", false) {
         return Ok(false);
     }
-    if !pay(g, p, 5, "", false)? {
+    if !pay(g, p, 5, "", false)?.ok() {
         return Ok(false);
     }
     urza_top(g, src, p)?;
@@ -151,10 +151,14 @@ pub fn urza_top(g: &mut Game, src: PermId, p: PlayerId) -> Res {
             }
         } else if castable(g, p, c, "exile")
             && !d.tag(Tag::Ctr)
-            && !crate::engine::hooks::would_be_cast_countered(g, p, c, 0, false)
+            && !crate::engine::cast::ai_wastes_free_cast(g, p, c)
             && let Some(ctx) = crate::impls::vivi_cards::effect_ctx(g, p, c, None)?
         {
             let lend = |h: &mut Game| {
+                // a cost increase is still paid (CR 601.2f, 118.9d)
+                if !crate::engine::cast::pay_free(h, p, c, "exile")?.ok() {
+                    return Ok(false);
+                }
                 h.player_mut(p).hand.push(c);
                 Ok(true)
             };
@@ -227,19 +231,15 @@ pub const IC_COMBO_ART: [&str; 6] = [
 /// t5._tezz_minus: -X (all its loyalty): an artifact with mana value X or less onto the battlefield
 fn tezz_minus(g: &mut Game, p: PlayerId, src: PermId) -> Res {
     let x = g.perm(src).loyalty.unwrap_or(0);
-    let cs: Vec<CardId> =
-        searchable(g, p).into_iter().filter(|&c| is_art_card(g, c) && g.db.get(c).cmc as i32 <= x).collect();
+    let art = |g: &Game, c: CardId| is_art_card(g, c) && g.db.get(c).cmc as i32 <= x;
     let pref = ["Isochron Scepter", "Power Artifact", "Basalt Monolith", "Grim Monolith", "Mycosynth Lattice"];
-    if let Some(c) =
-        first_max(&cs, |c| (pref.contains(&&*g.db.get(c).name), card_worth(g, p, c, false), g.db.get(c).cmc))
-    {
-        let found = take_found(g, p, c);
-        shuffle_library(g, p);
-        if found {
-            enter(g, p, c, Enter::default())?;
-        }
-    } else {
-        shuffle_library(g, p);
+    let got = crate::engine::zones::search_cards(g, p, 1, "Tezzeret: search for an artifact", &art, &mut |g, cs| {
+        first_max(cs, |c| (pref.contains(&&*g.db.get(c).name), card_worth(g, p, c, false), g.db.get(c).cmc))
+            .into_iter()
+            .collect()
+    })?;
+    for c in got {
+        enter(g, p, c, Enter::default())?;
     }
     Ok(())
 }
@@ -324,18 +324,15 @@ fn totem(_g: &Game, _src: Src, _p: PlayerId) -> i32 {
 #[allow(dead_code)]
 fn whir(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
     let x = ctx.x;
-    let cs: Vec<CardId> =
-        searchable(g, p).into_iter().filter(|&y| is_art_card(g, y) && g.db.get(y).cmc as i32 <= x).collect();
-    if let Some(y) =
-        first_max(&cs, |y| (IC_COMBO_ART.contains(&&*g.db.get(y).name), card_worth(g, p, y, false), g.db.get(y).cmc))
-    {
-        let found = take_found(g, p, y);
-        shuffle_library(g, p);
-        if found {
-            enter(g, p, y, Enter::default())?;
-        }
-    } else {
-        shuffle_library(g, p);
+    let art = |g: &Game, y: CardId| is_art_card(g, y) && g.db.get(y).cmc as i32 <= x;
+    let prompt = "Whir of Invention: search your library for an artifact card";
+    let got = crate::engine::zones::search_cards(g, p, 1, prompt, &art, &mut |g, cs| {
+        first_max(cs, |y| (IC_COMBO_ART.contains(&&*g.db.get(y).name), card_worth(g, p, y, false), g.db.get(y).cmc))
+            .into_iter()
+            .collect()
+    })?;
+    for y in got {
+        enter(g, p, y, Enter::default())?;
     }
     Ok("gy")
 }
@@ -395,7 +392,7 @@ fn kinnan_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !can_pay(g, p, 5, "GU", false) {
         return Ok(false);
     }
-    if !pay(g, p, 5, "GU", false)? {
+    if !pay(g, p, 5, "GU", false)?.ok() {
         return Ok(false);
     }
     if !ability_window(g, p, Some(src), "look at the top five", None, None)? {
@@ -806,6 +803,10 @@ fn zur(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId) -> Res
         return Ok(vec![]);
     }
     let h = have(g);
+    let legal: Vec<CardId> = searchable(g, p).into_iter().filter(|&c| fits(g, c, &h)).collect();
+    if crate::engine::zones::agent_search(g, p, &legal, 1, "Zur: search for an enchantment card", false)? {
+        return Ok(vec![]);
+    }
     let cs: Vec<CardId> = searchable(g, p)
         .into_iter()
         .filter(|&c| {
@@ -1000,7 +1001,7 @@ fn yawg_prol(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !can_pay(g, p, 0, "BB", false) || g.player(p).hand.is_empty() {
         return Ok(false);
     }
-    if !pay(g, p, 0, "BB", false)? {
+    if !crate::engine::reserve::pay_leaving_a_card(g, p, 0, "BB")? {
         return Ok(false);
     }
     discard_worst(g, p, 1)?;
@@ -1085,7 +1086,11 @@ fn beseech(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
 /// Not registered: in Python rules2.py's options hook replaces this one.
 #[allow(dead_code)]
 fn wishclaw(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    if post.is_none() || g.perm(src).tapped || !can_pay(g, p, 1, "", false) || g.active != Some(p) {
+    if post.is_none()
+        || g.perm(src).tapped
+        || !crate::engine::mana::can_pay_tapping(g, p, &[src], 1, "")
+        || g.active != Some(p)
+    {
         return Ok(vec![]);
     }
     Ok(vec![ability(3.5, "Wishclaw Talisman".into(), src, wishclaw_go, 0)])
@@ -1096,7 +1101,7 @@ fn wishclaw_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if g.perm(src).tapped || !can_pay(g, p, 1, "", false) {
         return Ok(false);
     }
-    if !pay(g, p, 1, "", false)? {
+    if !crate::engine::reserve::pay_tapping(g, p, &[src], 1, "")? {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;

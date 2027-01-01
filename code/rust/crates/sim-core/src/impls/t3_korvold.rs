@@ -40,6 +40,7 @@ use crate::engine::altcost;
 use crate::engine::cast::{cast_card, castable, discard_worst};
 use crate::engine::choice::{Modes, Spec, Tgt, TrigChoice};
 use crate::engine::combat::has_haste;
+use crate::engine::cost::Paid;
 use crate::engine::life::{check_state, gain, lose_life};
 use crate::engine::mana::{can_pay, can_pay_price, can_pay_spell, pay, pay_price, pay_spell};
 use crate::engine::removal::apply_removal;
@@ -256,7 +257,7 @@ fn pilferer_gy(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<
 fn pilferer_encore(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
     let Some(i) = g.player(p).gy.iter().position(|&x| x == c) else { return Ok(false) };
-    if !can_pay(g, p, 3, "R", false) || !pay(g, p, 3, "R", false)? {
+    if !can_pay(g, p, 3, "R", false) || !pay(g, p, 3, "R", false)?.ok() {
         return Ok(false);
     }
     g.player_mut(p).gy.remove(i);
@@ -481,7 +482,7 @@ fn techno_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
             return Ok(false);
         }
     }
-    if !pay(g, p, 2, "B", false)? {
+    if !pay(g, p, 2, "B", false)?.ok() {
         return Ok(false);
     }
     crate::glog!(g, "  {} activates Ruthless Technomancer (X={x}): {}", pname(g, p), g.db.get(c).name);
@@ -571,20 +572,19 @@ fn edict_value(g: &Game, p: PlayerId) -> f64 {
     theirs / g.opps(p).count().max(1) as f64 * 1.5 - lost(p)
 }
 
-/// "If there are thirteen or more creatures on the battlefield, you may pay {B} rather than pay this spell's mana cost."
 fn edict_alt_ok(g: &Game, _p: PlayerId, _c: CardId, _spell: Option<CardId>) -> bool {
     creatures_on_bf(g) >= 13
 }
 
 const EDICT_ALT: AltCost =
-    AltCost { mana: Some((0, "B")), ok: edict_alt_ok, pay: |_, _, _, _| Ok(true), lost: |_, _, _, _| 0.0 };
+    AltCost { mana: Some((0, "B")), ok: edict_alt_ok, pay: |_, _, _, _| Ok(Paid(true)), lost: |_, _, _, _| 0.0 };
 
 fn edict_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     if post.is_none() || g.active != Some(p) || !g.player(p).hand.contains(&c) || !castable(g, p, c, "hand") {
         return Ok(vec![]);
     }
-    let (generic, pips) = crate::engine::mana::cost_of(g, p, c);
-    if !(altcost::available(g, p, c, None) || can_pay_price(g, p, c, generic, &pips, false)) {
+    let cost = crate::engine::mana::cost_of(g, p, c);
+    if !(altcost::available(g, p, c, None) || can_pay_price(g, p, c, &cost, false)) {
         return Ok(vec![]);
     }
     let v = edict_value(g, p);
@@ -603,11 +603,12 @@ fn edict_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) {
         return Ok(false);
     }
+    crate::engine::cast::clear_mana_record(g);
     let paid = if altcost::available(g, p, c, None) {
-        altcost::pay_alt(g, p, c, None)?
+        altcost::pay_alt(g, p, c, None)?.ok()
     } else {
-        let (generic, pips) = crate::engine::mana::cost_of(g, p, c);
-        pay_price(g, p, c, generic, &pips, false)?
+        let cost = crate::engine::mana::cost_of(g, p, c);
+        pay_price(g, p, c, &cost, false)?.ok()
     };
     if !paid {
         return Ok(false);
@@ -650,13 +651,13 @@ pub fn imps_mischief(g: &mut Game, q: PlayerId, id: u32) -> Res<bool> {
     let Some(c) = held(g, q, IMPS) else { return Ok(false) };
     let Some(it) = g.stack.iter().find(|x| x.id == id).cloned() else { return Ok(false) };
     let (Some(spell), Some(t)) = (it.card, it.ctx.target.filter(|_| it.ctx.face.is_none())) else { return Ok(false) };
-    let mv = g.db.get(spell).cmc as i32;
+    let mv = crate::engine::cast::spell_mv(g, spell) as i32;
     if g.perm(t).owner != q
         || !(pval(g, t) >= 4.0 || g.perm(t).is_cmd)
         || g.db.get(spell).land
         || g.player(q).life <= mv + 6
         || !super::t6_counters::would_redirect(g, q, id)
-        || !can_pay_spell(g, q, c, 1, "B", false)
+        || !crate::engine::mana::can_pay_cast(g, q, c, 1, "B")
     {
         return Ok(false);
     }
@@ -808,7 +809,14 @@ fn flare_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Re
         return Ok(vec![]);
     }
     let v = flare_value(g, p);
-    if v < 4.0 || !(can_pay_spell(g, p, c, 2, "BB", false) || flare_fodder(g, p, v - 1.5).is_some()) {
+    let cost = crate::engine::mana::cost_of(g, p, c);
+    // (the sacrifice replaces the mana cost only: `flare_go` still pays the increases)
+    let free = || {
+        flare_fodder(g, p, v - 1.5).is_some()
+            && !crate::engine::cast::ai_wastes_free_cast(g, p, c)
+            && crate::engine::altcost::tax_payable(g, p, c)
+    };
+    if v < 4.0 || !(can_pay_spell(g, p, c, &cost, false) || free()) {
         return Ok(vec![]);
     }
     Ok(vec![Opt {
@@ -823,15 +831,25 @@ fn flare_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) {
         return Ok(false);
     }
-    if can_pay_spell(g, p, c, 2, "BB", false) {
-        if !pay_spell(g, p, c, 2, "BB", false)? {
+    let cost = crate::engine::mana::cost_of(g, p, c); // {2}{B}{B} with the cost increases
+    if can_pay_spell(g, p, c, &cost, false) {
+        if !pay_spell(g, p, c, &cost, false)?.checked() {
             return Ok(false);
         }
     } else {
         // the alternative cost: a nontoken black creature worth well under what Flare takes
         let Some(m) = flare_fodder(g, p, flare_value(g, p) - 1.5) else { return Ok(false) };
+        if crate::engine::cast::ai_wastes_free_cast(g, p, c) {
+            return Ok(false);
+        }
+        // the sacrifice instead of the mana cost: the cost increases are still paid
+        if !crate::engine::cast::pay_free(g, p, c, "hand")?.ok() {
+            return Ok(false);
+        }
+        let spent = crate::engine::cast::take_mana_record(g, p);
         crate::glog!(g, "  {} sacrifices {} to cast {FLARE}", pname(g, p), g.perm(m).name);
         die(g, m, "sac")?;
+        crate::engine::cast::put_mana_record(g, spent);
     }
     cast_card(g, p, c, "hand", Ctx::default())
 }
@@ -961,12 +979,12 @@ pub fn rebirth_protect(g: &mut Game, p: PlayerId, m: PermId, kind: Sym) -> Res<b
         || pval(g, m) < 3.0
         || g.player(p).life <= 6
         || !castable(g, p, c, "hand")
-        || !can_pay_spell(g, p, c, 0, "B", false)
+        || !crate::engine::mana::can_pay_cast(g, p, c, 0, "B")
     {
         return Ok(false);
     }
     let ctx = Ctx { target: Some(m), ..Ctx::default() };
-    let pay = |h: &mut Game| pay_spell(h, p, c, 0, "B", false);
+    let pay = |h: &mut Game| Ok(crate::engine::mana::pay_cast(h, p, c, 0, "B")?.ok());
     Ok(crate::engine::cast::cast_held(g, p, c, "hand", "hand", ctx, pay)?.resolved())
 }
 

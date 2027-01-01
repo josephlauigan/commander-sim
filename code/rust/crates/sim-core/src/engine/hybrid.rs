@@ -7,6 +7,7 @@
 //! `hybrid` field and its colour stays in `pips`. `resolve` leaves it alone; `cost_of_with` sends a card that has one to
 //! `mono_cost`, because {2} is chosen for it before any reduction or tax (CR 601.2b, 601.2f), so the reducers see it.
 
+use crate::engine::cost::Cost;
 use crate::engine::mana::{can_pay_spell, cost_of_base, mana_units};
 use crate::ids::{CardId, PlayerId};
 use crate::state::Game;
@@ -30,7 +31,7 @@ fn mono_letters(hybrid: &str) -> Vec<char> {
 /// cost `can_pay_spell` accepts is the price (its colours are recorded as `resolve` does). When none can be paid, the
 /// price is the one with {2} for exactly the colours the player has no untapped source for, or the printed colours
 /// when every colour has one (it is then uncastable for lack of mana, not of a colour).
-pub fn mono_cost(g: &Game, p: PlayerId, c: CardId, x: i32, pips: &str) -> (u32, String) {
+pub fn mono_cost(g: &Game, p: PlayerId, c: CardId, x: i32, pips: &str) -> Cost {
     let d = g.db.get(c);
     // the {2/X} symbols still in the cost (a pip the caller left out is not one any more)
     let mut rest = pips.to_string();
@@ -57,32 +58,26 @@ pub fn mono_cost(g: &Game, p: PlayerId, c: CardId, x: i32, pips: &str) -> (u32, 
                 paid.push(l);
             }
         }
-        let (gn, cp) = cost_of_base(g, p, c, x.max(0).saturating_add(twos), &cand);
-        (gn, cp, paid)
+        (cost_of_base(g, p, c, x.max(0).saturating_add(twos), &cand), paid)
     };
     let mut masks: Vec<u32> = (0..1u32 << ls.len()).collect();
     masks.sort_by_key(|m| m.count_ones()); // stable: the printed colours first
     // the payable choice that costs the fewest mana in all (a generic reducer can make a {2} cheaper than its colour); the
     // masks are in fewest-{2}-first order, so a tie keeps the printed colours
-    let mut best: Option<(u32, String, Vec<char>)> = None;
+    let mut best: Option<(Cost, Vec<char>)> = None;
     for m in masks {
-        let (gn, cp, paid) = price(m);
-        if can_pay_spell(g, p, c, gn, &cp, false)
-            && best
-                .as_ref()
-                .is_none_or(|(bg, bc, _)| gn as usize + cp.chars().count() < *bg as usize + bc.chars().count())
-        {
-            best = Some((gn, cp, paid));
+        let (cost, paid) = price(m);
+        if can_pay_spell(g, p, c, &cost, false) && best.as_ref().is_none_or(|(b, _)| cost.total() < b.total()) {
+            best = Some((cost, paid));
         }
     }
-    if let Some((gn, cp, mut paid)) = best {
+    if let Some((cost, mut paid)) = best {
         record(g, c, &mut paid);
-        return (gn, cp);
+        return cost;
     }
     let have = mana_units(g, p, false).iter().fold(crate::cards::Colors::NONE, |a, u| a.union(u.colours()));
     let m = ls.iter().enumerate().filter(|(_, l)| !have.has(**l)).fold(0u32, |m, (i, _)| m | 1 << i);
-    let (gn, cp, _) = price(m);
-    (gn, cp)
+    price(m).0
 }
 
 /// Settle the hybrid symbols of card c's cost `(gn, pips)` (the cost `cost_of` has built): the printed first colours
@@ -119,7 +114,7 @@ pub fn resolve(g: &Game, p: PlayerId, c: CardId, gn: u32, pips: &mut String) {
         }
         tried.push(key);
         let cand: String = if m == 0 { pips.clone() } else { rest.chars().chain(chosen.iter().copied()).collect() };
-        if can_pay_spell(g, p, c, gn, &cand, false) {
+        if can_pay_spell(g, p, c, &Cost::new(gn, cand.clone()), false) {
             record(g, c, &mut chosen);
             *pips = cand;
             return;

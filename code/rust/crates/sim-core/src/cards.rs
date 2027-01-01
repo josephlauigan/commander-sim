@@ -267,6 +267,8 @@ pub struct CardDef {
     /// coloured pips of the cost ("UUB")
     pub pips: Box<str>,
     pub cmc: u32,
+    /// the mana value of what is cast as a spell: `cmc`, or a split card's first half (CR 709.3a)
+    pub face_mv: u32,
     pub land: bool,
     pub creature: bool,
     pub instant: bool,
@@ -366,8 +368,11 @@ impl CardDef {
             "Wear // Tear" => (r.generic, r.pips.as_str(), 3),
             "Spite // Malice" => (r.generic, r.pips.as_str(), 8),
             "Expansion // Explosion" => (r.generic, r.pips.as_str(), 6),
+            "Polluted Cistern // Dim Oubliette" => (r.generic, r.pips.as_str(), 7),
             _ => (r.generic, r.pips.as_str(), d.cmc),
         };
+        // the mana value of what is cast as a spell (a split card: one half's, CR 709.3a)
+        let face_mv = if r.name == "Bloodchief's Thirst" { cmc } else { d.cmc };
         let start_loyalty = match &r.start_loyalty {
             None => None,
             Some(s) => Some(s.parse::<i32>().map_err(|_| at(format!("starting loyalty {s:?}")))?),
@@ -388,6 +393,7 @@ impl CardDef {
             types,
             generic,
             pips: pips.into(),
+            face_mv,
             cmc,
             land: d.land,
             creature: d.creature,
@@ -547,7 +553,7 @@ pub fn engine_made() -> Vec<RawCard> {
         ("Explosion", "I", 0, "UURR", "", &[]),
         // the back faces of prepared cards that a lock is asked about (`mine::copy_allowed`)
         ("All Aboard", "I", 0, "U", "", &[]),
-        ("Heroic Stanza", "S", 1, "", "WB", &[]),
+        ("Heroic Stanza", "S", 1, "W", "WB", &[]),
         ("Bloodletting", "S", 0, "B", "", &[]),
     ];
     for (name, types, generic, pips, hybrid, tags) in faces {

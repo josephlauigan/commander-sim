@@ -32,7 +32,7 @@ fn daze_returns_an_animated_island() {
     let (island, body) = animated(&mut g, P0, "Island");
     assert_eq!(sim_core::impls::t6_counters::islands(&g, P0), vec![island]);
     let daze = hand(&mut g, P0, &["Daze"])[0];
-    assert!(sim_core::impls::t6_counters::pay_alt_cost(&mut g, P0, daze, None).unwrap());
+    assert!(sim_core::impls::t6_counters::pay_alt_cost(&mut g, P0, daze, None).unwrap().ok());
     assert_eq!(count(&g, P0), 0);
     assert!(!g.player(P0).perms.contains(&body), "the creature is gone with the land");
     let card = g.db.id("Island").unwrap();
@@ -74,7 +74,7 @@ fn a_signet_makes_nothing_by_itself_and_one_net_mana_with_a_land() {
     assert_eq!(total_mana(&g, P0, false), 2);
     assert!(can_pay(&g, P0, 0, "RW", false));
     assert!(!can_pay(&g, P0, 1, "RW", false), "the Forest's mana went into the Signet");
-    assert!(pay(&mut g, P0, 0, "RW", false).unwrap());
+    assert!(pay(&mut g, P0, 0, "RW", false).unwrap().ok());
     assert!(g.perm(s).tapped);
     assert_eq!(pool_total(&g, P0), 0);
 }
@@ -98,7 +98,7 @@ fn a_filter_land_lent_an_ability_activates_a_signet() {
     perm(&mut g, P0, "Azorius Signet");
     assert_eq!(total_mana(&g, P0, false), 2);
     assert!(can_pay(&g, P0, 0, "WU", false), "the Expanse's lent ability is the only mana that needs no mana");
-    assert!(pay(&mut g, P0, 0, "WU", false).unwrap());
+    assert!(pay(&mut g, P0, 0, "WU", false).unwrap().ok());
 }
 
 #[test]

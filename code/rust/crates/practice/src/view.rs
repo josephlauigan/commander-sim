@@ -203,7 +203,7 @@ pub mod seam {
         let mut out = vec![];
         for (i, &c) in g.player(p).gy.iter().enumerate() {
             let how = match gy_mode(g, p, c) {
-                Some((k, _, _)) => match k {
+                Some((k, ..)) => match k {
                     // the page prints this as "Name (how)": the card that lets it be cast from the graveyard
                     GyKind::Yawg => gy_permission(g, p, c),
                     GyKind::Flashback => "flashback",

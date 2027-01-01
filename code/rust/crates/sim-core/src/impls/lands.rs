@@ -117,7 +117,11 @@ pub fn land_upkeep(g: &mut Game, p: PlayerId) -> Res {
 pub fn pay_without(g: &mut Game, p: PlayerId, l: PermId, generic: u32, pips: &str) -> Res<bool> {
     let Some(i) = g.player(p).lands.iter().position(|&x| x == l) else { return Ok(false) };
     g.player_mut(p).lands.remove(i);
-    let r = if can_pay(g, p, generic, pips, false) { pay(g, p, generic, pips, false) } else { Ok(false) };
+    let r = if can_pay(g, p, generic, pips, false) {
+        pay(g, p, generic, pips, false).map(crate::engine::cost::Paid::ok)
+    } else {
+        Ok(false)
+    };
     let lands = &mut g.player_mut(p).lands;
     lands.insert(i.min(lands.len()), l);
     r
@@ -462,8 +466,8 @@ const BOSEIJU_ASK: i64 = i64::MAX;
 
 /// channel {1}{G}: destroy an opponent's artifact, enchantment or nonbasic land (its controller may search for a land
 /// with a basic land type). The AI uses it on a valuable artifact or enchantment, else on an opponent's key land
-fn boseiju(g: &mut Game, _c: CardId, p: PlayerId, _post: Option<bool>) -> Res<Vec<Opt>> {
-    if !can_pay(g, p, boseiju_cost(g, p), "G", false) {
+fn boseiju(g: &mut Game, c: CardId, p: PlayerId, _post: Option<bool>) -> Res<Vec<Opt>> {
+    if !hand_proper(g, p).contains(&c) || !can_pay(g, p, boseiju_cost(g, p), "G", false) {
         return Ok(vec![]);
     }
     let targets = boseiju_targets(g, p);
@@ -507,7 +511,7 @@ fn boseiju_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !hand_proper(g, p).contains(&c) || !boseiju_targets(g, p).contains(&t) || !can_pay(g, p, cost, "G", false) {
         return Ok(false);
     }
-    if !pay(g, p, cost, "G", false)? {
+    if !pay(g, p, cost, "G", false)?.ok() {
         return Ok(false);
     }
     boseiju_channel(g, p, c, t)?;
@@ -538,7 +542,9 @@ pub(crate) fn boseiju_person(g: &mut Game, p: PlayerId, c: CardId) -> Res<Option
     let Some(k) = crate::human::choices::choose(g, p, "target", prompt, &labels, Some("cancel"), None)? else {
         return Ok(None);
     };
-    crate::human::mana::pay_from_pool(g, p, cost, "G");
+    if let Some(why) = crate::human::mana::pay_from_pool(g, p, cost, "G") {
+        return Ok(Some(format!("Can't channel Boseiju. {why}")));
+    }
     boseiju_channel(g, p, c, targets[k])?;
     Ok(None)
 }
@@ -634,7 +640,7 @@ fn barrens_cycle(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         || crate::impls::t6_stax::needle_stops(g, "Ash Barrens")
         || !hand_proper(g, p).contains(&c)
         || !can_pay(g, p, 1, "", false)
-        || !pay(g, p, 1, "", false)?
+        || !pay(g, p, 1, "", false)?.ok()
     {
         return Ok(false);
     }
@@ -677,6 +683,9 @@ pub fn sanctum_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
             continue;
         }
         sac_land(g, p, l)?;
+        if crate::engine::zones::agent_search(g, p, &found, 1, "search for a colourless creature card", false)? {
+            continue; // Opposition Agent
+        }
         let pick = if crate::human::is_human(g, p) {
             let mut names: Vec<String> = found.iter().map(|&x| g.db.get(x).name.to_string()).collect();
             names.sort();
@@ -722,13 +731,14 @@ fn sokenzan_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !hand_proper(g, p).contains(&c) || !can_pay(g, p, cost, "R", false) {
         return Ok(false);
     }
-    if !pay(g, p, cost, "R", false)? {
+    if !pay(g, p, cost, "R", false)?.checked() {
         return Ok(false);
     }
     channel_discard(g, p, c)?; // a discard: one event, before the ability
     crate::glog!(g, "  {} channels Sokenzan", g.player(p).name);
-    ability_run_w(g, p, None, Some(c), "two 1/1 Spirits", None, None, 0.0, |g, _| {
-        make_tokens(g, p, Tokens { sick: false, types: vec!["spirit"], ..Tokens::new(2, 1) }).map(|_| ())
+    crate::engine::stack::ability_run_w(g, p, None, Some(c), "two 1/1 Spirits", None, None, 0.0, |g, _| {
+        let color = Some(Colors::NONE);
+        make_tokens(g, p, Tokens { sick: false, color, types: vec!["spirit"], ..Tokens::new(2, 1) }).map(|_| ())
     })?;
     Ok(true)
 }
@@ -1343,7 +1353,11 @@ fn mosswort_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !hidden(g, l).contains(&c) {
         return Ok(false);
     }
-    if !has_land(g, p, l) || g.perm(l).tapped {
+    if !has_land(g, p, l)
+        || g.perm(l).tapped
+        || (!g.db.get(c).land
+            && (!crate::engine::cast::castable(g, p, c, "exile") || crate::engine::cast::ai_wastes_free_cast(g, p, c)))
+    {
         return Ok(false);
     }
     // a spell that would not be cast stays hidden, and nothing is paid
@@ -1364,7 +1378,11 @@ fn mosswort_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         play_land_card_free(g, p, c)?;
     } else {
         // asked again as the ability resolves: not cast then, it stays hidden
-        let _ = crate::engine::cast::cast_held(g, p, c, "lib", "exile", asked, |h| {
+        let _ = crate::engine::cast::cast_held(g, p, c, "exile", "exile", asked, |h| {
+            // a cost increase is still paid (CR 601.2f, 118.9d)
+            if !crate::engine::cast::pay_free_resolving(h, p, c, "exile")?.ok() {
+                return Ok(false);
+            }
             take_hidden(h, l, c);
             Ok(true)
         })?;
@@ -1439,24 +1457,27 @@ fn tolaria_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !listed || !can_pay(g, p, 1, "UU", false) {
         return Ok(false);
     }
-    remove_first(&mut g.player_mut(p).hand, c);
-    if !pay(g, p, 1, "UU", false)? {
-        g.player_mut(p).hand.push(c); // unpaid: the card stays in hand
+    if !pay(g, p, 1, "UU", false)?.checked() {
         return Ok(false);
     }
-    g.player_mut(p).gy.push(c);
-    if person {
-        crate::glog!(g, "  {} transmutes Tolaria West", g.player(p).name);
-        crate::impls::t1::tutor_named(g, p, &|g, x| g.db.get(x).cmc == 0, 1, "hand", "Tolaria West")?;
-        return Ok(true);
-    }
-    let found = crate::engine::zones::take_found(g, p, t);
-    shuffle_library(g, p);
-    if !found {
-        return Ok(true);
-    }
-    g.player_mut(p).hand.push(t);
-    crate::glog!(g, "  {} transmutes Tolaria West for {}", g.player(p).name, name_of(g, t));
+    crate::engine::zones::discard_cards(g, p, &[c])?; // the discard is a cost
+    crate::glog!(g, "  {} transmutes Tolaria West", g.player(p).name);
+    let imp = super::t6_blue::transmute_imp(g, p);
+    crate::engine::stack::ability_run(g, p, None, Some(c), "transmute", imp, None, |g| {
+        if person {
+            // (a person chooses as the ability resolves: no card was named)
+            crate::impls::t1::tutor_named(g, p, &|g, x| g.db.get(x).cmc == 0, 1, "hand", "Tolaria West")?;
+            return Ok(());
+        }
+        let it = |_: &Game, x: CardId| x == t;
+        let got =
+            crate::engine::zones::search_cards(g, p, 1, "Tolaria West: transmute", &it, &mut |_, cs| cs.to_vec())?;
+        for t in got {
+            g.player_mut(p).hand.push(t);
+            crate::glog!(g, "    {} finds {}", g.player(p).name, name_of(g, t));
+        }
+        Ok(())
+    })?;
     Ok(true)
 }
 
@@ -1608,8 +1629,8 @@ fn overture_ok(g: &Game, p: PlayerId, c: CardId) -> bool {
         && !pl.impulse_long.iter().any(|x| x.0 == c)
         && g.db.id("Overture").is_some_and(|spell| {
             crate::engine::cast::castable(g, p, spell, "hand") && {
-                let (n, pips) = crate::engine::mana::cost_of(g, p, spell);
-                crate::engine::mana::can_pay_price(g, p, spell, n, &pips, false)
+                let cost = crate::engine::mana::cost_of(g, p, spell);
+                crate::engine::mana::can_pay_price(g, p, spell, &cost, false)
             }
         })
         && g.opps(p).next().is_some()
@@ -1652,8 +1673,8 @@ fn overture_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         )
     };
     let spell = g.db.id("Overture").unwrap();
-    let (generic, pips) = crate::engine::mana::cost_of(g, p, spell);
-    if !crate::engine::mana::pay_price(g, p, spell, generic, &pips, false)? {
+    let cost = crate::engine::mana::cost_of(g, p, spell);
+    if !crate::engine::mana::pay_price(g, p, spell, &cost, false)?.ok() {
         return Ok(false);
     }
     if let Some(i) = g.player(p).hand.iter().position(|&x| x == c) {
@@ -1664,25 +1685,17 @@ fn overture_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pl.stat("spells_cast", 1);
     crate::glog!(g, "  {} casts Overture (the adventure of Jidoor)", g.player(p).name);
     let ctx = Ctx { face: Some(q), ..Default::default() };
-    let prev = g.cur_cast.replace((spell, ctx.clone(), "hand"));
-    let cast = crate::engine::cast::on_cast(g, p, spell);
-    g.cur_cast = prev;
-    cast?;
-    let (ok, by) = crate::engine::stack::counter_window_by(g, p, spell, 2.0, vec![(q, 1.5)])?;
-    if !ok {
-        // Counter destinations are determined by the sorcery face, then applied to its physical card.
-        crate::engine::cast::countered_to_zone(g, p, spell, "hand", &ctx, by)?;
-        let pl = g.player_mut(p);
-        if pl.exile.take(spell) {
-            pl.exile.push(c);
-        }
-        for zone in [&mut pl.gy, &mut pl.hand, &mut pl.library] {
-            if let Some(at) = zone.iter().position(|&x| x == spell) {
-                zone[at] = c;
-            }
-        }
+    // countered, the card goes where the sorcery face's counter sends it
+    let pending = crate::engine::stack::cast_begin(g, p, spell, "hand", ctx, 2.0, vec![(q, 1.5)])?.of(c);
+    let Some((who, ctx)) = crate::engine::stack::cast_finish(g, p, pending)? else { return Ok(true) };
+    if who != p {
+        // taken (Commandeer): it resolves for its new controller, and the card goes to its owner's graveyard
+        crate::engine::cast::resolve(g, who, spell, &ctx, crate::sym::intern("copy"))?;
+        crate::engine::zones::put_in_gy(g, p, c);
+        crate::engine::stack::flush_gy_shuffles(g)?;
         return Ok(true);
     }
+    let q = ctx.face.unwrap_or(q);
     // "target opponent", still one as it resolves (CR 608.2b): with no legal target it does not resolve, so the card
     // goes to the graveyard and not on its adventure
     let colors = g.db.get(spell).colors;

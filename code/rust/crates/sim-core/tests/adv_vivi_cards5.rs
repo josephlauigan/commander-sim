@@ -225,7 +225,7 @@ fn the_last_card_is_kept_only_for_a_draw_that_has_to_be_made() {
 fn right_price(g: &Game, c: CardId, m: PermId) -> usize {
     let mv = g.perm(m).cd.map_or(0, |t| g.db.get(t).cmc);
     let d = g.db.get(c);
-    let (gn, pips) = mana::cost_of_with(g, P, c, (d.generic + mv) as i32, &d.pips.clone());
+    let (gn, pips) = mana::cost_of_with(g, P, c, (d.generic + mv) as i32, &d.pips.clone()).parts();
     gn as usize + pips.len()
 }
 

@@ -48,6 +48,21 @@ thread_local! {
     static CTX_LINE: RefCell<String> = const { RefCell::new(String::new()) };
 }
 
+/// the colour letters of the colour words in a token's description
+fn color_letters(words: &[&str]) -> String {
+    [("white", 'W'), ("blue", 'U'), ("black", 'B'), ("red", 'R'), ("green", 'G')]
+        .iter()
+        .filter(|(w, _)| words.contains(w))
+        .map(|(_, c)| *c)
+        .collect()
+}
+
+/// Token types, including the artifact/enchantment markers understood by the token creator.
+fn token_types(words: &[&str]) -> Vec<J> {
+    const NOT: [&str; 9] = ["white", "blue", "black", "red", "green", "colorless", "and", "legendary", "snow"];
+    words.iter().filter(|w| !NOT.contains(w)).map(|w| J::from(*w)).collect()
+}
+
 fn set_ctx(l: &str) {
     CTX_LINE.with(|c| *c.borrow_mut() = l.to_string());
 }
@@ -575,27 +590,8 @@ static EFFECT_RULES: &[(&str, RuleFn)] = &[
         |m| {
             let both = format!("{} {}", m.gs(4), m.gs(5));
             let kws: Vec<J> = KW.iter().filter(|k| both.contains(*k)).map(|k| J::from(*k)).collect();
-            let types: Vec<J> = m
-                .gs(4)
-                .split_whitespace()
-                .filter(|w| {
-                    !matches!(
-                        *w,
-                        "white"
-                            | "blue"
-                            | "black"
-                            | "red"
-                            | "green"
-                            | "colorless"
-                            | "and"
-                            | "artifact"
-                            | "enchantment"
-                            | "legendary"
-                            | "snow"
-                    )
-                })
-                .map(J::from)
-                .collect();
+            let words: Vec<&str> = m.gs(4).split_whitespace().collect();
+            let types = token_types(&words);
             let mut e = obj! {
                 "do" => "token", "n" => n_(m.gs(1)),
                 "pow" => if m.gs(2) == "x" { 1 } else { int(m.gs(2)) },
@@ -605,12 +601,7 @@ static EFFECT_RULES: &[(&str, RuleFn)] = &[
             };
             // --- Tiers 1/2 (tatyova-teysa): the token's colours as printed ("1/1 white Spirit"; "colorless": none),
             // for the cards that care (Teysa, Orzhov Scion's white and black creatures)
-            let words: Vec<&str> = m.gs(4).split_whitespace().collect();
-            let letters: String = [("white", 'W'), ("blue", 'U'), ("black", 'B'), ("red", 'R'), ("green", 'G')]
-                .iter()
-                .filter(|(w, _)| words.contains(w))
-                .map(|(_, c)| *c)
-                .collect();
+            let letters = color_letters(&words);
             if !letters.is_empty() || words.contains(&"colorless") {
                 e.set("color", letters);
             }
@@ -800,8 +791,18 @@ static EFFECT_RULES: &[(&str, RuleFn)] = &[
         r"^(?:its controller|that player) may search their library for a basic land card, put it onto the battlefield tapped$",
         |_| Some(eff(obj! {"do" => "opp_ramp"})),
     ),
-    (r"^(?:its controller|that player) creates? a (\d+)/(\d+) [a-z ]+ creature token$", |m| {
-        Some(eff(obj! {"do" => "opp_token", "pow" => int(m.gs(1))}))
+    (r"^(?:its controller|that player) creates? a (\d+)/(\d+) ([a-z ]+) creature token$", |m| {
+        let mut e = obj! {"do" => "opp_token", "pow" => int(m.gs(1))};
+        let words: Vec<&str> = m.gs(3).split_whitespace().collect();
+        let letters = color_letters(&words);
+        if !letters.is_empty() || words.contains(&"colorless") {
+            e.set("color", letters);
+        }
+        let types = token_types(&words);
+        if !types.is_empty() {
+            e.set("types", types);
+        }
+        Some(eff(e))
     }),
     (r"^(?:you )?lose (\d+|x) life$", |m| Some(eff(obj! {"do" => "lose_life", "n" => n_(m.gs(1)), "who" => "you"}))),
     (r"^all creatures get -(\d+|x)/-(\d+|x) until end of turn$", |m| {

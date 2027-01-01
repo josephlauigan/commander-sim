@@ -30,8 +30,8 @@ use crate::engine::cast::castable;
 use crate::engine::cast::copy_spell;
 use crate::engine::life::lose_life;
 use crate::engine::mana::{can_pay, cost_of, next_turn_mana, pay};
+use crate::engine::reserve::{self, Later};
 use crate::engine::stack::{ability_window, trigger_window};
-use crate::engine::tutors::shuffle_library;
 use crate::engine::values::{epow, has_type};
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
@@ -125,7 +125,7 @@ pub fn activate(g: &mut Game, src: PermId, p: PlayerId, dragons: &[&str]) -> Res
     if k == 0 || !live(g, src) || g.perm(src).owner != p || !own || !can_pay(g, p, 2 * k, "", false) {
         return Ok(false);
     }
-    if !pay(g, p, 2 * k, "", false)? {
+    if !pay(g, p, 2 * k, "", false)?.ok() {
         return Ok(false);
     }
     for name in dragons.iter().rev() {
@@ -134,9 +134,10 @@ pub fn activate(g: &mut Game, src: PermId, p: PlayerId, dragons: &[&str]) -> Res
         if !ability_window(g, p, Some(src), &label, None, None)? || g.over {
             continue; // countered (Stifle)
         }
-        let found = dragon_in_lib(g, p, name).filter(|&c| crate::engine::zones::take_found(g, p, c));
-        shuffle_library(g, p); // before the copy's abilities are there to see anything
-        if let Some(c) = found {
+        let want = dragon_in_lib(g, p, name);
+        let it = |_: &Game, x: CardId| Some(x) == want;
+        let got = crate::engine::zones::search_cards(g, p, 1, "Scion of the Ur-Dragon", &it, &mut |_, cs| cs.to_vec())?;
+        if let Some(&c) = got.first() {
             g.player_mut(p).gy.push(c);
             g.player_mut(p).stat(intern(&format!("scion|act|{name}")), 1);
             if live(g, src) {
@@ -349,8 +350,8 @@ pub fn urdragon_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>)
     // (b) a nonlegendary reanimation target into the graveyard now
     let mut now: Option<(f64, Opt)> = None;
     if let Some((spell, kind)) = rean_spell(g, p) {
-        let (cg, cp) = cost_of(g, p, spell);
-        if can_pay(g, p, 2 + cg, &cp, false)
+        let cost = cost_of(g, p, spell);
+        if can_pay(g, p, 2 + cost.generic(), cost.pips(), false)
             && let Some((t, v)) = rean_pick(g, p, kind, false)
             && v > gy_best(g, p, kind) + 1.0
         {
@@ -377,7 +378,10 @@ fn urd_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if dragon_in_lib(g, p, &name).is_none() {
         return Ok(false);
     }
-    let ok = activate(g, src, p, &[&name])?;
+    // a bin made for a reanimation spell now leaves that spell's mana (`reserve`)
+    let rean = (arg >> 16 == 1).then(|| rean_spell(g, p)).flatten();
+    let rest = rean.map(|(spell, _)| Later::spell(spell, &cost_of(g, p, spell))).into_iter().collect();
+    let ok = reserve::keeping(g, p, rest, |g| activate(g, src, p, &[&name]))?;
     if ok {
         let kind = ["copy", "bin_now", "bin_eot"][((arg >> 16) as usize).min(2)];
         g.player_mut(p).stat(intern(&format!("scion|urd|{kind}")), 1);

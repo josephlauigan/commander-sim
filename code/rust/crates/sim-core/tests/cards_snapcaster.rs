@@ -8,10 +8,11 @@ use play_common::*;
 use sim_core::ai::brain::{self, Situation};
 use sim_core::engine::{cast, stack, zones};
 use sim_core::hooks::Action;
-use sim_core::human::legal::{GyKind, check_cast_gy, gy_mode};
+use sim_core::human::legal::{GyKind, check_cast_gy};
 use sim_core::ids::CardId;
 use sim_core::impls::snapcaster::marked;
 use sim_core::state::{Ctx, Step};
+use sim_core::testkit::parts::gy_mode;
 use std::sync::{Arc, Mutex};
 
 const SNAP: &str = "Snapcaster Mage";
@@ -48,7 +49,7 @@ fn in_gy(g: &Game, p: PlayerId, name: &str) -> bool {
 /// P0 casts Snapcaster Mage from the hand (paid for: the card code is what is under test)
 fn cast_snap(g: &mut Game, p: PlayerId) -> CardId {
     let c = hand(g, p, &[SNAP])[0];
-    cast::cast_card(g, p, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(g, p, c, "hand", Ctx::default()).unwrap();
     c
 }
 
@@ -262,7 +263,7 @@ fn a_flashback_spell_with_no_legal_target_fizzles_and_is_exiled() {
     let c = card(&g, "Swords to Plowshares");
     let ctx = Ctx { target: Some(t), ..Ctx::default() };
     zones::die(&mut g, t, "dies").unwrap(); // gone before it resolves
-    cast::cast_card(&mut g, P0, c, sim_core::sym::intern("gy"), ctx).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, sim_core::sym::intern("gy"), ctx).unwrap();
     assert!(in_exile(&g, P0, "Swords to Plowshares"), "exiled whether it resolved or fizzled");
     assert!(!in_gy(&g, P0, "Swords to Plowshares"));
 }
@@ -302,7 +303,7 @@ fn a_marked_card_returned_to_the_hand_and_cast_from_there_loses_the_mark() {
     cast_snap(&mut g, P0);
     g.player_mut(P0).gy.retain(|&x| x != c);
     g.player_mut(P0).hand.push(c);
-    cast::cast_card(&mut g, P0, c, sim_core::sym::intern("hand"), Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, sim_core::sym::intern("hand"), Ctx::default()).unwrap();
     assert!(in_gy(&g, P0, "Dark Ritual"), "cast from the hand: it goes to the graveyard");
     assert!(marked(&g, P0).is_empty());
     assert_eq!(gy_mode(&g, P0, c), None, "no flashback for the new object");
@@ -347,7 +348,7 @@ fn blinking_snapcaster_marks_another_card() {
     let m = perms_named(&g, P0, SNAP)[0];
     zones::bounce(&mut g, m).unwrap();
     let c = g.player(P0).hand.iter().copied().find(|&c| &*g.db.get(c).name == SNAP).unwrap();
-    cast::cast_card(&mut g, P0, c, sim_core::sym::intern("hand"), Ctx::default()).unwrap(); // enters again
+    let _ = cast::cast_card(&mut g, P0, c, sim_core::sym::intern("hand"), Ctx::default()).unwrap(); // enters again
     assert_eq!(marked(&g, P0).len(), 2, "each entering is another flashback: {:?}", names(&g, &marked(&g, P0)));
 }
 

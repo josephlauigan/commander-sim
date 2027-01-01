@@ -43,7 +43,7 @@ pub const PUSH_CHOICE: &[(&str, Event, PushKind, &str)] = &[
     ("Vibrance", Event::Etb, PushKind::Required, "vibrance_etb"),
     ("Zealous Conscripts", Event::Etb, PushKind::Required, "conscripts"),
     ("Loki's Scepter", Event::Etb, PushKind::Required, "loki_etb"),
-    ("Hullbreaker Horror", Event::Cast, PushKind::Modal, "hullbreaker"),
+    ("Hullbreaker Horror", Event::Cast, PushKind::Modal, "hullbreaker_cast"),
     ("Grenzo, Havoc Raiser", Event::CombatDamage, PushKind::Modal, "grenzo_damage"),
     // "Whenever another Scarecrow you control enters, destroy target permanent."
     ("Reaper King", Event::Etb, PushKind::Required, "reaper_king_etb"),

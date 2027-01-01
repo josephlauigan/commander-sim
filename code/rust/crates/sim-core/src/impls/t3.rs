@@ -14,7 +14,7 @@ use crate::engine::cast::{castable, discard_worst};
 use crate::engine::choice::Tgt;
 use crate::engine::hooks::fire_trigger;
 use crate::engine::life::{gain, lose_life};
-use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell, total_mana_spell};
+use crate::engine::mana::{can_pay, pay, total_mana_spell};
 use crate::engine::pool::Kind;
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
@@ -35,7 +35,7 @@ use crate::human::{choices, human_of};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::pysum::PySum;
 use crate::satsum::SatSum;
-use crate::state::{CopyExc, Ctx, DataKey, Game, PermData, Step, Val};
+use crate::state::{CopyExc, Ctx, DataKey, Game, PermData, Val};
 use crate::sym::{Sym, intern};
 
 // ------------------------------------------------------------------ helpers (shared with rules.rs and rules2.rs)
@@ -211,24 +211,30 @@ fn ugin_plus(g: &mut Game, p: PlayerId, src: PermId) -> Res {
 /// a player with this many lands sacrifices a land before a nonland card (`sac_worst_permanent`)
 const SPARE_LANDS: usize = 5;
 
+/// sacrifice one of p's Food, Clue or Treasure tokens
+fn sac_token(g: &mut Game, p: PlayerId, kind: &'static str) -> Res {
+    if kind == "Food" {
+        return sac_food(g, p, 1).map(|_| ());
+    }
+    let pl = g.player_mut(p);
+    if kind == "Clue" {
+        pl.clues -= 1;
+    } else {
+        pl.treasures -= 1;
+    }
+    if !g.hooks.is_empty() {
+        fire_trigger(g, Event::Sacrifice, Call::Sacrifice { p, what: Sacrificed::Token(kind) })?;
+    }
+    Ok(())
+}
+
 /// t3.sac_worst_permanent: sacrifice the least valuable permanent (Food / Clue / Treasure first); returns what was
 /// sacrificed
 pub fn sac_worst_permanent(g: &mut Game, p: PlayerId, exclude: Option<PermId>) -> Res<Option<Sacrificed>> {
-    if g.player(p).foods > 0 {
-        sac_food(g, p, 1)?;
-        return Ok(Some(Sacrificed::Token("Food")));
-    }
-    for (kind, have) in [("Clue", g.player(p).clues), ("Treasure", g.player(p).treasures)] {
+    for (kind, have) in [("Food", g.player(p).foods), ("Clue", g.player(p).clues), ("Treasure", g.player(p).treasures)]
+    {
         if have > 0 {
-            let pl = g.player_mut(p);
-            if kind == "Clue" {
-                pl.clues -= 1;
-            } else {
-                pl.treasures -= 1;
-            }
-            if !g.hooks.is_empty() {
-                fire_trigger(g, Event::Sacrifice, Call::Sacrifice { p, what: Sacrificed::Token(kind) })?;
-            }
+            sac_token(g, p, kind)?;
             return Ok(Some(Sacrificed::Token(kind)));
         }
     }
@@ -319,6 +325,7 @@ fn korvold_sac(g: &mut Game, src: Src, p: PlayerId, what: Sacrificed) -> Res {
 fn mayhem(g: &mut Game, src: Src, _p: PlayerId, _what: Sacrificed) -> Res {
     let o = g.perm(src).owner;
     if trigger_window(g, o, Some(src), "1 damage to any target", None)? {
+        crate::glog!(g, "    Mayhem Devil: {} deals 1 damage", pname(g, o));
         best_target_any_from(g, o, 1, Some(src))?;
     }
     Ok(())
@@ -505,7 +512,7 @@ pub(crate) fn skeleton_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).gy.contains(&c) || !can_pay(g, p, 1, "B", false) {
         return Ok(false);
     }
-    if !pay(g, p, 1, "B", false)? {
+    if !pay(g, p, 1, "B", false)?.ok() {
         return Ok(false);
     }
     crate::engine::stack::ability_run(g, p, None, Some(c), "return to the battlefield", None, None, |g| {
@@ -521,7 +528,7 @@ pub(crate) fn skeleton_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 /// castable from the graveyard with a Zombie; the Phyrexian Altar loop is a combo (see combos)
 fn gravecrawler(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     if post.is_none()
-        || !can_pay_spell(g, p, c, 0, "B", false)
+        || !crate::engine::mana::can_pay_cast(g, p, c, 0, "B")
         || !g.player(p).perms.iter().any(|&m| has_type(g, m, "zombie"))
     {
         return Ok(vec![]);
@@ -536,14 +543,13 @@ fn gravecrawler(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res
 
 fn gravecrawler_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    if !g.player(p).gy.contains(&c) || !can_pay_spell(g, p, c, 0, "B", false) {
+    if !g.player(p).gy.contains(&c) || !crate::engine::mana::can_pay_cast(g, p, c, 0, "B") {
+        return Ok(false);
+    }
+    if !crate::engine::mana::pay_cast(g, p, c, 0, "B")?.checked() {
         return Ok(false);
     }
     remove_card(&mut g.player_mut(p).gy, c);
-    if !pay_spell(g, p, c, 0, "B", false)? {
-        g.player_mut(p).gy.push(c); // unpaid: it stays in the graveyard
-        return Ok(false);
-    }
     g.player_mut(p).spells_this_turn += 1;
     if let Some((who, _)) = crate::engine::stack::cast_window(g, p, c, "mgy", Ctx::default(), 3.0, vec![])? {
         enter(g, who, c, Enter { was_cast: true, ..Enter::default() })?;
@@ -833,6 +839,9 @@ pub fn put_creature(
         enter(g, p, c, Enter::default())?;
         return Ok(Some(c));
     }
+    if crate::engine::zones::agent_search(g, p, &cs, 1, "search for a creature card", false)? {
+        return Ok(None);
+    }
     let wish = crate::ai::plans::wish_list(g, p);
     // Tier 6: the best-ranked wished card (lower tiers keep the first in library order: their results are locked)
     // --- t6-xtutor: the line planner's card, when it meets the spell's restriction
@@ -1099,7 +1108,7 @@ fn charger(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId) ->
         {
             return Ok(vec![]);
         }
-        if !pay(g, p, 5, "RR", false)? {
+        if !pay(g, p, 5, "RR", false)?.ok() {
             return Ok(vec![]);
         }
     }
@@ -1134,11 +1143,10 @@ fn combat_spell_prio(g: &Game, p: PlayerId, _c: CardId) -> i32 {
 }
 
 /// an additional combat (Relentless Assault, Seize the Day; Savage Beating entwined: double strike)
-fn combat_spell(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
+fn combat_spell(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
     g.player_mut(p).extra_combats += 1;
-    let name = g.db.get(c).name.clone();
-    match &*name {
-        "Savage Beating" if entwine(g, p, c)? => {
+    match &*g.db.get(c).name {
+        "Savage Beating" if ctx.mode.is_some_and(|m| m == "entwine") => {
             for m in creatures(g, p) {
                 eot_kw(g, m, "double strike");
             }
@@ -1152,20 +1160,6 @@ fn combat_spell(g: &mut Game, p: PlayerId, c: CardId, _ctx: &Ctx) -> Res<Sym> {
     Ok("gy")
 }
 
-/// Savage Beating's entwine ({1}{R}), paid: a person is asked
-fn entwine(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
-    if !crate::human::is_human(g, p) {
-        return Ok(can_pay_spell(g, p, c, 1, "R", false) && pay_spell(g, p, c, 1, "R", false)?);
-    }
-    use crate::human::{choices, mana};
-    if !mana::can_tap_to_pay_for(g, p, c, 1, "R")
-        || !choices::yes_no(g, p, "Savage Beating: entwine for {1}{R} (both effects)?")?
-    {
-        return Ok(false);
-    }
-    mana::tap_to_pay_for(g, p, c, 1, "R")
-}
-
 /// World at War's rebound: cast it again from exile (a real cast), for another additional combat
 fn war_rebound(g: &mut Game, p: PlayerId, c: CardId) -> Res {
     // (rebound: "you may cast this card from exile")
@@ -1177,9 +1171,11 @@ fn war_rebound(g: &mut Game, p: PlayerId, c: CardId) -> Res {
     {
         return Ok(());
     }
-    if !g.player_mut(p).exile.take(c) {
+    // without its mana cost, as the delayed trigger resolves: the cost increases are still paid
+    if !g.player(p).exile.contains(&c) || !crate::engine::cast::pay_free_resolving(g, p, c, "exile")?.ok() {
         return Ok(());
     }
+    g.player_mut(p).exile.take(c);
     let pl = g.player_mut(p);
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
@@ -1435,13 +1431,18 @@ static TTR: [WalkerAb; 2] = [
     WalkerAb { delta: -3, label: "bounce and draw", val: ttr_minus_val, eff: ttr_minus },
 ];
 
-/// "Each opponent can cast spells only any time they could cast a sorcery"
+/// Teferi, Time Raveler: opponents cast spells only when they could cast a sorcery. On their own turn that rules out a
+/// response: a spell on the stack, or priority in a step that is not a main phase (`Game::priority_of`). (A cast made
+/// while something resolves is refused where it is made, `cast::pay_free_resolving`.) While another player holds
+/// priority the question is that player's estimate of what the active player could do, not a cast
 fn ttr_lock(g: &Game, src: Src, caster: PlayerId, _c: CardId, _zone: Sym) -> bool {
-    caster == g.perm(src).owner
-        || (g.active == Some(caster)
-            && matches!(g.step, Step::Main1 | Step::Main2)
-            && g.stack.is_empty()
-            && g.resolving == 0)
+    let off_timing = match g.priority_of {
+        Some(q) => q == caster,
+        None => !g.stack.is_empty() || g.resolving > 0,
+    };
+    // "only any time they could cast a sorcery": their own main phase, with nothing on the stack or resolving
+    let main = matches!(g.step, crate::state::Step::Main1 | crate::state::Step::Main2);
+    caster == g.perm(src).owner || g.active == Some(caster) && main && !off_timing
 }
 
 fn garruk_untap(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
@@ -1481,20 +1482,73 @@ fn vraska_fodder(g: &Game, p: PlayerId, src: PermId) -> Vec<PermId> {
 
 fn vraska_plus_val(g: &Game, p: PlayerId, src: PermId) -> Option<f64> {
     let pl = g.player(p);
-    (!vraska_fodder(g, p, src).is_empty() || pl.foods > 0 || pl.treasures > 0 || pl.clues > 0).then_some(2.5)
+    (!vraska_fodder(g, p, src).is_empty()
+        || pl.foods > 0
+        || pl.treasures > 0
+        || pl.clues > 0
+        || draw_wins(g, p) && !pl.lands.is_empty())
+    .then_some(2.5)
 }
 
+/// would p win by drawing now (an empty library and Laboratory Maniac)?
+fn draw_wins(g: &Game, p: PlayerId) -> bool {
+    g.player(p).library.is_empty() && crate::engine::repl::labman(g, p)
+}
+
+/// "You may sacrifice another permanent. If you do, you gain 1 life and draw a card": a land is a permanent too. The AI
+/// gives up one only for a draw that wins
 fn vraska_plus(g: &mut Game, p: PlayerId, src: PermId) -> Res {
+    if crate::human::is_human(g, p) {
+        return vraska_plus_person(g, p, src);
+    }
     let fod = vraska_fodder(g, p, src);
     if let Some(m) = min_by(&fod, |m| pval(g, m)) {
         die(g, m, "sac")?;
-        gain(g, p, 1)?;
-        draw(g, p, 1, false)?;
     } else if g.player(p).foods > 0 || g.player(p).treasures > 0 || g.player(p).clues > 0 {
         sac_worst_permanent(g, p, Some(src))?;
-        gain(g, p, 1)?;
-        draw(g, p, 1, false)?;
+    } else if draw_wins(g, p)
+        && let Some(&l) = g.player(p).lands.first()
+    {
+        crate::impls::lands::sac_land(g, p, l)?;
+    } else {
+        return Ok(());
     }
+    gain(g, p, 1)?;
+    draw(g, p, 1, false)?;
+    Ok(())
+}
+
+fn vraska_plus_person(g: &mut Game, p: PlayerId, src: PermId) -> Res {
+    let pl = g.player(p);
+    let perms: Vec<PermId> =
+        pl.perms.iter().chain(&pl.lands).copied().filter(|&m| m != src && !g.perm(m).phased).collect();
+    let tokens: Vec<&'static str> = [("Food", pl.foods), ("Clue", pl.clues), ("Treasure", pl.treasures)]
+        .into_iter()
+        .filter(|&(_, n)| n > 0)
+        .map(|(k, _)| k)
+        .collect();
+    let mut labels: Vec<String> = perms.iter().map(|&m| g.perm(m).name.to_string()).collect();
+    labels.extend(tokens.iter().map(|k| format!("a {k}")));
+    if labels.is_empty() {
+        return Ok(());
+    }
+    let prompt = "Vraska +2: sacrifice another permanent to gain 1 life and draw a card?";
+    let Some(i) = crate::human::choices::choose(g, p, "sacrifice", prompt, &labels, Some("sacrifice nothing"), None)?
+    else {
+        return Ok(());
+    };
+    if let Some(&m) = perms.get(i) {
+        if g.player(p).lands.contains(&m) {
+            crate::impls::lands::sac_land(g, p, m)?;
+        } else {
+            die(g, m, "sac")?;
+        }
+    } else {
+        let kind = tokens[i - perms.len()];
+        sac_token(g, p, kind)?;
+    }
+    gain(g, p, 1)?;
+    draw(g, p, 1, false)?;
     Ok(())
 }
 

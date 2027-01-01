@@ -64,7 +64,7 @@ fn dizzy_spell_gives_minus_three_power_until_end_of_turn() {
     let mut g = game();
     let t = perm(&mut g, P1, "Grave Titan");
     let c = hand(&mut g, P0, &["Dizzy Spell"])[0];
-    cast::cast_card(&mut g, P0, c, "hand", Ctx { target: Some(t), ..Ctx::default() }).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx { target: Some(t), ..Ctx::default() }).unwrap();
     assert_eq!(g.perm(t).eot_pt, (-3, 0));
     assert!(in_gy(&g, P0, "Dizzy Spell"));
 }
@@ -115,7 +115,7 @@ fn flood_maw_bounces_a_creature_without_a_gift() {
     let t = perm(&mut g, P1, "Grave Titan");
     let before = g.player(P1).perms.len();
     let c = hand(&mut g, P0, &["Into the Flood Maw"])[0];
-    cast::cast_card(&mut g, P0, c, "hand", Ctx { target: Some(t), ..Ctx::default() }).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx { target: Some(t), ..Ctx::default() }).unwrap();
     assert!(!g.perm(t).on_bf);
     assert!(in_hand(&g, P1, "Grave Titan"));
     assert!(g.player(P1).perms.len() < before, "no Fish: the creature simply left");
@@ -127,7 +127,7 @@ fn flood_maw_gift_mode_bounces_a_nonland_permanent_and_gives_a_tapped_fish() {
     let mut g = game();
     let t = perm(&mut g, P1, "Sol Ring");
     let c = hand(&mut g, P0, &["Into the Flood Maw"])[0];
-    cast::cast_card(&mut g, P0, c, "hand", Ctx { target: Some(t), ..Ctx::default() }).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx { target: Some(t), ..Ctx::default() }).unwrap();
     assert!(!g.perm(t).on_bf);
     assert!(in_hand(&g, P1, "Sol Ring"));
     let fish = g.player(P1).perms.iter().copied().find(|&m| g.perm(m).token && g.perm(m).on_bf).expect("a Fish");
@@ -141,7 +141,7 @@ fn abeyance_draws_and_flags_the_opponent() {
     let mut g = game();
     let before = g.player(P0).hand.len();
     let c = hand(&mut g, P0, &["Abeyance"])[0];
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     assert_eq!(g.player(P0).hand.len(), before + 1, "Abeyance out, a card drawn");
     let bolt = sim_core::testkit::card(&g, "Lightning Bolt");
     let ring = sim_core::testkit::card(&g, "Counterspell");
@@ -167,7 +167,7 @@ fn daze_returns_an_island() {
     assert!(!t6::alt_cost_ok(&g, P0, d, None), "a Swamp is no Island");
     lands(&mut g, P0, "Island", 2, false);
     assert!(t6::alt_cost_ok(&g, P0, d, None));
-    assert!(t6::pay_alt_cost(&mut g, P0, d, None).unwrap());
+    assert!(t6::pay_alt_cost(&mut g, P0, d, None).unwrap().ok());
     assert_eq!(t6::islands(&g, P0).len(), 1);
     assert!(in_hand(&g, P0, "Island"));
 }
@@ -182,7 +182,7 @@ fn flare_of_denial_sacrifices_a_nontoken_blue_creature() {
     assert!(!t6::alt_cost_ok(&g, P0, f, None), "a black creature doesn't count");
     let m = perm(&mut g, P0, "Mulldrifter");
     assert!(t6::alt_cost_ok(&g, P0, f, None));
-    assert!(t6::pay_alt_cost(&mut g, P0, f, None).unwrap());
+    assert!(t6::pay_alt_cost(&mut g, P0, f, None).unwrap().ok());
     assert!(!g.perm(m).on_bf);
     assert!(in_gy(&g, P0, "Mulldrifter"));
 }
@@ -196,7 +196,7 @@ fn blue_pitch_cards_exile_the_least_useful_blue_card() {
     assert!(!t6::alt_cost_ok(&g, P0, s, None), "a red card is not blue");
     hand(&mut g, P0, &["Counterspell"]);
     assert!(t6::alt_cost_ok(&g, P0, s, None));
-    assert!(t6::pay_alt_cost(&mut g, P0, s, None).unwrap());
+    assert!(t6::pay_alt_cost(&mut g, P0, s, None).unwrap().ok());
     assert!(g.player(P0).exile.iter().any(|&c| &*g.db.get(c).name == "Counterspell"));
     assert!(in_hand(&g, P0, "Lightning Bolt"));
 }
@@ -210,7 +210,7 @@ fn commandeer_and_misdirection_pitch_costs() {
     assert!(t6::alt_cost_ok(&g, P0, m, None), "Counterspell pitches to Misdirection");
     // Commandeer: two blue cards besides itself (Misdirection and Counterspell)
     assert!(t6::alt_cost_ok(&g, P0, c, None));
-    assert!(t6::pay_alt_cost(&mut g, P0, c, None).unwrap());
+    assert!(t6::pay_alt_cost(&mut g, P0, c, None).unwrap().ok());
     assert_eq!(g.player(P0).exile.len(), 2);
     assert!(!t6::alt_cost_ok(&g, P0, c, None), "nothing left to pitch");
 }
@@ -226,7 +226,7 @@ fn disrupting_shoal_pitches_a_blue_card_with_the_spells_mana_value() {
     assert!(t6::alt_cost_ok(&g, P0, s, Some(golem)));
     assert!(t6::shoal_counters(&g, golem, 2));
     assert!(!t6::shoal_counters(&g, bolt, 2));
-    assert!(t6::pay_alt_cost(&mut g, P0, s, Some(golem)).unwrap());
+    assert!(t6::pay_alt_cost(&mut g, P0, s, Some(golem)).unwrap().ok());
     assert!(g.player(P0).exile.iter().any(|&c| &*g.db.get(c).name == "Counterspell"));
 }
 
@@ -241,7 +241,7 @@ fn mindbreak_trap_is_free_after_three_opposing_spells() {
     assert!(!t6::alt_cost_ok(&g, P0, t, None), "two spells are not enough");
     g.player_mut(P1).turn_casts = Some((st, cs));
     assert!(t6::alt_cost_ok(&g, P0, t, None));
-    assert!(t6::pay_alt_cost(&mut g, P0, t, None).unwrap());
+    assert!(t6::pay_alt_cost(&mut g, P0, t, None).unwrap().ok());
 }
 
 // ======================================================== spells on the stack

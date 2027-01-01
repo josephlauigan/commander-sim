@@ -45,7 +45,7 @@ use crate::cards::{CardDb, Types};
 use crate::engine::cast::{cast_card, castable};
 use crate::engine::hooks::trigger_controller;
 use crate::engine::life::gain;
-use crate::engine::mana::{can_pay, can_pay_price, can_pay_spell, cost_of, pay, pay_spell, total_mana};
+use crate::engine::mana::{can_pay, can_pay_price, cost_of, pay, total_mana};
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
 use crate::engine::stack::trigger_window;
@@ -182,7 +182,7 @@ fn well_gain(g: &mut Game, src: Src, p: PlayerId, n: i32) -> Res {
         return Ok(());
     }
     let x = x(g);
-    if x == 0 || !crate::engine::mana::not_for_ability(g, |g| pay(g, p, x, "", false))? {
+    if x == 0 || !crate::engine::mana::not_for_ability(g, |g| pay(g, p, x, "", false))?.ok() {
         return Ok(());
     }
     crate::glog!(g, "    {} pays {} to draw {} (Well of Lost Dreams)", pname(g, p), x, x);
@@ -200,7 +200,7 @@ fn well_person(g: &mut Game, src: Src, p: PlayerId, n: i32) -> Res {
     let prompt = "Well of Lost Dreams: pay {X} to draw X cards?";
     let Some(i) = choices::choose(g, p, "choose", prompt, &labels, Some("no"), None)? else { return Ok(()) };
     let x = i as u32 + 1;
-    if mana::pay_cost_ask(g, p, x, "", "Well of Lost Dreams", None)? {
+    if mana::pay_cost_ask(g, p, x, "", "Well of Lost Dreams", None)?.ok() {
         crate::glog!(g, "    {} pays {} to draw {} (Well of Lost Dreams)", pname(g, p), x, x);
         draw(g, p, x, false)?;
     }
@@ -223,8 +223,8 @@ fn intervention_targets(g: &Game, p: PlayerId, c: CardId) -> Vec<PermId> {
 
 /// the most X p can pay for the spell now
 fn intervention_max_x(g: &Game, p: PlayerId, c: CardId) -> i32 {
-    let (gn, pips) = cost_of(g, p, c);
-    if !can_pay_price(g, p, c, gn, &pips, false) {
+    let cost = cost_of(g, p, c);
+    if !can_pay_price(g, p, c, &cost, false) {
         return -1;
     }
     crate::ai::brain::max_x(g, p, c, 1, false) // `cost_of_x`: a reducer applies to the generic part with X
@@ -351,7 +351,8 @@ fn ajani_minus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
             enter_token_copy(g, p, c)?;
         }
         None => {
-            make_tokens(g, p, Tokens { types: vec!["cat", "soldier"], ..Tokens::new(1, 2) })?;
+            let color = Some(crate::cards::Colors::from_letters("W"));
+            make_tokens(g, p, Tokens { color, types: vec!["cat", "soldier"], ..Tokens::new(1, 2) })?;
         }
     }
     Ok(())
@@ -501,7 +502,7 @@ fn cleric_level_up(g: &mut Game, src: PermId, p: PlayerId, level: i64) -> Res<bo
     if !live(g, src) || owner(g, src) != p || class_level(g, src) != level - 1 || !can_pay(g, p, generic, "W", false) {
         return Ok(false);
     }
-    if !pay(g, p, generic, "W", false)? {
+    if !pay(g, p, generic, "W", false)?.ok() {
         return Ok(false);
     }
     g.perm_mut(src).data.set(DataKey::Level, Val::Int(level));
@@ -688,16 +689,11 @@ fn haliya_end(g: &mut Game, src: Src, p: PlayerId) -> Res {
     Ok(())
 }
 
-/// the warp cost {W}, with the cost increases on the card (taxes) on top, and Trinisphere's floor on the total
-fn haliya_warp_extra(g: &Game, p: PlayerId, c: CardId) -> u32 {
-    let extra = cost_of(g, p, c).0.saturating_sub(g.db.get(c).generic);
-    extra.max((crate::engine::hooks::max_min_cost(g, p, c) - 1).max(0) as u32) // ({W} is one of the three)
-}
-
 /// enters the card would make this turn if warped now: Haliya herself, then the creature and artifact cards in hand the
 /// rest of the mana pays for, cheapest first
 fn haliya_warp_enters(g: &Game, p: PlayerId, c: CardId) -> u32 {
-    let mut spare = total_mana(g, p, false).saturating_sub(1 + haliya_warp_extra(g, p, c));
+    let warp = crate::engine::mana::named_cost(g, p, c, 0, "W");
+    let mut spare = total_mana(g, p, false).saturating_sub(warp.total());
     let mut costs: Vec<u32> = g
         .player(p)
         .hand
@@ -708,8 +704,8 @@ fn haliya_warp_enters(g: &Game, p: PlayerId, c: CardId) -> u32 {
             x != c && !d.land && (d.creature || d.types.has(Types::ARTIFACT))
         })
         .map(|x| {
-            let (gn, pips) = cost_of(g, p, x);
-            gn + pips.chars().count() as u32
+            let cost = cost_of(g, p, x);
+            cost.total()
         })
         .collect();
     costs.sort_unstable();
@@ -729,12 +725,12 @@ fn haliya_hand(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<
         || g.active != Some(p)
         || !g.player(p).hand.contains(&c)
         || !castable(g, p, c, "hand")
-        || !can_pay_spell(g, p, c, haliya_warp_extra(g, p, c), "W", false)
+        || !crate::engine::mana::can_pay_cast(g, p, c, 0, "W")
     {
         return Ok(vec![]);
     }
-    let (cg, cp) = cost_of(g, p, c);
-    let full = can_pay_price(g, p, c, cg, &cp, false);
+    let cost = cost_of(g, p, c);
+    let full = can_pay_price(g, p, c, &cost, false);
     let enters = haliya_warp_enters(g, p, c);
     if !(enters >= 3 || (!full && enters >= 2)) {
         return Ok(vec![]);
@@ -749,11 +745,10 @@ fn haliya_hand(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<
 /// Warp {W}: cast it from the hand for {W}; it is exiled at the beginning of the next end step
 pub(crate) fn haliya_warp(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    let extra = haliya_warp_extra(g, p, c);
-    if !g.player(p).hand.contains(&c) || !castable(g, p, c, "hand") || !can_pay_spell(g, p, c, extra, "W", false) {
+    if !g.player(p).hand.contains(&c) || !castable(g, p, c, "hand") {
         return Ok(false);
     }
-    if !pay_spell(g, p, c, extra, "W", false)? {
+    if !crate::engine::mana::pay_cast(g, p, c, 0, "W")?.ok() {
         return Ok(false);
     }
     let mark = g.enter_no;

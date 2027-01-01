@@ -20,10 +20,10 @@
 //! - Sunforger: {R}{W}, unattach: cast a red or white instant with mana value 4 or less from the library, free.
 
 use crate::cards::{CardDb, Types};
-use crate::engine::cast::{cast_card, spell_targets};
+use crate::engine::cast::spell_targets;
 use crate::engine::combat::{can_block, first_strike, has_haste};
 use crate::engine::life::gain;
-use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell};
+use crate::engine::mana::{can_pay, pay};
 use crate::engine::removal::apply_removal;
 use crate::engine::stack::{ability_window, ability_window_card, trigger_window};
 use crate::engine::tutors::{card_worth, shuffle_library};
@@ -32,6 +32,7 @@ use crate::engine::zones::{Enter, draw, enter, max_by, searchable};
 use crate::flow::Res;
 use crate::hooks::{Action, Assign, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
+use crate::impls::split;
 use crate::satsum::SatSum;
 use crate::state::{Ctx, DataKey, Game, Val};
 use crate::sym::{Sym, intern};
@@ -185,78 +186,33 @@ fn is_art(g: &Game, m: PermId) -> bool {
     ptypes(g, m).has(Types::ARTIFACT)
 }
 
-fn is_ench(g: &Game, m: PermId) -> bool {
-    ptypes(g, m).has(Types::ENCHANTMENT)
-}
-
-pub(crate) const WEAR_TEAR: &str = "Wear // Tear";
-
-/// Wear // Tear's other half, announced as the spell is cast from the hand (CR 601.2c, 702.102a): its {W} is paid then
-/// too, so the spell on the stack is fused whoever controls it, and so are copies of it. A person says whether to fuse;
-/// the AI does when the other half has a target worth it
-pub(crate) fn fuse_second(g: &mut Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> Res {
-    let Some(t) = ctx.target.filter(|_| ctx.perms.is_empty()) else { return Ok(()) };
-    let first_art = is_art(g, t);
-    let cols = g.db.get(c).colors;
-    let cands: Vec<PermId> = g
-        .players
-        .iter()
-        .filter(|q| q.alive)
-        .flat_map(|q| q.perms.iter().copied())
-        .filter(|&m| live(g, m) && m != t && crate::engine::values::may_target(g, p, cols, m))
-        .filter(|&m| if first_art { is_ench(g, m) } else { is_art(g, m) })
-        .collect();
-    // A fused spell cast without paying its mana cost waives both halves (CR 702.102d).
-    let free = g.mana_spent == 0 || crate::engine::mana::x_free(g, p, c);
-    let person = crate::human::is_human(g, p);
-    let affordable = |g: &Game| match person {
-        true => crate::human::mana::can_tap_to_pay_for(g, p, c, 0, "W"),
-        false => can_pay_spell(g, p, c, 0, "W", false),
-    };
-    if cands.is_empty() || (!free && !affordable(g)) {
-        return Ok(());
-    }
-    let second = if person {
-        let prompt = "Wear // Tear: fuse it (+{W})? Destroy which with the other half?";
-        crate::human::cards::pick_perm(g, p, "target", prompt, &cands, Some("don't fuse"))?
-    } else {
-        let theirs: Vec<PermId> =
-            cands.into_iter().filter(|&m| g.perm(m).owner != p && !indestructible(g, m)).collect();
-        max_by(&theirs, |m| pval(g, m)).filter(|&b| pval(g, b) >= 2.0)
-    };
-    if let Some(second) = second {
-        let spent = (g.mana_spent, g.mana_colored);
-        // (a person's untapped sources are tapped into their pool first, then the cost comes out of it)
-        if free
-            || (!person || crate::human::mana::tap_to_pay_for(g, p, c, 0, "W")?) && pay_spell(g, p, c, 0, "W", false)?
-        {
-            if !free {
-                g.mana_spent += spent.0;
-                g.mana_colored |= spent.1;
-            }
-            ctx.perms.push(second);
-        }
-    }
-    Ok(())
-}
-
-/// Wear ({1}{R}): destroy target artifact; Tear ({W}): destroy target enchantment; fuse: both. The AI casts it as
-/// removal at the best opposing artifact or enchantment (tags `rem=destroy tgt=ae`, paying Wear's {1}{R}). Left out:
-/// Tear alone costs {1}{R} here, not {W}.
+/// Wear ({1}{R}): destroy target artifact; Tear ({W}): destroy target enchantment; fused, both. What was cast is in
+/// `ctx.mode` (`impls::split`; None is Wear, or a copy made by code that keeps only the target): each half destroys its
+/// target if that is still legal, Wear first
 fn weartear_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
-    let Some(t) = ctx.target else { return Ok("gy") };
-    let first_art = is_art(g, t);
-    let cols = g.db.get(c).colors;
-    let legal = |g: &Game, m: PermId| live(g, m) && crate::engine::values::may_target(g, p, cols, m);
-    if legal(g, t) && (is_art(g, t) || is_ench(g, t)) {
-        apply_removal(g, Some(p), t, "destroy", Some(c))?;
-    }
-    if let Some(&b) = ctx.perms.first()
-        && legal(g, b)
-        && if first_art { is_ench(g, b) } else { is_art(g, b) }
-    {
-        crate::glog!(g, "    {} fuses Wear // Tear: {} too", pname(g, p), g.perm(b).name);
-        apply_removal(g, Some(p), b, "destroy", Some(c))?;
+    let halves: Vec<(&str, Option<PermId>)> = match ctx.mode {
+        Some(split::FUSE) => vec![(split::WEAR, ctx.target), (split::TEAR, ctx.perms.first().copied())],
+        Some(split::TEAR) => vec![(split::TEAR, ctx.target)],
+        Some(split::WEAR) => vec![(split::WEAR, ctx.target)],
+        // two targets and no half named: fused
+        None if !ctx.perms.is_empty() => {
+            vec![(split::WEAR, ctx.target), (split::TEAR, ctx.perms.first().copied())]
+        }
+        // no half named: by what the target is
+        _ => vec![(
+            if ctx.target.is_some_and(|t| live(g, t) && is_art(g, t)) { split::WEAR } else { split::TEAR },
+            ctx.target,
+        )],
+    };
+    for (half, t) in halves {
+        if let Some(t) = t.filter(|&t| live(g, t) && split::legal(g, p, half, t)) {
+            let q = g.perm(t).owner;
+            if g.player(q).lands.contains(&t) {
+                crate::impls::fixes::destroy_land(g, q, t)?; // an artifact land, Urza's Saga
+            } else {
+                apply_removal(g, Some(p), t, "destroy", Some(c))?;
+            }
+        }
     }
     Ok("gy")
 }
@@ -503,7 +459,7 @@ fn fighter_level_up(g: &mut Game, src: PermId, p: PlayerId, level: i64) -> Res<b
     if !live(g, src) || owner(g, src) != p || class_level(g, src) != level - 1 || !can_pay(g, p, generic, "RW", false) {
         return Ok(false);
     }
-    if !pay(g, p, generic, "RW", false)? {
+    if !pay(g, p, generic, "RW", false)?.ok() {
         return Ok(false);
     }
     if ability_window(g, p, Some(src), &format!("level {level}"), None, None)? && live(g, src) {
@@ -763,7 +719,13 @@ fn forgeable(g: &Game, c: CardId) -> bool {
 fn forge_pick(g: &Game, p: PlayerId) -> Option<(CardId, f64)> {
     let mut best: Option<(CardId, f64)> = None;
     for c in searchable(g, p) {
-        if !forgeable(g, c) || !g.db.get(c).tag(Tag::Rem) {
+        if !forgeable(g, c) || !g.db.get(c).tag(Tag::Rem) || crate::engine::cast::ai_wastes_free_cast(g, p, c) {
+            continue;
+        }
+        // castable from the library, and any cost increase payable once {R}{W} has gone on the ability
+        if !crate::engine::cast::cast_allowed(g, p, c, "lib")
+            || !can_pay(g, p, crate::engine::altcost::tax(g, p, c), "RW", false)
+        {
             continue;
         }
         let ctx = spell_targets(g, p, c, None);
@@ -785,7 +747,8 @@ fn sunforger_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) ->
     if owner(g, src) != p || !live(g, src) || g.perm(src).attached.is_none() || post == Some(true) {
         return Ok(vec![]);
     }
-    if !can_pay(g, p, 0, "RW", false) {
+    // (the card found is cast as the ability resolves: never past Teferi, Time Raveler)
+    if !can_pay(g, p, 0, "RW", false) || !crate::impls::line_check::instant_speed_ok(g, p) {
         return Ok(vec![]);
     }
     let Some((c, v)) = forge_pick(g, p).filter(|x| x.1 >= 4.0) else { return Ok(vec![]) };
@@ -801,7 +764,7 @@ fn sunforger_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !live(g, src) || g.perm(src).attached.is_none() || !can_pay(g, p, 0, "RW", false) {
         return Ok(false);
     }
-    if !pay(g, p, 0, "RW", false)? {
+    if !pay(g, p, 0, "RW", false)?.ok() {
         return Ok(false);
     }
     g.perm_mut(src).attached = None; // the unattach is a cost
@@ -816,15 +779,17 @@ fn sunforger_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         shuffle_library(g, p); // not cast: it stays in the library
         return Ok(true);
     }
-    let found = crate::engine::zones::take_found(g, p, c);
-    shuffle_library(g, p);
-    if !found {
-        return Ok(true);
-    }
-
+    let it = |_: &Game, x: CardId| x == c;
+    let got = crate::engine::zones::search_cards(g, p, 1, "Sunforger", &it, &mut |_, cs| cs.to_vec())?;
+    let Some(&c) = got.first() else { return Ok(true) };
     crate::glog!(g, "    {} casts {} without paying its mana cost (Sunforger)", pname(g, p), cname(g, c));
-    crate::engine::cast::clear_mana_record(g);
-    cast_card(g, p, c, "lib", ctx)?;
+    let cast = crate::engine::cast::pay_free_resolving(g, p, c, "lib")?.ok()
+        && crate::engine::cast::cast_outcome(g, p, c, "lib", ctx)?.was_cast();
+    // not cast (forbidden, a cost increase unpaid, no target): the card stays in the library (the search shuffled it)
+    if !cast {
+        g.player_mut(p).library.push(c);
+        crate::engine::tutors::shuffle_only(g, p);
+    }
     Ok(true)
 }
 

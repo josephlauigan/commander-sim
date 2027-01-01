@@ -30,6 +30,7 @@ use super::kefka::slick_target;
 use super::tymna_cards::hexproof_from;
 use crate::cards::CardDb;
 use crate::engine::cast::cast_allowed;
+use crate::engine::cost::Cost;
 use crate::engine::hooks::fire_trigger;
 use crate::engine::life::lose_life;
 use crate::engine::mana::{can_pay_spell, cost_of_alt, total_mana};
@@ -65,7 +66,7 @@ pub fn madness_cost(g: &Game, c: CardId) -> Option<(u32, &'static str)> {
 }
 
 /// what p pays to cast c for its madness cost now: the madness cost with every increase and reduction applied
-pub fn priced(g: &Game, p: PlayerId, c: CardId) -> Option<(u32, String)> {
+pub fn priced(g: &Game, p: PlayerId, c: CardId) -> Option<Cost> {
     let (generic, pips) = madness_cost(g, c)?;
     Some(cost_of_alt(g, p, c, generic, pips))
 }
@@ -133,15 +134,17 @@ pub fn resolve(g: &mut Game, p: PlayerId, c: CardId) -> Res {
     if !waiting(g) {
         return Ok(());
     }
-    let Some((generic, pips)) = priced(g, p, c) else { return decline(g, p, c) };
+    // the cast is made while the trigger resolves: not past an opponent's Teferi, Time Raveler
+    let now = crate::impls::line_check::instant_speed_ok(g, p);
+    let Some(cost) = priced(g, p, c).filter(|_| now) else { return decline(g, p, c) };
     let cast = if crate::human::is_human(g, p) {
-        crate::human::gix::madness_cast(g, p, c, generic, &pips)?
+        crate::human::gix::madness_cast(g, p, c, &cost)?
     } else if let Some(target) = ai_wants(g, p, c) {
         let ctx = Ctx { target, ..Ctx::default() };
         // not cast (it would kill p): nothing is paid, and it goes to the graveyard as when declined
         crate::engine::cast::cast_held(g, p, c, intern("madness"), "exile", ctx, |h| {
             let (base_gn, base_pips) = madness_cost(h, c).expect("priced madness cost");
-            let paid = crate::engine::mana::pay_alternative(h, p, c, base_gn, base_pips, 0)?;
+            let paid = crate::engine::mana::pay_alternative(h, p, c, base_gn, base_pips, 0)?.ok();
             if paid {
                 crate::glog!(h, "    {} casts {name} for its madness cost", h.player(p).name);
                 leave_exile(h, p, c);
@@ -189,8 +192,8 @@ fn withering_target(g: &Game, p: PlayerId, c: CardId) -> Option<PermId> {
 /// the AI casts the madness card c when it can pay the priced cost and has a use for it: the target of the spell
 /// (`Some(None)`: a creature has none)
 fn ai_wants(g: &Game, p: PlayerId, c: CardId) -> Option<Option<PermId>> {
-    let (generic, pips) = priced(g, p, c)?;
-    if !can_pay_spell(g, p, c, generic, &pips, false) {
+    let cost = priced(g, p, c)?;
+    if !can_pay_spell(g, p, c, &cost, false) {
         return None;
     }
     aim(g, p, c)
@@ -200,12 +203,9 @@ fn ai_wants(g: &Game, p: PlayerId, c: CardId) -> Option<Option<PermId>> {
 /// ability)? For the discard choosers (`discard_engine::discard_bonus`, `gix_outlets::is_spare`). With `held` the
 /// colours are not checked, only the total.
 pub fn would_cast(g: &Game, p: PlayerId, c: CardId, held: u32) -> bool {
-    let Some((generic, pips)) = priced(g, p, c) else { return false };
-    let affordable = if held == 0 {
-        can_pay_spell(g, p, c, generic, &pips, false)
-    } else {
-        total_mana(g, p, false) >= held + generic + pips.chars().count() as u32
-    };
+    let Some(cost) = priced(g, p, c) else { return false };
+    let affordable =
+        if held == 0 { can_pay_spell(g, p, c, &cost, false) } else { total_mana(g, p, false) >= held + cost.total() };
     affordable && aim(g, p, c).is_some()
 }
 

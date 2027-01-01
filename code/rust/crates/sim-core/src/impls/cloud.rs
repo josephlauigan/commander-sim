@@ -18,7 +18,7 @@
 //! (`documents/audit/phase4/hand-off-design.md`, "Deleted, part 2").
 
 use crate::cards::{CardDb, Types};
-use crate::engine::mana::{can_pay, can_pay_price, can_pay_spell, pay, pay_price, pay_spell};
+use crate::engine::mana::{can_pay, can_pay_price, pay, pay_price};
 use crate::engine::repl;
 use crate::engine::stack::{ability_window, may_window, may_window_card, trigger_window};
 use crate::engine::values::{colors_of, epow, etgh, has_type, protected_from, pval};
@@ -319,7 +319,7 @@ fn cloud_pick(g: &Game, p: PlayerId) -> Option<CardId> {
     let (free_equips, shapers) = equip_engine(g, p);
     // cast + equip cost of a card (Cid is in the cast cost; free-equip engines and Steelshapers lower the equip cost)
     let total = |c: CardId| -> u32 {
-        let cast = crate::engine::mana::cost_of(g, p, c).0;
+        let cast = crate::engine::mana::cost_of(g, p, c).generic();
         let d = g.db.get(c);
         let eq = d
             .abilities
@@ -739,7 +739,13 @@ fn cid_target(g: &Game, p: PlayerId) -> Option<CardId> {
 /// {2}, {T}: return target Equipment or Vehicle card from your graveyard to your hand
 fn cid_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     let x = g.perm(src);
-    if p != owner(g, src) || post.is_none() || x.tapped || x.sick || !live(g, src) || !can_pay(g, p, 2, "", false) {
+    if p != owner(g, src)
+        || post.is_none()
+        || x.tapped
+        || x.sick
+        || !live(g, src)
+        || !crate::engine::mana::can_pay_tapping(g, p, &[src], 2, "")
+    {
         return Ok(vec![]);
     }
     if cid_target(g, p).is_none() {
@@ -757,7 +763,7 @@ fn cid_regrow(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !can_pay(g, p, 2, "", false) || g.perm(src).tapped {
         return Ok(false);
     }
-    if !pay(g, p, 2, "", false)? {
+    if !crate::engine::reserve::pay_tapping(g, p, &[src], 2, "")? {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;
@@ -960,7 +966,7 @@ pub fn zack_sacrifice_with(g: &mut Game, src: PermId, p: PlayerId, target: i64, 
     {
         return Ok(false);
     }
-    if !pay(g, p, 1, "", false)? {
+    if !pay(g, p, 1, "", false)?.ok() {
         return Ok(false);
     }
     let counters = g.perm(src).plus.max(0);
@@ -1166,8 +1172,8 @@ fn equip_engine(g: &Game, p: PlayerId) -> (bool, u32) {
 
 /// mana value of casting c now (generic plus coloured pips, after cost changes)
 fn cast_cost(g: &Game, p: PlayerId, c: CardId) -> u32 {
-    let (n, pips) = crate::engine::mana::cost_of(g, p, c);
-    n + pips.chars().filter(|ch| ch.is_ascii_alphabetic()).count() as u32
+    let n_cost = crate::engine::mana::cost_of(g, p, c);
+    n_cost.generic() + n_cost.pips().chars().filter(|ch| ch.is_ascii_alphabetic()).count() as u32
 }
 
 // ------------------------------------------------------------------ double strike package (cloud-ds)
@@ -1223,7 +1229,8 @@ fn will_blocks(
     _d: PlayerId,
     assign: &mut Vec<(PermId, PermId)>,
 ) -> Res {
-    if card_name(g, c) != WILL || !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, 3, "W", false) {
+    if card_name(g, c) != WILL || !g.player(p).hand.contains(&c) || !crate::engine::mana::can_pay_cast(g, p, c, 3, "W")
+    {
         return Ok(());
     }
     let open: Vec<PermId> = atk
@@ -1240,7 +1247,7 @@ fn will_blocks(
     if !crate::engine::cast::castable(g, p, c, "hand") {
         return Ok(());
     }
-    let pay = |h: &mut Game| pay_spell(h, p, c, 3, "W", false);
+    let pay = |h: &mut Game| Ok(crate::engine::mana::pay_cast(h, p, c, 3, "W")?.ok());
     let _ = crate::engine::cast::cast_held(g, p, c, "hand", "hand", crate::state::Ctx::default(), pay)?;
     Ok(())
 }
@@ -1390,11 +1397,11 @@ pub fn cast_judgment(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
     if judgment_up(g, p) || !g.player(p).hand.contains(&c) || !crate::engine::cast::castable(g, p, c, "hand") {
         return Ok(false);
     }
-    let (gn, pips) = crate::engine::mana::cost_of(g, p, c);
-    if !can_pay_price(g, p, c, gn, &pips, false) {
+    let cost = crate::engine::mana::cost_of(g, p, c);
+    if !can_pay_price(g, p, c, &cost, false) {
         return Ok(false);
     }
-    let pay = |h: &mut Game| pay_price(h, p, c, gn, &pips, false);
+    let pay = |h: &mut Game| pay_price(h, p, c, &cost, false).map(|paid| paid.ok());
     Ok(crate::engine::cast::cast_held(g, p, c, "hand", "hand", crate::state::Ctx::default(), pay)?.resolved())
 }
 

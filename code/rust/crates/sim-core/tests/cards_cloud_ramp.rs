@@ -108,7 +108,7 @@ fn gift_of_estates_fetches_three_plains_when_behind() {
     set_lands(&mut g, P0, 3);
     set_lands(&mut g, P1, 4);
     let c: CardId = hand(&mut g, P0, &["Gift of Estates"])[0];
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     assert_eq!(count_in_hand(&g, P0, "Plains"), 3);
     assert!(g.player(P0).gy.contains(&c));
 }
@@ -119,7 +119,7 @@ fn gift_of_estates_does_nothing_when_not_behind() {
     set_lands(&mut g, P0, 4);
     set_lands(&mut g, P1, 4);
     let c: CardId = hand(&mut g, P0, &["Gift of Estates"])[0];
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     assert_eq!(count_in_hand(&g, P0, "Plains"), 0);
 }
 

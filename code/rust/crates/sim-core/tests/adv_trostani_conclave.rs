@@ -427,7 +427,6 @@ fn granted_flashback_pays_again_creates_a_token_and_exiles_the_card() {
 }
 
 #[test]
-#[ignore = "AI flashback_grant bypasses Rule of Law and casts an illegal second spell"]
 fn granting_flashback_under_rule_of_law_cannot_cast_a_second_spell() {
     let mut g = funded();
     perm(&mut g, P1, "Rule of Law");
@@ -462,7 +461,6 @@ fn granting_flashback_on_an_opponents_end_step_does_not_cast_the_sorcery() {
 }
 
 #[test]
-#[ignore = "AI flashback_grant pays printed cost and omits the noncreature tax"]
 fn flashback_recast_pays_the_opponents_noncreature_tax_too() {
     let mut g = position(1);
     perm(&mut g, P1, "Thalia, the Survivor");

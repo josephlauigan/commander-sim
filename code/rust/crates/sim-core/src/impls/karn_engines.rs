@@ -11,6 +11,7 @@
 
 use crate::cards::{CardDb, Types};
 use crate::engine::cast::discard_worst;
+use crate::engine::cost::Paid;
 use crate::engine::life::{gain, lose_life};
 use crate::engine::mana::{can_pay, can_pay_price, cost_of, pay, total_mana};
 use crate::engine::stack::{ability_run, ability_run_w, ability_window, trigger_window};
@@ -196,7 +197,7 @@ fn mazemind_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> 
     }
     let hand = g.player(p).hand.len() as f64;
     let lib = g.player(p).library.len();
-    if can_pay(g, p, 2, "", false) && lib > 8 {
+    if crate::engine::mana::can_pay_tapping(g, p, &[src], 2, "") && lib > 8 {
         let u = 1.3 + if hand <= 2.0 { 1.0 } else { 0.0 } - 0.25 * (hand - 4.0).max(0.0);
         let u = if post.is_none() { u + 0.6 } else { u };
         out.push(ability(u, "Mazemind Tome: draw".into(), src, mazemind_go, 1));
@@ -211,7 +212,9 @@ pub(crate) fn mazemind_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> R
         return Ok(false);
     }
     if arg == 1 {
-        if !can_pay(g, p, 2, "", false) || !pay(g, p, 2, "", false)? {
+        if !crate::engine::mana::can_pay_tapping(g, p, &[src], 2, "")
+            || !crate::engine::reserve::pay_tapping(g, p, &[src], 2, "")?
+        {
             return Ok(false);
         }
     }
@@ -234,7 +237,7 @@ fn urzas_tome_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -
     if owner(g, src) != p || !live(g, src) || g.perm(src).tapped || locked(g, src, p) {
         return Ok(out);
     }
-    if !crate::ai::guards::may_draw_keeping(g, p, 1, 9) || !can_pay(g, p, 3, "", false) {
+    if !crate::ai::guards::may_draw_keeping(g, p, 1, 9) || !crate::engine::mana::can_pay_tapping(g, p, &[src], 3, "") {
         return Ok(out);
     }
     let hand = g.player(p).hand.len() as f64;
@@ -252,7 +255,7 @@ fn urzas_tome_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool>
     if !live(g, src) || owner(g, src) != p || g.perm(src).tapped || !can_pay(g, p, 3, "", false) {
         return Ok(false);
     }
-    if !pay(g, p, 3, "", false)? {
+    if !crate::engine::reserve::pay_tapping(g, p, &[src], 3, "")? {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;
@@ -338,7 +341,7 @@ fn mirror_pay(g: &mut Game, src: Src, o: PlayerId, c: CardId, worth: f64) -> Res
             return Ok(false);
         }
         let prompt = format!("Mirrorworks: pay {{2}} to create a token copy of {}?", g.db.get(c).name);
-        return crate::human::mana::pay_tax_ask(g, o, 2, "Mirrorworks", Some(prompt));
+        return crate::human::mana::pay_tax_ask(g, o, 2, "Mirrorworks", Some(prompt)).map(Paid::ok);
     }
     if !art_card(g, c) || worth < 1.0 || !can_pay(g, o, 2, "", false) {
         return Ok(false);
@@ -347,7 +350,7 @@ fn mirror_pay(g: &mut Game, src: Src, o: PlayerId, c: CardId, worth: f64) -> Res
     {
         return Ok(false);
     }
-    pay(g, o, 2, "", false)
+    Ok(pay(g, o, 2, "", false)?.ok())
 }
 
 /// The same for an artifact land played as the land drop (Darksteel Citadel, Treasure Vault): `land_play`, since a land
@@ -408,9 +411,9 @@ fn forge_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
     {
         let s = crate::ai::brain::Situation::new(g, p);
         if let Some(u) = crate::ai::brain::card_utility(g, p, &s, top) {
-            let (cg, cp) = cost_of(g, p, top);
+            let cost = cost_of(g, p, top);
             g.pay_for = Some(top);
-            let ok = can_pay_price(g, p, top, cg, &cp, false)
+            let ok = can_pay_price(g, p, top, &cost, false)
                 && (!g.cast_checks() || crate::engine::cast::castable(g, p, top, "lib"));
             g.pay_for = None;
             if ok {
@@ -495,7 +498,7 @@ fn blueprints_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
         let pays = can_pay(g, p, 6, "", false)
             && crate::ai::guards::may_draw_keeping(g, p, 1, 13)
             && (total >= 9 || hand <= 2);
-        pays && pay(g, p, 6, "", false)?
+        pays && pay(g, p, 6, "", false)?.ok()
     };
     if paid {
         crate::glog!(g, "    {} pays {{6}} for Urza's Blueprints' echo", pname(g, p));
@@ -633,6 +636,9 @@ pub fn fetch_land(g: &mut Game, p: PlayerId, to_hand: bool, tapped: bool) -> Res
     } else {
         let cands: Vec<CardId> =
             crate::engine::zones::searchable(g, p).into_iter().filter(|&c| g.db.get(c).land).collect();
+        if crate::engine::zones::agent_search(g, p, &cands, 1, "search for a land card", false)? {
+            return Ok(None);
+        }
         max_by(&cands, |c| land_want(g, p, c)).filter(|&c| crate::engine::zones::take_found(g, p, c))
     };
     shuffle(g); // before the land's arrival sets anything off
@@ -709,7 +715,13 @@ fn map_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<V
     if post.is_none() || owner(g, src) != p || !live(g, src) || g.perm(src).tapped || locked(g, src, p) {
         return Ok(vec![]);
     }
-    if !can_pay(g, p, crate::impls::t45_urza_yawgmoth::act_cost(g, p, src, 2, 0), "", false) {
+    if !crate::engine::mana::can_pay_tapping(
+        g,
+        p,
+        &[src],
+        crate::impls::t45_urza_yawgmoth::act_cost(g, p, src, 2, 0),
+        "",
+    ) {
         return Ok(vec![]);
     }
     let w = best_land_in_library(g, p);
@@ -723,7 +735,13 @@ fn map_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !live(g, src)
         || g.perm(src).tapped
         || !can_pay(g, p, crate::impls::t45_urza_yawgmoth::act_cost(g, p, src, 2, 0), "", false)
-        || !pay(g, p, crate::impls::t45_urza_yawgmoth::act_cost(g, p, src, 2, 0), "", false)?
+        || !crate::engine::reserve::pay_tapping(
+            g,
+            p,
+            &[src],
+            crate::impls::t45_urza_yawgmoth::act_cost(g, p, src, 2, 0),
+            "",
+        )?
     {
         return Ok(false);
     }
@@ -844,8 +862,13 @@ fn atlas_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
     if owner(g, src) != p || !live(g, src) || g.perm(src).tapped || locked(g, src, p) || !atlas_ready(g, p) {
         return Ok(vec![]);
     }
-    if !can_pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 2, 0), "", false)
-        || !crate::ai::guards::may_draw_keeping(g, p, 1, 9)
+    if !crate::engine::mana::can_pay_tapping(
+        g,
+        p,
+        &[src],
+        crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 2, 0),
+        "",
+    ) || !crate::ai::guards::may_draw_keeping(g, p, 1, 9)
     {
         return Ok(vec![]);
     }
@@ -860,7 +883,13 @@ pub(crate) fn atlas_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res
         || g.perm(src).tapped
         || !atlas_ready(g, p)
         || !can_pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 2, 0), "", false)
-        || !pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 2, 0), "", false)?
+        || !crate::engine::reserve::pay_tapping(
+            g,
+            p,
+            &[src],
+            crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 2, 0),
+            "",
+        )?
     {
         return Ok(false);
     }
@@ -899,11 +928,12 @@ pub fn enters_with(g: &Game, cd: CardId, x: i32) -> i32 {
     }
 }
 
-/// Hangarback Walker enters with X +1/+1 counters, X being the X it was cast with (`Enter::x`, not half the mana paid:
+/// Hangarback Walker (and Hydroid Krasis, Mikaeus) enters with X +1/+1 counters, X being the X it was cast with (`Enter::x`, not half the mana paid:
 /// a cost increase is not X); read in `zones::enter` before the creature check, as `enters_with`
 pub fn hangar_counters(g: &Game, cd: CardId, _was_cast: bool, x: i32) -> i32 {
     // (a copy of the spell carries the copied X with `was_cast` false; every other entry has x = 0)
-    if &*g.db.get(cd).name == "Hangarback Walker" { x.max(0) } else { 0 }
+    let counts = matches!(&*g.db.get(cd).name, "Hangarback Walker" | "Hydroid Krasis" | "Mikaeus, the Lunarch");
+    if counts { x.max(0) } else { 0 }
 }
 
 /// When it dies, create a 1/1 colorless Thopter artifact creature token with flying for each +1/+1 counter on it.
@@ -970,7 +1000,7 @@ fn skull_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
 pub(crate) fn skull_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !live(g, src)
         || !can_pay(g, p, crate::impls::t45_urza_yawgmoth::act_cost(g, p, src, 3, 0), "", false)
-        || !pay(g, p, crate::impls::t45_urza_yawgmoth::act_cost(g, p, src, 3, 0), "", false)?
+        || !pay(g, p, crate::impls::t45_urza_yawgmoth::act_cost(g, p, src, 3, 0), "", false)?.ok()
     {
         return Ok(false);
     }

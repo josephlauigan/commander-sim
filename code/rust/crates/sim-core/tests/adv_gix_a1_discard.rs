@@ -671,7 +671,7 @@ fn smallpox_makes_each_player_choose_and_each_discard_is_its_own_event() {
             hand(g, P1, &NINE);
         }
         let c = hand(&mut a, P0, &["Smallpox"])[0];
-        cast::cast_card(&mut a, P0, c, "hand", Ctx::default()).unwrap();
+        let _ = cast::cast_card(&mut a, P0, c, "hand", Ctx::default()).unwrap();
         cast::discard_worst(&mut b, P0, 1).unwrap();
         cast::discard_worst(&mut b, P1, 1).unwrap();
         let mine: Vec<String> = gy_names(&a, P0).into_iter().filter(|n| n != "Smallpox").collect();

@@ -403,7 +403,7 @@ note = "commander creatures you control get +2/+2 and have indestructible"
 types = "E"
 tags = ""
 dsl = [
-  { type = "triggered", effects = [{ do = "token", n = 1, pow = 1, tgh = 1, keywords = [], attacking = false, warrior = false, types = ["human", "soldier"] }], event = "etb", source = "self" },
+  { type = "triggered", effects = [{ do = "token", n = 1, pow = 1, tgh = 1, keywords = [], attacking = false, warrior = false, types = ["human", "soldier"], color = "W" }], event = "etb", source = "self" },
   { type = "triggered", effects = [{ do = "lose_life", n = 1, who = "each_opponent" }, { do = "gain_life", n = 1, who = "you", per_opponent = false }], event = "dies", source = "you_creature", other = false },
 ]
 status = "Full"
@@ -459,7 +459,7 @@ types = "S"
 tags = ""
 dsl = []
 status = "Full"
-note = "tutor to hand; bargained (a token or spare artifact/enchantment sacrificed), a found card with MV 4 or less is cast free"
+note = "bargained as it is cast (a person chooses any artifact, enchantment or token, or none; the AI a spare one), a found card with MV 4 or less may then be cast free; else it goes to hand"
 
 ["Birgi, God of Storytelling // Harnfel, Horn of Bounty"]
 status = "Full"
@@ -530,6 +530,11 @@ note = "Oracle verified (cards_fullauto_verify): enters makes each player sacrif
 ["Impulse"]
 status = "Full"
 note = "{1}{U} instant: look at the top four cards of your library (fewer if the library is shorter), put one into your hand and the rest on the bottom in any order (card code, impls/thrax_spells.rs impulse_resolve; the compiled draw tag only feeds the AI's cast value, the resolve is the hand-written one, so the hand grows by exactly one). A person sees the cards, picks the one for their hand (no cancel) and then orders the rest for the bottom (the first picked is the highest of them, the last the very bottom; not asked for one card); the AI keeps the card with the highest `card_worth` and bottoms the rest in the order they were. Limit found, open for JD (not accepted): T1-L12 the AI's pick is the hand-worth measure (`card_worth`), unmeasured. tests/cards_thrax_spells.rs, tests/practice_thrax_spells.rs"
+
+["Manaform Hellkite"]
+dsl = []
+status = "Full"
+note = "flying; whenever you cast a noncreature spell: an X/X red Dragon Illusion with flying and haste, X the mana spent on the spell, exiled at the beginning of the next end step (mine.rs)"
 
 ["Phyrexian Metamorph"]
 status = "Partial"
@@ -1058,8 +1063,8 @@ note = "{B}{G} regenerate, {U}{R} flying before an attack the defenders can't bl
 types = "I"
 tags = ""
 dsl = []
-status = "Approximate"
-note = "sacrifices your least useful land (tapped first) for Gaea's Cradle with three or more creatures, or a fetch land when landfall payoffs are out; held otherwise"
+status = "Full"
+note = "a land is sacrificed as it is cast; any land card is put onto the battlefield (a person chooses both). The AI casts it for Gaea's Cradle with three or more creatures, or a fetch land when landfall payoffs are out, and holds it otherwise"
 
 ["Crucible of Worlds"]
 types = "A"
@@ -1532,7 +1537,7 @@ note = "mana creature"
 types = "S"
 tags = "mktok=1:1:0"
 dsl = [
-  { type = "spell", effects = [{ do = "token", n = "type_you:elf", pow = 1, tgh = 1, keywords = [], types = ["elf", "warrior"] }] },
+  { type = "spell", effects = [{ do = "token", n = "type_you:elf", pow = 1, tgh = 1, keywords = [], types = ["elf", "warrior"], color = "G" }] },
 ]
 status = "Full"
 note = "an Elf Warrior token for each Elf you control"
@@ -1624,7 +1629,7 @@ note = "instant {1}{W}: blinks your creature, in response to targeted removal (t
 
 ["Eris, Roar of the Storm"]
 status = "Full"
-note = "costs {2} less per mana value among your graveyard instants/sorceries; flying, prowess; second spell each turn makes a 4/4 flying prowess Dragon (two with Veyran)"
+note = "costs {2} less per mana value among your graveyard instants/sorceries; flying, prowess; second spell each turn makes a 4/4 red Dragon Elemental with flying and prowess (two with Veyran)"
 
 ["Errant Doomsayers"]
 dsl = []
@@ -1819,11 +1824,11 @@ note = "flash; draw a card; +1/+0 and flying (on a creature without flying)"
 
 ["Feed the Cycle"]
 types = "I"
-cost = "1BB"
+cost = "1B"
 tags = "rem=destroy tgt=cp"
 dsl = []
-status = "Approximate"
-note = "instant: destroy target creature or planeswalker; the additional cost is always paid as {B} (forage, exiling three cards from your graveyard, is not modeled), so it costs {1}{B}{B}"
+status = "Full"
+note = "instant: destroy target creature or planeswalker; shared cast payment requires forage (exile three graveyard cards or sacrifice a Food) or an additional {B}; the AI chooses a legal payment and a person chooses the payment and cards"
 
 ["Felidar Guardian"]
 tags = "pow=1 tgh=4"
@@ -2483,11 +2488,11 @@ status = "Full"
 note = "destroys all nonland permanents when that swings the board"
 
 ["Hullbreaker Horror"]
-paths_ok = "unc tag: this spell can't be countered; card code: the bounce whenever you cast a spell (t4.rs)"
+paths_ok = "unc tag: this spell can't be countered; card code: the bounce whenever you cast a spell (rules2.rs)"
 tags = "pow=7 tgh=8 flash unc bomb=7"
 dsl = []
 status = "Full"
-note = "flash, can't be countered; each of your spells bounces an opposing spell (as a counter) or nonland permanent"
+note = "flash, can't be countered; each of your spells may return a spell you don't control or any nonland permanent to its owner's hand (a person chooses the mode and target; the AI takes an important opposing spell, else an opposing permanent worth 3 or more, and casts a cheap instant to return a spell it would counter)"
 
 ["Hunter's Insight"]
 types = "I"
@@ -2510,7 +2515,7 @@ note = "{T}: {U}, or {1},{T}: one mana of any colour, both for instant and sorce
 tags = "pow=0 tgh=0 krasis fly trample"
 dsl = []
 status = "Full"
-note = "cast with all spare mana as X: draw and gain X/2, X counters, flying, trample"
+note = "cast trigger: draw and gain X/2 (also when the spell is countered); X counters, flying, trample; the AI casts it with all spare mana as X, a person chooses X"
 
 ["Hyena Umbra"]
 types = "E"
@@ -3396,7 +3401,7 @@ types = "I"
 tags = "ctr=is"
 dsl = []
 status = "Full"
-note = "counter target instant or sorcery; transmute {1}{U}{U} for a two-mana card when that card is worth clearly more than the counter"
+note = "counter target instant or sorcery; transmute {1}{U}{U} as a sorcery for a two-mana card: the AI when that card is worth clearly more than the counter, a person whenever they choose, picking any (alela.rs)"
 
 ["Mulch"]
 types = "S"
@@ -3646,7 +3651,7 @@ note = "enters tapped; {T}: +1/+1 counters on green creatures that entered this 
 
 ["Orcish Bowmasters"]
 status = "Full"
-note = "1 damage on entry and per extra draw of an opponent, amassing an Orc Army"
+note = "1 damage on entry and on each of an opponent's extra draws, amassing an Orc Army; a person aims each; the AI takes an opponent's last point of life, else kills a key creature, else damages the player who drew"
 
 ["Orzhov Signet"]
 pool_add_tags = ["rock=1:WB"]
@@ -4045,7 +4050,7 @@ dsl = [
   { type = "triggered", event = "etb", source = "self", effects = [{ do = "search", filter = { type = "creature", max_mv = 1 }, to = "hand", n = 1 }] },
 ]
 status = "Full"
-note = "fetches a creature card with mana value 1 or less (the parsed ability had lost the limit and fetched Thassa's Oracle); sacrificed before a combo to stop noncreature spells"
+note = "fetches a creature card with mana value 1 or less (the parsed ability had lost the limit and fetched Thassa's Oracle); sacrificed to stop noncreature spells: the AI before a catalogued win line it is about to attempt while an opponent holds cards, a person when they choose"
 
 ["Rapid Hybridization"]
 paths_ok = "the hand-written resolve does the card; the compiled spell, the destroy only (no Frog Lizard), never resolves and stays as the AI's value of the card (dsl::card_value) until the AI phase"
@@ -4953,7 +4958,7 @@ note = "equip {1}: hexproof and haste: attacks and {T} abilities (on the command
 dsl = [
   { type = "static", static = "equip_bonus", pow = 2, tgh = 2 },
   { type = "static", static = "equip_protection", colors = "UG" },
-  { type = "triggered", event = "combat_damage", source = "equipped", effects = [{ do = "token", n = 1, pow = 2, tgh = 2, keywords = [], attacking = false, warrior = false, types = ["wolf"] }, { do = "mill", n = 10, who = "event_player" }] },
+  { type = "triggered", event = "combat_damage", source = "equipped", effects = [{ do = "token", n = 1, pow = 2, tgh = 2, keywords = [], attacking = false, warrior = false, types = ["wolf"], color = "G" }, { do = "mill", n = 10, who = "event_player" }] },
   { type = "static", static = "equip_cost", mana = 2 },
 ]
 status = "Full"
@@ -5134,7 +5139,7 @@ note = "hexproof and indestructible until end of turn; you gain 2 life"
 tags = "leg"
 dsl = []
 status = "Full"
-note = "+1 draws on combat damage, -2 freezes two permanents, -7 draw three and cast spells from hand for free"
+note = "+1 approximated: a card at once if a creature could attack (the text draws on combat damage); -2 freezes two permanents, -7 draw three and cast spells from hand for free"
 
 ["Tavern Scoundrel"]
 tags = "human rogue pow=1 tgh=3"
@@ -5874,7 +5879,7 @@ note = "sacrifice spare creatures for Food when the death is worth it"
 ["Woe Strider"]
 tags = "pow=3 tgh=2"
 dsl = [
-  { type = "triggered", event = "etb", source = "self", effects = [{ do = "token", n = 1, pow = 0, tgh = 1, keywords = [], types = ["goat"] }] },
+  { type = "triggered", event = "etb", source = "self", effects = [{ do = "token", n = 1, pow = 0, tgh = 1, keywords = [], types = ["goat"], color = "W" }] },
 ]
 status = "Full"
 note = "Goat on entry; free sacrifice outlet with scry 1; escape {3}{B}{B}, exile four other cards from your graveyard (the AI's graveyard option, impls/rules2.rs): the escape cost is the base of the cost pipeline (cost_of_alt), so Thalia-style taxes and Emet-Selch's {2} apply (601.2f); a countered escaped Woe Strider goes where the counter sends it (the graveyard for an ordinary counter, the library for Memory Lapse; it went to exile before; escape exiles nothing afterwards)"
@@ -7659,12 +7664,12 @@ note = "flying; becomes prepared whenever you cast a creature spell; while prepa
 
 ["Cuboid Colony"]
 status = "Full"
-note = "flash, flying, trample; increment: a +1/+1 counter whenever you cast a spell whose mana value is greater than its power or toughness (an X spell's X is not counted)"
+note = "flash, flying, trample; increment: a +1/+1 counter whenever the mana spent on a spell you cast is greater than its power or toughness"
 
 ["Elemental Mascot"]
 status = "Full"
 paths_ok = "opus: the compiled cast trigger gives +1/+0, the card code (tymna_cards.rs) exiles the top card when five or more mana was spent"
-note = "flying, vigilance; opus: +1/+0 until end of turn per instant or sorcery you cast (compiled); with a mana value of 5 or more the top card of the library is exiled and playable until the end of your next turn"
+note = "flying, vigilance; opus: +1/+0 until end of turn per instant or sorcery you cast (compiled); with five or more mana spent the top card of the library is exiled and playable until the end of your next turn"
 
 ["Falcon and Redwing"]
 tags = "leg human pow=1 tgh=2 fly"
@@ -8695,7 +8700,7 @@ types = "I"
 tags = ""
 dsl = []
 status = "Full"
-note = "target creature gets -3/-0 until end of turn (also cast as the defender on an attacker whose damage matters); Transmute {1}{U}{U} at sorcery speed fetches a card with the same mana value"
+note = "target creature gets -3/-0 until end of turn (a person picks it; the AI also casts it as the defender on an attacker whose damage matters); transmute {1}{U}{U} at sorcery speed fetches a card with the same mana value"
 
 ["Into the Flood Maw"]
 types = "I"
@@ -8890,7 +8895,7 @@ note = "{1},{T}: a charge counter noting the type of the mana spent (when it has
 ["Grinding Station"]
 paths_ok = "compiled: the {T}, sacrifice an artifact mill; card code: the untap when an artifact enters (t6_mana.rs)"
 status = "Full"
-note = "{T}, sacrifice an artifact: target player mills three; whenever any artifact enters, untaps it (always taken)"
+note = "{T}, sacrifice an artifact: target player mills three (a person picks the player and the artifact); whenever an artifact enters, it may untap (the AI always does)"
 
 ["Monumental Henge"]
 status = "Full"
@@ -8925,14 +8930,14 @@ note = "draws a card and lets the next creature card this turn be cast as though
 
 ["Kozilek's Command"]
 paths_ok = "the hand-written resolve does the card; the compiled spell, two of draw / exile a creature (no Spawn, scry, X limit or graveyard exile), never resolves and stays as the AI's value of the card (dsl::card_value) until the AI phase"
-tags = "tokx rem=exile tgt=c draw=1"
+tags = "tokx rem=exile tgt=c draw=1 tokc=C"
 status = "Full"
 note = "X, the two modes and their targets chosen as it is cast (a person chooses each). The AI: X = all spare mana; takes the best two of four modes: exile the best opposing creature with mana value X or less, scry X then draw, X 0/1 Eldrazi Spawn, exile up to X creature cards from opposing graveyards (its {X}{C}{C} cost has two real colourless pips: only {C} pays them, never a coloured or any-colour mana; tests/cards_colourless_mana.rs)"
 
 ["Eldrazi Confluence"]
 paths_ok = "the hand-written resolve does the card; the compiled spell, an exile mode and a Scion mode (no return, no +3/-3), never resolves and stays as the AI's value of the card (dsl::card_value, ai::guards::other_uses) until the AI phase"
 dsl = [
-  { type = "spell", effects = [{ do = "modal", choose = 3, modes = [[{ do = "exile", what = { sel = "target", filter = { type = "nonland" }, upto = false } }], [{ do = "token", n = 1, pow = 1, tgh = 1, keywords = [], attacking = false, warrior = false, types = ["eldrazi", "scion"] }]] }] },
+  { type = "spell", effects = [{ do = "modal", choose = 3, modes = [[{ do = "exile", what = { sel = "target", filter = { type = "nonland" }, upto = false } }], [{ do = "token", n = 1, pow = 1, tgh = 1, keywords = [], attacking = false, warrior = false, color = "", types = ["eldrazi", "scion"] }]] }] },
 ]
 tags = "rem=shrink3 tgt=c"
 status = "Full"
@@ -9047,7 +9052,7 @@ note = "same card as Shatterskull Smashing (t6_lands.rs, vivi_lands.rs)"
 
 ["Talon Gates of Madara"]
 status = "Full"
-note = "enter trigger phases out the best opposing creature (back at its controller's next untap); {T}: {C}; {1},{T}: any colour (when another land pays the {1}); {4}: put it onto the battlefield from hand (own turn with the land drop spent, or against a big attacker, phasing it out of the attack); t6_lands.rs"
+note = "enter trigger phases out up to one creature, back at its controller's next untap (a person chooses any creature or none; the AI the best opposing one worth 3 or more); {T}: {C}; {1},{T}: any colour (when another land pays the {1}); {4}: put it onto the battlefield from hand (the AI: own turn with the land drop spent, or against a big attacker, phasing it out of the attack; a person at any time they have priority, and is asked when attacked); t6_lands.rs"
 ["Godo, Bandit Warlord"]
 dsl = []
 status = "Full"
@@ -9127,12 +9132,12 @@ note = "{G/P} (the engine pays 2 life when no green mana is free); puts a gravey
 
 ["Sowing Mycospawn"]
 pool_remove_tags = ["lr"] # the lr tag fetched a basic as the spell resolved, on top of the cast trigger's land (impls/t6_green2.rs `self_cast`): two lands (Phase 2)
-status = "Partial"
-note = "3/3 body; the cast trigger (even if the spell is countered) fetches a land onto the battlefield (Gaea's Cradle with two creatures out, else the land adding the most new colours) and shuffles; a person chooses the land or fails to find; missing: kicker {1}{C} and its exile-target-land half (written as t6_green2::mycospawn_kicked, not yet called) and devoid colourlessness"
+status = "Full"
+note = "devoid 3/3; the cast trigger (even if the spell is countered) searches for any land and puts it onto the battlefield with its enter abilities, then shuffles (the AI: Gaea's Cradle with two creatures out, else the land adding the most new colours); kicker {1}{C} exiles target land (the AI pays it when an opponent has a land worth taking); a person picks the land, the kicker and its target (t6_green2)"
 
 ["Endurance"]
 status = "Full"
-note = "3/4 flash reach; when it enters, a graveyard goes to the bottom of its owner's library in random order (the AI picks its own with Faerie Mastermind out, else an opponent's graveyard of 4+ cards); evoke by exiling a green card from hand, then sacrificed, is a hand option used when the full cost is out of reach (t6_green2)"
+note = "3/4 flash reach; when it enters, up to one target player puts their graveyard on the bottom of their library in random order (a person chooses; the AI picks its own with Faerie Mastermind out, else an opponent's graveyard of 4+ cards); evoke by exiling a green card from hand (a person picks which) casts it, so it can be countered, then it is sacrificed: the AI uses it when the full cost is out of reach (t6_green2)"
 
 ["Enduring Vitality"]
 status = "Partial"
@@ -9190,7 +9195,7 @@ note = "6/5 flying, ward {2} (card data); both channels from the hand through ha
 
 ["Wan Shi Tong, Librarian"]
 status = "Full"
-note = "flash, flying, vigilance 1/1; cast with X by a hand option in the end-of-turn window for all spare mana (X = mana - 2, 2 or more): X +1/+1 counters, then draw half X; the AI never casts it for X = 0 (t6_legends2.rs). Whenever an opponent searches their library (tutors::shuffle_library, the shuffle after a search, as Archivist of Oghma): a +1/+1 counter and a card, at the next state checks (t6_legends2::searched, wan_sba; card-models-2)"
+note = "flash, flying, vigilance 1/1; when it enters, X +1/+1 counters, then draw half X (a person casts it with any X; the AI casts it by a hand option in the end-of-turn window for all spare mana, X = mana - 2, 2 or more); the AI never casts it for X = 0 (t6_legends2.rs). Whenever an opponent searches their library (tutors::shuffle_library, the shuffle after a search, as Archivist of Oghma): a +1/+1 counter and a card, at the next state checks (t6_legends2::searched, wan_sba; card-models-2)"
 
 ["Fiend Hunter"]
 dsl = []
@@ -9205,7 +9210,7 @@ note = "exiles the best opposing non-Assassin creature until it leaves; Warp is 
 ["Touch the Spirit Realm"]
 dsl = []
 status = "Full"
-note = "ETB exiles the best opposing artifact or creature until it leaves; Channel ({1}{W}, discard) exiles one and returns it under its owner's control at the next end step (the AI channels to flicker its best ETB creature)"
+note = "enters: exiles up to one target artifact or creature until it leaves (a person chooses); channel ({1}{W}, discard) exiles target artifact or creature and returns it at the next end step (a person chooses, their own too; the AI flickers its best enter creature)"
 
 ["Radiant Solar"]
 status = "Full"
@@ -9290,7 +9295,7 @@ note = "cast only during combat (cast::castable via card_models3::cast_restricte
 
 ["Angel's Grace"]
 status = "Approximate"
-note = "split second is real (while it is on the stack nobody can cast spells, activate non-mana abilities or respond: cast::split_second_up). A Tier 6 seat holding it with {W} open casts it when it would lose (a lethal state, or an opponent's drain or damage win: zones::last_chance; ai::t6_table::grace_save), which stands in for casting it in response; then it can't lose this turn (check_state, last_chance) and damage can't take its life total below 1 until end of turn (life::lose_life, card-models-3). Approximation: an opponent's alternate win (Thassa's Oracle, Revel in Riches) still ends the game (the win code, ai/mod.rs, is not touched)"
+note = "split second is real (while it is on the stack nobody can cast spells, activate non-mana abilities or respond: cast::split_second_up). A Tier 6 seat holding it with {W} open casts it when it would lose (a lethal state, or an opponent's drain or damage win: zones::last_chance; ai::t6_table::grace_save), which stands in for casting it in response and is a real cast (a Silence lock stops it, a hoser that counters it as it is cast counters it); then it can't lose this turn (check_state, last_chance) and damage can't take its life total below 1 until end of turn (life::lose_life, card-models-3). Approximation: an opponent's alternate win (Thassa's Oracle, Revel in Riches) still ends the game (the win code, ai/mod.rs, is not touched)"
 
 ["Blind Obedience"]
 status = "Partial"
@@ -9324,15 +9329,15 @@ note = "{T}: two mana of any one colour, for abilities of creature sources only;
 ["Tyvar, Jubilant Brawler"]
 dsl = []
 status = "Full"
-note = "+1 untaps the best tapped creature; -2 mills three then returns the best creature with MV 2 or less from the graveyard (t6_legends1b.rs); the 'abilities as though haste' static is honored by the mana-source collection (engine/mana.rs) and the untap-ability checks (t6_legends1b::ability_haste)"
+note = "+1 untaps up to one target creature; -2 mills three, then returns a creature card with mana value 2 or less (a person chooses both; the AI its best tapped creature and best card) (t6_legends1b.rs); the 'abilities as though haste' static is honored by the mana-source collection (engine/mana.rs) and the untap-ability checks (t6_legends1b::ability_haste)"
 
 ["Loki's Scepter"]
 status = "Full"
-note = "enters: gain control of the best opposing creature (value 3 or more, not a commander) until end of turn, untapped and hasty (Villain type has no effect); taps for one mana of any colour (rock tag)"
+note = "enters: gain control of target creature until end of turn, untapped and hasty (a person chooses any creature, their own too; the AI the best opposing one worth 3+, not a commander; the Villain type has no effect); taps for one mana of any colour (rock tag)"
 
 ["Derevi, Empyrial Tactician"]
-status = "Partial"
-note = "enters and whenever a creature you control deals combat damage to a player: untap the best tapped mana source (else tap the best opposing blocker on our turn); missing: {1}{G}{W}{U} put-from-command-zone ability (t6_legends1.rs)"
+status = "Full"
+note = "enters and whenever a creature you control deals combat damage to a player: tap or untap target permanent (a person chooses the target and which; the AI untaps its best tapped mana source, else taps the best opposing blocker on its turn); {1}{G}{W}{U} puts it from the command zone onto the battlefield, an ability on the stack with no commander tax (a person at any time they have priority; the AI once the tax is 2 or more) (t6_legends1.rs)"
 
 ["Selvala, Heart of the Wilds"]
 add_tags = ["dork=A"]
@@ -9347,7 +9352,7 @@ note = "{3}: blink another creature you control (compiled). Whenever another cre
 ["Agatha's Soul Cauldron"]
 dsl = []
 status = "Partial"
-note = "{T}: exile a creature card from an opponent's graveyard, +1/+1 counter on the best creature (AI, second main / end step); missing: spend mana as any colour on creature abilities, and creatures with +1/+1 counters gaining the exiled creatures' activated abilities (t6_legends1.rs)"
+note = "{T}: exile target card from a graveyard (a person picks any card; the AI a creature card); a creature card puts a +1/+1 counter on your creature; creatures with +1/+1 counters have the exiled creature cards' activated and mana abilities (a person is offered each borrowed mana ability that makes another colour; the creature taps for one); any colour pays abilities of your creatures. Missing: the AI's hand-written (card code) abilities still pay their printed colours (engine/mana.rs) (t6_legends1.rs)"
 
 ["Deadpool, Trading Card"]
 status = "Partial"
@@ -9395,7 +9400,7 @@ note = "4/2 flash flyer; you may cast spells as though they had flash (cast::gra
 
 ["Drift of Phantasms"]
 status = "Full"
-note = "0/5 flying defender; Transmute {1}{U}{U} as a sorcery-speed hand option for the best card with the same mana value (3), then shuffle (t6_blue.rs, tested)"
+note = "0/5 flying defender; transmute {1}{U}{U} as a sorcery: search for a card with mana value 3 (a person picks any; the AI the best), then shuffle (t6_blue.rs, tested)"
 
 ["Emrakul, the Promised End"]
 status = "Partial"
@@ -9407,7 +9412,7 @@ note = "{0} 0/1 with first strike, menace and trample (card data, tested); partn
 
 ["Silas Renn, Seeker Adept"]
 status = "Full"
-note = "2/2 deathtouch artifact creature; its own combat damage to a player marks the best artifact card in the graveyard for the turn and the AI casts it from the graveyard in a main phase if it can pay; partner is the engine's (t6_blue.rs, tested)"
+note = "2/2 deathtouch artifact creature; its combat damage to a player targets an artifact card in your graveyard (a person chooses; the AI the best nonland one), castable from the graveyard this turn; partner is the engine's (t6_blue.rs, tested)"
 
 ["Hidden Strings"]
 status = "Full"
@@ -9555,7 +9560,7 @@ note = "artifact land ({T}: {C}) that counts for Karn's artifacts; indestructibl
 ["Urza's Factory"]
 paths_ok = "compiled: the activated ability, offered by dsl::ability_options (Phase 3: a land is a permanent in the one arena); card code: the land_etb slot is City of Traitors' check, set on every land (t6_lands.rs traitors_check)"
 dsl = [
-  { type = "activated", cost = { mana = "7", tap = true }, effects = [{ do = "token", n = 1, pow = 2, tgh = 2, keywords = [], attacking = false, warrior = false, types = ["artifact", "assembly-worker"] }], sorcery = false, once = false },
+  { type = "activated", cost = { mana = "7", tap = true }, effects = [{ do = "token", n = 1, pow = 2, tgh = 2, keywords = [], attacking = false, warrior = false, types = ["artifact", "assembly-worker"], color = "" }], sorcery = false, once = false },
 ]
 status = "Full"
 note = "{T}: {C}; {7},{T}: a 2/2 Assembly-Worker artifact creature token (it counts for Karn's artifacts)"
@@ -11416,6 +11421,19 @@ note = "6 damage to a creature or planeswalker"
 dsl = [] # the compiled activation dropped the delayed destroy and the "since your most recent turn began" clause
 status = "Full"
 note = "{2}: 1 damage to any target, only if controlled since the beginning of your most recent turn; destroyed at the next end step (impls/fix_shared.rs). A person picks the target; the AI uses it to kill a player with the mana to do it, or a valuable X/1 creature. A way to win with infinite mana"
+
+# --- fix-choices-2026-12-22
+["Elven Ambush"]
+tags = "mktok=1:1:0 tokc=G"
+dsl = [{ type = "spell", effects = [{ do = "token", n = "type_you:elf", pow = 1, tgh = 1, keywords = [], types = ["elf", "warrior"], color = "G" }] }]
+status = "Full"
+note = "create one 1/1 green Elf Warrior for each Elf you control, counting when the spell resolves"
+
+["Hazezon Tamar"]
+tags = "leg human warrior pow=2 tgh=4"
+dsl = []
+status = "Full"
+note = "entry creates a delayed trigger for its controller's next upkeep, surviving the source leaving; at resolution create one 1/1 red green white Sand Warrior per land then controlled; leaving exiles all Sand Warriors"
 
 ["Ash Barrens"]
 status = "Full"

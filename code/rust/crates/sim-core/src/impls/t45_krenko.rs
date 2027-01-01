@@ -39,7 +39,7 @@ use crate::cards::{CardDb, Colors, Types};
 use crate::engine::combat::has_haste;
 use crate::engine::control::{Duration, gain_control};
 use crate::engine::life::lose_life;
-use crate::engine::mana::{can_pay, pay};
+use crate::engine::mana::can_pay;
 use crate::engine::pool::Kind;
 use crate::engine::stack::{ability_window, trigger_window};
 use crate::engine::values::{card_name, has_type, pval, subtypes, threat};
@@ -406,7 +406,13 @@ fn untapper_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>, leg
     if owner(g, src) != p
         || !live(g, src)
         || g.perm(src).tapped
-        || !can_pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 1, 0), "", false)
+        || !crate::engine::mana::can_pay_tapping(
+            g,
+            p,
+            &[src],
+            crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 1, 0),
+            "",
+        )
     {
         return Ok(vec![]);
     }
@@ -451,7 +457,13 @@ fn untap_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     {
         return Ok(false);
     }
-    if !pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 1, 0), "", false)? {
+    if !crate::engine::reserve::pay_tapping(
+        g,
+        p,
+        &[src],
+        crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 1, 0),
+        "",
+    )? {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;

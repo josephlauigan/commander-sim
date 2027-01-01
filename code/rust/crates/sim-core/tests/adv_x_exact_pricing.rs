@@ -3,13 +3,15 @@
 
 use sim_core::ai::brain;
 use sim_core::engine::cast::{cast_card, casts_this_turn};
-use sim_core::engine::mana::{self, cost_of, cost_of_with, cost_of_x, seq_cost, seq_cost_x};
+use sim_core::engine::mana::{self, seq_cost, seq_cost_x};
 use sim_core::hooks::Opt;
 use sim_core::ids::{CardId, PermId, PlayerId};
 use sim_core::impls::combos;
 use sim_core::impls::karn_engines::hangar_x;
 use sim_core::impls::t6_stax::chalice_x;
 use sim_core::state::{Ctx, DataKey, Game};
+use sim_core::testkit::parts;
+use sim_core::testkit::parts::{cost_of, cost_of_with, cost_of_x};
 use sim_core::testkit::*;
 
 const P: PlayerId = PlayerId(0);
@@ -33,7 +35,7 @@ fn run(g: &mut Game, o: &Opt) -> bool {
 }
 
 fn paid(g: &Game, c: CardId, gn: u32, pips: &str) -> bool {
-    mana::can_pay_spell(g, P, c, gn, pips, false)
+    parts::can_pay_spell(g, P, c, gn, pips, false)
 }
 
 /// the largest X (0 when none) whose `cost_of_x` at `per * X` the pool can pay, by trying every one: the oracle for
@@ -535,9 +537,9 @@ fn line_by_casting(g: &Game, line: &[(CardId, i32)]) -> (u32, String) {
         }
         g2.player_mut(P).hand.push(c);
         let before = casts_this_turn(&g2, P);
-        let can = mana::can_pay_spell(&g2, P, c, cg, &cp, false);
+        let can = parts::can_pay_spell(&g2, P, c, cg, &cp, false);
         assert!(
-            mana::pay_spell(&mut g2, P, c, cg, &cp, false).unwrap(),
+            parts::pay_spell(&mut g2, P, c, cg, &cp, false).unwrap(),
             "the oracle's pool pays {cg} {cp:?} for {} (can_pay {can}, mana {}, untapped lands {})",
             g2.db.get(c).name,
             mana::total_mana(&g2, P, false),
@@ -702,8 +704,8 @@ fn heliod_line_pays_what_mana_need_said_and_never_when_one_mana_short() {
                         }
                         // payable by a clone that really pays the Ballista and then the loop
                         let mut g2 = g.clone();
-                        let can = mana::can_pay_spell(&g2, P, c, b.0, &b.1, false)
-                            && mana::pay_spell(&mut g2, P, c, b.0, &b.1, false).unwrap()
+                        let can = parts::can_pay_spell(&g2, P, c, b.0, &b.1, false)
+                            && parts::pay_spell(&mut g2, P, c, b.0, &b.1, false).unwrap()
                             && mana::can_pay(&g2, P, 1, "W", false);
                         let go = combos::ready_to_go(&g, P, i);
                         if can != go {
@@ -877,7 +879,7 @@ fn a_commander_is_public_exactly_when_cost_of_is_payable_for_every_tax() {
             let (gn, pips) = cost_of(&g, P, kinnan);
             assert_eq!(gn + pips.len() as u32, 2 + 2 * tax, "tax {tax}: cost_of counts the tax once");
             let public = combos::public_progress(&g, P) >= 1.0;
-            let payable = mana::can_pay_spell(&g, P, kinnan, gn, &pips, false);
+            let payable = parts::can_pay_spell(&g, P, kinnan, gn, &pips, false);
             assert_eq!(public, payable, "tax {tax} extra {extra}");
             assert_eq!(payable, extra == 0, "tax {tax} extra {extra}");
         }
@@ -995,7 +997,7 @@ fn payable_after(g: &Game, tutor: CardId, x: u32, a: &sim_core::hooks::Action) -
     }
     let g2 = window(g2);
     let (gn, pips) = if x == 0 { cost_of(&g2, P, tutor) } else { cost_of_x(&g2, P, tutor, x as i32) };
-    mana::can_pay_spell(&g2, P, tutor, gn, &pips, false)
+    parts::can_pay_spell(&g2, P, tutor, gn, &pips, false)
 }
 
 #[test]
@@ -1133,7 +1135,7 @@ fn reserve_prices_the_tutor_in_the_window_where_a_defense_grid_taxes_it() {
         assert_eq!(kept, payable_after(&g, tutor, 0, &a), "islands {islands}");
         let mut g2 = g.clone();
         sim_core::ai::act::perform(&mut g2, P, &a).unwrap();
-        let in_main = mana::can_pay_spell(&g2, P, tutor, main.0, &main.1, false);
+        let in_main = parts::can_pay_spell(&g2, P, tutor, main.0, &main.1, false);
         seen_main_payable_window_not |= in_main && !kept;
     }
     assert!(seen_main_payable_window_not, "no board where the main phase price is payable and the window's is not");
@@ -1156,7 +1158,7 @@ fn reserve_restarts_the_damping_sphere_count_in_the_window() {
         let mut g2 = g.clone();
         sim_core::ai::act::perform(&mut g2, P, &a).unwrap();
         let (mg, mp) = cost_of(&g2, P, tutor);
-        seen |= kept && !mana::can_pay_spell(&g2, P, tutor, mg, &mp, false);
+        seen |= kept && !parts::can_pay_spell(&g2, P, tutor, mg, &mp, false);
     }
     assert!(seen, "no board where the window pays and the main phase price does not");
 }
@@ -1169,7 +1171,7 @@ fn reserve_does_not_count_mana_that_floats_now_it_is_gone_by_the_window() {
     let (mut g, tutor) = instant_tutor_game(0, &[]);
     g.player_mut(P).mana.add(sim_core::engine::pool::Kind::U, 2);
     let (tg, tp) = cost_of(&g, P, tutor);
-    assert!(mana::can_pay_spell(&g, P, tutor, tg, &tp, false), "payable now, from the floating mana");
+    assert!(parts::can_pay_spell(&g, P, tutor, tg, &tp, false), "payable now, from the floating mana");
     let orni = hand(&mut g, P, &["Ornithopter"])[0];
     let probe = hand(&mut g, P, &["Gitaxian Probe"])[0];
     for c in [orni, probe] {
@@ -1283,7 +1285,7 @@ fn twinflame_plan_and_payment_follow_the_rules_price_for_every_target_count_and_
                     bad.add(format!("{tag}: {n} targets: pipeline {pipe:?}, rules {rules:?}"));
                 }
                 // the plan offered the option only if the pool pays the rules price
-                if !mana::can_pay_spell(&g, P, c, rules.0, &rules.1, false) {
+                if !parts::can_pay_spell(&g, P, c, rules.0, &rules.1, false) {
                     bad.add(format!("{tag}: offered {n} targets with a pool that cannot pay {rules:?}"));
                     continue;
                 }
@@ -1384,7 +1386,7 @@ fn harmonize_case(bad: &mut Bad, forests: usize, others: usize, power: i32, boar
     let tag = format!("forests {forests} others {others} power {power} board {board}");
     let best = (0..=64).rev().find(|&x| {
         let (gn, pips) = cost_of_with(&g, P, c, x, "GGGG");
-        mana::can_pay_spell(&g, P, c, gn, &pips, false)
+        parts::can_pay_spell(&g, P, c, gn, &pips, false)
     });
     // (K'rrik is a 2/2 creature: its power reduces the cost too)
     let power = if board == 6 { power.max(2) } else { power };
@@ -1507,14 +1509,13 @@ fn a_ballista_in_hand_that_cannot_be_cast_is_not_an_outlet() {
 
 #[test]
 fn a_ballista_in_hand_is_an_outlet_under_a_chalice_on_zero_a_bauble_or_a_void_mirror() {
-    // `castable` reads the Ballista at X = 0 (nothing spent, nothing coloured) and says a Chalice of the Void on 0, a Vexing
-    // Bauble or a Void Mirror counters it. The loop's mana casts it for X >= 1 with coloured mana, which none of them
-    // counters: the line is ready and wins
+    // A Chalice of the Void on 0, a Vexing Bauble or a Void Mirror counters a Ballista cast for nothing. Cast for X >= 1
+    // with coloured mana (Bloom Tender's now, the loop's later) none of them counters it: the line is ready and wins
     for lock in ["Chalice of the Void", "Vexing Bauble", "Void Mirror"] {
         let mut g = kinnan_game(0);
         perm(&mut g, Q, lock);
         let c = hand(&mut g, P, &["Walking Ballista"])[0];
-        assert!(!sim_core::engine::cast::castable(&g, P, c, "hand"), "{lock}: the AI's own estimate stops the cast");
+        assert!(sim_core::engine::cast::castable(&g, P, c, "hand"), "{lock}: the estimate reads the mana spent on X");
         assert!(sim_core::engine::cast::cast_allowed(&g, P, c, "hand"), "{lock}: nothing forbids it");
         let i = combos::combo_index("Aura + Bloom Tender").unwrap();
         let (ok, _, casts) = (combos::all()[i].ready)(&g, P);

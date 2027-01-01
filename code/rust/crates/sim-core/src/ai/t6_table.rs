@@ -11,13 +11,15 @@
 
 use crate::ai::brain::{open_mana, prob_holding};
 use crate::cards::Types;
-use crate::engine::mana::{can_pay, can_pay_price, can_pay_spell, pay_spell};
-use crate::engine::stack::free_counter;
+use crate::engine::cast::{LIKELY_IMP, WIN_IMP, castable};
+use crate::engine::mana::can_pay_price;
+use crate::engine::reserve::{self, Later};
+use crate::engine::stack::{self, free_counter};
 use crate::engine::values::commander_out;
 use crate::flow::Res;
-use crate::ids::{CardId, PlayerId};
+use crate::ids::{CardId, PermId, PlayerId};
 use crate::impls::{combos, t6_plans};
-use crate::state::{Ctx, Game, StackItem};
+use crate::state::{Ctx, Game, StackItem, StackKind};
 use crate::tag::Tag;
 
 /// an opponent at or above this score is about to win: hold up answers for it, spend them on its plays
@@ -43,15 +45,26 @@ fn is_free_ctr(g: &Game, q: PlayerId, c: CardId) -> bool {
         && (d.tag(Tag::Free) || d.tag(Tag::Pact) || d.tag(Tag::Misstep) || d.tag(Tag::Fon) || free_counter(g, q, c))
 }
 
+/// Silence, Orim's Chant, Ranger-Captain, Grand Abolisher, Teferi ... : q can cast no noncreature spell now
+pub fn muted(g: &Game, q: PlayerId) -> bool {
+    !crate::engine::cast::may_cast_spell(g, q, true)
+}
+
 /// P(q can stop one spell or ability of a player going for a win right now): free counters whatever its mana, counters
 /// paid from the blue it has open, and instant-speed removal for a permanent step
 pub fn stop_chance(g: &Game, q: PlayerId) -> f64 {
     if g.player(q).hand.is_empty() {
         return 0.0;
     }
-    let free = prob_holding(g, q, |c| is_free_ctr(g, q, c));
+    if !crate::engine::cast::may_cast_spell(g, q, false) {
+        return 0.0;
+    }
+    let can = |c: CardId| crate::engine::cast::may_cast(g, q, c);
+    // (a free counter into Vexing Bauble and the like stops nothing)
+    let free =
+        prob_holding(g, q, |c| can(c) && is_free_ctr(g, q, c) && !crate::engine::cast::free_cast_countered(g, q, c, 0));
     let up = open_mana(g, q, Some('U'));
-    let paid = prob_holding(g, q, |c| g.db.get(c).tag(Tag::Ctr))
+    let paid = prob_holding(g, q, |c| can(c) && g.db.get(c).tag(Tag::Ctr))
         * if up >= 2 {
             0.9
         } else if up >= 1 {
@@ -61,7 +74,7 @@ pub fn stop_chance(g: &Game, q: PlayerId) -> f64 {
         };
     let rem = prob_holding(g, q, |c| {
         let d = g.db.get(c);
-        d.instant && d.tag(Tag::Rem)
+        can(c) && d.instant && d.tag(Tag::Rem)
     }) * if open_mana(g, q, None) >= 1 { 0.5 } else { 0.0 };
     1.0 - (1.0 - free) * (1.0 - paid) * (1.0 - rem)
 }
@@ -113,24 +126,30 @@ pub fn threat_bonus(g: &Game, q: PlayerId) -> f64 {
 /// the generic inputs (value to q, threshold, counters in hand).
 ///
 /// These are the rules of a cEDH pod answering each other: they apply only when q itself plays a Tier 6 deck. A
-/// counterer of any other tier judges a Tier 6 player's spells by the generic rules, as it does anyone's (JD,
-/// 2026-11-01): the generic roll here, and `engine::stack::ai_respond` doesn't ask this for such a counterer.
+/// counterer of any other tier judges a Tier 6 player's spells by the generic rules, as it does anyone's: the generic
+/// roll here, and `engine::stack::ai_respond` doesn't ask this for such a counterer. (A winning spell is answered by
+/// every tier, by its importance.) Only public information is read: never that the caster has started a line.
 pub fn counter_verdict(g: &Game, q: PlayerId, top: &StackItem, val: f64, thr: f64, nc: usize) -> Verdict {
     if !t6_plans::is_t6(g, q) {
         return Verdict::Roll(val, thr); // not a cEDH pod: the generic roll, whoever cast it
     }
     let ctrl = top.controller;
-    let adnaus = top.card.is_some_and(|c| g.db.get(c).tag(Tag::Adnaus));
-    if g.t6_going == Some(ctrl) || adnaus {
-        return Verdict::Counter; // the spell is (a step of) the win: every answer, free ones too
+    // a spell that wins, or very likely wins, from what the table can see
+    if stack::imp_seen_by(g, q, top) >= WIN_IMP || stack::danger_to(g, q, top) >= LIKELY_IMP {
+        return Verdict::Counter;
+    }
+    // a spell that protects one: the caster has a winning spell, or Thassa's Oracle's trigger, waiting on the stack
+    if winning_item_waits(g, q, top) {
+        return Verdict::Counter;
     }
     // a piece of one of the caster's lines (quiet Tier 6 lines too: Godo, Kinnan, Dack): the closer it takes the line,
-    // the more it is worth stopping; the last piece is the win. Only permanents: an instant or sorcery piece matters as
-    // a step of the win attempt itself (`t6_going` above)
-    let piece = top.card.filter(|&c| g.db.get(c).perm).map_or(0.0, |c| combos::piece_gain(g, ctrl, &g.db.get(c).name));
+    // the more it is worth stopping; the last piece is the win
+    let piece = top.card.map_or(0.0, |c| combos::piece_gain(g, ctrl, &g.db.get(c).name));
     if piece >= 1.0 {
         return Verdict::Counter;
     }
+    // an instant or sorcery short of the last piece is judged by its own value
+    let piece = if top.card.is_some_and(|c| g.db.get(c).perm) { piece } else { 0.0 };
     let val = if piece > 0.0 { val + 2.0 + 4.0 * piece } else { val };
     let arch = archenemy(g, q);
     let held = |extra: f64| thr + extra + if nc <= 1 { 1.0 } else { 0.0 };
@@ -154,6 +173,43 @@ pub fn counter_verdict(g: &Game, q: PlayerId, top: &StackItem, val: f64, thr: f6
             }
         }
     }
+}
+
+/// does the caster of `top` have something that wins on the stack under it, as q reads it: an uncountered spell that
+/// wins (`LIKELY_IMP` or more), or Thassa's Oracle (the spell or its enters trigger) that wins as things stand or whose
+/// library a spell above it empties
+fn winning_item_waits(g: &Game, q: PlayerId, top: &StackItem) -> bool {
+    let ctrl = top.controller;
+    g.stack.iter().enumerate().any(|(i, it)| {
+        it.controller == ctrl
+            && !it.countered
+            && it.card != top.card
+            && (it.kind == StackKind::Spell
+                && stack::imp_seen_by(g, q, it).max(stack::danger_to(g, q, it)) >= LIKELY_IMP
+                || it.card.is_some_and(|c| &*g.db.get(c).name == "Thassa's Oracle") && oracle_wins(g, i))
+    })
+}
+
+/// would the Thassa's Oracle at `g.stack[i]` (the spell or its trigger) win: devotion as it stands covers the library,
+/// or a spell above it takes the library down that far
+fn oracle_wins(g: &Game, i: usize) -> bool {
+    let it = &g.stack[i];
+    let p = it.controller;
+    // the spell still has its own {U}{U} to bring; the trigger's Oracle is on the battlefield already
+    let bring = if it.kind == StackKind::Spell { 2 } else { 0 };
+    let devotion = crate::impls::rules2::devotion(g, p, 'U') + bring;
+    let lib = g.player(p).library.len();
+    crate::ai::prereq::etb_fires(g, p)
+        && (lib <= devotion
+            || g.stack[i + 1..].iter().any(|x| {
+                x.controller == p
+                    && !x.countered
+                    && x.card.is_some_and(|c| {
+                        matches!(&*g.db.get(c).name, "Demonic Consultation" | "Tainted Pact")
+                            || x.kind == StackKind::Spell
+                                && lib.saturating_sub(crate::ai::prereq::draws_of(g, c) as usize) <= devotion
+                    })
+            }))
 }
 
 /// is `c` a protection spell we use before going for a win, and for whom
@@ -194,7 +250,7 @@ pub fn go_risk_with(g: &Game, p: PlayerId, covered: bool, hand_cover: bool) -> f
     }
     let mut risk = 1.0 - miss;
     let prot = protection(g, p);
-    if (hand_cover && prot.iter().any(|&c| can_pay_spell(g, p, c, 0, "W", false))) || covered {
+    if (hand_cover && prot.iter().any(|&c| crate::engine::mana::can_pay_cast(g, p, c, 0, "W"))) || covered {
         risk *= 0.2; // Silence / Chant first
     }
     let mine_free = g.player(p).hand.iter().filter(|&&c| is_free_ctr(g, p, c)).count().min(2);
@@ -249,7 +305,20 @@ pub fn go_ok(g: &Game, p: PlayerId, combo: &str) -> bool {
 /// Cast Silence (two or more opponents could answer) or Orim's Chant (one) before the line starts, when the mana for
 /// both is there. Returns true if a protection spell was cast.
 pub fn protect_before_go(g: &mut Game, p: PlayerId, need: (u32, String)) -> Res<bool> {
-    protect_step(g, p, need, None)
+    protect_step(g, p, need, vec![], vec![], None)
+}
+
+/// `protect_before_go` for a line whose costs are known one by one (`parts`): the protection leaves them payable. A
+/// line with steps pays more than its `need`. `pieces`: the line's permanents, left untapped where the protection can
+/// be paid without them
+pub(crate) fn protect_line(
+    g: &mut Game,
+    p: PlayerId,
+    need: (u32, String),
+    parts: Vec<Later>,
+    pieces: Vec<PermId>,
+) -> Res<bool> {
+    protect_step(g, p, need, parts, pieces, None)
 }
 
 /// --- stage4: the protection step of a plan deck that opted in (`knobs.protect_before_go`), which is not a Tier 6 deck.
@@ -264,7 +333,19 @@ pub fn protect_before_go_opt_in(
     need: (u32, String),
     reprice: &dyn Fn(&Game, CardId) -> Option<(u32, String)>,
 ) -> Res<bool> {
-    protect_step(g, p, need, Some(reprice))
+    protect_step(g, p, need, vec![], vec![], Some(reprice))
+}
+
+/// `protect_before_go_opt_in` with the line's costs one by one
+pub(crate) fn protect_line_opt_in(
+    g: &mut Game,
+    p: PlayerId,
+    need: (u32, String),
+    parts: Vec<Later>,
+    pieces: Vec<PermId>,
+    reprice: &dyn Fn(&Game, CardId) -> Option<(u32, String)>,
+) -> Res<bool> {
+    protect_step(g, p, need, parts, pieces, Some(reprice))
 }
 
 /// `opt_in`: None for a Tier 6 player (the rules above, unchanged); Some(reprice) for a plan deck that opted in
@@ -272,6 +353,8 @@ fn protect_step(
     g: &mut Game,
     p: PlayerId,
     need: (u32, String),
+    parts: Vec<Later>,
+    pieces: Vec<PermId>,
     opt_in: Option<&dyn Fn(&Game, CardId) -> Option<(u32, String)>>,
 ) -> Res<bool> {
     let stops: Vec<(PlayerId, f64)> = g.opps(p).map(|q| (q, stop_chance(g, q))).filter(|x| x.1 >= 0.15).collect();
@@ -282,8 +365,8 @@ fn protect_step(
     let chant_held = prot.iter().any(|&c| &*g.db.get(c).name == "Orim's Chant");
     // a duel table waits for no Chant it cannot pay for now ({2}{W}): Silence covers the one opponent then
     let chant_usable = prot.iter().any(|&c| {
-        let (cg, cp) = crate::engine::mana::cost_of(g, p, c);
-        &*g.db.get(c).name == "Orim's Chant" && can_pay_price(g, p, c, cg, &cp, false)
+        let cost = crate::engine::mana::cost_of(g, p, c);
+        &*g.db.get(c).name == "Orim's Chant" && can_pay_price(g, p, c, &cost, false)
     });
     for c in prot {
         let d = g.db.get(c);
@@ -302,13 +385,34 @@ fn protect_step(
             },
             None => need.clone(),
         };
-        let (cg, cp) = crate::engine::mana::cost_of(g, p, c);
-        if !can_pay(g, p, need.0 + cg, &format!("{}{cp}", need.1), false) {
+        // the protection is paid so that the line's mana is left (`reserve`); without such a payment it is not cast
+        let cost = crate::engine::mana::cost_of(g, p, c);
+        // one by one where they are known and the mana pays them (a repriced line: only when it has no sum of its own)
+        let listed = !parts.is_empty()
+            && (opt_in.is_none() || (need.0 == 0 && need.1.is_empty()))
+            && reserve::payable(g, p, &parts);
+        let line = if listed { parts.clone() } else { vec![Later::ability(need.0, &need.1)] };
+        let all: Vec<Later> = std::iter::once(Later::spell(c, &cost)).chain(line.iter().cloned()).collect();
+        if !reserve::payable(g, p, &all) {
             continue;
         }
         let ctx = if silence { Ctx::default() } else { Ctx { face: Some(stops[0].0), ..Ctx::default() } };
         crate::glog!(g, "  {} protects the win with {}", g.player(p).name, d.name);
-        if crate::ai::brain::do_cast_with(g, p, c, None, ctx)? {
+        // the line's pieces are held out of the payment where the spell is paid without them and the line's mana
+        // is still there after it
+        let mut held = reserve::Held { perms: pieces.clone(), ..Default::default() };
+        if held != reserve::Held::default() {
+            let mut after = g.clone();
+            after.log = None;
+            let paid = reserve::holding(&mut after, p, held.clone(), |g| {
+                crate::engine::mana::pay_spell(g, p, c, &cost, false)
+            })?;
+            if !paid.ok() || (listed && !reserve::payable(&after, p, &line)) {
+                held = reserve::Held::default();
+            }
+        }
+        let cast = reserve::keeping(g, p, line, |g| crate::ai::brain::do_cast_beside(g, p, c, None, ctx, held.perms));
+        if cast? {
             g.player_mut(p).stat("t6_protect", 1);
             return Ok(true);
         }
@@ -316,28 +420,53 @@ fn protect_step(
     Ok(false)
 }
 
-/// p is about to lose (life, commander damage or poison): cast Angel's Grace from hand if {W} is open. Split second, so
-/// nothing answers it; it is paid and resolved here without a stack window. True if p is saved this turn.
-pub fn grace_save(g: &mut Game, p: PlayerId) -> bool {
+/// p is about to lose (life, commander damage or poison): cast Angel's Grace from hand if {W} is open and it may be
+/// cast (a lock, or a permanent that would counter it as it is cast). Split second, so nothing answers it. True if p is
+/// saved this turn.
+pub fn grace_save(g: &mut Game, p: PlayerId) -> Res<bool> {
     let Some(c) = g.player(p).hand.iter().copied().find(|&c| &*g.db.get(c).name == "Angel's Grace") else {
-        return false;
+        return Ok(false);
     };
-    if !can_pay_spell(g, p, c, 0, "W", false) || pay_spell(g, p, c, 0, "W", false).is_err() {
-        return false;
+    if !castable(g, p, c, "hand")
+        || !crate::engine::mana::can_pay_cast(g, p, c, 0, "W")
+        || !crate::engine::mana::pay_cast(g, p, c, 0, "W")?.ok()
+    {
+        return Ok(false);
     }
     let st = g.turn_stamp();
     let pl = g.player_mut(p);
     if let Some(i) = pl.hand.iter().position(|&x| x == c) {
         pl.hand.remove(i);
     }
-    pl.gy.push(c);
-    pl.flag_turn.insert(crate::sym::intern("stax_grace"), st);
-    if pl.life < 1 {
-        pl.life = 1; // damage can't take you below 1
+    pl.spells_this_turn += 1;
+    pl.stat("spells_cast", 1);
+    pl.cast_names.insert(c);
+    // Grace does nothing until it resolves: what its cast triggers do to p happens first (a Kaervek can kill p with
+    // the spell still on the stack). Only when p already meets a losing condition (this is called from the state-based
+    // check itself, standing for a Grace cast just before) is it in place while the triggers resolve.
+    let life = pl.life;
+    let flag = crate::sym::intern("stax_grace");
+    let late = crate::engine::life::dying(g, p);
+    if late {
+        let pl = g.player_mut(p);
+        pl.flag_turn.insert(flag, st);
+        pl.life = life.max(1); // damage can't take you below 1
     }
-    pl.stat("t6_grace", 1);
     crate::glog!(g, "    {} casts Angel's Grace: it can't lose this turn", g.player(p).name);
-    true
+    // on the stack for its cast triggers and what counters it as it is cast; split second: nothing answers it
+    let ctx = crate::state::Ctx::default();
+    let resolves = crate::engine::stack::cast_window(g, p, c, "hand", ctx, 6.0, vec![])?.is_some();
+    let pl = g.player_mut(p);
+    if resolves {
+        pl.gy.push(c);
+        pl.flag_turn.insert(flag, st);
+        pl.life = pl.life.max(1);
+        pl.stat("t6_grace", 1);
+    } else if late {
+        pl.flag_turn.shift_remove(&flag);
+        pl.life = pl.life.min(life.max(0));
+    }
+    Ok(resolves)
 }
 
 /// does the card count as a land or a mana source for the "hold up" reserve (never held back for)

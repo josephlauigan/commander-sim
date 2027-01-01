@@ -179,8 +179,9 @@ fn worth_the_loyalty(g: &Game, p: PlayerId, s: &Situation, me: crate::ids::CardI
     let hand = pl.hand.iter().copied().filter(|&x| x != me && !g.db.get(x).land && ritual_net(g, p, x) <= 0);
     let cands = hand.map(|x| (x, "hand")).chain(pl.cmds_in_zone().map(|x| (x, "cmd")));
     cands.into_iter().any(|(x, zone)| {
-        let (xg, xp) = cost_of(g, p, x);
-        if can_plan(g, u, xg, &xp) || !can_plan(g, with, xg, &xp) || !castable(g, p, x, zone) {
+        let cost = cost_of(g, p, x);
+        let planned = |u| can_plan(g, u, cost.generic(), cost.pips());
+        if planned(u) || !planned(with) || !castable(g, p, x, zone) {
             return false; // payable without the token, or not even with it
         }
         let d = g.db.get(x);

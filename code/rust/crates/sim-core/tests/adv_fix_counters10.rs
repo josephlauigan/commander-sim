@@ -585,7 +585,11 @@ fn no_spell_that_needs_no_target_is_refused_on_an_empty_board() {
         walked += 1;
         let words = oracle(&name);
         let any = if words.contains('•') { words.split('•').skip(1).any(free) } else { free(&words) };
-        if any && !cast::will_cast(&mut g, P1, c, "hand", "hand", &mut Ctx::default()).unwrap() {
+        // (a spell whose additional cost can't be paid here is refused for that, not for a target: CR 601.2h)
+        if any
+            && cast::extra_payable(&g, P1, c)
+            && !cast::will_cast(&mut g, P1, c, "hand", "hand", &mut Ctx::default()).unwrap()
+        {
             refused.push(name);
         }
     }

@@ -7,17 +7,15 @@ use super::partials::{at_once, best_opp_creature, best_opp_nonland, eot_kw, firs
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::discard_worst;
 use crate::engine::cast::{cast_card, castable};
-use crate::engine::choice::Tgt;
-use crate::engine::choice::{self, Slot, Spec, TrigChoice};
+use crate::engine::choice::{self, Slot, Spec, Tgt, TrigChoice};
 use crate::engine::life::gain;
 use crate::engine::mana::{can_pay, can_pay_price, cost_of, pay, pay_price};
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
 use crate::engine::stack::cast_window;
-use crate::engine::stack::target_window;
 use crate::engine::stack::{
-    ability_window, ability_window_card, ai_counter_threshold, counter_aim, resolve_counter, trigger_window,
-    value_seen_by,
+    ability_window, ability_window_card, ai_counter_threshold, counter_aim, resolve_counter, target_window,
+    trigger_window, value_seen_by,
 };
 use crate::engine::tutors::{card_worth, shuffle_library};
 use crate::engine::values::is_artifact_perm as is_artifact;
@@ -165,6 +163,13 @@ fn magda_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     crate::glog!(g, "  {} sacrifices five Treasures: Magda searches for {}", g.player(p).name, g.db.get(t).name);
     if !ability_window(g, p, Some(src), &format!("search for {}", g.db.get(t).name), None, None)? {
         return Ok(true);
+    }
+    let legal: Vec<CardId> = searchable(g, p)
+        .into_iter()
+        .filter(|&c| g.db.get(c).types.has(Types::ARTIFACT) || g.db.get(c).has_subtype("dragon"))
+        .collect();
+    if crate::engine::zones::agent_search(g, p, &legal, 1, "search for an artifact or Dragon card", false)? {
+        return Ok(true); // Opposition Agent
     }
     let found = crate::engine::zones::take_found(g, p, t);
     shuffle_library(g, p);
@@ -488,8 +493,23 @@ fn ertai_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     if let Some(id) = ertai_counter_pick(g, o, counter_aim(g, m)) {
         return ertai_counter(g, o, m, id);
     }
-    let Some(t) = ertai_target(g, o) else { return Ok(()) };
-    if trigger_window(g, o, Some(src), &format!("destroy {}", g.perm(t).name), Some(5.0))? && live(g, t) {
+    // the destroy mode: its target is chosen as the trigger goes on the stack, and ward is paid for it
+    let walker_or_creature = |g: &Game, x: PermId| {
+        x != src && (g.is_creature(x) || crate::engine::values::ptypes(g, x).has(Types::PLANESWALKER))
+    };
+    let cands = |g: &Game| choice::perms_where(g, o, Some(src), &walker_or_creature);
+    let legal =
+        |g: &Game, t: Tgt| matches!(t, Tgt::Perm(x) if choice::perm_legal(g, o, Some(src), x, &walker_or_creature));
+    let slot = Slot::up_to(1, "Ertai Resurrected: destroy which creature or planeswalker?", &cands, &legal);
+    // (nothing worth it is `Some` of nothing: a forced choice would destroy something the AI wants to keep)
+    let ai = |g: &Game| Some(ertai_target(g, o).map_or_else(TrigChoice::none, TrigChoice::of_perm));
+    let name = "destroy a creature or planeswalker";
+    let Some(ch) = target_window(g, o, Some(src), name, Some(5.0), &Spec::single(&slot), &ai)? else {
+        return Ok(());
+    };
+    if let Some(t) = ch.perm(0)
+        && (owner(g, t) == o || crate::engine::ward::pay_ward(g, o, t)?)
+    {
         let q = owner(g, t);
         apply_removal(g, Some(o), t, "destroy", None)?;
         draw(g, q, 1, false)?;
@@ -523,6 +543,9 @@ fn ertai_person(g: &mut Game, o: PlayerId, m: PermId) -> Res {
         .collect();
     let mut labels: Vec<String> = items.iter().map(|x| x.1.clone()).collect();
     labels.extend(perms.iter().map(|&t| format!("destroy {} ({}'s)", g.perm(t).name, g.player(owner(g, t)).name)));
+    if labels.is_empty() {
+        return Ok(()); // nothing to counter and nothing to destroy: nothing to ask
+    }
     labels.push("choose neither".into());
     let k = crate::human::choices::choose_one(g, o, "target", "Ertai Resurrected: choose up to one", &labels)?;
     let c = g.perm(m).cd;
@@ -558,8 +581,8 @@ fn ertai_hand(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<V
     if post.is_none() || g.active != Some(p) || !g.player(p).hand.contains(&c) || !castable(g, p, c, "hand") {
         return Ok(vec![]);
     }
-    let (gn, pips) = cost_of(g, p, c);
-    if !can_pay_price(g, p, c, gn, &pips, false) {
+    let cost = cost_of(g, p, c);
+    if !can_pay_price(g, p, c, &cost, false) {
         return Ok(vec![]);
     }
     let Some(t) = ertai_target(g, p).filter(|&t| pval(g, t) >= ERTAI_DESTROY) else { return Ok(vec![]) };
@@ -572,8 +595,8 @@ const ERTAI_DESTROY: f64 = 5.0;
 
 fn ertai_cast(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    let (gn, pips) = cost_of(g, p, c);
-    if !g.player(p).hand.contains(&c) || !pay_price(g, p, c, gn, &pips, false)? {
+    let cost = cost_of(g, p, c);
+    if !g.player(p).hand.contains(&c) || !pay_price(g, p, c, &cost, false)?.ok() {
         return Ok(false);
     }
     cast_card(g, p, c, "hand", Ctx::default())?;
@@ -590,11 +613,11 @@ pub fn ertai_answer(g: &mut Game, q: PlayerId, item: u32) -> Res<bool> {
         return Ok(false);
     }
     let Some(c) = g.player(q).hand.iter().copied().find(|&x| &*g.db.get(x).name == ERTAI) else { return Ok(false) };
-    let (gn, pips) = cost_of(g, q, c);
-    if g.humans.get(q).is_some() || !castable(g, q, c, "hand") || !can_pay_price(g, q, c, gn, &pips, false) {
+    let cost = cost_of(g, q, c);
+    if g.humans.get(q).is_some() || !castable(g, q, c, "hand") || !can_pay_price(g, q, c, &cost, false) {
         return Ok(false);
     }
-    if !pay_price(g, q, c, gn, &pips, false)? {
+    if !pay_price(g, q, c, &cost, false)?.ok() {
         return Ok(false);
     }
     remove_card(&mut g.player_mut(q).hand, c);
@@ -652,8 +675,8 @@ pub fn legolas_cast(g: &mut Game, who: PlayerId, c: CardId, t: PermId) -> Res<bo
     if !g.player(who).hand.contains(&c) || !castable(g, who, c, "hand") || !live(g, t) {
         return Ok(false);
     }
-    let (gn, pips) = cost_of(g, who, c);
-    if !can_pay_price(g, who, c, gn, &pips, false) || !pay_price(g, who, c, gn, &pips, false)? {
+    let cost = cost_of(g, who, c);
+    if !can_pay_price(g, who, c, &cost, false) || !pay_price(g, who, c, &cost, false)?.ok() {
         return Ok(false);
     }
     remove_card(&mut g.player_mut(who).hand, c);
@@ -689,7 +712,8 @@ fn turtle_regrow_pick(g: &Game, p: PlayerId, turtle: CardId) -> Option<CardId> {
 /// creature when it is worth 5+). Both in a main phase.
 fn turtle_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     let mut o = vec![];
-    if post.is_none() {
+    // (as `turtle_channel` asks: a card really in hand, not an exiled one held there)
+    if post.is_none() || !crate::engine::values::hand_proper(g, p).contains(&c) {
         return Ok(o);
     }
     if can_pay(g, p, 2, "G", false)
@@ -724,7 +748,7 @@ fn turtle_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> R
 fn turtle_channel(g: &mut Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> Res<bool> {
     if !crate::engine::values::hand_proper(g, p).contains(&c)
         || !can_pay(g, p, generic, pips, false)
-        || !pay(g, p, generic, pips, false)?
+        || !pay(g, p, generic, pips, false)?.ok()
     {
         return Ok(false);
     }
@@ -811,13 +835,23 @@ pub fn wan_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(true);
     };
     let orig = (who != p).then_some(p);
-    let m = enter(g, who, c, Enter { was_cast: true, sick: false, orig, x, ..Enter::default() })?;
-    // "When Wan Shi Tong enters, put X +1/+1 counters on him. Then draw half X cards": a triggered ability
-    for _ in 0..crate::engine::hooks::enters_trigger_times(g, p, Some(m), Some(m)) {
-        repl::put_plus(g, m, x);
-        draw(g, who, (x / 2) as u32, false)?;
-    }
+    enter(g, who, c, Enter { was_cast: true, sick: false, orig, x, ..Enter::default() })?; // `wan_etb` does the rest
     Ok(true)
+}
+
+/// "When Wan Shi Tong enters, put X +1/+1 counters on him. Then draw half X cards, rounded down." X is what the spell
+/// was cast with (0 when it did not enter from a cast)
+fn wan_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
+    let x = g.perm(src).data.int(crate::state::DataKey::CastX);
+    if m != src || x <= 0 {
+        return Ok(());
+    }
+    let o = owner(g, src);
+    if trigger_window(g, o, Some(src), "X +1/+1 counters, then draw half X", Some(4.0))? {
+        repl::put_plus(g, src, x as i32);
+        draw(g, o, (x / 2) as u32, false)?;
+    }
+    Ok(())
 }
 
 /// --- card-models-2: p searched its library (`tutors::shuffle_library`, the shuffle after a search, as Archivist of
@@ -886,6 +920,7 @@ pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {
     at_once(c, Event::Draw, false);
     walker(r, db, "Teferi, Who Slows the Sunset", &TEFERI)?;
     let c = r.card(db, WAN_SHI_TONG)?;
+    c.etb = Some(wan_etb);
     c.hand_options = Some(wan_options);
     c.prio = Some(wan_prio); // never cast with X = 0
     c.sba = Some(wan_sba); // --- card-models-2: the searches of opponents (`searched`)

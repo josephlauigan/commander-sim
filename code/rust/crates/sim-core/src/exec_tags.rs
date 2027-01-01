@@ -110,11 +110,12 @@ pub const SELF_COST_TAGS: [Tag; 4] = [Tag::PerCreature, Tag::Eris, Tag::Dawning,
 
 /// Tags the executors read only as a detail of another tag's effect (`tokfly` on `tok`'s tokens, `lrt` on `lr`'s
 /// lands, `amt` on a land's mana): not executors themselves.
-pub const EXEC_MODIFIERS: [Tag; 17] = [
+pub const EXEC_MODIFIERS: [Tag; 18] = [
     Tag::Etb,
     Tag::Tokdt,
     Tag::Tokfly,
     Tag::Tokp,
+    Tag::Tokc,
     Tag::F,
     Tag::Veyran,
     Tag::Lrt,

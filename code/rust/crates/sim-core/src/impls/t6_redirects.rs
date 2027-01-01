@@ -8,8 +8,9 @@
 //!   as Deflecting Swat / Return the Favor in `mine.rs`, plus `redirect_spell` for a spell on the stack.
 
 use crate::cards::CardDb;
+use crate::engine::cost::Paid;
 use crate::engine::life::lose_life;
-use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell};
+use crate::engine::mana::{can_pay, pay};
 use crate::engine::removal::apply_removal;
 use crate::engine::values::{epow, etgh};
 use crate::engine::values::{pval, untargetable};
@@ -76,9 +77,9 @@ fn redirect_targets(g: &Game, actor: PlayerId, kind: &str, not: PermId) -> Vec<P
 /// has it ({R} plus {2}), else 5 life when that leaves it above 10; None if neither can be paid.
 pub fn redirect_lightning_life(g: &Game, p: PlayerId) -> Option<bool> {
     let c = g.db.id("Redirect Lightning")?;
-    if can_pay_spell(g, p, c, 2, "R", false) {
+    if crate::engine::mana::can_pay_cast(g, p, c, 2, "R") {
         Some(false)
-    } else if can_pay_spell(g, p, c, 0, "R", false)
+    } else if crate::engine::mana::can_pay_cast(g, p, c, 0, "R")
         && g.player(p).life > 10
         && crate::engine::mana::can_pay_life(g, p, 5)
     {
@@ -118,37 +119,37 @@ pub fn redirect_removal(
         match name {
             "Redirect Lightning" => {
                 let Some(life) = redirect_lightning_life(g, owner) else { continue };
+                if !crate::engine::mana::pay_cast(g, owner, c, if life { 0 } else { 2 }, "R")?.checked() {
+                    continue;
+                }
                 if life {
-                    if !pay_spell(g, owner, c, 0, "R", false)? {
-                        return Ok(false);
-                    }
                     lose_life(g, owner, 5, Some(owner), "other", None)?;
-                } else {
-                    if !pay_spell(g, owner, c, 2, "R", false)? {
-                        return Ok(false);
-                    }
                 }
             }
             "Untimely Malfunction" => {
-                if !can_pay_spell(g, owner, c, 1, "R", false) {
+                if !crate::engine::mana::can_pay_cast(g, owner, c, 1, "R")
+                    || !crate::engine::mana::pay_cast(g, owner, c, 1, "R")?.checked()
+                {
                     continue;
-                }
-                if !pay_spell(g, owner, c, 1, "R", false)? {
-                    return Ok(false);
                 }
             }
             _ => {
                 // Ricochet Trap: change the target of a spell; {R} if an opponent cast a blue spell this turn
                 let (gn, pips) = if blue_spell_this_turn(g, owner) { (0, "R") } else { (3, "R") };
-                if !can_pay_spell(g, owner, c, gn, pips, false) {
+                if !crate::engine::mana::can_pay_cast(g, owner, c, gn, pips)
+                    || !crate::engine::mana::pay_cast(g, owner, c, gn, pips)?.checked()
+                {
                     continue;
-                }
-                if !pay_spell(g, owner, c, gn, pips, false)? {
-                    return Ok(false);
                 }
             }
         }
-        if !cast_from_hand(g, owner, c)? || !g.perm(t).on_bf {
+        if !cast_from_hand(g, owner, c)? {
+            if !g.perm(t).on_bf {
+                return Ok(false);
+            }
+            continue;
+        }
+        if !g.perm(t).on_bf {
             return Ok(false);
         }
         crate::glog!(g, "    {} casts {}: {} now targets {}", pname(g, owner), name, cname(g, spell), g.perm(t).name);
@@ -183,15 +184,11 @@ fn cast_redirect(g: &mut Game, q: PlayerId, c: CardId, id: u32) -> Res<bool> {
     if !crate::engine::cast::castable(g, q, c, "hand") {
         return Ok(false);
     }
+    if !crate::engine::mana::pay_cast(g, q, c, if life { 0 } else { 2 }, "R")?.checked() {
+        return Ok(false);
+    }
     if life {
-        if !pay_spell(g, q, c, 0, "R", false)? {
-            return Ok(false);
-        }
         lose_life(g, q, 5, Some(q), "other", None)?;
-    } else {
-        if !pay_spell(g, q, c, 2, "R", false)? {
-            return Ok(false);
-        }
     }
     remove_card(&mut g.player_mut(q).hand, c);
     let pl = g.player_mut(q);
@@ -280,7 +277,7 @@ pub fn redirect_counter(g: &mut Game, q: PlayerId, id: u32) -> Res<bool> {
                 && crate::engine::stack::counterable(g, x)
         })
         .map(|x| {
-            // q's reading of the spell (a Tier 6 caster's Ad Nauseam is a win spell to the Tier 6 table only)
+            // q's reading of the spell
             (x.id, crate::engine::stack::value_seen_by(g, q, x).max(crate::engine::stack::imp_seen_by(g, q, x)))
         })
         .collect();
@@ -898,7 +895,7 @@ fn splendor_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.perm(src).on_bf || !g.player(q).alive || !can_pay(g, p, 2, "W", false) {
         return Ok(false);
     }
-    if !pay(g, p, 2, "W", false)? {
+    if !pay(g, p, 2, "W", false)?.ok() {
         return Ok(false);
     }
     if !crate::engine::stack::ability_window(g, p, Some(src), "two target players each draw a card", Some(3.0), None)? {
@@ -933,16 +930,16 @@ fn pyro_alt_ok(g: &Game, p: PlayerId, card: CardId, _spell: Option<CardId>) -> b
     !red_pitch(g, p, card).is_empty()
 }
 
-fn pyro_alt_pay(g: &mut Game, p: PlayerId, card: CardId, _spell: Option<CardId>) -> Res<bool> {
-    pay_pyro_pitch(g, p, card)
+fn pyro_alt_pay(g: &mut Game, p: PlayerId, card: CardId, _spell: Option<CardId>) -> Res<Paid> {
+    pay_pyro_pitch(g, p, card).map(Paid)
 }
 
 fn sunscour_alt_ok(g: &Game, p: PlayerId, card: CardId, _spell: Option<CardId>) -> bool {
     white_pitch(g, p, card).len() >= 2
 }
 
-fn sunscour_alt_pay(g: &mut Game, p: PlayerId, card: CardId, _spell: Option<CardId>) -> Res<bool> {
-    pay_sunscour_pitch(g, p, card)
+fn sunscour_alt_pay(g: &mut Game, p: PlayerId, card: CardId, _spell: Option<CardId>) -> Res<Paid> {
+    pay_sunscour_pitch(g, p, card).map(Paid)
 }
 
 /// Pyrokinesis gives up one card, Sunscour two

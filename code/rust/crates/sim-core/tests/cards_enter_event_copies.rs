@@ -172,7 +172,7 @@ fn gift(copier: &str, expected: usize) {
     let host = token(&mut g, A, 1);
     let c = hand(&mut g, A, &["Angelic Gift"])[0];
     let before = g.player(A).hand.len();
-    cast::cast_card(&mut g, A, c, "hand", Ctx { target: Some(host), ..Default::default() }).unwrap();
+    let _ = cast::cast_card(&mut g, A, c, "hand", Ctx { target: Some(host), ..Default::default() }).unwrap();
     assert_eq!(g.player(A).hand.len(), before - 1 + expected);
 }
 #[test]
@@ -200,7 +200,7 @@ fn prison_sentence_own_elesh_scries_two_twice() {
     let target = perm(&mut g, B, "Serra Angel");
     let h = human(&mut g);
     let c = hand(&mut g, A, &["Prison Sentence"])[0];
-    cast::cast_card(&mut g, A, c, "hand", Ctx { target: Some(target), ..Default::default() }).unwrap();
+    let _ = cast::cast_card(&mut g, A, c, "hand", Ctx { target: Some(target), ..Default::default() }).unwrap();
     assert_eq!(h.asked().iter().filter(|r| r.prompt.starts_with("Scry:")).count(), 4);
 }
 #[test]
@@ -353,7 +353,7 @@ fn ikoria_own_elesh_searches_twice() {
     g.player_mut(A).library = vec![card(&g, "Serra Angel"), card(&g, "Grave Titan")];
     let c = hand(&mut g, A, &["Invasion of Ikoria // Zilortha, Apex of Ikoria"])[0];
     let before = g.player(A).perms.len();
-    cast::cast_card(&mut g, A, c, "hand", Ctx { x: 6, ..Default::default() }).unwrap();
+    let _ = cast::cast_card(&mut g, A, c, "hand", Ctx { x: 6, ..Default::default() }).unwrap();
     // Battle + two creatures + Grave Titan's four Zombies (its ETB also doubles).
     assert_eq!(g.player(A).perms.len() - before, 7);
 }

@@ -53,14 +53,13 @@ use crate::engine::cast::cast_card;
 use crate::engine::choice::{self, Slot, Spec, Tgt, TrigChoice};
 use crate::engine::control::Duration;
 use crate::engine::life::{gain, lose_life};
-use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell, restr_ok};
+use crate::engine::mana::{can_pay, pay, restr_ok};
 use crate::engine::pool::Restr;
 use crate::engine::removal::apply_wipe;
 use crate::engine::repl;
 use crate::engine::stack::{ability_window, target_window, trigger_window};
-use crate::engine::tutors::{card_worth, shuffle_library, tutor};
+use crate::engine::tutors::{card_worth, tutor};
 use crate::engine::values::{epow, etgh, has_type, indestructible, pval, threat, untargetable};
-use crate::engine::zones::take_found;
 use crate::engine::zones::{Enter, Tokens, die, draw, enter, make_tokens, max_by, min_by, searchable};
 use crate::flow::Res;
 use crate::hooks::{Action, Event, Opt, Registry, Src};
@@ -476,7 +475,7 @@ fn damn_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res
     if post.is_none()
         || g.active != Some(p)
         || !g.player(p).hand.contains(&c)
-        || !can_pay_spell(g, p, c, 2, "WW", false)
+        || !crate::engine::mana::can_pay_cast(g, p, c, 2, "WW")
     {
         return Ok(vec![]);
     }
@@ -494,11 +493,11 @@ fn damn_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res
 
 fn damn_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, 2, "WW", false) {
+    if !g.player(p).hand.contains(&c) || !crate::engine::mana::can_pay_cast(g, p, c, 2, "WW") {
         return Ok(false);
     }
-    let paid = pay_spell(g, p, c, 2, "WW", false);
-    if !paid? {
+    let paid = crate::engine::mana::pay_cast(g, p, c, 2, "WW");
+    if !paid?.ok() {
         return Ok(false);
     }
     cast_card(g, p, c, "hand", Ctx { overload: true, ..Ctx::default() })?;
@@ -546,7 +545,7 @@ fn emeritus_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !g.perm(src).data.truthy(DataKey::Prepared)
         || !crate::impls::mine::copy_allowed(g, p, "Demonic Tutor")
         || !can_pay(g, p, 1, "B", false)
-        || !pay(g, p, 1, "B", false)?
+        || !pay(g, p, 1, "B", false)?.ok()
     {
         return Ok(false);
     }
@@ -567,18 +566,14 @@ fn forerunner_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     if lib.is_empty() || !trigger_window(g, p, Some(src), "a Vampire card on top of your library", None)? {
         return Ok(());
     }
-    let lib: Vec<CardId> = searchable(g, p).into_iter().filter(|&c| vampire_card(g, c)).collect();
-    let Some(c) = max_by(&lib, |c| card_worth(g, p, c, false)) else {
-        shuffle_library(g, p);
-        return Ok(());
-    };
-    let found = take_found(g, p, c);
-    shuffle_library(g, p);
-    if !found {
-        return Ok(());
+    let vamp = |g: &Game, c: CardId| vampire_card(g, c);
+    let got = crate::engine::zones::search_cards(g, p, 1, "Forerunner of the Legion", &vamp, &mut |g, cs| {
+        max_by(cs, |c| card_worth(g, p, c, false)).into_iter().collect()
+    })?;
+    for c in got {
+        g.player_mut(p).library.push(c); // the end of the list is the top
+        crate::glog!(g, "    Forerunner of the Legion puts a Vampire card on top");
     }
-    g.player_mut(p).library.push(c); // the end of the list is the top
-    crate::glog!(g, "    Forerunner of the Legion puts a Vampire card on top");
     Ok(())
 }
 
@@ -919,7 +914,7 @@ fn estate_options(g: &mut Game, l: PermId, p: PlayerId, post: Option<bool>) -> R
     let bloodseeker = g.player(p).perms.iter().any(|&m| live(g, m) && named(g, m, "Restless Bloodseeker"));
     let blood_cost = crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 1, 0); // Forensic Gadgeteer (never under {1})
     if !bloodseeker && g.player(p).bloods > 0 && can_pay(g, p, blood_cost, "", false) && g.player(p).hand.len() > 1 {
-        let hand = g.player(p).hand.clone();
+        let hand = crate::engine::values::hand_proper(g, p); // (an exiled card held there can't be discarded)
         let worst = min_by(&hand, |c| card_worth(g, p, c, false));
         if worst.is_some_and(|c| card_worth(g, p, c, false) < 15.0) && !g.player(p).library.is_empty() {
             out.push(Opt {

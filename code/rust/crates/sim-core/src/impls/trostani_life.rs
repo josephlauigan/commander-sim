@@ -17,7 +17,7 @@
 //! or its life reaching the 40 of a Felidar Sovereign or the 50 of a Test of Endurance).
 
 use crate::engine::life::gain;
-use crate::engine::mana::{can_pay, pay};
+use crate::engine::mana::pay;
 use crate::engine::stack::{ability_window, trigger_window};
 use crate::engine::values::{etgh, has_type};
 use crate::engine::zones::make_artifact_tokens;
@@ -110,7 +110,7 @@ fn can_populate(g: &Game, src: PermId, p: PlayerId) -> bool {
     !g.perm(src).tapped
         && !crate::engine::combat::tap_sick(g, src)
         && crate::impls::zur::populate_source(g, p).is_some()
-        && can_pay(g, p, 1, "GW", false)
+        && crate::engine::mana::can_pay_tapping(g, p, &[src], 1, "GW")
 }
 
 fn trostani_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
@@ -119,7 +119,7 @@ fn trostani_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     }
     // {T} is a cost like the mana: Trostani is tapped first, so her own mana ability can't pay for it (CR 602.2b)
     g.perm_mut(src).tapped = true;
-    if !pay(g, p, 1, "GW", false)? {
+    if !pay(g, p, 1, "GW", false)?.ok() {
         g.perm_mut(src).tapped = false;
         return Ok(false);
     }

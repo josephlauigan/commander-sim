@@ -5,7 +5,7 @@
 //! - Chatterstorm: the Squirrel token is the compiled spell; storm is `t0_stella::storm_copies` on the cast.
 //! - Cloud of Faeries: ETB untaps two lands; cycling {2} is a hand option.
 //! - Noxious Revival: resolve puts the best of the caster's own graveyard cards on top of its library.
-//! - Sowing Mycospawn: the cast trigger fetches a land; the kicked exile is `mycospawn_kicked` (needs engine kicker).
+//! - Sowing Mycospawn: the cast trigger fetches a land; kicked, `mycospawn_kicked` exiles target land.
 //! - Endurance: flash is the card's tag; the enters effect and evoke (exile a green card, sacrificed) are here.
 //! - Enduring Vitality: every creature taps for any colour (extra_mana); dies as a creature: back as an enchantment.
 //! - Shifting Woodland: enters tapped unless you control a Forest and {T}: {G} are data; the delirium copy is a land option.
@@ -14,13 +14,13 @@
 //!   one mana (the tapped count lives on the Merchant, DataKey::Burden, reset at its controller's upkeep).
 
 use crate::cards::{CardDb, Colors, Types};
+use crate::engine::altcost;
+use crate::engine::cast::castable;
 use crate::engine::choice::{self, Slot, Spec, Tgt, TrigChoice};
-use crate::engine::mana::{Source, Unit, can_pay, can_pay_price, cost_of, land_colors_added, pay, total_mana_spell};
-use crate::engine::stack::target_window;
-use crate::engine::stack::{ability_window, trigger_window};
+use crate::engine::mana::{Source, Unit, can_pay, can_pay_spell, cost_of, land_colors_added, pay, total_mana_spell};
+use crate::engine::stack::{ability_window, target_window, target_window_card, trigger_window};
 use crate::engine::tutors::{card_worth, shuffle_library};
 use crate::engine::zones::searchable;
-use crate::engine::zones::take_found;
 use crate::engine::zones::{Enter, die, discard_cards, draw, enter, make_artifact_tokens, max_by, min_by};
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
@@ -86,7 +86,7 @@ fn cloud_cycle(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !can_pay(g, p, 2, "", false) {
         return Ok(false);
     }
-    if !pay(g, p, 2, "", false)? {
+    if !pay(g, p, 2, "", false)?.ok() {
         return Ok(false);
     }
     crate::glog!(g, "  {} cycles Cloud of Faeries", pname(g, p));
@@ -162,37 +162,65 @@ pub fn mycospawn_pick(g: &Game, p: PlayerId) -> Option<CardId> {
     })
 }
 
-/// When you cast this spell, search your library for a land card, put it onto the battlefield, then shuffle. This is a
-/// cast trigger, so it happens even if the spell is countered. The land enters untapped unless it says otherwise.
-fn mycospawn_cast(g: &mut Game, p: PlayerId, _c: CardId) -> Res {
-    if !trigger_window(g, p, None, "Sowing Mycospawn: search for a land", Some(3.0))? {
-        return Ok(());
-    }
-    if crate::human::is_human(g, p) {
-        return crate::engine::zones::search_land_mandatory(g, p, &|_, _| true, false);
-    }
-    if let Some(c) = mycospawn_pick(g, p) {
-        if !take_found(g, p, c) {
-            shuffle_library(g, p);
-            return Ok(());
-        }
-        crate::glog!(g, "    {} fetches {} (Sowing Mycospawn)", pname(g, p), cname(g, c));
-        shuffle_library(g, p);
-        crate::engine::turn::land_put_in(g, p, c, Default::default())?;
+/// When you cast this spell, search your library for a land card, put it onto the battlefield, then shuffle; if it was
+/// kicked ({1}{C}), exile target land. Cast triggers, so both happen even if the spell is countered. A person chose the
+/// kicker as they paid (`human::specs`) and chooses both lands; the AI pays it here when an opposing nonbasic land is
+/// worth exiling and the mana is spare.
+fn mycospawn_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
+    let human = crate::human::is_human(g, p);
+    let kicked = if human {
+        g.cur_cast.as_ref().is_some_and(|x| x.0 == c && x.1.kicks > 0)
+    } else if crate::impls::fixes::best_opp_land(g, p).is_some() && can_pay(g, p, 1, "C", false) {
+        // the kicker is part of this spell's cost, paid late: it must not be read as the next spell's mana
+        let record = crate::engine::cast::take_mana_record(g, p);
+        let paid = pay(g, p, 1, "C", false)?.ok();
+        crate::engine::cast::put_mana_record(g, record);
+        paid
     } else {
-        shuffle_library(g, p);
+        false
+    };
+    if trigger_window(g, p, None, "Sowing Mycospawn: search for a land", Some(3.0))? {
+        let found = if human {
+            let land = |g: &Game, x: CardId| g.db.get(x).land;
+            let prompt = "Search your library for a land card to put onto the battlefield";
+            crate::human::choices::search(g, p, &land, 1, prompt, true)?.first().copied()
+        } else {
+            let lands: Vec<CardId> = searchable(g, p).into_iter().filter(|&c| g.db.get(c).land).collect();
+            let found = if crate::engine::zones::agent_search(g, p, &lands, 1, "search for a land card", false)? {
+                None
+            } else {
+                mycospawn_pick(g, p)
+            };
+            if let Some(x) = found {
+                remove_card(&mut g.player_mut(p).library, x);
+            }
+            crate::engine::zones::searched(g, p, found.into_iter().collect()).first().copied()
+        };
+        if let Some(x) = found {
+            crate::glog!(g, "    {} fetches {} (Sowing Mycospawn)", pname(g, p), cname(g, x));
+            crate::impls::common::put_land(g, p, x)?;
+        }
+    }
+    if kicked {
+        mycospawn_kicked(g, p)?;
     }
     Ok(())
 }
 
-/// The kicked half of the cast trigger: exile target land (the AI takes the best opposing land). Nothing calls this
-/// yet: the engine has no kicker (additional cost chosen as a spell is cast, with a flag the cast trigger can read);
-/// see rust/agents/engine-needs-green2.md.
+/// the kicked half of the cast trigger: exile target land (any land; the AI takes the best opposing one)
 pub fn mycospawn_kicked(g: &mut Game, p: PlayerId) -> Res {
-    let Some((q, l)) = crate::impls::fixes::best_opp_land(g, p) else { return Ok(()) };
-    if !trigger_window(g, p, None, "Sowing Mycospawn: exile target land", Some(4.0))? {
+    let Some(c) = g.db.id("Sowing Mycospawn") else { return Ok(()) };
+    let land = |g: &Game, x: PermId| crate::impls::common::is_land_object(g, x);
+    let cands = |g: &Game| choice::perms_where(g, p, None, &land);
+    let legal = |g: &Game, t: Tgt| matches!(t, Tgt::Perm(x) if choice::perm_legal(g, p, None, x, &land));
+    let slot = Slot::one("Sowing Mycospawn (kicked): exile which land?", &cands, &legal);
+    let ai = |g: &Game| crate::impls::fixes::best_opp_land(g, p).map(|(_, l)| TrigChoice::of_perm(l));
+    let name = "exile target land";
+    let Some(ch) = target_window_card(g, p, c, name, Some(4.0), &Spec::single(&slot), &ai, false)? else {
         return Ok(());
-    }
+    };
+    let Some(l) = ch.perm(0) else { return Ok(()) };
+    let q = g.perm(l).owner;
     let cd = g.perm(l).card();
     crate::engine::turn::remove_land(g, q, l, Some(crate::engine::zones::Zone::Exile));
     crate::glog!(g, "    {} is exiled (Sowing Mycospawn, kicked)", cname(g, cd));
@@ -216,25 +244,22 @@ pub fn endurance_target(g: &Game, p: PlayerId) -> Option<PlayerId> {
 }
 
 /// Flash, reach. When this creature enters, up to one target player puts all the cards from their graveyard on the
-/// bottom of their library in a random order.
+/// bottom of their library in a random order. A person targets any player or none; the AI takes `endurance_target`.
 fn endurance_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     let o = g.perm(src).owner;
     if m != src {
         return Ok(());
     }
-    let cands = |g: &Game| -> Vec<Tgt> {
-        (0..g.players.len() as u8)
-            .map(PlayerId)
-            .filter(|&q| g.player(q).alive && choice::player_legal(g, o, q, &|_, _| true))
-            .map(Tgt::Player)
-            .collect()
-    };
-    let legal = |g: &Game, t: Tgt| cands(g).contains(&t);
+    if !crate::human::is_human(g, o) && !g.ttgt_full && endurance_target(g, o).is_none() {
+        return Ok(()); // the AI has no use for it: no window
+    }
+    let cands = |g: &Game| choice::players_where(g, o, &|_: &Game, _: PlayerId| true);
+    let legal = |g: &Game, t: Tgt| matches!(t, Tgt::Player(q) if choice::player_legal(g, o, q, &|_, _| true));
     let slot = Slot::up_to(1, "Endurance: whose graveyard goes to the bottom of their library?", &cands, &legal);
     let ai = |g: &Game| endurance_target(g, o).map(TrigChoice::of_player);
-    let what = "a graveyard goes to the bottom of its library";
-    let ch = target_window(g, o, Some(src), what, Some(3.0), &Spec::single(&slot), &ai)?;
-    let Some(q) = ch.and_then(|c| c.player(0)) else { return Ok(()) };
+    let name = "a graveyard goes to the bottom of its library";
+    let Some(ch) = target_window(g, o, Some(src), name, Some(3.0), &Spec::single(&slot), &ai)? else { return Ok(()) };
+    let Some(q) = ch.player(0) else { return Ok(()) };
     let mut gy = std::mem::take(&mut g.player_mut(q).gy);
     g.rng.shuffle(&mut gy);
     crate::glog!(
@@ -247,15 +272,21 @@ fn endurance_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     Ok(())
 }
 
-/// Evoke: exile a green card from hand (free, instant speed) when the full cost isn't payable and the enters effect
-/// is wanted; the Elemental is sacrificed as it enters.
+/// Evoke: exile a green card from hand (instant speed, with flash). The AI does it when the full cost isn't payable
+/// and the enters effect is wanted; a person whenever they hold another green card.
 fn endurance_evoke(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    let (gn, pips) = cost_of(g, p, c);
-    if post.is_some() && can_pay_price(g, p, c, gn, &pips, false) {
+    if !g.player(p).hand.contains(&c) || evoke_pitch(g, p, c).is_none() || !castable(g, p, c, "hand") {
         return Ok(vec![]);
     }
-    if !g.player(p).hand.contains(&c) || endurance_target(g, p).is_none() || evoke_pitch(g, p, c).is_none() {
-        return Ok(vec![]);
+    if !crate::human::is_human(g, p) {
+        let cost = cost_of(g, p, c);
+        if (post.is_some() && can_pay_spell(g, p, c, &cost, false))
+            || endurance_target(g, p).is_none()
+            || crate::engine::cast::free_cast_countered(g, p, c, 0)
+            || !altcost::tax_payable(g, p, c)
+        {
+            return Ok(vec![]);
+        }
     }
     Ok(vec![Opt {
         utility: 1.5,
@@ -264,19 +295,38 @@ fn endurance_evoke(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> 
     }])
 }
 
-/// the green card the AI exiles: the least wanted other green card in hand
-fn evoke_pitch(g: &Game, p: PlayerId, c: CardId) -> Option<CardId> {
-    let greens: Vec<CardId> =
-        g.player(p).hand.iter().copied().filter(|&x| x != c && g.db.get(x).colors.has('G')).collect();
-    min_by(&greens, |x| card_worth(g, p, x, false))
+/// the other green cards in hand that evoke may exile
+fn evoke_pitches(g: &Game, p: PlayerId, c: CardId) -> Vec<CardId> {
+    g.player(p).hand.iter().copied().filter(|&x| x != c && g.db.get(x).colors.has('G')).collect()
 }
 
+/// the green card the AI exiles: the least wanted other green card in hand
+fn evoke_pitch(g: &Game, p: PlayerId, c: CardId) -> Option<CardId> {
+    min_by(&evoke_pitches(g, p, c), |x| card_worth(g, p, x, false))
+}
+
+/// cast it for the evoke cost: a spell like any other (it can be countered); it is sacrificed once it has entered
 fn endurance_evoke_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    if !g.player(p).hand.contains(&c) {
+    if !g.player(p).hand.contains(&c) || !castable(g, p, c, "hand") || !altcost::tax_payable(g, p, c) {
         return Ok(false);
     }
-    let Some(x) = evoke_pitch(g, p, c) else { return Ok(false) };
+    if !crate::human::is_human(g, p) && crate::engine::cast::free_cast_countered(g, p, c, 0) {
+        return Ok(false);
+    }
+    let pitch = if crate::human::is_human(g, p) {
+        let cs = evoke_pitches(g, p, c);
+        let labels: Vec<String> = cs.iter().map(|&x| crate::human::choices::card_label(g, x)).collect();
+        let prompt = "Evoke Endurance: exile which green card?";
+        crate::human::choices::choose(g, p, "choose", prompt, &labels, Some("cancel"), None)?.map(|k| cs[k])
+    } else {
+        evoke_pitch(g, p, c)
+    };
+    let Some(x) = pitch else { return Ok(false) };
+    // cost increases are paid on top of an alternative cost, and are the mana spent on the spell
+    if !crate::engine::cast::pay_free(g, p, c, "hand")?.ok() {
+        return Ok(false);
+    }
     remove_card(&mut g.player_mut(p).hand, x);
     g.player_mut(p).exile.push(x);
     remove_card(&mut g.player_mut(p).hand, c);
@@ -520,13 +570,13 @@ fn woodland_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let was = g.perm(l).tapped;
     if !was && can_pay_besides(g, p, l) {
         g.perm_mut(l).tapped = true;
-        if !pay(g, p, 2, "GG", false)? {
+        if !pay(g, p, 2, "GG", false)?.ok() {
             g.perm_mut(l).tapped = was;
             return Ok(false);
         }
         g.perm_mut(l).tapped = false;
     } else {
-        if !pay(g, p, 2, "GG", false)? {
+        if !pay(g, p, 2, "GG", false)?.ok() {
             g.perm_mut(l).tapped = was;
             return Ok(false);
         }
@@ -665,10 +715,22 @@ fn ikoria_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
             if crate::human::is_human(g, p) { ikoria_person(g, p, x)? } else { (ikoria_pick(g, p, x), true) };
         if let Some((c, lib)) = picked {
             if lib {
-                let found = take_found(g, p, c);
-                shuffle_library(g, p);
-                if !found {
-                    continue;
+                // (a person's search ended as they picked)
+                if !crate::human::is_human(g, p) {
+                    let legal: Vec<CardId> = searchable(g, p)
+                        .into_iter()
+                        .filter(|&c| {
+                            let d = g.db.get(c);
+                            d.creature && !d.has_subtype("human") && d.cmc as i32 <= x
+                        })
+                        .collect();
+                    if crate::engine::zones::agent_search(g, p, &legal, 1, "search for a creature card", false)? {
+                        continue;
+                    }
+                    remove_card(&mut g.player_mut(p).library, c);
+                    if crate::engine::zones::searched(g, p, vec![c]).is_empty() {
+                        continue;
+                    }
                 }
                 g.player_mut(p).stat("tutored", 1);
             } else {
@@ -754,14 +816,31 @@ fn rites_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     }
     let n = g.player(o).library.len().min(4);
     let top: Vec<CardId> = g.player(o).library[g.player(o).library.len() - n..].to_vec();
-    let pick = top
-        .iter()
-        .copied()
-        .filter(|&c| g.db.get(c).creature)
-        .max_by(|&a, &b| card_worth(g, o, a, false).total_cmp(&card_worth(g, o, b, false)));
+    let creatures: Vec<CardId> = top.iter().copied().filter(|&c| g.db.get(c).creature).collect();
+    let person = crate::human::is_human(g, o);
+    let pick = if person && !creatures.is_empty() {
+        let labels: Vec<String> = creatures.iter().map(|&c| crate::human::choices::card_label(g, c)).collect();
+        let seen: Vec<&str> = top.iter().rev().map(|&c| &*g.db.get(c).name).collect();
+        let prompt = format!("Growing Rites: take a creature card? (top four: {})", seen.join(", "));
+        crate::human::choices::choose(g, o, "choose", &prompt, &labels, Some("take nothing"), None)?
+            .map(|k| creatures[k])
+    } else {
+        creatures.iter().copied().max_by(|&a, &b| card_worth(g, o, a, false).total_cmp(&card_worth(g, o, b, false)))
+    };
+    let mut rest: Vec<CardId> = top.iter().copied().filter(|&c| Some(c) != pick).collect();
+    if person {
+        // "in any order": each card picked goes to the bottom in turn, so the first picked ends up highest
+        let mut left = std::mem::take(&mut rest);
+        while left.len() > 1 {
+            let labels: Vec<String> = left.iter().map(|&c| crate::human::choices::card_label(g, c)).collect();
+            let prompt = "Growing Rites: put which card on the bottom next?";
+            rest.push(left.remove(crate::human::choices::choose_one(g, o, "choose", prompt, &labels)?));
+        }
+        rest.append(&mut left);
+    }
     let lib = &mut g.player_mut(o).library;
     lib.truncate(lib.len() - n);
-    for &c in top.iter().filter(|&&c| Some(c) != pick) {
+    for c in rest {
         lib.insert(0, c);
     }
     if let Some(c) = pick {

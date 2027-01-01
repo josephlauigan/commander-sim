@@ -26,9 +26,7 @@ use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::castable;
 use crate::engine::combat::{can_block, first_strike, has_haste, kw};
 use crate::engine::life::gain;
-use crate::engine::mana::{
-    can_pay, can_pay_price, can_pay_spell, cost_of, cost_of_alt, land_colors_added, pay, pay_price, pay_spell,
-};
+use crate::engine::mana::{can_pay, can_pay_price, cost_of, cost_of_alt, land_colors_added, pay, pay_price};
 use crate::engine::removal::{apply_removal, legal_targets};
 use crate::engine::repl;
 use crate::engine::stack::cast_window;
@@ -390,7 +388,7 @@ fn fatehold_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !priced_payable(g, p, c, 0, "WU") {
         return Ok(false);
     }
-    if !crate::engine::mana::pay_alternative(g, p, c, 0, "WU", 0)? {
+    if !crate::engine::mana::pay_alternative(g, p, c, 0, "WU", 0)?.ok() {
         return Ok(false);
     }
     remove_first(&mut g.player_mut(p).hand, c);
@@ -413,8 +411,8 @@ pub fn fatehold_effect(g: &mut Game, who: PlayerId) -> Res {
 // ------------------------------------------------------------------ removal and control
 /// can p pay `gn` + `pips` for the card c, the taxes and reductions on it included
 fn priced_payable(g: &Game, p: PlayerId, c: CardId, gn: u32, pips: &str) -> bool {
-    let (gn, pips) = cost_of_alt(g, p, c, gn, pips);
-    can_pay_price(g, p, c, gn, &pips, false)
+    let cost = cost_of_alt(g, p, c, gn, pips);
+    can_pay_price(g, p, c, &cost, false)
 }
 
 /// Spite // Malice: Spite is held to counter a noncreature spell; Malice ({3}{B}) destroys a nonblack creature (no
@@ -441,12 +439,12 @@ fn malice_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let (c, t) = unpack(arg);
     let (c, t) = (CardId(c as u16), PermId(t));
     let spell = super::faces::face(g, "Malice");
-    let (gn, pips) = cost_of(g, p, spell);
+    let cost = cost_of(g, p, spell);
     if !g.player(p).hand.contains(&c) || !on_bf(g, t) {
         return Ok(false);
     }
     let ctx = Ctx { mode: Some("malice"), target: Some(t), ..Ctx::default() };
-    let pay = |h: &mut Game| pay_price(h, p, spell, gn, &pips, false);
+    let pay = |h: &mut Game| pay_price(h, p, spell, &cost, false).map(|paid| paid.ok());
     Ok(crate::engine::cast::cast_held(g, p, c, "hand", "hand", ctx, pay)?.was_cast())
 }
 
@@ -495,12 +493,12 @@ fn transmute_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !can_pay(g, p, 1, "UU", false) || !listed {
         return Ok(false);
     }
-    if !pay(g, p, 1, "UU", false)? {
+    if !pay(g, p, 1, "UU", false)?.ok() {
         return Ok(false);
     }
-    remove_first(&mut g.player_mut(p).hand, c);
-    g.player_mut(p).gy.push(c);
-    ability_run_w(g, p, None, Some(c), "transmute", None, None, 0.0, |g, _| {
+    crate::engine::zones::discard_cards(g, p, &[c])?; // the discard is a cost
+    let imp = super::t6_blue::transmute_imp(g, p);
+    ability_run_w(g, p, None, Some(c), "transmute", imp, None, 0.0, |g, _| {
         if crate::human::is_human(g, p) {
             // a person (and each copy, Rings of Brighthearth) searches as it resolves
             let mv = g.db.get(c).cmc;
@@ -510,8 +508,12 @@ fn transmute_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         // the card is chosen as the search resolves: under Aven Mindcensor one of the top four with that mana value
         let mut best = best;
         let seen = crate::engine::zones::searchable(g, p);
+        let mv = g.db.get(c).cmc;
+        let same: Vec<CardId> = seen.iter().copied().filter(|&x| g.db.get(x).cmc == mv).collect();
+        if crate::engine::zones::agent_search(g, p, &same, 1, "search for a card with that mana value", false)? {
+            return Ok(()); // Opposition Agent
+        }
         if !seen.contains(&best) {
-            let mv = g.db.get(c).cmc;
             let cs: Vec<CardId> = seen.into_iter().filter(|&x| !g.db.get(x).land && g.db.get(x).cmc == mv).collect();
             best = crate::engine::zones::max_by(&cs, |x| card_worth(g, p, x, false)).unwrap_or(best);
         }
@@ -533,7 +535,7 @@ fn ray(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>
     if post != Some(false)
         || g.active != Some(p)
         || !g.player(p).hand.contains(&c)
-        || !can_pay_spell(g, p, c, 3, "U", false)
+        || !crate::engine::mana::can_pay_cast(g, p, c, 3, "U")
     {
         return Ok(vec![]);
     }
@@ -571,10 +573,10 @@ fn ray_take(g: &mut Game, who: PlayerId, c: CardId, t: PermId) -> Res {
 fn ray_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let (c, t) = unpack(arg);
     let (c, t) = (CardId(c as u16), PermId(t));
-    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, 3, "U", false) || !on_bf(g, t) {
+    if !g.player(p).hand.contains(&c) || !crate::engine::mana::can_pay_cast(g, p, c, 3, "U") || !on_bf(g, t) {
         return Ok(false);
     }
-    if !pay_spell(g, p, c, 3, "U", false)? {
+    if !crate::engine::mana::pay_cast(g, p, c, 3, "U")?.checked() {
         return Ok(false);
     }
     remove_first(&mut g.player_mut(p).hand, c);
@@ -1185,8 +1187,9 @@ fn emry_cast(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec
         .filter(|&c| g.db.get(c).types.has(Types::ARTIFACT) && !g.db.get(c).land && castable(g, p, c, "gy"))
         .collect();
     for c in gy {
-        let (gn, pips) = cost_of(g, p, c);
-        if !can_pay_price(g, p, c, gn, &pips, false) {
+        let cost = cost_of(g, p, c);
+        let taps = crate::engine::reserve::Held { perms: vec![src], ..Default::default() };
+        if !crate::engine::reserve::holding(g, p, taps, |g| can_pay_price(g, p, c, &cost, false)) {
             continue;
         }
         let v = crate::ai::decks::deck_prio(g, p, c);
@@ -1204,8 +1207,8 @@ pub(crate) fn emry_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<b
     if g.perm(src).tapped || !g.player(p).gy.contains(&c) {
         return Ok(false);
     }
-    let (gn, pips) = cost_of(g, p, c);
-    if !castable(g, p, c, "gy") || !can_pay_price(g, p, c, gn, &pips, false) {
+    let cost = cost_of(g, p, c);
+    if !castable(g, p, c, "gy") || !can_pay_price(g, p, c, &cost, false) {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;
@@ -1214,7 +1217,7 @@ pub(crate) fn emry_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<b
         return Ok(true);
     }
     let _ = crate::engine::cast::cast_held(g, p, c, "mgy", "gy", Ctx::default(), |h| {
-        let paid = pay_price(h, p, c, gn, &pips, false)?;
+        let paid = pay_price(h, p, c, &cost, false)?.ok();
         if paid {
             crate::glog!(h, "  {} casts {} from the graveyard (Emry)", pname(h, p), h.db.get(c).name);
         }
@@ -1246,7 +1249,7 @@ fn thopter_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).gy.contains(&c) || !can_pay(g, p, 2, "", false) {
         return Ok(false);
     }
-    if !pay(g, p, 2, "", false)? {
+    if !pay(g, p, 2, "", false)?.ok() {
         return Ok(false);
     }
     if !g.player(p).unearthed.contains(&c) {
@@ -1613,7 +1616,13 @@ fn voucher_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> R
         || !x.on_bf
         || x.tapped
         || x.phased
-        || !can_pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 2, 0), "", false)
+        || !crate::engine::mana::can_pay_tapping(
+            g,
+            p,
+            &[src],
+            crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 2, 0),
+            "",
+        )
     {
         return Ok(vec![]);
     }
@@ -1635,7 +1644,13 @@ fn voucher_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     {
         return Ok(false);
     }
-    if !pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 2, 0), "", false)? {
+    if !crate::engine::reserve::pay_tapping(
+        g,
+        p,
+        &[src],
+        crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 2, 0),
+        "",
+    )? {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;
@@ -1778,7 +1793,7 @@ fn mirror_become(g: &mut Game, src: PermId, p: PlayerId, t: PermId) -> Res<bool>
     {
         return Ok(false);
     }
-    if !pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 2, 0), "", false)? {
+    if !pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 2, 0), "", false)?.ok() {
         return Ok(false);
     }
     let mut t = t;
@@ -2133,8 +2148,12 @@ fn patriarch_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
             break;
         }
         let Some(cost) = patriarch_costs(g, p, src, 1).and_then(|v| v.first().copied()) else { break };
-        if !for_ability(g, src, |g| pay(g, p, 2, "B", false))? {
-            return Ok(false);
+        let paid = match cost {
+            Pay::Sac(m) => for_ability(g, src, |g| crate::engine::reserve::pay_sparing(g, p, 2, "B", &[m]))?,
+            Pay::Gy(_) => for_ability(g, src, |g| pay(g, p, 2, "B", false))?.ok(),
+        };
+        if !paid {
+            break;
         }
         match cost {
             Pay::Sac(m) => die(g, m, "sac")?,
@@ -2267,7 +2286,13 @@ fn chimes_options(g: &mut Game, src: Src, p: PlayerId, _post: Option<bool>) -> R
         || !x.on_bf
         || x.tapped
         || x.phased
-        || !can_pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 3, 0), "", false)
+        || !crate::engine::mana::can_pay_tapping(
+            g,
+            p,
+            &[src],
+            crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 3, 0),
+            "",
+        )
     {
         return Ok(vec![]);
     }
@@ -2289,7 +2314,13 @@ pub(crate) fn chimes_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Re
     {
         return Ok(false);
     }
-    if !pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 3, 0), "", false)? {
+    if !crate::engine::reserve::pay_tapping(
+        g,
+        p,
+        &[src],
+        crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 3, 0),
+        "",
+    )? {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;

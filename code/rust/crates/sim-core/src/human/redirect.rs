@@ -9,7 +9,7 @@
 
 use super::{Target, choices, legal, mana};
 use crate::engine::life::lose_life;
-use crate::engine::{self, stack};
+use crate::engine::stack;
 use crate::flow::Res;
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::state::{Ctx, Game, StackItem, StackKind};
@@ -555,12 +555,12 @@ fn cast_at(g: &mut Game, q: PlayerId, c: CardId, id: u32) -> Res<Result<Option<P
     if let Some(why) = super::modes::may_cast(g, q, c) {
         return Ok(Err(why)); // timing and locks
     }
-    let (gn, pips) = legal::base_cost(g, q, c);
-    let can_mana = mana::card_cost_problem(g, q, c, gn, &pips);
+    let cost = legal::base_cost(g, q, c);
+    let can_mana = mana::card_cost_problem(g, q, c, &cost);
     let alt = legal::spell_alt_label(g, q, c);
     let use_alt = match (&alt, &can_mana) {
         (Some(a), None) => {
-            let labels = vec![format!("pay {}", mana::cost_text(gn, &pips)), a.clone()];
+            let labels = vec![format!("pay {}", mana::cost_text(cost.generic(), cost.pips())), a.clone()];
             let prompt = format!("{name}: how do you pay?");
             let Some(k) = choices::choose(g, q, "choose", &prompt, &labels, Some("cancel"), None)? else {
                 return Ok(Err("Cancelled.".into()));
@@ -575,7 +575,7 @@ fn cast_at(g: &mut Game, q: PlayerId, c: CardId, id: u32) -> Res<Result<Option<P
         if !super::human::pay_spell_alt(g, q, c)? {
             return Ok(Err(format!("Can't pay {name}'s alternative cost.")));
         }
-    } else if let Some(why) = mana::pay_card_from_pool(g, q, c, gn, &pips) {
+    } else if let Some(why) = mana::pay_card_from_pool(g, q, c, &cost) {
         return Ok(Err(why));
     }
     let pl = g.player_mut(q);
@@ -585,8 +585,10 @@ fn cast_at(g: &mut Game, q: PlayerId, c: CardId, id: u32) -> Res<Result<Option<P
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c);
     let Some((owner, imp, what)) = item(g, id).map(|x| (x.controller, x.imp, x.name.clone())) else {
-        engine::cast::on_cast(g, q, c)?;
-        g.player_mut(q).gy.push(c);
+        // what it was aimed at has left the stack: still a cast, which may be countered
+        if stack::cast_window(g, q, c, "hand", Ctx::default(), 0.0, vec![])?.is_some() {
+            g.player_mut(q).gy.push(c);
+        }
         return Ok(Ok(None));
     };
     crate::glog!(g, "  {} casts {name} at {what}", g.player(q).name);
@@ -698,14 +700,14 @@ pub fn bend(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<String>> {
     }
     let Some(id) = pick_spell(g, q, &name, &items)? else { return Ok(Some("Cancelled.".into())) };
     let what = item(g, id).map_or_else(String::new, |x| x.name.clone());
-    let (mut gn, pips) = legal::base_cost(g, q, c);
+    let mut cost = legal::base_cost(g, q, c);
     let mut life = false;
     if name == REDIRECT_LIGHTNING {
         // the additional cost
-        let mana_way = mana::card_cost_problem(g, q, c, gn + 2, &pips).is_none();
+        let paying_two = legal::base_cost_with(g, q, c, 2, "");
+        let mana_way = mana::card_cost_problem(g, q, c, &paying_two).is_none();
         // (CR 119.4, 119.8: not with a life total that can't change)
-        let life_way =
-            crate::engine::mana::can_pay_life(g, q, 5) && mana::card_cost_problem(g, q, c, gn, &pips).is_none();
+        let life_way = crate::engine::mana::can_pay_life(g, q, 5) && mana::card_cost_problem(g, q, c, &cost).is_none();
         life = match (mana_way, life_way) {
             (true, true) => {
                 let labels = vec!["pay {2} more".to_string(), "pay 5 life".to_string()];
@@ -718,13 +720,15 @@ pub fn bend(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<String>> {
             (_, way) => way,
         };
         if !life {
-            gn += 2;
+            cost = paying_two;
         }
     }
-    if let Some(why) = mana::card_cost_problem(g, q, c, gn, &pips) {
+    if let Some(why) = mana::card_cost_problem(g, q, c, &cost) {
         return Ok(Some(format!("Can't cast {name}. {why}")));
     }
-    mana::pay_card_from_pool(g, q, c, gn, &pips);
+    if let Some(why) = mana::pay_card_from_pool(g, q, c, &cost) {
+        return Ok(Some(format!("Can't cast {name}. {why}")));
+    }
     if life {
         lose_life(g, q, 5, Some(q), "other", None)?;
     }

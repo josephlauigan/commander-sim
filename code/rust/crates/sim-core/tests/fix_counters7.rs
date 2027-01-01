@@ -287,7 +287,10 @@ fn karn_legacy_counts_as_the_trigger_resolves() {
     turn::upkeep(&mut g, P1).unwrap();
     assert_eq!(g.player(P1).perms.len(), 1, "Karn was exiled in response");
     let c = take(&mut g, P1, "Mind Stone");
-    assert!(mana::can_pay_spell(&g, P1, c, 1, "", false) && !mana::can_pay_spell(&g, P1, c, 2, "", false));
+    assert!(
+        sim_core::testkit::parts::can_pay_spell(&g, P1, c, 1, "", false)
+            && !sim_core::testkit::parts::can_pay_spell(&g, P1, c, 2, "", false)
+    );
 }
 
 #[test]

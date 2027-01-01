@@ -178,7 +178,6 @@ fn a_persons_first_spell_after_tapping_is_a_paid_one() {
 }
 
 #[test]
-#[ignore = "adv4: a person's second spell from the mana they tapped counts as free, and Lavinia counters it, open"]
 fn lavinia_leaves_a_persons_second_paid_spell_alone() {
     let hit = countered_as_cast("Lavinia, Azorius Renegade", 9, &["Night's Whisper", "Phyrexian Arena"]);
     assert!(
@@ -188,14 +187,12 @@ fn lavinia_leaves_a_persons_second_paid_spell_alone() {
 }
 
 #[test]
-#[ignore = "adv4: the same under Vexing Bauble, Void Mirror and Boromir, open"]
 fn bauble_mirror_and_boromir_leave_a_persons_second_paid_spell_alone() {
     let hit = LOCKS.map(|lock| (lock, countered_as_cast(lock, 9, &["Night's Whisper", "Phyrexian Arena"])));
     assert!(hit.iter().all(|x| x.1.is_empty()), "paid for with mana, and countered: {hit:?}");
 }
 
 #[test]
-#[ignore = "adv4: a person's free spell counts as paid for once they have tapped a land, open"]
 fn a_land_tapped_for_nothing_does_not_pay_for_a_free_spell() {
     let locks = ["Vexing Bauble", "Lavinia, Azorius Renegade"];
     let through: Vec<_> = locks.into_iter().filter(|l| countered_as_cast(l, 1, &["Mox Opal"]).is_empty()).collect();
@@ -504,8 +501,8 @@ fn an_alternative_cost_is_offered_exactly_when_it_can_be_paid() {
                     (p.hand.len(), p.life, p.exile.iter().count(), p.lands.len(), tapped_lands(g, P1))
                 };
                 let (open, before) = (altcost::available(&g, P1, c, spell), state(&g));
-                let (generic, pips) = altcost::price(&g, P1, c);
-                let paid = altcost::pay_alt(&mut g, P1, c, spell).unwrap();
+                let (generic, pips) = altcost::total(&g, P1, c).parts();
+                let paid = altcost::pay_alt(&mut g, P1, c, spell).unwrap().ok();
                 n += 1;
                 // (Daze returns an Island, which may be one it tapped)
                 let returned = before.3 - g.player(P1).lands.len();

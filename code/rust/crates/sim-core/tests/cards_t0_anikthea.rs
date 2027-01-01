@@ -385,7 +385,7 @@ fn cacophony_wipes_nonenchantment_creatures_and_becomes_a_god() {
     let victim = token(&mut g, P1, 3);
     let mine = perm(&mut g, P0, "Doomwake Giant"); // an enchantment creature survives
     let c = hand(&mut g, P0, &["Cacophony Unleashed"])[0];
-    sim_core::engine::cast::cast_card(&mut g, P0, c, "hand", sim_core::state::Ctx::default()).unwrap();
+    let _ = sim_core::engine::cast::cast_card(&mut g, P0, c, "hand", sim_core::state::Ctx::default()).unwrap();
     assert!(!on(&g, victim));
     assert!(on(&g, mine));
     let cac = g.player(P0).perms.iter().copied().find(|&m| g.perm(m).cd == Some(c)).unwrap();

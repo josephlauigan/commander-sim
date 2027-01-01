@@ -76,8 +76,14 @@ fn a_search_for_any_card_finds_one() {
 
 #[test]
 fn finding_nothing() {
+    // a search for any card must take one; a search for a kind of card may fail to find
     let mut g = table(&["sauron", "cloud"]);
     let n = g.player(P0).library.len();
+    let h = seat(&mut g, P0, vec![pick(0)]);
+    tutors::tutor(&mut g, P0, "any", "Demonic Tutor").unwrap();
+    assert!(!h.asked()[0].choices.iter().any(|c| c == "find nothing"));
+    assert_eq!((g.player(P0).hand.len(), g.player(P0).library.len()), (1, n - 1));
+    let mut g = table(&["sauron", "cloud"]);
     seat(&mut g, P0, vec![cancel()]);
     tutors::tutor(&mut g, P0, "art", "Fabricate").unwrap();
     assert_eq!((g.player(P0).hand.len(), g.player(P0).library.len()), (0, n));

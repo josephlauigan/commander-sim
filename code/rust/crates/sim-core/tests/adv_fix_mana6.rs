@@ -73,7 +73,7 @@ fn strands(cases: &[(&str, &[&str], (u32, &str), (u32, &str))]) -> Vec<String> {
         assert!(can_pay(&g, P0, n + then, &format!("{pips}{then_pips}"), false), "{names:?}: both can be paid");
         // the AI, then a person's automatic payment
         let mut h = g.clone();
-        assert!(pay(&mut h, P0, n, pips, false).unwrap());
+        assert!(pay(&mut h, P0, n, pips, false).unwrap().ok());
         let ai = can_pay(&h, P0, then, then_pips, false);
         let mut h = g.clone();
         seat(&mut h, P0, vec![]);
@@ -134,7 +134,7 @@ fn a_painless_source_pays_the_coloured_pip() {
         for names in [[pain, free], [free, pain]] {
             for (n, pips) in [(0, "U"), (1, "")] {
                 let mut g = with("UB", &names);
-                assert!(pay(&mut g, P0, n, pips, false).unwrap());
+                assert!(pay(&mut g, P0, n, pips, false).unwrap().ok());
                 assert_eq!(g.player(P0).life, 40, "{names:?} {n}+{pips}");
             }
         }
@@ -216,7 +216,7 @@ fn the_ai_exerts_arena_of_glory_for_a_hasty_creature() {
     // {R} into Arena and {R}{R} out: the same two mana as tapping it plainly, and the creature can attack
     let mut g = with("R", &["Mountain", "Arena of Glory"]);
     let c = card(&g, "Goblin Piledriver");
-    assert!(pay_spell(&mut g, P0, c, 1, "R", false).unwrap());
+    assert!(sim_core::testkit::parts::pay_spell(&mut g, P0, c, 1, "R", false).unwrap());
     assert!(g.haste_cast.is_some(), "the exert costs no mana here and gives haste");
 }
 
@@ -225,7 +225,7 @@ fn arenas_haste_ends_with_the_spell_it_was_spent_on() {
     // Nyxbloom Ancient: three from the Mountain, one of them into Arena, six out of it
     let mut g = with("R", &["Nyxbloom Ancient", "Mountain", "Arena of Glory"]);
     let c = hand(&mut g, P0, &["Goblin Piledriver"])[0];
-    assert!(pay_spell(&mut g, P0, c, 7, "R", false).unwrap());
+    assert!(sim_core::testkit::parts::pay_spell(&mut g, P0, c, 7, "R", false).unwrap());
     assert!(g.haste_cast.is_some(), "taxed to eight: the exert is needed");
     // the spell is countered and the card returned to the hand (Remand); it is cast again with other mana
     pool(&mut g, P0, &[('R', 2)]);
@@ -281,14 +281,14 @@ fn wirewood_lodge_untaps_an_elf_the_payment_tapped() {
     for g_pips in 0..=5 {
         let mut g =
             with("G", &["Wirewood Lodge", "Priest of Titania", "Priest of Titania", "Llanowar Elves", "Forest"]);
-        assert!(pay(&mut g, P0, 5 - g_pips, &"G".repeat(g_pips as usize), false).unwrap());
+        assert!(pay(&mut g, P0, 5 - g_pips, &"G".repeat(g_pips as usize), false).unwrap().ok());
         if tapped(&g, "Priest of Titania") == 2 && tapped(&g, "Wirewood Lodge") == 1 {
             bad.push(format!("{}+{g_pips} G", 5 - g_pips));
         }
     }
     for g_pips in 0..=3 {
         let mut g = with("G", &["Wirewood Lodge", "Priest of Titania", "Priest of Titania"]);
-        assert!(pay(&mut g, P0, 3 - g_pips, &"G".repeat(g_pips as usize), false).unwrap());
+        assert!(pay(&mut g, P0, 3 - g_pips, &"G".repeat(g_pips as usize), false).unwrap().ok());
         if tapped(&g, "Priest of Titania") == 2 && tapped(&g, "Wirewood Lodge") == 1 {
             bad.push(format!("two Elves: {}+{g_pips} G", 3 - g_pips));
         }
@@ -312,7 +312,7 @@ fn wirewood_lodge_reads_the_elf_it_untaps() {
         bad.push("Bloom Tender makes one mana of each colour, not {U}{U}");
     }
     let mut g = elf_tapped("Elves of Deep Shadow");
-    assert!(pay(&mut g, P0, 0, "B", false).unwrap());
+    assert!(pay(&mut g, P0, 0, "B", false).unwrap().ok());
     if g.player(P0).life == 40 {
         bad.push("Elves of Deep Shadow deals 1 damage each time");
     }
@@ -376,7 +376,7 @@ fn thirty_four_signets_do_not_panic() {
     for _ in 0..34 {
         perm(&mut g, P0, "Dimir Signet");
     }
-    let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| pay(&mut g, P0, 35, "", false).unwrap()));
+    let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| pay(&mut g, P0, 35, "", false).unwrap().ok()));
     assert_eq!(r.ok(), Some(true));
 }
 
@@ -536,7 +536,7 @@ fn random_boards_pay_what_the_card_texts_let_them() {
                 rank((cards.len() - left) as u32, life - h.player(P0).life)
             };
             let mut h = g.clone();
-            let ai = pay(&mut h, P0, n, pips, false).unwrap().then(|| price(&h));
+            let ai = pay(&mut h, P0, n, pips, false).unwrap().ok().then(|| price(&h));
             if ai != want || can_pay(&g, P0, n, pips, false) != want.is_some() {
                 wrong.push(format!("{cards:?} life {life} {n}+{pips}: the AI {ai:?}, the texts {want:?}"));
             }
@@ -561,6 +561,6 @@ fn arena_of_glory_is_exerted_only_when_the_mana_is_needed() {
     let arena = find(&g, "Arena of Glory");
     assert_eq!(total_mana(&g, P0, false), 3);
     let c = card(&g, "Goblin Piledriver");
-    assert!(pay_spell(&mut g, P0, c, 1, "R", false).unwrap());
+    assert!(sim_core::testkit::parts::pay_spell(&mut g, P0, c, 1, "R", false).unwrap());
     assert_eq!(g.perm(arena).data.int(DataKey::Frozen), 0);
 }

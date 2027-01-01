@@ -12,6 +12,7 @@ use sim_core::human::script::ScriptHuman;
 use sim_core::ids::{CardId, PermId, PlayerId};
 use sim_core::settings::Profile;
 use sim_core::state::{Ctx, DataKey, Game, StackItem, StackKind, Val};
+use sim_core::testkit::parts;
 use sim_core::testkit::*;
 use std::sync::Arc;
 
@@ -311,7 +312,6 @@ color_probe!(all_color_characteristic_defining_ability, "Transguild Courier", "W
 color_probe!(modal_spell_face_has_its_hybrid_colors, "Bloodsoaked Insight // Sanguine Morass", "BR");
 
 #[test]
-#[ignore = "BUG: spell_has_color ignores devoid and gains life for colorless Unfathomable Truths"]
 fn devoid_spell_is_colorless_even_though_its_cost_contains_blue() {
     let mut g = game();
     mare(&mut g, P0, "blue");
@@ -370,7 +370,7 @@ fn activating_an_ability_and_playing_a_land_are_not_casts() {
     assert!(!g.perm(leech).data.truthy(DataKey::Prepared));
     // A mana ability adds black mana, but no black spell is cast.
     g.humans = Default::default();
-    assert!(mana::pay(&mut g, P0, 0, "B", false).unwrap());
+    assert!(parts::pay(&mut g, P0, 0, "B", false).unwrap());
     assert_eq!(g.player(P0).life, 40);
 }
 
@@ -493,7 +493,7 @@ fn hybrid_paid_entirely_with_green_still_triggers_a_white_mare_once() {
     g.humans = Default::default();
     lands(&mut g, P0, "Forest", 3, false);
     let c = hand(&mut g, P0, &["Kitchen Finks"])[0];
-    assert!(mana::pay_spell(&mut g, P0, c, 1, "GG", false).unwrap());
+    assert!(parts::pay_spell(&mut g, P0, c, 1, "GG", false).unwrap());
     assert!(cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap());
     assert_eq!(g.player(P0).life, 43, "1 from Mare, 2 from Finks; payment does not change color");
 }
@@ -583,7 +583,7 @@ fn colored_x_spell_gains_once_for_casting_independently_of_x() {
         g.humans = Default::default();
         lands(&mut g, P0, "Swamp", 5, false);
         let c = hand(&mut g, P0, &["Exsanguinate"])[0];
-        assert!(mana::pay_spell(&mut g, P0, c, x as u32, "BB", false).unwrap());
+        assert!(parts::pay_spell(&mut g, P0, c, x as u32, "BB", false).unwrap());
         assert!(cast::cast_card(&mut g, P0, c, "hand", Ctx { x, ..Ctx::default() }).unwrap());
         assert_eq!(g.player(P0).life, 41 + x, "1 from casting, X from resolving");
         assert_eq!(g.player(P1).life, 40 - x);
@@ -591,7 +591,6 @@ fn colored_x_spell_gains_once_for_casting_independently_of_x() {
 }
 
 #[test]
-#[ignore = "BUG: fused Wear // Tear is read as red only; Mare misses the white half's cast trigger"]
 fn fused_wear_tear_is_white_as_well_as_red_when_cast() {
     let mut g = game();
     mare(&mut g, P0, "white");

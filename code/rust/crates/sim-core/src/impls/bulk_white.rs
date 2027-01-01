@@ -187,10 +187,11 @@ pub fn exit_blocked(g: &Game, b: PermId, a: PermId) -> bool {
 /// cast c face down for {3}: a 2/2 with no abilities (and ward {2} for a disguise card); `arg` is the card
 pub(crate) fn cast_down(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, 3, "", false) || !castable(g, p, c, "hand") {
+    let n_cost = crate::engine::mana::cost_of_alt(g, p, c, 3, ""); // {3} with the cost increases
+    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, &n_cost, false) || !castable(g, p, c, "hand") {
         return Ok(false);
     }
-    if !pay_spell(g, p, c, 3, "", false)? {
+    if !pay_spell(g, p, c, &n_cost, false)?.ok() {
         return Ok(false);
     }
     let pl = g.player_mut(p);
@@ -207,7 +208,9 @@ pub(crate) fn cast_down(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         if up_cost(name_of(g, c)) == Some((2, "WW")) { "morph" } else { "disguise" }
     );
     // (a creature spell: nothing takes it)
-    let Some((who, _)) = crate::engine::stack::cast_window(g, p, c, "hand", Ctx::default(), 3.0, vec![])? else {
+    let Some((who, _)) =
+        crate::engine::stack::cast_window(g, p, c, "hand", Ctx { mv: Some(0), ..Ctx::default() }, 3.0, vec![])?
+    else {
         return Ok(true);
     };
     let m = super::galadriel::enter_face_down(g, who, c)?;
@@ -300,7 +303,7 @@ pub(crate) fn face_up_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     }
     let name = card_name(g, m).unwrap().to_string();
     let (gn, pips) = up_cost(&name).unwrap();
-    if !can_pay(g, p, gn, pips, false) || !pay(g, p, gn, pips, false)? {
+    if !can_pay(g, p, gn, pips, false) || !pay(g, p, gn, pips, false)?.ok() {
         return Ok(false);
     }
     super::galadriel::turn_face_up(g, p, m);
@@ -423,12 +426,16 @@ pub fn face_up_options(g: &mut Game, p: PlayerId, post: Option<bool>) -> Res<Vec
 /// Casting a morph or disguise card face down for {3}: Exalted Angel when it can't be cast for {4}{W}{W}; a disguise
 /// creature when turning it up has a good target (a normal cast is cheaper otherwise).
 fn down_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    if post.is_none() || g.active != Some(p) || !can_pay_spell(g, p, c, 3, "", false) || !castable(g, p, c, "hand") {
+    if post.is_none()
+        || g.active != Some(p)
+        || !crate::engine::mana::can_pay_cast(g, p, c, 3, "")
+        || !castable(g, p, c, "hand")
+    {
         return Ok(vec![]);
     }
     let name = name_of(g, c).to_string();
-    let (cg, cp) = cost_of(g, p, c);
-    let normal = can_pay_price(g, p, c, cg, &cp, false);
+    let price = cost_of(g, p, c);
+    let normal = can_pay_price(g, p, c, &price, false);
     let (gn, pips) = up_cost(&name).unwrap();
     let u = if name == EXALTED {
         if normal {
@@ -684,8 +691,8 @@ fn rean_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res
     if post.is_none() || g.active != Some(p) || !castable(g, p, c, "hand") {
         return Ok(vec![]);
     }
-    let (cg, cp) = cost_of(g, p, c);
-    if !can_pay_price(g, p, c, cg, &cp, false) {
+    let cost = cost_of(g, p, c);
+    if !can_pay_price(g, p, c, &cost, false) {
         return Ok(vec![]);
     }
     let Some((v, t)) = best_gy(g, p, name_of(g, c) == RECOMMISSION) else { return Ok(vec![]) };
@@ -769,7 +776,7 @@ pub(crate) fn cast_aura_on(
     pips: &str,
     color: Option<char>,
 ) -> Res<bool> {
-    if !castable(g, p, c, "hand") || !can_pay_spell(g, p, c, gn, pips, false) {
+    if !castable(g, p, c, "hand") || !crate::engine::mana::can_pay_cast(g, p, c, gn, pips) {
         return Ok(false);
     }
     if let Some(ch) = color {
@@ -777,7 +784,9 @@ pub(crate) fn cast_aura_on(
     }
     g.attach_to = Some(m);
     let ctx = Ctx { target: Some(m), ..Ctx::default() };
-    let r = crate::engine::cast::cast_held(g, p, c, "hand", "hand", ctx, |h| pay_spell(h, p, c, gn, pips, false));
+    let r = crate::engine::cast::cast_held(g, p, c, "hand", "hand", ctx, |h| {
+        Ok(crate::engine::mana::pay_cast(h, p, c, gn, pips)?.ok())
+    });
     g.attach_to = None;
     g.perm_mut(m).data.remove(DataKey::ChosenColor);
     Ok(r?.resolved() && live(g, m))
@@ -815,7 +824,7 @@ pub fn white_protect(
             let y = g.perm(x);
             x != m && live(g, x) && !y.neutered && !y.tapped && !y.sick && card_name(g, x) == Some(PATRIOT)
         })
-        && can_pay(g, owner_p, 2, "", false)
+        && crate::engine::mana::can_pay_tapping(g, owner_p, &[pat], 2, "")
         && patriot_go(g, pat, owner_p, m.0 as i64)?
     {
         return Ok(true);
@@ -877,11 +886,11 @@ pub fn cast_holy(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
         return Ok(false); // foretold this turn: not yet
     }
     let from = if from_exile { "exile" } else { "hand" };
-    if !castable(g, p, c, from) || !can_pay_spell(g, p, c, 2, "W", false) {
+    if !castable(g, p, c, from) || !crate::engine::mana::can_pay_cast(g, p, c, 2, "W") {
         return Ok(false);
     }
     let pay = |h: &mut Game| {
-        if !pay_spell(h, p, c, 2, "W", false)? {
+        if !crate::engine::mana::pay_cast(h, p, c, 2, "W")?.ok() {
             return Ok(false);
         }
         h.player_mut(p).impulse_long.retain(|x| x.0 != c);
@@ -918,10 +927,8 @@ pub fn damage_shield(g: &Game, p: PlayerId) -> bool {
 
 /// foretell {2} (your turn, after combat, mana to spare), cast later from exile for {2}{W}
 fn holy_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    if post != Some(true)
-        || g.active != Some(p)
-        || foretold_turn(g, p, c).is_some()
-        || !can_pay_spell(g, p, c, 2, "", false)
+    if post != Some(true) || g.active != Some(p) || foretold_turn(g, p, c).is_some() || !can_pay(g, p, 2, "", false)
+    // (foretelling is a special action: no spell is cast)
     {
         return Ok(vec![]);
     }
@@ -942,7 +949,7 @@ fn holy_foretell(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || foretold_turn(g, p, c).is_some() || !can_pay(g, p, 2, "", false) {
         return Ok(false);
     }
-    if !pay(g, p, 2, "", false)? {
+    if !pay(g, p, 2, "", false)?.ok() {
         return Ok(false);
     }
     let pl = g.player_mut(p);
@@ -960,7 +967,9 @@ fn patriot_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !live(g, src) || s.tapped || s.sick || s.neutered || !live(g, t) || t == src || owner(g, t) != p {
         return Ok(false);
     }
-    if !can_pay(g, p, 2, "", false) || !pay(g, p, 2, "", false)? {
+    if !crate::engine::mana::can_pay_tapping(g, p, &[src], 2, "")
+        || !crate::engine::reserve::pay_tapping(g, p, &[src], 2, "")?
+    {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;
@@ -1001,7 +1010,7 @@ fn patriot_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> R
     {
         return Ok(vec![]);
     }
-    if !can_pay(g, p, 2, "", false) {
+    if !crate::engine::mana::can_pay_tapping(g, p, &[src], 2, "") {
         return Ok(vec![]);
     }
     let cands: Vec<PermId> = creatures(g, p)
@@ -1023,7 +1032,7 @@ fn officer_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !live(g, src) || g.perm(src).neutered || !can_pay(g, p, 3, "W", false) || g.player(p).library.is_empty() {
         return Ok(false);
     }
-    if !pay(g, p, 3, "W", false)? {
+    if !pay(g, p, 3, "W", false)?.ok() {
         return Ok(false);
     }
     if !ability_window(g, p, Some(src), "look at the top four cards", Some(2.0), None)? {
@@ -1086,7 +1095,7 @@ fn fate_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
 /// destroying (the full-cost cast goes through the generic removal options)
 fn fate_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     let _ = post;
-    if !can_pay_spell(g, p, c, 2, "W", false) || !castable(g, p, c, "hand") {
+    if !crate::engine::mana::can_pay_cast(g, p, c, 2, "W") || !castable(g, p, c, "hand") {
         return Ok(vec![]);
     }
     let tg: Vec<PermId> = legal_targets(g, p, "destroy", "nl", false, Some(c))
@@ -1109,7 +1118,7 @@ fn fate_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !live(g, t) || !g.perm(t).tapped || !g.is_creature(t) || untargetable(g, t) {
         return Ok(false);
     }
-    if !can_pay_spell(g, p, c, 2, "W", false) || !pay_spell(g, p, c, 2, "W", false)? {
+    if !crate::engine::mana::can_pay_cast(g, p, c, 2, "W") || !crate::engine::mana::pay_cast(g, p, c, 2, "W")?.ok() {
         return Ok(false);
     }
     cast_card(g, p, c, "hand", Ctx { target: Some(t), ..Ctx::default() })
@@ -1195,8 +1204,8 @@ fn repel_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
 }
 
 fn repel_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    let (cg, cp) = cost_of(g, p, c);
-    if !can_pay_price(g, p, c, cg, &cp, false) || !castable(g, p, c, "hand") {
+    let cost = cost_of(g, p, c);
+    if !can_pay_price(g, p, c, &cost, false) || !castable(g, p, c, "hand") {
         return Ok(vec![]);
     }
     let paid = crate::engine::ward::once_paid(g, p, |g| crate::engine::ward::pay_printed(g, p, c));
@@ -1271,8 +1280,11 @@ fn fetch_plains(g: &mut Game, p: PlayerId, n: u32, basic: bool, to_hand: bool) -
             let prompt = "Search your library for a Plains card";
             crate::human::choices::search_cards(g, p, &plains, n as usize, prompt, true, false)?
         } else {
-            let mut got: Vec<CardId> =
-                searchable(g, p).into_iter().filter(|&c| plains(g, c)).take(n as usize).collect();
+            let legal: Vec<CardId> = searchable(g, p).into_iter().filter(|&c| plains(g, c)).collect();
+            if crate::engine::zones::agent_search(g, p, &legal, n as usize, "search for Plains cards", false)? {
+                return Ok(()); // Opposition Agent
+            }
+            let mut got: Vec<CardId> = legal.into_iter().take(n as usize).collect();
             got.retain(|&c| take_found(g, p, c));
             shuffle_library(g, p);
             got
@@ -1635,7 +1647,7 @@ fn balan_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !live(g, src) || !can_pay(g, p, 1, "W", false) || balan_pull(g, p, src).is_empty() {
         return Ok(false);
     }
-    if !pay(g, p, 1, "W", false)? {
+    if !pay(g, p, 1, "W", false)?.ok() {
         return Ok(false);
     }
     let mut itself = src;

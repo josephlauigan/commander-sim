@@ -52,9 +52,7 @@
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::{castable, copy_spell, discard_worst};
 use crate::engine::life::{gain, lose_life};
-use crate::engine::mana::{
-    Source, Unit, can_pay, can_pay_price, can_pay_spell, cost_of, land_colors_added, mana_units, pay, pay_spell,
-};
+use crate::engine::mana::{Source, Unit, can_pay, can_pay_price, cost_of, land_colors_added, mana_units, pay};
 use crate::engine::removal::apply_removal;
 use crate::engine::stack::cast_window;
 use crate::engine::stack::{ability_window, trigger_window};
@@ -145,15 +143,15 @@ fn rebuy_value(g: &Game, p: PlayerId, x: PermId) -> f64 {
     if px.token || px.is_cmd || !g.is_creature(x) || g.player(p).is_commander(cd) {
         return 0.0;
     }
-    let (gn, pips) = cost_of(g, p, cd);
+    let cost = cost_of(g, p, cd);
     let free = mine(g, p, ALUREN).is_some() && g.db.get(cd).cmc <= 3; // Aluren: cast without paying its mana cost
-    if !free && !can_pay_price(g, p, cd, gn, &pips, false) {
+    if !free && !can_pay_price(g, p, cd, &cost, false) {
         return 0.0;
     }
     let chulane = mine(g, p, CHULANE).is_some();
     let etb = crate::dsl::etb_value(g, cd) as f64
         + if g.registry.get(cd).is_some_and(|i| i.etb.is_some()) { 1.0 } else { 0.0 };
-    let v = etb + if chulane { 2.0 } else { 0.0 } - if free { 0.0 } else { (gn + pips.len() as u32) as f64 * 0.5 };
+    let v = etb + if chulane { 2.0 } else { 0.0 } - if free { 0.0 } else { (cost.total()) as f64 * 0.5 };
     // a creature that taps for mana loses a turn of mana to summoning sickness
     let dork = g.db.get(cd).tags.str(Tag::Dork).is_some() && !px.sick;
     if dork && !free { 0.0 } else { v }
@@ -433,14 +431,11 @@ fn skite_redirect(
     {
         return Ok(false);
     }
-    if can_pay(g, p, 0, "U", false) {
-        if !pay(g, p, 0, "U", false)? {
+    if !(can_pay(g, p, 0, "U", false) && pay(g, p, 0, "U", false)?.checked()) {
+        if g.player(p).life <= 10 {
             return Ok(false);
         }
-    } else if g.player(p).life > 10 {
         lose_life(g, p, 2, Some(p), "other", None)?;
-    } else {
-        return Ok(false);
     }
     if !ability_window(g, p, Some(s), "Spellskite redirects the removal", Some(5.0), None)? || !live(g, s) {
         return Ok(false);
@@ -511,7 +506,7 @@ fn xs_in(g: &Game, c: CardId) -> u32 {
 /// Your opponents can't cast spells with even mana values. X counts in a spell's mana value, so with an odd number of
 /// {X} an X of the right parity makes any base value odd (the X is held to it: `winnower_x_ok`).
 fn winnower_cast(g: &Game, src: Src, caster: PlayerId, c: CardId, _zone: Sym) -> bool {
-    if caster == owner(g, src) || !live(g, src) || !even(g.db.get(c).cmc) {
+    if caster == owner(g, src) || !live(g, src) || !even(crate::engine::cast::spell_mv(g, c)) {
         return true;
     }
     // (an even base value: X = 1 at least. The AI's mana is counted; a person's choice of X is from their pool)
@@ -564,7 +559,11 @@ fn archaic_cast(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
         if crate::human::choices::pay_tax(g, caster, 2, "Wandering Archaic (or its owner may copy the spell)")? {
             return Ok(());
         }
-    } else if worth >= 2.0 && can_pay(g, caster, 2, "", false) && pay(g, caster, 2, "", false)? {
+    } else if worth >= 2.0
+        && can_pay(g, caster, 2, "", false)
+        && crate::engine::reserve::spares(g, caster, 2)
+        && pay(g, caster, 2, "", false)?.ok()
+    {
         crate::glog!(g, "    {} pays {{2}} (Wandering Archaic)", pname(g, caster));
         return Ok(());
     }
@@ -586,7 +585,10 @@ fn vastlands_opts(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> R
     if post.is_none() || g.active != Some(p) || !pl.hand.contains(&c) || pl.hand.len() > 3 {
         return Ok(vec![]);
     }
-    if can_pay_spell(g, p, c, 5, "", false) || !can_pay_spell(g, p, c, 3, "", false) || !castable(g, p, c, "hand") {
+    if crate::engine::mana::can_pay_cast(g, p, c, 5, "")
+        || !crate::engine::mana::can_pay_cast(g, p, c, 3, "")
+        || !castable(g, p, c, "hand")
+    {
         return Ok(vec![]);
     }
     Ok(vec![Opt {
@@ -598,20 +600,19 @@ fn vastlands_opts(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> R
 
 fn vastlands_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, 3, "", false) {
+    if !g.player(p).hand.contains(&c) || !crate::engine::mana::can_pay_cast(g, p, c, 3, "") {
+        return Ok(false);
+    }
+    if !crate::engine::mana::pay_cast(g, p, c, 3, "")?.checked() {
         return Ok(false);
     }
     crate::ai::decks::remove_from_hand(g, p, c);
-    if !pay_spell(g, p, c, 3, "", false)? {
-        g.player_mut(p).hand.push(c); // unpaid: the card stays in hand
-        return Ok(false);
-    }
     let pl = g.player_mut(p);
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c);
     crate::glog!(g, "  {} casts Explore the Vastlands", pname(g, p));
-    if let Some((who, _)) = cast_window(g, p, c, "hand", Ctx::default(), 2.0, vec![])? {
+    if let Some((who, _)) = cast_window(g, p, c, "hand", Ctx { mv: Some(3), ..Ctx::default() }, 2.0, vec![])? {
         g.player_mut(p).gy.push(c);
         if !g.over {
             explore_vastlands(g, who)?;
@@ -668,10 +669,11 @@ fn creatures_pay(g: &Game, p: PlayerId, generic: u32, pips: &str) -> bool {
 fn alarm_ready(g: &Game, p: PlayerId) -> Ready {
     let Some(ch) = mine(g, p, CHULANE) else { return (false, vec![], vec![]) };
     let Some(b) = [DRAKE, LION].iter().find_map(|n| held(g, p, n)) else { return (false, vec![], vec![]) };
-    let (gn, pips) = cost_of(g, p, b);
+    let cost = cost_of(g, p, b);
     // the bounce and the untap are enters triggers, and each round casts the bouncer again
-    if !creatures_pay(g, p, gn, &pips)
+    if !creatures_pay(g, p, cost.generic(), cost.pips())
         || !check::recasts(g, p, b, "hand")
+        || check::loop_tax(g, p, b, false).is_none()
         || !check::enters_work(g, p, true)
         || alarm_takes(g, p).is_empty()
     {
@@ -689,8 +691,8 @@ fn alarm_ready(g: &Game, p: PlayerId) -> Ready {
 /// the Alarm loop's finish: each round casts the bouncer again and untaps the creatures
 fn alarm_takes(g: &Game, p: PlayerId) -> Takes {
     let Some(b) = [DRAKE, LION].iter().find_map(|n| held(g, p, n)) else { return Takes::none() };
-    let (gn, pips) = cost_of(g, p, b);
-    super::combos::draw_finish(g, p, Some((gn, &pips)))
+    let cost = cost_of(g, p, b);
+    super::combos::draw_finish(g, p, Some((cost.generic(), cost.pips())))
 }
 
 /// the Curio loop's finish: free casts only
@@ -715,11 +717,13 @@ fn curio_ready(g: &Game, p: PlayerId) -> Ready {
         !x.token && !x.is_cmd && x.cd.is_some_and(|c| cheap_creature(g, p, c))
     });
     // each round casts both creatures again, free, and Curio's return is a trigger of a creature entering
-    let Some(c) =
-        g.player(p).hand.iter().copied().find(|&c| {
-            cheap_creature(g, p, c) && check::recasts(g, p, c, "hand") && check::free_cast_ok(g, p, c, "hand")
-        })
-    else {
+    let goes = |c: CardId| {
+        cheap_creature(g, p, c)
+            && check::recasts(g, p, c, "hand")
+            && check::free_cast_ok(g, p, c, "hand")
+            && check::loop_tax(g, p, c, true) == Some(0)
+    };
+    let Some(c) = g.player(p).hand.iter().copied().find(|&c| goes(c)) else {
         return (false, vec![], vec![]);
     };
     if !on || !check::enters_work(g, p, true) || curio_takes(g, p).is_empty() {

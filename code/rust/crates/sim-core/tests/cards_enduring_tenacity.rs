@@ -101,7 +101,7 @@ fn tenacity_drains_for_gray_merchant() {
     let mut g = game();
     perm(&mut g, P0, TEN);
     let c = hand(&mut g, P0, &["Gray Merchant of Asphodel"])[0];
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     // devotion to black: Tenacity {B}{B} and the Merchant {B}{B}: the Merchant drains 4, and the 4 gained drain 4 more
     assert_eq!(life_of(&g, P0), 44);
     assert_eq!(life_of(&g, P1), 40 - 4 - 4);

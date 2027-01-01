@@ -143,7 +143,7 @@ fn person_sower_picks_any_number_of_lands() {
         if &*r.kind == "priority" { Answer::Action(json!({"do": "pass"})) } else { Answer::Pick(0) }
     });
     let s = hand(&mut g, P0, &[SOWER])[0];
-    cast::cast_card(&mut g, P0, s, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, s, "hand", Ctx::default()).unwrap();
     let asked = h.asked();
     let lands: Vec<_> = asked.iter().filter(|r| r.prompt.starts_with("Oblivion Sower: put which land")).collect();
     assert_eq!(lands.len(), 2, "asked until the person says done: {:?}", prompts(&h));
@@ -189,7 +189,7 @@ fn person_sower_shock_land_asks_life() {
         if &*r.kind == "priority" { Answer::Action(json!({"do": "pass"})) } else { Answer::Pick(0) }
     });
     let s = hand(&mut g, P0, &[SOWER])[0];
-    cast::cast_card(&mut g, P0, s, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, s, "hand", Ctx::default()).unwrap();
     assert!(prompts(&h).iter().any(|p| p.contains("pay 2 life so it enters untapped?")), "{:?}", prompts(&h));
     assert_eq!(g.player(P0).life, life - 2);
     let l = *g.player(P0).lands.last().unwrap();
@@ -251,7 +251,7 @@ fn person_hunger_two_targets() {
         if &*r.kind == "priority" { Answer::Action(json!({"do": "pass"})) } else { Answer::Pick(0) }
     });
     let u = hand(&mut g, P0, &[HUNGER])[0];
-    cast::cast_card(&mut g, P0, u, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, u, "hand", Ctx::default()).unwrap();
     let asked: Vec<_> =
         h.asked().into_iter().filter(|r| r.prompt.starts_with("Ulamog, the Ceaseless Hunger:")).collect();
     assert_eq!(
@@ -282,7 +282,7 @@ fn person_owner_decides_whether_an_exiled_commander_goes_to_the_command_zone() {
             if &*r.kind == "priority" { Answer::Action(json!({"do": "pass"})) } else { Answer::Pick(0) }
         });
         let s = hand(&mut g, P0, &[SOWER])[0];
-        cast::cast_card(&mut g, P0, s, "hand", Ctx::default()).unwrap();
+        let _ = cast::cast_card(&mut g, P0, s, "hand", Ctx::default()).unwrap();
         let asked = h.asked().iter().filter(|r| r.prompt.contains("command zone instead of exile")).count();
         assert_eq!(asked, 1, "the owner is asked once: {:?}", prompts(&h));
         assert_eq!(g.player(P1).cmd_zone_of(c), to_zone, "{:?}", g.log);
@@ -303,7 +303,7 @@ fn person_hunger_with_one_legal_target_is_not_asked() {
         if &*r.kind == "priority" { Answer::Action(json!({"do": "pass"})) } else { Answer::Pick(0) }
     });
     let u = hand(&mut g, P0, &[HUNGER])[0];
-    cast::cast_card(&mut g, P0, u, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, u, "hand", Ctx::default()).unwrap();
     assert!(
         h.asked().iter().all(|r| !r.prompt.starts_with("Ulamog, the Ceaseless Hunger:")),
         "one legal target is not enough for exactly two: {:?}",
@@ -326,7 +326,7 @@ fn person_hunger_has_no_way_to_stop_at_one_target() {
         if &*r.kind == "priority" { Answer::Action(json!({"do": "pass"})) } else { Answer::Pick(0) }
     });
     let u = hand(&mut g, P0, &[HUNGER])[0];
-    cast::cast_card(&mut g, P0, u, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, u, "hand", Ctx::default()).unwrap();
     let asked: Vec<_> =
         h.asked().into_iter().filter(|r| r.prompt.starts_with("Ulamog, the Ceaseless Hunger:")).collect();
     assert!(asked.len() >= 2);

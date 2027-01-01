@@ -19,6 +19,7 @@
 use super::mana::Spending;
 use super::{Target, abilities, cards, choices, human_of, legal, mana, specs};
 use crate::control::{Answer, Human, Request};
+use crate::engine::cost::{Cost, Paid};
 use crate::engine::stack;
 use crate::engine::values::epow;
 use crate::engine::zones;
@@ -545,8 +546,8 @@ fn card_usable(g: &Game, q: PlayerId, c: CardId, zone: Zone) -> bool {
         // (a counterspell from the graveyard: `gy_counters` above)
         Zone::Gy if counter => false,
         Zone::Gy => {
-            let priced = legal::gy_mode(g, q, c)
-                .is_some_and(|(_, gn, pips)| ready("gy") && mana::could_pay_card(g, q, c, gn, &pips));
+            let priced =
+                legal::gy_mode(g, q, c).is_some_and(|(_, cost)| ready("gy") && mana::could_pay_card(g, q, c, &cost));
             (priced && legal::check_cast_gy_unpriced(g, q, c).is_none())
                 || (legal::instant_speed(g, q, c) && hook_ready(g, q, c, super::alt::gy_hook, super::alt::gy_alts))
         }
@@ -570,14 +571,8 @@ fn card_usable(g: &Game, q: PlayerId, c: CardId, zone: Zone) -> bool {
                 && tax_reachable(g, q, c)
         }
         Zone::Exile => ready("exile") && tax_reachable(g, q, c),
-        Zone::Warp => {
-            let (gn, pips) = legal::base_cost(g, q, c);
-            ready("exile") && mana::could_pay_card(g, q, c, gn, &pips)
-        }
-        Zone::Cmd => {
-            let (gn, pips) = legal::base_cost(g, q, c);
-            ready("cmd") && mana::could_pay_card(g, q, c, gn, &pips)
-        }
+        Zone::Warp => ready("exile") && mana::could_pay_card(g, q, c, &legal::base_cost(g, q, c)),
+        Zone::Cmd => ready("cmd") && mana::could_pay_card(g, q, c, &legal::base_cost(g, q, c)),
     }
 }
 
@@ -618,8 +613,8 @@ fn cast_usable(g: &Game, q: PlayerId, c: CardId) -> bool {
         return can_redirect_now(g, q, c);
     }
     if matches!(&*d.name, super::redirect::REDIRECT_LIGHTNING | super::redirect::BOLT_BEND) {
-        let (gn, pips) = legal::base_cost(g, q, c);
-        return !super::redirect::bend_items(g).is_empty() && mana::could_pay_card(g, q, c, gn, &pips);
+        let cost = legal::base_cost(g, q, c);
+        return !super::redirect::bend_items(g).is_empty() && mana::could_pay_card(g, q, c, &cost);
     }
     if d.land {
         return false;
@@ -682,8 +677,7 @@ pub(super) fn can_counter_now(g: &Game, q: PlayerId, c: CardId) -> bool {
                 if legal::counter_barred(g, q, c, s, Some(it)).is_some() {
                     return false;
                 }
-                let (gn, pips) = stack::counter_cost(g, c, Some(s), Some(q));
-                mana::could_pay_card(g, q, c, gn, &pips)
+                mana::could_pay_card(g, q, c, &stack::counter_cost(g, c, Some(s), Some(q)))
                     || (!mana_only && stack::counter_alt_open(g, q, c, Some(s)).is_some() && tax_reachable(g, q, c))
             })
     })
@@ -706,20 +700,20 @@ fn can_redirect_now(g: &Game, q: PlayerId, c: CardId) -> bool {
     if !g.stack.iter().any(target) || super::modes::may_cast(g, q, c).is_some() {
         return false;
     }
-    let (gn, pips) = legal::base_cost(g, q, c);
-    mana::could_pay_card(g, q, c, gn, &pips) || (engine::altcost::open(g, q, c, None) && alt_reachable(g, q, c))
+    mana::could_pay_card(g, q, c, &legal::base_cost(g, q, c))
+        || (engine::altcost::open(g, q, c, None) && alt_reachable(g, q, c))
 }
 
-/// could q come up with the mana c's alternative cost asks, taxes and all (`altcost::price`)
+/// could q come up with the mana c's alternative cost asks, taxes and all (`altcost::total`)
 fn alt_reachable(g: &Game, q: PlayerId, c: CardId) -> bool {
-    let (gn, pips) = engine::altcost::price(g, q, c);
-    (gn == 0 && pips.is_empty()) || mana::could_pay_card(g, q, c, gn, &pips)
+    let cost = engine::altcost::total(g, q, c);
+    cost.total() == 0 || mana::could_pay_card(g, q, c, &cost)
 }
 
 /// could q come up with the taxes on casting c for no mana of its own
 fn tax_reachable(g: &Game, q: PlayerId, c: CardId) -> bool {
-    let t = engine::altcost::tax(g, q, c);
-    t == 0 || mana::could_pay_card(g, q, c, t, "")
+    let tax = engine::mana::cost_of_free(g, q, c); // (`altcost::tax`, as a total)
+    tax.total() == 0 || mana::could_pay_card(g, q, c, &tax)
 }
 
 /// could q pay for the instant or flash spell c (not a counterspell or a modal card) some way: its mana with the taxes,
@@ -730,25 +724,21 @@ fn spell_payable(g: &Game, q: PlayerId, c: CardId) -> bool {
     if &*d.name == "Solitude" && crate::impls::rules2::evoke_ready(g, q, c) {
         return tax_reachable(g, q, c);
     }
-    let (mut gn, pips) = legal::base_cost(g, q, c);
     if &*d.name == super::protect::NOTW {
         // {7} less against a spell aimed at a creature of theirs with power 7 or more
-        return super::protect::notw_items(g, q)
-            .into_iter()
-            .any(|(id, _, t)| mana::could_pay_card(g, q, c, super::protect::notw_cost(g, id, t), ""));
+        return super::protect::notw_items(g, q).into_iter().any(|(id, _, t)| {
+            let cost = engine::mana::named_cost(g, q, c, super::protect::notw_cost(g, id, t), "");
+            mana::could_pay_card(g, q, c, &cost)
+        });
     }
-    if &*d.name == "Return the Favor" {
-        gn += 1; // spree: a mode costs {1}
-    }
-    if mana::could_pay_card(g, q, c, gn, &pips) {
+    let mode = u32::from(&*d.name == "Return the Favor"); // spree: a mode costs {1}
+    let cost = legal::base_cost_with(g, q, c, mode, "");
+    if mana::could_pay_card(g, q, c, &cost) {
         return true;
     }
     // a symbol 2 life may pay ({U/P}, a {B} under K'rrik, Defiler of Dreams): every mix of mana and life
-    let phy = legal::life_symbols(g, q, c, &pips);
-    if engine::mana::symbol_payments(g, q, c, gn, &pips, &phy, 0)
-        .iter()
-        .any(|w| mana::could_pay_card(g, q, c, w.generic, &w.pips))
-    {
+    let phy = legal::life_symbols(g, q, c, cost.pips());
+    if engine::mana::symbol_payments(g, q, c, &cost, &phy, 0).iter().any(|w| mana::could_pay_card(g, q, c, &w.cost)) {
         return true;
     }
     if d.tag(Tag::Snuff) {
@@ -763,8 +753,7 @@ fn confluence_ready(g: &Game, q: PlayerId, c: CardId) -> bool {
     if g.db.get(c).name.as_ref() != super::confluence::NAME || super::modes::may_cast(g, q, c).is_some() {
         return false;
     }
-    let (gn, pips) = legal::base_cost(g, q, c);
-    mana::could_pay_card(g, q, c, gn, &pips)
+    mana::could_pay_card(g, q, c, &legal::base_cost(g, q, c))
 }
 
 /// q (the person) has priority in response to something (a spell on the stack, attackers, the end of a turn). They
@@ -1108,7 +1097,7 @@ pub fn cast_counterspell_free(g: &mut Game, q: PlayerId, c: CardId) -> Res<Optio
     if !stack::additional_counter_cost_ok(g, q, c) {
         return Ok(Some(format!("{} couldn't be cast.", card_name(g, c))));
     }
-    if !engine::altcost::pay_tax(g, q, c)? {
+    if !engine::altcost::pay_tax(g, q, c)?.ok() {
         return Ok(Some(format!("Can't pay the extra cost of casting {}.", card_name(g, c))));
     }
     g.player_mut(owner).exile.take(c);
@@ -1151,10 +1140,7 @@ fn shoal_x(g: &mut Game, q: PlayerId, c: CardId, spell: CardId) -> Res<Result<Op
     if card_name(g, c) != "Disrupting Shoal" {
         return Ok(Ok(None));
     }
-    let price = |g: &Game| {
-        let (gn, pips) = stack::counter_cost(g, c, Some(spell), Some(q));
-        mana::card_cost_problem(g, q, c, gn, &pips)
-    };
+    let price = |g: &Game| mana::card_cost_problem(g, q, c, &stack::counter_cost(g, c, Some(spell), Some(q)));
     let pitch = stack::counter_alt_label(g, q, c, Some(spell)).is_some();
     let matching = crate::impls::t6_counters::shoal_pitch(g, q, c, stack::stack_mv(g, spell)).is_some();
     // (under Void Winnower the spell's own mana value may be an X the Shoal can't have)
@@ -1206,26 +1192,45 @@ fn cast_counterspell_at(
     // --- gycast P2c: the permission the card is cast under is fixed before the costs are paid (CR 601.2a): a cost that changes
     // the graveyard (Louisoix's Sacrifice) can't take it away
     let gp = if g.player(q).hand.contains(&c) { None } else { engine::gycast::counter_permission(g, q, c) };
-    let (mut gn, mut pips) = stack::aimed_at(g, id, x, |g| stack::counter_cost(g, c, Some(spell), Some(q)));
+    let mut cost = stack::aimed_at(g, id, x, |g| stack::counter_cost(g, c, Some(spell), Some(q)));
     // --- gycast P2c: under a flashback mark only the mana cost
     let mana_only = !g.player(q).hand.contains(&c)
         && engine::gycast::counter_permission(g, q, c).as_ref().is_some_and(engine::gycast::counter_mana_only);
     let alt =
         if mana_only { None } else { stack::aimed_at(g, id, x, |g| stack::counter_alt_label(g, q, c, Some(spell))) };
+    // "sacrifice a legendary creature or pay {2}" (Louisoix's Sacrifice): the person's choice, before anything is paid
+    let mut given = None;
+    if let Some(less) = stack::aimed_at(g, id, x, |g| legal::sacrificed_instead(g, q, c))
+        && let Some((what, n)) = cast::sac_or_pay(g, c)
+    {
+        let cands = cast::person_sacrifices(g, q, &what).0;
+        let mut labels: Vec<String> = cands.iter().map(|&m| legal::describe_target(g, q, Target::Perm(m))).collect();
+        if mana::card_cost_problem(g, q, c, &cost).is_none() {
+            labels.push(format!("pay {{{n}}} more"));
+        }
+        let prompt = format!("{}: sacrifice which {what}, or pay {{{n}}}?", card_name(g, c));
+        let Some(k) = choices::choose(g, q, "choose", &prompt, &labels, Some("cancel"), None)? else {
+            return Ok(Some("Cancelled.".into()));
+        };
+        if let Some(&m) = cands.get(k) {
+            given = Some(m);
+            cost = less;
+        }
+    }
     // Mental Misstep's alternative is itself the 2 life for its symbol; on any other price a symbol may take life
     let misstep = alt.is_some() && g.db.get(c).tag(Tag::Misstep);
     // Disrupting Shoal's mana way has X = the one chosen, else the spell's mana value: under Void Winnower only an odd one
     let barred = card_name(g, c) == "Disrupting Shoal"
         && !winnower_x_ok(g, q, c, x.unwrap_or_else(|| stack::stack_mv(g, spell) as i32));
-    let ways = if misstep || barred { vec![] } else { legal::payment_ways(g, q, c, gn, &pips, 0) };
-    let can_mana = if misstep { mana::card_cost_problem(g, q, c, gn, &pips).is_none() } else { !ways.is_empty() };
+    let ways = if misstep || barred { vec![] } else { legal::payment_ways(g, q, c, &cost, 0) };
+    let can_mana = if misstep { mana::card_cost_problem(g, q, c, &cost).is_none() } else { !ways.is_empty() };
     // with both open, the person chooses (Force of Will: pay {3}{U}{U} or pitch a blue card). Pact of Negation's {0} is
     // its mana cost and the upkeep payment part of its effect: no choice
     let pact = g.db.get(c).tag(Tag::Pact);
     let use_alt = match (&alt, can_mana) {
         (Some(_), true) if pact => true,
         (Some(a), true) => {
-            let labels = vec![format!("pay {}", mana::cost_text(gn, &pips)), a.clone()];
+            let labels = vec![format!("pay {}", mana::cost_text(cost.generic(), cost.pips())), a.clone()];
             let prompt = format!("{}: how do you pay?", card_name(g, c));
             let Some(k) = choices::choose(g, q, "choose", &prompt, &labels, Some("cancel"), None)? else {
                 return Ok(Some("Cancelled.".into()));
@@ -1249,7 +1254,7 @@ fn cast_counterspell_at(
             let why = if barred {
                 "Void Winnower: your spells can't have an even mana value.".into()
             } else {
-                mana::card_cost_problem(g, q, c, gn, &pips).unwrap_or_default()
+                mana::card_cost_problem(g, q, c, &cost).unwrap_or_default()
             };
             return Ok(Some(format!("Can't cast {}. {why}", card_name(g, c))));
         }
@@ -1257,12 +1262,12 @@ fn cast_counterspell_at(
     // the price's symbols: each with its mana or 2 life, as the person chooses
     let mut life = 0;
     if !use_alt && !ways.is_empty() {
-        let phy = legal::life_symbols(g, q, c, &pips);
-        let Some(k) = mana::ask_way(g, q, &card_name(g, c), &phy, &pips, &ways)? else {
+        let phy = legal::life_symbols(g, q, c, cost.pips());
+        let listed: Vec<(i32, &str)> = ways.iter().map(|w| (w.life, w.cost.pips())).collect();
+        let Some(k) = mana::ask_way(g, q, &card_name(g, c), &phy, cost.pips(), &listed)? else {
             return Ok(Some("Cancelled.".into()));
         };
-        gn = engine::mana::symbol_generic(g, q, c, gn, &pips, &ways[k].1);
-        (life, pips) = ways[k].clone();
+        (life, cost) = (ways[k].life, ways[k].cost.clone());
     }
     // --- gycast P2c: a trigger the payment causes (a pitch's life) waits for the spell to be on the stack (`stack::paying`)
     let mark = g.trig_queue.len();
@@ -1279,7 +1284,7 @@ fn cast_counterspell_at(
             x = pitched;
         } else {
             let prev = g.player_mut(q).pool.spending.replace(Spending::Card(c));
-            let why = mana::pay_card_from_pool(g, q, c, gn, &pips);
+            let why = mana::pay_card_from_pool(g, q, c, &cost);
             g.player_mut(q).pool.spending = prev;
             if let Some(why) = why {
                 return Ok(Some(why));
@@ -1294,6 +1299,13 @@ fn cast_counterspell_at(
         engine::stack::flush_if_idle(g)?;
         return Ok(Some(why));
     }
+    if let Some(m) = given {
+        // after the mana (601.2g, h): the legend may have made it
+        crate::glog!(g, "    {} sacrifices {} to {}", name_of(g, q), perm_name(g, m), card_name(g, c));
+        let spent = cast::take_mana_record(g, q);
+        zones::die(g, m, "sac")?;
+        cast::put_mana_record(g, spent);
+    }
     if !stack::cast_counter_spell_paid(g, q, c, id, &also, x, gp, mark)? {
         engine::stack::flush_if_idle(g)?; // a trigger the payment queued is not left waiting
         return Ok(Some(format!("{} couldn't be cast.", card_name(g, c))));
@@ -1305,12 +1317,12 @@ fn cast_counterspell_at(
 /// person's choice; the other slots pay as the AI's do (Baleful Mastery's {1}{B} from the pool). False if not paid
 pub(super) fn pay_spell_alt(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
     if g.db.get(c).tag(Tag::Freecmd) && engine::values::commander_out(g, p) {
-        return engine::altcost::pay_tax(g, p, c);
+        return engine::altcost::pay_tax(g, p, c).map(Paid::ok);
     }
     if g.db.get(c).tag(Tag::Snuff) {
         // Snuff Out: 4 life with a Swamp (a person may pay it at 4 life or more); the cost increases still apply.
         // Nothing is paid unless the life can be (a locked life total loses none: the cast would be free)
-        if !legal::snuff_alt_open(g, p, c) || !engine::altcost::pay_tax(g, p, c)? {
+        if !legal::snuff_alt_open(g, p, c) || !engine::altcost::pay_tax(g, p, c)?.ok() {
             return Ok(false);
         }
         engine::life::lose_life(g, p, 4, Some(p), "life", None)?;
@@ -1326,7 +1338,7 @@ pub(super) fn pay_spell_alt(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
         let Some(k) = choices::choose(g, p, "target", prompt, &labels, Some("cancel"), None)? else {
             return Ok(false);
         };
-        if !engine::altcost::pay_tax(g, p, c)? {
+        if !engine::altcost::pay_tax(g, p, c)?.ok() {
             return Ok(false);
         }
         crate::glog!(g, "  {} sacrifices {} to cast {name}", name_of(g, p), labels[k]);
@@ -1337,7 +1349,7 @@ pub(super) fn pay_spell_alt(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
         let n = if name == "Commandeer" { 2 } else { 1 };
         let mut blues: Vec<CardId> =
             g.player(p).hand.iter().copied().filter(|&x| x != c && stack::blue_card(g, x)).collect();
-        if blues.len() < n || !engine::altcost::pay_tax(g, p, c)? {
+        if blues.len() < n || !engine::altcost::pay_tax(g, p, c)?.ok() {
             return Ok(false);
         }
         for _ in 0..n {
@@ -1351,7 +1363,7 @@ pub(super) fn pay_spell_alt(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
         }
         return Ok(true);
     }
-    engine::altcost::pay_alt(g, p, c, None)
+    engine::altcost::pay_alt(g, p, c, None).map(Paid::ok)
 }
 
 fn hand_card(g: &Game, p: PlayerId, act: &Value) -> Option<CardId> {
@@ -1529,6 +1541,11 @@ pub fn apply(g: &mut Game, p: PlayerId, act: &Value) -> Res<Option<String>> {
             // Mystic Confluence with nothing to counter: its other modes (an instant: any time you have priority)
             return super::confluence::cast_plain(g, p, c);
         }
+        if zone == "cmd"
+            && let Some(done) = crate::impls::t6_legends1::derevi_person(g, p, c)?
+        {
+            return Ok(done);
+        }
         if zone == "hand" && super::modes::handles(g, c) {
             return super::modes::play(g, p, c);
         }
@@ -1598,6 +1615,7 @@ pub fn abilities_of(g: &mut Game, p: PlayerId, m: PermId) -> Res<Vec<(String, Ab
         }
     }
     out.extend(cards::marvin_outlets(g, p, m).into_iter().map(|a| (a.label, AbilityKind::Extra(a.act))));
+    out.extend(cauldron_abilities(g, p, m, post)?);
     let marvin = perm_name(g, m) == crate::impls::newcards_b::MARVIN;
     if marvin {
         // --- model-gaps-a4: the creatures it borrows from that have a person path: the same questions, Marvin as the source
@@ -1627,7 +1645,60 @@ pub fn abilities_of(g: &mut Game, p: PlayerId, m: PermId) -> Res<Vec<(String, Ab
     Ok(out)
 }
 
+/// Agatha's Soul Cauldron: the activated abilities m gained from the exiled creature cards: each card's own practice
+/// entries, else its compiled abilities and card-code options
+fn cauldron_abilities(g: &mut Game, p: PlayerId, m: PermId, post: Option<bool>) -> Res<Vec<(String, AbilityKind)>> {
+    let mut out = vec![];
+    for cd in crate::impls::t6_legends1::donors(g, p, m) {
+        let name = g.db.get(cd).name.to_string();
+        // the person's entries are found by the card on the permanent: read them from a copy of the game where m is the
+        // exiled card (the entries act on m in the real game)
+        let mut view = g.clone();
+        view.perm_mut(m).cd = Some(cd);
+        view.perm_mut(m).name = intern(&name);
+        let mut own = abilities::permanent_abilities(&view, p, m);
+        own.extend(super::karn::perm_abilities(&view, p, m));
+        own.extend(super::cloud::perm_abilities(&view, p, m));
+        own.extend(cards::abilities(&view, p, m).unwrap_or_default());
+        let listed = !own.is_empty();
+        out.extend(own.into_iter().map(|a| (format!("{name} (Cauldron): {}", a.label), AbilityKind::Extra(a.act))));
+        if listed {
+            continue;
+        }
+        for (from, idx) in crate::dsl::borrowed_abilities(g, p, m) {
+            if from == cd {
+                let arg = crate::impls::partials::pack(cd.0 as u32, idx as u32);
+                let act = Action::Ability { src: m, f: crate::impls::t6_legends1::granted_go, arg };
+                let text = crate::dsl::ability_label(g, p, m, from, idx);
+                out.push((format!("{name} (Cauldron): {text}"), AbilityKind::Hook(act)));
+            }
+        }
+        if crate::impls::newcards_b::NOT_ACTIVATED.contains(&name.as_str()) {
+            continue;
+        }
+        if let Some(f) = g.registry.get(cd).and_then(|i| i.options) {
+            for o in f(g, m, p, post)? {
+                if let Some(a) = o.act {
+                    out.push((format!("{name} (Cauldron): {}", o.label), AbilityKind::Hook(a)));
+                }
+            }
+        }
+    }
+    Ok(out)
+}
+
+/// use an ability of your permanent m: its mana is paid as that permanent's (Agatha's Soul Cauldron)
 fn use_perm(g: &mut Game, p: PlayerId, m: PermId) -> Res<Option<String>> {
+    if !crate::impls::t6_legends1::wild_mana(g, p, m) {
+        return use_perm_inner(g, p, m);
+    }
+    let prev = g.player_mut(p).pool.spending.replace(Spending::Perm(m));
+    let r = use_perm_inner(g, p, m);
+    g.player_mut(p).pool.spending = prev;
+    r
+}
+
+fn use_perm_inner(g: &mut Game, p: PlayerId, m: PermId) -> Res<Option<String>> {
     let abil = abilities_of(g, p, m)?;
     let mname = perm_name(g, m);
     if abil.is_empty() {
@@ -1672,7 +1743,9 @@ fn perm_ability(
             if let Some(why) = legal::check_equip(g, p, m, t) {
                 return Ok(Some(why));
             }
-            mana::pay_from_pool(g, p, legal::equip_cost_to(g, p, m, t).unwrap_or(0), ""); // with the discounts
+            if let Some(why) = mana::pay_from_pool(g, p, legal::equip_cost_to(g, p, m, t).unwrap_or(0), "") {
+                return Ok(Some(why));
+            } // with the discounts
             crate::impls::cloud::note_equip(g, p); // Forge Anew: the first equip of the turn is spent
             crate::glog!(g, "  {} equips {} to {}", name_of(g, p), mname, perm_name(g, t));
             stack::equip_ability(g, p, m, t)?;
@@ -1803,23 +1876,18 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
     let d = g.db.get(c).clone();
     let cname = d.name.to_string();
     let me = name_of(g, p);
+    // the game before anything is paid: where the engine refuses the cast after all, it goes back to this
+    let start = g.clone();
     let mut zone = zone.to_string();
-    let (mut gn, mut pips) = legal::base_cost(g, p, c);
     let cit = zone == "citadel"; // Bolas's Citadel: life equal to mana value, no mana cost
     if cit {
         zone = "lib".into();
-        gn = 0;
-        pips = String::new();
     }
     // Dauthi Voidwalker's permission: cast from exile without paying its mana cost (the card leaves exile as it is cast)
     let exiled = zone == "ex";
     // a copy of a card (`cast_copy`): no mana cost either, and no card to move
     let copy = zone == "copy";
     let free = exiled || copy;
-    if free {
-        gn = 0;
-        pips = String::new();
-    }
     if exiled {
         zone = "lib".into();
     }
@@ -1829,28 +1897,46 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         zone = "lib".into();
     }
     let mut ctx = Ctx::default();
+    // "you may exile any number of white cards from your hand: {2} less for each" (March of Otherworldly Light)
+    let may_exile = d.abilities.iter().any(|a| {
+        matches!(a, crate::dsl::model::Ability::AdditionalCost { text } if text.contains("exile any number of white cards"))
+    });
+    let held: Vec<CardId> = if may_exile {
+        engine::values::hand_proper(g, p).into_iter().filter(|&y| y != c && g.db.get(y).colors.has('W')).collect()
+    } else {
+        vec![]
+    };
     // the price of this cast with `more` generic mana and `syms` of additional cost in its one total (CR 601.2f): the {X}
     // or kicker a target asks, the {X} the person chooses, kickers. Nothing is ever added to a price already worked out
     let from_gy = zone == "gy";
-    let price = move |g: &Game, more: u32, syms: &str| -> (u32, String) {
-        if cit || free {
-            let none = more == 0 && syms.is_empty();
-            return if none { (0, String::new()) } else { engine::mana::cost_of_alt(g, p, c, more, syms) };
+    // what the price is changed by after it is worked out: the {2} off for each white card exiled (March), and the
+    // cards a delve spell does not exile. With the alternative cost paid only the additional costs are left
+    let (less, plus, alt_paid) = (std::cell::Cell::new(0u32), std::cell::Cell::new(0u32), std::cell::Cell::new(false));
+    let price = |g: &Game, more: u32, syms: &str| -> Cost {
+        if alt_paid.get() {
+            return Cost::default().plus(more, syms); // the alternative cost is paid: what is added to it is left
         }
-        match from_gy.then(|| legal::gy_mode_with(g, p, c, more, syms)).flatten() {
-            Some((_, gn, pips)) => (gn, pips),
-            None => legal::base_cost_with(g, p, c, more, syms),
-        }
+        let cost = if cit || free {
+            // no mana cost, but the cost increases are still paid (CR 118.9d)
+            engine::mana::cost_of_alt(g, p, c, more, syms)
+        } else {
+            match from_gy.then(|| legal::gy_mode_with(g, p, c, more, syms)).flatten() {
+                Some((_, cost)) => cost,
+                None => legal::base_cost_with(g, p, c, more, syms),
+            }
+        };
+        // (a reduction of the generic part: never below a minimum total, CR 601.2f)
+        cost.reduced(less.get(), 0).plus(plus.get(), "")
     };
+    let mut cost = if cit || free { price(g, 0, "") } else { legal::base_cost(g, p, c) };
     let mut add: (u32, String) = (0, String::new()); // the additional cost chosen so far (paid with an alternative cost too)
     let mut gymode = None;
     let mut gyway: Option<engine::gycast::GyWay> = None; // --- gycast: the permission this graveyard cast uses
     if zone == "gy" {
-        let Some((kind, mg, mp)) = legal::gy_mode(g, p, c) else {
+        let Some((kind, gy_cost)) = legal::gy_mode(g, p, c) else {
             return Ok(Some(format!("You can't cast {cname} from your graveyard right now.")));
         };
-        gn = mg;
-        pips = mp;
+        cost = gy_cost;
         match kind {
             legal::GyKind::Yawg => {
                 if let Some(src) = legal::rivaz_source(g, p, c) {
@@ -1935,8 +2021,7 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
     if crate::impls::vivi_cards::asks(g, c) {
         let way = crate::impls::vivi_cards::Way {
             zone: intern(&zone),
-            gn,
-            pips: pips.clone(),
+            cost: cost.clone(),
             alt_ok,
             free: free || cit,
             gyway: gyway.clone(),
@@ -1945,17 +2030,20 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
             crate::impls::vivi_cards::Asked::Backed => return Ok(None),
             crate::impls::vivi_cards::Asked::Refused(why) => return Ok(Some(why)),
             crate::impls::vivi_cards::Asked::Go(pay) => {
-                (gn, pips) = (pay.gn, pay.pips.clone());
+                cost = pay.cost.clone();
                 asked = Some(pay);
             }
         }
     }
-    if d.tags.str(Tag::Wipe).is_some() && d.tags.has(Tag::Rem) && !cit && !free {
-        // overload (Cyclonic Rift, Vandalblast)
-        let (og, op) = crate::ai::decks::wipe_cost(g, p, c);
-        let over = format!("overloaded ({}): every one you don't control", mana::cost_text(og, &op));
+    let damn = cname == "Damn";
+    if (d.tags.str(Tag::Wipe).is_some() && d.tags.has(Tag::Rem) || damn) && !cit && !free {
+        // overload (Cyclonic Rift, Vandalblast, Damn)
+        let whole =
+            if damn { engine::mana::named_cost(g, p, c, 2, "WW") } else { crate::ai::decks::wipe_cost(g, p, c) };
+        let over =
+            format!("overloaded ({}): every one you don't control", mana::cost_text(whole.generic(), whole.pips()));
         let k = if legal::spell_targets(g, p, c).is_some_and(|t| !t.is_empty()) {
-            let one = format!("one target ({})", mana::cost_text(gn, &pips));
+            let one = format!("one target ({})", mana::cost_text(cost.generic(), cost.pips()));
             pick!(choices::choose(
                 g,
                 p,
@@ -1972,17 +2060,17 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
             1
         };
         if k == 1 {
-            if let Some(why) = mana::pay_card_from_pool(g, p, c, og, &op) {
+            if let Some(why) = mana::pay_card_from_pool(g, p, c, &whole) {
                 return Ok(Some(format!("Can't overload {cname}. {why}")));
             }
             crate::glog!(g, "  {me} casts {cname} overloaded");
-            engine::cast::cast_card(g, p, c, intern(&zone), Ctx::default())?;
+            engine::cast::cast_card(g, p, c, intern(&zone), Ctx { overload: damn, ..Ctx::default() })?;
             return Ok(None);
         }
     }
     if d.tags.has(Tag::Mastery) && !cit && !exiled {
         // Mizzix's Mastery: one target, or overloaded
-        let one = format!("one target ({})", mana::cost_text(gn, &pips));
+        let one = format!("one target ({})", mana::cost_text(cost.generic(), cost.pips()));
         let over = "overloaded ({5}{R}{R}{R}): every instant and sorcery card in your graveyard".to_string();
         // (a copy already costs nothing: it cannot be cast for another cost, CR 118.9)
         let k = if copy {
@@ -1999,12 +2087,25 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
             )?)
         };
         if k == 1 {
-            gn = 5;
-            pips = "RRR".into();
+            cost = engine::mana::named_cost(g, p, c, 5, "RRR"); // the overload cost, with every increase
             ctx.overload = true;
         } else {
             let Some(pick) = cards::mastery_target(g, p, c)? else { return Ok(None) };
             ctx.mastery_pick = Some(pick);
+        }
+    }
+    // split cards (CR 709): which half, or both fused, and its targets; the cost is that of what is cast
+    let split = !crate::impls::split::ways(g, c).is_empty();
+    if split {
+        let no_cost = cit || free; // no mana cost: only the cost increases already in the price
+        let pays = |g: &Game, half: &Cost| no_cost || mana::card_cost_problem(g, p, c, half).is_none();
+        let open = crate::impls::split::open(g, p, c, &pays);
+        if open.is_empty() {
+            return Ok(Some(format!("{cname}: no half of it has both a target and its mana.")));
+        }
+        let Some(half) = crate::impls::split::choose(g, p, c, &open, &mut ctx)? else { return Ok(None) };
+        if !no_cost {
+            cost = half;
         }
     }
     match cards::cast_target(g, p, c)? {
@@ -2024,7 +2125,7 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
     // X or the kicks: after it, `cast::announce`)
     let slotted = crate::impls::slotted::has(g, c) && cname != super::confluence::NAME;
     if slotted {
-        if let Some(why) = crate::impls::slotted::cant_cast(g, p, c) {
+        if let Some(why) = crate::impls::slotted::cant_cast(g, p, c).filter(|_| !split) {
             return Ok(Some(why));
         }
         if !crate::impls::slotted::ask_modes(g, p, c, &mut ctx, true)? {
@@ -2065,7 +2166,7 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         || (gyway.is_none() && d.xcount > 0 && engine::mana::x_free(g, p, c));
     // (card code's spells, modes and the ability language's targets were asked above)
     let own = slotted || modes.is_some() || slot.is_some();
-    let aim = if asked.is_none() && !own { choices::cast_aim(g, p, c, &mut ctx)? } else { None };
+    let aim = if asked.is_none() && !own && !split { choices::cast_aim(g, p, c, &mut ctx)? } else { None };
     if let Some(mut tgts) = aim {
         if x_locked {
             tgts.retain(|x| !matches!(x, Target::Perm(m) if !engine::removal::x_allows(g, c, 0, *m)));
@@ -2082,10 +2183,19 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         let x = tgts[k];
         add = legal::target_extra_cost(g, p, c, x);
         if add != (0, String::new()) {
-            (gn, pips) = price(g, add.0, &add.1);
+            cost = price(g, add.0, &add.1);
         }
-        if legal::payment_ways(g, p, c, gn, &pips, 0).is_empty()
-            && let Some(why) = mana::card_cost_problem(g, p, c, gn, &pips)
+        // (the white cards that may be exiled, asked below, can still make this target payable)
+        let cheapest = if held.is_empty() {
+            cost.clone()
+        } else {
+            less.set(2 * held.len() as u32);
+            let cheapest = price(g, add.0, &add.1);
+            less.set(0);
+            cheapest
+        };
+        if legal::payment_ways(g, p, c, &cheapest, 0).is_empty()
+            && let Some(why) = mana::card_cost_problem(g, p, c, &cheapest)
             && !(alt_ok && legal::spell_alt_label(g, p, c).is_some())
         {
             return Ok(Some(format!("Can't cast {cname} on that target. {why}")));
@@ -2101,6 +2211,38 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         }
     }
     // a card with its own resolve code and no Rem tag: what the person must choose (target, mode, cost ...)
+    if crate::impls::partials::is_delve_card(&cname) {
+        // delve: the price has the whole graveyard taken off; the person says how many cards they exile
+        let priced = if cit || free { 0 } else { crate::impls::partials::delve_count(g, p, c) as u32 };
+        // (escape's three cards cannot also pay delve)
+        let max = priced.saturating_sub(if gymode == Some(legal::GyKind::Escape) { 3 } else { 0 });
+        let payable = |&n: &u32| {
+            let left = cost.plus(priced - n, "");
+            mana::pool_can_pay(g, p, left.generic(), left.pips())
+        };
+        let counts: Vec<u32> = (0..=max).rev().filter(payable).collect();
+        if counts.is_empty() {
+            return Ok(Some("Your pool and graveyard cannot pay for delve.".into()));
+        }
+        let labels: Vec<String> = counts.iter().map(|n| format!("exile {n} cards for delve")).collect();
+        let k = if counts.len() > 1 {
+            pick!(choices::choose(
+                g,
+                p,
+                "choose",
+                &format!("{cname}: how many cards for delve?"),
+                &labels,
+                Some("cancel"),
+                None
+            )?)
+        } else {
+            0
+        };
+        let n = counts[k];
+        plus.set(priced - n); // what is not exiled is paid with mana
+        cost = price(g, add.0, &add.1);
+        ctx.delved = Some(n);
+    }
     let pre = if asked.is_some() { specs::Pre::Ok(Default::default()) } else { specs::choose_pre(g, p, c, &mut ctx)? };
     let spec_costs = match pre {
         specs::Pre::Cancel => return Ok(None),
@@ -2125,7 +2267,7 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         let besides = gyway.as_ref().map_or(0, |w| w.life);
         let top = (0..=(g.player(p).life - 1).min(20).max(0))
             .rev()
-            .find(|&x| !legal::payment_ways(g, p, c, gn, &pips, besides + x).is_empty())
+            .find(|&x| !legal::payment_ways(g, p, c, &cost, besides + x).is_empty())
             .unwrap_or(0);
         let labels: Vec<String> = (0..=top).map(|x| format!("X = {x}")).collect();
         let prompt = format!("{cname}: choose X (you pay X life; creatures with toughness X or less die)");
@@ -2141,29 +2283,94 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         let k = pick!(choices::choose(g, p, "target", &prompt, &labels, Some("cancel"), None)?);
         ctx.victim = Some(ps[k]);
     }
-    let mut discard_cost = false;
-    if cname == "Bitter Triumph" {
-        // additional cost: discard a card, or pay 3 life
-        let others = engine::values::hand_proper(g, p).iter().any(|&x| x != c);
-        let mut labels = vec![];
-        if engine::mana::can_pay_life(g, p, 3) {
-            labels.push("pay 3 life".to_string());
-        }
-        if others {
-            labels.push("discard a card".into());
-        }
-        if labels.is_empty() {
-            return Ok(Some(format!("Can't cast {cname}: you can't pay 3 life and have no card to discard.")));
-        }
-        let prompt = format!("{cname}: pay its extra cost how?");
-        let k = pick!(choices::choose(g, p, "choose", &prompt, &labels, Some("cancel"), None)?);
-        discard_cost = labels[k] == "discard a card";
-    }
     let mut fodder = None;
+    let mut treasure_fodder = false;
+    // "... sacrifice a (creature) or pay {n}" (Lash of the Balrog, Louisoix's Sacrifice): which
+    let mut or_pay = 0;
+    if let Some((what, n)) = cast::sac_or_pay(g, c) {
+        let (cands, treasure) = cast::person_sacrifices(g, p, &what); // the commander too
+        let mut labels: Vec<String> = cands.iter().map(|&m| legal::describe_target(g, p, Target::Perm(m))).collect();
+        if treasure {
+            labels.push("a Treasure token".into());
+        }
+        labels.push(format!("pay {{{n}}} more"));
+        let prompt = format!("{cname}: sacrifice which {what}, or pay {{{n}}}?");
+        let k = match cands.len() + usize::from(treasure) {
+            0 => 0,
+            _ => pick!(choices::choose(g, p, "choose", &prompt, &labels, Some("cancel"), None)?),
+        };
+        match cands.get(k) {
+            Some(&m) => fodder = Some(m),
+            None if treasure && k == cands.len() => treasure_fodder = true,
+            None => or_pay = n,
+        }
+        if or_pay > 0 {
+            add.0 += or_pay;
+            cost = price(g, add.0, &add.1);
+            if let Some(why) = mana::card_cost_problem(g, p, c, &cost) {
+                return Ok(Some(format!("Can't cast {cname}. {why}{}", legal::cost_changers(g, p, c))));
+            }
+        }
+    }
+    // "sacrifice X creatures: destroy X target creatures" (Eliminate the Competition): X, the targets, the creatures
+    if cname == "Eliminate the Competition" {
+        let mut targets = crate::engine::removal::legal_targets(g, p, "destroy", "c", false, Some(c));
+        let mine: Vec<PermId> = cast::person_sacrifices(g, p, "creature").0;
+        let top = mine.len().min(targets.len());
+        let labels: Vec<String> = (0..=top).map(|x| format!("X = {x}")).collect();
+        let prompt = format!("{cname}: choose X (sacrifice X creatures to destroy X creatures)");
+        let x = pick!(choices::choose(g, p, "choose", &prompt, &labels, Some("cancel"), None)?);
+        for i in 0..x {
+            let l: Vec<String> = targets.iter().map(|&m| legal::describe_target(g, p, Target::Perm(m))).collect();
+            let prompt = format!("{cname}: target creature {} of {x}", i + 1);
+            let k = pick!(choices::choose(g, p, "target", &prompt, &l, Some("cancel"), None)?);
+            ctx.perms.push(targets.remove(k));
+        }
+        ctx.x = x as i32;
+    }
+    // March: how many of those white cards are exiled
+    let mut whites: Vec<CardId> = vec![];
+    if !held.is_empty() {
+        let labels: Vec<String> = (0..=held.len()).map(|k| format!("exile {k}")).collect();
+        let prompt = format!("{cname}: exile how many white cards from your hand ({{2}} less for each)?");
+        let k = pick!(choices::choose(g, p, "choose", &prompt, &labels, Some("cancel"), None)?);
+        let prompt = format!("{cname}: exile a white card from your hand");
+        whites = choices::pick_cards(g, p, &held, k, &prompt, "choose")?;
+        less.set(2 * k as u32);
+        cost = price(g, add.0, &add.1);
+    }
+    // Corpse Dance's buyback {2}
+    if cname == "Corpse Dance" && mana::card_cost_problem(g, p, c, &price(g, add.0 + 2, &add.1)).is_none() {
+        let labels = vec!["no buyback".to_string(), "buyback {2}: it goes back to your hand".to_string()];
+        let prompt = format!("{cname}: pay the buyback?");
+        if pick!(choices::choose(g, p, "choose", &prompt, &labels, Some("cancel"), None)?) == 1 {
+            add.0 += 2;
+            cost = price(g, add.0, &add.1);
+            ctx.mode = Some(intern("buyback"));
+        }
+    }
+    // squad {1}{G} (Galadhrim Brigade) and multikicker {1}{G} (Joraga Warcaller): how many times
+    if crate::impls::t3_marwyn::has_squad_or_multikicker(&cname) {
+        let at = |g: &Game, k: u32| price(g, add.0 + k, &format!("{}{}", add.1, "G".repeat(k as usize)));
+        let mut top = 0;
+        while top < 20 && mana::card_cost_problem(g, p, c, &at(g, top + 1)).is_none() {
+            top += 1;
+        }
+        if top > 0 {
+            let labels: Vec<String> = (0..=top).map(|k| format!("{k} times")).collect();
+            let prompt = format!("{cname}: pay {{1}}{{G}} how many times?");
+            let k = pick!(choices::choose(g, p, "choose", &prompt, &labels, Some("cancel"), None)?) as u32;
+            if k > 0 {
+                add.0 += k;
+                add.1.push_str(&"G".repeat(k as usize));
+                cost = price(g, add.0, &add.1);
+                ctx.kicks = k;
+            }
+        }
+    }
     if d.tags.has(Tag::Needsac) {
         // Diabolic Intent: sacrifice a creature as you cast it
-        let cre: Vec<PermId> =
-            g.player(p).perms.iter().copied().filter(|&m| g.is_creature(m) && !g.perm(m).phased).collect();
+        let cre = cast::person_sacrifices(g, p, "creature").0;
         if cre.is_empty() {
             return Ok(Some(format!("{cname} needs a creature to sacrifice as you cast it, and you control none.")));
         }
@@ -2172,7 +2379,7 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         let k = pick!(choices::choose(g, p, "choose", &prompt, &labels, Some("cancel"), None)?);
         fodder = Some(cre[k]);
     }
-    if d.has_dsl() && !cast::additional_cost(g, p, c, true)? {
+    if cast::has_compiled_cost(g, c) && !cast::additional_cost(g, p, c, true)? {
         return Ok(Some(format!("You can't pay {cname}'s additional cost.")));
     }
     // an alternative cost instead of the mana cost (Snapback's blue card, Baleful Mastery's {1}{B}, Deadly Rollick free
@@ -2182,9 +2389,9 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         && let Some(label) = legal::spell_alt_label(g, p, c)
     {
         // (with K'rrik out a {B} can be paid with 2 life, so the mana way is open without black mana: Snuff Out)
-        let mana_way = !legal::payment_ways(g, p, c, gn, &pips, 0).is_empty();
+        let mana_way = !legal::payment_ways(g, p, c, &cost, 0).is_empty();
         let use_alt = if mana_way {
-            let labels = vec![format!("pay {}", mana::cost_text(gn, &pips)), label];
+            let labels = vec![format!("pay {}", mana::cost_text(cost.generic(), cost.pips())), label];
             pick!(choices::choose(g, p, "choose", &format!("{cname}: how do you pay?"), &labels, Some("cancel"), None)?)
                 == 1
         } else if legal::alt_takes_life(g, p, c) {
@@ -2198,13 +2405,15 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
             true
         };
         if use_alt {
-            if let Some(why) = mana::card_cost_problem(g, p, c, add.0, &add.1) {
+            if let Some(why) = mana::card_extra_problem(g, p, c, &Cost::default().plus(add.0, &add.1)) {
                 return Ok(Some(format!("Can't cast {cname} on that target. {why}")));
             }
+            cast::clear_mana_record(g);
             if !pay_spell_alt(g, p, c)? {
                 return Ok(Some(format!("Can't pay {cname}'s alternative cost.")));
             }
-            (gn, pips) = add.clone(); // an additional cost is still paid
+            alt_paid.set(true);
+            cost = price(g, add.0, &add.1); // an additional cost is still paid
         }
     }
     // X and the kickers are chosen before anything is paid, and the whole price is paid at once (601.2b, 601.2f)
@@ -2223,19 +2432,23 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
     let besides = gyway.as_ref().map_or(0, |w| w.life)
         + flashback_life.map_or(0, |n| n as i32)
         + ctx.deluge_x.unwrap_or(0)
-        + if cname == "Bitter Triumph" && !discard_cost { 3 } else { 0 }
+        // Bitter Triumph with no card to discard: its 3 life is part of the cost, whatever is chosen
+        + if cname == "Bitter Triumph" && !engine::values::hand_proper(g, p).iter().any(|&x| x != c) { 3 } else { 0 }
         + if cit { d.cmc as i32 } else { 0 };
+    let x_locked = x_locked || alt_paid.get();
     let mut priced = specs::Price { at: &price, add: add.clone(), x_locked, x_cap, life: besides };
     if d.tags.has(Tag::Crackle) && !x_locked {
         // {X}{X}{X}{R}{R}: 5X damage to each of up to X targets
         let top = priced.most(g, p, c, 3, x_cap);
         let labels: Vec<String> = (0..=top).map(|x| format!("X = {x}")).collect();
         let prompt = format!("{cname}: choose X (it costs {{X}}{{X}}{{X}} more; 5X damage to each of up to X targets)");
-        let k = choices::choose(g, p, "choose", &prompt, &labels, None, None)?.unwrap_or(0) as u32;
+        let k = pick!(choices::choose(g, p, "choose", &prompt, &labels, Some("cancel"), None)?) as u32;
         priced.add.0 += 3 * k;
         ctx.x = k as i32;
     }
-    specs::choose_post(g, p, c, &mut ctx, &mut priced)?;
+    if !specs::choose_post(g, p, c, &mut ctx, &mut priced)? {
+        return Ok(None);
+    }
     // every {X} in the cost costs X ({X}{X}: 2X each)
     let per = d.xcount.max(1);
     let mut x_asked = None;
@@ -2260,7 +2473,7 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
             let labels: Vec<String> = xs.iter().map(|x| format!("X = {}", least + x)).collect();
             let each = if per > 1 { format!(", {per} mana for each") } else { String::new() };
             let prompt = format!("{cname}: choose X (paid from what is left in your pool{each})");
-            xs[choices::choose(g, p, "choose", &prompt, &labels, None, None)?.unwrap_or(0)]
+            xs[pick!(choices::choose(g, p, "choose", &prompt, &labels, Some("cancel"), None)?)]
         } else {
             0
         };
@@ -2270,31 +2483,35 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
     }
     if priced.add != add {
         add = priced.add;
-        (gn, pips) = price(g, add.0, &add.1);
+        cost = price(g, add.0, &add.1);
     }
     let mut life = 0;
     // (the symbols of the price as it now stands: none after Snuff Out's 4 life, and only an additional cost's on a free
     // cast)
-    let phy = legal::life_symbols(g, p, c, &pips);
+    let phy = legal::life_symbols(g, p, c, cost.pips());
     if !phy.is_empty() {
         // {B/P}: its colour, or 2 life (your choice)
         // (a way the other costs' life leaves short is still offered, and refused below with what it all comes to)
-        let ways = legal::payment_ways(g, p, c, gn, &pips, 0);
+        let ways = legal::payment_ways(g, p, c, &cost, 0);
         if ways.is_empty() {
-            let why = mana::card_cost_problem(g, p, c, gn, &pips).unwrap_or_default();
+            let why = match alt_paid.get() {
+                true => mana::card_extra_problem(g, p, c, &cost),
+                false => mana::card_cost_problem(g, p, c, &cost),
+            }
+            .unwrap_or_default();
             return Ok(Some(format!(
                 "Can't cast {cname}. {why} Its Phyrexian mana can be paid with 2 life each instead."
             )));
         }
         // (what the other costs' life already rules out is not asked: it is refused below)
-        let k = if engine::mana::can_pay_life(g, p, ways[0].0 + besides) {
-            pick!(mana::ask_way(g, p, &cname, &phy, &pips, &ways)?)
+        let listed: Vec<(i32, &str)> = ways.iter().map(|w| (w.life, w.cost.pips())).collect();
+        let k = if engine::mana::can_pay_life(g, p, ways[0].life + besides) {
+            pick!(mana::ask_way(g, p, &cname, &phy, cost.pips(), &listed)?)
         } else {
             0
         };
-        life = ways[k].0;
-        gn = engine::mana::symbol_generic(g, p, c, gn, &pips, &ways[k].1);
-        pips = ways[k].1.clone();
+        life = ways[k].life;
+        cost = ways[k].cost.clone();
     }
     if let Some(w) = &gyway
         && w.life > 0
@@ -2315,30 +2532,54 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
             life + besides
         )));
     }
-    if d.has_dsl() {
-        // the additional cost (Natural Order's sacrifice, Seize the Spoils' discard) is paid before the mana (601.2h:
-        // in any order), so the person can still back out of it with nothing paid
-        if let Some(why) = mana::card_cost_problem(g, p, c, gn, &pips) {
+    // the additional cost (Natural Order's sacrifice, Seize the Spoils' discard) is paid before the mana (601.2h: in any
+    // order), so the mana is checked first: the person can still back out with nothing paid
+    if d.has_dsl() && !asked.as_ref().is_some_and(|a| a.alt) {
+        let problem = match alt_paid.get() {
+            true => mana::card_extra_problem(g, p, c, &cost),
+            false => mana::card_cost_problem(g, p, c, &cost),
+        };
+        if let Some(why) = problem {
             return Ok(Some(format!("Can't cast {cname}. {why}{}", legal::cost_changers(g, p, c))));
         }
-        if !cast::additional_cost(g, p, c, false)? {
-            return Ok(None); // cancelled
-        }
+    }
+    // the Citadel card is still on top: asked before anything is paid
+    if cit && g.player(p).library.last() != Some(&c) {
+        return Ok(Some("The top card of your library has changed.".into()));
     }
     // a lock judges the half that was chosen (Invent, Tear), before anything is paid
     let spell = crate::impls::faces::cast_as(g, c, &ctx);
     if spell != c && engine::cast::forbidden(g, p, c, spell, &zone) {
         return Ok(Some(format!("Something on the battlefield stops you casting {} right now.", card_name(g, spell))));
     }
-    // convoke: the chosen creatures are tapped with the payment, and untapped again if it fails
-    let tap = asked.as_ref().map(|a| a.tap.clone()).unwrap_or_default();
-    crate::impls::vivi_cards::set_tapped(g, &tap, true);
-    if asked.as_ref().is_some_and(|a| a.alt) {
+    // the additional cost (a sacrifice, a discard) is paid once every choice is made, so that backing out of one of
+    // them (X) leaves nothing paid; it is paid before the mana (601.2h: in any order)
+    if cast::has_compiled_cost(g, c) {
+        let spent = cast::take_mana_record(g, p);
+        let _life = engine::mana::reserve_life(life + gyway.as_ref().map_or(0, |w| w.life));
+        if !cast::additional_cost_ctx(g, p, c, false, &mut ctx)? {
+            return Ok(None); // cancelled
+        }
+        cast::put_mana_record(g, spent);
+    }
+    let problem = if asked.as_ref().is_some_and(|a| a.alt) {
+        cast::clear_mana_record(g);
         if !pay_spell_alt(g, p, c)? {
             return Ok(Some(format!("Can't pay {cname}'s alternative cost.")));
         }
-    } else if let Some(why) = mana::pay_card_from_pool(g, p, c, gn, &pips) {
-        crate::impls::vivi_cards::set_tapped(g, &tap, false);
+        None
+    } else if alt_paid.get() {
+        // (the alternative cost is paid and recorded: only the additional cost is left)
+        mana::pay_card_extra(g, p, c, &cost)
+    } else if d.tags.has(Tag::Convoke) {
+        // convoke: the person picks the creatures, and the pool pays the rest
+        g.mana_spent = 0;
+        g.mana_colored = false;
+        cards::convoke_pay(g, p, c, &cost)?
+    } else {
+        mana::pay_card_from_pool(g, p, c, &cost)
+    };
+    if let Some(why) = problem {
         return Ok(Some(format!("Can't cast {cname}. {why}{}", legal::cost_changers(g, p, c))));
     }
     if let Some(y) = asked.as_ref().and_then(|a| a.pitch) {
@@ -2349,28 +2590,39 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         crate::glog!(g, "  {me} pays {life} life for {cname}'s Phyrexian mana");
     }
     if cit {
-        if g.player(p).library.last() != Some(&c) {
-            return Ok(Some("The top card of your library has changed.".into()));
+        // (it is on the stack: a cost that moved the library leaves it where it was)
+        let pl = g.player_mut(p);
+        if let Some(i) = pl.library.iter().rposition(|&x| x == c) {
+            pl.library.remove(i);
         }
-        g.player_mut(p).library.pop();
-        engine::life::lose_life(g, p, d.cmc as i32, Some(p), "other", None)?;
+        let mv = engine::cast::stack_mv(g, c, &ctx); // of the part cast (a split card's half)
+        engine::life::lose_life(g, p, mv as i32, Some(p), "other", None)?;
         g.player_mut(p).stat(intern("citadel_casts"), 1);
-        crate::glog!(g, "  {me} casts {cname} from the top for {} life (Citadel)", d.cmc);
+        crate::glog!(g, "  {me} casts {cname} from the top for {mv} life (Citadel)");
     }
     if x_asked.is_some() {
-        if !tagged_x {
-            // the mana spent on it, which an enters effect reads (Chalice of the Void; Hangarback Walker reads `Enter::x`
-            // instead); the pool payment keeps no such record
-            g.mana_spent = gn + pips.chars().count() as u32;
-        }
         if &*d.name == "Mockingbird" {
-            mockingbird_pick(g, p, gn + pips.chars().count() as u32, &mut ctx)?;
+            mockingbird_pick(g, p, cost.total(), &mut ctx)?;
         }
     }
+    // every mana payment is made: a cost paid from here on (a discard that casts a madness card) leaves the record alone
+    let spent = cast::take_mana_record(g, p);
     specs::pay_costs(g, p, c, &spec_costs)?;
+    for x in whites {
+        let pl = g.player_mut(p);
+        if let Some(i) = pl.hand.iter().position(|&y| y == x) {
+            pl.hand.remove(i);
+            pl.exile.push(x);
+        }
+    }
+    if treasure_fodder && !cast::pay_fodder(g, p, cast::Fodder::Treasure)? {
+        return Ok(Some("The Treasure chosen for the additional cost is gone.".into()));
+    }
     if let Some(f) = fodder {
         crate::glog!(g, "  {me} sacrifices {} for {cname}", perm_name(g, f));
-        zones::die(g, f, "sac")?;
+        if !cast::pay_fodder(g, p, cast::Fodder::Perm(f))? {
+            return Ok(Some("The chosen creature cannot be sacrificed.".into()));
+        }
     }
     if gymode == Some(legal::GyKind::Sac3) {
         // Dread Return's flashback: sacrifice three creatures
@@ -2412,12 +2664,6 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
     if std::mem::take(&mut sac_cost) {
         choices::sac_artifact_or_creature(g, p, &cname)?;
     }
-    if discard_cost {
-        let others: Vec<CardId> = engine::values::hand_proper(g, p).into_iter().filter(|&y| y != c).collect();
-        let x = choices::pick_cards(g, p, &others, 1, &format!("{cname}: discard a card"), "choose")?[0];
-        zones::discard_cards(g, p, &[x])?;
-        ctx.paid_otherwise = true;
-    }
     if let Some(w) = &gyway {
         // --- gycast: the way's extra costs after the mana (Noctis's 3 life, Rona's two cards), and what the spell carries
         if !engine::gycast::pay_extra_person(g, p, c, w)? {
@@ -2425,18 +2671,41 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         }
         engine::gycast::commit(w, &mut ctx);
     }
-    if exiled && let Some(q) = g.players.iter().find(|q| q.exile.contains(&c)).map(|q| q.id) {
-        g.player_mut(q).exile.take(c);
+    // whose exile the card is in: the permission's, else the caster's own (Beseech's find), else anyone's
+    let holder = |g: &Game| {
+        super::gaps_c::exile_permits(g, p, c)
+            .or_else(|| g.player(p).exile.contains(&c).then_some(p))
+            .or_else(|| g.players.iter().find(|q| q.exile.contains(&c)).map(|q| q.id))
+    };
+    if exiled && let Some(q) = holder(g) {
         ctx.owner = Some(q); // still theirs: it goes back to their graveyard
+        if ctx.rean_target.is_some() {
+            g.player_mut(q).exile.take(c);
+        } else {
+            zone = "exile".into();
+        }
     }
     if warp {
         crate::impls::generic_paths::warp_leaves_exile(g, p, c);
     }
+    cast::put_mana_record(g, spent);
+    // every cost beside the mana is paid above; Big Score's discard alone is left to `cast_card`
+    ctx.extra_paid = !d.tags.has(Tag::Discard1);
     if ctx.rean_target.is_some() {
         return cast_rean(g, p, c, &zone, ctx, flash_sac);
     }
-    if cast::cast_outcome(g, p, c, intern(&zone), ctx)? != cast::CastOutcome::NotCast && exiled {
+    let (kicks, before) = (ctx.kicks, g.player(p).perms.clone());
+    let out = cast::cast_outcome(g, p, c, intern(&zone), ctx)?;
+    if !out.was_cast() {
+        // no legal target, or a target or mode backed out of: nothing is paid (CR 601.2c, 732.1)
+        *g = start;
+        return Ok(Some(format!("Can't cast {cname} now.")));
+    }
+    if exiled {
         permission_used(g, p, c); // cast in a main phase: the card exiled again needs a new one
+    }
+    if out.resolved() && kicks > 0 && crate::impls::t3_marwyn::has_squad_or_multikicker(&cname) {
+        crate::impls::t3_marwyn::after_kicks(g, p, c, kicks, &before)?;
     }
     Ok(None)
 }

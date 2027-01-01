@@ -10,10 +10,10 @@ mod play_common;
 use play_common::*;
 use sim_core::ai::brain;
 use sim_core::engine::gycast::{self, Way};
-use sim_core::engine::mana::cost_of_x;
 use sim_core::engine::zones;
 use sim_core::hooks::{Action, Opt};
 use sim_core::ids::CardId;
+use sim_core::testkit::parts::cost_of_x;
 use std::collections::BTreeSet;
 
 fn deck(key: &str) -> Vec<String> {

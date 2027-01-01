@@ -26,6 +26,7 @@ use std::hash::{BuildHasherDefault, Hasher};
 
 use crate::cards::Types;
 use crate::engine::cast::{cast_allowed, cast_held};
+use crate::engine::cost::Paid;
 use crate::engine::mana::{cost_of, pay_price};
 use crate::engine::pool::Kind;
 use crate::engine::stack::ability_run;
@@ -205,7 +206,7 @@ fn from_top(g: &Game, p: PlayerId, c: CardId) -> bool {
     let d = g.db.get(c);
     !d.land
         && (d.types.has(Types::ARTIFACT) || crate::impls::colourless::colourless_spell(d))
-        && !cost_of(g, p, c).1.chars().any(|x| "WUBRG".contains(x))
+        && !cost_of(g, p, c).pips().chars().any(|x| "WUBRG".contains(x))
         && cast_allowed(g, p, c, "lib")
 }
 
@@ -811,7 +812,7 @@ fn pips_of(g: &Game, p: PlayerId, c: CardId) -> u8 {
     if g.db.get(c).land {
         return 0;
     }
-    cost_of(g, p, c).1.chars().filter(|&x| "WUBRG".contains(x)).count().min(7) as u8
+    cost_of(g, p, c).pips().chars().filter(|&x| "WUBRG".contains(x)).count().min(7) as u8
 }
 
 /// The probability that Urza's {5}, again and again, gets the Ballista, from what is in the library (not from its
@@ -982,8 +983,8 @@ fn cast_from(g: &mut Game, p: PlayerId, c: CardId, zone: &'static str) -> Res<bo
         crate::engine::turn::play_land_card(g, p, c, "plays")?;
         return Ok(true);
     }
-    let (gn, pips) = cost_of(g, p, c);
-    cast_out(g, p, c, zone, Ctx::default(), |h| Ok(zone == "exile" || pay_price(h, p, c, gn, &pips, false)?))
+    let cost = cost_of(g, p, c);
+    cast_out(g, p, c, zone, Ctx::default(), |h| Ok(zone == "exile" || pay_price(h, p, c, &cost, false)?.ok()))
 }
 
 /// p casts c from `zone` (taken off its library or out of its exile already), paying with `pay`. True: it resolved. Not
@@ -1030,9 +1031,14 @@ fn ballista_live(g: &Game, p: PlayerId) -> bool {
     in_library(g, p, BALLISTA).is_some() || in_hand(g, p, BALLISTA).is_some() || permanent(g, p, BALLISTA).is_some()
 }
 
-/// search p's library for a card and put it into the hand (a fetcher's effect)
-fn fetch(g: &mut Game, p: PlayerId, src: Option<PermId>, cd: Option<CardId>, what: &'static str) -> Res {
+/// search p's library for an artifact card (of mana value `max_mv` or less) and put it into the hand (a fetcher's
+/// effect): the Ballista, unless an Opposition Agent searches
+fn fetch(g: &mut Game, p: PlayerId, src: Option<PermId>, cd: Option<CardId>, what: &'static str, max_mv: u32) -> Res {
     ability_run(g, p, src, cd, "search for Walking Ballista", None, None, |g| {
+        let legal = artifact_cards(g, p, max_mv);
+        if zones::agent_search(g, p, &legal, 1, "search for an artifact card", false)? {
+            return Ok(()); // Opposition Agent
+        }
         let ballista = zones::searchable(g, p).into_iter().find(|&c| name(g, c) == BALLISTA);
         if let Some(c) = ballista.filter(|&c| zones::take_found(g, p, c)) {
             g.player_mut(p).hand.push(c);
@@ -1043,6 +1049,12 @@ fn fetch(g: &mut Game, p: PlayerId, src: Option<PermId>, cd: Option<CardId>, wha
         Ok(())
     })?;
     Ok(())
+}
+
+/// the artifact cards of mana value `max_mv` or less that p can find
+fn artifact_cards(g: &Game, p: PlayerId, max_mv: u32) -> Vec<CardId> {
+    let fits = |&c: &CardId| g.db.get(c).types.has(Types::ARTIFACT) && g.db.get(c).cmc <= max_mv;
+    zones::searchable(g, p).into_iter().filter(fits).collect()
 }
 
 /// draw with the Staff until the Ballista is in the hand
@@ -1097,12 +1109,16 @@ fn use_held(g: &mut Game, p: PlayerId, used: &mut Vec<CardId>) -> Res<bool> {
                 if e == Engine::Captain {
                     g.perm_mut(m).data.set(DataKey::Used, Val::Stamp(st));
                     g.perm_mut(m).loyalty = loyalty.map(|l| l - 3);
-                    fetch(g, p, Some(m), None, "Tezzeret")?;
+                    fetch(g, p, Some(m), None, "Tezzeret", 1)?;
                 } else {
                     let Some(staff) = in_library(g, p, "Staff of Domination") else { continue };
                     g.perm_mut(m).data.set(DataKey::Used, Val::Stamp(st));
                     g.perm_mut(m).loyalty = loyalty.map(|l| l - 3);
                     ability_run(g, p, Some(m), None, "search for Staff of Domination", None, None, |g| {
+                        let legal = artifact_cards(g, p, 3);
+                        if zones::agent_search(g, p, &legal, 1, "search for an artifact card", false)? {
+                            return Ok(()); // Opposition Agent
+                        }
                         let found = zones::take_found(g, p, staff);
                         crate::engine::tutors::shuffle_library(g, p);
                         if found {
@@ -1125,7 +1141,7 @@ fn use_held(g: &mut Game, p: PlayerId, used: &mut Vec<CardId>) -> Res<bool> {
     {
         let cd = g.perm(l).card();
         crate::impls::lands::sac_land(g, p, l)?;
-        fetch(g, p, None, Some(cd), "Inventors' Fair")?;
+        fetch(g, p, None, Some(cd), "Inventors' Fair", u32::MAX)?;
         return Ok(true);
     }
     if let Some(l) = land(g, p, "War Room")
@@ -1235,14 +1251,14 @@ fn run_loop(g: &mut Game, p: PlayerId, x: i32) -> Res<bool> {
 }
 
 fn cast_ballista(g: &mut Game, p: PlayerId, b: CardId, zone: &'static str, x: i32) -> Res<bool> {
-    let (gn, pips) = crate::engine::mana::cost_of_x(g, p, b, x);
+    let cost = crate::engine::mana::cost_of_x(g, p, b, x);
     if zone == "hand" && in_hand(g, p, BALLISTA).is_none() {
         return Ok(false);
     }
     g.combo_spell = true;
     // {X}{X}: the Ballista enters with the X it was cast with
     let ctx = Ctx { x, ..Ctx::default() };
-    let r = cast_out(g, p, b, zone, ctx, |h| pay_price(h, p, b, gn, &pips, false));
+    let r = cast_out(g, p, b, zone, ctx, |h| pay_price(h, p, b, &cost, false).map(Paid::ok));
     g.combo_spell = false;
     Ok(r? && permanent(g, p, BALLISTA).is_some())
 }
@@ -1250,7 +1266,10 @@ fn cast_ballista(g: &mut Game, p: PlayerId, b: CardId, zone: &'static str, x: i3
 /// one activation of Urza's {5}; false when it can't be activated
 fn activate(g: &mut Game, p: PlayerId, searching: bool) -> Res<bool> {
     let Some(urza) = permanent(g, p, URZA) else { return Ok(false) };
-    if !check::works(g, p, urza) || g.player(p).library.is_empty() || !crate::engine::mana::pay(g, p, 5, "", false)? {
+    if !check::works(g, p, urza)
+        || g.player(p).library.is_empty()
+        || !crate::engine::mana::pay(g, p, 5, "", false)?.ok()
+    {
         return Ok(false);
     }
     let mut got = None;

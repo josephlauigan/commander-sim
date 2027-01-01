@@ -76,7 +76,9 @@ pub fn use_token(g: &mut Game, p: PlayerId, kind: &str) -> Res<Option<String>> {
     if let Some(why) = problem(g, p, kind) {
         return Ok(Some(why));
     }
-    mana::pay_from_pool(g, p, cost(g, p, kind), "");
+    if let Some(why) = mana::pay_from_pool(g, p, cost(g, p, kind), "") {
+        return Ok(Some(why));
+    }
     let me = g.player(p).name.to_string();
     if kind == "Blood" {
         let hand = g.player(p).hand.clone();

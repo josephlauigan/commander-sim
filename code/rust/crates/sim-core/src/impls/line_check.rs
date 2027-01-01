@@ -12,8 +12,8 @@
 //! h. a finisher exists where it needs one (with each line);
 //! i. its searches are its own (`search_ok`).
 
-use crate::engine::cast::cast_allowed;
-use crate::engine::hooks::{enter_blanked, would_be_cast_countered};
+use crate::engine::cast::{cast_allowed, free_cast_countered};
+use crate::engine::hooks::enter_blanked;
 use crate::engine::repl;
 use crate::engine::values::{chasm, has_type, stopped};
 use crate::ids::{CardId, PermId, PlayerId};
@@ -95,16 +95,167 @@ fn mana_locked(g: &Game, p: PlayerId, name: &str, artifact: bool, creature: bool
         })
 }
 
+// ------------------------------------------------------------------ f (what one pass of a loop leaves)
+/// the mana of p's untapped sources read now (every unit's amount: doublers, Kinnan, Auras on lands counted)
+fn open_mana(g: &Game, p: PlayerId) -> u32 {
+    crate::engine::mana::units_for(g, p, None, false)
+        .iter()
+        .filter(|w| w.shape != crate::engine::mana::Shape::Convoke)
+        .map(|w| w.amt)
+        .sum()
+}
+
+/// the mana a loop gets back by untapping the `k` of `perms` that make the most (bounce lands, mana doublers and Auras
+/// among them)
+pub(crate) fn untap_yield(g: &Game, p: PlayerId, perms: &[PermId], k: usize) -> u32 {
+    let mut t = g.clone();
+    for &m in perms {
+        t.perm_mut(m).tapped = true;
+    }
+    let none = open_mana(&t, p);
+    let mut each: Vec<(u32, PermId)> = perms
+        .iter()
+        .map(|&m| {
+            t.perm_mut(m).tapped = false;
+            let n = open_mana(&t, p).saturating_sub(none);
+            t.perm_mut(m).tapped = true;
+            (n, m)
+        })
+        .collect();
+    each.sort_by_key(|&(n, m)| (std::cmp::Reverse(n), m.0));
+    for &(_, m) in each.iter().take(k) {
+        t.perm_mut(m).tapped = false;
+    }
+    open_mana(&t, p).saturating_sub(none)
+}
+
+/// Peregrine Drake's kind of untap: the mana of p's `k` best lands, and of the Auras on them (Wild Growth and Utopia
+/// Sprawl are modelled as sources of their own: they give their mana again as their lands untap, one Aura a land)
+pub(crate) fn land_yield(g: &Game, p: PlayerId, k: usize) -> u32 {
+    let auras: Vec<PermId> = g
+        .player(p)
+        .perms
+        .iter()
+        .copied()
+        .filter(|&m| {
+            g.perm(m).cd.is_some_and(|c| {
+                let d = g.db.get(c);
+                d.has_subtype("aura") && d.tags.has(Tag::Rock)
+            })
+        })
+        .take(k)
+        .collect();
+    untap_yield(g, p, &g.player(p).lands, k) + untap_yield(g, p, &auras, auras.len())
+}
+
+/// what a tapped permanent's one mana is under p's mana doublers
+pub(crate) fn doubled(g: &Game, p: PlayerId) -> u32 {
+    crate::impls::t45_chulane_kinnan::nyxbloom_factor(g, p)
+}
+
+/// the mana a nontoken creature of p's leaves by dying, beyond what an altar gives for the creature itself (`altar`
+/// mana): Pitiless Plunderer's Treasure, Pawn of Ulamog's Spawn and Sifter of Skulls' Scion (each token goes to the
+/// altar too, and its death is one more of Plunderer's), with token and mana doublers
+pub(crate) fn death_yield(g: &Game, p: PlayerId, altar: u32) -> u32 {
+    let live = |name: &str| {
+        let on = |&&m: &&PermId| {
+            let x = g.perm(m);
+            !x.phased && !x.neutered && x.cd.is_some_and(|c| &*g.db.get(c).name == name)
+        };
+        g.player(p).perms.iter().filter(on).count() as u32
+    };
+    let plunderers = live("Pitiless Plunderer");
+    let makers = live("Pawn of Ulamog") + live("Sifter of Skulls");
+    let tokens = makers * repl::creature_tokens(g, p, 1);
+    let bonus = |e| crate::engine::hooks::total_count(g, e, p).max(0) as u32;
+    let treasure = repl::token_mult(g, p)
+        * ((1 + bonus(crate::hooks::Event::TreasureBonus)) * doubled(g, p)
+            + bonus(crate::hooks::Event::NonlandManaBonus));
+    plunderers * treasure + tokens * (altar.max(1) + plunderers * treasure)
+}
+
 // ------------------------------------------------------------------ e
 /// e: c can be cast twice over from `zone` (a loop that recasts it: a one-spell-a-turn lock stops it)
 pub(crate) fn recasts(g: &Game, p: PlayerId, c: CardId, zone: &'static str) -> bool {
     casts_in_a_row(g, p, &[(c, zone); 2])
 }
 
-/// e: p can cast c from `zone` for no mana, and it is not countered for that (Boromir, Void Mirror, Lavinia, a Vexing
-/// Bauble; the Chalice by its mana value)
+/// e: 1 under Damping Sphere (each later spell of a line costs that much more than the one before), else 0
+pub(crate) fn damping(g: &Game) -> u32 {
+    u32::from(g.players.iter().any(|q| bf(g, q.id, "Damping Sphere").is_some()))
+}
+
+/// e: what a tax adds to each cast of `c` in a loop that casts it again and again (`free`: cast for no mana, so only
+/// the tax is paid), or None under Damping Sphere, where it grows with every cast and no such loop can be paid
+pub(crate) fn loop_tax(g: &Game, p: PlayerId, c: CardId, free: bool) -> Option<u32> {
+    if damping(g) > 0 {
+        return None;
+    }
+    Some(match free {
+        true => crate::engine::mana::cost_of_free(g, p, c).total(),
+        false => crate::engine::mana::cost_of(g, p, c).total().saturating_sub(g.db.get(c).cmc),
+    })
+}
+
+/// Live Spheres, including more than one controlled by the same player.
+pub(crate) fn horror_spheres(g: &Game) -> Vec<PermId> {
+    g.players
+        .iter()
+        .filter(|q| q.alive)
+        .flat_map(|q| q.perms.iter().copied())
+        .filter(|&m| g.perm(m).on_bf && !g.perm(m).phased && !g.perm(m).neutered && g.perm(m).name == "Damping Sphere")
+        .collect()
+}
+
+/// Additional zero-mana permanent casts to clear all but the last Sphere before the first loop rock is cast.
+/// Retain another starter after clearing multiple Spheres, and never spend the Ballista sink.
+pub(crate) fn horror_prefix(g: &Game, p: PlayerId, rock: CardId) -> Option<Vec<CardId>> {
+    let n = horror_spheres(g).len();
+    if n < 2 {
+        return Some(vec![]);
+    }
+    let cards: Vec<CardId> = g
+        .player(p)
+        .hand
+        .iter()
+        .copied()
+        .filter(|&c| {
+            let d = g.db.get(c);
+            c != rock
+                && d.perm
+                && d.cmc == 0
+                && &*d.name != "Walking Ballista"
+                && (!d.creature || d.tgh > 0)
+                && !crate::engine::cast::has_extra_cost(g, c)
+                && crate::impls::common::cast_target_spec(g, c).is_none()
+                && crate::engine::cast::castable(g, p, c, "hand")
+        })
+        .collect();
+    (cards.len() >= n).then(|| cards[..n - 1].to_vec())
+}
+
+/// The repeatable tax after the startup triggers have returned every legally targetable Sphere.
+pub(crate) fn loop_tax_beside_horror(g: &Game, p: PlayerId, c: CardId) -> Option<u32> {
+    let spheres = horror_spheres(g);
+    if spheres.is_empty() {
+        return loop_tax(g, p, c, false);
+    }
+    horror_prefix(g, p, c)?;
+    let any = |_: &Game, _: PermId| true;
+    if spheres.iter().any(|&m| !crate::engine::choice::perm_legal(g, p, bf(g, p, "Hullbreaker Horror"), m, &any)) {
+        return None;
+    }
+    let mut t = g.clone();
+    for m in spheres {
+        t.perm_mut(m).phased = true;
+    }
+    loop_tax(&t, p, c, false)
+}
+
+/// e: p can cast c from `zone` for no mana: any cost increase can be paid, and it is not countered for what is spent on
+/// it (Boromir, Void Mirror, Lavinia, a Vexing Bauble; the Chalice by its mana value)
 pub(crate) fn free_cast_ok(g: &Game, p: PlayerId, c: CardId, zone: &'static str) -> bool {
-    cast_allowed(g, p, c, zone) && !would_be_cast_countered(g, p, c, 0, false)
+    cast_allowed(g, p, c, zone) && crate::engine::altcost::tax_payable(g, p, c) && !free_cast_countered(g, p, c, 0)
 }
 
 /// e: p can cast a spell while something is on the stack or resolving (an opponent's Teferi, Time Raveler: only when a
@@ -132,6 +283,8 @@ pub struct Takes {
     /// by an alternate win or an emptied library, which a life total that can't change does not stop
     pub alt: bool,
     pub alt_who: Vec<PlayerId>,
+    /// "you win the game": one opponent who says p can't win stops all of it
+    pub outright: bool,
     /// None: certain. Some: the line is a random loop and takes them only with this probability
     /// (`urza_loop::chance`)
     pub chance: Option<f64>,
@@ -173,7 +326,7 @@ pub type TakesFn = fn(&Game, PlayerId) -> Takes;
 
 impl Takes {
     pub(crate) fn life(who: Vec<PlayerId>) -> Takes {
-        Takes { who, alt: false, alt_who: vec![], chance: None, ways: 0 }
+        Takes { who, alt: false, alt_who: vec![], outright: false, chance: None, ways: 0 }
     }
 
     fn by(who: Vec<PlayerId>, way: Way) -> Takes {
@@ -208,7 +361,7 @@ impl Takes {
     }
 
     pub(crate) fn alt(who: Vec<PlayerId>) -> Takes {
-        Takes { alt_who: who.clone(), who, alt: true, chance: None, ways: 0 }
+        Takes { alt_who: who.clone(), who, alt: true, outright: false, chance: None, ways: 0 }
     }
 
     pub fn none() -> Takes {
@@ -239,7 +392,7 @@ impl Takes {
             }
         }
         self.alt = if self.who.is_empty() { other.alt } else { self.alt && other.alt };
-        // (a seat one of the two takes by no named way stays open whatever the other's way is)
+        self.outright |= other.outright; // (a seat one of the two takes by no named way stays open whatever the other's way is)
         let unnamed =
             |t: &Takes| t.who.iter().filter(|&&q| !Way::named(t.ways, q)).fold(0, |w, &q| w | Way::Open.of(q));
         self.ways |= unnamed(&self) | unnamed(&other) | other.ways;
@@ -258,7 +411,7 @@ pub(crate) fn opps_where(g: &Game, p: PlayerId, f: impl Fn(PlayerId) -> bool) ->
 }
 
 /// q can lose the game (no Platinum Angel kin, no Angel's Grace)
-fn can_lose(g: &Game, q: PlayerId) -> bool {
+pub(crate) fn can_lose(g: &Game, q: PlayerId) -> bool {
     g.player(q).alive && !crate::impls::t0_giada::cant_lose(g, q) && !crate::impls::t6_stax::grace_active(g, q)
 }
 
@@ -267,7 +420,6 @@ fn can_lose(g: &Game, q: PlayerId) -> bool {
 fn outlasts_one_hit(g: &Game, q: PlayerId) -> bool {
     g.player(q).life > 0 && crate::impls::tymna_cards::unlife(g, q)
 }
-
 /// unlimited damage aimed at one player at a time
 pub(crate) fn pinged(g: &Game, p: PlayerId) -> Takes {
     let who = opps_where(g, p, |q| targets(g, p, q) && can_kill(g, p, q, Kill::Damage));
@@ -301,24 +453,28 @@ pub(crate) fn outright(g: &Game, p: PlayerId) -> Takes {
     if g.opps(p).any(|q| g.player(q).alive && !can_lose(g, q)) {
         return Takes::none();
     }
-    Takes::alt(opps_where(g, p, |_| true))
+    Takes { outright: true, ..Takes::alt(opps_where(g, p, |_| true)) }
 }
 
 /// an attack that grows without bound, with a combat still to come: `one_swing`, one attack step with any number of
 /// creatures (an attack limit stops it); else any number of combats
 pub(crate) fn attacked(g: &Game, p: PlayerId, one_swing: bool) -> Takes {
-    if g.active != Some(p) || !matches!(g.step, Step::Start | Step::Main1) || chasm(g, p) {
+    if g.active != Some(p) || !matches!(g.step, Step::Start | Step::Main1) {
         return Takes::none();
     }
-    let who = opps_where(g, p, |q| {
-        let (tax, cap) = crate::engine::combat::attack_restrictions(g, p, q);
-        tax == 0
-            && cap.is_none_or(|n| !one_swing && n > 0)
-            && !chasm(g, q)
-            && can_kill(g, p, q, Kill::Damage)
-            && !(one_swing && outlasts_one_hit(g, q))
-    });
+    let who = opps_where(g, p, |q| attackable(g, p, q, one_swing) && !(one_swing && outlasts_one_hit(g, q)));
     Takes::by(who, Way::Attack)
+}
+
+/// could such an attack take q out, at whatever time it comes (no attack tax or limit against it, no Glacial Chasm
+/// on either side, damage still counts)
+pub(crate) fn attackable(g: &Game, p: PlayerId, q: PlayerId, one_swing: bool) -> bool {
+    let (tax, cap) = crate::engine::combat::attack_restrictions(g, p, q);
+    tax == 0
+        && cap.is_none_or(|n| !one_swing && n > 0)
+        && !chasm(g, p)
+        && !chasm(g, q)
+        && can_kill(g, p, q, Kill::Damage)
 }
 
 /// an attack with hasty creatures the line has yet to make, as many as it likes: none where they would enter tapped

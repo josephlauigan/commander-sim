@@ -18,13 +18,15 @@
 mod play_common;
 use play_common::*;
 use sim_core::cards::Types;
-use sim_core::engine::mana::{self, can_pay_phyrexian, cost_of, pay_phyrexian};
+use sim_core::engine::mana::{self, can_pay_phyrexian, pay_phyrexian};
 use sim_core::engine::pool::Kind;
 use sim_core::engine::values::ptypes;
 use sim_core::engine::zones::{self, Enter};
 use sim_core::hooks::Opt;
 use sim_core::ids::CardId;
 use sim_core::state::{DataKey, Step};
+use sim_core::testkit::parts;
+use sim_core::testkit::parts::cost_of;
 
 const META: &str = "Phyrexian Metamorph";
 const TITAN: &str = "Grave Titan";
@@ -96,7 +98,7 @@ fn ai_will_not_pay_life_at_or_below_the_floor() {
     g.player_mut(P0).life = 10;
     let (gn, pips) = cost_of(&g, P0, c);
     assert_eq!(pips, "U", "at 10 life the {{U/P}} stays a blue pip");
-    assert!(!mana::can_pay_spell(&g, P0, c, gn, &pips, false));
+    assert!(!parts::can_pay_spell(&g, P0, c, gn, &pips, false));
     assert!(!ai_cast(&mut g, c));
     assert_eq!(g.player(P0).life, 10, "no life lost for a cast that did not happen");
     g.player_mut(P0).life = 11;

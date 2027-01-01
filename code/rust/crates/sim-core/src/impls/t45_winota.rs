@@ -267,18 +267,27 @@ pub fn flare_last_chance(g: &mut Game, q: PlayerId) -> Res<bool> {
     if crate::engine::values::silenced(g, q) || !castable(g, q, c, "hand") {
         return Ok(false);
     }
-    let fodder = if can_pay_spell(g, q, c, 2, "WW", false) { None } else { flare_fodder(g, q, FLARE, None) };
-    if fodder.is_none() && !can_pay_spell(g, q, c, 2, "WW", false) {
+    let cost = crate::engine::mana::cost_of(g, q, c); // {2}{W}{W} with the taxes
+    let fodder = if can_pay_spell(g, q, c, &cost, false) { None } else { flare_fodder(g, q, FLARE, None) };
+    if (fodder.is_none() && !can_pay_spell(g, q, c, &cost, false))
+        || (fodder.is_some() && crate::engine::cast::ai_wastes_free_cast(g, q, c))
+    {
+        return Ok(false);
+    }
+    // the sacrifice instead of the mana cost: the cost increases are still paid
+    if fodder.is_some() && !crate::engine::cast::pay_free(g, q, c, "hand")?.ok() {
         return Ok(false);
     }
     g.player_mut(q).hand.retain(|&x| x != c);
     match fodder {
         Some(f) => {
             crate::glog!(g, "  {} sacrifices {} to cast {FLARE}", pname(g, q), g.perm(f).name);
+            let spent = crate::engine::cast::take_mana_record(g, q);
             die(g, f, "sac")?;
+            crate::engine::cast::put_mana_record(g, spent);
         }
         None => {
-            if !pay_spell(g, q, c, 2, "WW", false)? {
+            if !pay_spell(g, q, c, &cost, false)?.ok() {
                 g.player_mut(q).hand.push(c); // unpaid: the card stays in hand
                 return Ok(false);
             }
@@ -364,7 +373,7 @@ fn noon_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
         Tgt::Player(q) => crate::human::Target::Player(q),
         _ => unreachable!(),
     };
-    if !pay(g, p, 4, "R", false)? {
+    if !pay(g, p, 4, "R", false)?.ok() {
         return Ok(false);
     }
     let cd = g.perm(src).card();
@@ -512,7 +521,7 @@ fn ginger_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Re
 }
 
 fn ginger_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
-    if !live(g, src) || !pay(g, p, 1, "", false)? {
+    if !live(g, src) || !pay(g, p, 1, "", false)?.ok() {
         return Ok(false);
     }
     if ability_window(g, p, Some(src), "can't be blocked except by creatures with haste", None, None)? && live(g, src) {
@@ -664,7 +673,7 @@ pub fn gy_attack(g: &mut Game, p: PlayerId, atk: &[PermId]) -> Res<Vec<PermId>> 
             continue;
         }
         let Some(i) = g.player(p).gy.iter().position(|&x| x == c) else { continue };
-        if !can_pay(g, p, 0, "RR", false) || !pay(g, p, 0, "RR", false)? {
+        if !can_pay(g, p, 0, "RR", false) || !pay(g, p, 0, "RR", false)?.ok() {
             continue;
         }
         g.player_mut(p).gy.remove(i);
@@ -704,7 +713,7 @@ pub fn jailed(g: &Game) -> bool {
 
 /// Players can't cast noncreature spells from graveyards or exile.
 fn jailer_lock(g: &Game, src: Src, _caster: PlayerId, c: CardId, zone: Sym) -> bool {
-    !live(g, src) || g.db.get(c).creature || !matches!(zone, "gy" | "exile")
+    !live(g, src) || g.db.get(c).creature || !matches!(zone, "gy" | "escape" | "mgy" | "exile" | "madness")
 }
 
 // ================================================================== Sundering Eruption // Volcanic Fissure

@@ -239,8 +239,12 @@ fn exile_spell_importance_reads_the_outlet() {
     assert_eq!(imp(&g, P0, c), 0.0);
     perm(&mut g, P0, DOOM);
     assert_eq!(imp(&g, P0, c), 9.0);
+    // the Maniac needs a draw: at the next draw step it is very likely, with a way to draw now it wins
     let mut g = table(&["karn_gilded", "sheoldred"]);
     perm(&mut g, P0, "Laboratory Maniac");
+    assert_eq!(imp(&g, P0, c), 8.0);
+    perm(&mut g, P0, "Mind Stone");
+    lands(&mut g, P0, "Island", 1, false);
     assert_eq!(imp(&g, P0, c), 9.0);
 }
 fn fblthp_game() -> (Game, PermId, PermId) {
@@ -457,7 +461,7 @@ fn remora_and_ring_decline_with_empty_library() {
         perm(&mut g, P0, "Mystic Remora");
         let c = hand(&mut g, P1, &["Dark Ritual"])[0];
         pool(&mut g, P1, &[('B', 1)]);
-        sim_core::engine::cast::cast_card(&mut g, P1, c, "hand", sim_core::state::Ctx::default()).unwrap();
+        let _ = sim_core::engine::cast::cast_card(&mut g, P1, c, "hand", sim_core::state::Ctx::default()).unwrap();
         assert_eq!(g.player(P0).decked, key == "sheoldred");
         if key == "tymna_thrasios_retired" {
             assert!(g.player(P0).alive);

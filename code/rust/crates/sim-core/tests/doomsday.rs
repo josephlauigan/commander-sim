@@ -12,6 +12,7 @@ use sim_core::human::human::human_main;
 use sim_core::impls::combos;
 use sim_core::impls::doomsday::{self, NAME};
 use sim_core::state::{Ctx, Step};
+use sim_core::testkit::parts;
 
 fn ids(g: &Game, names: &[&str]) -> Vec<sim_core::ids::CardId> {
     names.iter().map(|n| card(g, n)).collect()
@@ -127,7 +128,7 @@ fn cast_for_person(g: &mut Game) {
     // one cast of the only card in hand, then pass
     let c = card(g, "Doomsday");
     g.stack.clear();
-    cast_card(g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast_card(g, P0, c, "hand", Ctx::default()).unwrap();
 }
 
 #[test]
@@ -343,9 +344,9 @@ fn silence_stops_the_response_to_the_oracle() {
 /// the Doomsday cast of an option, without the pile that follows: the cast and resolve only
 fn cast_card_only_doomsday(g: &mut Game, _o: &sim_core::hooks::Opt) {
     let c = card(g, "Doomsday");
-    let (gn, pips) = sim_core::engine::mana::cost_of(g, P0, c);
-    sim_core::engine::mana::pay(g, P0, gn, &pips, false).unwrap();
-    cast_card(g, P0, c, "hand", Ctx::default()).unwrap();
+    let (gn, pips) = parts::cost_of(g, P0, c);
+    parts::pay(g, P0, gn, &pips, false).unwrap();
+    let _ = cast_card(g, P0, c, "hand", Ctx::default()).unwrap();
 }
 
 #[test]
@@ -896,7 +897,7 @@ fn noxious_revival_puts_the_oracle_back_even_when_another_card_is_worth_more() {
     let mut g = setup(&["Noxious Revival"], &["Chrome Mox", "Lotus Petal"], &["Demonic Tutor", "Thassa's Oracle"]);
     g.player_mut(P0).stats.insert("doomsday", 1);
     let rev = card(&g, "Noxious Revival");
-    cast_card(&mut g, P0, rev, "hand", Ctx::default()).unwrap();
+    let _ = cast_card(&mut g, P0, rev, "hand", Ctx::default()).unwrap();
     let oracle = card(&g, "Thassa's Oracle");
     assert_eq!(g.player(P0).library.last(), Some(&oracle), "the Oracle is on top");
     assert!(in_zone(&g, &g.player(P0).gy, "Demonic Tutor"));

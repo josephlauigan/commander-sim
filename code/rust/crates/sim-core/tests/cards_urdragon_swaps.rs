@@ -105,7 +105,7 @@ fn utvara_hellkite_counts_only_the_dragons_in_a_mixed_attack() {
 // ---- Nature's Lore and Three Visits (the AI's search; a person's is in practice_gaps_a.rs)
 fn cast_ramp(g: &mut Game, name: &str) {
     let c = hand(g, P0, &[name])[0];
-    sim_core::engine::cast::cast_card(g, P0, c, "hand", sim_core::state::Ctx::default()).unwrap();
+    let _ = sim_core::engine::cast::cast_card(g, P0, c, "hand", sim_core::state::Ctx::default()).unwrap();
 }
 
 #[test]

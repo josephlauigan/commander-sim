@@ -45,7 +45,7 @@
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::{cast_card, castable};
 use crate::engine::life::{gain, lose_life};
-use crate::engine::mana::{can_pay, can_pay_price, can_pay_spell, land_colors_added, pay, pay_spell};
+use crate::engine::mana::{can_pay, can_pay_price, land_colors_added, pay};
 use crate::engine::pool::Kind;
 use crate::engine::repl;
 use crate::engine::stack::trigger_window;
@@ -258,7 +258,7 @@ fn fireball_foretell(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || foretold_turn(g, p, c).is_some() || !can_pay(g, p, 2, "", false) {
         return Ok(false);
     }
-    if !pay(g, p, 2, "", false)? {
+    if !pay(g, p, 2, "", false)?.ok() {
         return Ok(false);
     }
     let pl = g.player_mut(p);
@@ -273,7 +273,7 @@ fn fireball_foretell(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 /// spell's mana value to target opponent."
 fn archaeologist_cast(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
     let o = owner(g, src);
-    let n = g.db.get(c).cmc as i32;
+    let n = crate::engine::cast::spell_mv(g, c) as i32;
     if caster != o || n <= 0 || !cast_from_exile(g, o, c) {
         return Ok(());
     }
@@ -496,16 +496,15 @@ fn etali_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerI
             }
             continue;
         }
-        if !etali_wants(g, c) {
+        if !etali_wants(g, c) || crate::engine::cast::ai_wastes_free_cast(g, o, c) {
             continue;
         }
-        let Some(i) = g.player(q).exile.iter().position(|&x| x == c) else { continue };
-        g.player_mut(q).exile.remove(i);
-        mark_exile_cast(g, o, c);
+        if !g.player(q).exile.contains(&c) || !crate::engine::cast::pay_free_resolving(g, o, c, "exile")?.ok() {
+            continue;
+        }
         crate::glog!(g, "    {} casts {} free (Etali)", pname(g, o), cname(g, c));
         let ctx = Ctx { owner: (q != o).then_some(q), ..crate::engine::cast::spell_targets(g, o, c, None) };
-        crate::engine::cast::clear_mana_record(g);
-        cast_card(g, o, c, "lib", ctx)?;
+        cast_card(g, o, c, "exile", ctx)?;
     }
     Ok(vec![])
 }
@@ -581,7 +580,10 @@ fn ignite_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym>
             if g.over || !g.player(p).alive || !g.player(p).hand.contains(&c) || !etali_wants(g, c) {
                 continue;
             }
-            if !castable(g, p, c, "hand") {
+            if !castable(g, p, c, "hand") || crate::engine::cast::ai_wastes_free_cast(g, p, c) {
+                continue;
+            }
+            if !crate::engine::cast::pay_free_resolving(g, p, c, "hand")?.ok() {
                 continue;
             }
             crate::glog!(g, "    {} casts {} free (Ignite the Future)", pname(g, p), cname(g, c));
@@ -731,7 +733,7 @@ fn rain_cast(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
         return Ok(());
     }
     set_flag(g, o, RAIN_USED);
-    let mv = g.db.get(c).cmc;
+    let mv = crate::engine::cast::spell_mv(g, c);
     if mv > 0 && trigger_window(g, o, Some(src), &format!("cascade (mana value below {mv})"), Some(4.0))? {
         exile_cascade(g, o, mv, "Rain of Riches")?;
     }
@@ -777,15 +779,18 @@ fn ardent_tokens(g: &mut Game, src: Src, p: PlayerId, _kinds: &[Sym], n: i32) ->
 /// Warp {R} from the hand: before combat when the full cost is out of reach, or when a cast from exile pays off later
 /// (Prosper, Passionate Archaeologist, Wild-Magic Sorcerer)
 fn ardent_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    if post != Some(false) || g.active != Some(p) || cast_from_exile(g, p, c) || !can_pay_spell(g, p, c, 0, "R", false)
+    if post != Some(false)
+        || g.active != Some(p)
+        || cast_from_exile(g, p, c)
+        || !crate::engine::mana::can_pay_cast(g, p, c, 0, "R")
     {
         return Ok(vec![]);
     }
-    let (cg, cp) = crate::engine::mana::cost_of(g, p, c);
+    let cost = crate::engine::mana::cost_of(g, p, c);
     let payoff = ["Prosper, Tome-Bound", "Passionate Archaeologist", "Wild-Magic Sorcerer"]
         .iter()
         .any(|n| on_bf(g, p, n).is_some());
-    if can_pay_price(g, p, c, cg, &cp, false) && !payoff {
+    if can_pay_price(g, p, c, &cost, false) && !payoff {
         return Ok(vec![]);
     }
     Ok(vec![plan(2.5, format!("{ARDENT} (warp)"), ardent_warp, c.0 as i64)])
@@ -793,10 +798,11 @@ fn ardent_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> R
 
 fn ardent_warp(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    if !g.player(p).hand.contains(&c) || cast_from_exile(g, p, c) || !can_pay_spell(g, p, c, 0, "R", false) {
+    if !g.player(p).hand.contains(&c) || cast_from_exile(g, p, c) || !crate::engine::mana::can_pay_cast(g, p, c, 0, "R")
+    {
         return Ok(false);
     }
-    if !pay_spell(g, p, c, 0, "R", false)? {
+    if !crate::engine::mana::pay_cast(g, p, c, 0, "R")?.ok() {
         return Ok(false);
     }
     cast_card(g, p, c, "hand", Ctx::default())?;
@@ -833,7 +839,7 @@ fn sorcerer_cast(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
         return Ok(());
     }
     set_flag(g, o, SORCERER_USED);
-    let mv = g.db.get(c).cmc;
+    let mv = crate::engine::cast::spell_mv(g, c);
     if mv > 0 && trigger_window(g, o, Some(src), &format!("cascade (mana value below {mv})"), Some(4.0))? {
         exile_cascade(g, o, mv, "Wild-Magic Sorcerer")?;
     }
@@ -861,7 +867,13 @@ fn citadel_ready(g: &Game, p: PlayerId) -> Ready {
     }
     // the Top is cast off the library again and again, for life and so for no mana
     let top = g.db.id(TOP);
-    if !top.is_some_and(|t| check::recasts(g, p, t, "lib") && check::free_cast_ok(g, p, t, "lib")) {
+    // (a tax is paid with open mana each time: eleven casts bring the Reservoir past 50 from any life)
+    let goes = |t| {
+        check::recasts(g, p, t, "lib")
+            && check::free_cast_ok(g, p, t, "lib")
+            && check::loop_tax(g, p, t, true).is_some_and(|x| x == 0 || can_pay(g, p, 11 * x, "", false))
+    };
+    if !top.is_some_and(goes) {
         return no();
     }
     // each Top cast again taps to draw

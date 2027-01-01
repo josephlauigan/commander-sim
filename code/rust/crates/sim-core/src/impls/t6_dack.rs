@@ -21,10 +21,9 @@ use crate::engine::cast::cast_card;
 use crate::engine::choice::{Slot, Spec, Tgt, TrigChoice};
 use crate::engine::control::{Duration, GoadFor, gain_control, goad};
 use crate::engine::life::gain;
-use crate::engine::mana::{can_pay, can_pay_price, can_pay_spell, cost_of, pay, pay_spell};
+use crate::engine::mana::{can_pay, can_pay_price, cost_of, pay};
 use crate::engine::removal::apply_removal;
-use crate::engine::stack::target_window;
-use crate::engine::stack::{ability_window, trigger_window};
+use crate::engine::stack::{ability_run, ability_window, target_window, trigger_window};
 use crate::engine::tutors::shuffle_only;
 use crate::engine::values::{epow, once_per_turn, pval, threat, untargetable};
 use crate::engine::zones::{Enter, die, discard_cards, enter, exile_perm, max_by};
@@ -89,12 +88,12 @@ fn stalker_leaves(g: &mut Game, src: Src, _m: PermId) -> Res {
 const WARP_RECAST_SUPPORTED: bool = false;
 
 fn stalker_hand(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    if !WARP_RECAST_SUPPORTED || post != Some(false) || !can_pay_spell(g, p, c, 1, "W", false) {
+    if !WARP_RECAST_SUPPORTED || post != Some(false) || !crate::engine::mana::can_pay_cast(g, p, c, 1, "W") {
         return Ok(vec![]);
     }
     // warp pays when the full cost can't be paid this turn
-    let (cg, cp) = cost_of(g, p, c);
-    if can_pay_price(g, p, c, cg, &cp, false) {
+    let price = cost_of(g, p, c);
+    if can_pay_price(g, p, c, &price, false) {
         return Ok(vec![]);
     }
     Ok(vec![Opt {
@@ -106,10 +105,10 @@ fn stalker_hand(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res
 
 fn stalker_warp(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, 1, "W", false) {
+    if !g.player(p).hand.contains(&c) || !crate::engine::mana::can_pay_cast(g, p, c, 1, "W") {
         return Ok(false);
     }
-    if !pay_spell(g, p, c, 1, "W", false)? {
+    if !crate::engine::mana::pay_cast(g, p, c, 1, "W")?.checked() {
         return Ok(false);
     }
     cast_card(g, p, c, "hand", Ctx::default())?;
@@ -135,8 +134,8 @@ fn is_art_or_creature(g: &Game, m: PermId) -> bool {
     g.is_creature(m) || crate::engine::values::ptypes(g, m).has(Types::ARTIFACT)
 }
 
-/// Full (both halves): the enchantment's ETB exiles up to one target artifact or creature until it leaves (the AI
-/// takes the best opposing one); Channel is `touch_channel`.
+/// Full (both halves): the enchantment's ETB exiles up to one target artifact or creature until it leaves (a person
+/// chooses any, their own included, or none; the AI takes the best opposing one); Channel is `touch_channel`.
 fn touch_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     if m == src {
         oring_target_window(g, src, p, "exile an artifact or creature", &is_art_or_creature, None, true)?;
@@ -165,25 +164,38 @@ pub fn touch_channel(g: &mut Game, p: PlayerId, c: CardId, target: PermId) -> Re
     if !g.player(p).hand.contains(&c) || !can_pay(g, p, 1, "W", false) {
         return Ok(false);
     }
-    let x = g.perm(target);
-    if !x.on_bf || x.phased || !is_art_or_creature(g, target) || untargetable(g, target) {
+    let legal = move |g: &Game, m: PermId| {
+        let x = g.perm(m);
+        x.on_bf && !x.phased && is_art_or_creature(g, m) && (x.owner == p || !untargetable(g, m))
+    };
+    if !legal(g, target) {
         return Ok(false);
     }
-    if !pay(g, p, 1, "W", false)? {
+    if !pay(g, p, 1, "W", false)?.checked() {
         return Ok(false);
     }
     discard_cards(g, p, &[c])?;
     crate::glog!(g, "    {} channels Touch the Spirit Realm on {}", g.player(p).name, g.perm(target).name);
-    let (cd, orig, tok) = (g.perm(target).phys.or(g.perm(target).cd), g.perm(target).orig, g.perm(target).token);
-    apply_removal(g, Some(p), target, "exile", Some(c))?;
-    if !tok
-        && !g.perm(target).on_bf
-        && let Some(cd) = cd
-        && !g.player(orig).is_commander(cd)
-        && g.player(orig).exile.contains(&cd)
-    {
-        g.eot_returns.push((orig, cd));
-    }
+    // an activated ability: it goes on the stack, and its target is checked as it resolves
+    let at = std::cell::Cell::new(target);
+    let aim = crate::engine::stack::aim_cell(&at, legal);
+    ability_run(g, p, None, Some(c), "channel: exile until the next end step", None, aim, |g| {
+        let target = at.get(); // (a redirect may have moved it)
+        if !legal(g, target) {
+            return Ok(());
+        }
+        let (cd, orig, tok) = (g.perm(target).phys.or(g.perm(target).cd), g.perm(target).orig, g.perm(target).token);
+        apply_removal(g, Some(p), target, "exile", Some(c))?;
+        if !tok
+            && !g.perm(target).on_bf
+            && let Some(cd) = cd
+            && !g.player(orig).is_commander(cd)
+            && g.player(orig).exile.contains(&cd)
+        {
+            g.eot_returns.push((orig, cd));
+        }
+        Ok(())
+    })?;
     Ok(true)
 }
 
@@ -271,7 +283,7 @@ pub fn solar_discard(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !can_pay(g, p, 0, "W", false) {
         return Ok(false);
     }
-    if !pay(g, p, 0, "W", false)? {
+    if !pay(g, p, 0, "W", false)?.ok() {
         return Ok(false);
     }
     discard_cards(g, p, &[c])?;
@@ -289,8 +301,8 @@ fn solar_hand(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<V
         return Ok(vec![]);
     }
     // main phase 2 with {W} left over and the Angel not castable: cycle it into a room and 3 life
-    let (cg, cp) = cost_of(g, p, c);
-    if can_pay(g, p, cg + 1, &format!("{cp}W"), false) {
+    let cost = cost_of(g, p, c);
+    if can_pay(g, p, cost.generic() + 1, &format!("{}W", cost.pips()), false) {
         return Ok(vec![]);
     }
     Ok(vec![Opt {
@@ -383,7 +395,7 @@ pub fn preston_exile(g: &mut Game, src: PermId, p: PlayerId, target: PermId) -> 
     if !g.perm(src).on_bf || ills.len() < 5 || !tgt_ok || !can_pay(g, p, 1, "W", false) {
         return Ok(false);
     }
-    if !pay(g, p, 1, "W", false)? {
+    if !pay(g, p, 1, "W", false)?.checked() {
         return Ok(false);
     }
     // sacrifice the least valuable five
@@ -700,7 +712,7 @@ fn paladin_level_up(g: &mut Game, src: PermId, p: PlayerId, level: i64) -> Res<b
     {
         return Ok(false);
     }
-    if !pay(g, p, generic, "W", false)? {
+    if !pay(g, p, generic, "W", false)?.ok() {
         return Ok(false);
     }
     if ability_window(g, p, Some(src), &format!("level {level}"), None, None)? && g.perm(src).on_bf {

@@ -407,7 +407,7 @@ fn inheritance_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool>
     if !g.perm(src).on_bf || g.perm(src).owner != p || !can_pay(g, p, 5, "B", false) || !g.player(t).alive {
         return Ok(false);
     }
-    if !pay(g, p, 5, "B", false)? {
+    if !pay(g, p, 5, "B", false)?.ok() {
         return Ok(false);
     }
     inheritance_sac(g, p, src, t)?;
@@ -467,7 +467,8 @@ pub fn inheritance_sac(g: &mut Game, p: PlayerId, src: PermId, t: PlayerId) -> R
 /// yshtola._syphon: {2}{B}, {T}, discard a card: each other player loses 2 life; you gain the total
 pub fn syphon_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     let x = g.perm(src);
-    if p != x.owner || human(g, p) || x.tapped || x.sick || !can_pay(g, p, 2, "B", false) {
+    if p != x.owner || human(g, p) || x.tapped || x.sick || !crate::engine::mana::can_pay_tapping(g, p, &[src], 2, "B")
+    {
         return Ok(vec![]);
     }
     let Some(worst) = syphon_discard(g, p) else { return Ok(vec![]) };
@@ -501,7 +502,10 @@ fn syphon_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !x.on_bf || x.owner != p || x.tapped || !hand_has(g, p, worst) || !can_pay(g, p, 2, "B", false) {
         return Ok(false);
     }
-    if !pay(g, p, 2, "B", false)? {
+    let taps = crate::engine::reserve::Held { perms: vec![src], ..Default::default() }; // {T}: the Mage pays none of it
+    if !crate::engine::reserve::holding(g, p, taps, |g| {
+        crate::engine::reserve::pay_keeping_cards(g, p, 2, "B", &[worst])
+    })? {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;
@@ -590,10 +594,16 @@ fn praetors_grasp(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
 }
 
 // ======================================================== cards taken from opponents
-/// yshtola.take_card: p may cast c (owner's card, in exile) with mana of any type: held in p's hand, as Opposition
-/// Agent's cards
+/// yshtola.take_card: p may cast c (owner's card, in exile) with mana of any colour, or of any type where the card
+/// that took it says so: held in p's hand, as Opposition Agent's cards
 pub fn take_card(g: &mut Game, p: PlayerId, c: CardId, owner: PlayerId, why: &str) {
+    // "mana of any type can be spent to cast it" (the others say "as though it were mana of any color": no {C})
+    const ANY_TYPE: [&str; 5] = ["Gonti", "Hostage Taker", "Thief of Sanity", "Apple of Eden", "Mnemonic Betrayal"];
     let pl = g.player_mut(p);
+    pl.any_type_ids.retain(|&x| x != c);
+    if ANY_TYPE.iter().any(|n| why.starts_with(n)) {
+        pl.any_type_ids.push(c);
+    }
     pl.hand.push(c);
     if !pl.agent_ids.contains(&c) {
         pl.agent_ids.push(c);
@@ -823,7 +833,7 @@ fn taker_leaves(g: &mut Game, _src: Src, m: PermId) -> Res {
         let pl = g.player_mut(o);
         remove_card(&mut pl.hand, cd);
         pl.stolen.shift_remove(&cd);
-        pl.agent_ids.retain(|&x| x != cd);
+        pl.end_taken(cd);
         crate::glog!(
             g,
             "    {} returns to the battlefield under {}'s control (Hostage Taker left)",
@@ -868,7 +878,7 @@ fn cap_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !x.on_bf || x.owner != p || x.tapped || !can_pay(g, p, cost, "", false) || !g.player(q).alive {
         return Ok(false);
     }
-    if !pay(g, p, cost, "", false)? {
+    if !pay(g, p, cost, "", false)?.ok() {
         return Ok(false);
     }
     cap_use(g, p, src, q)?;

@@ -515,22 +515,28 @@ fn valg_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<
 
 fn valg_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     let (c, q) = (CardId((arg & 0xffff) as u16), PlayerId((arg >> 16) as u8));
-    if !live(g, src) || !valg_cards(g).contains(&(c, q)) {
+    if !live(g, src)
+        || !valg_cards(g).contains(&(c, q))
+        || !crate::engine::cast::castable(g, p, c, "exile")
+        || crate::engine::cast::ai_wastes_free_cast(g, p, c)
+    {
         return Ok(false);
     }
     let mv = g.db.get(c).cmc as i32;
     let ctx = Ctx { owner: Some(q), ..Ctx::default() };
-    let cast = crate::engine::cast::cast_held(g, p, c, "lib", "exile", ctx, |h| {
-        if !crate::engine::mana::can_pay_life(h, p, mv) {
+    let cast = crate::engine::cast::cast_held(g, p, c, "exile", "exile", ctx, |h| {
+        // the life is the cost; a cost increase is still paid (CR 601.2f, 118.9d)
+        if !crate::engine::mana::can_pay_life(h, p, mv) || !crate::engine::cast::pay_free(h, p, c, "exile")?.ok() {
             return Ok(false);
         }
-        h.player_mut(q).exile.take(c);
+        let spent = crate::engine::cast::take_mana_record(h, p);
         if let Some(i) = h.t12_void.iter().position(|&e| e == (c, q)) {
             h.t12_void.remove(i);
         }
         h.t12_pass.push((c, q)); // its controller controlled it: back to q's graveyard for good
         crate::glog!(h, "  {} casts {} with Valgavoth, paying {} life", pname(h, p), cname(h, c), mv);
         lose_life(h, p, mv, Some(p), "life", Some(false))?;
+        crate::engine::cast::put_mana_record(h, spent);
         Ok(true)
     })?;
     Ok(cast.was_cast())
@@ -581,7 +587,7 @@ fn vilis_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     {
         return Ok(false);
     }
-    if !pay(g, p, 0, "B", false)? {
+    if !pay(g, p, 0, "B", false)?.ok() {
         return Ok(false);
     }
     lose_life(g, p, 2, Some(p), "life", Some(false))?;
@@ -721,7 +727,7 @@ fn belief_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !can_pay(g, p, 1, "W", false) {
         return Ok(false);
     }
-    if !pay(g, p, 1, "W", false)? {
+    if !pay(g, p, 1, "W", false)?.ok() {
         return Ok(false);
     }
     let pl = g.player_mut(p);

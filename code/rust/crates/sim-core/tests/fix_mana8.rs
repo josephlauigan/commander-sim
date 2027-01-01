@@ -164,7 +164,7 @@ fn a_pair_source_makes_one_of_each_for_one() {
         assert!(!can_pay(&g, P0, 1, pair, false), "{name}");
         let source = find(&g, name);
         let mut h = g.clone();
-        assert!(pay(&mut g, P0, 0, pair, false).unwrap(), "{name}");
+        assert!(pay(&mut g, P0, 0, pair, false).unwrap().ok(), "{name}");
         assert!(g.perm(source).tapped && g.perm(find(&g, "Mountain")).tapped, "{name}");
         assert_eq!(g.mana_spent, 2, "{name}");
         seat(&mut h, P0, vec![]);
@@ -196,7 +196,7 @@ fn a_hybrid_filter_land_turns_one_of_its_colours_into_any_two_of_them() {
         for cost in [format!("{a}{a}"), format!("{a}{b}"), format!("{b}{b}")] {
             let mut h = g.clone();
             assert!(can_pay(&h, P0, 0, &cost, false), "{name} {cost}");
-            assert!(pay(&mut h, P0, 0, &cost, false).unwrap(), "{name} {cost}");
+            assert!(pay(&mut h, P0, 0, &cost, false).unwrap().ok(), "{name} {cost}");
             assert!(h.perm(find(&h, name)).tapped && h.perm(find(&h, payer)).tapped, "{name} {cost}");
             let mut h = g.clone();
             seat(&mut h, P0, vec![]);
@@ -261,7 +261,7 @@ fn a_colour_for_one_costs_the_payer_its_mana() {
         assert!(can_pay(&g, P0, 0, "RC", false), "{name}");
         assert!(!can_pay(&g, P0, 1, "U", false), "{name}: the {{R}} went into it");
         let mut h = g.clone();
-        assert!(pay(&mut h, P0, 0, "U", false).unwrap(), "{name}");
+        assert!(pay(&mut h, P0, 0, "U", false).unwrap().ok(), "{name}");
         assert!(h.perm(find(&h, name)).tapped && h.perm(find(&h, "Mountain")).tapped, "{name}");
         assert_eq!(h.mana_spent, 1, "{name}");
         let mut h = g.clone();
@@ -296,9 +296,9 @@ fn chromatic_star_is_sacrificed_as_a_last_resort_and_draws() {
     assert_eq!(total_mana(&g, P0, false), 1);
     let hand = g.player(P0).hand.len();
     let mut h = g.clone();
-    assert!(pay(&mut h, P0, 1, "", false).unwrap());
+    assert!(pay(&mut h, P0, 1, "", false).unwrap().ok());
     assert!(h.perm(find(&h, "Chromatic Star")).on_bf, "a generic cost leaves the Star");
-    assert!(pay(&mut g, P0, 0, "U", false).unwrap());
+    assert!(pay(&mut g, P0, 0, "U", false).unwrap().ok());
     assert!(!g.player(P0).perms.iter().any(|&m| g.perm(m).name == "Chromatic Star"), "sacrificed");
     assert_eq!(g.player(P0).hand.len(), hand + 1, "it draws as it dies");
     // a person is asked before an automatic payment sacrifices it
@@ -312,12 +312,12 @@ fn chromatic_star_is_sacrificed_as_a_last_resort_and_draws() {
 fn hydro_channelers_mana_is_for_instants_and_sorceries() {
     let g = with(&["Mountain", "Hydro-Channeler"]);
     let (bolt, rock) = (card(&g, "Lightning Bolt"), card(&g, "Sol Ring"));
-    assert!(can_pay_spell(&g, P0, bolt, 1, "U", false), "its plain {{U}}");
-    assert!(can_pay_spell(&g, P0, bolt, 0, "G", false), "{{1}}: any colour");
-    assert!(!can_pay_spell(&g, P0, rock, 0, "U", false));
+    assert!(sim_core::testkit::parts::can_pay_spell(&g, P0, bolt, 1, "U", false), "its plain {{U}}");
+    assert!(sim_core::testkit::parts::can_pay_spell(&g, P0, bolt, 0, "G", false), "{{1}}: any colour");
+    assert!(!sim_core::testkit::parts::can_pay_spell(&g, P0, rock, 0, "U", false));
     assert!(!can_pay(&g, P0, 0, "G", false));
     let mut h = g.clone();
-    assert!(pay_spell(&mut h, P0, bolt, 0, "G", false).unwrap());
+    assert!(sim_core::testkit::parts::pay_spell(&mut h, P0, bolt, 0, "G", false).unwrap());
     assert!(h.perm(find(&h, "Mountain")).tapped && h.perm(find(&h, "Hydro-Channeler")).tapped);
     let mut h = g.clone();
     seat(&mut h, P0, vec![]);
@@ -334,7 +334,7 @@ fn wickermaw_and_manaworker_filter_once_a_turn_without_tapping() {
         assert_eq!(total_mana(&g, P0, false), 2, "{name}");
         assert!(can_pay(&g, P0, 0, "UR", false), "{name}");
         assert!(!can_pay(&g, P0, 0, "UU", false), "{name}: once");
-        assert!(pay(&mut g, P0, 0, "U", false).unwrap(), "{name}");
+        assert!(pay(&mut g, P0, 0, "U", false).unwrap().ok(), "{name}");
         assert!(!g.perm(find(&g, name)).tapped, "{name}: no {{T}} in the cost");
         assert!(!can_pay(&g, P0, 0, "U", false), "{name}: once each turn");
         let mut g = with(&["Mountain", "Mountain", name]);
@@ -353,7 +353,7 @@ fn initiates_of_the_ebon_hand_turns_mana_black_three_times() {
     assert_eq!(total_mana(&g, P0, false), 4);
     assert!(can_pay(&g, P0, 1, "BBB", false));
     assert!(!can_pay(&g, P0, 0, "BBBB", false), "a fourth use would cost the creature");
-    assert!(pay(&mut g, P0, 1, "BBB", false).unwrap());
+    assert!(pay(&mut g, P0, 1, "BBB", false).unwrap().ok());
 }
 
 #[test]
@@ -380,7 +380,7 @@ fn bog_witch_discards_for_three_black() {
     assert_eq!(total_mana(&g, P0, false), 3);
     assert!(can_pay(&g, P0, 0, "BBB", false));
     let gy = g.player(P0).gy.len();
-    assert!(pay(&mut g, P0, 0, "BBB", false).unwrap());
+    assert!(pay(&mut g, P0, 0, "BBB", false).unwrap().ok());
     assert_eq!((g.player(P0).hand.len(), g.player(P0).gy.len()), (0, gy + 1));
 }
 
@@ -389,9 +389,9 @@ fn arena_of_glory_is_exerted_for_two_red() {
     let mut g = with(&["Mountain", "Arena of Glory"]);
     let arena = find(&g, "Arena of Glory");
     assert_eq!(total_mana(&g, P0, false), 2);
-    assert!(pay(&mut g.clone(), P0, 0, "RR", false).unwrap());
+    assert!(pay(&mut g.clone(), P0, 0, "RR", false).unwrap().ok());
     let mut h = g.clone();
-    assert!(pay(&mut h, P0, 0, "RR", false).unwrap());
+    assert!(pay(&mut h, P0, 0, "RR", false).unwrap().ok());
     assert!(h.perm(arena).data.int(DataKey::Frozen) == 0, "two red without exerting it");
     seat(&mut g, P0, vec![]);
     assert_eq!(tap(&mut g, "Mountain", None), None);
@@ -404,11 +404,11 @@ fn arena_of_glory_is_exerted_for_two_red() {
 fn castle_garenbrig_makes_six_green_for_creatures() {
     let g = with(&["Forest", "Forest", "Forest", "Forest", "Castle Garenbrig"]);
     let (bear, rock) = (card(&g, "Llanowar Elves"), card(&g, "Sol Ring"));
-    assert!(can_pay_spell(&g, P0, bear, 4, "GG", false), "six for a creature");
-    assert!(!can_pay_spell(&g, P0, rock, 6, "", false), "not for an artifact");
-    assert!(can_pay_spell(&g, P0, rock, 5, "", false), "its plain {{G}} and four Forests");
+    assert!(sim_core::testkit::parts::can_pay_spell(&g, P0, bear, 4, "GG", false), "six for a creature");
+    assert!(!sim_core::testkit::parts::can_pay_spell(&g, P0, rock, 6, "", false), "not for an artifact");
+    assert!(sim_core::testkit::parts::can_pay_spell(&g, P0, rock, 5, "", false), "its plain {{G}} and four Forests");
     let mut h = g.clone();
-    assert!(pay_spell(&mut h, P0, bear, 4, "GG", false).unwrap());
+    assert!(sim_core::testkit::parts::pay_spell(&mut h, P0, bear, 4, "GG", false).unwrap());
     let mut h = g.clone();
     seat(&mut h, P0, vec![]);
     for _ in 0..4 {
@@ -445,7 +445,7 @@ fn nykthos_counts_devotion_to_the_chosen_colour() {
     assert!(can_pay(&g, P0, 0, "BBBB", false));
     assert!(!can_pay(&g, P0, 0, "UUU", false), "no devotion to blue");
     let mut h = g.clone();
-    assert!(pay(&mut h, P0, 0, "BBBB", false).unwrap());
+    assert!(pay(&mut h, P0, 0, "BBBB", false).unwrap().ok());
     seat(&mut g, P0, vec![]);
     assert_eq!(tap(&mut g, "Swamp", None), None);
     assert_eq!(tap(&mut g, "Swamp", None), None);
@@ -467,7 +467,7 @@ fn three_tree_city_counts_the_chosen_type() {
     assert_eq!(total_mana(&g, P0, false), 4, "two Forests into four");
     assert!(can_pay(&g, P0, 0, "UUUU", false));
     let mut h = g.clone();
-    assert!(pay(&mut h, P0, 0, "UUUU", false).unwrap());
+    assert!(pay(&mut h, P0, 0, "UUUU", false).unwrap().ok());
     seat(&mut g, P0, vec![]);
     assert_eq!(tap(&mut g, "Forest", None), None);
     assert_eq!(tap(&mut g, "Forest", None), None);
@@ -485,7 +485,7 @@ fn selvala_needs_green_and_makes_the_greatest_power() {
     token(&mut h, P0, 5);
     assert_eq!(total_mana(&h, P0, false), 1, "{{G}} can't be paid");
     let mut h = g.clone();
-    assert!(pay(&mut h, P0, 0, "WUBRG", false).unwrap());
+    assert!(pay(&mut h, P0, 0, "WUBRG", false).unwrap().ok());
     seat(&mut g, P0, vec![picks(&[0]), pick(1), pick(2), pick(3), pick(4)]);
     assert_eq!(tap(&mut g, "Forest", None), None);
     assert_eq!(activate(&mut g, "Selvala", Some('W')), None);
@@ -503,7 +503,7 @@ fn uthros_needs_twelve_charge_and_blue() {
     assert_eq!(total_mana(&g, P0, false), 4, "{{U}} into {{U}} for each of four artifacts");
     assert!(can_pay(&g, P0, 0, "UUUU", false));
     let mut h = g.clone();
-    assert!(pay(&mut h, P0, 0, "UUUU", false).unwrap());
+    assert!(pay(&mut h, P0, 0, "UUUU", false).unwrap().ok());
 }
 
 #[test]
@@ -515,7 +515,7 @@ fn wirewood_lodge_untaps_an_elf_for_green() {
     let marwyn = perm(&mut g, P0, "Priest of Titania");
     assert_eq!(total_mana(&g, P0, false), 1 + 1 + 1 + 3 + 3 - 1, "the Priest twice, for {{G}}");
     let mut h = g.clone();
-    assert!(pay(&mut h, P0, 7, "G", false).unwrap());
+    assert!(pay(&mut h, P0, 7, "G", false).unwrap().ok());
     assert!(h.perm(marwyn).tapped);
     g.perm_mut(marwyn).tapped = true;
     assert_eq!(total_mana(&g, P0, false), 1 + 1 + 1 + 3 - 1, "a tapped Priest, untapped");
@@ -536,7 +536,7 @@ fn marvin_has_selvalas_ability_and_pays_its_green() {
     let mut g = with(&["Forest", "Selvala, Heart of the Wilds", "Marvin, Murderous Mimic"]);
     token(&mut g, P0, 5);
     assert_eq!(total_mana(&g, P0, false), 1 + 4 + 4, "one {{G}} each");
-    assert!(pay(&mut g, P0, 9, "", false).unwrap());
+    assert!(pay(&mut g, P0, 9, "", false).unwrap().ok());
     let mut h = with(&["Mountain", "Selvala, Heart of the Wilds", "Marvin, Murderous Mimic"]);
     token(&mut h, P0, 5);
     assert_eq!(total_mana(&h, P0, false), 1, "no {{G}}: neither");

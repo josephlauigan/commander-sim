@@ -303,8 +303,8 @@ pub fn breach_prio(g: &Game, p: PlayerId) -> i32 {
         return 0;
     }
     let ok = crate::ai::decks::breach_candidates(g, p, false).into_iter().any(|(_, c)| {
-        let (cg, cp) = crate::engine::mana::cost_of(g, p, c);
-        can_pay_r(g, p, cg, &cp)
+        let cost = crate::engine::mana::cost_of(g, p, c);
+        can_pay_r(g, p, cost.generic(), cost.pips())
     });
     if ok { 72 } else { 0 }
 }
@@ -371,8 +371,7 @@ pub fn combat_trick(g: &mut Game, p: PlayerId, atk: &[PermId], assign: &[(PermId
         let b_dies = pa >= tb;
         let worth_a = g.perm(a).is_cmd || pval(g, a) >= 3.0;
         let worth_b = pval(g, b) >= 3.0;
-        let endure =
-            find(g, "Dark Endurance").is_some_and(|c| crate::engine::mana::can_pay_spell(g, p, c, 1, "B", false));
+        let endure = find(g, "Dark Endurance").is_some_and(|c| crate::engine::mana::can_pay_cast(g, p, c, 1, "B"));
         let save = a_dies && worth_a;
         let trade = !b_dies && worth_b && pa + 2 >= tb && (!a_dies || worth_a);
         if !(save || trade) {

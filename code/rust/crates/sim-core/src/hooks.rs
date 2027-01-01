@@ -13,6 +13,7 @@
 //! (which may hold pending triggers) stays plain data.
 
 use crate::cards::CardDb;
+use crate::engine::cost::Paid;
 use crate::flow::Res;
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::state::{Ctx, Game};
@@ -443,7 +444,9 @@ pub type CopycastFn = fn(&mut Game, Src, PlayerId, u8) -> Res;
 pub struct AltCost {
     pub mana: Option<(u32, &'static str)>,
     pub ok: fn(&Game, PlayerId, CardId, Option<CardId>) -> bool,
-    pub pay: fn(&mut Game, PlayerId, CardId, Option<CardId>) -> Res<bool>,
+    /// pays what the alternative cost takes besides its mana (the engine pays `mana` and `pips` first, with the
+    /// increases: `altcost::pay_alt`)
+    pub pay: fn(&mut Game, PlayerId, CardId, Option<CardId>) -> Res<Paid>,
     pub lost: fn(&Game, PlayerId, CardId, Option<CardId>) -> f64,
 }
 
@@ -1360,6 +1363,8 @@ pub struct Trigger {
     pub imp: Option<f64>,
     /// an enters trigger of a permanent that was cast
     pub cast_etb: bool,
+    /// and what was spent on that spell, with whether any of it was coloured
+    pub cast_spent: (u32, bool),
     /// one of the additional times an event made this ability trigger (a Panharmonicon-style copy, or a clone that
     /// `stack::queue_triggers` made for Cloud, Delney or Roaming Throne), not the first. The effects add up (CR 603.2d),
     /// so `queue_triggers` makes its own additional triggers only for the ones that are not repeats. Not a copy on the
@@ -1390,6 +1395,7 @@ impl Trigger {
             known: false,
             imp: None,
             cast_etb: false,
+            cast_spent: (0, false),
             repeat: false,
             abs: 0,
             choice: None,

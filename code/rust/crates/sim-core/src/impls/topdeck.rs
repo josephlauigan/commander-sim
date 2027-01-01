@@ -234,7 +234,7 @@ fn top_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
     {
         return Ok(());
     }
-    if !pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 1, 0), "", false)? {
+    if !pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 1, 0), "", false)?.ok() {
         return Ok(());
     }
     let top = look(g, p, 3);
@@ -297,7 +297,7 @@ fn rack(g: &mut Game, src: Src, p: PlayerId) -> Res {
     if p != g.perm(src).owner
         || crate::human::is_human(g, p)
         || g.perm(src).tapped
-        || !can_pay(g, p, 1, "", false)
+        || !crate::engine::mana::can_pay_tapping(g, p, &[src], 1, "")
         || pl.hand.is_empty()
         || pl.library.is_empty()
     {
@@ -309,7 +309,7 @@ fn rack(g: &mut Game, src: Src, p: PlayerId) -> Res {
         if big.is_empty() {
             return Ok(());
         }
-        if !pay(g, p, 1, "", false)? {
+        if !crate::engine::reserve::pay_tapping(g, p, &[src], 1, "")? {
             return Ok(());
         }
         g.perm_mut(src).tapped = true;
@@ -332,7 +332,7 @@ fn rack(g: &mut Game, src: Src, p: PlayerId) -> Res {
     if top.is_empty() || top_min <= worst_max {
         return Ok(());
     }
-    if !pay(g, p, 1, "", false)? {
+    if !pay(g, p, 1, "", false)?.ok() {
         return Ok(());
     }
     g.perm_mut(src).tapped = true;

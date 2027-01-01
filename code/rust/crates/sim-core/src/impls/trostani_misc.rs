@@ -159,9 +159,9 @@ fn gargaroth_blocks(
 /// cast it when nothing of ours dies (a 4/5 flyer) or the gain clearly beats the loss. With only our own mana
 /// creatures to be tapped it is never cast for them.
 fn sunblast_prio(g: &Game, p: PlayerId, c: CardId) -> i32 {
-    let (generic, pips) = cost_of(g, p, c);
+    let cost = cost_of(g, p, c);
     let units = mana_units(g, p, false);
-    let Some((used, _)) = plan_pay(g, &units, generic, &pips) else { return 0 };
+    let Some((used, _)) = plan_pay(g, &units, cost.generic(), cost.pips()) else { return 0 };
     // the creatures of ours the payment taps
     let paid: Vec<PermId> = units
         .iter()

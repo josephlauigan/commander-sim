@@ -267,7 +267,7 @@ fn vivid_meadow_makes_other_colours_twice() {
         g.perm_mut(l).tapped = false;
         assert_eq!(mana::can_pay(&g, P, 0, "R", false), want, "a charge counter for each red mana");
         if want {
-            assert!(mana::pay(&mut g, P, 0, "R", false).unwrap());
+            assert!(mana::pay(&mut g, P, 0, "R", false).unwrap().ok());
         }
     }
     assert!(mana::can_pay(&g, P, 0, "W", false), "white needs no counter");
@@ -577,9 +577,9 @@ fn restricted_mana_pays_what_its_text_names_and_nothing_else() {
             let mut g = board();
             let c = hand(&mut g, P, &[spell])[0];
             let (generic, pips) = if pips.starts_with('C') { (pips.len() as u32, "") } else { (0, pips) };
-            let ai = mana::can_pay_spell(&g, P, c, generic, pips, false);
+            let ai = sim_core::testkit::parts::can_pay_spell(&g, P, c, generic, pips, false);
             person(&mut g, P, "");
-            let by_hand = human_mana::can_tap_to_pay_for(&g, P, c, generic, pips);
+            let by_hand = sim_core::testkit::parts::can_tap_to_pay_for(&g, P, c, generic, pips);
             if (ai, by_hand) != (want, want) {
                 wrong.push(format!("{source} -> spell {spell}: AI {ai}, person {by_hand}, want {want}"));
             }
@@ -658,7 +658,7 @@ fn a_city_of_brass_is_kept_over_an_underground_river_at_six_life() {
     lands(&mut g, P, "Underground River", 1, false);
     g.player_mut(P).treasures = 1;
     g.player_mut(P).life = 6;
-    assert!(mana::pay(&mut g, P, 0, "WU", false).unwrap());
+    assert!(mana::pay(&mut g, P, 0, "WU", false).unwrap().ok());
     assert!(!g.perm(city).tapped);
 }
 
@@ -671,7 +671,7 @@ fn kinnans_treasure_is_two_of_one_colour_when_the_rest_is_weighed() {
     g.player_mut(P).treasures = 1;
     let river = lands(&mut g, P, "Underground River", 1, false)[0];
     g.player_mut(P).life = 6;
-    assert!(mana::pay(&mut g, P, 1, "", false).unwrap());
+    assert!(mana::pay(&mut g, P, 1, "", false).unwrap().ok());
     // (keeping the River pays more costs than keeping the Ring: {U}{B} and the like)
     assert!(!g.perm(river).tapped);
 }
@@ -727,7 +727,7 @@ fn at_two_life_the_river_and_the_gates_are_left_over_the_swamp_and_the_gates() {
     let swamp = lands(&mut g, P, "Swamp", 1, false)[0];
     let gates = lands(&mut g, P, "Talon Gates of Madara", 1, false)[0];
     let rivers = lands(&mut g, P, "Underground River", 2, false);
-    assert!(mana::pay(&mut g, P, 2, "", false).unwrap());
+    assert!(mana::pay(&mut g, P, 2, "", false).unwrap().ok());
     assert_eq!(g.player(P).life, 2);
     assert!(g.perm(swamp).tapped && !g.perm(gates).tapped);
     assert_eq!(rivers.iter().filter(|&&l| g.perm(l).tapped).count(), 1);
@@ -744,9 +744,9 @@ fn master_of_dark_rites_sacrifices_a_creature_for_vampire_cleric_and_demon_spell
         let pays = |g: &mut Game, c| {
             if by_hand {
                 person(g, P, "");
-                human_mana::can_tap_to_pay_for(g, P, c, 1, "BB")
+                sim_core::testkit::parts::can_tap_to_pay_for(g, P, c, 1, "BB")
             } else {
-                mana::can_pay_spell(g, P, c, 1, "BB", false)
+                sim_core::testkit::parts::can_pay_spell(g, P, c, 1, "BB", false)
             }
         };
         assert!(!pays(&mut g, vampire), "nothing to sacrifice (by hand: {by_hand})");
@@ -755,7 +755,7 @@ fn master_of_dark_rites_sacrifices_a_creature_for_vampire_cleric_and_demon_spell
         assert!(!pays(&mut g, other), "not a Vampire, Cleric or Demon spell (by hand: {by_hand})");
         if !by_hand {
             assert!(!mana::can_pay(&g, P, 0, "B", false), "no ability, no tax");
-            assert!(mana::pay_spell(&mut g, P, vampire, 1, "BB", false).unwrap());
+            assert!(sim_core::testkit::parts::pay_spell(&mut g, P, vampire, 1, "BB", false).unwrap());
             assert!(!g.perm(token).on_bf, "the token was sacrificed");
         }
     }
@@ -800,7 +800,7 @@ fn floats_after(board: &dyn Fn(&mut Game), by_hand: bool, generic: u32, pips: &s
         assert!(human_mana::tap_to_pay(&mut g, P, generic, pips).unwrap(), "{{{generic}}}{pips} by hand");
         assert_eq!(human_mana::pay_from_pool(&mut g, P, generic, pips), None, "{{{generic}}}{pips} from the pool");
     } else {
-        assert!(mana::pay(&mut g, P, generic, pips, false).unwrap(), "{{{generic}}}{pips}");
+        assert!(mana::pay(&mut g, P, generic, pips, false).unwrap().ok(), "{{{generic}}}{pips}");
     }
     left_floating(&g, by_hand)
 }
@@ -882,13 +882,13 @@ fn a_creature_lent_its_mana_is_kept_for_the_attack() {
     let duals = lands(&mut g, P, "Tropical Island", 2, false);
     for (generic, pips) in [(0, "G"), (1, ""), (0, "GG"), (1, "G"), (2, "")] {
         let mut h = g.clone();
-        assert!(mana::pay(&mut h, P, generic, pips, false).unwrap(), "{generic} {pips}");
+        assert!(mana::pay(&mut h, P, generic, pips, false).unwrap().ok(), "{generic} {pips}");
         assert!(!tapped(&h, rishkar) && !tapped(&h, body), "{generic} {pips}: a creature was tapped for two Islands");
         assert_eq!(duals.iter().filter(|&&l| tapped(&h, l)).count() as u32, generic + pips.len() as u32);
     }
     // the creatures still pay what the lands can't
     let mut h = g.clone();
-    assert!(mana::pay(&mut h, P, 3, "", false).unwrap());
+    assert!(mana::pay(&mut h, P, 3, "", false).unwrap().ok());
     assert!(duals.iter().all(|&l| tapped(&h, l)) && (tapped(&h, rishkar) != tapped(&h, body)));
 }
 
@@ -909,7 +909,7 @@ fn a_drum_is_not_tapped_where_another_source_pays_as_well() {
             lands(&mut g, P, land, 1, false);
             let drum = perm(&mut g, P, source);
             perm(&mut g, P, dork);
-            assert!(mana::pay(&mut g, P, cost.0, cost.1, false).unwrap(), "{source} {land} {dork} {cost:?}");
+            assert!(mana::pay(&mut g, P, cost.0, cost.1, false).unwrap().ok(), "{source} {land} {dork} {cost:?}");
             assert!(!tapped(&g, drum), "{source} {land} {dork} {cost:?}: it was tapped");
         }
     }
@@ -924,7 +924,7 @@ fn one_source_of_two_mana_is_weighed_against_two_of_one() {
     let mystic = perm(&mut g, P, "Elvish Mystic");
     perm(&mut g, P, "Coiling Oracle");
     let tender = perm(&mut g, P, "Bloom Tender");
-    assert!(mana::pay(&mut g, P, 2, "", false).unwrap());
+    assert!(mana::pay(&mut g, P, 2, "", false).unwrap().ok());
     assert!(tapped(&g, tender) && !tapped(&g, harbor) && !tapped(&g, mystic));
 }
 
@@ -950,7 +950,7 @@ fn a_persons_payment_keeps_the_mana_the_plan_meant_to_leave() {
             assert_eq!(human_mana::pay_from_pool(&mut g, P, 2, "UB"), None);
             assert_eq!((g.player(P).pool.m[5], g.player(P).pool.m[6]), (1, 0), "{}", g.player(P).pool.m.len());
         } else {
-            assert!(mana::pay(&mut g, P, 2, "UB", false).unwrap());
+            assert!(mana::pay(&mut g, P, 2, "UB", false).unwrap().ok());
             assert_eq!(left_floating(&g, false), [0, 0, 0, 0, 0, 1]);
         }
     }
@@ -1092,7 +1092,7 @@ fn a_second_tap_is_not_overlooked_among_sources_of_the_same_colours() {
     lands(&mut g, P, "Tropical Island", 1, false);
     let pollinator = perm(&mut g, P, "Gene Pollinator");
     let birds = perm(&mut g, P, "Birds of Paradise");
-    assert!(mana::pay(&mut g, P, 1, "G", false).unwrap());
+    assert!(mana::pay(&mut g, P, 1, "G", false).unwrap().ok());
     assert!(!tapped(&g, pollinator) && tapped(&g, birds));
 }
 
@@ -1106,13 +1106,13 @@ fn a_mana_vault_used_in_full_is_weighed_by_what_is_left() {
     let boseiju = lands(&mut g, P, "Boseiju, Who Endures", 1, false)[0];
     let badlands = lands(&mut g, P, "Badlands", 1, false)[0];
     let vault = perm(&mut g, P, "Mana Vault");
-    assert!(mana::pay(&mut g, P, 3, "", false).unwrap());
+    assert!(mana::pay(&mut g, P, 3, "", false).unwrap().ok());
     assert!(tapped(&g, vault) && !tapped(&g, taiga) && !tapped(&g, boseiju) && !tapped(&g, badlands));
     for cost in [1, 2] {
         let mut g = game();
         lands(&mut g, P, "Taiga", 2, false);
         let vault = perm(&mut g, P, "Mana Vault");
-        assert!(mana::pay(&mut g, P, cost, "", false).unwrap());
+        assert!(mana::pay(&mut g, P, cost, "", false).unwrap().ok());
         assert!(!tapped(&g, vault), "{{{cost}}}: part of the Vault's mana would be left over");
     }
 }
@@ -1142,7 +1142,7 @@ fn a_large_board_takes_two_taps_of_a_bounce_land_in_one() {
     lands(&mut g, Q, "Yavimaya, Cradle of Growth", 1, false);
     all.push(perm(&mut g, P, "Arbor Elf"));
     all.push(perm(&mut g, P, "Arcane Signet"));
-    assert!(mana::pay(&mut g, P, 5, "GGG", false).unwrap());
+    assert!(mana::pay(&mut g, P, 5, "GGG", false).unwrap().ok());
     assert!(tapped(&g, all[8]), "Azorius Chancery");
     assert_eq!(all.iter().filter(|&&m| tapped(&g, m)).count(), 7, "eight mana from seven taps");
 }
@@ -1157,7 +1157,7 @@ fn a_colourless_land_is_kept_where_a_card_in_hand_asks_for_c() {
     g.player_mut(P).hand.push(c);
     lands(&mut g, P, "Forest", 2, false);
     let tower = lands(&mut g, P, "Reliquary Tower", 1, false)[0];
-    assert!(mana::pay(&mut g, P, 1, "", false).unwrap());
+    assert!(mana::pay(&mut g, P, 1, "", false).unwrap().ok());
     assert!(!tapped(&g, tower));
 }
 

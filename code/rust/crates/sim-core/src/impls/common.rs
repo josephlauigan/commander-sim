@@ -21,14 +21,13 @@ use crate::engine::repl::{self, Ctr, On, Path};
 use crate::engine::stack::cast_window;
 use crate::engine::stack::target_window;
 use crate::engine::stack::{ability_window, ability_window_card, trigger_window};
-use crate::engine::tutors::{card_worth, shuffle_library};
+use crate::engine::tutors::card_worth;
 use crate::engine::values::{
     colors_of, epow, etgh, has_type, once_per_turn, protected_from, pval, stopped, untargetable,
 };
-use crate::engine::zones::take_found;
 use crate::engine::zones::{
     Enter, Tokens, Zone, add_treasure, die, draw, edict, enter, exile_perm, exiled_from_bf, leave, make_tokens, max_by,
-    mill, min_by, sac_worth, searchable, to_zone_card,
+    mill, min_by, sac_worth, to_zone_card,
 };
 use crate::flow::Res;
 use crate::hooks::{Action, Call, Event, Opt, Registry, Sacrificed, Src};
@@ -1257,7 +1256,8 @@ fn sentinel(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
     if x != 0
         && can_pay(g, caster, x.max(0) as u32, "", false)
         && total_mana(g, caster, false) as i32 >= x + 2
-        && pay(g, caster, x.max(0) as u32, "", false)?
+        && crate::engine::reserve::spares(g, caster, x.max(0) as u32)
+        && pay(g, caster, x.max(0) as u32, "", false)?.ok()
     {
         crate::t6stats::flow_tax(g, o, "Esper Sentinel", true); // --- ai-flow
         return Ok(());
@@ -1506,8 +1506,8 @@ pub fn mana_needed_now(g: &Game, p: PlayerId, extra: u32) -> bool {
         if d.land {
             return false;
         }
-        let (gn, pips) = crate::engine::mana::cost_of(g, p, c);
-        let n = gn + pips.len() as u32;
+        let cost = crate::engine::mana::cost_of(g, p, c);
+        let n = cost.total();
         n > have && n <= have + extra
     })
 }
@@ -1973,7 +1973,7 @@ fn mind_stone_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool>
         g.perm_mut(src).tapped = false;
         return Ok(false);
     }
-    if !pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 1, 0), "", false)? {
+    if !pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 1, 0), "", false)?.ok() {
         g.perm_mut(src).tapped = false;
         return Ok(false);
     }
@@ -2145,7 +2145,7 @@ fn soul_stone_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool>
         g.perm_mut(src).tapped = false;
         return Ok(false);
     }
-    if !pay(g, p, 6, "B", false)? {
+    if !pay(g, p, 6, "B", false)?.ok() {
         g.perm_mut(src).tapped = false;
         return Ok(false);
     }
@@ -2229,7 +2229,7 @@ fn the_mind_stone_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<b
         g.perm_mut(src).tapped = false;
         return Ok(false);
     }
-    if !pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 5, 1), "W", false)? {
+    if !pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 5, 1), "W", false)?.ok() {
         g.perm_mut(src).tapped = false;
         return Ok(false);
     }
@@ -2288,7 +2288,7 @@ fn deed_go(g: &mut Game, src: PermId, p: PlayerId, x: i64) -> Res<bool> {
     if !on(g, src, p) || !can_pay(g, p, x, "", false) {
         return Ok(false);
     }
-    if !pay(g, p, x, "", false)? {
+    if !pay(g, p, x, "", false)?.ok() {
         return Ok(false);
     }
     crate::glog!(g, "  {} sacrifices Pernicious Deed (X={x})", player_name(g, p));
@@ -3007,7 +3007,7 @@ fn eat_food(g: &mut Game, p: PlayerId, _arg: i64) -> Res<bool> {
     if g.player(p).foods < 1 || !can_pay(g, p, cost, "", false) {
         return Ok(false);
     }
-    if !pay(g, p, cost, "", false)? {
+    if !pay(g, p, cost, "", false)?.ok() {
         return Ok(false);
     }
     sac_food(g, p, 1)?;
@@ -3024,8 +3024,8 @@ pub fn adventure_options(g: &mut Game, p: PlayerId, _post: Option<bool>) -> Res<
             continue;
         }
         let theft = super::faces::face(g, "Petty Theft");
-        let (generic, pips) = cost_of(g, p, theft);
-        if !can_pay_price(g, p, theft, generic, &pips, false) || !castable(g, p, theft, "hand") {
+        let cost = cost_of(g, p, theft);
+        if !can_pay_price(g, p, theft, &cost, false) || !castable(g, p, theft, "hand") {
             continue;
         }
         let tg = legal_targets(g, p, "bounce", "nl", false, Some(theft));
@@ -3045,8 +3045,8 @@ pub fn adventure_options(g: &mut Game, p: PlayerId, _post: Option<bool>) -> Res<
 fn adventure_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let (c, t) = (CardId((arg & 0xffff) as u16), PermId((arg >> 16) as u32));
     let theft = super::faces::face(g, "Petty Theft");
-    let (generic, pips) = cost_of(g, p, theft);
-    if !g.player(p).hand.contains(&c) || !g.perm(t).on_bf || !pay_price(g, p, theft, generic, &pips, false)? {
+    let cost = cost_of(g, p, theft);
+    if !g.player(p).hand.contains(&c) || !g.perm(t).on_bf || !pay_price(g, p, theft, &cost, false)?.ok() {
         return Ok(false);
     }
     let ctx = Ctx { mode: Some("adventure"), target: Some(t), ..Ctx::default() };
@@ -3265,6 +3265,10 @@ fn sign_in_blood(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
 // ---- Otawara, Soaring City: channel {3}{U} (less per legendary creature), discard: bounce
 /// Full: land; channelled from hand to bounce a real threat
 fn otawara(g: &mut Game, c: CardId, p: PlayerId, _post: Option<bool>) -> Res<Vec<Opt>> {
+    // (as `otawara_go` asks: a card really in hand, not an exiled one held there)
+    if !crate::engine::values::hand_proper(g, p).contains(&c) {
+        return Ok(vec![]);
+    }
     let legends =
         g.player(p).perms.iter().filter(|&&m| g.is_creature(m) && def(g, m).is_some_and(|d| d.tag(Tag::Leg))).count()
             as i64;
@@ -3303,7 +3307,7 @@ fn otawara_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !crate::engine::values::hand_proper(g, p).contains(&c) || !g.perm(t).on_bf || !can_pay(g, p, n, "U", false) {
         return Ok(false);
     }
-    if !pay(g, p, n, "U", false)? {
+    if !pay(g, p, n, "U", false)?.ok() {
         return Ok(false);
     }
     crate::engine::zones::channel_discard(g, p, c)?; // a discard: one event, before the ability
@@ -3625,8 +3629,12 @@ fn ephemerate_rebound(g: &mut Game, p: PlayerId, c: CardId) -> Res {
         .filter(|&m| g.is_creature(m) && !g.perm(m).token && !g.perm(m).phased)
         .collect();
     let Some(t) = max_by(&cands, |m| blink_worth(g, p, m)) else { return Ok(()) };
-    if !crate::engine::cast::castable(g, p, c, "exile") {
-        return Ok(()); // it stays in exile
+    // a cost increase is still paid (CR 601.2f, 118.9d); unpaid, or a spell that may not be cast, it stays in exile
+    if !crate::engine::cast::castable(g, p, c, "exile")
+        || crate::engine::cast::ai_wastes_free_cast(g, p, c)
+        || !crate::engine::cast::pay_free_resolving(g, p, c, "exile")?.ok()
+    {
+        return Ok(());
     }
     let pl = g.player_mut(p);
     pl.exile.take(c);
@@ -3766,7 +3774,13 @@ fn dauthi_play(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<V
     if post.is_none() || g.perm(src).tapped || g.perm(src).sick {
         return Ok(vec![]);
     }
-    let void = dauthi_void(g, src);
+    // (as `dauthi_go` asks: a card that may be cast from there now, its cost increases payable)
+    let mut void = dauthi_void(g, src);
+    void.retain(|&(c, _)| {
+        !crate::engine::cast::ai_wastes_free_cast(g, p, c)
+            && crate::engine::cast::castable(g, p, c, "exile")
+            && crate::engine::altcost::tax_payable(g, p, c)
+    });
     let Some((c, q)) =
         super::partials::first_max(&void, |(c, _)| card_worth(g, p, c, false) + g.db.get(c).cmc as f64 * 5.0)
     else {
@@ -3783,6 +3797,9 @@ fn dauthi_play(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<V
 pub(crate) fn dauthi_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     let (c, q) = (CardId((arg & 0xffff) as u16), PlayerId((arg >> 16) as u8));
     if !on(g, src, p) || !g.player(q).exile.contains(&c) {
+        return Ok(false);
+    }
+    if crate::engine::cast::ai_wastes_free_cast(g, p, c) || !crate::engine::cast::castable(g, p, c, "exile") {
         return Ok(false);
     }
     die(g, src, "sac")?;
@@ -3802,6 +3819,9 @@ pub(crate) fn dauthi_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res
     };
     match ctx {
         None => {
+            if !crate::engine::cast::pay_free(g, p, c, "exile")?.ok() {
+                return Ok(true); // a cost increase is unpaid: it stays in exile
+            }
             said(g);
             g.player_mut(q).exile.take(c);
             enter(g, p, c, Enter { was_cast: true, orig: Some(q), ..Enter::default() })?;
@@ -3809,6 +3829,10 @@ pub(crate) fn dauthi_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res
         Some(ctx) => {
             // still q's (`ctx.owner`): back to q's graveyard; not cast, it stays exiled
             let _ = crate::engine::cast::cast_held(g, p, c, "hand", "exile", ctx, |h| {
+                // (a cost increase is still paid, CR 601.2f, 118.9d)
+                if !crate::engine::cast::pay_free(h, p, c, "exile")?.ok() {
+                    return Ok(false);
+                }
                 said(h);
                 h.player_mut(q).exile.take(c);
                 h.player_mut(p).hand.push(c);
@@ -3830,7 +3854,7 @@ fn gy_hate(g: &mut Game, src: Src, _reanimator: PlayerId, gy_owner: PlayerId) ->
     if card_name(g, src) == "Tormod's Crypt" && !may_aim(g, o, gy_owner) {
         return Ok(false);
     }
-    if !pay(g, o, 0, "", false)? {
+    if !pay(g, o, 0, "", false)?.ok() {
         return Ok(false);
     }
     die(g, src, "sac")?;
@@ -3857,7 +3881,7 @@ fn gy_hate_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !on(g, src, p) || !can_pay(g, p, 0, "", false) {
         return Ok(false);
     }
-    if !pay(g, p, 0, "", false)? {
+    if !pay(g, p, 0, "", false)?.ok() {
         return Ok(false);
     }
     die(g, src, "sac")?;
@@ -3929,7 +3953,7 @@ fn grass(g: &mut Game, src: Src, p: PlayerId) -> Res {
     let paid = if crate::human::is_human(g, p) {
         crate::human::choices::pay_tax(g, p, age as u32, &format!("Elephant Grass (cumulative upkeep, age {age})"))?
     } else {
-        age <= 3 && can_pay(g, p, age as u32, "", false) && pay(g, p, age as u32, "", false)?
+        age <= 3 && can_pay(g, p, age as u32, "", false) && pay(g, p, age as u32, "", false)?.ok()
     };
     if !paid && g.perm(src).on_bf {
         die(g, src, "sac")?;
@@ -3975,7 +3999,7 @@ fn grove_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !on(g, src, p) || !can_pay(g, p, 1, "", false) {
         return Ok(false);
     }
-    if !pay(g, p, 1, "", false)? {
+    if !pay(g, p, 1, "", false)?.ok() {
         return Ok(false);
     }
     die(g, src, "sac")?;
@@ -3983,21 +4007,12 @@ fn grove_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !ability_window_card(g, p, cd, "an enchantment on top", None, None)? {
         return Ok(true);
     }
-    let cs: Vec<CardId> = searchable(g, p).into_iter().filter(|&c| g.db.get(c).types.has(Types::ENCHANTMENT)).collect();
-    let pick = if crate::human::is_human(g, p) {
-        // a person chooses which enchantment (or fails to find one)
-        let prompt = "Sterling Grove: search for which enchantment?";
-        crate::human::gaps_t2::pick_card(g, p, &cs, prompt, Some("none"))?
-    } else {
-        max_by(&cs, |c| card_worth(g, p, c, false))
-    };
-    let Some(c) = pick else {
-        shuffle_library(g, p); // (Aven Mindcensor: maybe none in the top four)
-        return Ok(true);
-    };
-    let found = take_found(g, p, c);
-    shuffle_library(g, p);
-    if found {
+    let ench = |g: &Game, c: CardId| g.db.get(c).types.has(Types::ENCHANTMENT);
+    let prompt = "Sterling Grove: search for which enchantment?";
+    let got = crate::engine::zones::search_cards(g, p, 1, prompt, &ench, &mut |g, cs| {
+        max_by(cs, |c| card_worth(g, p, c, false)).into_iter().collect()
+    })?;
+    for c in got {
         g.player_mut(p).library.push(c);
     }
     Ok(true)
@@ -4595,19 +4610,6 @@ fn limit(g: &Game, src: Src, caster: PlayerId, c: CardId, _zone: Sym) -> bool {
     casts_matching(g, caster, pred) < n
 }
 
-/// is a spell like card `c` limited to a number a turn by a permanent on the battlefield (Rule of Law, Eidolon of Rhetoric,
-/// Archon of Emeria, Ethersworn Canonist, Deafening Silence)? A line that casts it again and again can't run under one.
-pub fn spell_count_limited(g: &Game, c: CardId) -> bool {
-    let d = g.db.get(c);
-    g.players.iter().flat_map(|q| q.perms.iter().copied()).any(|m| {
-        let x = g.perm(m);
-        x.on_bf
-            && !x.phased
-            && !x.neutered
-            && x.cd.is_some_and(|k| LIMITS.iter().any(|&(n, _, pred)| *g.db.get(k).name == *n && pred(d)))
-    })
-}
-
 /// Drannith Magistrate (Full): opponents can't cast from anywhere but their hand
 fn drannith(g: &Game, src: Src, caster: PlayerId, _c: CardId, zone: Sym) -> bool {
     caster == owner(g, src) || zone == "hand"
@@ -4622,7 +4624,9 @@ fn abolisher(g: &Game, src: Src, caster: PlayerId, _c: CardId, _zone: Sym) -> bo
 /// mana is countered, `lavinia_counter`; the AI also never casts a free spell it can't pay for, `lavinia_free_off`.)
 fn lavinia(g: &Game, src: Src, caster: PlayerId, c: CardId, _zone: Sym) -> bool {
     let d = g.db.get(c);
-    caster == owner(g, src) || d.creature || d.cmc as usize <= crate::impls::lands::count(g, caster)
+    caster == owner(g, src)
+        || d.creature
+        || crate::engine::cast::spell_mv(g, c) as usize <= crate::impls::lands::count(g, caster)
 }
 
 /// the AI casts no spell with a free cost whose mana cost it can't pay past an opponent's Lavinia (it would be
@@ -4639,10 +4643,25 @@ pub fn lavinia_free_off(g: &Game, p: PlayerId, c: CardId) -> bool {
         && !can_pay(g, p, d.generic, &d.pips, false)
 }
 
-/// Lavinia: "Whenever an opponent casts a spell, if no mana was spent to cast it, counter that spell."
-fn lavinia_counter(g: &Game, src: Src, caster: PlayerId, c: CardId, ctx: &crate::state::Ctx) -> bool {
+/// "Whenever an opponent casts a spell, if no mana was spent to cast it, counter that spell."
+fn lavinia_counter(g: &Game, src: Src, caster: PlayerId, c: CardId, ctx: &Ctx) -> bool {
     let x = g.perm(src);
-    x.on_bf && !x.phased && !x.neutered && caster != owner(g, src) && !g.db.get(c).land && ctx.mana_spent == 0
+    x.on_bf && !x.phased && !x.neutered && caster != x.owner && !g.db.get(c).land && ctx.mana_spent == 0
+}
+
+/// `turn::land_put_in` (the one way an effect puts a land in: its own enters-tapped rule, enters abilities, landfall),
+/// then a fetch land's crack as `turn::land_arrives` does it (a person activates theirs themselves)
+pub fn put_land(g: &mut Game, p: PlayerId, c: CardId) -> Res<PermId> {
+    let l = crate::engine::turn::land_put_in(g, p, c, Default::default())?;
+    if !crate::human::is_human(g, p)
+        && !crate::engine::mana::moon_land(g, l)
+        && g.db.get(c).tags.has(Tag::F)
+        && g.player(p).lands.last() == Some(&l)
+        && !crate::impls::titania::hold_fetch(g, p)
+    {
+        crate::engine::turn::crack_fetch(g, p, l)?;
+    }
+    Ok(l)
 }
 
 /// Thalia, Heretic Cathar: creatures your opponents control enter tapped (the `enters_tapped` replacement; their nonbasic
@@ -4908,7 +4927,7 @@ fn saga_construct(g: &mut Game, p: PlayerId, l: PermId) -> Res {
         g.perm_mut(l).tapped = false;
         return Ok(());
     }
-    if !pay(g, p, 2, "", false)? {
+    if !pay(g, p, 2, "", false)?.ok() {
         g.perm_mut(l).tapped = false;
         return Ok(());
     }
@@ -4997,28 +5016,24 @@ pub fn saga_lore_one(g: &mut Game, p: PlayerId, l: PermId) -> Res {
             }
         } else if lore >= 3 {
             saga_construct(g, p, l)?; // in response to chapter III
-            let cs: Vec<CardId> = searchable(g, p).into_iter().filter(|&c| saga_finds(g, c)).collect();
-            if cs.is_empty() {
-                shuffle_library(g, p);
-            } else {
+            let art = |g: &Game, c: CardId| saga_finds(g, c);
+            let got = crate::engine::zones::search_cards(g, p, 1, "Urza's Saga", &art, &mut |g, cs| {
+                if cs.is_empty() {
+                    return vec![];
+                }
                 // the deck's wish list first (a Breach piece, a combo part)
                 let want = crate::ai::tutor_pick(g, p, "art");
-                let c = cs
-                    .iter()
-                    .copied()
-                    .find(|&x| Some(x) == want)
-                    .unwrap_or_else(|| max_by(&cs, |c| crate::ai::tutor_value(g, p, c)).unwrap());
-                let found = take_found(g, p, c);
-                shuffle_library(g, p);
-                if found {
-                    enter(g, p, c, Enter::default())?;
-                    crate::glog!(
-                        g,
-                        "    Urza's Saga: {} puts {} onto the battlefield",
-                        player_name(g, p),
-                        g.db.get(c).name
-                    );
-                }
+                let pick = cs.iter().copied().find(|&x| Some(x) == want);
+                vec![pick.unwrap_or_else(|| max_by(cs, |c| crate::ai::tutor_value(g, p, c)).unwrap())]
+            })?;
+            if let Some(&c) = got.first() {
+                enter(g, p, c, Enter::default())?;
+                crate::glog!(
+                    g,
+                    "    Urza's Saga: {} puts {} onto the battlefield",
+                    player_name(g, p),
+                    g.db.get(c).name
+                );
             }
             crate::engine::turn::remove_land(g, p, l, Some(crate::engine::zones::Zone::Gy));
             if let Some(i) = g.player(p).sagas.iter().position(|x| x.0 == l) {

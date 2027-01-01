@@ -15,6 +15,7 @@ use sim_core::hooks::{Call, Event, Src, TrigAct};
 use sim_core::ids::CardId;
 use sim_core::impls::madness;
 use sim_core::state::{Ctx, DataKey, Step};
+use sim_core::testkit::parts;
 use std::cell::RefCell;
 use std::sync::Arc;
 
@@ -411,17 +412,17 @@ fn jet_medallion_and_other_price_changes_apply_to_every_madness_cost_and_nothing
     let vis = hand(&mut g, P0, &[VISITOR])[0];
     let baron = hand(&mut g, P0, &[BARON])[0];
     let slick = hand(&mut g, P0, &[SLICK])[0];
-    let plain = |g: &Game, c: CardId| mana::cost_of(g, P0, c);
+    let plain = |g: &Game, c: CardId| parts::cost_of(g, P0, c);
     let before: Vec<_> = [imp, vis, baron, slick].iter().map(|&c| plain(&g, c)).collect();
-    assert_eq!(madness::priced(&g, P0, imp), Some((0, "B".into())));
-    assert_eq!(madness::priced(&g, P0, vis), Some((1, "B".into())));
-    assert_eq!(madness::priced(&g, P0, baron), Some((2, "B".into())));
-    assert_eq!(madness::priced(&g, P0, slick), Some((3, "B".into())));
+    assert_eq!(parts::madness_priced(&g, P0, imp), Some((0, "B".into())));
+    assert_eq!(parts::madness_priced(&g, P0, vis), Some((1, "B".into())));
+    assert_eq!(parts::madness_priced(&g, P0, baron), Some((2, "B".into())));
+    assert_eq!(parts::madness_priced(&g, P0, slick), Some((3, "B".into())));
     perm(&mut g, P0, "Jet Medallion");
-    assert_eq!(madness::priced(&g, P0, vis), Some((0, "B".into())), "{{1}}{{B}} less {{1}}");
-    assert_eq!(madness::priced(&g, P0, baron), Some((1, "B".into())));
-    assert_eq!(madness::priced(&g, P0, slick), Some((2, "B".into())));
-    assert_eq!(madness::priced(&g, P0, imp), Some((0, "B".into())), "the pips are never reduced");
+    assert_eq!(parts::madness_priced(&g, P0, vis), Some((0, "B".into())), "{{1}}{{B}} less {{1}}");
+    assert_eq!(parts::madness_priced(&g, P0, baron), Some((1, "B".into())));
+    assert_eq!(parts::madness_priced(&g, P0, slick), Some((2, "B".into())));
+    assert_eq!(parts::madness_priced(&g, P0, imp), Some((0, "B".into())), "the pips are never reduced");
     // the hard-cast costs read the card's own cost as before: only the Medallion's {1}
     let after: Vec<_> = [imp, vis, baron, slick].iter().map(|&c| plain(&g, c)).collect();
     for (b, a) in before.iter().zip(&after) {
@@ -436,7 +437,7 @@ fn trinisphere_and_a_tax_apply_to_a_madness_cost() {
     let imp = hand(&mut g, P0, &[IMP])[0];
     perm(&mut g, P1, "Trinisphere");
     // {B} costs at least three mana in all
-    let (gn, pips) = madness::priced(&g, P0, imp).unwrap();
+    let (gn, pips) = parts::madness_priced(&g, P0, imp).unwrap();
     assert_eq!(gn + pips.chars().count() as u32, 3, "Trinisphere: {gn} {pips}");
     // Trinisphere makes the Imp uncastable with two lands, castable with three
     let mut g = gix_table();
@@ -638,9 +639,9 @@ fn dark_withering_hard_cast_at_instant_speed_for_four_b_b() {
     lands(&mut g, P0, "Swamp", 6, false);
     let w = hand(&mut g, P0, &[WITHERING])[0];
     assert!(cast::castable(&g, P0, w, "hand"), "an instant: castable on the opponent's turn");
-    assert_eq!(mana::cost_of(&g, P0, w), (4, "BB".to_string()));
+    assert_eq!(parts::cost_of(&g, P0, w), (4, "BB".to_string()));
     let blue = perm(&mut g, P1, "Mulldrifter");
-    cast::cast_card(&mut g, P0, w, "hand", Ctx { target: Some(blue), ..Ctx::default() }).unwrap();
+    let _ = cast::cast_card(&mut g, P0, w, "hand", Ctx { target: Some(blue), ..Ctx::default() }).unwrap();
     assert!(!g.perm(blue).on_bf);
 }
 
@@ -672,7 +673,7 @@ fn dark_withering_a_colourless_artifact_creature_is_a_legal_target() {
     let art = perm(&mut g, P1, "Wurmcoil Engine");
     let w = hand(&mut g, P0, &[WITHERING])[0];
     assert!(!values::colors_of(&g, art).has('B'));
-    cast::cast_card(&mut g, P0, w, "hand", Ctx { target: Some(art), ..Ctx::default() }).unwrap();
+    let _ = cast::cast_card(&mut g, P0, w, "hand", Ctx { target: Some(art), ..Ctx::default() }).unwrap();
     assert!(!g.perm(art).on_bf, "nonblack: a colourless artifact creature dies: {:?}", g.log);
 }
 
@@ -683,7 +684,7 @@ fn dark_withering_resolve_rechecks_that_the_target_is_still_a_nonblack_creature(
     lands(&mut g, P0, "Swamp", 6, false);
     let black = perm(&mut g, P1, "Grave Titan");
     let w = hand(&mut g, P0, &[WITHERING])[0];
-    cast::cast_card(&mut g, P0, w, "hand", Ctx { target: Some(black), ..Ctx::default() }).unwrap();
+    let _ = cast::cast_card(&mut g, P0, w, "hand", Ctx { target: Some(black), ..Ctx::default() }).unwrap();
     assert!(g.perm(black).on_bf);
     assert!(gy_has(&g, P0, w), "the spell still goes to the graveyard");
 }
@@ -761,7 +762,7 @@ fn dark_withering_resolves_to_nothing_against_a_target_that_gained_protection_fr
     let m = perm(&mut g, P1, "Mulldrifter");
     let w = hand(&mut g, P0, &[WITHERING])[0];
     g.perm_mut(m).eot_kw.push("pro_B");
-    cast::cast_card(&mut g, P0, w, "hand", Ctx { target: Some(m), ..Ctx::default() }).unwrap();
+    let _ = cast::cast_card(&mut g, P0, w, "hand", Ctx { target: Some(m), ..Ctx::default() }).unwrap();
     assert!(g.perm(m).on_bf, "protection from black: the spell does nothing: {:?}", g.log);
     assert!(gy_has(&g, P0, w), "the spell still goes to the graveyard");
 }
@@ -942,7 +943,7 @@ fn aclazotz_bat_for_an_opponents_mox_diamond_land_discard() {
     let mut g = gix_table();
     perm(&mut g, P0, ACLAZOTZ);
     let mox = hand(&mut g, P1, &["Mox Diamond", "Island"])[0];
-    cast::cast_card(&mut g, P1, mox, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P1, mox, "hand", Ctx::default()).unwrap();
     assert!(g.player(P1).perms.iter().any(|&m| g.perm(m).cd == Some(mox)), "{:?}", g.log);
     assert_eq!(bats(&g, P0), 1, "the land discarded for the Mox: {:?}", g.log);
 }
@@ -1340,7 +1341,7 @@ fn hymn_a_person_may_target_themselves_and_the_ai_choice_is_unchanged() {
     hand(&mut g, P2, &["Island"]);
     lands(&mut g, P1, "Swamp", 2, false);
     let h = person(&mut g, P0, |_, _| Some(0));
-    cast::cast_card(&mut g, P1, hymn, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P1, hymn, "hand", Ctx::default()).unwrap();
     assert_eq!(g.player(P0).hand.len(), 1, "{:?}", g.log);
     assert!(questions(&h).iter().all(|q| !q.starts_with("Hymn")));
 }
@@ -1352,7 +1353,7 @@ fn hymn_a_madness_card_among_the_two_is_cast_by_its_owner() {
     let hymn = hand(&mut g, P0, &[HYMN])[0];
     lands(&mut g, P0, "Swamp", 2, false);
     hand(&mut g, P1, &[IMP, "Island"]);
-    cast::cast_card(&mut g, P0, hymn, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, hymn, "hand", Ctx::default()).unwrap();
     assert_eq!(bf(&g, P1, IMP), 1, "P1 lost both cards at random and cast the Imp: {:?}", g.log);
 }
 
@@ -1470,9 +1471,9 @@ fn cost_of_alt_leaves_every_ordinary_cost_alone() {
     perm(&mut g, P1, "Trinisphere");
     for n in [IMP, VISITOR, WITHERING, SLICK, BARON, HYMN, "Dark Ritual", "Grave Titan"] {
         let c = hand(&mut g, P0, &[n])[0];
-        let a = mana::cost_of(&g, P0, c);
-        let _ = mana::cost_of_alt(&g, P0, c, 0, "B");
-        assert_eq!(mana::cost_of(&g, P0, c), a, "{n}");
+        let a = parts::cost_of(&g, P0, c);
+        let _ = parts::cost_of_alt(&g, P0, c, 0, "B");
+        assert_eq!(parts::cost_of(&g, P0, c), a, "{n}");
     }
 }
 

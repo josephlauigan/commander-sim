@@ -217,8 +217,8 @@ fn earthquake_gy(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Re
         return Ok(vec![]);
     }
     let Some(l) = crate::impls::t3_korvold::worst_land(g, p) else { return Ok(vec![]) };
-    let (gn, pips) = cost_of(g, p, c);
-    if gn + pips.len() as u32 > g.player(p).lands.len() as u32 || !can_pay_without(g, p, l, 2, "G") {
+    let cost = cost_of(g, p, c);
+    if cost.total() > g.player(p).lands.len() as u32 || !can_pay_without(g, p, l, 2, "G") {
         return Ok(vec![]);
     }
     Ok(vec![Opt {
@@ -275,9 +275,9 @@ fn korlessa_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> 
     }
     let s = Situation::new(g, p);
     let Some(u) = card_utility(g, p, &s, top) else { return Ok(vec![]) };
-    let (cg, cp) = cost_of(g, p, top);
+    let cost = cost_of(g, p, top);
     g.pay_for = Some(top);
-    let ok = can_pay_price(g, p, top, cg, &cp, false) && (!g.cast_checks() || castable(g, p, top, "lib"));
+    let ok = can_pay_price(g, p, top, &cost, false) && (!g.cast_checks() || castable(g, p, top, "lib"));
     g.pay_for = None;
     if !ok {
         return Ok(vec![]);
@@ -341,7 +341,17 @@ fn wrathful_kill(
 ) -> Option<PlayerId> {
     let lethal: Vec<PlayerId> =
         faces.iter().copied().filter(|&q| life(q) <= n(q) && can_kill(g, p, q, Kill::Damage)).collect();
-    max_by(&lethal, |q| life(q) as f64)
+    // (under Phyrexian Unlife the hit that takes the last life does not take q out: at 0 or less the damage is poison.
+    // A player this hit takes out goes first)
+    let out: Vec<PlayerId> = lethal
+        .iter()
+        .copied()
+        .filter(|&q| {
+            !crate::impls::tymna_cards::unlife(g, q)
+                || life(q) <= 0 && n(q) >= 10i32.saturating_sub(g.player(q).poison as i32)
+        })
+        .collect();
+    max_by(&out, |q| life(q) as f64).or_else(|| max_by(&lethal, |q| life(q) as f64))
 }
 
 /// p's Dragon deals n damage to any target that isn't a Dragon: an opponent it kills (the one with the most life
@@ -493,8 +503,8 @@ fn act_takes(g: &Game, p: PlayerId) -> Takes {
 fn act_ready(g: &Game, p: PlayerId) -> Ready {
     let ws = named(g, p, WRATHFUL);
     let Some(act) = g.db.id(ACT).filter(|c| g.player(p).hand.contains(c)) else { return (false, vec![], vec![]) };
-    let (gn, pips) = cost_of(g, p, act);
-    if ws.is_empty() || !castable(g, p, act, "hand") || !can_pay_price(g, p, act, gn, &pips, false) {
+    let cost = cost_of(g, p, act);
+    if ws.is_empty() || !castable(g, p, act, "hand") || !can_pay_price(g, p, act, &cost, false) {
         return (false, vec![], vec![]);
     }
     if act_takes(g, p).is_empty() {

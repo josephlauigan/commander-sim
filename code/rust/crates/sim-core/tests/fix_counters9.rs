@@ -86,9 +86,9 @@ fn a_priced_x_is_recorded_on_a_card_code_cast() {
             hand(&mut g, P0, &["Sol Ring", "Arcane Signet", "Swords to Plowshares"]);
         }
         let c = hand(&mut g, P1, &[name])[0];
-        let (gn, pips) = mana::cost_of(&g, P1, c);
+        let (gn, pips) = mana::cost_of(&g, P1, c).parts();
         assert!(gn >= 2, "{name}: the AI prices an X of 1 or more, {gn}");
-        let pay = |h: &mut Game| mana::pay_spell(h, P1, c, gn, &pips, false);
+        let pay = |h: &mut Game| sim_core::testkit::parts::pay_spell(h, P1, c, gn, &pips, false);
         let r = cast::cast_held(&mut g, P1, c, intern("hand"), intern("hand"), Default::default(), pay).unwrap();
         assert!(r.resolved(), "{name}");
         stack::settle_stack(&mut g).unwrap();
@@ -200,7 +200,7 @@ fn a_spell_whose_target_became_illegal_takes_no_other() {
     let elf = perm(&mut g, P0, "Llanowar Elves");
     lands(&mut g, P1, "Swamp", 3, false);
     let c = hand(&mut g, P1, &["Murder"])[0];
-    let pay = |h: &mut Game| mana::pay_spell(h, P1, c, 1, "BB", false);
+    let pay = |h: &mut Game| sim_core::testkit::parts::pay_spell(h, P1, c, 1, "BB", false);
     let ctx = sim_core::state::Ctx { target: Some(titan), ..Default::default() };
     g.perm_mut(titan).eot_kw.push(intern("hexproof"));
     let r = cast::cast_held(&mut g, P1, c, intern("hand"), intern("hand"), ctx, pay).unwrap();
@@ -687,15 +687,16 @@ fn return_to_dusts_second_target_is_chosen_as_it_is_cast() {
 /// a person fuses Wear // Tear only by saying so
 #[test]
 fn a_person_says_whether_wear_tear_fuses() {
-    for (answer, gone) in [("don't fuse", false), ("Phyrexian Arena", true)] {
+    // (split.rs asks which half, or both fused, before the targets)
+    for (wants, gone) in [(vec!["Wear (", "Sol Ring"], false), (vec!["fused", "Sol Ring", "Phyrexian Arena"], true)] {
         let mut g = game();
         let ring = perm(&mut g, P0, "Sol Ring");
         let arena = perm(&mut g, P0, "Phyrexian Arena");
         hand(&mut g, P1, &["Wear // Tear"]);
         pool(&mut g, P1, &[('R', 2), ('W', 2)]);
-        casts_choosing(&mut g, P1, vec!["Sol Ring", answer]);
+        casts_choosing(&mut g, P1, wants.clone());
         assert!(!g.perm(ring).on_bf, "{}", logged(&g));
-        assert_eq!(!g.perm(arena).on_bf, gone, "{answer}: {}", logged(&g));
+        assert_eq!(!g.perm(arena).on_bf, gone, "{wants:?}: {}", logged(&g));
     }
 }
 
@@ -1471,6 +1472,7 @@ mod walk {
         ("OTHERS", "Chaos Warp", "the card it reveals enters, and that card's own abilities act on others"),
         ("MOVED", "Chaos Warp", "the two libraries hold different cards on top (one is Talon Gates, which phases out)"),
         ("UNANNOUNCED", "Cyclonic Rift", "the overloaded cast, which has no target"),
+        ("UNANNOUNCED", "Damn", "the overloaded cast, which has no target"),
         ("UNANNOUNCED", "Dismantling Wave", "cycled: \"destroy all artifacts and enchantments\", which has no target"),
         ("UNANNOUNCED", "Vandalblast", "the overloaded cast, which has no target"),
         ("UNANNOUNCED", "Winds of Abandon", "the overloaded cast, which has no target"),

@@ -213,8 +213,13 @@ fn a_card_an_effect_holds_is_not_moved_or_paid_for_when_a_lock_forbids_it() {
         }
     }
     let mut g = voidwalker();
+    // (a locked free play is not offered: one picked before the lock is still performed, and moves nothing)
+    let opts = brain::main_options(&mut g, P, false).unwrap();
+    let o = opts.iter().find(|o| o.label.contains("Dauthi Voidwalker") || o.label.contains("play Damnation"));
+    let o = o.unwrap_or_else(|| panic!("not offered before the lock"));
     silence(&mut g);
-    play(&mut g, "Dauthi Voidwalker");
+    act::perform(&mut g, P, o.act.as_ref().unwrap()).unwrap();
+    life::check_state(&mut g).unwrap();
     let at = places(&g, "Damnation");
     if at != ["Q exile"] {
         wrong.push(format!("Dauthi Voidwalker: {at:?}"));
@@ -287,7 +292,6 @@ fn an_ability_that_may_cast_a_harmful_spell_is_still_used() {
 }
 
 #[test]
-#[ignore = "advv4: a spell cast by card code and countered goes to the graveyard whatever the counter says, open"]
 fn a_countered_spell_goes_where_the_counter_sends_it() {
     // 46 places cast through `counter_window` and push the card into the graveyard; Ephemerate stands for them
     let mut wrong = vec![];
@@ -708,7 +712,6 @@ fn the_new_limits_hold_the_ai_and_a_person() {
 }
 
 #[test]
-#[ignore = "advv4: a removal spell whose target is gone takes another permanent instead (CR 608.2b), open"]
 fn a_removal_spell_whose_target_is_gone_does_nothing() {
     let mut wrong = vec![];
     for spell in ["Vindicate", "Beast Within", "Mortify", "Utter End", "Murder", "Putrefy", "Unsummon", "Get Lost"] {

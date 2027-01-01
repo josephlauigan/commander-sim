@@ -289,10 +289,17 @@ fn rabid_option(g: &mut Game, p: PlayerId) -> Option<crate::hooks::Opt> {
     if g.active != Some(p) || !crate::engine::cast::castable(g, p, c, "hand") {
         return None;
     }
-    let d = g.db.get(c);
     let follow = follow_up_cost(g, p)?;
     let mine = all_creatures(g).iter().filter(|&&(q, m)| q == p && !is_seph(g, m)).count();
-    if mine < 2 || !crate::engine::mana::can_pay_spell(g, p, c, d.generic + follow, &d.pips, false) {
+    if mine < 2
+        || !crate::engine::mana::can_pay_spell(
+            g,
+            p,
+            c,
+            &crate::engine::mana::cost_of(g, p, c).no_slack().plus(follow, ""),
+            false,
+        )
+    {
         return None;
     }
     Some(Opt {
@@ -506,8 +513,9 @@ fn dread_flashback_option(g: &Game, p: PlayerId) -> Option<crate::hooks::Opt> {
         return None;
     }
     let fod = dread_fodder(g, p, val);
-    if fod.len() < 3 {
-        return None;
+    let payable = crate::engine::cast::cast_allowed(g, p, c, "gy") && crate::engine::altcost::tax_payable(g, p, c);
+    if fod.len() < 3 || !payable || crate::engine::cast::ai_wastes_free_cast(g, p, c) {
+        return None; // (the flashback costs creatures, not mana: a hoser would counter it)
     }
     let payoffs =
         LOOP_DRAINS.iter().filter(|n| bf_named(g, p, n).is_some()).count() + usize::from(seph_state(g, p).is_some());
@@ -528,17 +536,18 @@ fn dread_flashback_go(g: &mut Game, p: PlayerId, arg: i64) -> crate::flow::Res<b
     let Some(&(val, cd, src)) = rean_targets(g, p, "dread").first() else { return Ok(false) };
     let fod = dread_fodder(g, p, val);
     // (the taxes on the cast are paid beside the sacrifice, CR 601.2f)
-    let (gn, pips) = crate::engine::mana::cost_of_alt(g, p, c, 0, "");
+    let price = crate::engine::mana::cost_of_alt(g, p, c, 0, "");
     if fod.len() < 3
         || !crate::engine::cast::castable(g, p, c, "gy")
-        || !crate::engine::mana::can_pay_price(g, p, c, gn, &pips, false)
+        || !crate::engine::mana::can_pay_price(g, p, c, &price, false)
     {
         return Ok(false);
     }
-    // (refused: nothing is sacrificed)
-    if (gn > 0 || !pips.is_empty()) && !crate::engine::mana::pay_alternative(g, p, c, 0, "", 0)? {
+    // the flashback cost is the sacrifice; the cost increases are still paid (CR 601.2f). Refused: nothing is sacrificed
+    if !crate::engine::cast::pay_free(g, p, c, "gy")?.ok() {
         return Ok(false);
     }
+    let spent = crate::engine::cast::take_mana_record(g, p);
     // the sacrifice is the cost: paid before the spell can be answered
     for m in fod {
         if g.perm(m).on_bf {
@@ -552,6 +561,7 @@ fn dread_flashback_go(g: &mut Game, p: PlayerId, arg: i64) -> crate::flow::Res<b
     let Some(i) = gy.iter().position(|&x| x == c) else { return Ok(true) };
     gy.remove(i);
     g.player_mut(p).spells_this_turn += 1;
+    crate::engine::cast::put_mana_record(g, spent);
     let pl = g.player_mut(p);
     pl.stat("sf_dread_flashback", 1);
     pl.stat("spells_cast", 1);

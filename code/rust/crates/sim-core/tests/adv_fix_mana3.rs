@@ -429,7 +429,7 @@ fn a_cost_the_ai_accepts_can_be_paid_and_never_kills_it() {
             for (n, p) in costs.iter().filter(|(n, p)| can(&g, *n, p)) {
                 assert!(pays(&reach, *n, p), "{what}: {{{n}}}{p} can't be paid");
                 let mut h = b.build();
-                assert!(pay(&mut h, P0, *n, p, false).unwrap(), "{what}: {{{n}}}{p} planned, not paid");
+                assert!(pay(&mut h, P0, *n, p, false).unwrap().ok(), "{what}: {{{n}}}{p} planned, not paid");
                 assert!(life(&h) > 0, "{what}: {{{n}}}{p} killed the AI");
             }
             if b.life == 40 {
@@ -509,7 +509,7 @@ fn the_ai_takes_the_painless_payment() {
     ] {
         let least = b.least(&b.reach(), n, p).unwrap();
         let mut g = b.build();
-        assert!(pay(&mut g, P0, n, p, false).unwrap());
+        assert!(pay(&mut g, P0, n, p, false).unwrap().ok());
         if b.life - life(&g) > least {
             bad.push(format!("{:?} {:?} {{{n}}}{p}: {} life, {least} would do", b.lands, b.perms, b.life - life(&g)));
         }
@@ -556,7 +556,7 @@ fn coffers_and_the_one_use_artifacts_pay_what_they_make() {
     land(&mut g, "Cabal Coffers");
     lands(&mut g, P0, "Swamp", 4, false);
     assert!(can(&g, 3, "BBB") && !can(&g, 0, "BBBBBBB"), "{:?}", mana_units(&g, P0, false));
-    assert!(pay(&mut g, P0, 3, "BBB", false).unwrap());
+    assert!(pay(&mut g, P0, 3, "BBB", false).unwrap().ok());
     // no Swamp: Coffers makes nothing, and with Urborg it is itself a Swamp
     let mut g = tbl();
     land(&mut g, "Cabal Coffers");
@@ -568,7 +568,7 @@ fn coffers_and_the_one_use_artifacts_pay_what_they_make() {
         assert_eq!(total_mana(&g, P0, false), n, "{name}");
         if n == 1 {
             assert!(can(&g, 0, "U") && !can(&g, 0, "C"), "{name}");
-            assert!(pay(&mut g, P0, 0, "U", false).unwrap());
+            assert!(pay(&mut g, P0, 0, "U", false).unwrap().ok());
             assert!(perms_named(&g, P0, name).is_empty(), "{name} is sacrificed");
         }
     }
@@ -721,7 +721,7 @@ fn glacial_chasm_does_not_prevent_a_life_payment() {
     let mut g = tbl();
     land(&mut g, "Glacial Chasm");
     land(&mut g, "Mana Confluence");
-    assert!(pay(&mut g, P0, 0, "U", false).unwrap());
+    assert!(pay(&mut g, P0, 0, "U", false).unwrap().ok());
     assert_eq!(life(&g), 39);
     g.player_mut(P0).life = 1;
     let l = g.player(P0).lands[1];
@@ -799,7 +799,6 @@ fn a_person_chooses_for_a_shock_land_put_in_by_an_effect() {
 /// Coiling Oracle's land enters: "When this land enters, return a land you control to its owner's hand" is not only for
 /// a land drop (`put_land` + `landfall` run neither `land_etb` nor the bounce and Chasm part of `land_arrives`)
 #[test]
-#[ignore = "adv: Coiling Oracle, Crop Rotation and Citadel lands skip their own enters abilities, open"]
 fn a_land_put_in_by_an_effect_has_its_enters_ability() {
     let mut bad = vec![];
     for (name, left, hand_n, gy_n) in [("Simic Growth Chamber", 2, 1, 0), ("Lotus Field", 1, 0, 2)] {
@@ -823,7 +822,6 @@ fn a_land_put_in_by_an_effect_has_its_enters_ability() {
 
 /// Bolas's Citadel plays the land: its enters ability triggers and City of Traitors is sacrificed
 #[test]
-#[ignore = "adv: a land played with Bolas's Citadel skips its enters ability and City of Traitors, open"]
 fn a_land_played_with_bolass_citadel_is_a_played_land() {
     let mut g = tbl();
     perm(&mut g, P0, "Bolas's Citadel");
@@ -839,7 +837,6 @@ fn a_land_played_with_bolass_citadel_is_a_played_land() {
 /// Talon Gates of Madara put in with its {4} ability under an opponent's Thalia, Heretic Cathar ("nonbasic lands your
 /// opponents control enter tapped")
 #[test]
-#[ignore = "adv: Talon Gates of Madara enters untapped past Thalia, Heretic Cathar, open"]
 fn talon_gates_enters_tapped_under_thalia() {
     let mut g = tbl();
     lands(&mut g, P0, "Island", 4, false);
@@ -974,7 +971,6 @@ fn the_attack_tax_of_a_lethal_attack_is_kept() {
 /// Four 2/2 creatures against two opponents at 4 life each and no blockers: two attackers at each win the game. (Combat
 /// itself, not the attack penalty: the AI sends everything at one player.)
 #[test]
-#[ignore = "adv: the AI does not split an attack that would kill both opponents, open"]
 fn an_attack_that_can_kill_both_opponents_is_split() {
     let mut g = tbl();
     for _ in 0..4 {

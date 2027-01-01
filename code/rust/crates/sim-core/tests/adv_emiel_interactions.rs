@@ -10,9 +10,10 @@
 
 mod play_common;
 use play_common::*;
-use sim_core::engine::{mana, stack, zones};
+use sim_core::engine::{stack, zones};
 use sim_core::ids::CardId;
 use sim_core::state::{Ctx, Step};
+use sim_core::testkit::parts;
 
 const EMIEL: &str = "Emiel the Blessed";
 const WATCHER: &str = "Eyeless Watcher";
@@ -113,14 +114,17 @@ fn emiel_policy_spends_the_green_a_finisher_needs() {
     lands(&mut g, P0, "Forest", 3, false);
     lands(&mut g, P0, "Wastes", 5, false);
     let hoof = hand(&mut g, P0, &["Craterhoof Behemoth"])[0];
-    let (cg, cp) = mana::cost_of(&g, P0, hoof);
-    assert!(mana::can_pay_spell(&g, P0, hoof, cg, &cp, false), "before: Craterhoof is castable");
+    let (cg, cp) = parts::cost_of(&g, P0, hoof);
+    assert!(parts::can_pay_spell(&g, P0, hoof, cg, &cp, false), "before: Craterhoof is castable");
     let p = perm(&mut g, P0, PREDATOR);
     settle(&mut g);
     let paid = g.perm(p).plus + counters_on_tokens(&g, P0, "spawn");
     assert_eq!(paid, 3, "the AI paid {{G/W}} for the Predator and each Spawn (three Forests)");
-    let (cg, cp) = mana::cost_of(&g, P0, hoof);
-    assert!(!mana::can_pay_spell(&g, P0, hoof, cg, &cp, false), "after: the green is gone, Craterhoof is not castable");
+    let (cg, cp) = parts::cost_of(&g, P0, hoof);
+    assert!(
+        !parts::can_pay_spell(&g, P0, hoof, cg, &cp, false),
+        "after: the green is gone, Craterhoof is not castable"
+    );
 }
 
 // ------------------------------------------------------------------ 5. Trostani
@@ -255,7 +259,7 @@ fn blinking_dionus_does_not_give_an_elf_a_second_untap() {
     perm(&mut g, P0, EMIEL); // after the Elf: Emiel's {G/W} offer would otherwise tap the Elf itself
     settle(&mut g);
     // the Elf taps for mana: the first tap this turn untaps it and puts a counter on it
-    assert!(mana::pay(&mut g, P0, 0, "G", false).unwrap());
+    assert!(parts::pay(&mut g, P0, 0, "G", false).unwrap());
     assert!(!g.perm(elf).tapped, "untapped by Dionus's trigger");
     assert_eq!(g.perm(elf).plus, 1);
     // blink Dionus (Emiel's {3}: exile it and return it, a new object)
@@ -265,7 +269,7 @@ fn blinking_dionus_does_not_give_an_elf_a_second_untap() {
     settle(&mut g);
     // tapped again: no second untap (the engine keys the once-a-turn limit by the Elf)
     g.perm_mut(elf).tapped = false;
-    assert!(mana::pay(&mut g, P0, 0, "G", false).unwrap());
+    assert!(parts::pay(&mut g, P0, 0, "G", false).unwrap());
     assert!(g.perm(elf).tapped, "no second untap after the blink");
     assert_eq!(g.perm(elf).plus, 1, "and no second counter");
 }

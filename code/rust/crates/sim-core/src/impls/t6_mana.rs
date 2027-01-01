@@ -10,7 +10,7 @@ use crate::engine::life::lose_life;
 use crate::engine::mana::{Source, Unit, mana_units, plan_pay};
 use crate::engine::mana::{can_pay, pay};
 use crate::engine::pool::Kind;
-use crate::engine::stack::{ability_window, ability_window_card, trigger_window};
+use crate::engine::stack::{ability_window, ability_window_card, may_window_ask, trigger_window};
 use crate::engine::tutors::card_worth;
 use crate::engine::values::{epow, pval};
 use crate::engine::zones::{die, draw, max_by, min_by};
@@ -44,7 +44,11 @@ fn ability(utility: f64, label: &str, src: PermId, f: crate::hooks::AbilityFn, a
 /// it dies: sacrificed or destroyed). The AI cracks it for the card in the second main phase or the end-of-turn
 /// window when it has a spare {1}. The data override drops the old `rock` tag: Star is not a free mana rock.
 fn star_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    if post == Some(false) || !live(g, src) || owner(g, src) != p || g.perm(src).tapped || !can_pay(g, p, 1, "", false)
+    if post == Some(false)
+        || !live(g, src)
+        || owner(g, src) != p
+        || g.perm(src).tapped
+        || !crate::engine::mana::can_pay_tapping(g, p, &[src], 1, "")
     {
         return Ok(vec![]);
     }
@@ -56,7 +60,7 @@ fn star_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;
-    if !pay(g, p, 1, "", false)? {
+    if !pay(g, p, 1, "", false)?.ok() {
         g.perm_mut(src).tapped = false;
         return Ok(false);
     }
@@ -132,15 +136,26 @@ fn key_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<V
         return Ok(vec![]);
     }
     let mut o = vec![];
-    if can_pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 1, 0), "", false)
-        && key_untap_target(g, p, src).is_some()
+    if crate::engine::mana::can_pay_tapping(
+        g,
+        p,
+        &[src],
+        crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 1, 0),
+        "",
+    ) && key_untap_target(g, p, src).is_some()
         && g.player(p).hand.iter().any(|&c| !g.db.get(c).land)
     {
         o.push(ability(2.0, "untap an artifact (Manifold Key)", src, key_untap, 0));
     }
     if post == Some(false)
         && g.active == Some(p)
-        && can_pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 3, 0), "", false)
+        && crate::engine::mana::can_pay_tapping(
+            g,
+            p,
+            &[src],
+            crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 3, 0),
+            "",
+        )
         && key_unblockable_target(g, p).is_some()
     {
         o.push(ability(2.0, "unblockable (Manifold Key)", src, key_unblock, 0));
@@ -154,7 +169,7 @@ fn key_untap(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     }
     let Some(t) = key_untap_target(g, p, src) else { return Ok(false) };
     g.perm_mut(src).tapped = true;
-    if !pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 1, 0), "", false)? {
+    if !pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 1, 0), "", false)?.ok() {
         g.perm_mut(src).tapped = false;
         return Ok(false);
     }
@@ -174,7 +189,7 @@ fn key_unblock(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     }
     let Some(t) = key_unblockable_target(g, p) else { return Ok(false) };
     g.perm_mut(src).tapped = true;
-    if !pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 3, 0), "", false)? {
+    if !pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 3, 0), "", false)?.ok() {
         g.perm_mut(src).tapped = false;
         return Ok(false);
     }
@@ -315,7 +330,13 @@ fn amulet_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Re
         || owner(g, src) != p
         || g.perm(src).tapped
         || amulet_noted(g, src).is_some()
-        || !can_pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 1, 0), "", false)
+        || !crate::engine::mana::can_pay_tapping(
+            g,
+            p,
+            &[src],
+            crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 1, 0),
+            "",
+        )
     {
         return Ok(vec![]);
     }
@@ -372,19 +393,19 @@ fn amulet_charge(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool>
     let kind = if crate::human::is_human(g, p) {
         let Some(kind) = person_spends(g, p)? else { return Ok(true) };
         if cost > 1 {
-            if !pay(g, p, cost - 1, "", false)? {
+            if !pay(g, p, cost - 1, "", false)?.ok() {
                 return Ok(false);
             }
         }
         kind
     } else if let Some(c) = wanted_colour(g, p) {
-        if !pay(g, p, cost.saturating_sub(1), c, false)? {
+        if !pay(g, p, cost.saturating_sub(1), c, false)?.ok() {
             return Ok(false);
         }
         c
     } else {
         let Some(kind) = spent_type(g, p) else { return Ok(false) };
-        if !pay(g, p, cost, "", false)? {
+        if !pay(g, p, cost, "", false)?.ok() {
             return Ok(false);
         }
         kind
@@ -417,14 +438,15 @@ fn amulet_tap(g: &mut Game, _p: PlayerId, m: PermId, _used: u32) -> Res {
 
 // ================================================================== Grinding Station
 /// **Grinding Station** ({2} artifact): {T}, sacrifice an artifact: target player mills three cards (the compiled
-/// ability); whenever an artifact enters (any player's, itself included), you may untap this artifact (always taken
-/// when it is tapped).
+/// ability); whenever an artifact enters (any player's, itself included), you may untap this artifact (a person is
+/// asked; the AI always does when it is tapped).
 fn station_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     if !live(g, src) || !g.perm(src).tapped || !is_artifact(g, m) {
         return Ok(());
     }
     let o = owner(g, src);
-    if trigger_window(g, o, Some(src), "untap Grinding Station", None)? && live(g, src) {
+    let prompt = "Grinding Station: untap it?";
+    if may_window_ask(g, o, Some(src), "untap Grinding Station", None, prompt)? && live(g, src) {
         g.perm_mut(src).tapped = false;
         crate::glog!(g, "    Grinding Station untaps ({} entered)", g.perm(m).name);
     }
@@ -577,7 +599,7 @@ fn apple_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
             let pl = g.player_mut(p);
             remove_first(&mut pl.hand, c);
             pl.stolen.shift_remove(&c);
-            pl.agent_ids.retain(|&x| x != c);
+            pl.end_taken(c);
             g.player_mut(q).hand.push(c);
         } else {
             played += 1;

@@ -149,11 +149,11 @@ fn starting_town_is_untapped_on_turns_one_to_three() {
 fn starting_towns_coloured_mana_costs_the_ai_a_life_and_c_does_not() {
     let mut g = tbl();
     lands(&mut g, P0, "Starting Town", 1, false);
-    assert!(pay(&mut g, P0, 1, "", false).unwrap());
+    assert!(pay(&mut g, P0, 1, "", false).unwrap().ok());
     assert_eq!(life(&g), 40, "{{C}} is free");
     let mut g = tbl();
     lands(&mut g, P0, "Starting Town", 1, false);
-    assert!(pay(&mut g, P0, 0, "U", false).unwrap());
+    assert!(pay(&mut g, P0, 0, "U", false).unwrap().ok());
     assert_eq!(life(&g), 39);
 }
 
@@ -172,15 +172,15 @@ fn starting_towns_coloured_mana_costs_a_person_a_life_and_c_does_not() {
 fn tarnished_citadel_deals_three_for_a_colour_and_none_for_c() {
     let mut g = tbl();
     lands(&mut g, P0, "Tarnished Citadel", 1, false);
-    assert!(pay(&mut g, P0, 1, "", false).unwrap());
+    assert!(pay(&mut g, P0, 1, "", false).unwrap().ok());
     assert_eq!(life(&g), 40, "{{C}}");
     let mut g = tbl();
     lands(&mut g, P0, "Tarnished Citadel", 1, false);
-    assert!(pay(&mut g, P0, 0, "U", false).unwrap());
+    assert!(pay(&mut g, P0, 0, "U", false).unwrap().ok());
     assert_eq!(life(&g), 37);
     let mut g = tbl();
     lands(&mut g, P0, "Tarnished Citadel", 1, false);
-    assert!(pay(&mut g, P0, 0, "C", false).unwrap(), "it pays a {{C}} pip");
+    assert!(pay(&mut g, P0, 0, "C", false).unwrap().ok(), "it pays a {{C}} pip");
     assert_eq!(life(&g), 40);
 }
 
@@ -278,7 +278,7 @@ fn the_ai_equips_paradise_mantle_and_taps_the_creature() {
     assert!(sim_core::ai::act::perform(&mut g, P0, &a).unwrap());
     assert_eq!(g.perm(e).attached, Some(t));
     assert!(can_pay(&g, P0, 0, "B", false), "any colour from the creature");
-    assert!(pay(&mut g, P0, 0, "B", false).unwrap());
+    assert!(pay(&mut g, P0, 0, "B", false).unwrap().ok());
     assert!(g.perm(t).tapped && !g.perm(e).tapped);
 }
 
@@ -356,7 +356,7 @@ fn wild_growth_goes_on_a_land_that_then_makes_one_more_green() {
     step_start(&mut g, P0).unwrap();
     assert_eq!(total_mana(&g, P0, false), 2, "one land, two mana");
     assert!(can_pay(&g, P0, 0, "UG", false));
-    assert!(pay(&mut g, P0, 0, "G", false).unwrap());
+    assert!(pay(&mut g, P0, 0, "G", false).unwrap().ok());
     assert!(g.perm(l).tapped, "the Aura's mana comes from tapping the land");
     assert_eq!(total_mana(&g, P0, false), 1, "the {{U}} floats");
 }
@@ -470,7 +470,7 @@ fn with_cryptolith_rite_an_attacker_taps_for_mana() {
     perm(&mut g, P0, "Cryptolith Rite");
     let t = token(&mut g, P0, 3);
     assert_eq!(total_mana(&g, P0, false), 1);
-    assert!(pay(&mut g, P0, 0, "B", false).unwrap());
+    assert!(pay(&mut g, P0, 0, "B", false).unwrap().ok());
     assert!(g.perm(t).tapped);
 }
 
@@ -490,9 +490,9 @@ fn the_ai_taps_lands_before_an_attacker_and_the_smallest_attacker_first() {
     let big = token(&mut g, P0, 5);
     let small = token(&mut g, P0, 1);
     let l = lands(&mut g, P0, "Forest", 1, false)[0];
-    assert!(pay(&mut g, P0, 0, "G", false).unwrap());
+    assert!(pay(&mut g, P0, 0, "G", false).unwrap().ok());
     assert!(g.perm(l).tapped && !g.perm(big).tapped && !g.perm(small).tapped);
-    assert!(pay(&mut g, P0, 1, "", false).unwrap());
+    assert!(pay(&mut g, P0, 1, "", false).unwrap().ok());
     assert!(g.perm(small).tapped && !g.perm(big).tapped);
 }
 
@@ -660,7 +660,7 @@ fn painless_colourless_of_a_source_that_can_also_hurt() {
                 seat(&mut g, P0, vec![]);
                 assert!(mana::tap_to_pay(&mut g, P0, 0, "C").unwrap(), "{name}: person");
             } else {
-                assert!(pay(&mut g, P0, 0, "C", false).unwrap(), "{name}: AI");
+                assert!(pay(&mut g, P0, 0, "C", false).unwrap().ok(), "{name}: AI");
             }
             assert_eq!(life(&g), 1, "{name}");
         }
@@ -719,7 +719,7 @@ fn a_doubled_life_cost_is_counted() {
     g.player_mut(P0).life = 2;
     assert!(!can_pay(&g, P0, 0, "U", false), "1 paid is 2 lost");
     lands(&mut g, P0, "Island", 1, false);
-    assert!(pay(&mut g, P0, 0, "U", false).unwrap());
+    assert!(pay(&mut g, P0, 0, "U", false).unwrap().ok());
     assert_eq!(life(&g), 2);
 }
 

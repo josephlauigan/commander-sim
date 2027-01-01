@@ -615,7 +615,7 @@ fn an_opponent_with_a_counterspell_counters_the_aimed_aura_in_at_least_four_of_t
         hand(&mut g, P1, &["Counterspell"]);
         lands(&mut g, P1, "Island", 2, false);
         let ctx = Ctx { target: Some(basalt), ..Ctx::default() };
-        cast_card(&mut g, P0, c, "hand", ctx).unwrap();
+        let _ = cast_card(&mut g, P0, c, "hand", ctx).unwrap();
         if perms_named(&g, P0, "Power Artifact").is_empty() && in_gy(&g, P1, "Counterspell") {
             countered += 1;
         }
@@ -919,7 +919,7 @@ fn the_aimed_target_is_used_not_the_free_pick() {
     let sol = perm(&mut g, P0, "Sol Ring");
     let basalt = perm(&mut g, P0, "Basalt Monolith");
     let c = hand(&mut g, P0, &["Power Artifact"])[0];
-    cast_card(&mut g, P0, c, "hand", Ctx { target: Some(sol), ..Ctx::default() }).unwrap();
+    let _ = cast_card(&mut g, P0, c, "hand", Ctx { target: Some(sol), ..Ctx::default() }).unwrap();
     assert_eq!(attached_to(&g, P0), Some(sol), "the target the spell was cast with, not Basalt ({basalt:?})");
 }
 

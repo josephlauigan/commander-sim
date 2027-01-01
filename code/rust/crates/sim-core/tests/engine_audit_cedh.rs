@@ -9,6 +9,7 @@ use sim_core::human::{human, legal, script::ScriptHuman};
 use sim_core::ids::{CardId, PlayerId};
 use sim_core::settings::Profile;
 use sim_core::state::{Ctx, DataKey, Game, Step, Val};
+use sim_core::testkit::parts;
 use sim_core::testkit::*;
 use std::sync::Arc;
 
@@ -97,7 +98,6 @@ fn paradise_mantle_needs_an_equipped_creature() {
 }
 
 #[test]
-#[ignore = "engine audit: mox amber only makes colours of legendary creatures in play, open"]
 fn mox_amber_only_makes_colours_of_legendary_creatures_in_play() {
     // Oracle: colours among legendary creatures and planeswalkers controlled; engine/mana.rs:419.
     let mut g = game();
@@ -130,7 +130,7 @@ fn starting_town_coloured_mana_costs_one_life() {
     // Oracle: {T}, Pay 1 life; engine/mana.rs:1161.
     let mut g = game();
     lands(&mut g, P, "Starting Town", 1, false);
-    assert!(mana::pay(&mut g, P, 0, "U", false).unwrap());
+    assert!(parts::pay(&mut g, P, 0, "U", false).unwrap());
     assert_eq!(g.player(P).life, 39, "the coloured ability costs one life");
 }
 
@@ -139,7 +139,7 @@ fn tarnished_citadel_coloured_mana_deals_three_damage() {
     // Oracle: coloured ability deals 3 damage; engine/mana.rs:1161.
     let mut g = game();
     lands(&mut g, P, "Tarnished Citadel", 1, false);
-    assert!(mana::pay(&mut g, P, 0, "G", false).unwrap());
+    assert!(parts::pay(&mut g, P, 0, "G", false).unwrap());
     assert_eq!(g.player(P).life, 37, "Citadel's coloured ability deals three damage");
 }
 
@@ -173,7 +173,6 @@ fn ai_fetch_breeding_pool_pays_for_needed_untapped_mana() {
 }
 
 #[test]
-#[ignore = "engine audit: eternal witness can return a land outside the fixed list, open"]
 fn eternal_witness_can_return_a_land_outside_the_fixed_list() {
     // Oracle: target card (any type); ai/mod.rs:228.
     let mut g = game();
@@ -249,7 +248,6 @@ fn lavinia_counters_a_zero_mana_spell_after_it_is_cast() {
 }
 
 #[test]
-#[ignore = "engine audit: bowmasters ai aims draw ping at a lethal combo creature, open"]
 fn bowmasters_ai_aims_draw_ping_at_a_lethal_combo_creature() {
     // Oracle any target; engine/zones.rs:197 unconditionally damages the drawer.
     let mut g = game();
@@ -269,7 +267,7 @@ fn yawgmoths_will_exiles_a_recast_lotus_petal_on_sacrifice() {
     resolve(&mut g, P, "Yawgmoth's Will");
     assert!(g.player(P).yawg);
     assert!(brain::do_cast(&mut g, P, petal, Some("yawg")).unwrap());
-    assert!(mana::pay(&mut g, P, 0, "G", false).unwrap());
+    assert!(parts::pay(&mut g, P, 0, "G", false).unwrap());
     let exiled_on_sacrifice = g.player(P).exile.contains(&petal);
     let recast =
         if g.player(P).gy.contains(&petal) { brain::do_cast(&mut g, P, petal, Some("yawg")).unwrap() } else { false };
@@ -300,7 +298,6 @@ fn persons_uncracked_fetch_cannot_be_tapped_for_mana() {
 }
 
 #[test]
-#[ignore = "engine audit: ai ranger captain offers silence for an oracle win, open"]
 fn ai_ranger_captain_offers_silence_for_an_oracle_win() {
     let mut g = game_for("kraum-tymna-blue-breach-midrange");
     perm(&mut g, P, "Ranger-Captain of Eos");
@@ -335,7 +332,6 @@ fn ai_final_fortune_recognises_a_non_godo_lethal_extra_turn() {
 }
 
 #[test]
-#[ignore = "engine audit: ai infernal plunge can sacrifice rograkh for a winning spell, open"]
 fn ai_infernal_plunge_can_sacrifice_rograkh_for_a_winning_spell() {
     let mut g = game_for("rograkh-silas-turbo-breach");
     let r = perm(&mut g, P, "Rograkh, Son of Rohgahh");
@@ -414,7 +410,7 @@ macro_rules! dork_attack {
                 );
             }
             assert!(!mana::can_pay(&g, P, 0, "C", false), "coloured mana is not colourless");
-            assert!(mana::pay(&mut g, P, 0, &$colours[..1], false).unwrap());
+            assert!(parts::pay(&mut g, P, 0, &$colours[..1], false).unwrap());
             assert!(g.perm(m).tapped);
             assert_eq!(mana::total_mana(&g, P, false), 0, "cannot tap twice");
         }
@@ -683,7 +679,6 @@ fn dryad_arbor_has_its_green_colour_indicator() {
 }
 
 #[test]
-#[ignore = "engine audit: badgermole cub earthbends a land on entry, open"]
 fn badgermole_cub_earthbends_a_land_on_entry() {
     let mut g = game();
     let land = lands(&mut g, P, "Forest", 1, false)[0];
@@ -757,15 +752,14 @@ fn shang_chi_makes_two_coloured_mana_for_creature_abilities() {
     // Ability payment, not spell payment; no other source exists.
     assert!(mana::can_pay(&g, P, 0, "GG", false), "Shang-Chi produces two mana of one chosen colour for abilities");
     let ring = card(&g, "Sol Ring");
-    assert!(!mana::can_pay_spell(&g, P, ring, 1, "", false), "Shang-Chi mana cannot cast a spell");
+    assert!(!parts::can_pay_spell(&g, P, ring, 1, "", false), "Shang-Chi mana cannot cast a spell");
 }
 
 #[test]
-#[ignore = "engine audit: sowing mycospawn fetched land runs its entry ability, open"]
 fn sowing_mycospawn_fetched_land_runs_its_entry_ability() {
     let mut g = game();
     library(&mut g, P, &["Talon Gates of Madara"]);
-    let t = token(&mut g, Q, 5);
+    let t = token(&mut g, Q, 12);
     resolve(&mut g, P, "Sowing Mycospawn");
     assert_eq!(g.player(P).lands.len(), 1);
     assert!(g.perm(t).phased, "Talon Gates must offer/resolve its entry trigger when fetched");
@@ -787,7 +781,6 @@ fn springheart_nantuko_offers_bestow() {
 }
 
 #[test]
-#[ignore = "engine audit: wan shi tong normal cast receives x counters and draws, open"]
 fn wan_shi_tong_normal_cast_receives_x_counters_and_draws() {
     let mut g = game();
     let c = hand(&mut g, P, &["Wan Shi Tong, Librarian"])[0];
@@ -798,7 +791,6 @@ fn wan_shi_tong_normal_cast_receives_x_counters_and_draws() {
 }
 
 #[test]
-#[ignore = "engine audit: cauldron can exile a noncreature card from own graveyard, open"]
 fn cauldron_can_exile_a_noncreature_card_from_own_graveyard() {
     let mut g = game();
     let c = perm(&mut g, P, "Agatha's Soul Cauldron");
@@ -858,7 +850,6 @@ fn teferi_time_raveler_stops_instants_during_opponents_own_upkeep() {
 }
 
 #[test]
-#[ignore = "engine audit: crop rotation sacrifices a land even if countered, open"]
 fn crop_rotation_sacrifices_a_land_even_if_countered() {
     let mut g = game();
     let land = lands(&mut g, P, "Forest", 1, false)[0];
@@ -886,7 +877,6 @@ fn crop_rotation_sacrifices_a_land_even_if_countered() {
 }
 
 #[test]
-#[ignore = "engine audit: crop rotation can find an ordinary basic land, open"]
 fn crop_rotation_can_find_an_ordinary_basic_land() {
     let mut g = game();
     lands(&mut g, P, "Island", 1, false);
@@ -910,7 +900,7 @@ fn sandstone_needle_is_sacrificed_after_second_use() {
     let l = lands(&mut g, P, "Sandstone Needle", 1, false)[0];
     for _ in 0..2 {
         g.perm_mut(l).tapped = false;
-        assert!(mana::pay(&mut g, P, 0, "RR", false).unwrap());
+        assert!(parts::pay(&mut g, P, 0, "RR", false).unwrap());
     }
     assert!(!g.player(P).lands.contains(&l), "after two depletion counters are removed, Needle must be sacrificed");
 }
@@ -955,7 +945,6 @@ fn person_activated_abilities_are_not_gated_by_ai_value() {
 }
 
 #[test]
-#[ignore = "engine audit: person derevi is asked for target and tap or untap, open"]
 fn person_derevi_is_asked_for_target_and_tap_or_untap() {
     let mut g = game();
     lands(&mut g, P, "Forest", 1, true);
@@ -968,7 +957,6 @@ fn person_derevi_is_asked_for_target_and_tap_or_untap() {
 }
 
 #[test]
-#[ignore = "engine audit: person chrome mox chooses imprint, open"]
 fn person_chrome_mox_chooses_imprint() {
     let mut g = game();
     hand(&mut g, P, &["Brainstorm", "Demonic Tutor"]);
@@ -1035,7 +1023,6 @@ fn curiosity_triggers_on_noncombat_damage_from_enchanted_creature() {
 }
 
 #[test]
-#[ignore = "engine audit: finale person can choose graveyard over a legal library creature, open"]
 fn finale_person_can_choose_graveyard_over_a_legal_library_creature() {
     let mut g = game();
     library(&mut g, P, &["Llanowar Elves"]);
@@ -1191,7 +1178,6 @@ fn medium_kinnan_bonus_applies_to_vitality_granted_mana() {
 }
 
 #[test]
-#[ignore = "engine audit: medium talon gates filter requires an input mana, open"]
 fn medium_talon_gates_filter_requires_an_input_mana() {
     let mut g = game();
     lands(&mut g, P, "Talon Gates of Madara", 1, false);
@@ -1249,7 +1235,6 @@ fn person_sisay_chooses_a_legendary_permanent_to_search_for() {
 }
 
 #[test]
-#[ignore = "engine audit: person silas chooses the artifact from the graveyard, open"]
 fn person_silas_chooses_the_artifact_from_the_graveyard() {
     let mut g = game();
     let s = perm(&mut g, P, "Silas Renn, Seeker Adept");
@@ -1265,7 +1250,6 @@ fn person_silas_chooses_the_artifact_from_the_graveyard() {
 }
 
 #[test]
-#[ignore = "engine audit: person talon gates chooses whether and which creature to phase, open"]
 fn person_talon_gates_chooses_whether_and_which_creature_to_phase() {
     let mut g = game();
     perm(&mut g, Q, "Llanowar Elves");
@@ -1312,7 +1296,6 @@ fn person_shifting_woodland_chooses_its_graveyard_copy() {
 }
 
 #[test]
-#[ignore = "engine audit: cauldron grants the activated ability of its exiled creature, open"]
 fn cauldron_grants_the_activated_ability_of_its_exiled_creature() {
     let mut g = game();
     let c = perm(&mut g, P, "Agatha's Soul Cauldron");
@@ -1336,7 +1319,6 @@ fn noxious_revival_can_return_a_land_card() {
 }
 
 #[test]
-#[ignore = "engine audit: person hullbreaker chooses the bounce mode and own nonland target, open"]
 fn person_hullbreaker_chooses_the_bounce_mode_and_own_nonland_target() {
     let mut g = game();
     perm(&mut g, P, "Hullbreaker Horror");
@@ -1385,7 +1367,6 @@ fn brain_freeze_storm_copies_survive_countering_the_original() {
 }
 
 #[test]
-#[ignore = "engine audit: person walkers choose their untap targets, open"]
 fn person_walkers_choose_their_untap_targets() {
     let mut missing = vec![];
     for name in ["Teferi, Who Slows the Sunset", "Tyvar, Jubilant Brawler"] {
@@ -1407,7 +1388,6 @@ fn person_walkers_choose_their_untap_targets() {
 }
 
 #[test]
-#[ignore = "engine audit: person beseech may decline bargain, open"]
 fn person_beseech_may_decline_bargain() {
     let mut g = game();
     token(&mut g, P, 1);
@@ -1423,7 +1403,6 @@ fn person_beseech_may_decline_bargain() {
 }
 
 #[test]
-#[ignore = "engine audit: person chord can convoke with summoning sick creatures, open"]
 fn person_chord_can_convoke_with_summoning_sick_creatures() {
     let mut g = game();
     for name in ["Llanowar Elves", "Fyndhorn Elves", "Elvish Mystic"] {
@@ -1535,7 +1514,6 @@ fn person_shatterskull_smashing_chooses_x_on_a_normal_cast() {
 }
 
 #[test]
-#[ignore = "engine audit: person sowing mycospawn offers its kicker, open"]
 fn person_sowing_mycospawn_offers_its_kicker() {
     let mut g = game();
     lands(&mut g, Q, "Forest", 1, false);

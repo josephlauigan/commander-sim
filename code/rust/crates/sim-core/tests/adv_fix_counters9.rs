@@ -483,7 +483,6 @@ fn a_player_with_ring_protection_is_not_their_own_heliod_target() {
 }
 
 #[test]
-#[ignore = "advc9: with the shared-deck branch's damage functions"]
 fn an_ai_bite_marks_nonlethal_damage() {
     let mut g = game();
     let mine = perm(&mut g, P1, "Serra Angel");

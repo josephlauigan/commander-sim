@@ -10,9 +10,7 @@ use crate::engine::cast::castable;
 use crate::engine::choice::{self, Slot, Spec, Tgt, TrigChoice};
 use crate::engine::hooks::fire_trigger;
 use crate::engine::life::{gain, lose_life, prevents_damage};
-use crate::engine::mana::{
-    can_pay, can_pay_phyrexian, can_pay_price, can_pay_spell, cost_of, pay, pay_phyrexian, pay_spell,
-};
+use crate::engine::mana::{can_pay, can_pay_phyrexian, can_pay_spell, cost_of, pay, pay_phyrexian, pay_spell};
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
 use crate::engine::stack::{ability_window, may_target_window, trigger_window};
@@ -25,7 +23,6 @@ use crate::engine::zones::{
 };
 use crate::flow::Res;
 use crate::hooks::{Action, Assign, Call, Event, Opt, Registry, Src};
-use crate::human::mana::may_pay;
 use crate::human::{choices, human_of};
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::state::{Ctx, DataKey, Game, PermData, Val};
@@ -688,7 +685,7 @@ fn blink_option_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool
     if !on(g, p, t) || !can_pay(g, p, cg, cp, false) {
         return Ok(false);
     }
-    if !pay(g, p, cg, cp, false)? {
+    if !pay(g, p, cg, cp, false)?.ok() {
         return Ok(false);
     }
     let label = format!("blink {}", g.perm(t).name);
@@ -1547,9 +1544,15 @@ fn mulch_prio(_g: &Game, _p: PlayerId, _c: CardId) -> i32 {
 }
 
 /// kicked when {2} more is available
-fn grow(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
-    let kicked = may_pay(g, p, &[(2, "")], "Grow from the Ashes: kick it (two basic lands)")?;
-    let n = if kicked.is_some() { 2 } else { 1 };
+fn grow(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
+    // (a person pays the kicker as they cast it, `human::specs`; the AI as it resolves)
+    let n = if crate::human::is_human(g, p) {
+        1 + ctx.kicks.min(1)
+    } else if can_pay(g, p, 2, "", false) && pay(g, p, 2, "", false)?.checked() {
+        2
+    } else {
+        1
+    };
     land_ramp(g, p, n, false)?;
     Ok("gy")
 }
@@ -1638,8 +1641,9 @@ pub fn evoke_options(g: &mut Game, p: PlayerId, post: Option<bool>) -> Res<Vec<O
         if !castable(g, p, c, "hand") {
             continue;
         }
-        let (fg, fp) = cost_of(g, p, c);
-        if can_pay_price(g, p, c, fg, &fp, false) || !can_pay_spell(g, p, c, gen_, pips, false) {
+        let fg_cost = cost_of(g, p, c);
+        let eg_cost = crate::engine::mana::cost_of_alt(g, p, c, gen_, pips); // the evoke cost with the cost increases
+        if can_pay_spell(g, p, c, &fg_cost, false) || !can_pay_spell(g, p, c, &eg_cost, false) {
             continue;
         }
         let u = if name == "Shriekmaw" {
@@ -1664,14 +1668,14 @@ pub fn evoke_options(g: &mut Game, p: PlayerId, post: Option<bool>) -> Res<Vec<O
 fn evoke_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
     let (gen_, pips) = evoke_cost(&g.db.get(c).name).unwrap();
-    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, gen_, pips, false) {
+    let cost = crate::engine::mana::cost_of_alt(g, p, c, gen_, pips);
+    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, &cost, false) {
+        return Ok(false);
+    }
+    if !pay_spell(g, p, c, &cost, false)?.checked() {
         return Ok(false);
     }
     remove_card(&mut g.player_mut(p).hand, c);
-    if !pay_spell(g, p, c, gen_, pips, false)? {
-        g.player_mut(p).hand.push(c); // unpaid: the card stays in hand
-        return Ok(false);
-    }
     g.player_mut(p).spells_this_turn += 1;
     crate::glog!(g, "  {} evokes {}", pname(g, p), g.db.get(c).name);
     let Some((who, _)) = crate::engine::stack::cast_window(g, p, c, "hand", Ctx::default(), 3.0, vec![])? else {
@@ -1719,7 +1723,7 @@ fn survival_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&d) || !can_pay(g, p, 0, "G", false) {
         return Ok(false);
     }
-    if !pay(g, p, 0, "G", false)? {
+    if !crate::engine::reserve::pay_keeping_cards(g, p, 0, "G", &[d])? {
         return Ok(false);
     }
     discard_cards(g, p, &[d])?;
@@ -1727,12 +1731,15 @@ fn survival_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(true);
     }
     let seen = crate::engine::zones::searchable(g, p);
+    let creatures: Vec<CardId> = seen.iter().copied().filter(|&c| g.db.get(c).creature).collect();
+    if crate::engine::zones::agent_search(g, p, &creatures, 1, "search for a creature card", false)? {
+        return Ok(true); // Opposition Agent
+    }
     // the card is chosen as the search resolves: under Aven Mindcensor the best creature of the top four
     let want = if seen.contains(&want) {
         Some(want)
     } else {
-        let cs: Vec<CardId> = seen.into_iter().filter(|&c| g.db.get(c).creature).collect();
-        crate::engine::zones::max_by(&cs, |c| card_worth(g, p, c, false))
+        crate::engine::zones::max_by(&creatures, |c| card_worth(g, p, c, false))
     };
     let found = want.filter(|&c| crate::engine::zones::take_found(g, p, c));
     if let Some(want) = found {
@@ -1837,12 +1844,11 @@ fn pod_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     // the card is chosen as the search resolves: under Aven Mindcensor another of that mana value in the top four
     let seen = crate::engine::zones::searchable(g, p);
     let mv = g.db.get(c).cmc;
-    let c = if seen.contains(&c) {
-        Some(c)
-    } else {
-        let cs: Vec<CardId> = seen.into_iter().filter(|&x| g.db.get(x).creature && g.db.get(x).cmc == mv).collect();
-        crate::engine::zones::max_by(&cs, |x| card_worth(g, p, x, false))
-    };
+    let cs: Vec<CardId> = seen.iter().copied().filter(|&x| g.db.get(x).creature && g.db.get(x).cmc == mv).collect();
+    if crate::engine::zones::agent_search(g, p, &cs, 1, "search for a creature card", false)? {
+        return Ok(true); // Opposition Agent
+    }
+    let c = if seen.contains(&c) { Some(c) } else { crate::engine::zones::max_by(&cs, |x| card_worth(g, p, x, false)) };
     let found = c.filter(|&c| crate::engine::zones::take_found(g, p, c));
     shuffle_library(g, p);
     if let Some(c) = found {
@@ -1879,7 +1885,7 @@ fn leap_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !on(g, p, m) || !can_pay(g, p, 0, "G", false) {
         return Ok(false);
     }
-    if !pay(g, p, 0, "G", false)? {
+    if !crate::engine::reserve::pay_sparing(g, p, 0, "G", &[m])? {
         return Ok(false);
     }
     die(g, m, "sac")?;
@@ -2125,7 +2131,7 @@ fn value_blink(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<
         || g.active == Some(p)
         || !g.player(p).hand.contains(&c)
         || STYLE_KEYS.contains(&g.player(p).key)
-        || !can_pay_spell(g, p, c, gen_, pips, false)
+        || !crate::engine::mana::can_pay_cast(g, p, c, gen_, pips)
     {
         return Ok(vec![]);
     }
@@ -2159,14 +2165,13 @@ fn value_blink_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let t = (t != NONE_ID).then_some(PermId(t));
     let name = g.db.get(c).name.to_string();
     let (gen_, pips) = value_blink_cost(&name);
-    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, gen_, pips, false) {
+    if !g.player(p).hand.contains(&c) || !crate::engine::mana::can_pay_cast(g, p, c, gen_, pips) {
+        return Ok(false);
+    }
+    if !crate::engine::mana::pay_cast(g, p, c, gen_, pips)?.checked() {
         return Ok(false);
     }
     remove_card(&mut g.player_mut(p).hand, c);
-    if !pay_spell(g, p, c, gen_, pips, false)? {
-        g.player_mut(p).hand.push(c); // unpaid: the card stays in hand
-        return Ok(false);
-    }
     let pl = g.player_mut(p);
     pl.spells_this_turn += 1;
     pl.cast_names.insert(c);

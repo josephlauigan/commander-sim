@@ -432,7 +432,8 @@ fn rows() -> Vec<Row> {
             find: "rhetoric",
             ..row!("rhetoric_go", "Lightning Strike", Plays, |g| {
                 out(g, "Cunning Rhetoric");
-                only(g, &[("Island", 2)]);
+                // {2}{R} here: the opponent's Thalia taxes it (CR 601.2f)
+                only(g, &[("Island", 3)]);
                 let c = give(g, "Lightning Strike");
                 g.player_mut(P).impulse_long.push((c, 100_000));
                 c
@@ -496,7 +497,7 @@ fn rows() -> Vec<Row> {
             "Ichor Slick",
             Call(
                 |g, c| {
-                    sim_core::human::gix::madness_cast(g, P, c, 0, "B")?;
+                    sim_core::testkit::parts::madness_cast(g, P, c, 0, "B")?;
                     Ok(())
                 },
                 true,
@@ -673,7 +674,8 @@ fn rows() -> Vec<Row> {
             g.player_mut(P).library.push(c);
             c
         }),
-        row!("beseech", "Beseech the Mirror", Resolve(0), |g| card(g, "Beseech the Mirror")),
+        // (bargain is chosen and paid as it is cast, CR 702.166a, so it is cast rather than only resolved)
+        hand!("beseech", "Beseech the Mirror"),
         hand!("experiment_go free_cast", "Epic Experiment"),
         hand!("mastery_go", "Mizzix's Mastery"),
         hand!("promise_go", "Finale of Promise"),

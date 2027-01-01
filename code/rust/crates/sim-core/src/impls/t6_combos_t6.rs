@@ -20,19 +20,23 @@
 //! Left out: the Dack two-banisher trade (a way to get pieces back, not a line of its own), Sisay's Selvala chain,
 //! Deadpool + Forbidden Orchard and the Mana Vault starter, Rograkh's Badgermole, Springheart/Vibrance lines.
 
-use super::combos::{Combo, QUIET, Ready, Step, StepKind, casts_in_a_row, done, no_keys, no_src, stopped_once_out};
+use super::combos::{
+    Combo, QUIET, Ready, Step, StepKind, casts_in_a_row, done, no_keys, no_src, spell_bill, stopped_once_out,
+};
 use super::line_check::{self as check, Takes, TakesFn};
 use crate::engine::cast::castable;
+use crate::engine::cost::Cost;
 use crate::engine::life::check_state;
-use crate::engine::mana::{can_pay, can_pay_price, cost_of, pay, pay_price, pay_spell, seq_cost};
+use crate::engine::mana::{can_pay, can_pay_price, cost_of, pay, pay_price, seq_cost};
 use crate::engine::pool::Kind;
 use crate::engine::repl;
+use crate::engine::reserve::Later;
 use crate::engine::stack::cast_window;
 use crate::engine::stack::{ability_window, ability_window_card};
 use crate::engine::values::colors_of;
 use crate::flow::Res;
 use crate::ids::{CardId, PermId, PlayerId};
-use crate::state::{Ctx, Game, Step as TurnStep};
+use crate::state::{Game, Step as TurnStep};
 use crate::sym::intern;
 use crate::tag::Tag;
 
@@ -125,17 +129,21 @@ fn cast_named(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
 /// pay for and cast an instant or sorcery as a spell whose effect is the shortcut (`free`: the cost is paid by the
 /// infinite mana): the counter window is the normal one; false if it was countered or can't be cast
 pub(crate) fn cast_abstract(g: &mut Game, p: PlayerId, c: CardId, free: bool) -> Res<bool> {
-    let (gn, pips) = cost_of(g, p, c);
-    if !g.player(p).hand.contains(&c)
-        || !castable(g, p, c, "hand")
-        || (!free && !can_pay_price(g, p, c, gn, &pips, false))
+    let cost = cost_of(g, p, c);
+    cast_abstract_for(g, p, c, &cost, free)
+}
+
+fn cast_abstract_for(g: &mut Game, p: PlayerId, c: CardId, cost: &Cost, free: bool) -> Res<bool> {
+    if !g.player(p).hand.contains(&c) || !castable(g, p, c, "hand") || (!free && !can_pay_price(g, p, c, &cost, false))
     {
         return Ok(false);
     }
-    if !free {
-        if !pay_price(g, p, c, gn, &pips, false)? {
-            return Ok(false);
-        }
+    if free {
+        // the infinite mana (or the earthbent lands) pays the cost: it is mana spent, to what counters free spells
+        let spent = cost.total();
+        crate::engine::cast::put_mana_record(g, (spent, !cost.pips().is_empty()));
+    } else if !pay_price(g, p, c, &cost, false)?.ok() {
+        return Ok(false);
     }
     let hand = &mut g.player_mut(p).hand;
     if let Some(i) = hand.iter().position(|&x| x == c) {
@@ -146,7 +154,14 @@ pub(crate) fn cast_abstract(g: &mut Game, p: PlayerId, c: CardId, free: bool) ->
     pl.stat("spells_cast", 1);
     pl.cast_names.insert(c);
     crate::glog!(g, "  {} casts {}", g.player(p).name, cname(g, c));
-    let Some((who, now)) = cast_window(g, p, c, "hand", Ctx::default(), 6.0, vec![])? else { return Ok(false) };
+    // Finale of Devastation is cast for X = 10
+    let x = if g.db.get(c).xcount > 0 { 10 } else { 0 };
+    let aimed = crate::state::Ctx { x, ..Default::default() };
+    let imp = crate::engine::cast::spell_imp(g, p, c, &aimed).0.max(6.0);
+    let Some((who, now)) = cast_window(g, p, c, "hand", aimed, imp, vec![])? else { return Ok(false) };
+    if g.over {
+        return Ok(false);
+    }
     if who != p {
         // taken: its new controller does what the card's tags say; the line this cast was a step of gets nothing
         crate::engine::cast::resolve(g, who, c, &now, crate::sym::intern("copy"))?;
@@ -157,19 +172,43 @@ pub(crate) fn cast_abstract(g: &mut Game, p: PlayerId, c: CardId, free: bool) ->
 }
 
 const fn step(label: &'static str, kind: StepKind, run: fn(&mut Game, PlayerId) -> Res<bool>) -> Step {
-    Step { label, kind, src: no_src, pay: (0, ""), run, keys: no_keys }
+    Step { label, kind, src: no_src, pay: (0, ""), run, keys: no_keys, bill: crate::impls::combos::no_bill }
 }
 
 const fn trigger(label: &'static str, src: fn(&Game, PlayerId) -> Option<PermId>) -> Step {
-    Step { label, kind: StepKind::Trigger, src, pay: (0, ""), run: done, keys: no_keys }
+    Step {
+        label,
+        kind: StepKind::Trigger,
+        src,
+        pay: (0, ""),
+        run: done,
+        keys: no_keys,
+        bill: crate::impls::combos::no_bill,
+    }
 }
 
 const fn ability(label: &'static str, src: fn(&Game, PlayerId) -> Option<PermId>, cost: (u32, &'static str)) -> Step {
-    Step { label, kind: StepKind::Ability, src, pay: cost, run: done, keys: no_keys }
+    Step {
+        label,
+        kind: StepKind::Ability,
+        src,
+        pay: cost,
+        run: done,
+        keys: no_keys,
+        bill: crate::impls::combos::no_bill,
+    }
 }
 
 const fn pieces(label: &'static str, keys: fn(&Game, PlayerId) -> Vec<PermId>) -> Step {
-    Step { label, kind: StepKind::Permanent, src: no_src, pay: (0, ""), run: done, keys }
+    Step {
+        label,
+        kind: StepKind::Permanent,
+        src: no_src,
+        pay: (0, ""),
+        run: done,
+        keys,
+        bill: crate::impls::combos::no_bill,
+    }
 }
 
 const fn combo(
@@ -245,7 +284,8 @@ fn cast_flicker(g: &mut Game, p: PlayerId) -> Res<bool> {
 
 const S_DACK_PIECES: Step = pieces("Preston, Felidar Guardian and Radiant Solar are under control", dack_keys);
 const S_DACK_FLICKER: Step =
-    step("a flicker spell on Felidar Guardian (it re-enters uncast)", StepKind::Spell, cast_flicker);
+    step("a flicker spell on Felidar Guardian (it re-enters uncast)", StepKind::Spell, cast_flicker)
+        .billed(bill_flicker);
 const S_DACK_LOOP: Step = trigger(
     "Felidar's flicker trigger: each token copy flickers the real Felidar, Solar ventures every time",
     felidar_src,
@@ -371,9 +411,10 @@ fn ready_dack_flip(g: &Game, p: PlayerId) -> Ready {
     };
     let ok = match (line.spell, spell) {
         (true, Some(c)) => {
-            let (gn, pips) = cost_of(g, p, c);
-            let (gn, pips) = if line.fetch { (gn + 1, format!("{pips}W")) } else { (gn, pips) };
-            can_pay(g, p, gn, &pips, false)
+            let cost = cost_of(g, p, c);
+
+            let cost = if line.fetch { cost.no_slack().plus(1, "W") } else { cost }; // the fetch's {1}{W}
+            can_pay(g, p, cost.generic(), cost.pips(), false)
         }
         (true, None) => false,
         (false, _) => !line.fetch || can_pay(g, p, 1, "W", false),
@@ -414,7 +455,7 @@ fn preston_fetch(g: &mut Game, p: PlayerId) -> Res<bool> {
             if !can_pay(g, p, 1, "W", false) {
                 return Ok(false);
             }
-            if !pay(g, p, 1, "W", false)? {
+            if !pay(g, p, 1, "W", false)?.ok() {
                 return Ok(false);
             }
             let src = preston_src(g, p);
@@ -431,9 +472,11 @@ fn flip_src(g: &Game, p: PlayerId) -> Option<PermId> {
 }
 
 const S_FLIP_PIECES: Step = pieces("the flipped Preston, Felidar and banishers stay out", flip_keys);
-const S_FLIP_SPELL: Step = step("a flicker spell on Dack when the pile needs it", StepKind::Spell, cast_flip_spell);
+const S_FLIP_SPELL: Step =
+    step("a flicker spell on Dack when the pile needs it", StepKind::Spell, cast_flip_spell).billed(bill_flip_spell);
 const S_FLIP_FETCH: Step =
-    step("Preston's {1}{W} ability takes Solar back when the pile needs it", StepKind::Engine, preston_fetch);
+    step("Preston's {1}{W} ability takes Solar back when the pile needs it", StepKind::Engine, preston_fetch)
+        .billed(bill_flip_fetch);
 const S_FLIP_LOOP: Step = trigger("the first flicker trigger (Felidar's, or Dack's re-entry)", flip_src);
 /// the real loop has more windows than one: each of these is a trigger the table can answer (Dack's second enters
 /// trigger, Preston's copy triggers, Radiant Solar's ventures, the next flicker)
@@ -542,6 +585,14 @@ impl Plan {
         }
     }
 
+    /// what is still to be paid once the first `skip` fetches are (and, when `casts` is less than all of them, the first
+    /// cast): the other fetches, then the casts
+    fn rest(&self, g: &Game, p: PlayerId, casts: usize, skip: usize) -> Vec<Later> {
+        let fetches = self.fetches.iter().skip(skip).map(|_| Later::ability(0, "WUBRG"));
+        let spells = self.casts.iter().skip(self.casts.len() - casts);
+        fetches.chain(spells.map(|&c| Later::spell(c, &cost_of(g, p, c)))).collect()
+    }
+
     /// can p pay for the casts (one after another, `seq_cost`) plus every fetch (5 coloured mana each)?
     fn affordable(&self, g: &Game, p: PlayerId, extra: u32) -> bool {
         let (gn, mut pips) = seq_cost(g, p, &self.casts);
@@ -552,6 +603,18 @@ impl Plan {
     }
 }
 
+/// what the plan of a Sisay line still fetches and casts (nothing for another line)
+pub(crate) fn plan_bill(g: &Game, p: PlayerId, combo: &str) -> Vec<Later> {
+    let plan = if combo.contains("DDR") {
+        ddr_plan(g, p, false)
+    } else if combo.contains("Flash Unicorn") {
+        uni_plan(g, p, false)
+    } else {
+        None
+    };
+    plan.map_or_else(Vec::new, |x| x.rest(g, p, x.casts.len(), 0))
+}
+
 /// Sisay fetches the next planned piece (a step of the Sisay lines)
 fn fetch_next(g: &mut Game, p: PlayerId, plan: Option<Plan>) -> Res<bool> {
     let Some(plan) = plan else {
@@ -559,7 +622,8 @@ fn fetch_next(g: &mut Game, p: PlayerId, plan: Option<Plan>) -> Res<bool> {
         return Ok(false);
     };
     let Some(&c) = plan.fetches.first() else { return Ok(true) };
-    super::legends::sisay_fetch_card(g, p, c)
+    let rest = plan.rest(g, p, plan.casts.len(), 1);
+    crate::engine::reserve::keeping(g, p, rest, |g| super::legends::sisay_fetch_card(g, p, c))
 }
 
 fn fetch_next_ddr(g: &mut Game, p: PlayerId) -> Res<bool> {
@@ -598,6 +662,26 @@ pub fn line_needs_cast(g: &Game, p: PlayerId, combo: &str) -> Option<bool> {
 /// `in_line`: a step of the line already running: the mana was checked when it began (each fetch or cast pays for itself and
 /// fails if it can't), and a piece fetched on the way (a haste legend) changes what the plan would need now
 fn ddr_plan(g: &Game, p: PlayerId, in_line: bool) -> Option<Plan> {
+    // Selvala, fetched, or another legend with what makes it tap for mana: the first way that can be paid. A line
+    // running keeps a way it can pay (Sisay grows with each legend, and Selvala comes within her reach mid-line)
+    let ways = [true, false].map(|fetch| ddr_plan_with(g, p, fetch));
+    // (an Ioreth already out stays out of the payment, as the steps pay: `keeping_ioreth`)
+    let held = bf(g, p, IORETH).map(|m| {
+        let mut h = g.clone();
+        h.keep_untapped = vec![m];
+        h
+    });
+    let paid = ways.iter().position(|x| x.as_ref().is_some_and(|x| x.affordable(held.as_ref().unwrap_or(g), p, 0)));
+    let [first, second] = ways;
+    match paid {
+        Some(0) => first,
+        Some(_) => second,
+        None if in_line => first.or(second),
+        None => None,
+    }
+}
+
+fn ddr_plan_with(g: &Game, p: PlayerId, fetch_source: bool) -> Option<Plan> {
     let mut plan = Plan::default();
     let (ioreth, marvin) = (bf(g, p, IORETH), bf(g, p, MARVIN));
     if ioreth.is_none() {
@@ -630,7 +714,9 @@ fn ddr_plan(g: &Game, p: PlayerId, in_line: bool) -> Option<Plan> {
     if source.is_none() {
         if let Some(c) = legends_hand.iter().copied().find(|&c| natural_source(g, c)) {
             plan.casts.push(c);
-        } else if let Some(Src::Fetch(c)) = get_piece(g, p, &[SELVALA]) {
+        } else if let Some(Src::Fetch(c)) = get_piece(g, p, &[SELVALA])
+            && fetch_source
+        {
             plan.fetches.push(c); // Sisay fetches the mana legend
         } else {
             // any other legend, with a Vitality / Cryptolith Rite / Relic of Legends to make it tap for mana
@@ -668,7 +754,7 @@ fn ddr_plan(g: &Game, p: PlayerId, in_line: bool) -> Option<Plan> {
     {
         return None;
     }
-    (doom_piece(g, p, &mut plan) && casts_go(g, p, &plan) && (in_line || plan.affordable(g, p, 0))).then_some(plan)
+    (doom_piece(g, p, &mut plan) && casts_go(g, p, &plan)).then_some(plan)
 }
 
 /// Mount Doom's ping can be activated (a Pithing Needle naming it stops a Doom out or still to come)
@@ -698,7 +784,8 @@ fn cast_next_ddr(g: &mut Game, p: PlayerId) -> Res<bool> {
     keeping_ioreth(g, p, |g| {
         let Some(plan) = ddr_plan(g, p, true) else { return Ok(false) };
         let Some(&c) = plan.casts.first() else { return Ok(true) };
-        cast_named(g, p, c)
+        let rest = plan.rest(g, p, plan.casts.len() - 1, 0);
+        crate::engine::reserve::keeping(g, p, rest, |g| cast_named(g, p, c))
     })
 }
 
@@ -808,7 +895,8 @@ fn ready_unicorn(g: &Game, p: PlayerId) -> Ready {
 fn cast_next_uni(g: &mut Game, p: PlayerId) -> Res<bool> {
     let Some(plan) = uni_plan(g, p, true) else { return Ok(false) };
     let Some(&c) = plan.casts.first() else { return Ok(true) };
-    cast_named(g, p, c)
+    let rest = plan.rest(g, p, plan.casts.len() - 1, 0);
+    crate::engine::reserve::keeping(g, p, rest, |g| cast_named(g, p, c))
 }
 
 fn uni_keys(g: &Game, p: PlayerId) -> Vec<PermId> {
@@ -970,7 +1058,7 @@ fn finish_spell(g: &mut Game, p: PlayerId) -> Res<bool> {
                 return Ok(true);
             }
             let Some(c) = hand_card(g, p, &[MASTERMIND]) else { return Ok(false) };
-            cast_named(g, p, c)
+            cast_on_the_loop(g, p, c)
         }
         None => Ok(false),
     }
@@ -993,14 +1081,20 @@ fn cast_thrasios(g: &mut Game, p: PlayerId) -> Res<bool> {
         return Ok(true);
     }
     let Some(c) = thrasios_card(g, p) else { return Ok(false) };
-    let (gn, pips) = cost_of(g, p, c);
+    cast_on_the_loop(g, p, c)
+}
+
+/// cast the permanent `c` with the loop's mana: floating mana added for exactly that cast; true if it is on the
+/// battlefield
+fn cast_on_the_loop(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
+    let cost = cost_of(g, p, c);
     let before = g.player(p).mana.get(Kind::Any);
-    g.player_mut(p).mana.add(Kind::Any, gn + pips.chars().count() as u32);
-    crate::ai::brain::do_cast(g, p, c, None)?;
+    g.player_mut(p).mana.add(Kind::Any, cost.total());
+    let r = cast_named(g, p, c);
     let f = &mut g.player_mut(p).mana;
     let left = f.get(Kind::Any).min(before);
     f.set(Kind::Any, left);
-    Ok(bf(g, p, THRASIOS).is_some())
+    r
 }
 
 const S_FIN_THRASIOS: Step = step("cast Thrasios (the unbounded mana pays the tax)", StepKind::Spell, cast_thrasios);
@@ -1012,6 +1106,7 @@ const S_FIN_DRAW: Step = Step {
     pay: (0, ""),
     run: thrasios_draw,
     keys: no_keys,
+    bill: crate::impls::combos::no_bill,
 };
 const S_FIN_SPELL: Step = step("cast Finale of Devastation (or Faerie Mastermind)", StepKind::Spell, finish_spell);
 const S_FIN_ABILITY: Step = step("Faerie Mastermind's draw, again and again", StepKind::Engine, finish_ability);
@@ -1033,8 +1128,8 @@ const X_TUTORS: [(&str, bool, bool); 4] =
     [(GSZ, false, true), (NATURES_RHYTHM, true, true), (CHORD, true, true), (INVASION, true, false)];
 
 /// a tutor in hand that puts `piece` (in the library) onto the battlefield, and its whole cost with X = the piece's
-/// mana value: (tutor, generic, pips)
-fn x_tutor(g: &Game, p: PlayerId, piece: &str) -> Option<(CardId, u32, String)> {
+/// mana value: (tutor, cost)
+fn x_tutor(g: &Game, p: PlayerId, piece: &str) -> Option<(CardId, Cost)> {
     if !check::search_ok(g, p) {
         return None;
     }
@@ -1052,33 +1147,25 @@ fn x_tutor(g: &Game, p: PlayerId, piece: &str) -> Option<(CardId, u32, String)> 
         if !castable(g, p, tc, "hand") {
             return None;
         }
-        let (gn, pips) = cost_of(g, p, tc);
-        Some((tc, gn + d.cmc, pips))
+        Some((tc, crate::engine::mana::cost_of_x(g, p, tc, d.cmc as i32)))
     })
 }
 
 /// cast the tutor for `piece` (X paid, a normal counter window) and put the piece onto the battlefield
 fn tutor_onto_bf(g: &mut Game, p: PlayerId, piece: &str) -> Res<bool> {
-    let Some((t, gn, pips)) = x_tutor(g, p, piece) else { return Ok(false) };
-    if !can_pay_price(g, p, t, gn, &pips, false) {
-        return Ok(false);
-    }
-    let x = gn - cost_of(g, p, t).0;
-    if !pay_spell(g, p, t, x, "", false)? {
-        return Ok(false);
-    }
-    if !cast_abstract(g, p, t, false)? {
+    let Some((t, cost)) = x_tutor(g, p, piece) else { return Ok(false) };
+    if !cast_abstract_for(g, p, t, &cost, false)? {
         return Ok(false);
     }
     if cname(g, t) == GSZ {
         let pl = g.player_mut(p);
         pl.gy.retain(|&c| c != t);
         pl.library.push(t);
-        crate::engine::tutors::shuffle_library(g, p);
+        crate::engine::tutors::shuffle_only(g, p);
     }
-    let found = lib_card(g, p, piece).filter(|&c| crate::engine::zones::take_found(g, p, c));
-    crate::engine::tutors::shuffle_library(g, p);
-    let Some(c) = found else { return Ok(false) };
+    let named = |g: &Game, x: CardId| cname(g, x) == piece;
+    let got = crate::engine::zones::search_cards(g, p, 1, piece, &named, &mut |_, cs| cs.to_vec())?;
+    let Some(&c) = got.first() else { return Ok(false) };
     crate::glog!(g, "    {} puts {} onto the battlefield", cname(g, t), piece);
     crate::engine::zones::enter(g, p, c, crate::engine::zones::Enter::default())?;
     Ok(bf(g, p, piece).is_some())
@@ -1088,7 +1175,7 @@ fn tutor_onto_bf(g: &mut Game, p: PlayerId, piece: &str) -> Res<bool> {
 enum Piece {
     Out,
     Cast(CardId),
-    Tutor(u32, String),
+    Tutor(Cost),
 }
 
 /// Oboro and the mana for the loop's first turn: (how Oboro comes, the extra mana besides a cast from hand)
@@ -1102,8 +1189,7 @@ fn plan_a(g: &Game, p: PlayerId) -> Option<(Piece, Vec<CardId>)> {
     } else if let Some(c) = hand_card(g, p, &[OBORO]) {
         Piece::Cast(c)
     } else {
-        let (_, gn, pips) = x_tutor(g, p, OBORO)?;
-        Piece::Tutor(gn, pips)
+        Piece::Tutor(x_tutor(g, p, OBORO)?.1)
     };
     // Cradle at 6: 6 + Gates 1 in, {2} (Oboro) + {4} (Gates back from hand) out; Training Grounds or Biomancer's
     // Familiar make Oboro's ability {1}, so Cradle at 5 is enough
@@ -1111,7 +1197,7 @@ fn plan_a(g: &Game, p: PlayerId) -> Option<(Piece, Vec<CardId>)> {
     let casts: Vec<CardId> = if let Piece::Cast(c) = oboro { vec![c] } else { vec![] };
     let coming = usize::from(!matches!(oboro, Piece::Out));
     let ok = match &oboro {
-        Piece::Tutor(gn, pips) => can_pay(g, p, gn + need as u32, pips, false),
+        Piece::Tutor(c) => can_pay(g, p, c.generic() + need as u32, c.pips(), false),
         _ => affordable(g, p, &casts, need as u32),
     };
     if creatures(g, p) + coming < need || !ok {
@@ -1214,9 +1300,9 @@ fn plan_b(g: &Game, p: PlayerId) -> Option<Vec<CardId>> {
         return None;
     }
     let ok = match &tutor {
-        Some((_, gn, pips)) => {
-            let (sg, sp) = cost_of(g, p, sc);
-            can_pay(g, p, gn + sg, &format!("{pips}{sp}"), false)
+        Some((_, tc)) => {
+            let sg_cost = cost_of(g, p, sc);
+            can_pay(g, p, tc.generic() + sg_cost.generic(), &format!("{}{}", tc.pips(), sg_cost.pips()), false)
         }
         None => affordable(g, p, &[w.or(w_out)?, sc], 0),
     };
@@ -1542,7 +1628,7 @@ pub static COMBOS: [Combo; 9] = [
         &[QUIET, &[OBORO], &[CRADLE], &[GATES], &[THRASIOS]],
         ready_plan_a,
         &[
-            step("cast Oboro Breezecaller", StepKind::Spell, cast_oboro),
+            step("cast Oboro Breezecaller", StepKind::Spell, cast_oboro).billed(bill_oboro_a),
             pieces("Oboro and the creatures that feed Cradle survive", a_keys),
             Step {
                 label: "Oboro returns Talon Gates to hand: untap Cradle (again and again)",
@@ -1551,6 +1637,7 @@ pub static COMBOS: [Combo; 9] = [
                 pay: (2, ""),
                 run: done,
                 keys: no_keys,
+                bill: crate::impls::combos::no_bill,
             },
             step("Talon Gates comes back for {4}: the table's creatures phase out", StepKind::Engine, gates_loop),
             S_FIN_THRASIOS,
@@ -1565,8 +1652,8 @@ pub static COMBOS: [Combo; 9] = [
         &[QUIET, &[WITNESS], &[SNAP], &[CRADLE], &[THRASIOS]],
         ready_plan_b,
         &[
-            step("cast Eternal Witness", StepKind::Spell, cast_witness),
-            step("Snap on Eternal Witness (untap two lands)", StepKind::Spell, snap_witness),
+            step("cast Eternal Witness", StepKind::Spell, cast_witness).billed(bill_witness),
+            step("Snap on Eternal Witness (untap two lands)", StepKind::Spell, snap_witness).billed(bill_snap),
             trigger("Eternal Witness returns Snap (again and again)", witness_src),
             pieces("the creatures that feed Cradle survive", b_keys),
             step("Eternal Witness returns Finale of Devastation", StepKind::Engine, witness_returns_finale),
@@ -1582,10 +1669,11 @@ pub static COMBOS: [Combo; 9] = [
         &[QUIET, &[CUB], ALL_CLONES, &[OBORO], &[CRADLE], &[THRASIOS]],
         ready_plan_c,
         &[
-            step("cast Badgermole Cub (earthbend 1)", StepKind::Spell, cast_cub),
-            step("cast Oboro Breezecaller", StepKind::Spell, cast_oboro_c),
+            step("cast Badgermole Cub (earthbend 1)", StepKind::Spell, cast_cub).billed(bill_cub),
+            step("cast Oboro Breezecaller", StepKind::Spell, cast_oboro_c).billed(bill_oboro_c),
             pieces("Cub, Oboro and the creatures that feed Cradle survive", c_keys),
-            step("cast Mockingbird / Phantasmal Image as a copy of the earthbent land", StepKind::Spell, cast_clone_c),
+            step("cast Mockingbird / Phantasmal Image as a copy of the earthbent land", StepKind::Spell, cast_clone_c)
+                .billed(bill_clone_c),
             Step {
                 label: "Oboro returns the copy to hand: untap Cradle (again and again)",
                 kind: StepKind::Ability,
@@ -1593,6 +1681,7 @@ pub static COMBOS: [Combo; 9] = [
                 pay: (2, ""),
                 run: done,
                 keys: no_keys,
+                bill: crate::impls::combos::no_bill,
             },
             S_FIN_THRASIOS,
             S_FIN_DRAW,
@@ -1606,8 +1695,9 @@ pub static COMBOS: [Combo; 9] = [
         &[QUIET, &[CUB], ALL_CLONES, &[WITNESS], &[SNAP], &[THRASIOS]],
         ready_plan_d,
         &[
-            step("cast Badgermole Cub (earthbend 1)", StepKind::Spell, cast_cub),
-            step("cast a clone as a second Badgermole Cub (earthbend 1)", StepKind::Spell, cast_clone_d),
+            step("cast Badgermole Cub (earthbend 1)", StepKind::Spell, cast_cub).billed(bill_cub),
+            step("cast a clone as a second Badgermole Cub (earthbend 1)", StepKind::Spell, cast_clone_d)
+                .billed(bill_clone_d),
             pieces("both Badgermole Cubs survive", d_keys),
             step("cast Eternal Witness", StepKind::Spell, cast_witness_d),
             step("Snap on Eternal Witness (untap two creature-lands)", StepKind::Spell, snap_witness_d),
@@ -1620,3 +1710,63 @@ pub static COMBOS: [Combo; 9] = [
         finisher_takes,
     ),
 ];
+
+// what each step's casts will cost (`Step::bill`)
+fn bill_flicker(g: &Game, p: PlayerId) -> Vec<Later> {
+    spell_bill(g, p, flicker_spell(g, p))
+}
+
+fn bill_flip_spell(g: &Game, p: PlayerId) -> Vec<Later> {
+    match current_line(g, p, true) {
+        Some(DackLine { spell: true, .. }) => bill_flicker(g, p),
+        _ => vec![],
+    }
+}
+
+fn bill_flip_fetch(g: &Game, p: PlayerId) -> Vec<Later> {
+    match current_line(g, p, true) {
+        Some(DackLine { fetch: true, .. }) => vec![Later::ability(1, "W")],
+        _ => vec![],
+    }
+}
+
+/// a creature the plan casts from hand unless it is out, or else finds with an X tutor
+fn bill_piece(g: &Game, p: PlayerId, name: &str) -> Vec<Later> {
+    if bf(g, p, name).is_some() {
+        return vec![];
+    }
+    match hand_card(g, p, &[name]) {
+        Some(c) => spell_bill(g, p, Some(c)),
+        None => x_tutor(g, p, name).map(|(t, cost)| Later::spell(t, &cost)).into_iter().collect(),
+    }
+}
+
+fn bill_oboro_a(g: &Game, p: PlayerId) -> Vec<Later> {
+    bill_piece(g, p, OBORO)
+}
+
+fn bill_witness(g: &Game, p: PlayerId) -> Vec<Later> {
+    bill_piece(g, p, WITNESS)
+}
+
+/// (Snap may still be in the graveyard: Witness returns it, and it is cast from the hand)
+fn bill_snap(g: &Game, p: PlayerId) -> Vec<Later> {
+    let c = hand_card(g, p, &[SNAP]).or_else(|| gy_card(g, p, SNAP));
+    c.map(|c| Later::spell(c, &cost_of(g, p, c))).into_iter().collect()
+}
+
+fn bill_cub(g: &Game, p: PlayerId) -> Vec<Later> {
+    spell_bill(g, p, hand_card(g, p, &[CUB]).filter(|_| bf(g, p, CUB).is_none()))
+}
+
+fn bill_oboro_c(g: &Game, p: PlayerId) -> Vec<Later> {
+    spell_bill(g, p, hand_card(g, p, &[OBORO]).filter(|_| bf(g, p, OBORO).is_none()))
+}
+
+fn bill_clone_c(g: &Game, p: PlayerId) -> Vec<Later> {
+    spell_bill(g, p, clone_in_hand(g, p, CLONES_C))
+}
+
+fn bill_clone_d(g: &Game, p: PlayerId) -> Vec<Later> {
+    spell_bill(g, p, clone_in_hand(g, p, CLONES_D))
+}

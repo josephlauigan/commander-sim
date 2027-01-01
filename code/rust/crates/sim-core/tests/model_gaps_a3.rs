@@ -7,6 +7,7 @@ use sim_core::control::Answer;
 use sim_core::engine::turn::remove_land;
 use sim_core::engine::zones::Zone;
 use sim_core::impls::{fixes, lands as land_fx, rules};
+use sim_core::testkit::parts;
 use std::sync::Arc;
 
 fn tbl() -> Game {
@@ -280,7 +281,8 @@ fn the_ai_counters_from_the_top_of_the_library_under_a_mystic_forge() {
         let pact = pact_id(&g);
         assert_eq!(sim_core::engine::stack::counter_on_top(&g, P0), Some(pact), "the Forge covers it");
         let ugin = hand(&mut g, P1, &["Ugin, the Spirit Dragon"])[0];
-        sim_core::engine::cast::cast_card(&mut g, P1, ugin, "hand".into(), sim_core::state::Ctx::default()).unwrap();
+        let _ = sim_core::engine::cast::cast_card(&mut g, P1, ugin, "hand".into(), sim_core::state::Ctx::default())
+            .unwrap();
         if g.player(P0).gy.contains(&pact) || g.player(P0).exile.contains(&pact) {
             countered += 1;
             assert!(!g.player(P0).library.contains(&pact) && !g.player(P0).hand.contains(&pact));
@@ -586,7 +588,7 @@ fn marvin_is_a_sacrifice_outlet_for_a_carrion_feeder_and_taps_for_a_dorks_mana()
     let units = sim_core::engine::mana::mana_units(&g, P0, false);
     assert!(units.iter().any(|u| u.src == sim_core::engine::mana::Source::Perm(marvin)), "Marvin makes mana");
     assert!(sim_core::engine::mana::can_pay(&g, P0, 0, "G", false), "{{G}} from Marvin");
-    sim_core::engine::mana::pay(&mut g, P0, 0, "G", false).unwrap();
+    parts::pay(&mut g, P0, 0, "G", false).unwrap();
     assert!(g.perm(marvin).tapped);
     // summoning sick: no mana
     let mut g = tbl();

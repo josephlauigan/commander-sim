@@ -3,9 +3,10 @@
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::bolt_something_from;
 use crate::engine::life::{check_state, gain, lose_life};
-use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell, total_mana};
+use crate::engine::mana::{can_pay, can_pay_spell, pay, total_mana};
 use crate::engine::pool::Kind;
 use crate::engine::repl;
+use crate::engine::reserve::{self, Later};
 use crate::engine::stack::{ability_window, trigger_window};
 use crate::engine::tutors::{card_worth, shuffle_library};
 use crate::engine::values::{commander_out, epow, etgh, has_type, once_per_turn, pval, subtypes, threat, untargetable};
@@ -207,7 +208,19 @@ fn brimaz(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId) -> 
         && atk.contains(&src)
         && trigger_window(g, p, Some(src), "create an attacking 1/1 Cat", None)?
     {
-        return attacking_tokens(g, p, 1, 1, "W");
+        let mut data = crate::state::PermData::default();
+        data.set(DataKey::Kws, Val::List(vec![Val::Str("vigilance")]));
+        return make_tokens(
+            g,
+            p,
+            Tokens {
+                data,
+                attacking: true,
+                types: vec!["cat", "soldier"],
+                color: Some(Colors::from_letters("W")),
+                ..Tokens::new(1, 1)
+            },
+        );
     }
     Ok(vec![])
 }
@@ -218,7 +231,16 @@ fn garrison(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId) -
         && atk.contains(&src)
         && trigger_window(g, p, Some(src), "create two attacking 1/1 Humans", None)?
     {
-        return attacking_tokens(g, p, 2, 1, "R");
+        return make_tokens(
+            g,
+            p,
+            Tokens {
+                attacking: true,
+                types: vec!["human"],
+                color: Some(Colors::from_letters("R")),
+                ..Tokens::new(2, 1)
+            },
+        );
     }
     Ok(vec![])
 }
@@ -265,6 +287,7 @@ fn caesar(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId) -> 
     die(g, victim, "sac")?;
     let made = attacking_tokens(g, p, 2, 1, "RW")?;
     for &m in &made {
+        g.perm_mut(m).ttypes = vec!["human", "soldier"];
         g.perm_mut(m).sick = false;
     }
     let toks = g.player(p).perms.iter().filter(|&&m| g.perm(m).token && g.is_creature(m)).count() as i32;
@@ -327,7 +350,7 @@ fn tilonalli(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: PlayerId) 
         if x < 1 || !can_pay(g, p, x as u32, "R", false) {
             return Ok(vec![]);
         }
-        if !pay(g, p, x as u32, "R", false)? {
+        if !pay(g, p, x as u32, "R", false)?.ok() {
             return Ok(vec![]);
         }
         x
@@ -355,7 +378,7 @@ fn summoner_x(g: &mut Game, p: PlayerId) -> Res<i32> {
     let Some(i) = crate::human::choices::choose(g, p, "choose", prompt, &labels, Some("no"), None)? else {
         return Ok(0);
     };
-    let paid = crate::human::mana::pay_cost_ask(g, p, i as u32 + 1, "R", "Tilonalli's Summoner", None)?;
+    let paid = crate::human::mana::pay_cost_ask(g, p, i as u32 + 1, "R", "Tilonalli's Summoner", None)?.ok();
     Ok(if paid { i as i32 + 1 } else { 0 })
 }
 
@@ -428,7 +451,7 @@ fn mentor_meek(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
         && trigger_window(g, p, Some(src), "pay {1}: draw a card", None)?
         && can_pay(g, p, 1, "", false)
     {
-        if !pay(g, p, 1, "", false)? {
+        if !pay(g, p, 1, "", false)?.ok() {
             return Ok(());
         }
         draw(g, p, 1, false)?;
@@ -480,12 +503,35 @@ fn merriment(g: &mut Game, src: Src, p: PlayerId) -> Res {
     }
     let rw = Some(Colors::from_letters("RW"));
     let k = g.rng.below(3);
+    let mut data = crate::state::PermData::default();
+    data.set(DataKey::Kws, Val::List(vec![Val::Str("haste")]));
     if k == 0 {
-        make_tokens(g, p, Tokens { tgh: Some(1), sick: false, color: rw, ..Tokens::new(1, 3) })?;
+        data.set(DataKey::Kws, Val::List(vec![Val::Str("trample"), Val::Str("haste")]));
+        make_tokens(
+            g,
+            p,
+            Tokens { data, types: vec!["human", "warrior"], tgh: Some(1), sick: false, color: rw, ..Tokens::new(1, 3) },
+        )?;
     } else if k == 1 {
-        make_tokens(g, p, Tokens { tgh: Some(1), sick: false, lifelink: true, color: rw, ..Tokens::new(1, 2) })?;
+        make_tokens(
+            g,
+            p,
+            Tokens {
+                data,
+                types: vec!["human", "cleric"],
+                tgh: Some(1),
+                sick: false,
+                lifelink: true,
+                color: rw,
+                ..Tokens::new(1, 2)
+            },
+        )?;
     } else {
-        make_tokens(g, p, Tokens { tgh: Some(2), sick: false, color: rw, ..Tokens::new(1, 1) })?;
+        make_tokens(
+            g,
+            p,
+            Tokens { data, types: vec!["human", "rogue"], tgh: Some(2), sick: false, color: rw, ..Tokens::new(1, 1) },
+        )?;
         bolt_something_from(g, p, 1, Some(src))?;
     }
     Ok(())
@@ -506,14 +552,25 @@ fn bmc(g: &mut Game, src: Src, p: PlayerId) -> Res {
         lose_life(g, p, 2, Some(p), "other", None)?;
     }
     if g.player(p).life > 20 {
-        make_tokens(g, p, Tokens { tgh: Some(2), color: Some(Colors::NONE), ..Tokens::new(1, 3) })?;
+        mercenary(g, p)?;
         lose_life(g, p, 3, Some(p), "other", None)?;
     }
     Ok(())
 }
 
-/// Black Market Connections for a person: "choose one or more" of its three modes (the first is asked for with no way
-/// out, the others are each a yes or no), carried out in the printed order
+/// Black Market Connections' Shapeshifter, shared by both pilots.
+fn mercenary(g: &mut Game, p: PlayerId) -> Res {
+    let mut data = crate::state::PermData::default();
+    data.set(DataKey::Kws, Val::List(vec![Val::Str("changeling")]));
+    make_tokens(
+        g,
+        p,
+        Tokens { data, types: vec!["shapeshifter"], tgh: Some(2), color: Some(Colors::NONE), ..Tokens::new(1, 3) },
+    )?;
+    Ok(())
+}
+
+/// A person chooses one or more modes, carried out in the printed order.
 fn bmc_person(g: &mut Game, p: PlayerId) -> Res {
     const MODES: [&str; 3] = [
         "Sell Contraband: create a Treasure, lose 1 life",
@@ -536,7 +593,7 @@ fn bmc_person(g: &mut Game, p: PlayerId) -> Res {
         lose_life(g, p, 2, Some(p), "other", None)?;
     }
     if on[2] {
-        make_tokens(g, p, Tokens { tgh: Some(2), color: Some(Colors::NONE), ..Tokens::new(1, 3) })?;
+        mercenary(g, p)?;
         lose_life(g, p, 3, Some(p), "other", None)?;
     }
     Ok(())
@@ -545,7 +602,17 @@ fn bmc_person(g: &mut Game, p: PlayerId) -> Res {
 /// Thopter at the beginning of combat while you control your commander
 fn apprentice(g: &mut Game, src: Src, p: PlayerId) -> Res {
     if g.perm(src).owner == p && commander_out(g, p) && trigger_window(g, p, Some(src), "create a 1/1 Thopter", None)? {
-        make_tokens(g, p, Tokens { fly: true, sick: false, color: Some(Colors::NONE), ..Tokens::new(1, 1) })?;
+        make_tokens(
+            g,
+            p,
+            Tokens {
+                fly: true,
+                sick: false,
+                types: vec!["thopter", "artifact"],
+                color: Some(Colors::NONE),
+                ..Tokens::new(1, 1)
+            },
+        )?;
     }
     Ok(())
 }
@@ -725,7 +792,7 @@ fn warmaster_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> 
     if !can_pay(g, p, 5, "GG", false) {
         return Ok(false);
     }
-    if !pay(g, p, 5, "GG", false)? {
+    if !pay(g, p, 5, "GG", false)?.ok() {
         return Ok(false);
     }
     if !ability_window(g, p, Some(src), "Elves get +2/+2 and deathtouch", None, None)? {
@@ -971,7 +1038,7 @@ fn allosaurus_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool>
     if !can_pay(g, p, 4, "GG", false) {
         return Ok(false);
     }
-    if !pay(g, p, 4, "GG", false)? {
+    if !pay(g, p, 4, "GG", false)?.ok() {
         return Ok(false);
     }
     if !ability_window(g, p, Some(src), "Elves become 5/5", None, None)? {
@@ -1052,16 +1119,11 @@ fn nath_up(g: &mut Game, src: Src, p: PlayerId) -> Res {
     Ok(())
 }
 
-/// an Elf Warrior with deathtouch whenever an opponent discards
+/// an Elf Warrior whenever an opponent discards
 fn nath_disc(g: &mut Game, src: Src, q: PlayerId, _c: CardId) -> Res {
     let o = g.perm(src).owner;
-    if q != o && trigger_window(g, o, Some(src), "create a 1/1 deathtouch Elf Warrior", None)? {
-        let spec = Tokens {
-            dt: true,
-            color: Some(Colors::from_letters("G")),
-            types: ELF_WARRIOR.to_vec(),
-            ..Tokens::new(1, 1)
-        };
+    if q != o && trigger_window(g, o, Some(src), "create a 1/1 Elf Warrior", None)? {
+        let spec = Tokens { color: Some(Colors::from_letters("G")), types: ELF_WARRIOR.to_vec(), ..Tokens::new(1, 1) };
         make_tokens(g, o, spec)?;
     }
     Ok(())
@@ -1091,10 +1153,12 @@ fn harbinger(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     if m != src || !trigger_window(g, p, Some(src), "search for an Elf, put it on top", None)? {
         return Ok(());
     }
-    let cs: Vec<CardId> = searchable(g, p).into_iter().filter(|&c| card_sub(g, c, "elf")).collect();
-    let found = max_by(&cs, |c| card_worth(g, p, c, false)).filter(|&c| take_found(g, p, c));
-    shuffle_library(g, p);
-    if let Some(c) = found {
+    let elf = |g: &Game, c: CardId| card_sub(g, c, "elf");
+    let got =
+        crate::engine::zones::search_cards(g, p, 1, "Elvish Harbinger: search for an Elf", &elf, &mut |g, cs| {
+            max_by(cs, |c| card_worth(g, p, c, false)).into_iter().collect()
+        })?;
+    for c in got {
         g.player_mut(p).library.push(c);
     }
     Ok(())
@@ -1148,12 +1212,11 @@ fn lightpaws(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         shuffle_library(g, o);
         return Ok(());
     }
-    let c = first_max(&cands, |c| (g.db.get(c).cmc, card_worth(g, o, c, false))).unwrap();
-    let found = take_found(g, o, c);
-    shuffle_library(g, o);
-    if !found {
-        return Ok(());
-    }
+    let fits = |_: &Game, c: CardId| cands.contains(&c);
+    let got = crate::engine::zones::search_cards(g, o, 1, "Light-Paws: search for an Aura", &fits, &mut |g, cs| {
+        first_max(cs, |c| (g.db.get(c).cmc, card_worth(g, o, c, false))).into_iter().collect()
+    })?;
+    let Some(&c) = got.first() else { return Ok(()) };
     crate::glog!(g, "    Light-Paws fetches {}", g.db.get(c).name);
     g.attach_to = Some(src); // the Aura's enters hook (common) puts it on Light-Paws
     let r = enter(g, o, c, Enter::default());
@@ -1184,7 +1247,9 @@ fn ward_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !controls(g, p, src) || !can_pay(g, p, 0, "WW", false) {
         return Ok(false);
     }
-    if !pay(g, p, 0, "W", false)? {
+    // the {W} to cast it again is left (`reserve`)
+    let again = g.perm(src).cd.map(|c| Later::spell(c, &crate::engine::mana::named_cost(g, p, c, 0, "W")));
+    if !reserve::keeping(g, p, again.into_iter().collect(), |g| pay(g, p, 0, "W", false))?.checked() {
         return Ok(false);
     }
     if !ability_window(g, p, Some(src), "return to hand", None, None)? || !controls(g, p, src) {
@@ -1194,7 +1259,7 @@ fn ward_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     crate::engine::zones::to_zone_card(g, src, crate::engine::zones::Zone::Hand);
     let c = g.perm(src).cd.unwrap();
     if g.player(p).hand.contains(&c) {
-        let pay = |h: &mut Game| pay_spell(h, p, c, 0, "W", false);
+        let pay = |h: &mut Game| Ok(crate::engine::mana::pay_cast(h, p, c, 0, "W")?.ok());
         let _ = crate::engine::cast::cast_held(g, p, c, "hand", "hand", crate::state::Ctx::default(), pay)?;
     }
     Ok(true)
@@ -1337,6 +1402,10 @@ pub fn tutor_named(
         }
         return Ok(got);
     }
+    let legal: Vec<CardId> = searchable(g, p).into_iter().filter(|&c| pred(g, c)).collect();
+    if crate::engine::zones::agent_search(g, p, &legal, k, "search for cards", false)? {
+        return Ok(vec![]);
+    }
     let pl = g.player(p);
     let mut have: Vec<CardId> = pl.hand.clone();
     have.extend(pl.perms.iter().filter_map(|&m| g.perm(m).cd));
@@ -1403,7 +1472,11 @@ fn landtax(g: &mut Game, src: Src, p: PlayerId) -> Res {
 
 /// {W}, tap: search for a land when an opponent has more lands (and none in hand)
 fn wayfarer(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    if post.is_none() || g.perm(src).tapped || g.perm(src).sick || !can_pay(g, p, 0, "W", false) {
+    if post.is_none()
+        || g.perm(src).tapped
+        || g.perm(src).sick
+        || !crate::engine::mana::can_pay_tapping(g, p, &[src], 0, "W")
+    {
         return Ok(vec![]);
     }
     if !behind_on_lands(g, p) || g.player(p).hand.iter().any(|&c| g.db.get(c).land) {
@@ -1416,7 +1489,7 @@ fn wayfarer_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if g.perm(src).tapped || !can_pay(g, p, 0, "W", false) {
         return Ok(false);
     }
-    if !pay(g, p, 0, "W", false)? {
+    if !crate::engine::reserve::pay_tapping(g, p, &[src], 0, "W")? {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;
@@ -1506,7 +1579,7 @@ fn druidclass_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool>
     if !can_pay(g, p, 2, "G", false) {
         return Ok(false);
     }
-    if !pay(g, p, 2, "G", false)? {
+    if !pay(g, p, 2, "G", false)?.ok() {
         return Ok(false);
     }
     if ability_window(g, p, Some(src), "level 2", None, None)? && controls(g, p, src) {
@@ -1790,8 +1863,8 @@ pub fn put_land(g: &mut Game, p: PlayerId) -> Res {
 /// escape from the graveyard ({G}{G}{U}{U}, exile five other cards) as a 6/6 that repeats its enter effect on attack
 /// (escaped Uro is not countered here)
 fn uro_escape(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    let (gn, pips) = crate::engine::mana::cost_of_alt(g, p, c, 0, "GGUU"); // every tax and reduction applies (601.2f)
-    if post.is_none() || !can_pay_spell(g, p, c, gn, &pips, false) || g.player(p).gy.len() < 6 {
+    let cost = crate::engine::mana::cost_of_alt(g, p, c, 0, "GGUU"); // every tax and reduction applies (601.2f)
+    if post.is_none() || !can_pay_spell(g, p, c, &cost, false) || g.player(p).gy.len() < 6 {
         return Ok(vec![]);
     }
     Ok(vec![Opt {
@@ -1803,15 +1876,14 @@ fn uro_escape(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<V
 
 fn uro_escape_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    let (gn, pips) = crate::engine::mana::cost_of_alt(g, p, c, 0, "GGUU");
-    if !g.player(p).gy.contains(&c) || !can_pay_spell(g, p, c, gn, &pips, false) || g.player(p).gy.len() < 6 {
+    let cost = crate::engine::mana::cost_of_alt(g, p, c, 0, "GGUU");
+    if !g.player(p).gy.contains(&c) || !can_pay_spell(g, p, c, &cost, false) || g.player(p).gy.len() < 6 {
+        return Ok(false);
+    }
+    if !crate::engine::mana::pay_alternative(g, p, c, 0, "GGUU", 0)?.ok() {
         return Ok(false);
     }
     remove_first(&mut g.player_mut(p).gy, c);
-    if !crate::engine::mana::pay_alternative(g, p, c, 0, "GGUU", 0)? {
-        g.player_mut(p).gy.push(c); // unpaid: it stays in the graveyard
-        return Ok(false);
-    }
     let mut others = g.player(p).gy.clone();
     sort_by_key(&mut others, |x| card_worth(g, p, x, true));
     for &x in others.iter().take(5) {

@@ -452,7 +452,7 @@ fn sweep(seed: u64, rounds: usize, replacement_collision: bool, signets: bool, r
                 if got {
                     let mut paid = g.clone();
                     let ok = pay(&mut paid, P0, generic, pips, false).unwrap();
-                    count.failed += usize::from(!ok);
+                    count.failed += usize::from(!ok.ok());
                     count.lethal += usize::from(!paid.player(P0).alive || paid.player(P0).life <= 0);
                     if let Some(best) = want {
                         let over = worse(&g, &paid, best);
@@ -545,7 +545,7 @@ fn cub_bonus_is_not_mana_produced_by_the_creature_for_tyvar() {
     let elf = perm(&mut g, P0, "Llanowar Elves");
     perm(&mut g, P0, "Badgermole Cub");
     perm(&mut g, P0, "Tyvar the Bellicose");
-    assert!(pay(&mut g, P0, 0, "GG", false).unwrap());
+    assert!(pay(&mut g, P0, 0, "GG", false).unwrap().ok());
     assert_eq!(g.perm(elf).plus, 1, "Elf produced G; Cub produced the extra G");
 }
 
@@ -555,7 +555,7 @@ fn tyvar_reads_produced_mana_even_when_most_floats() {
     let elf = perm(&mut g, P0, "Llanowar Elves");
     perm(&mut g, P0, "Nyxbloom Ancient");
     perm(&mut g, P0, "Tyvar the Bellicose");
-    assert!(pay(&mut g, P0, 0, "G", false).unwrap());
+    assert!(pay(&mut g, P0, 0, "G", false).unwrap().ok());
     assert_eq!(g.perm(elf).plus, 3, "the mana ability produced GGG");
 }
 
@@ -718,7 +718,7 @@ fn a_payment_under_a_damage_floor_must_sequence_life_costs_before_damage() {
         2,
     );
     assert!(can_pay(&g, P0, 0, "UB", false), "Confluence then Brass pays UB and leaves 1 life");
-    assert!(pay(&mut g, P0, 0, "UB", false).unwrap());
+    assert!(pay(&mut g, P0, 0, "UB", false).unwrap().ok());
     assert!(
         g.player(P0).alive && g.player(P0).life == 1,
         "payment execution must use a surviving activation order: life={}, alive={}",
@@ -737,7 +737,7 @@ fn damage_floor_prices_must_not_discard_a_surviving_generic_payment() {
         assert!(oracle_loss(&reach, generic, "").is_some());
         assert!(can_pay(&g, P0, generic, "", false), "Tombs can make four mana without killing at 2 life");
     }
-    assert!(pay(&mut g, P0, 4, "", false).unwrap());
+    assert!(pay(&mut g, P0, 4, "", false).unwrap().ok());
     assert_eq!(g.player(P0).life, 1);
 }
 
@@ -769,7 +769,7 @@ fn pain_land_leftovers_match_manual_tapping_with_kinnan_and_nyxbloom() {
                 assert_eq!(g.player(P0).pool.m[5], if name == "Underground River" { 2 } else { 3 });
                 assert_eq!(g.player(P0).pool.total(), if name == "Underground River" { 2 } else { 3 });
             } else {
-                assert!(pay(&mut g, P0, 0, "C", false).unwrap());
+                assert!(pay(&mut g, P0, 0, "C", false).unwrap().ok());
                 let n = if name == "Underground River" { 2 } else { 3 };
                 assert!(can_pay(&g, P0, 0, &"C".repeat(n), false), "{name} must leave only colourless mana");
                 assert!(!can_pay(&g, P0, 0, "U", false), "{name} tapped for C cannot leave U");
@@ -822,7 +822,7 @@ fn cub_bonus_applies_to_a_mana_ability_granted_by_rishkar() {
     g.perm_mut(cub).tapped = true;
     g.perm_mut(rishkar).tapped = true;
     let available = total_mana(&g, P0, false);
-    assert!(pay(&mut g, P0, 0, "G", false).unwrap());
+    assert!(pay(&mut g, P0, 0, "G", false).unwrap().ok());
     assert_eq!(g.player(P0).mana.get(Kind::G), 1, "Cub must still add G when the mana ability was granted by Rishkar");
     assert_eq!(available, 2);
 }
@@ -970,7 +970,7 @@ fn aura_generic_reconstruction_keeps_the_ability_whose_price_was_searched() {
             assert!(hm::tap_to_pay(&mut g, P0, 6, "").unwrap());
         } else {
             assert!(can_pay(&g, P0, 6, "", false));
-            assert!(pay(&mut g, P0, 6, "", false).unwrap());
+            assert!(pay(&mut g, P0, 6, "", false).unwrap().ok());
         }
         results.push((human, life, g.player(P0).life));
     }
@@ -1008,7 +1008,7 @@ fn price_floor_knapsack_and_identical_classes_preserve_surviving_payments() {
                             }
                             if got {
                                 let mut copy = g.clone();
-                                assert!(pay(&mut copy, P0, generic, pips, false).unwrap());
+                                assert!(pay(&mut copy, P0, generic, pips, false).unwrap().ok());
                                 lethal += usize::from(copy.player(P0).life <= 0);
                                 if let Some(loss) = want {
                                     if life - copy.player(P0).life > loss {
@@ -1182,7 +1182,7 @@ fn the_ai_does_not_sacrifice_a_treasure_to_save_one_life() {
     let mut g = board();
     lands(&mut g, P0, "City of Brass", 1, false);
     g.player_mut(P0).treasures = 1;
-    assert!(pay(&mut g, P0, 0, "U", false).unwrap());
+    assert!(pay(&mut g, P0, 0, "U", false).unwrap().ok());
     assert_eq!(
         (g.player(P0).treasures, g.player(P0).life),
         (1, 39),
@@ -1198,7 +1198,7 @@ fn the_ai_does_not_sacrifice_lands_to_rain_of_filth_to_save_life() {
     let stamp = g.turn_stamp();
     g.player_mut(P0).flag_turn.insert("rain_of_filth", stamp);
     assert!(sim_core::impls::t6_blue::rain_of_filth_active(&g, P0));
-    assert!(pay(&mut g, P0, 2, "", false).unwrap());
+    assert!(pay(&mut g, P0, 2, "", false).unwrap().ok());
     assert_eq!(
         (g.player(P0).lands.len(), g.player(P0).life),
         (2, 38),
@@ -1213,7 +1213,7 @@ fn the_ai_does_not_sacrifice_an_artifact_to_save_two_life() {
     perm(&mut g, P0, "Priest of Yawgmoth");
     let fodder = perm(&mut g, P0, "Ichor Wellspring");
     assert!(mana_units(&g, P0, false).iter().any(|w| matches!(w.src, mana::Source::Priest(..))), "fixture");
-    assert!(pay(&mut g, P0, 2, "", false).unwrap());
+    assert!(pay(&mut g, P0, 2, "", false).unwrap().ok());
     assert!(g.perm(fodder).on_bf && g.player(P0).life == 38, "Ancient Tomb pays; the artifact stays");
 }
 
@@ -1393,7 +1393,7 @@ fn kinnan_adds_colourless_to_a_talisman_tapped_for_colourless() {
     let mut g = board();
     perm(&mut g, P0, "Kinnan, Bonder Prodigy");
     perm(&mut g, P0, "Talisman of Progress");
-    assert!(pay(&mut g, P0, 1, "", false).unwrap());
+    assert!(pay(&mut g, P0, 1, "", false).unwrap().ok());
     assert_eq!(g.player(P0).life, 40, "fixture: tapped for {{C}}");
     assert_eq!(total_mana(&g, P0, false), 1);
     assert!(!can_pay(&g, P0, 0, "U", false) && !can_pay(&g, P0, 0, "W", false), "the mana left is {{C}}");

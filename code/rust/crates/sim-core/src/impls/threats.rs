@@ -24,7 +24,7 @@
 use crate::cards::CardDb;
 use crate::engine::cast::{cast_card, copy_spell};
 use crate::engine::life::lose_life;
-use crate::engine::mana::{can_pay_spell, pay_spell, total_mana_spell};
+use crate::engine::mana::total_mana_spell;
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
 use crate::engine::stack::trigger_window;
@@ -557,7 +557,7 @@ fn dualcaster_copy(g: &mut Game, c: CardId, p: PlayerId, spell: CardId) -> Res {
     if g.in_rtf || !g.player(p).hand.contains(&c) || !(sd.instant || sd.sorcery) || spell == c {
         return Ok(());
     }
-    if copy_worth(g, p, spell) < 5.0 || !can_pay_spell(g, p, c, 1, "RR", false) {
+    if copy_worth(g, p, spell) < 5.0 || !crate::engine::mana::can_pay_cast(g, p, c, 1, "RR") {
         return Ok(());
     }
     g.in_rtf = true;
@@ -570,7 +570,7 @@ fn dualcaster_copy_go(g: &mut Game, c: CardId, p: PlayerId, spell: CardId) -> Re
     let ctx = g.cur_cast.as_ref().filter(|x| x.0 == spell).map(|x| x.1.clone());
     let item = crate::engine::stack::spell_item_of(g, spell);
     let pay = |h: &mut Game| {
-        let paid = pay_spell(h, p, c, 1, "RR", false)?;
+        let paid = crate::engine::mana::pay_cast(h, p, c, 1, "RR")?.ok();
         if paid {
             crate::glog!(h, "  {} flashes in Dualcaster Mage: copy {}", h.player(p).name, h.db.get(spell).name);
         }

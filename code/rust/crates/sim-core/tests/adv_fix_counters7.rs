@@ -469,11 +469,24 @@ fn removal_does_nothing_to_a_target_that_became_illegal() {
             pool(&mut g, P0, &[('G', 2), ('U', 1)]);
             let log = answers(&mut g, P0, "Grave Titan", |g| top_is(g, StackKind::Spell));
             let c = hand(&mut g, P1, &[name])[0];
+            // an additional cost must be payable (CR 601.2h): a card to discard, mana for "or pay {n}"
+            if cast::has_extra_cost(&g, c) {
+                if name.as_str() == "Bone Shards" {
+                    hand(&mut g, P1, &["Swamp"]);
+                }
+                lands(&mut g, P1, "Swamp", 4, false);
+                if name.as_str() == "Rite of Oblivion" {
+                    perm(&mut g, P1, "Mind Stone"); // "sacrifice a nonland permanent"
+                }
+            }
             let state = |g: &Game| {
                 g.players.iter().map(|q| (q.life, q.hand.len(), q.perms.len(), q.treasures)).collect::<Vec<_>>()
             };
             let mut want = state(&g);
             (want[0].1, want[1].1) = (0, 0);
+            if name.as_str() == "Rite of Oblivion" {
+                want[1].2 -= 1;
+            }
             if answer == "Unsummon" {
                 want[0].1 += 1;
                 want[0].2 -= 1;

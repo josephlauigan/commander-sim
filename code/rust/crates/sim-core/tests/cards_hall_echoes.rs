@@ -1,4 +1,6 @@
 //! Hall's physical identity, target restrictions, turn-boundary legend safety and mana-aware AI.
+use sim_core::testkit::parts;
+use sim_core::testkit::parts::pay;
 use sim_core::{
     engine::{
         life::check_state,
@@ -224,9 +226,9 @@ fn h2_golem_copy_registers_a_second_affinity_instance_until_revert() {
     let l = land(&mut g);
     let m = perm(&mut g, P, "Mycosynth Golem");
     let wurm = card(&g, "Wurmcoil Engine");
-    assert_eq!(cost_of(&g, P, wurm).0, 5);
+    assert_eq!(parts::cost_of(&g, P, wurm).0, 5);
     assert!(hall::hall_become(&mut g, P, l, m));
-    assert_eq!(cost_of(&g, P, wurm).0, 2);
+    assert_eq!(parts::cost_of(&g, P, wurm).0, 2);
     sim_core::impls::t6_green2::woodland_revert(&mut g);
-    assert_eq!(cost_of(&g, P, wurm).0, 5);
+    assert_eq!(parts::cost_of(&g, P, wurm).0, 5);
 }

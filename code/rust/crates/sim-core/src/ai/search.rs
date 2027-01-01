@@ -1034,8 +1034,8 @@ pub(crate) fn playout_main_kept(
 // --- ai-eval
 /// p kept the mana up for the held card h: it is still in hand and p can pay for it now
 pub fn kept_up(g: &Game, p: PlayerId, h: CardId) -> bool {
-    let (cg, cp) = crate::engine::mana::cost_of(g, p, h);
-    g.player(p).hand.contains(&h) && crate::engine::mana::can_pay_price(g, p, h, cg, &cp, false)
+    let cost = crate::engine::mana::cost_of(g, p, h);
+    g.player(p).hand.contains(&h) && crate::engine::mana::can_pay_price(g, p, h, &cost, false)
 }
 
 /// search.play_on_after_phase: the chosen play is made and the phase finished: go on from the next step. `kept` is

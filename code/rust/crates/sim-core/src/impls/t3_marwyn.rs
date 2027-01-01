@@ -27,9 +27,8 @@
 use crate::ai::brain::{Situation, card_utility, do_cast_with};
 use crate::cards::{CardDb, Colors};
 use crate::engine::cast::{cast_card, castable};
-use crate::engine::mana::{
-    can_pay, can_pay_price, cost_of, cost_of_with, pay, pay_price, total_mana, total_mana_spell,
-};
+use crate::engine::cost::Cost;
+use crate::engine::mana::{can_pay, can_pay_price, cost_of, cost_of_with, pay_price, total_mana, total_mana_spell};
 use crate::engine::pool::Kind;
 use crate::engine::repl;
 use crate::engine::stack::ability_window;
@@ -325,9 +324,9 @@ pub(crate) fn top_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool
     {
         let s = Situation::new(g, p);
         if let Some(u) = card_utility(g, p, &s, top) {
-            let (cg, cp) = cost_of(g, p, top);
+            let cost = cost_of(g, p, top);
             g.pay_for = Some(top);
-            let ok = can_pay_price(g, p, top, cg, &cp, false) && (!g.cast_checks() || castable(g, p, top, "lib"));
+            let ok = can_pay_price(g, p, top, &cost, false) && (!g.cast_checks() || castable(g, p, top, "lib"));
             g.pay_for = None;
             if ok {
                 out.push(plan(
@@ -395,10 +394,12 @@ fn eladamri_pick(g: &Game, p: PlayerId) -> Option<(CardId, bool)> {
 /// creature card enters. Only during your turn: the AI uses it in its main phase for a creature of mana value 3+.
 fn eladamri_options(g: &Game, src: PermId, p: PlayerId, post: Option<bool>) -> Vec<Opt> {
     let x = g.perm(src);
-    if post.is_none() || g.active != Some(p) || x.tapped || x.sick || !can_pay(g, p, 0, "G", false) {
+    if post.is_none() || g.active != Some(p) || x.tapped || x.sick {
         return vec![];
     }
-    if eladamri_tappers(g, p, src).is_none() {
+    if eladamri_tappers(g, p, src)
+        .is_none_or(|(a, b)| !crate::engine::mana::can_pay_tapping(g, p, &[src, a, b], 0, "G"))
+    {
         return vec![];
     }
     let Some((c, _)) = eladamri_pick(g, p) else { return vec![] };
@@ -417,10 +418,13 @@ fn eladamri_options(g: &Game, src: PermId, p: PlayerId, post: Option<bool>) -> V
 
 fn eladamri_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     let Some((a, b)) = eladamri_tappers(g, p, src) else { return Ok(false) };
-    if g.perm(src).tapped || !can_pay(g, p, 0, "G", false) || eladamri_pick(g, p).is_none() {
+    if g.perm(src).tapped
+        || !crate::engine::mana::can_pay_tapping(g, p, &[src, a, b], 0, "G")
+        || eladamri_pick(g, p).is_none()
+    {
         return Ok(false);
     }
-    if !pay(g, p, 0, "G", false)? {
+    if !crate::engine::reserve::pay_tapping(g, p, &[src, a, b], 0, "G")? {
         return Ok(false);
     }
     for m in [src, a, b] {
@@ -481,13 +485,13 @@ pub fn ambush_response(g: &mut Game, d: PlayerId, p: PlayerId, atk: &[PermId]) -
     if incoming * 5 < life && mine.len() < 3 && incoming < life {
         return Ok(false);
     }
-    let (gn, pips) = cost_of(g, d, c);
-    if !can_pay_price(g, d, c, gn, &pips, false) || !castable(g, d, c, "hand") {
+    let cost = cost_of(g, d, c);
+    if !can_pay_price(g, d, c, &cost, false) || !castable(g, d, c, "hand") {
         return Ok(false);
     }
     let ctx = Ctx { x: atk.len() as i32, ..Ctx::default() };
     let pay = |h: &mut Game| {
-        let paid = pay_price(h, d, c, gn, &pips, false)?;
+        let paid = pay_price(h, d, c, &cost, false)?.ok();
         if paid {
             crate::glog!(h, "  {} answers the attack with Galadhrim Ambush ({} attackers)", pname(h, d), atk.len());
         }
@@ -504,7 +508,7 @@ fn zero_prio(_g: &Game, _p: PlayerId, _c: CardId) -> i32 {
 /// what casting c with k extra payments of {1}{G} costs p: the extra payments are an additional cost added before every
 /// increase and reduction, so the engine prices them with the printed cost (CR 601.2f: a discount the spell's own cost had no
 /// generic mana to take goes to the kicker: Emerald Medallion on Joraga Warcaller; a tax is added to the same total)
-fn kicked_cost(g: &Game, p: PlayerId, c: CardId, k: u32) -> (u32, String) {
+pub(crate) fn kicked_cost(g: &Game, p: PlayerId, c: CardId, k: u32) -> Cost {
     let pips = format!("{}{}", g.db.get(c).pips, "G".repeat(k as usize));
     cost_of_with(g, p, c, k as i32, &pips)
 }
@@ -514,8 +518,8 @@ fn max_kicks(g: &mut Game, p: PlayerId, c: CardId) -> u32 {
     g.pay_for = Some(c);
     let mut k = 0;
     while k < 6 {
-        let (gn, pips) = kicked_cost(g, p, c, k + 1);
-        if !can_pay_price(g, p, c, gn, &pips, false) {
+        let cost = kicked_cost(g, p, c, k + 1);
+        if !can_pay_price(g, p, c, &cost, false) {
             break;
         }
         k += 1;
@@ -548,15 +552,28 @@ fn kick_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     let k = max_kicks(g, p, c);
-    let (gn, pips) = kicked_cost(g, p, c, k);
-    let ok = can_pay_price(g, p, c, gn, &pips, false) && pay_price(g, p, c, gn, &pips, false)?;
+    let cost = kicked_cost(g, p, c, k);
+    let ok = can_pay_price(g, p, c, &cost, false) && pay_price(g, p, c, &cost, false)?.ok();
     if !ok {
         return Ok(false);
     }
     let before: Vec<PermId> = g.player(p).perms.clone();
-    cast_card(g, p, c, "hand", Ctx { kicks: k, ..Ctx::default() })?;
-    let Some(m) = g.player(p).perms.iter().copied().find(|&m| !before.contains(&m) && g.perm(m).cd == Some(c)) else {
+    if !cast_card(g, p, c, "hand", Ctx { kicks: k, ..Ctx::default() })? {
         return Ok(true);
+    }
+    after_kicks(g, p, c, k, &before)?;
+    Ok(true)
+}
+
+/// Galadhrim Brigade's squad and Joraga Warcaller's multikicker, both {1}{G}
+pub(crate) fn has_squad_or_multikicker(name: &str) -> bool {
+    name == BRIGADE || name == JORAGA
+}
+
+/// what paying them `k` times does once the creature cast has entered (`before`: p's permanents as it was cast)
+pub(crate) fn after_kicks(g: &mut Game, p: PlayerId, c: CardId, k: u32, before: &[PermId]) -> Res {
+    let Some(m) = g.player(p).perms.iter().copied().find(|&m| !before.contains(&m) && g.perm(m).cd == Some(c)) else {
+        return Ok(());
     };
     if named(g, m, JORAGA) {
         // enters with a +1/+1 counter for each time it was kicked
@@ -569,7 +586,7 @@ fn kick_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         }
         crate::glog!(g, "    {} makes {k} token copies (squad)", g.db.get(c).name);
     }
-    Ok(true)
+    Ok(())
 }
 
 // ================================================================== lands: Three Tree City, Wirewood Lodge, Yavimaya
@@ -665,8 +682,8 @@ fn mantle_plan(g: &Game, p: PlayerId) -> Option<(Vec<PermId>, Vec<CardId>, Takes
         return check::works(g, p, e).then(|| (vec![mantle, dork, e], vec![], takes));
     }
     let c = in_hand(g, p, EZURI)?;
-    let (gn, pips) = cost_of(g, p, c);
-    let ok = can_pay_price(g, p, c, gn, &pips, false)
+    let cost = cost_of(g, p, c);
+    let ok = can_pay_price(g, p, c, &cost, false)
         && casts_in_a_row(g, p, &[(c, "hand")])
         && !stopped_once_out(g, p, EZURI, true);
     ok.then(|| (vec![mantle, dork], vec![c], takes))

@@ -9,10 +9,12 @@
 //! Grapeshot's {R}, and neither pays Brain Freeze's {U}.
 
 use crate::engine::cast::{cast_card, castable, casts_this_turn};
+use crate::engine::cost::Cost;
 use crate::engine::life::check_state;
 use crate::engine::mana::{Source, mana_units, pay_spell, total_mana};
 use crate::engine::pool::Kind;
 use crate::engine::repl;
+use crate::engine::reserve::{self, Later};
 use crate::engine::tutors::card_worth;
 use crate::engine::values::{card_name, has};
 use crate::engine::zones::{Zone, discard_cards, leave, min_by, to_zone_card};
@@ -156,7 +158,9 @@ fn line_state(g: &Game, p: PlayerId) -> LineState {
     let mut wh = [None; N_LINE];
     for (i, n) in LINE_CARDS.iter().enumerate() {
         let w = where_card(g, p, g.db.id(n));
-        wh[i] = if gy_ok || w != Some(Wh::Gy) { w } else { None };
+        // (Lotus Petal and Lion's Eye Diamond cost nothing: a permanent that counters free spells takes them)
+        let wasted = (*n == PETAL || *n == LED) && crate::engine::cast::ai_wastes_free_cast(g, p, g.db.id(n).unwrap());
+        wh[i] = if !wasted && (gy_ok || w != Some(Wh::Gy)) { w } else { None };
     }
     let setup_hand = if g.line_no_setup {
         None
@@ -390,13 +394,31 @@ fn line_step(st: &LineState) -> Option<LineAct> {
 /// mine._pay_line: pay for a spell of the line: the pip from a real source ({B} may use ritual mana), generic from
 /// ritual mana first
 fn pay_line(g: &mut Game, p: PlayerId, c: CardId, gn: u32, col: &str) -> Res<bool> {
+    let cost = crate::engine::mana::cost_of_alt(g, p, c, gn, col); // cost increases apply (CR 601.2f)
+    crate::engine::cast::clear_mana_record(g);
+    g.spent_keep = true; // the pieces of one spell's price (ritual mana included) add up
+    let paid = pay_line_pieces(g, p, c, &cost, col);
+    g.spent_keep = false;
+    paid
+}
+
+fn pay_line_pieces(g: &mut Game, p: PlayerId, c: CardId, cost: &Cost, col: &str) -> Res<bool> {
+    let gn = cost.generic();
     let (fb, fr, fa) = ritual_float(g, p);
     if col == "B" && fb + fa > 0 {
         g.player_mut(p).mana.take_kind(if fb > 0 { Kind::B } else { Kind::Any }, 1); // black ritual mana
+        (g.mana_spent, g.mana_colored) = (g.mana_spent + 1, true);
     } else if col == "R" && fr > 0 {
         g.player_mut(p).mana.take_kind(Kind::R, 1); // red ritual mana
-    } else if !pay_spell(g, p, c, 0, col, false)? {
-        return Ok(false);
+        (g.mana_spent, g.mana_colored) = (g.mana_spent + 1, true);
+    } else {
+        // the generic the ritual mana will not cover keeps its sources
+        let short = gn.saturating_sub(fb + fr + fa);
+        let rest = if short > 0 { vec![Later::ability(short, "")] } else { vec![] };
+        let pip = cost.left(0, col.to_string());
+        if !reserve::keeping(g, p, rest, |g| pay_spell(g, p, c, &pip, false))?.ok() {
+            return Ok(false);
+        }
     }
     // generic from ritual mana, black first (red also pays Grapeshot, Breach and the red rituals)
     let mut k = 0;
@@ -404,8 +426,9 @@ fn pay_line(g: &mut Game, p: PlayerId, c: CardId, gn: u32, col: &str) -> Res<boo
         let t = g.player(p).mana.get(kind).min(gn - k);
         g.player_mut(p).mana.take_kind(kind, t);
         k += t;
+        (g.mana_spent, g.mana_colored) = (g.mana_spent + t, g.mana_colored || t > 0);
     }
-    Ok(gn - k == 0 || pay_spell(g, p, c, gn - k, "", false)?)
+    Ok(gn - k == 0 || pay_spell(g, p, c, &cost.left(gn - k, String::new()), false)?.ok())
 }
 
 /// escape: exile three other graveyard cards (the least useful, line cards and `skip` kept); false if there aren't
@@ -639,9 +662,11 @@ pub fn breach_line(g: &mut Game, p: PlayerId, execute: bool) -> Res<bool> {
                 if zone == Wh::Gy && !escape_fuel(g, p, None) {
                     break;
                 }
-                if let Some((gn, col)) = pay_for
-                    && !pay_line(g, p, c, gn, col)?
-                {
+                let paid = match pay_for {
+                    Some((gn, col)) => pay_line(g, p, c, gn, col)?,
+                    None => crate::engine::cast::pay_free(g, p, c, zone_sym(zone))?.ok(), // (Lotus Petal: {0}, plus any cost increase)
+                };
+                if !paid {
                     break;
                 }
                 if act == BRAIN_FREEZE {
@@ -686,6 +711,9 @@ fn line_led(g: &mut Game, p: PlayerId, st: &LineState) -> Res<bool> {
         let c = g.db.id(LED).unwrap();
         if zone == Wh::Gy && !escape_fuel(g, p, None) {
             return Ok(false);
+        }
+        if !crate::engine::cast::pay_free(g, p, c, zone_sym(zone))?.ok() {
+            return Ok(false); // {0}, and a cost increase is unpaid
         }
         cast_card(g, p, c, zone_sym(zone), Ctx::default())?;
     }

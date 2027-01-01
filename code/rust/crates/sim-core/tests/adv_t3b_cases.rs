@@ -95,7 +95,10 @@ fn undying_listener_returning_mid_wipe_noble_life_gain() {
     settle(&mut g);
     // each of the three deaths drains 1 once (Noble, a, b); Mikaeus himself survives
     let live = all_named(&g, "Falkenrath Noble").into_iter().filter(|&m| g.perm(m).on_bf).count();
-    assert_eq!(live, 1, "undying brought the Noble back inside the wipe; the returned one drains for none of the three");
+    assert_eq!(
+        live, 1,
+        "undying brought the Noble back inside the wipe; the returned one drains for none of the three"
+    );
     assert_eq!(g.player(P0).life - life0, 3, "P0 gains 3 (one per death)");
     // "target player": the AI re-picks the most threatening opponent for each trigger, and a drained opponent's threat falls
     // with its life (`values::threat`), so the three drains may be split between P1 and P2. Count what both lost.
@@ -132,7 +135,6 @@ fn each_player_sacrifices_is_one_event_a_listener_sacrificed_in_it_sees_the_othe
 // ----------------------------------------------------------------------------------------------------------------
 
 #[test]
-#[ignore = "limit T3b-SBA (proposed, not accepted): state-based mass deaths outside a wipe are not a batch"]
 fn two_creatures_dying_to_state_based_toughness_at_once_see_each_other() {
     let mut g = game();
     g.resolving += 1; // hold the triggers
@@ -184,7 +186,7 @@ fn a_dead_elenda_does_not_wake_a_wildwood_scourge() {
 fn cast_wipe(g: &mut Game, p: PlayerId, name: &str) {
     lands(g, p, "Swamp", 8, false);
     let c = hand(g, p, &[name])[0];
-    cast::cast_card(g, p, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(g, p, c, "hand", Ctx::default()).unwrap();
     stack::settle_stack(g).unwrap();
 }
 

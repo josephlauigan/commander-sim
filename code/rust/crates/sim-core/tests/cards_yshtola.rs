@@ -13,6 +13,7 @@ use sim_core::ids::{CardId, PermId, PlayerId};
 use sim_core::impls::{common, yshtola as ysh_mod};
 use sim_core::rng::Rng;
 use sim_core::state::{Ctx, Game};
+use sim_core::testkit::parts;
 use sim_core::testkit::*;
 
 const P0: PlayerId = PlayerId(0);
@@ -39,7 +40,7 @@ fn ysh(g: &mut Game, p: PlayerId) -> PermId {
 /// cast a card from hand (already paid for)
 fn cast_x(g: &mut Game, p: PlayerId, name: &str, x: i32) -> CardId {
     let c = hand(g, p, &[name])[0];
-    cast::cast_card(g, p, c, "hand", Ctx { x, ..Ctx::default() }).unwrap();
+    let _ = cast::cast_card(g, p, c, "hand", Ctx { x, ..Ctx::default() }).unwrap();
     c
 }
 
@@ -320,8 +321,8 @@ fn gonti_takes_a_card_castable_with_any_mana() {
     let island = card(&g, "Island");
     assert_eq!(g.player(P1).library[..3].iter().filter(|&&x| x == island).count(), 3); // the rest on the bottom
     lands(&mut g, P0, "Swamp", 3, false);
-    mana::pay(&mut g, P0, 3, "", false).unwrap();
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    parts::pay(&mut g, P0, 3, "", false).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     let m = g.player(P0).perms.iter().copied().find(|&x| g.perm(x).cd == Some(c)).unwrap();
     assert_eq!(g.perm(m).orig, P1); // still Veyran's card
     zones::die(&mut g, m, "destroy").unwrap();
@@ -334,7 +335,7 @@ fn a_taken_spell_goes_to_its_owners_graveyard() {
     let mut g = two();
     let c = card(&g, "Night's Whisper");
     ysh_mod::take_card(&mut g, P0, c, P1, "test");
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     assert!(g.player(P1).gy.contains(&c));
 }
 
@@ -369,9 +370,9 @@ fn hostage_taker_cast_it_and_keep_it() {
     perm(&mut g, P1, "Guttersnipe");
     let t = perm(&mut g, P0, "Hostage Taker");
     lands(&mut g, P0, "Swamp", 3, false);
-    mana::pay(&mut g, P0, 3, "", false).unwrap();
+    parts::pay(&mut g, P0, 3, "", false).unwrap();
     let c = card(&g, "Guttersnipe");
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     zones::die(&mut g, t, "destroy").unwrap();
     let m = g.player(P0).perms.iter().copied().find(|&x| g.perm(x).cd == Some(c)).unwrap();
     assert_eq!(g.perm(m).orig, P1);
@@ -440,7 +441,7 @@ fn dark_petition_spell_mastery() {
     pl.hand.push(dp);
     let i = pl.gy.iter().position(|&c| c == dp).unwrap();
     pl.gy.remove(i);
-    cast::cast_card(&mut g, P0, dp, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, dp, "hand", Ctx::default()).unwrap();
     assert_eq!(g.player(P0).mana.get(Kind::B), 3);
 }
 
@@ -457,7 +458,7 @@ fn take_up_the_shield_as_a_spell() {
     let mut g = two();
     let m = ysh(&mut g, P0);
     let c = hand(&mut g, P0, &["Take Up the Shield"])[0];
-    cast::cast_card(&mut g, P0, c, "hand", Ctx { target: Some(m), ..Ctx::default() }).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx { target: Some(m), ..Ctx::default() }).unwrap();
     assert_eq!(g.perm(m).plus, 1);
     assert!(g.perm(m).eot_kw.contains(&"indestructible"));
 }

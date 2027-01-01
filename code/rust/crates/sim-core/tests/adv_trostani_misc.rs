@@ -12,6 +12,7 @@ use sim_core::engine::zones::exile_perm;
 use sim_core::hooks::Opt;
 use sim_core::settings::Profile;
 use sim_core::state::{Ctx, DataKey, Step, Val};
+use sim_core::testkit::parts;
 use std::sync::{Arc, OnceLock};
 
 fn with_keys(keys: &[&str]) -> Game {
@@ -378,7 +379,7 @@ fn sunblast_cannot_fund_itself_with_summoning_sick_dorks() {
     }
     let c = hand(&mut g, P0, &["Sunblast Angel"])[0];
     assert_eq!(ai::pool::generic_prio(&g, P0, c), 0);
-    assert!(!sim_core::engine::mana::can_pay_spell(&g, P0, c, 4, "WW", false));
+    assert!(!parts::can_pay_spell(&g, P0, c, 4, "WW", false));
 }
 
 #[test]
@@ -581,9 +582,9 @@ fn thalia_tax_ends_when_she_leaves() {
     let mut g = tbl();
     let t = perm(&mut g, P0, "Thalia, the Survivor");
     let c = card(&g, "Swords to Plowshares");
-    assert_eq!(sim_core::engine::mana::cost_of(&g, P1, c).0, 1);
+    assert_eq!(parts::cost_of(&g, P1, c).0, 1);
     exile_perm(&mut g, t).unwrap();
-    assert_eq!(sim_core::engine::mana::cost_of(&g, P1, c).0, 0);
+    assert_eq!(parts::cost_of(&g, P1, c).0, 0);
 }
 
 #[test]

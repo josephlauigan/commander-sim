@@ -10,6 +10,7 @@ use sim_core::hooks::{Call, Event, Opt};
 use sim_core::ids::{CardId, PermId, PlayerId};
 use sim_core::impls::alela;
 use sim_core::state::Game;
+use sim_core::testkit::parts;
 use sim_core::testkit::*;
 
 const P0: PlayerId = PlayerId(0);
@@ -71,8 +72,8 @@ fn artifact_spell_makes_a_faerie_with_alela_out() {
     alela_out(&mut g, P0);
     lands(&mut g, P0, "Plains", 2, false);
     let c = hand(&mut g, P0, &["Mind Stone"])[0];
-    mana::pay(&mut g, P0, 2, "", false).unwrap();
-    cast::cast_card(&mut g, P0, c, "hand", Default::default()).unwrap();
+    parts::pay(&mut g, P0, 2, "", false).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Default::default()).unwrap();
     let toks: Vec<PermId> = g.player(P0).perms.iter().copied().filter(|&m| g.perm(m).token).collect();
     assert_eq!(toks.len(), 1);
     assert!(g.perm(toks[0]).fly);
@@ -345,7 +346,7 @@ fn aether_hub_colour_costs_energy() {
     let f = g.registry.get(hub).unwrap().land_etb.unwrap();
     f(&mut g, P0, l).unwrap();
     assert_eq!(mana::land_colors_with_board(&g, P0, l), Colors::ALL, "\"one mana of any color\"");
-    mana::pay(&mut g, P0, 0, "W", false).unwrap();
+    parts::pay(&mut g, P0, 0, "W", false).unwrap();
     assert_eq!(g.player(P0).energy, 0);
     g.perm_mut(l).tapped = false;
     assert!(mana::land_colors_with_board(&g, P0, l).is_empty());
@@ -969,16 +970,16 @@ fn wall_of_junk_recast_makes_a_faerie_each_time() {
     lands(&mut g, P0, "Plains", 2, false);
     let wall = hand(&mut g, P0, &["Wall of Junk"])[0];
     assert!(decks::deck_prio(&g, P0, wall) > 0, "the AI casts it");
-    mana::pay(&mut g, P0, 2, "", false).unwrap();
-    cast::cast_card(&mut g, P0, wall, "hand", Default::default()).unwrap();
+    parts::pay(&mut g, P0, 2, "", false).unwrap();
+    let _ = cast::cast_card(&mut g, P0, wall, "hand", Default::default()).unwrap();
     let faeries = |g: &Game| g.player(P0).perms.iter().filter(|&&m| g.perm(m).token).count();
     assert_eq!(faeries(&g), 1);
     let m = *g.player(P0).perms.iter().find(|&&m| g.perm(m).name == "Wall of Junk").unwrap();
     zones::bounce(&mut g, m).unwrap();
     let wall = card(&g, "Wall of Junk");
     lands(&mut g, P0, "Plains", 2, false);
-    mana::pay(&mut g, P0, 2, "", false).unwrap();
-    cast::cast_card(&mut g, P0, wall, "hand", Default::default()).unwrap();
+    parts::pay(&mut g, P0, 2, "", false).unwrap();
+    let _ = cast::cast_card(&mut g, P0, wall, "hand", Default::default()).unwrap();
     assert_eq!(faeries(&g), 2, "an artifact spell again");
 }
 

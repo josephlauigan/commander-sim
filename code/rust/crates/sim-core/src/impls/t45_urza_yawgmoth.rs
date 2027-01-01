@@ -448,9 +448,9 @@ fn chip_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<
         {
             let s = Situation::new(g, p);
             if let Some(u) = card_utility(g, p, &s, top) {
-                let (cg, cp) = cost_of(g, p, top);
+                let cost = cost_of(g, p, top);
                 g.pay_for = Some(top);
-                let ok = can_pay_price(g, p, top, cg, &cp, false) && (!g.cast_checks() || castable(g, p, top, "lib"));
+                let ok = can_pay_price(g, p, top, &cost, false) && (!g.cast_checks() || castable(g, p, top, "lib"));
                 g.pay_for = None;
                 if ok {
                     let label = format!("cast {} from the top of the library (The Reality Chip)", g.db.get(top).name);
@@ -474,7 +474,7 @@ fn chip_attach(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !live(g, h) || owner(g, h) != p || !can_pay(g, p, 2, "U", false) {
         return Ok(false);
     }
-    if !pay(g, p, 2, "U", false)? {
+    if !pay(g, p, 2, "U", false)?.ok() {
         return Ok(false);
     }
     if !ability_window(g, p, Some(src), "reconfigure", None, None)? || !live(g, h) {
@@ -576,8 +576,8 @@ fn entomb_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> R
     if crate::ai::is_main(hand_key(g, p)) || crate::human::is_human(g, p) {
         return Ok(vec![]);
     }
-    let (cg, cp) = cost_of(g, p, c);
-    if !can_pay_price(g, p, c, cg, &cp, false) || !castable(g, p, c, "hand") {
+    let cost = cost_of(g, p, c);
+    if !can_pay_price(g, p, c, &cost, false) || !castable(g, p, c, "hand") {
         return Ok(vec![]);
     }
     let Some(pick) = entomb_pick(g, p, &g.player(p).library) else { return Ok(vec![]) };
@@ -587,11 +587,11 @@ fn entomb_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> R
 
 fn entomb_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    let (cg, cp) = cost_of(g, p, c);
-    if !g.player(p).hand.contains(&c) || !can_pay_price(g, p, c, cg, &cp, false) {
+    let cost = cost_of(g, p, c);
+    if !g.player(p).hand.contains(&c) || !can_pay_price(g, p, c, &cost, false) {
         return Ok(false);
     }
-    let ok = pay_price(g, p, c, cg, &cp, false)?;
+    let ok = pay_price(g, p, c, &cost, false)?.ok();
     if !ok {
         return Ok(false);
     }
@@ -602,6 +602,10 @@ fn entomb_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 fn entomb_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
     if crate::ai::is_main(hand_key(g, p)) || crate::human::is_human(g, p) {
         crate::ai::seph_fill_resolve(g, p, intern("entomb"), ctx)?; // JD's decks: their own Entomb plan
+        return Ok(intern("gy"));
+    }
+    let all = crate::engine::zones::searchable(g, p);
+    if crate::engine::zones::agent_search(g, p, &all, 1, "search for a card to put into the graveyard", true)? {
         return Ok(intern("gy"));
     }
     let Some(pick) = entomb_pick(g, p, &crate::engine::zones::searchable(g, p)) else {
@@ -693,8 +697,8 @@ pub fn miner_crime(g: &mut Game, p: PlayerId) -> Res {
         if !g.player(p).gy.contains(&miner) || !can_pay(g, p, 0, "B", false) {
             return Ok(());
         }
-        if !pay(g, p, 0, "B", false)? {
-            return Ok(());
+        if !pay(g, p, 0, "B", false)?.checked() {
+            break;
         }
         remove_card(&mut g.player_mut(p).gy, miner);
         crate::glog!(g, "    a crime: {} returns Forsaken Miner", pname(g, p));
@@ -930,17 +934,20 @@ fn horror_plan(g: &Game, p: PlayerId) -> Plan {
     let mut casts = vec![];
     if horror.is_none() {
         let h = in_hand(g, p, HORROR)?;
-        if !castable(g, p, h, "hand") || !can_pay_spell(g, p, h, g.db.get(h).generic, &g.db.get(h).pips, false) {
+        if !castable(g, p, h, "hand") || !can_pay_spell(g, p, h, &cost_of(g, p, h), false) {
             return None;
         }
         casts.push(h);
     }
     let pl = g.player(p);
     // the free artifacts are cast again and again, each for no mana
-    let again = |c: CardId| check::recasts(g, p, c, "hand") && check::free_cast_ok(g, p, c, "hand");
+    // (Urza taps the artifact for {U} before it is bounced: a tax is paid from that, and one mana has to be gained)
+    let urza = on_bf(g, p, URZA).filter(|&m| check::mana_works(g, p, m));
+    let spare = if urza.is_some() { check::doubled(g, p) - 1 } else { 0 };
+    let untaxed = |c: CardId| check::loop_tax_beside_horror(g, p, c).is_some_and(|t| t <= spare);
+    let again = |c: CardId| check::recasts(g, p, c, "hand") && check::free_cast_ok(g, p, c, "hand") && untaxed(c);
     let free_hand: Vec<CardId> = pl.hand.iter().copied().filter(|&c| free(g, c) && again(c)).collect();
     let free_bf = pl.perms.iter().any(|&m| live(g, m) && g.perm(m).cd.is_some_and(|c| free(g, c) && again(c)));
-    let urza = on_bf(g, p, URZA).filter(|&m| check::mana_works(g, p, m));
     let sol = on_bf(g, p, "Sol Ring").filter(|&m| check::mana_works(g, p, m));
     // Urza taps one of them each time round, so one must come back untapped; Sol Ring taps itself
     let untapped = |c: CardId| !crate::engine::repl::would_enter_tapped(g, p, !g.db.get(c).creature);
@@ -948,9 +955,19 @@ fn horror_plan(g: &Game, p: PlayerId) -> Plan {
         && (free_bf || free_hand.len() >= 2)
         && (free_hand.iter().any(|&c| untapped(c))
             || pl.perms.iter().any(|&m| live(g, m) && g.perm(m).cd.is_some_and(|c| free(g, c) && untapped(c))));
-    let by_sol = sol.is_some_and(|m| g.perm(m).cd.is_some_and(|c| check::recasts(g, p, c, "hand") && untapped(c)));
+    // (Sol Ring costs {1} and makes two, doubled: what is over pays a tax on it and leaves one)
+    let ring = |c: CardId| {
+        check::recasts(g, p, c, "hand")
+            && untapped(c)
+            && check::loop_tax_beside_horror(g, p, c).is_some_and(|t| t + 2 <= 2 * check::doubled(g, p))
+    };
+    let by_sol = sol.is_some_and(|m| g.perm(m).cd.is_some_and(ring));
     if free_hand.is_empty() || !(by_urza || by_sol) {
         return None;
+    }
+    if !check::horror_spheres(g).is_empty() {
+        casts.extend(check::horror_prefix(g, p, free_hand[0])?);
+        casts.push(free_hand[0]);
     }
     // with Urza the artifacts tap for {U} each time round; else Sol Ring's loop is colourless
     let cost = casts.first().map(|&h| g.db.get(h));
@@ -1005,7 +1022,12 @@ fn plunderer_plan(g: &Game, p: PlayerId) -> Plan {
     let crawler = on_bf(g, p, GRAVECRAWLER)
         .and_then(|m| g.perm(m).cd)
         .or_else(|| in_gy(GRAVECRAWLER).filter(|_| can_pay(g, p, 0, "B", false)))
-        .is_some_and(|c| zombie && check::recasts(g, p, c, "gy"));
+        // (a pass makes the altar's mana and what the death leaves; the Zombie itself costs {B})
+        .is_some_and(|c| {
+            let each = if named(g, altar, "Ashnod's Altar") { 2 } else { 1 };
+            let spare = (each + check::death_yield(g, p, each)).saturating_sub(1);
+            zombie && check::recasts(g, p, c, "gy") && check::loop_tax(g, p, c, false).is_some_and(|t| t <= spare)
+        });
     if !(skel || crawler) {
         return None;
     }

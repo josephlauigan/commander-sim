@@ -3,6 +3,7 @@
 use sim_core::engine::{mana, turn};
 use sim_core::ids::PlayerId;
 use sim_core::state::{DataKey, Game, Val};
+use sim_core::testkit::parts;
 use sim_core::testkit::*;
 
 const P0: PlayerId = PlayerId(0);
@@ -27,7 +28,7 @@ fn city_of_brass_deals_one_damage_each_time_it_is_tapped() {
     let mut g = pod();
     lands(&mut g, P0, "City of Brass", 1, false);
     let life = g.player(P0).life;
-    assert!(mana::pay(&mut g, P0, 1, "", false).unwrap());
+    assert!(parts::pay(&mut g, P0, 1, "", false).unwrap());
     assert_eq!(g.player(P0).life, life - 1, "1 damage when it becomes tapped");
     assert!(g.player(P0).lands.iter().all(|&l| g.perm(l).tapped));
 }
@@ -38,13 +39,13 @@ fn mana_confluence_costs_one_life_each_time_it_is_tapped() {
     let mut g = pod();
     lands(&mut g, P0, "Mana Confluence", 1, false);
     let life = g.player(P0).life;
-    assert!(mana::pay(&mut g, P0, 1, "", false).unwrap());
+    assert!(parts::pay(&mut g, P0, 1, "", false).unwrap());
     assert_eq!(g.player(P0).life, life - 1, "pay 1 life as part of the cost, for a generic payment too");
     assert!(g.player(P0).lands.iter().all(|&l| g.perm(l).tapped));
     // a second land of the same name pays its own life; an untapped land does not
     lands(&mut g, P0, "Mana Confluence", 1, false);
     let life = g.player(P0).life;
-    assert!(mana::pay(&mut g, P0, 1, "", false).unwrap());
+    assert!(parts::pay(&mut g, P0, 1, "", false).unwrap());
     assert_eq!(g.player(P0).life, life - 1);
 }
 
@@ -238,7 +239,7 @@ fn forbidden_orchard_gives_an_opponent_a_spirit_each_time_it_is_tapped_for_mana(
     let mut g = pod();
     lands(&mut g, P0, "Forbidden Orchard", 1, false);
     let before = g.player(P1).perms.len();
-    assert!(mana::pay(&mut g, P0, 1, "", false).unwrap());
+    assert!(parts::pay(&mut g, P0, 1, "", false).unwrap());
     let toks: Vec<_> = g.player(P1).perms.iter().copied().filter(|&m| g.perm(m).token).collect();
     assert_eq!(g.player(P1).perms.len(), before + 1);
     let s = toks[0];
@@ -338,7 +339,7 @@ fn mount_doom_costs_one_life_to_tap_and_is_not_tapped_at_one_life() {
     let mut g = pod();
     lands(&mut g, P0, "Mount Doom", 1, false);
     let life = g.player(P0).life;
-    assert!(mana::pay(&mut g, P0, 0, "B", false).unwrap());
+    assert!(parts::pay(&mut g, P0, 0, "B", false).unwrap());
     assert_eq!(g.player(P0).life, life - 1, "pay 1 life");
     let mut g = pod();
     lands(&mut g, P0, "Mount Doom", 1, false);

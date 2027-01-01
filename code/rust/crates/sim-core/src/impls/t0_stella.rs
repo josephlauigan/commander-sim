@@ -16,7 +16,7 @@ use crate::ai::brain::{max_x, pay_x};
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::{CastOutcome, cast_card, casts_this_turn, copy_spell, is_casts, spell_targets};
 use crate::engine::life::check_state;
-use crate::engine::mana::{can_pay, can_pay_spell, cost_of, pay, pay_spell, total_mana};
+use crate::engine::mana::{can_pay, cost_of, pay, total_mana};
 use crate::engine::pool::Kind;
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
@@ -112,6 +112,12 @@ fn commander_casts(g: &Game, p: PlayerId) -> i32 {
     (pl.tax_of(pl.cmd) / 2) as i32 + pl.cmd2.map_or(0, |c| (pl.tax_of(c) / 2) as i32)
 }
 
+/// `free_worth` for a spell that would be cast without paying its mana cost (a card or a copy of one): None too when a
+/// permanent would counter it as it is cast
+pub(crate) fn cast_worth(g: &Game, p: PlayerId, c: CardId) -> Option<f64> {
+    free_worth(g, p, c).filter(|_| !crate::engine::cast::ai_wastes_free_cast(g, p, c))
+}
+
 /// A spell the AI is happy to cast or copy for free: its worth, or None for counterspells, spells that need a
 /// target nobody offers, board wipes, and spells with choices this code doesn't make.
 pub(crate) fn free_worth(g: &Game, p: PlayerId, c: CardId) -> Option<f64> {
@@ -156,6 +162,10 @@ pub(crate) fn free_cast(
 ) -> Res<CastOutcome> {
     let ctx = Ctx { exile_after, ..spell_targets(g, p, c, None) };
     crate::engine::cast::cast_held(g, p, c, "lib", from, ctx, |h| {
+        // (a cost increase is still paid, CR 601.2f, 118.9d)
+        if !crate::engine::cast::pay_free_resolving(h, p, c, from)?.ok() {
+            return Ok(false);
+        }
         let taken = take(h)?;
         if taken {
             crate::glog!(h, "    {} casts {} without paying its mana cost", pname(h, p), cname(h, c));
@@ -355,7 +365,7 @@ fn copy_own(g: &mut Game, src: PermId, p: PlayerId, c: CardId, mana: Option<u32>
         return Ok(()); // countered before the ability could target it
     }
     if let Some(n) = mana
-        && !pay(g, p, n, "", false)?
+        && !pay(g, p, n, "", false)?.ok()
     {
         return Ok(());
     }
@@ -387,8 +397,8 @@ fn drake_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
         .iter()
         .copied()
         .filter(|&c| {
-            let (gn, pips) = cost_of(g, p, c);
-            is_isc(g, c) && (gn as i32 + pips.chars().count() as i32) <= spare
+            let cost = cost_of(g, p, c);
+            is_isc(g, c) && (cost.generic() as i32 + cost.pips().chars().count() as i32) <= spare
         })
         .filter_map(|c| free_worth(g, p, c).map(|w| (w, c)))
         .max_by(|a, b| a.0.total_cmp(&b.0));
@@ -405,7 +415,7 @@ fn drake_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !g.perm(src).on_bf || owner(g, src) != p || !can_pay(g, p, 2, "U", false) {
         return Ok(false);
     }
-    if !pay(g, p, 2, "U", false)? {
+    if !pay(g, p, 2, "U", false)?.ok() {
         return Ok(false);
     }
     let st = g.turn_stamp();
@@ -431,8 +441,8 @@ fn kaza_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<
     }
     let wiz = wizards(g, p);
     let helps = g.player(p).hand.iter().any(|&c| {
-        let (gn, _) = cost_of(g, p, c);
-        is_isc(g, c) && gn > 0 && free_worth(g, p, c).is_some()
+        let cost = cost_of(g, p, c);
+        is_isc(g, c) && cost.generic() > 0 && free_worth(g, p, c).is_some()
     });
     if !helps {
         return Ok(vec![]);
@@ -516,7 +526,7 @@ fn torrent_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
     if !trigger_window(g, p, None, "Volcanic Torrent: cascade", Some(4.0))? {
         return Ok(());
     }
-    let mv = g.db.get(c).cmc;
+    let mv = crate::engine::cast::spell_mv(g, c);
     crate::impls::legends::cascade(g, p, mv, "Volcanic Torrent")?;
     Ok(())
 }
@@ -590,7 +600,7 @@ fn bombard_cast(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
     }
     let pile: Vec<CardId> =
         g.player(o).t0s.bombard.iter().find(|e| e.0 == src).map(|e| e.1.clone()).unwrap_or_default();
-    let mut pile: Vec<(f64, CardId)> = pile.into_iter().filter_map(|x| free_worth(g, o, x).map(|w| (w, x))).collect();
+    let mut pile: Vec<(f64, CardId)> = pile.into_iter().filter_map(|x| cast_worth(g, o, x).map(|w| (w, x))).collect();
     pile.sort_by(|a, b| b.0.total_cmp(&a.0));
     for (_, x) in pile {
         if g.over || !g.player(o).alive {
@@ -629,6 +639,7 @@ fn baral_pick(g: &Game, p: PlayerId, except: CardId) -> Option<CardId> {
         .copied()
         .filter(|&x| x != except && !g.db.get(x).land && g.db.get(x).cmc <= 4)
         .filter(|&x| g.db.get(x).perm || free_worth(g, p, x).is_some())
+        .filter(|&x| !crate::engine::cast::ai_wastes_free_cast(g, p, x))
         .max_by(|&a, &b| {
             (g.db.get(a).cmc as f64 * 3.0 + card_worth(g, p, a, false) * 0.01)
                 .total_cmp(&(g.db.get(b).cmc as f64 * 3.0 + card_worth(g, p, b, false) * 0.01))
@@ -666,7 +677,9 @@ fn baral_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
     if let Some(x) = baral_pick(g, p, c) {
         let ctx = if g.db.get(x).perm { Ctx::default() } else { spell_targets(g, p, x, None) };
         // from the hand: not cast, it stays there
-        let _ = crate::engine::cast::cast_held(g, p, x, "hand", "hand", ctx, |_| Ok(true))?;
+        let _ = crate::engine::cast::cast_held(g, p, x, "hand", "hand", ctx, |h| {
+            Ok(crate::engine::cast::pay_free_resolving(h, p, x, "hand")?.ok())
+        })?;
     }
     Ok(intern("gy"))
 }
@@ -804,7 +817,7 @@ fn experiment_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<S
         .iter()
         .copied()
         .filter(|&x| g.db.get(x).cmc as i32 <= ctx.x)
-        .filter_map(|x| free_worth(g, p, x).map(|w| (w, x)))
+        .filter_map(|x| cast_worth(g, p, x).map(|w| (w, x)))
         .collect();
     cast.sort_by(|a, b| b.0.total_cmp(&a.0));
     for (_, x) in cast {
@@ -835,7 +848,7 @@ fn promise_picks(g: &Game, p: PlayerId, x: u32) -> Vec<CardId> {
                 let d = g.db.get(c);
                 d.cmc <= x && if instant { d.instant } else { d.sorcery }
             })
-            .filter_map(|c| free_worth(g, p, c).map(|w| (w, c)))
+            .filter_map(|c| cast_worth(g, p, c).map(|w| (w, c)))
             .max_by(|a, b| a.0.total_cmp(&b.0));
         if let Some((_, c)) = best {
             out.push(c);
@@ -849,7 +862,7 @@ fn promise_picks(g: &Game, p: PlayerId, x: u32) -> Vec<CardId> {
 pub fn free_from_gy(g: &mut Game, p: PlayerId, x: u32) -> Res<bool> {
     let best = promise_picks(g, p, x)
         .into_iter()
-        .filter_map(|c| free_worth(g, p, c).map(|w| (w, c)))
+        .filter_map(|c| cast_worth(g, p, c).map(|w| (w, c)))
         .max_by(|a, b| a.0.total_cmp(&b.0));
     let Some((_, c)) = best else { return Ok(false) };
     if !g.player(p).gy.contains(&c) {
@@ -1011,7 +1024,7 @@ fn refrain_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !can_pay(g, p, 1, "R", false) {
         return Ok(false);
     }
-    if !pay(g, p, 1, "R", false)? {
+    if !pay(g, p, 1, "R", false)?.ok() {
         return Ok(false);
     }
     let pl = g.player_mut(p);
@@ -1046,7 +1059,7 @@ fn spell_payoffs(g: &Game, p: PlayerId) -> f64 {
 
 /// instant and sorcery cards in p's graveyard the Mastery copies are worth casting
 fn mastery_pool(g: &Game, p: PlayerId) -> Vec<CardId> {
-    g.player(p).gy.iter().copied().filter(|&x| free_worth(g, p, x).is_some()).collect()
+    g.player(p).gy.iter().copied().filter(|&x| cast_worth(g, p, x).is_some()).collect()
 }
 
 /// The pool AI never cast Mizzix's Mastery (its tag holds it out of the normal priorities, and only Veyran's brain
@@ -1065,14 +1078,14 @@ fn mastery_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> 
     let pay = spell_payoffs(g, p);
     let mut o = vec![];
     let k = pool.len() as f64;
-    let best = pool.iter().filter_map(|&x| free_worth(g, p, x)).fold(0.0, f64::max);
+    let best = pool.iter().filter_map(|&x| cast_worth(g, p, x)).fold(0.0, f64::max);
     let one = 1.0 + 0.4 * best + 0.5 * pay;
-    if pool.len() >= 4 && can_pay_spell(g, p, c, 5, "RRR", false) {
+    if pool.len() >= 4 && crate::engine::mana::can_pay_cast(g, p, c, 5, "RRR") {
         // every copy is worth at least the one copy of the best of them
         let u = (3.0 + 0.5 * k + 1.5 * pay).max(one + 0.5 * (k - 1.0));
         o.push(plan(u, format!("{MASTERY} overload ({k} spells)"), mastery_go, c.0 as i64 | 1 << 32));
     }
-    if best >= 4.0 && can_pay_spell(g, p, c, 3, "R", false) {
+    if best >= 4.0 && crate::engine::mana::can_pay_cast(g, p, c, 3, "R") {
         o.push(plan(one, format!("{MASTERY} (one spell)"), mastery_go, c.0 as i64));
     }
     Ok(o)
@@ -1082,10 +1095,10 @@ fn mastery_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId((arg & 0xffff) as u16);
     let overload = arg >> 32 != 0;
     let (gn, pips) = if overload { (5, "RRR") } else { (3, "R") };
-    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, gn, pips, false) {
+    if !g.player(p).hand.contains(&c) || !crate::engine::mana::can_pay_cast(g, p, c, gn, pips) {
         return Ok(false);
     }
-    if !pay_spell(g, p, c, gn, pips, false)? {
+    if !crate::engine::mana::pay_cast(g, p, c, gn, pips)?.checked() {
         return Ok(false);
     }
     cast_card(g, p, c, "hand", Ctx { overload, ..Ctx::default() })?;
@@ -1126,7 +1139,7 @@ fn adversary_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
         .iter()
         .copied()
         .filter(|&x| g.db.get(x).cmc <= 3)
-        .filter_map(|x| free_worth(g, p, x).map(|w| (w, x)))
+        .filter_map(|x| cast_worth(g, p, x).map(|w| (w, x)))
         .collect();
     cands.sort_by(|a, b| b.0.total_cmp(&a.0));
     let mut k = 0;
@@ -1139,7 +1152,11 @@ fn adversary_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     if !trigger_window(g, p, Some(src), &format!("pay {{2}}{{R}} x{k}: counters and copies"), None)? {
         return Ok(());
     }
-    if !crate::engine::mana::not_for_ability(g, |g| pay(g, p, 2 * k, &"R".repeat(k as usize), false))? {
+    // how many times is chosen as the trigger resolves (CR 603.2): what a response left may be less
+    while k > 0 && !can_pay(g, p, 2 * k, &"R".repeat(k as usize), false) {
+        k -= 1;
+    }
+    if k == 0 || !crate::engine::mana::not_for_ability(g, |g| pay(g, p, 2 * k, &"R".repeat(k as usize), false))?.ok() {
         return Ok(());
     }
     repl::put_plus(g, m, k as i32);
@@ -1167,7 +1184,7 @@ fn adversary_person(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     let prompt = "Bloodthirsty Adversary: pay {2}{R} how many times?";
     let Some(i) = choices::choose(g, p, "choose", prompt, &labels, Some("none"), None)? else { return Ok(()) };
     let k = i + 1;
-    if !mana::pay_cost_ask(g, p, cost(k).0, &cost(k).1, "Bloodthirsty Adversary", None)? {
+    if !mana::pay_cost_ask(g, p, cost(k).0, &cost(k).1, "Bloodthirsty Adversary", None)?.ok() {
         return Ok(());
     }
     repl::put_plus(g, m, k as i32);
@@ -1271,12 +1288,16 @@ fn foundry_tapped(g: &mut Game, src: Src, p: PlayerId, m: PermId, _n: u32) -> Re
 
 /// {3}{U}{U}, {T}: cast any number of the spells exiled with the Foundry free. Activate only as a sorcery.
 fn foundry_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    if owner(g, src) != p || post.is_none() || g.active != Some(p) || !can_tap(g, src) || !can_pay(g, p, 3, "UU", false)
+    if owner(g, src) != p
+        || post.is_none()
+        || g.active != Some(p)
+        || !can_tap(g, src)
+        || !crate::engine::mana::can_pay_tapping(g, p, &[src], 3, "UU")
     {
         return Ok(vec![]);
     }
     let pile = foundry_pile(g, p, src);
-    let worth: f64 = pile.iter().filter_map(|&x| free_worth(g, p, x)).sum();
+    let worth: f64 = pile.iter().filter_map(|&x| cast_worth(g, p, x)).sum();
     if worth < 4.0 {
         return Ok(vec![]);
     }
@@ -1303,7 +1324,7 @@ fn foundry_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !can_tap(g, src) || owner(g, src) != p || !can_pay(g, p, 3, "UU", false) {
         return Ok(false);
     }
-    if !pay(g, p, 3, "UU", false)? {
+    if !crate::engine::reserve::pay_tapping(g, p, &[src], 3, "UU")? {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;
@@ -1311,7 +1332,7 @@ fn foundry_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
         return Ok(true);
     }
     let mut pile: Vec<(f64, CardId)> =
-        foundry_pile(g, p, src).into_iter().filter_map(|x| free_worth(g, p, x).map(|w| (w, x))).collect();
+        foundry_pile(g, p, src).into_iter().filter_map(|x| cast_worth(g, p, x).map(|w| (w, x))).collect();
     pile.sort_by(|a, b| b.0.total_cmp(&a.0));
     for (_, x) in pile {
         if g.over || !g.player(p).alive || !g.player(p).exile.contains(&x) {
@@ -1339,7 +1360,7 @@ const DOWSER: &str = "Leyline Dowser";
 fn dowser_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     if owner(g, src) != p
         || !can_tap(g, src)
-        || !can_pay(g, p, 1, "", false)
+        || !crate::engine::mana::can_pay_tapping(g, p, &[src], 1, "")
         || !crate::ai::guards::may_draw_keeping(g, p, 1, 12)
     {
         return Ok(vec![]);
@@ -1357,11 +1378,14 @@ fn dowser_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Re
 fn dowser_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     let mut done = false;
     for _ in 0..3 {
-        if !can_tap(g, src) || !can_pay(g, p, 1, "", false) || !crate::ai::guards::may_draw_keeping(g, p, 1, 8) {
+        if !can_tap(g, src)
+            || !crate::engine::mana::can_pay_tapping(g, p, &[src], 1, "")
+            || !crate::ai::guards::may_draw_keeping(g, p, 1, 8)
+        {
             break;
         }
-        if !pay(g, p, 1, "", false)? {
-            return Ok(false);
+        if !crate::engine::reserve::pay_tapping(g, p, &[src], 1, "")? {
+            break;
         }
         g.perm_mut(src).tapped = true;
         done = true;
@@ -1382,7 +1406,7 @@ fn dowser_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
             break;
         }
         // untap by tapping a legendary creature that has nothing better to do
-        if arg == 0 || !can_pay(g, p, 1, "", false) {
+        if arg == 0 || !crate::engine::mana::can_pay_tapping(g, p, &[src], 1, "") {
             break;
         }
         let legs: Vec<PermId> = g
@@ -1464,7 +1488,7 @@ fn clock_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !g.perm(src).on_bf || !can_pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 2, 1), "U", false) {
         return Ok(false);
     }
-    if !pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 2, 1), "U", false)? {
+    if !pay(g, p, crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, 2, 1), "U", false)?.ok() {
         return Ok(false);
     }
     if ability_window(g, p, Some(src), "an hour counter", None, None)? {
@@ -1506,7 +1530,7 @@ fn pteramander_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool
     if !g.perm(src).on_bf || g.perm(src).plus != 0 || !can_pay(g, p, gn, "U", false) {
         return Ok(false);
     }
-    if !pay(g, p, gn, "U", false)? {
+    if !pay(g, p, gn, "U", false)?.ok() {
         return Ok(false);
     }
     if ability_window(g, p, Some(src), "adapt 4", None, None)? && g.perm(src).on_bf && g.perm(src).plus == 0 {
@@ -1554,7 +1578,7 @@ fn plot_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res
     let name = cname(g, c).to_string();
     let (gn, pips) = plot_cost(&name);
     Ok(match plotted_turn(g, p, c) {
-        Some(t) if turns > t => {
+        Some(t) if turns > t && !crate::engine::cast::ai_wastes_free_cast(g, p, c) => {
             let u = plot_value(g, p, c);
             if u <= 0.0 { vec![] } else { vec![plan(u, format!("{name} (plotted, free)"), plot_free, c.0 as i64)] }
         }
@@ -1572,7 +1596,7 @@ fn plot_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || plotted_turn(g, p, c).is_some() || !can_pay(g, p, gn, pips, false) {
         return Ok(false);
     }
-    if !pay(g, p, gn, pips, false)? {
+    if !pay(g, p, gn, pips, false)?.ok() {
         return Ok(false);
     }
     let pl = g.player_mut(p);
@@ -1584,10 +1608,17 @@ fn plot_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 
 fn plot_free(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    if !g.player(p).hand.contains(&c) || plotted_turn(g, p, c).is_none_or(|t| g.player(p).turns <= t) {
+    if !g.player(p).hand.contains(&c)
+        || plotted_turn(g, p, c).is_none_or(|t| g.player(p).turns <= t)
+        || crate::engine::cast::ai_wastes_free_cast(g, p, c)
+    {
         return Ok(false);
     }
     let cast = crate::engine::cast::cast_held(g, p, c, "hand", "exile", Ctx::default(), |h| {
+        // (a cost increase is still paid, CR 601.2f, 118.9d)
+        if !crate::engine::cast::pay_free(h, p, c, "exile")?.ok() {
+            return Ok(false);
+        }
         h.player_mut(p).impulse_long.retain(|x| x.0 != c);
         crate::glog!(h, "  {} casts the plotted {} for free", pname(h, p), cname(h, c));
         Ok(true)
@@ -1644,7 +1675,7 @@ fn radical_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> 
     } else {
         discard_choice(g, p).is_some()
     };
-    if !g.player(p).gy.contains(&c) || !can_pay_spell(g, p, c, 1, "U", false) || !can_discard {
+    if !g.player(p).gy.contains(&c) || !crate::engine::mana::can_pay_cast(g, p, c, 1, "U") || !can_discard {
         return Ok(vec![]);
     }
     Ok(vec![plan(1.7, "Radical Idea (jump-start)".into(), radical_go, c.0 as i64)])
@@ -1660,7 +1691,7 @@ fn discard_choice(g: &Game, p: PlayerId) -> Option<CardId> {
 
 fn radical_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    if !g.player(p).gy.contains(&c) || !can_pay_spell(g, p, c, 1, "U", false) {
+    if !g.player(p).gy.contains(&c) || !crate::engine::mana::can_pay_cast(g, p, c, 1, "U") {
         return Ok(false);
     }
     let d = if crate::human::is_human(g, p) {
@@ -1675,10 +1706,13 @@ fn radical_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         discard_choice(g, p)
     };
     let Some(d) = d else { return Ok(false) };
-    if !pay_spell(g, p, c, 1, "U", false)? {
+    let held = crate::engine::reserve::Held { cards: vec![d], ..Default::default() };
+    if !crate::engine::reserve::holding(g, p, held, |g| crate::engine::mana::pay_cast(g, p, c, 1, "U"))?.ok() {
         return Ok(false);
     }
+    let spent = crate::engine::cast::take_mana_record(g, p);
     discard_cards(g, p, &[d])?;
+    crate::engine::cast::put_mana_record(g, spent);
     cast_card(g, p, c, "gy", Ctx::default())?; // from the graveyard: exiled after it resolves
     Ok(true)
 }
@@ -1702,14 +1736,15 @@ fn shark(g: &mut Game, p: PlayerId, x: i32) -> Res {
 }
 
 /// Whenever you cast a noncreature spell, create an X/X blue Shark creature token with flying, X that spell's mana
-/// value (X is 0 on the stack)
+/// value (X as chosen: CR 202.3e)
 fn typhoon_cast(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
     let o = owner(g, src);
     let d = g.db.get(c);
-    if caster != o || d.creature || d.land || d.cmc == 0 {
+    let mv = crate::engine::cast::spell_mv(g, c);
+    if caster != o || d.creature || d.land || mv == 0 {
         return Ok(());
     }
-    let x = d.cmc as i32;
+    let x = mv as i32;
     if trigger_window(g, o, Some(src), &format!("a {x}/{x} flying Shark"), None)? {
         shark(g, o, x)?;
     }
@@ -1732,7 +1767,7 @@ fn typhoon_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> 
         return Ok(vec![]);
     }
     let x = total_mana(g, p, false) as i32 - 2;
-    if x < 3 {
+    if x < 3 || !can_pay(g, p, 1 + x as u32, "U", false) {
         return Ok(vec![]);
     }
     Ok(vec![Opt::uses(
@@ -1761,7 +1796,7 @@ fn typhoon_cycle(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || x < least || !can_pay(g, p, 1 + x as u32, "U", false) {
         return Ok(false);
     }
-    if !pay(g, p, 1 + x as u32, "U", false)? {
+    if !pay(g, p, 1 + x as u32, "U", false)?.ok() {
         return Ok(false);
     }
     crate::glog!(g, "  {} cycles Shark Typhoon (X = {x})", pname(g, p));

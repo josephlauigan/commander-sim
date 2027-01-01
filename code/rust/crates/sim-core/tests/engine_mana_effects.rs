@@ -2,10 +2,11 @@
 //! sources, creature ability cost reduction for Thrasios, and Formidable Speaker untapping a creature or artifact.
 
 use sim_core::ai::act;
-use sim_core::engine::mana::{can_pay, pay};
+use sim_core::engine::mana::can_pay;
 use sim_core::hooks::Opt;
 use sim_core::ids::{PermId, PlayerId};
 use sim_core::state::Game;
+use sim_core::testkit::parts::pay;
 use sim_core::testkit::*;
 
 const P0: PlayerId = PlayerId(0);

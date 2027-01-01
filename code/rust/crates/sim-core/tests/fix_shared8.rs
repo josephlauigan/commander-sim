@@ -907,6 +907,8 @@ fn a_tinkered_artifact_is_logged_and_counted() {
     let c = take(&mut g, P, "Sol Ring");
     g.player_mut(P).library = vec![c];
     let was = g.player(P).stats.get("tutored").copied().unwrap_or(0);
+    // "As an additional cost to cast this spell, sacrifice an artifact": with none it is not cast (CR 601.2h)
+    perm(&mut g, P, "Mind Stone");
     resolve(&mut g, P, "Tinker", Ctx::default());
     assert!(g.player(P).perms.iter().any(|&m| &*g.perm(m).name == "Sol Ring"), "{:?}", g.log);
     assert_eq!(g.player(P).stats.get("tutored").copied().unwrap_or(0) - was, 1);

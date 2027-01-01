@@ -20,7 +20,7 @@
 //! and End-Raze Forerunners when the attack is lethal through the blockers.
 
 use crate::cards::CardDb;
-use crate::engine::mana::{can_pay_price, can_pay_spell, cost_of, pay_spell, total_mana};
+use crate::engine::mana::{can_pay_price, cost_of, total_mana};
 use crate::engine::removal::apply_removal;
 use crate::engine::stack::cast_window;
 use crate::engine::stack::trigger_window;
@@ -105,8 +105,8 @@ fn titania_cost(g: &Game, p: PlayerId) -> Option<u32> {
     } else {
         in_hand(g, p, TITANIA)?
     };
-    let (gn, pips) = cost_of(g, p, card);
-    Some(gn + pips.chars().count() as u32)
+    let cost = cost_of(g, p, card);
+    Some(cost.total())
 }
 
 fn other_land_in_hand(g: &Game, p: PlayerId) -> bool {
@@ -161,8 +161,8 @@ fn uprising_first(g: &Game, p: PlayerId) -> bool {
     let on_bf = g.player(p).perms.iter().any(|&m| live(g, m) && card_name(g, m) == Some(UPRISING));
     !on_bf
         && in_hand(g, p, UPRISING).is_some_and(|c| {
-            let (gn, pips) = cost_of(g, p, c);
-            can_pay_price(g, p, c, gn, &pips, false) && crate::engine::cast::castable(g, p, c, "hand")
+            let cost = cost_of(g, p, c);
+            can_pay_price(g, p, c, &cost, false) && crate::engine::cast::castable(g, p, c, "hand")
         })
 }
 
@@ -447,7 +447,7 @@ fn decay_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
 // ================================================================== Annoyed Altisaur (cascade)
 /// cascade: exile cards from the top until a nonland card that costs less (mana value 7 here), cast it free
 fn altisaur_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
-    let mv = g.db.get(c).cmc;
+    let mv = crate::engine::cast::spell_mv(g, c);
     super::legends::cascade(g, p, mv, "Annoyed Altisaur")?;
     Ok(())
 }
@@ -500,8 +500,8 @@ pub fn attack_fog(g: &mut Game, d: PlayerId, p: PlayerId, atk: &[PermId]) -> Res
     if incoming.saturating_mul(5) < life && mine.len() < 3 && incoming < 12 && !cmd_threat && incoming < life {
         return Ok(false);
     }
-    let (gn, pips) = cost_of(g, d, c);
-    if !can_pay_price(g, d, c, gn, &pips, false) {
+    let cost = cost_of(g, d, c);
+    if !can_pay_price(g, d, c, &cost, false) {
         return Ok(false);
     }
     crate::glog!(
@@ -605,10 +605,10 @@ fn expert_attack(g: &mut Game, src: Src, p: PlayerId, atk: &[PermId], _d: Player
 /// cast an instant from the hand for {G} in response to removal on m (`gives`: what it does to m)
 pub fn cast_protect(g: &mut Game, p: PlayerId, name: &str, m: PermId, gives: fn(&mut Game, PermId)) -> Res<bool> {
     let Some(c) = in_hand(g, p, name) else { return Ok(false) };
-    if !can_pay_spell(g, p, c, 0, "G", false) || !crate::engine::cast::castable(g, p, c, "hand") {
+    if !crate::engine::mana::can_pay_cast(g, p, c, 0, "G") || !crate::engine::cast::castable(g, p, c, "hand") {
         return Ok(false);
     }
-    if !pay_spell(g, p, c, 0, "G", false)? {
+    if !crate::engine::mana::pay_cast(g, p, c, 0, "G")?.ok() {
         return Ok(false);
     }
     let pl = g.player_mut(p);
@@ -883,6 +883,10 @@ fn titan_search(g: &mut Game, p: PlayerId) -> Res {
     // one search: what it saw as it began. Nothing the lands set off resolves before the shuffle
     let mut seen = crate::engine::zones::searchable(g, p);
     crate::engine::repl::resolving_with(g, |g| {
+        let all: Vec<CardId> = seen.iter().copied().filter(|&c| g.db.get(c).land).collect();
+        if crate::engine::zones::agent_search(g, p, &all, 2, "search for up to two land cards", false)? {
+            return Ok(()); // (an Opposition Agent's controller made the search)
+        }
         for _ in 0..2 {
             let lands: Vec<CardId> = seen.iter().copied().filter(|&c| g.db.get(c).land).collect();
             if lands.is_empty() {

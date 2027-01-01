@@ -19,7 +19,7 @@ fn on(g: &Game, m: sim_core::ids::PermId) -> bool {
 
 fn cast_charm(g: &mut Game, mode: i32, target: Option<sim_core::ids::PermId>) {
     let c = hand(g, P0, &["Witherbloom Charm"])[0];
-    sim_core::engine::cast::cast_card(g, P0, c, "hand", Ctx { x: mode, target, ..Default::default() }).unwrap();
+    let _ = sim_core::engine::cast::cast_card(g, P0, c, "hand", Ctx { x: mode, target, ..Default::default() }).unwrap();
 }
 
 #[test]

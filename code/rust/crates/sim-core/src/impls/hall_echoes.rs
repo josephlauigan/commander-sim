@@ -51,7 +51,7 @@ fn pay_besides(g: &mut Game, p: PlayerId, l: PermId) -> Res<bool> {
     g.perm_mut(l).tapped = true;
     let besides = can_pay(g, p, 5, "", false);
     g.perm_mut(l).tapped = was || besides;
-    let result = pay(g, p, 5, "", false);
+    let result = pay(g, p, 5, "", false).map(crate::engine::cost::Paid::ok);
     if besides {
         g.perm_mut(l).tapped = was;
     }
@@ -122,12 +122,12 @@ fn options(g: &mut Game, l: PermId, p: PlayerId, post: Option<bool>) -> Res<Vec<
     if spells.into_iter().any(|c| {
         let d = g.db.get(c);
         let zone = if g.player(p).hand.contains(&c) { "hand" } else { "cmd" };
-        let (n, s) = cost_of(g, p, c);
-        let (next_n, next_s) = cost_of(&after, p, c);
+        let n_cost = cost_of(g, p, c);
+        let next_n_cost = cost_of(&after, p, c);
         !d.land
             && castable(g, p, c, zone)
-            && can_pay_price(g, p, c, n, &s, false)
-            && !can_pay_price(&after, p, c, next_n, &next_s, false)
+            && can_pay_price(g, p, c, &n_cost, false)
+            && !can_pay_price(&after, p, c, &next_n_cost, false)
     }) {
         return Ok(vec![]);
     }

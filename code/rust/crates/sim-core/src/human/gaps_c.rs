@@ -310,7 +310,9 @@ fn voucher(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
         };
         picked.push(left.remove(k));
     }
-    mana::pay_from_pool(g, p, 2, "");
+    if let Some(why) = mana::pay_from_pool(g, p, 2, "") {
+        return Ok(Some(why));
+    }
     g.perm_mut(m).tapped = true;
     zones::die(g, m, "sac")?; // the sacrifice is a cost
     crate::glog!(g, "  {} activates Credit Voucher", pname(g, p));
@@ -380,8 +382,8 @@ fn emry(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     let labels: Vec<String> = arts
         .iter()
         .map(|&c| {
-            let (gn, pips) = legal::base_cost(g, p, c);
-            format!("{} (costs {})", choices::card_label(g, c), mana::cost_text(gn, &pips))
+            let cost = legal::base_cost(g, p, c);
+            format!("{} (costs {})", choices::card_label(g, c), mana::cost_text(cost.generic(), cost.pips()))
         })
         .collect();
     let Some(k) = choices::choose(
@@ -517,7 +519,9 @@ fn mirage_mirror(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     else {
         return Ok(None);
     };
-    mana::pay_from_pool(g, p, 2, "");
+    if let Some(why) = mana::pay_from_pool(g, p, 2, "") {
+        return Ok(Some(why));
+    }
     let tn = g.perm(t).name;
     crate::glog!(g, "  {} activates Mirage Mirror: a copy of {}", pname(g, p), tn);
     let at = std::cell::Cell::new(t);
@@ -660,14 +664,10 @@ fn gix(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
                 )?;
             if play && land_ok {
                 engine::turn::play_land_card(g, p, c, "plays (Gix)")?;
-            } else if play {
-                engine::cast::cast_card(
-                    g,
-                    p,
-                    c,
-                    "lib".into(),
-                    crate::state::Ctx { owner: Some(q), ..Default::default() },
-                )?;
+            } else if play && engine::cast::pay_free_resolving(g, p, c, "exile")?.ok() {
+                // (not cast after all: `cast_card` leaves it in its owner's exile)
+                let ctx = crate::state::Ctx { owner: Some(q), ..Default::default() };
+                engine::cast::cast_card(g, p, c, crate::sym::intern("exile"), ctx)?;
             } else {
                 g.player_mut(q).exile.push(c);
             }
@@ -845,7 +845,9 @@ fn resplendent(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     if let Some(why) = cost_ok(g, p, 3, "WWW", "Resplendent Angel") {
         return Ok(Some(why));
     }
-    mana::pay_from_pool(g, p, 3, "WWW");
+    if let Some(why) = mana::pay_from_pool(g, p, 3, "WWW") {
+        return Ok(Some(why));
+    }
     crate::glog!(g, "  {} activates Resplendent Angel", pname(g, p));
     stack::ability_run(g, p, Some(m), None, "+2/+2 and lifelink", None, None, |g| {
         if alive(g, m) {

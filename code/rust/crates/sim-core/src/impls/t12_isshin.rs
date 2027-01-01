@@ -36,7 +36,7 @@ use crate::cards::{CardDb, Colors};
 use crate::dsl::model::Ability;
 use crate::engine::hooks::run_hook;
 use crate::engine::life::lose_life;
-use crate::engine::mana::{can_pay, pay};
+use crate::engine::mana::can_pay;
 use crate::engine::stack::trigger_window;
 use crate::engine::tutors::card_worth;
 use crate::engine::values::{epow, has_type, pval};
@@ -405,7 +405,10 @@ pub(crate) fn otharri_return(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         rebel(g, p)
     };
     let Some(r) = rebel else { return Ok(false) };
-    if !g.player(p).gy.contains(&c) || !can_pay(g, p, 2, "RW", false) || !pay(g, p, 2, "RW", false)? {
+    if !g.player(p).gy.contains(&c)
+        || !can_pay(g, p, 2, "RW", false)
+        || !crate::engine::reserve::pay_tapping(g, p, &[r], 2, "RW")?
+    {
         return Ok(false);
     }
     g.perm_mut(r).tapped = true;

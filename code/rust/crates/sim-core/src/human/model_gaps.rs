@@ -8,8 +8,8 @@
 
 use super::abilities::{LandAbility, Why, ability};
 use super::{choices, mana};
-use crate::engine;
 use crate::engine::stack::ability_run;
+use crate::engine::{self, zones};
 use crate::flow::Res;
 use crate::ids::{PermId, PlayerId};
 use crate::state::Game;
@@ -37,7 +37,9 @@ fn maelstrom(g: &mut Game, p: PlayerId, l: PermId) -> Res<Why> {
     if let Some(why) = mana::cost_problem(g, p, 4, "") {
         return Ok(Some(format!("Can't activate Maelstrom of the Spirit Dragon. {why}")));
     }
-    mana::pay_from_pool(g, p, 4, "");
+    if let Some(why) = mana::pay_from_pool(g, p, 4, "") {
+        return Ok(Some(why));
+    }
     g.perm_mut(l).tapped = true;
     let cd = g.perm(l).card();
     crate::glog!(g, "  {} sacrifices Maelstrom of the Spirit Dragon", g.player(p).name);
@@ -55,7 +57,10 @@ fn maelstrom(g: &mut Game, p: PlayerId, l: PermId) -> Res<Why> {
             true,
         )?;
         let Some(&c) = found.first() else {
-            crate::glog!(g, "    {} finds nothing", g.player(p).name);
+            // under an Opposition Agent its controller searched and took the card (`choices::search`)
+            if zones::agent_for(g, p).is_none() {
+                crate::glog!(g, "    {} finds nothing", g.player(p).name);
+            }
             return Ok(());
         };
         let pl = g.player_mut(p);

@@ -47,7 +47,8 @@
 use crate::ai::decks::{WipeRule, pay_card, wipe_loss};
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::add_cast_lock;
-use crate::engine::mana::{can_pay, can_pay_spell, pay};
+use crate::engine::mana::can_pay_cast;
+use crate::engine::mana::{can_pay, pay};
 use crate::engine::repl;
 use crate::engine::stack::{ability_window, trigger_window};
 use crate::engine::values::{epow, etgh, indestructible, no_sac, protected_from, pval};
@@ -431,7 +432,7 @@ fn flickerform_on(g: &Game, p: PlayerId, m: PermId) -> Option<PermId> {
 
 /// activate Flickerform f on m: true once m is exiled
 fn flicker_go(g: &mut Game, p: PlayerId, f: PermId, m: PermId) -> Res<bool> {
-    if !pay(g, p, 2, "WW", false)? {
+    if !pay(g, p, 2, "WW", false)?.ok() {
         return Ok(false);
     }
     if !ability_window(g, p, Some(f), "exile enchanted creature and its Auras", None, None)? || !live(g, m) {
@@ -504,7 +505,7 @@ pub fn protect(
     if creature
         && let Some(ch) = spell_color(g, spell)
         && let Some(c) = in_hand(g, p, BENEVOLENT)
-        && can_pay_spell(g, p, c, 1, "W", false)
+        && can_pay_cast(g, p, c, 1, "W")
         && crate::impls::bulk_white::cast_aura_on(g, p, c, m, 1, "W", Some(ch))?
     {
         return Ok(protected_from(g, m, Colors::from_letters(&ch.to_string())));
@@ -515,7 +516,7 @@ pub fn protect(
         && etgh(g, m) + 10 > n
         && !indestructible(g, m)
         && let Some(c) = in_hand(g, p, STONESKIN)
-        && can_pay_spell(g, p, c, 2, "W", false)
+        && can_pay_cast(g, p, c, 2, "W")
         && crate::impls::bulk_white::cast_aura_on(g, p, c, m, 2, "W", None)?
     {
         return Ok(etgh(g, m) > n);

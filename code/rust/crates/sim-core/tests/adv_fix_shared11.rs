@@ -139,6 +139,9 @@ fn a_eliminate_the_competition_does_not_name_an_unpayable_ward() {
     perm(&mut g, Q, "Prismari, the Inspiration");
     g.player_mut(P).life = 4;
     let t = perm(&mut g, R, "Inferno Titan");
+    // "As an additional cost ... sacrifice X creatures": a cast without two of them is not a cast (CR 601.2h)
+    perm(&mut g, P, "Llanowar Elves");
+    perm(&mut g, P, "Llanowar Elves");
     stack::settle_stack(&mut g).unwrap();
     spell(&mut g, P, "Eliminate the Competition", Ctx { x: 2, ..Ctx::default() });
     assert!(!on(&g, t), "the whole spell was lost\n{}", log(&g));

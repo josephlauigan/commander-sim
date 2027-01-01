@@ -8,6 +8,7 @@ use sim_core::engine::{cast, combat, removal, values, zones};
 use sim_core::hooks::Opt;
 use sim_core::ids::{CardId, PermId, PlayerId};
 use sim_core::state::{Ctx, DataKey, Game};
+use sim_core::testkit::parts;
 use sim_core::testkit::*;
 
 const P0: PlayerId = PlayerId(0);
@@ -39,6 +40,13 @@ fn run(g: &mut Game, p: PlayerId, o: &Opt) -> bool {
 
 fn cast_free(g: &mut Game, p: PlayerId, name: &str, ctx: Ctx) -> bool {
     let c = hand(g, p, &[name])[0];
+    cast::cast_card(g, p, c, "hand", ctx).unwrap()
+}
+
+/// a cast for the card's cost: `cast_free` with the payment recorded
+fn cast_paid(g: &mut Game, p: PlayerId, name: &str, ctx: Ctx) -> bool {
+    let c = hand(g, p, &[name])[0];
+    (g.mana_spent, g.mana_colored) = (g.db.get(c).cmc, true);
     cast::cast_card(g, p, c, "hand", ctx).unwrap()
 }
 
@@ -160,15 +168,15 @@ fn abigale_prepares_on_a_creature_spell_and_casts_heroic_stanza() {
 fn cuboid_colony_increments_when_more_mana_was_spent_than_its_power_or_toughness() {
     let mut g = tbl();
     let c = perm(&mut g, P0, "Cuboid Colony"); // 1/1
-    cast_free(&mut g, P0, "Sol Ring", Ctx::default()); // mana value 1: not more than 1
+    cast_paid(&mut g, P0, "Sol Ring", Ctx::default()); // mana value 1: not more than 1
     assert_eq!(g.perm(c).plus, 0);
-    cast_free(&mut g, P0, "Arcane Signet", Ctx::default()); // 2 > 1
+    cast_paid(&mut g, P0, "Arcane Signet", Ctx::default()); // 2 > 1
     assert_eq!(g.perm(c).plus, 1);
-    cast_free(&mut g, P0, "Arcane Signet", Ctx::default()); // 2 is not more than 2
+    cast_paid(&mut g, P0, "Arcane Signet", Ctx::default()); // 2 is not more than 2
     assert_eq!(g.perm(c).plus, 1);
-    cast_free(&mut g, P0, "Cultivate", Ctx::default()); // 3 > 2
+    cast_paid(&mut g, P0, "Cultivate", Ctx::default()); // 3 > 2
     assert_eq!(g.perm(c).plus, 2);
-    cast_free(&mut g, P1, "Cultivate", Ctx::default()); // an opponent's spell
+    cast_paid(&mut g, P1, "Cultivate", Ctx::default()); // an opponent's spell
     assert_eq!(g.perm(c).plus, 2);
 }
 
@@ -179,11 +187,11 @@ fn elemental_mascot_pumps_and_exiles_the_top_card_for_a_big_spell() {
     let m = perm(&mut g, P0, "Elemental Mascot");
     let base = values::epow(&g, m);
     set_library(&mut g, P0, &["Forest"]);
-    cast_free(&mut g, P0, "Lightning Bolt", Ctx { face: Some(P2), ..Default::default() });
+    cast_paid(&mut g, P0, "Lightning Bolt", Ctx { face: Some(P2), ..Default::default() });
     assert_eq!(values::epow(&g, m), base + 1, "+1/+0 until end of turn");
     assert!(g.player(P0).impulse_long.is_empty(), "under five mana: no exile");
     let lib = g.player(P0).library.len();
-    cast_free(&mut g, P0, "Embrace the Paradox", Ctx::default()); // mana value 5
+    cast_paid(&mut g, P0, "Embrace the Paradox", Ctx::default()); // mana value 5
     assert_eq!(values::epow(&g, m), base + 2);
     assert!(g.player(P0).impulse_long.iter().any(|x| x.0 == card(&g, "Forest")), "the exiled Forest is playable");
     assert!(g.player(P0).library.len() < lib);
@@ -233,7 +241,7 @@ fn faeburrow_elder_scales_with_colours_and_taps_for_each() {
     assert_eq!(sim_core::engine::mana::total_mana(&g, P0, false), 3 + 0);
     assert!(sim_core::engine::mana::can_pay(&g, P0, 0, "GWU", false), "one mana of each colour");
     assert!(!sim_core::engine::mana::can_pay(&g, P0, 0, "GGW", false), "but only one of each");
-    assert!(sim_core::engine::mana::pay(&mut g, P0, 0, "GWU", false).unwrap());
+    assert!(parts::pay(&mut g, P0, 0, "GWU", false).unwrap());
     assert!(g.perm(e).tapped);
 }
 
@@ -1201,7 +1209,7 @@ fn gut_shot_deals_one_damage_to_a_player_too() {
     let mut g = kraum_tbl();
     lands(&mut g, P0, "Mountain", 1, false);
     let c = hand(&mut g, P0, &["Gut Shot"])[0];
-    sim_core::engine::mana::pay(&mut g, P0, 0, "R", false).unwrap();
+    parts::pay(&mut g, P0, 0, "R", false).unwrap();
     let mut ctx = Ctx::default();
     ctx.face = Some(P1);
     assert!(cast::cast_card(&mut g, P0, c, "hand", ctx).unwrap());

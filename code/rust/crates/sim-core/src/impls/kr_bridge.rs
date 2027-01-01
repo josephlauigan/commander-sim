@@ -37,7 +37,7 @@
 
 use crate::cards::CardDb;
 use crate::engine::life::check_state;
-use crate::engine::mana::{can_pay, pay, total_mana};
+use crate::engine::mana::{can_pay, total_mana};
 use crate::engine::stack::ability_run;
 use crate::engine::tutors::{card_worth, shuffle_library};
 use crate::engine::zones::{Enter, enter, max_by, searchable};
@@ -270,7 +270,7 @@ fn bridge_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Re
     if crate::human::is_human(g, p)
         || !ready(g, p, src)
         || g.player(p).library.is_empty()
-        || !can_pay(g, p, cost(g, p, src), "", false)
+        || !crate::engine::mana::can_pay_tapping(g, p, &[src], cost(g, p, src), "")
     {
         return Ok(vec![]);
     }
@@ -297,12 +297,16 @@ pub fn bridge_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> 
     if !pick_now(g, p, src, eot).is_some_and(|(_, v)| v >= MIN_VALUE) {
         return Ok(false);
     }
-    if !pay(g, p, cost, "", false)? {
+    if !crate::engine::reserve::pay_tapping(g, p, &[src], cost, "")? {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true; // the {T} cost
     ability_run(g, p, Some(src), None, "search for a permanent card", Some(7.0), None, |g| {
         let chosen = CardId(arg as u16);
+        let perms: Vec<CardId> = searchable(g, p).into_iter().filter(|&c| g.db.get(c).perm).collect();
+        if crate::engine::zones::agent_search(g, p, &perms, 1, "search for a permanent card", false)? {
+            return Ok(());
+        }
         let pick = if searchable(g, p).contains(&chosen) && fetch_value(g, p, chosen, &context(g, p, eot, 0)) > 0.0 {
             Some(chosen)
         } else {

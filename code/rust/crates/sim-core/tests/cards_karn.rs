@@ -1,13 +1,14 @@
 //! The karn deck (impls/karn.rs): Karn, Legacy Reforged and the artifact-only mana, the Tron lands, Urza's Workshop,
 //! Mishra's Factory, The Mightstone and Weakstone. Seat 0 plays the karn deck, seat 1 the seph deck.
 
-use sim_core::engine::mana::{can_pay, mana_units, pay};
+use sim_core::engine::mana::{can_pay, mana_units};
 use sim_core::engine::turn::step_start;
 use sim_core::engine::values::{epow, etgh};
 use sim_core::hooks::{Call, Event};
 use sim_core::ids::PlayerId;
 use sim_core::impls::karn;
 use sim_core::state::Game;
+use sim_core::testkit::parts::pay;
 use sim_core::testkit::*;
 
 const P0: PlayerId = PlayerId(0);

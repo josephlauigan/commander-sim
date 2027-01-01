@@ -70,8 +70,8 @@ fn card_of(g: &Game, i: usize) -> Option<CardId> {
 
 /// the mana p needs for card c as cost_of reads it, plus `x` more generic
 fn affordable(g: &Game, p: PlayerId, c: CardId, x: u32) -> bool {
-    let (gn, pips) = cost_of_x(g, p, c, x as i32); // the X is part of the generic cost: a reducer applies to it
-    can_pay_price(g, p, c, gn, &pips, false)
+    let cost = cost_of_x(g, p, c, x as i32); // the X is part of the generic cost: a reducer applies to it
+    can_pay_price(g, p, c, &cost, false)
 }
 
 // ================================================================== the ability
@@ -89,6 +89,7 @@ fn unpack(arg: i64) -> (usize, u32) {
 /// returns what the copy is cast with: (card, target, X).
 fn plan_for(g: &Game, p: PlayerId, i: usize, extra: u32) -> Option<(CardId, Option<PermId>, u32)> {
     let c = card_of(g, i)?;
+
     match i {
         TERROR | DISENCHANT => {
             let t = PermId(extra);
@@ -157,7 +158,8 @@ pub fn cast_copy_at(
     face: Option<PlayerId>,
     x: u32,
 ) -> Res<bool> {
-    if g.over || !g.player(p).alive || !castable(g, p, c, "copy") {
+    // (the copy is cast as the ability resolves: not past an opponent's Teferi, Time Raveler)
+    if g.over || !g.player(p).alive || !crate::impls::line_check::instant_speed_ok(g, p) || !castable(g, p, c, "copy") {
         return Ok(false);
     }
     if target.is_some_and(|t| !g.perm(t).on_bf) {
@@ -205,8 +207,8 @@ fn lotus_enables(g: &Game, p: PlayerId) -> bool {
     let pl = g.player(p);
     let cands = pl.hand.iter().copied().filter(|&c| !g.db.get(c).land).chain(pl.cmds_in_zone());
     cands.into_iter().any(|c| {
-        let (gn, pips) = cost_of(g, p, c);
-        let need = gn + pips.chars().count() as u32;
+        let cost = cost_of(g, p, c);
+        let need = cost.total();
         need > have && need <= have + 3 && castable(g, p, c, "hand")
     })
 }
@@ -214,7 +216,7 @@ fn lotus_enables(g: &Game, p: PlayerId) -> bool {
 /// The AI's use of Garth. `post` None is the end-of-turn window (instants only); a main phase also gets the sorcery-
 /// speed names. Only a copy that can be cast now and is worth casting is offered, so Garth is never tapped for nothing.
 fn options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    if !can_tap(g, src) || crate::human::is_human(g, p) {
+    if !can_tap(g, src) || crate::human::is_human(g, p) || !crate::impls::line_check::instant_speed_ok(g, p) {
         return Ok(vec![]);
     }
     let sorcery_ok = post.is_some() && g.stack.is_empty();
@@ -281,6 +283,14 @@ fn options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<O
             _ => {}
         }
     }
+    // (as `garth_go` asks: the copy is paid for, taxes included)
+    out.retain(|o| match o.act {
+        Some(Action::Ability { arg, .. }) => {
+            let (i, extra) = unpack(arg);
+            plan_for(g, p, i, extra).is_some()
+        }
+        _ => true,
+    });
     Ok(out)
 }
 

@@ -20,11 +20,12 @@
 //! Photography or Mockingbird copying Scion as Prismari (a lasting storm engine), and Prismari with Breach and Dark
 //! Ritual alone (no blue for the next Brain Freeze).
 
-use super::combos::{Combo, QUIET, Ready, Step, StepKind, no_keys, no_src};
+use super::combos::{Combo, QUIET, Ready, Step, StepKind, no_keys, no_src, spell_bill};
 use super::t6_combos_godo::{bf, in_hand, in_lib, ok_ready};
 use super::t6_scion::{PRISMARI, SCION, activate, prismari_on, scion_of};
 use crate::engine::cast::{cast_card, castable};
 use crate::engine::mana::{can_pay, can_pay_price, cost_of, pay_price};
+use crate::engine::reserve::{self, Later};
 use crate::flow::Res;
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::impls::line_check as check;
@@ -73,11 +74,11 @@ fn cast_from_hand(g: &mut Game, p: PlayerId, name: &str, ctx: Ctx) -> Res<bool> 
     if !castable(g, p, c, "hand") {
         return Ok(false);
     }
-    let (gn, pips) = cost_of(g, p, c);
-    if !can_pay_price(g, p, c, gn, &pips, false) {
+    let cost = cost_of(g, p, c);
+    if !can_pay_price(g, p, c, &cost, false) {
         return Ok(false);
     }
-    let pay = |h: &mut Game| pay_price(h, p, c, gn, &pips, false);
+    let pay = |h: &mut Game| pay_price(h, p, c, &cost, false).map(|paid| paid.ok());
     Ok(crate::engine::cast::cast_held(g, p, c, "hand", "hand", ctx, pay)?.resolved())
 }
 
@@ -88,13 +89,13 @@ fn escape(g: &mut Game, p: PlayerId, name: &str, ctx: Ctx) -> Res<bool> {
     if bf(g, p, BREACH).is_none() || !castable(g, p, c, "gy") {
         return Ok(false);
     }
-    let (gn, pips) = cost_of(g, p, c);
+    let cost = cost_of(g, p, c);
     let mut others: Vec<CardId> = g.player(p).gy.iter().copied().filter(|&x| x != c).collect();
     others.sort_by_key(|&x| LINE.contains(&cname(g, x)));
-    if others.len() < 3 || !can_pay_price(g, p, c, gn, &pips, false) {
+    if others.len() < 3 || !can_pay_price(g, p, c, &cost, false) {
         return Ok(false);
     }
-    if !pay_price(g, p, c, gn, &pips, false)? {
+    if !pay_price(g, p, c, &cost, false)?.ok() {
         return Ok(false);
     }
     for &x in others.iter().take(3) {
@@ -182,9 +183,14 @@ fn table_loop(g: &mut Game, p: PlayerId) -> Res<bool> {
             return Ok(g.over);
         }
         if !can_pay(g, p, 6, "", false) {
-            mana_round(g, p)?; // more mana first, only when it runs low: its draws and escapes eat the library and fuel
+            // more mana first, only when it runs low: its draws and escapes eat the library and fuel. The next Brain
+            // Freeze stays payable
+            let rest = next_cast(g, p, BRAIN_FREEZE);
+            reserve::keeping(g, p, rest, |g| mana_round(g, p))?;
         }
-        if !freeze(g, p)? {
+        // (and the Manamorphose after it: its {R/G} is not spent on Brain Freeze's {1})
+        let rest = next_cast(g, p, MANAMORPHOSE);
+        if !reserve::keeping(g, p, rest, |g| freeze(g, p))? {
             let libs: Vec<usize> = g.opps(p).map(|q| g.player(q).library.len()).collect();
             crate::glog!(
                 g,
@@ -206,12 +212,13 @@ fn table_finish(g: &mut Game, p: PlayerId) -> Res {
 }
 
 const fn step(label: &'static str, kind: StepKind, run: fn(&mut Game, PlayerId) -> Res<bool>) -> Step {
-    Step { label, kind, src: no_src, pay: (0, ""), run, keys: no_keys }
+    Step { label, kind, src: no_src, pay: (0, ""), run, keys: no_keys, bill: crate::impls::combos::no_bill }
 }
 
 const PRISMARI_STEPS: [Step; 6] = [
-    step("Scion's {2}: Prismari into the graveyard, Scion becomes a copy of it", StepKind::Engine, become_prismari),
-    step("cast Underworld Breach", StepKind::Spell, cast_breach),
+    step("Scion's {2}: Prismari into the graveyard, Scion becomes a copy of it", StepKind::Engine, become_prismari)
+        .billed(bill_prismari),
+    step("cast Underworld Breach", StepKind::Spell, cast_breach).billed(bill_breach),
     Step {
         label: "Underworld Breach stays in play",
         kind: StepKind::Permanent,
@@ -219,10 +226,12 @@ const PRISMARI_STEPS: [Step; 6] = [
         pay: (0, ""),
         run: super::combos::done,
         keys: breach_keys,
+        bill: crate::impls::combos::no_bill,
     },
-    step("cast Manamorphose (storm copies make the mana)", StepKind::Spell, first_manamorphose),
+    step("cast Manamorphose (storm copies make the mana)", StepKind::Spell, first_manamorphose).billed(bill_morphose),
     step("Brain Freeze with two storm triggers, at yourself for fuel", StepKind::Spell, freeze),
-    step("escape Manamorphose and Brain Freeze until every opponent's library is empty", StepKind::Spell, table_loop),
+    step("escape Manamorphose and Brain Freeze until every opponent's library is empty", StepKind::Spell, table_loop)
+        .billed(bill_loop),
 ];
 
 /// ready: a Prismari (or Scion with Prismari in the library), Breach out or castable, Manamorphose and Brain Freeze
@@ -255,13 +264,13 @@ fn ready_prismari(g: &Game, p: PlayerId) -> Ready {
         // (Brain Freeze mills its caster for the escapes' fuel: a margin, kept only while an empty library loses)
         return no();
     }
-    let (mg, mp) = cost_of(g, p, mm);
-    let mut gn = mg + if act { 2 } else { 0 };
-    let mut pips = mp;
+    let mg_cost = cost_of(g, p, mm);
+    let mut gn = mg_cost.generic() + if act { 2 } else { 0 };
+    let mut pips = mg_cost.pips().to_string();
     if let Some(b) = breach_hand.filter(|_| !breach_out) {
-        let (bg, bp) = cost_of(g, p, b);
-        gn += bg;
-        pips.push_str(&bp);
+        let bg_cost = cost_of(g, p, b);
+        gn += bg_cost.generic();
+        pips.push_str(bg_cost.pips());
     }
     if !can_pay(g, p, gn, &pips, false) || !loop_reaches(g, p, act) {
         return no();
@@ -298,3 +307,27 @@ pub static COMBOS: [Combo; 1] = [Combo {
     takes: Some(check::milled),
     steps: &PRISMARI_STEPS,
 }];
+
+/// the cost of the loop's next cast of `name`, from the hand or the graveyard
+fn next_cast(g: &Game, p: PlayerId, name: &str) -> Vec<Later> {
+    let c = in_hand(g, p, name).or_else(|| in_gy(g, p, name));
+    c.map(|c| Later::spell(c, &cost_of(g, p, c))).into_iter().collect()
+}
+
+// what each step will pay (`Step::bill`)
+fn bill_prismari(g: &Game, p: PlayerId) -> Vec<Later> {
+    if prismari_on(g, p) { vec![] } else { vec![Later::ability(2, "")] }
+}
+
+fn bill_breach(g: &Game, p: PlayerId) -> Vec<Later> {
+    spell_bill(g, p, in_hand(g, p, BREACH).filter(|_| bf(g, p, BREACH).is_none()))
+}
+
+fn bill_morphose(g: &Game, p: PlayerId) -> Vec<Later> {
+    spell_bill(g, p, in_hand(g, p, MANAMORPHOSE))
+}
+
+/// the loop opens with a Brain Freeze
+fn bill_loop(g: &Game, p: PlayerId) -> Vec<Later> {
+    next_cast(g, p, BRAIN_FREEZE)
+}

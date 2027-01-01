@@ -128,16 +128,6 @@ pub fn godo_fetch(g: &mut Game, o: PlayerId) -> Res {
         None => is_equipment_card(g, c),
     };
     let got = super::t1::tutor_named(g, o, &pred, 1, "battlefield", "Godo, Bandit Warlord")?;
-    if human_of(g, o).is_some() {
-        // the human's pick may still be in the library list
-        for &c in &got {
-            let lib = &mut g.player_mut(o).library;
-            if let Some(i) = lib.iter().position(|&x| x == c) {
-                lib.remove(i);
-            }
-        }
-        crate::engine::tutors::shuffle_only(g, o); // `tutor_named` was the search
-    }
     for c in got {
         crate::glog!(g, "    Godo puts {} onto the battlefield", g.db.get(c).name);
         enter(g, o, c, Enter { sick: false, ..Enter::default() })?;
@@ -398,7 +388,6 @@ fn engineer_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
         g.player_mut(o).gy.push(c);
         crate::glog!(g, "    Goblin Engineer puts {} into the graveyard", g.db.get(c).name);
     }
-    crate::engine::tutors::shuffle_only(g, o); // `tutor_named` was the search
     Ok(())
 }
 
@@ -408,7 +397,7 @@ fn engineer_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> 
         || owner(g, src) != p
         || g.perm(src).tapped
         || g.perm(src).sick
-        || !can_pay(g, p, 0, "R", false)
+        || !crate::engine::mana::can_pay_tapping(g, p, &[src], 0, "R")
         || swap_plan(g, p, Some(3)).is_none()
     {
         return Ok(vec![]);
@@ -424,7 +413,11 @@ fn engineer_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
     if !can_pay(g, p, 0, "R", false) {
         return Ok(false);
     }
-    if !pay(g, p, 0, "R", false)? {
+    let taps = crate::engine::reserve::Held { perms: vec![src], ..Default::default() }; // {T}: the Engineer pays none of it
+    let paid = crate::engine::reserve::holding(g, p, taps, |g| -> Res<bool> {
+        Ok(crate::engine::reserve::pay_sparing(g, p, 0, "R", &[s])? || pay(g, p, 0, "R", false)?.ok())
+    })?;
+    if !paid {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;
@@ -754,10 +747,10 @@ fn extra_turn_prio(g: &Game, p: PlayerId, c: CardId) -> i32 {
     } else {
         pl.hand.iter().copied().find(|&h| &*g.db.get(h).name == "Godo, Bandit Warlord").unwrap()
     };
-    let (gn, pips) = crate::engine::mana::cost_of(g, p, godo_card);
-    let need = gn + pips.len() as u32 + 2; // Godo and an equip
+    let cost = crate::engine::mana::cost_of(g, p, godo_card);
+    let need = cost.total() + 2; // Godo and an equip
     let fortune = crate::engine::mana::cost_of(g, p, c);
-    let now = crate::engine::mana::total_mana(g, p, false).saturating_sub(fortune.0 + fortune.1.len() as u32);
+    let now = crate::engine::mana::total_mana(g, p, false).saturating_sub(fortune.total());
     let tapped = pl.lands.iter().filter(|&&l| g.perm(l).tapped).count() as u32
         // (an artifact land is already among the tapped lands)
         + artifact_perms(g, p).filter(|&m| g.perm(m).tapped && !pl.lands.contains(&m)).count() as u32;

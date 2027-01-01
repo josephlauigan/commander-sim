@@ -39,6 +39,8 @@ pub enum DataKey {
     Age,
     Alliance,
     Anim,
+    /// Hazezon Tamar's resolved entry triggers, waiting for each controller's next upkeep.
+    HazezonUpkeep,
     /// a land Badgermole Cub earthbent: it returns tapped when it dies or is exiled
     Earthbent,
     Artifact,
@@ -92,6 +94,9 @@ pub enum DataKey {
     /// the next end step is put on the stack by `turn::end_step` with the beginning-of-end-step triggers
     /// (`TrigAct::WarpExile`, `generic_paths::warp_exile`), whatever the permanent can do by then
     WarpExile,
+    /// a token to be exiled at the beginning of the next end step (Manaform Hellkite's Dragon): the player who controls
+    /// the delayed trigger (`Val::Player`); captured as that step begins (`turn::end_step`)
+    EndExile,
     /// The player a phased-out permanent phased out under (`Val::Player`): it phases in at that player's untap step
     /// wherever it is by then (a Silumgar steal that ended, any change of control while phased out; see
     /// `control::note_phase_holder`). Every site that phases a permanent in or takes it off the battlefield must clear it.
@@ -734,8 +739,11 @@ pub struct Player {
     pub speed_rose: Option<TurnStamp>,
     /// emblems from planeswalker ultimates ('tamiyo', 'nissa' ...)
     pub emblems: Vec<Sym>,
-    /// cards taken with Opposition Agent (castable with mana of any type)
+    /// cards taken with Opposition Agent and the like (castable with mana as though of any colour)
     pub agent_ids: Vec<CardId>,
+    /// cards mana of any TYPE may be spent on (a {C} too): those of `agent_ids` taken by Gonti, Hostage Taker and the
+    /// like, and those Bloodsoaked Insight lets p play (`impulse_long`)
+    pub any_type_ids: Vec<CardId>,
     /// --- card-models-2: cards taken with Mnemonic Betrayal: at the next end step those not cast go back to their
     /// owners' graveyards (`t6_blue::betrayal_return`)
     pub betrayed: Vec<CardId>,
@@ -850,6 +858,9 @@ pub struct Player {
     /// --- ai-fix: B: the cards p put on top of its library itself (Vampiric Tutor, Imperial Seal, Mystical Tutor,
     /// Enlightened Tutor), top last: p knows them until the library is shuffled or they are drawn (`tutors::known_top`)
     pub known_top: Vec<CardId>,
+    /// the cards p's last scries kept on top, which p knows until the library is shuffled (a line's trial leaves them in
+    /// place; the AI's choices read `known_top` alone)
+    pub scried: Vec<CardId>,
     /// --- phase4-rules: the cards a tutor of this player's found, with the turn number (`ai::rules::mark_tutored`;
     /// empty while `AI_RULES` has the tutored guard off; it is on by default)
     pub tutored: Vec<(CardId, u32)>,
@@ -970,6 +981,24 @@ pub struct Player {
 }
 
 impl Player {
+    /// p's scry kept these cards on top: each is noted once
+    pub fn saw(&mut self, cards: impl IntoIterator<Item = CardId>) {
+        for c in cards {
+            if !self.scried.contains(&c) {
+                self.scried.push(c);
+            }
+        }
+    }
+
+    /// the permission to cast a card taken from another player ends (it was cast, or went back): "mana of any type"
+    /// goes with it, unless an exiled card of the same name still says so (`impulse_long`)
+    pub fn end_taken(&mut self, c: CardId) {
+        self.agent_ids.retain(|&x| x != c);
+        if !self.impulse_long.iter().any(|x| x.0 == c) {
+            self.any_type_ids.retain(|&x| x != c);
+        }
+    }
+
     /// Treasures that can make mana now
     pub fn live_treasures(&self) -> u32 {
         self.treasures.saturating_sub(self.tapped_treasures)
@@ -1059,6 +1088,7 @@ impl Player {
             speed_rose: None,
             emblems: vec![],
             agent_ids: vec![],
+            any_type_ids: vec![],
             betrayed: vec![],
             left_turn: None,
             gy_left: None,
@@ -1111,9 +1141,10 @@ impl Player {
             may_draws: 0,
             to_top: false,
             known_top: vec![], // --- ai-fix: B
-            tutored: vec![],   // --- phase4-rules
-            plan_tutor: None,  // --- ai-planner
-            plan_x: None,      // --- t6-xtutor
+            scried: vec![],
+            tutored: vec![],  // --- phase4-rules
+            plan_tutor: None, // --- ai-planner
+            plan_x: None,     // --- t6-xtutor
             last_turn_end: 0,
             gy_start: vec![],
             chasm_age: 0,
@@ -1285,6 +1316,18 @@ impl PartialEq for AimRule {
 /// A spell's targets and choices (Python's `ctx` dict). Fields are added as the code that sets them is ported.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Ctx {
+    /// the costs beside the mana (a sacrifice, a discard) are paid: `cast_card` pays those of a cast that did not
+    pub extra_paid: bool,
+    /// what the caster gives for those costs, where the card code that scored or planned the play names it: permanents to
+    /// sacrifice and the card to discard. The payer (`engine::cast`) takes a named one the cost allows, each once; with
+    /// none it chooses for the AI. A person is always asked
+    pub gives_perms: Vec<PermId>,
+    pub gives_card: Option<CardId>,
+    /// Mana paid by the shared additional-cost path, retained separately while nonmana payments fire triggers.
+    pub additional_mana: (u32, bool),
+    /// the graveyard cards delve exiles for this cast, counted as its cost was paid (a tax that counts this spell, Damping
+    /// Sphere's, is one higher by the time it resolves)
+    pub delved: Option<u32>,
     /// the permanent it targets
     pub target: Option<PermId>,
     /// the player it targets (burn to the face)
@@ -1349,6 +1392,9 @@ pub struct Ctx {
     pub mana_spent: u32,
     /// some of that mana was coloured (Void Mirror, Vibrance)
     pub mana_colored: bool,
+    /// the spell's mana value on the stack where it is not the printed card's plus `x` for each {X}: a face-down spell
+    /// (0), an adventure or another face, X mana that is not a whole X for each symbol. Read it with `cast::stack_mv`.
+    pub mv: Option<u32>,
     /// a person's extra choices at cast time (human/specs.rs): more permanent targets (Comet Storm's kicks), more
     /// player targets, and graveyard cards (Victimize, Helping Hand, Rewrite Regrets). Empty for the AI.
     pub perms: Vec<PermId>,
@@ -1513,7 +1559,8 @@ pub(crate) fn same_for_trial(a: &Game, b: &Game) -> bool {
         release_attack, animated, karn_anim, combo_spell, exile_intent, gifts_intent, plan_for, lattice_lock, coat,
         lineage, hybrid_paid, leyline_deck, monument_deck, deaths_turn, zur_due, resto_target, eot_returns, jailed,
         t0c, t12lp, stack, trig_queue, perms, players, token_loans, left_game, batch_left, lands_kept_out, drain_loop,
-        step_fired, targeting, window_passed, loop_wants, loop_blue, loop_groups, unblocked, held_triggers;
+        step_fired, targeting, window_passed, loop_wants, loop_blue, loop_groups, unblocked, held_triggers,
+        held, later, pool_colored, entering_spent, entering_colored, cur_paid, spree_paid, priority_of, line_trial;
         not:
         db, settings, registry, log, audit, probe_audit, humans, link, search_tape, reserve_memo, coat_cache, work,
         work_cap, trials, search_n, search_work,
@@ -1583,6 +1630,12 @@ pub struct Game {
     /// permanents the AI keeps out of its mana payment for now (a combo piece that must stay untapped: Ioreth in
     /// the Sisay DDR line); set around a step and restored after it
     pub keep_untapped: Vec<PermId>,
+    /// what the AI's mana leaves alone while it pays for a cast whose other cost takes it, one entry per player
+    /// (`engine::reserve::holding`)
+    pub held: Vec<(PlayerId, crate::engine::reserve::Held)>,
+    /// the costs of a plan still to be paid, one entry per player with a plan (`engine::reserve`): every payment that
+    /// player makes keeps them payable where it can
+    pub later: Vec<(PlayerId, Vec<crate::engine::reserve::Later>)>,
     /// the coloured pips the source being tapped paid for (read by on-tap card code): Python's `TAP_COLS`
     pub tap_cols: Colors,
     /// triggered abilities of a permanent that entered as it was cast see it was cast (Python's `last_cast_etb`)
@@ -1637,8 +1690,17 @@ pub struct Game {
     /// mana spent and whether any was coloured, since the last payment began; the spell cast with it takes it (`Ctx::mana_spent`)
     pub mana_spent: u32,
     pub mana_colored: bool,
+    /// did the last payment from a person's pool use coloured mana (`cast::take_mana_record`)
+    pub pool_colored: bool,
     /// an alternative cost is being paid: its several payments add up instead of restarting the record
     pub spent_keep: bool,
+    /// the mana spent to cast the permanent spell that is entering (what was paid: Wildgrowth Archaic, Satoru,
+    /// Freestrider; Chalice reads `DataKey::CastX`)
+    pub entering_spent: u32,
+    /// and whether any of it was coloured (converge)
+    pub entering_colored: bool,
+    /// the record of a cast made by card code, while its cast triggers happen (`cast::spent_record`)
+    pub cur_paid: Option<(CardId, u32, bool)>,
     /// (an AI seat) the X an {X}{X} permanent's payment was priced at, for a cast whose card code did not record it
     pub priced_x: Option<(CardId, i32)>,
     /// permanents entered, numbered in order (born)
@@ -1816,6 +1878,8 @@ pub struct Game {
     pub unc_cast: Option<(CardId, TurnStamp)>,
     /// a creature spell Arena of Glory's mana paid for, which gains haste: (card, turn)
     pub haste_cast: Option<(CardId, TurnStamp)>,
+    /// the counterspell being cast was paid with its second spree mode (Phantom Interference's Spirit)
+    pub spree_paid: bool,
     /// practice mode: a person's Mystic Confluence modes, set as it is cast and used as it resolves: (counter modes,
     /// creatures to return, cards to draw) (`human::confluence`)
     pub confluence: Option<(u32, Vec<PermId>, u32)>,
@@ -1851,6 +1915,8 @@ pub struct Game {
     pub held_triggers: Vec<crate::hooks::Trigger>,
     /// > 0 while a spell or effect is resolving: its triggers wait until it's done
     pub resolving: u32,
+    /// the player who holds priority to respond (a stack item, or a step that is not a main phase), while they do
+    pub priority_of: Option<PlayerId>,
     /// engine steps taken, and allowed (Python's `work`, `work_cap`; see `tick`)
     pub work: u64,
     pub work_cap: u64,
@@ -1944,6 +2010,8 @@ pub struct Game {
     /// --- ai-planner: a line planner's copy of the game, played for this player: nobody else takes priority (the
     /// planner reads the table through `go_ok`, as the real game does, and never through the opponents' hidden hands)
     pub plan_for: Option<PlayerId>,
+    /// the line being tried on this copy of the game, to see that it can be paid for to its end (`combos::playable`)
+    pub line_trial: Option<&'static str>,
     /// Karn, the Great Creator + Mycosynth Lattice: the player whose lock is on
     pub lattice_lock: Option<PlayerId>,
     /// Coat of Arms has entered (partials.coat_bonus applies)
@@ -2058,6 +2126,8 @@ impl Game {
             paying_ability: None,
             gy_now: None,
             keep_untapped: vec![],
+            held: vec![],
+            later: vec![],
             tap_cols: Colors::NONE,
             last_cast_etb: false,
             skip_etb: false,
@@ -2084,8 +2154,12 @@ impl Game {
             cast_treasure: None,
             mana_spent: 0,
             mana_colored: false,
+            pool_colored: false,
             spent_keep: false,
+            entering_spent: 0,
             priced_x: None,
+            entering_colored: false,
+            cur_paid: None,
             enter_no: 0,
             entered: vec![],
             in_combat: vec![],
@@ -2164,6 +2238,7 @@ impl Game {
             bounced_spell: false,
             unc_cast: None,
             haste_cast: None,
+            spree_paid: false,
             confluence: None,
             person_modes: None,
             copy_pass: Vec::new(),
@@ -2178,6 +2253,7 @@ impl Game {
             trig_queue: vec![],
             held_triggers: vec![],
             resolving: 0,
+            priority_of: None,
             work: 0,
             work_cap,
             board_cap: None,
@@ -2215,6 +2291,7 @@ impl Game {
             damage_batch: None,
             t6_going: None,
             plan_for: None, // --- ai-planner
+            line_trial: None,
             lattice_lock: None,
             coat: false,
             lineage: false,

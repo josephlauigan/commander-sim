@@ -2,11 +2,12 @@
 //! Braingeyser, Terror, Shivan Dragon, Regrowth, and Black Lotus. Create a copy of the card with the chosen name. You
 //! may cast the copy. (You still pay its costs.)"
 
-use sim_core::engine::mana::{cost_of, pay, total_mana};
+use sim_core::engine::mana::{cost_of, total_mana};
 use sim_core::hooks::{Action, Opt};
 use sim_core::ids::{CardId, PermId, PlayerId};
 use sim_core::impls::garth::{self as gar, NAMES};
 use sim_core::state::{DataKey, Game, Val};
+use sim_core::testkit::parts::pay;
 use sim_core::testkit::*;
 
 const P0: PlayerId = PlayerId(0);

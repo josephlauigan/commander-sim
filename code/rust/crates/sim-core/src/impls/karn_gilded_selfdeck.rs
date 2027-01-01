@@ -29,8 +29,9 @@
 //!   answer with cards the AI cannot see is the real cast's risk, not the preflight's question. The AI's own library is
 //!   left as it is (Pact's duplicate check reads it).
 //!
-//! The table's answer: with a live outlet both exile spells are win spells (`spell_imp`, 9, read from the board only), and
-//! Brainstorm and Visions of Beyond are with an empty library, so the AI opponents' counter decisions get their window.
+//! The table's answer: with a live outlet both exile spells are win spells (`spell_imp`: 9, or 8 while a Maniac's
+//! draw waits; read from the board only), and Brainstorm and Visions of Beyond are with an empty library, so the AI
+//! opponents' counter decisions get their window.
 //!
 //! I chose the draw spell in the same main phase over casting the exile spell in the upkeep: the whole line runs in one
 //! priority passage of the AI's own turn, every card is checked at the moment it is cast, and the table gets one answer
@@ -52,10 +53,12 @@
 //! opponent's response to the draw spell that removes the outlet leaves the AI to draw from an empty library, as at the
 //! table (the AI casts no protection for the line).
 
+use crate::ai::prereq;
 use crate::cards::CardDb;
 use crate::engine::cast::castable;
-use crate::engine::mana::{Source, can_pay_price, can_plan, cost_of, mana_units, pay_price, units_after_cast};
+use crate::engine::mana::{can_pay_spell, cost_of};
 use crate::engine::repl;
+use crate::engine::reserve::{self, Later};
 use crate::engine::tutors::card_worth;
 use crate::engine::values::hand_proper;
 use crate::flow::Res;
@@ -182,8 +185,8 @@ struct Plan {
 }
 
 fn cost_key(g: &Game, p: PlayerId, c: CardId) -> usize {
-    let (gn, pips) = cost_of(g, p, c);
-    gn as usize + pips.chars().count()
+    let cost = cost_of(g, p, c);
+    cost.generic() as usize + cost.pips().chars().count()
 }
 
 /// the conditions that need no card: the AI's own main phase with an empty stack, a live outlet, a library to exile, and an
@@ -259,91 +262,38 @@ fn jace_plus(g: &mut Game, m: PermId, p: PlayerId) -> Res<bool> {
     Ok(false)
 }
 
-/// the permanents to keep untapped while `first` is paid so that `second` can be paid afterwards (the engine pays the generic
-/// part of a cost with whichever source it ranks first, which can be the only source of the next spell's colour). Empty when
-/// the natural payment leaves `second` payable, None when no reservation does. Only the colour of `second` needs protecting
-/// (generic mana is the same from any source), so only sets of as many sources as it has coloured pips are tried (one source
-/// for Brainstorm and Visions of Beyond: n sets for n sources), and a set is good when `first` can be paid from the rest and
-/// `second` then from the set together with what `first` leaves: the way `cast_spell` pays. Only lands and permanents can be
-/// held back. The cases this does not model (mana restricted to a spell type, a source that makes more than it is asked for,
-/// a per-spell tax that changes the price of `second` once `first` is cast) decline the line: the dry run, which pays for real,
-/// is the authority.
-fn hold_back(g: &Game, p: PlayerId, first: CardId, second: CardId) -> Option<Vec<PermId>> {
-    let units = mana_units(g, p, false);
-    let (g2, p2) = cost_of(g, p, second);
-    if units_after_cast(g, p, first, &units).is_some_and(|left| can_plan(g, &left, g2, &p2)) {
-        return Some(vec![]);
-    }
-    let held: Vec<usize> =
-        (0..units.len()).filter(|&i| matches!(units[i].src, Source::Land(_) | Source::Perm(_))).collect();
-    let mut sets: Vec<Vec<usize>> = vec![vec![]]; // lists of places in `held`, increasing
-    for _ in 0..p2.chars().count() {
-        let mut next = vec![];
-        for set in &sets {
-            let from = set.last().map_or(0, |&k| k + 1);
-            next.extend((from..held.len()).map(|k| set.iter().copied().chain([k]).collect::<Vec<usize>>()));
-        }
-        for set in &next {
-            let chosen: Vec<usize> = set.iter().map(|&k| held[k]).collect();
-            let rest: Vec<_> = units.iter().enumerate().filter(|(i, _)| !chosen.contains(i)).map(|(_, u)| *u).collect();
-            let Some(left) = units_after_cast(g, p, first, &rest) else { continue };
-            let mut for_second: Vec<_> = chosen.iter().map(|&i| units[i]).collect();
-            for_second.extend(left);
-            if can_plan(g, &for_second, g2, &p2) {
-                return Some(
-                    chosen
-                        .iter()
-                        .filter_map(|&i| match units[i].src {
-                            Source::Land(m) | Source::Perm(m) => Some(m),
-                            _ => None,
-                        })
-                        .collect(),
-                );
-            }
-        }
-        sets = next;
-    }
-    None
-}
-
-/// pay for and cast a spell of the line from the hand, the permanents in `keep` left untapped for the next one; false if it
-/// cannot be paid or cast now, or was countered
-fn cast_spell(g: &mut Game, p: PlayerId, c: CardId, keep: &[PermId]) -> Res<bool> {
+/// pay for and cast a spell of the line from the hand, `rest` left payable after it (`reserve`); false if it cannot be
+/// paid or cast now, or was countered
+fn cast_spell(g: &mut Game, p: PlayerId, c: CardId, rest: &[Later]) -> Res<bool> {
     if !hand_proper(g, p).contains(&c) || !castable(g, p, c, "hand") {
         return Ok(false);
     }
-    let (gn, pips) = cost_of(g, p, c);
-    if !can_pay_price(g, p, c, gn, &pips, false) {
+    let cost = cost_of(g, p, c);
+    if !can_pay_spell(g, p, c, &cost, false) {
         return Ok(false);
     }
-    let pay = |h: &mut Game| {
-        for &m in keep {
-            h.perm_mut(m).tapped = true; // out of reach of the payment
-        }
-        let paid = pay_price(h, p, c, gn, &pips, false);
-        for &m in keep {
-            h.perm_mut(m).tapped = false;
-        }
-        paid
-    };
-    Ok(crate::engine::cast::cast_held(g, p, c, "hand", "hand", Ctx::default(), pay)?.resolved())
+    // paid as it is cast, leaving `rest` payable (`reserve`)
+    let now = Later::spell(c, &cost);
+    let pay = |h: &mut Game| Ok(reserve::pay_part(h, p, &now, rest)?.ok());
+    let r = reserve::keeping(g, p, rest.to_vec(), |g| {
+        crate::engine::cast::cast_held(g, p, c, "hand", "hand", Ctx::default(), pay)
+    })?;
+    Ok(r.resolved())
 }
 
 /// play the line: the exile spell (its effect is the spell's own resolution, `resolve_exile_spell`, also for a copy of it),
 /// then the draw if the library is empty with the outlet still out. True when something happened (the turn's state
 /// changed); the winner is read from the game. Each spell goes through the normal counter window.
 fn run_line(g: &mut Game, p: PlayerId, plan: Plan) -> Res<bool> {
-    let keep = match plan.draw {
-        Draw::Spell(d) => match hold_back(g, p, plan.exiler, d) {
-            Some(keep) => keep,
-            None => return Ok(false), // the mana pays for one of the two spells only
-        },
+    // (the draw spell's mana is left payable; nothing is cast when it pays for one of the two spells only)
+    let rest = match plan.draw {
+        Draw::Spell(d) => vec![Later::spell(d, &cost_of(g, p, d))],
         Draw::Jace(_) => vec![],
     };
     // the intent of the resolution hook, for the cast of the exile spell only (and so for a copy of it and a rebuilt stack
     // made inside it): restored on every way out of the cast
     let prev = g.exile_intent.replace((p, plan.exiler));
-    let cast = cast_spell(g, p, plan.exiler, &keep);
+    let cast = cast_spell(g, p, plan.exiler, &rest);
     g.exile_intent = prev;
     let cast = cast?;
     if !cast && hand_proper(g, p).contains(&plan.exiler) {
@@ -469,15 +419,28 @@ fn resolve_exile_spell(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<S
 }
 
 /// how much the table wants to counter Demonic Consultation or Tainted Pact (`spell_imp`): with a live outlet its caster's next
-/// draw wins (a win spell: 9), else nothing, as before the spells had a resolution. Only public state is read: the battlefield
+/// draw wins (a win spell: 9; with a Laboratory Maniac, as `prereq::draw_win` says when that draw can come), else
+/// nothing, as before the spells had a resolution. Nothing when they can't win. Only public state is read
 fn exile_imp(g: &Game, p: PlayerId, _c: CardId) -> f64 {
-    if super::library_out::outlet_live(g, p) { WIN_IMP } else { 0.0 }
+    if !prereq::may_win(g, p) {
+        0.0
+    } else if g.player(p).lib_win_pending > 0 || super::library_out::doom_ready(g, p).is_some() {
+        WIN_IMP
+    } else if repl::labman(g, p) {
+        prereq::draw_win(g, p)
+    } else {
+        0.0
+    }
 }
 
 /// the same for Brainstorm and Visions of Beyond (`spell_imp`): with a live outlet and an empty library the draw wins; else the
-/// generic 4.0 that a hand-written draw spell has (`pool::spell_importance_generic`)
-fn draw_imp(g: &Game, p: PlayerId, _c: CardId) -> f64 {
-    if repl::labman(g, p) && g.player(p).library.is_empty() { WIN_IMP } else { 4.0 }
+/// generic 4.0 that a hand-written draw spell has
+fn draw_imp(g: &Game, p: PlayerId, c: CardId) -> f64 {
+    let wins = prereq::may_win(g, p)
+        && repl::labman(g, p)
+        && g.player(p).library.is_empty()
+        && prereq::draw_cap(g, p, prereq::draws_of(g, c)) > 0;
+    if wins { WIN_IMP } else { 4.0 }
 }
 
 pub fn register(r: &mut Registry, db: &CardDb) -> Result<(), String> {

@@ -336,7 +336,8 @@ fn a_fused_wear_tear_is_paid_in_full_as_it_is_cast() {
     });
     hand(&mut g, P0, &["Counterspell"]);
     lands(&mut g, P0, "Island", 2, false);
-    person(&mut g, P1, &["Sol Ring", "Phyrexian Arena"]);
+    // (split.rs asks which half, or both fused, before the targets)
+    person(&mut g, P1, &["fused", "Sol Ring", "Phyrexian Arena"]);
     sim_core::human::human::cast(&mut g, P1, c, "hand").unwrap();
     assert_eq!(*paid.lock().unwrap(), Some(0), "all three mana are paid with the spell on the stack: {}", log(&g));
 }

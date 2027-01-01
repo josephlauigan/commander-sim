@@ -17,7 +17,7 @@ use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::castable;
 use crate::engine::cast::discard_worst;
 use crate::engine::life::{check_state, gain, lose_life};
-use crate::engine::mana::{can_pay, can_pay_price, can_pay_spell, pay, pay_price, pay_spell, restr_ok};
+use crate::engine::mana::{can_pay, can_pay_price, pay, pay_price, restr_ok};
 use crate::engine::pool::Restr;
 use crate::engine::removal::apply_removal;
 use crate::engine::stack::cast_window;
@@ -119,12 +119,12 @@ pub fn veil_respond(g: &mut Game, q: PlayerId, top_id: u32) -> Res<bool> {
     let Some(v) = g.player(q).hand.iter().copied().find(|&c| &*g.db.get(c).name == VEIL) else {
         return Ok(false);
     };
-    let (gn, pips) = crate::engine::mana::cost_of(g, q, v);
-    if !castable(g, q, v, "hand") || !can_pay_price(g, q, v, gn, &pips, false) {
+    let cost = crate::engine::mana::cost_of(g, q, v);
+    if !castable(g, q, v, "hand") || !can_pay_price(g, q, v, &cost, false) {
         return Ok(false);
     }
     let pay = |h: &mut Game| {
-        let paid = pay_price(h, q, v, gn, &pips, false)?;
+        let paid = pay_price(h, q, v, &cost, false)?.ok();
         if paid {
             crate::glog!(h, "    {} responds with Veil of Summer", pname(h, q));
         }
@@ -672,7 +672,7 @@ fn fof_order(g: &mut Game, p: PlayerId, from: usize) -> Res {
 // ================================================================== Boros Charm
 /// 4 damage to a player at 4 life or less (the indestructible mode is the protection AI's)
 fn boros_charm(g: &mut Game, c: CardId, p: PlayerId, _post: Option<bool>) -> Res<Vec<Opt>> {
-    if !can_pay_spell(g, p, c, 0, "RW", false) || !castable(g, p, c, "hand") {
+    if !crate::engine::mana::can_pay_cast(g, p, c, 0, "RW") || !castable(g, p, c, "hand") {
         return Ok(vec![]);
     }
     let lethal = crate::engine::choice::target_opps(g, p)
@@ -689,14 +689,13 @@ fn boros_charm(g: &mut Game, c: CardId, p: PlayerId, _post: Option<bool>) -> Res
 fn boros_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let (c, q) = unpack(arg);
     let (c, q) = (CardId(c as u16), PlayerId(q as u8));
-    if !g.player(p).hand.contains(&c) || !can_pay_spell(g, p, c, 0, "RW", false) {
+    if !g.player(p).hand.contains(&c) || !crate::engine::mana::can_pay_cast(g, p, c, 0, "RW") {
+        return Ok(false);
+    }
+    if !crate::engine::mana::pay_cast(g, p, c, 0, "RW")?.checked() {
         return Ok(false);
     }
     remove_card(&mut g.player_mut(p).hand, c);
-    if !pay_spell(g, p, c, 0, "RW", false)? {
-        g.player_mut(p).hand.push(c); // unpaid: the card stays in hand
-        return Ok(false);
-    }
     let aimed = Ctx { face: Some(q), ..Ctx::default() };
     if let Some((who, now)) = cast_window(g, p, c, "hand", aimed, 6.0, vec![])? {
         lose_life(g, now.face.unwrap_or(q), 4, Some(who), "burn", Some(true))?;
@@ -784,6 +783,35 @@ pub fn ability_locked(g: &Game, src: PermId, p: PlayerId) -> bool {
     false
 }
 
+/// `ability_locked` for a card of p's that is not on the battlefield yet: would a lock that stands now stop its activated
+/// abilities there, on p's own turn? (Pithing Needle and Phyrexian Revoker by name, Collector Ouphe and Karn artifacts,
+/// Cursed Totem and Drana and Linvala creatures)
+pub fn card_ability_locked(g: &Game, p: PlayerId, c: CardId) -> bool {
+    let d = g.db.get(c);
+    let name: &str = &d.name;
+    if crate::impls::t6_stax::needle_stops(g, name)
+        && (!HAND_WRITTEN_MANA_ABILITIES.contains(&name) || revoker_names(g, name))
+    {
+        return true;
+    }
+    let artifact = d.types.has(Types::ARTIFACT);
+    g.players.iter().filter(|q| q.alive).any(|q| {
+        q.perms.iter().any(|&m| {
+            let y = g.perm(m);
+            if y.cd.is_none() || y.phased || y.neutered {
+                return false;
+            }
+            match name_of(g, m) {
+                "Collector Ouphe" => artifact,
+                "Karn, the Great Creator" => artifact && p != q.id,
+                "Cursed Totem" => d.creature,
+                "Drana and Linvala" => d.creature && p != q.id,
+                _ => false,
+            }
+        })
+    })
+}
+
 // ================================================================== emblems
 /// rules.emblem_cast: Chandra's emblem (5 damage per spell), Venser's (exile a permanent per spell)
 pub fn emblem_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
@@ -848,21 +876,16 @@ pub fn emblem_combat(g: &mut Game, p: PlayerId, a: PermId, d: PlayerId, dmg: i32
         check_state(g)?;
     }
     if g.player(p).emblems.contains(&"kaito") {
-        let cs: Vec<CardId> = searchable(g, p)
-            .into_iter()
-            .filter(|&c| {
-                let x = g.db.get(c);
-                x.creature && (x.colors.has('U') || x.colors.has('B'))
-            })
-            .collect();
-        if let Some(c) = first_max(&cs, |c| (g.db.get(c).bomb, card_worth(g, p, c, false))) {
-            let found = take_found(g, p, c);
-            shuffle_library(g, p);
-            if found {
-                enter(g, p, c, Enter::default())?;
-            }
-        } else {
-            shuffle_library(g, p);
+        let ub = |g: &Game, c: CardId| {
+            let x = g.db.get(c);
+            x.creature && (x.colors.has('U') || x.colors.has('B'))
+        };
+        let got =
+            crate::engine::zones::search_cards(g, p, 1, "Kaito's emblem: search for a creature", &ub, &mut |g, cs| {
+                first_max(cs, |c| (g.db.get(c).bomb, card_worth(g, p, c, false))).into_iter().collect()
+            })?;
+        for c in got {
+            enter(g, p, c, Enter::default())?;
         }
     }
     Ok(())
@@ -1109,7 +1132,7 @@ fn remora(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
         if choices::pay_tax(g, caster, 4, "Mystic Remora (or its owner draws a card)")? {
             return Ok(());
         }
-    } else if crate::cardcode::spare_after(g, caster, 4) && pay(g, caster, 4, "", false)? {
+    } else if crate::cardcode::spare_after(g, caster, 4) && pay(g, caster, 4, "", false)?.ok() {
         crate::t6stats::flow_tax(g, o, "Mystic Remora", true); // --- ai-flow
         return Ok(());
     }
@@ -1134,7 +1157,7 @@ pub fn remora_age(g: &mut Game, src: Src, p: PlayerId) -> Res {
         to_zone_card(g, src, Zone::Gy);
         return Ok(());
     }
-    if !(age <= 3 && can_pay(g, p, age as u32, "", false) && pay(g, p, age as u32, "", false)?) {
+    if !(age <= 3 && can_pay(g, p, age as u32, "", false) && pay(g, p, age as u32, "", false)?.ok()) {
         crate::glog!(g, "    {} sacrifices Mystic Remora (cumulative upkeep {})", pname(g, p), age);
         leave(g, src)?;
         to_zone_card(g, src, Zone::Gy);
@@ -1596,6 +1619,10 @@ fn nissa_ult(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
             d.land && (&*d.name == "Forest" || d.has_subtype("forest"))
         })
         .collect();
+    let any = forests.len();
+    if crate::engine::zones::agent_search(g, p, &forests, any, "search for any number of Forest cards", false)? {
+        return Ok(()); // Opposition Agent
+    }
     let found: Vec<CardId> = forests.into_iter().filter(|&c| take_found(g, p, c)).collect();
     shuffle_library(g, p);
     crate::engine::turn::lands_put_in(g, p, &found, crate::engine::turn::PutIn::TAPPED)
@@ -1820,7 +1847,7 @@ fn mwm_echo(g: &mut Game, src: Src, p: PlayerId) -> Res {
         // (the AI never pays: the sacrifice makes a second Goblin; a person is asked)
         if ok && controls(g, p, src) && crate::human::is_human(g, p) {
             let prompt = "Mogg War Marshal: pay echo {1}{R}? (or it is sacrificed)".to_string();
-            if crate::human::mana::pay_cost_ask(g, p, 1, "R", "Mogg War Marshal's echo", Some(prompt))? {
+            if crate::human::mana::pay_cost_ask(g, p, 1, "R", "Mogg War Marshal's echo", Some(prompt))?.ok() {
                 return Ok(());
             }
         }

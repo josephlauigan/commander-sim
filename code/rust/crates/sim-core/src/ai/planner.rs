@@ -332,9 +332,9 @@ fn fodder_cast(g: &Game, p: PlayerId, hand: &[CardId], castable_now: &dyn Fn(Car
         .into_iter()
         .filter(|&(c, z)| g.db.get(c).creature && castable_now(c, z))
         .min_by_key(|&(c, z)| {
-            let (gn, pips) = cost_of(g, p, c);
+            let cost = cost_of(g, p, c);
             // (`cost_of` already adds a commander's tax outside the hand)
-            (gn + pips.chars().count() as u32, z != "cmd")
+            (cost.total(), z != "cmd")
         })
         .map(|(c, _)| Step::Cast(c))
 }
@@ -362,8 +362,8 @@ fn plays(g: &Game, p: PlayerId, known: &[CardId], eot: bool) -> Vec<Step> {
             return false;
         }
         // (`cost_of` and `cost_of_x` already add a commander's tax outside the hand)
-        let (gn, pips) = if x == 0 { cost_of(g, p, c) } else { cost_of_x(g, p, c, x as i32) };
-        can_pay_spell(g, p, c, gn + extra, &pips, d.tag(Tag::Convoke))
+        let cost = if x == 0 { cost_of(g, p, c) } else { cost_of_x(g, p, c, x as i32) };
+        can_pay_spell(g, p, c, &cost.no_slack().plus(extra, ""), d.tag(Tag::Convoke))
     };
     let castable_at = |c: CardId, zone: &str, extra: u32| castable_with(c, zone, 0, extra, false);
     let castable_now = |c: CardId, zone: &str| castable_at(c, zone, 0);
@@ -949,8 +949,7 @@ pub fn reserve(
                 matches!(act::perform(&mut g2, p, a), Ok(true)) && g2.player(p).hand.contains(&tutor) && {
                     // the tutor is priced where it will be cast: in the window after the play
                     let w = window_of(g2, p);
-                    let (tg, tp) = price(&w);
-                    can_pay_spell(&w, p, tutor, tg, &tp, false)
+                    can_pay_spell(&w, p, tutor, &price(&w), false)
                 }
             }
         };

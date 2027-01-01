@@ -96,8 +96,8 @@ fn mixed_symbols_have_every_distinct_payment_and_accurate_labels() {
     g.player_mut(P).mana.add(Kind::U, 1);
     g.player_mut(P).mana.add(Kind::B, 1);
     let h = person(&mut g, vec!["{U} and 2 life"]);
-    let (gn, pips) = legal::base_cost(&g, P, c);
-    let ways = legal::payment_ways(&g, P, c, gn, &pips, 0);
+    let (gn, pips) = parts::base_cost(&g, P, c);
+    let ways = parts::payment_ways(&g, P, c, gn, &pips, 0);
     for way in [(0, "UB"), (2, "U"), (2, "B"), (4, "")] {
         assert!(ways.iter().any(|w| w.0 == way.0 && w.1 == way.1), "{ways:?} lacks {way:?}");
     }
@@ -114,11 +114,11 @@ fn all_symbol_life_and_other_life_are_checked_together() {
     let c = card(&g, "Baleful Strix");
     person(&mut g, vec![]);
     g.player_mut(P).life = 4;
-    let (gn, pips) = legal::base_cost(&g, P, c);
-    assert!(legal::payment_ways(&g, P, c, gn, &pips, 1).is_empty());
-    assert_eq!(legal::payment_ways(&g, P, c, gn, &pips, 0), vec![(4, String::new())]);
+    let (gn, pips) = parts::base_cost(&g, P, c);
+    assert!(parts::payment_ways(&g, P, c, gn, &pips, 1).is_empty());
+    assert_eq!(parts::payment_ways(&g, P, c, gn, &pips, 0), vec![(4, String::new())]);
     g.player_mut(P).life_locked = true;
-    assert!(legal::payment_ways(&g, P, c, gn, &pips, 0).is_empty());
+    assert!(parts::payment_ways(&g, P, c, gn, &pips, 0).is_empty());
 }
 
 #[test]
@@ -205,9 +205,9 @@ fn losing_abilities_removes_static_and_discount_text() {
     let mut g = board();
     let medallion = perm(&mut g, P, "Jet Medallion");
     let c = card(&g, "Demonic Tutor");
-    assert_eq!(sim_core::engine::mana::cost_of(&g, P, c).0, 0);
+    assert_eq!(sim_core::engine::mana::cost_of(&g, P, c).generic(), 0);
     g.perm_mut(medallion).neutered = true;
-    assert_eq!(sim_core::engine::mana::cost_of(&g, P, c).0, 1);
+    assert_eq!(sim_core::engine::mana::cost_of(&g, P, c).generic(), 1);
 }
 
 #[test]
@@ -328,7 +328,7 @@ fn krrik_pays_ability_symbols_and_a_person_can_cancel() {
                 person(&mut g, vec!["2 life"]);
             }
             assert_eq!(mana::can_pay(&g, P, 1, "B", false), !locked);
-            assert_eq!(mana::pay(&mut g, P, 1, "B", false).unwrap(), !locked);
+            assert_eq!(mana::pay(&mut g, P, 1, "B", false).unwrap().ok(), !locked);
             assert_eq!(g.player(P).life, if locked { 40 } else { 38 });
         }
     }
@@ -336,7 +336,7 @@ fn krrik_pays_ability_symbols_and_a_person_can_cancel() {
     perm(&mut g, P, "K'rrik, Son of Yawgmoth");
     person(&mut g, vec!["cancel"]);
     g.player_mut(P).mana.add(Kind::C, 1);
-    assert!(!mana::pay(&mut g, P, 1, "B", false).unwrap());
+    assert!(!mana::pay(&mut g, P, 1, "B", false).unwrap().ok());
     assert_eq!(g.player(P).life, 40);
     assert_eq!(g.player(P).mana.total(), 1);
 }
@@ -353,7 +353,7 @@ fn several_life_lands_are_budgeted_as_one_payment() {
         lands(&mut g, P, "Horizon Canopy", 1, false);
         g.player_mut(P).life = 2;
         assert_eq!(mana::can_pay(&g, P, 2, "", false), shelter);
-        assert_eq!(mana::pay(&mut g, P, 2, "", false).unwrap(), shelter);
+        assert_eq!(mana::pay(&mut g, P, 2, "", false).unwrap().ok(), shelter);
         assert_eq!(g.player(P).life, if shelter { 0 } else { 2 });
         assert!(shelter || g.player(P).lands.iter().all(|&l| !g.perm(l).tapped));
     }
@@ -460,8 +460,8 @@ fn mana_only_spell_helpers_do_not_invent_a_life_cost_for_taxes() {
     g.player_mut(P).mana.add(Kind::C, 1);
     let c = card(&g, "Demonic Tutor");
     // A caller may be paying only the mana tax of an alternative/free cost, with no black symbol due.
-    assert!(sim_core::engine::mana::can_pay_spell(&g, P, c, 1, "", false));
-    assert!(sim_core::engine::mana::pay_spell(&mut g, P, c, 1, "", false).unwrap());
+    assert!(sim_core::testkit::parts::can_pay_spell(&g, P, c, 1, "", false));
+    assert!(sim_core::testkit::parts::pay_spell(&mut g, P, c, 1, "", false).unwrap());
     assert_eq!(g.player(P).life, 40);
 }
 
@@ -488,10 +488,10 @@ fn a_persons_delve_payment_is_not_charged_the_mana_minimum_twice() {
         g.player_mut(P).hand.push(c);
         g.player_mut(P).gy = vec![w; 7];
         person(&mut g, vec![]);
-        let (gn, ps) = legal::base_cost(&g, P, c);
+        let (gn, ps) = parts::base_cost(&g, P, c);
         assert_eq!(gn, 0);
         g.player_mut(P).mana.add(Kind::U, ps.len() as u32);
-        assert!(!legal::payment_ways(&g, P, c, gn, &ps, 0).is_empty(), "{name}: payable quote");
+        assert!(!parts::payment_ways(&g, P, c, gn, &ps, 0).is_empty(), "{name}: payable quote");
         assert!(legal::check_cast(&mut g, P, c, "hand").is_none(), "{name}");
     }
 }

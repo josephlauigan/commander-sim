@@ -7,6 +7,7 @@ use sim_core::ids::CardId;
 use sim_core::impls::t45_urdragon::ur_pick;
 use sim_core::impls::t45_urdragon_combos::{spark_garth_target, spark_hold, spark_hold_shape};
 use sim_core::rng::Rng;
+use sim_core::testkit::parts;
 
 const GARTH: &str = "Garth One-Eye";
 const SPARK: &str = "Spark Double";
@@ -457,8 +458,8 @@ fn hold_row_mana(land: &str, n: usize, extra: &[&str]) -> Game {
 fn f1_garth_in_hand_with_no_way_to_pay_its_colours_does_not_hold_spark() {
     let mut g = hold_row_mana("Island", 7, &[]);
     let garth = card(&g, GARTH);
-    let (gn, pips) = sim_core::engine::mana::cost_of(&g, P0, garth);
-    assert!(!sim_core::engine::mana::can_pay_spell(&g, P0, garth, gn, &pips, false), "Garth is not payable");
+    let (gn, pips) = parts::cost_of(&g, P0, garth);
+    assert!(!parts::can_pay_spell(&g, P0, garth, gn, &pips, false), "Garth is not payable");
     assert!(!spark_hold(&g, P0), "Spark Double held for a Garth that cannot be cast (only Islands)");
     assert!(spark_offered(&mut g));
 }
@@ -469,8 +470,8 @@ fn f2_garth_in_library_with_an_uncastable_tutor_does_not_hold_spark() {
     let mut g = hold_row_mana("Island", 7, &[WOR]);
     put(&mut g, P0, GARTH, Z::Library);
     let w = card(&g, WOR);
-    let (gn, pips) = sim_core::engine::mana::cost_of(&g, P0, w);
-    assert!(!sim_core::engine::mana::can_pay_spell(&g, P0, w, gn, &pips, false), "Worldly is not payable");
+    let (gn, pips) = parts::cost_of(&g, P0, w);
+    assert!(!parts::can_pay_spell(&g, P0, w, gn, &pips, false), "Worldly is not payable");
     assert!(!spark_hold(&g, P0), "Spark Double held for a tutor that cannot be cast");
 }
 
@@ -482,7 +483,7 @@ fn f3_a_tax_that_prices_garth_out_of_next_turns_mana_releases_the_hold() {
     assert!(g.db.id("Sphere of Resistance").is_some(), "Sphere of Resistance is in the card database");
     perm(&mut g, P1, "Sphere of Resistance");
     let garth = card(&g, GARTH);
-    let (gn, pips) = sim_core::engine::mana::cost_of(&g, P0, garth);
+    let (gn, pips) = parts::cost_of(&g, P0, garth);
     assert_eq!(gn + pips.len() as u32, 6, "the tax is seen");
     assert!(!spark_hold(&g, P0), "five lands, Garth costs six now");
     assert!(spark_offered(&mut g));

@@ -262,6 +262,7 @@ pub enum Tag {
     Tok,
     Tokatk,
     Tokbig,
+    Tokc,
     Tokdt,
     Tokfly,
     Toklife,
@@ -315,7 +316,7 @@ pub enum TagKind {
     Str,
 }
 
-pub const TAG_COUNT: usize = 299;
+pub const TAG_COUNT: usize = 300;
 
 /// (tag, its name in the Python code and the export, the kind of value it takes), in `Tag` order.
 pub const TAGS: [(Tag, &str, TagKind); TAG_COUNT] = [
@@ -574,6 +575,7 @@ pub const TAGS: [(Tag, &str, TagKind); TAG_COUNT] = [
     (Tag::Tok, "tok", TagKind::Int),
     (Tag::Tokatk, "tokatk", TagKind::Int),
     (Tag::Tokbig, "tokbig", TagKind::Flag),
+    (Tag::Tokc, "tokc", TagKind::Str),
     (Tag::Tokdt, "tokdt", TagKind::Flag),
     (Tag::Tokfly, "tokfly", TagKind::Flag),
     (Tag::Toklife, "toklife", TagKind::Flag),

@@ -349,7 +349,7 @@ pub fn combat_pumps(g: &mut Game, p: PlayerId, atk: &[PermId], d: PlayerId, assi
                     || if is_land {
                         super::lands::can_pay_without(g, q, s, cost, "")
                     } else {
-                        crate::engine::mana::can_pay(g, q, cost, "", false)
+                        crate::engine::mana::can_pay_tapping(g, q, &[s], cost, "")
                     }
             };
             if g.over || !affordable(g) {
@@ -376,7 +376,7 @@ pub fn combat_pumps(g: &mut Game, p: PlayerId, atk: &[PermId], d: PlayerId, assi
                 && !(if is_land {
                     super::lands::pay_without(g, q, s, cost, "")?
                 } else {
-                    crate::engine::mana::pay(g, q, cost, "", false)?
+                    crate::engine::reserve::pay_tapping(g, q, &[s], cost, "")?
                 })
             {
                 continue;

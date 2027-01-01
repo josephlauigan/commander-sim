@@ -10,6 +10,7 @@ use sim_core::human::{alt, human, legal, script::ScriptHuman};
 use sim_core::ids::{CardId, PermId, PlayerId};
 use sim_core::settings::Profile;
 use sim_core::state::{Ctx, DataKey, Game, Step};
+use sim_core::testkit::parts;
 use sim_core::testkit::*;
 use std::sync::Arc;
 
@@ -43,7 +44,7 @@ fn library(g: &mut Game, p: PlayerId, names: &[&str]) {
 // cast_card is the engine's already-paid cast entry; payment is tested separately where relevant.
 fn resolve(g: &mut Game, p: PlayerId, name: &str) -> CardId {
     let c = hand(g, p, &[name])[0];
-    cast::cast_card(g, p, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(g, p, c, "hand", Ctx::default()).unwrap();
     c
 }
 
@@ -316,7 +317,6 @@ fn enduring_innocence_returns_as_an_enchantment() {
 }
 
 #[test]
-#[ignore = "engine audit: Academy Rector tutors on entering, open"]
 fn academy_rector_does_not_tutor_when_it_enters() {
     let mut g = game();
     library(&mut g, P, &["Rhystic Study"]);
@@ -325,7 +325,6 @@ fn academy_rector_does_not_tutor_when_it_enters() {
 }
 
 #[test]
-#[ignore = "engine audit: Academy Rector dies trigger, open"]
 fn academy_rector_fetches_an_enchantment_onto_the_battlefield_when_it_dies() {
     let mut g = game();
     let r = perm(&mut g, P, "Academy Rector");
@@ -458,7 +457,6 @@ fn cast_at(g: &mut Game, name: &str, want: &'static [&'static str]) -> Option<St
 }
 
 #[test]
-#[ignore = "engine audit: dmgN removal without a toughness check (Abrade), open"]
 fn abrade_does_not_kill_a_toughness_five_creature() {
     let mut g = game();
     let m = token(&mut g, Q, 5);
@@ -553,7 +551,6 @@ fn ultima_destroys_artifacts_and_creatures() {
 }
 
 #[test]
-#[ignore = "engine audit: Final Parting without code, open"]
 fn final_parting_finds_two_cards() {
     let mut g = game();
     library(&mut g, P, &["Sol Ring", "Solemn Simulacrum"]);
@@ -817,7 +814,6 @@ fn control_auras_change_control() {
 }
 
 #[test]
-#[ignore = "engine audit: Myr Battlesphere tokens are not artifacts, open"]
 fn myr_battlesphere_makes_artifact_tokens() {
     let mut g = game();
     perm(&mut g, P, "Myr Battlesphere");
@@ -1032,7 +1028,6 @@ fn song_of_the_dryads_ends_when_it_leaves() {
 }
 
 #[test]
-#[ignore = "engine audit: Big Score and Unexpected Windfall discard cost, open"]
 fn big_score_discard_is_an_additional_cost() {
     // Shared by Unexpected Windfall: the discard is paid while casting, not after the draw.
     let mut free = vec![];
@@ -1067,7 +1062,6 @@ fn ulamog_the_defiler_exiles_half_a_library_on_cast() {
 }
 
 #[test]
-#[ignore = "engine audit: Thespian's Stage for a person, open"]
 fn thespians_stage_can_copy_any_land() {
     let mut g = game();
     let l = lands(&mut g, P, "Thespian's Stage", 1, false)[0];
@@ -1191,7 +1185,7 @@ fn clean_vivid_meadow_has_two_charges() {
     let l = lands(&mut g, P, "Vivid Meadow", 1, false)[0];
     for _ in 0..2 {
         g.perm_mut(l).tapped = false;
-        assert!(mana::pay(&mut g, P, 0, "U", false).unwrap());
+        assert!(parts::pay(&mut g, P, 0, "U", false).unwrap());
     }
     g.perm_mut(l).tapped = false;
     assert!(!mana::can_pay(&g, P, 0, "U", false) && mana::can_pay(&g, P, 0, "W", false), "only {{W}} is left");
@@ -1212,7 +1206,7 @@ fn clean_captain_lannery_storm_grows_with_a_treasure_spent_on_mana() {
     let mut g = game();
     let m = perm(&mut g, P, "Captain Lannery Storm");
     zones::add_treasure(&mut g, P, 1).unwrap();
-    assert!(mana::pay(&mut g, P, 0, "U", false).unwrap());
+    assert!(parts::pay(&mut g, P, 0, "U", false).unwrap());
     stack::settle_stack(&mut g).unwrap();
     assert_eq!(values::epow(&g, m), 3, "a Treasure was sacrificed");
 }
@@ -1310,11 +1304,11 @@ fn clean_artifact_reducers_stack_and_spare_coloured_mana() {
     let mut g = game();
     perm(&mut g, P, "Etherium Sculptor");
     perm(&mut g, P, "Foundry Inspector");
-    assert_eq!(legal::base_cost(&g, P, card(&g, "Thran Dynamo")).0, 2);
-    assert_eq!(legal::base_cost(&g, P, card(&g, "Sol Ring")).0, 0);
-    let strix = legal::base_cost(&g, P, card(&g, "Baleful Strix"));
+    assert_eq!(parts::base_cost(&g, P, card(&g, "Thran Dynamo")).0, 2);
+    assert_eq!(parts::base_cost(&g, P, card(&g, "Sol Ring")).0, 0);
+    let strix = parts::base_cost(&g, P, card(&g, "Baleful Strix"));
     assert_eq!((strix.0, strix.1.len()), (0, 2), "coloured symbols stay");
-    assert_eq!(legal::base_cost(&g, P, card(&g, "Rhystic Study")).0, 2, "not an artifact");
+    assert_eq!(parts::base_cost(&g, P, card(&g, "Rhystic Study")).0, 2, "not an artifact");
 }
 
 #[test]
@@ -1396,10 +1390,10 @@ fn clean_mycosynth_golem_affinity_counts_artifact_lands_and_tokens() {
     lands(&mut g, P, "Seat of the Synod", 1, false);
     zones::add_treasure(&mut g, P, 2).unwrap();
     perm(&mut g, P, "Sol Ring");
-    assert_eq!(legal::base_cost(&g, P, card(&g, "Mycosynth Golem")).0, 7);
+    assert_eq!(parts::base_cost(&g, P, card(&g, "Mycosynth Golem")).0, 7);
     perm(&mut g, P, "Mycosynth Golem");
-    assert_eq!(legal::base_cost(&g, P, card(&g, "Wurmcoil Engine")).0, 1, "artifact creature spells gain affinity");
-    assert_eq!(legal::base_cost(&g, P, card(&g, "Thran Dynamo")).0, 4, "a noncreature artifact doesn't");
+    assert_eq!(parts::base_cost(&g, P, card(&g, "Wurmcoil Engine")).0, 1, "artifact creature spells gain affinity");
+    assert_eq!(parts::base_cost(&g, P, card(&g, "Thran Dynamo")).0, 4, "a noncreature artifact doesn't");
 }
 
 #[test]
@@ -1468,7 +1462,7 @@ fn clean_scion_of_draco_domain_and_keywords() {
     let mut g = game();
     lands(&mut g, P, "Overgrown Tomb", 1, false);
     lands(&mut g, P, "Island", 1, false);
-    assert_eq!(legal::base_cost(&g, P, card(&g, "Scion of Draco")).0, 6, "three basic land types");
+    assert_eq!(parts::base_cost(&g, P, card(&g, "Scion of Draco")).0, 6, "three basic land types");
     let s = perm(&mut g, P, "Baleful Strix");
     assert!(!values::untargetable(&g, s));
     perm(&mut g, P, "Scion of Draco");
@@ -1687,8 +1681,8 @@ fn clean_test_of_endurance_threshold() {
 fn clean_ugin_the_ineffable_discounts_only_colourless_spells() {
     let mut g = game();
     perm(&mut g, P, "Ugin, the Ineffable");
-    assert_eq!(legal::base_cost(&g, P, card(&g, "Thran Dynamo")).0, 2);
-    assert_eq!(legal::base_cost(&g, P, card(&g, "Rhystic Study")).0, 2);
+    assert_eq!(parts::base_cost(&g, P, card(&g, "Thran Dynamo")).0, 2);
+    assert_eq!(parts::base_cost(&g, P, card(&g, "Rhystic Study")).0, 2);
 }
 
 #[test]
@@ -1784,10 +1778,10 @@ fn clean_talismans_hurt_only_for_colour() {
     ] {
         let mut g = game();
         let t = perm(&mut g, P, name);
-        assert!(mana::pay(&mut g, P, 1, "", false).unwrap());
+        assert!(parts::pay(&mut g, P, 1, "", false).unwrap());
         assert_eq!(g.player(P).life, 40, "{name}: colourless is free");
         g.perm_mut(t).tapped = false;
-        assert!(mana::pay(&mut g, P, 0, colour, false).unwrap());
+        assert!(parts::pay(&mut g, P, 0, colour, false).unwrap());
         assert_eq!(g.player(P).life, 39, "{name}: a colour costs one");
     }
 }
@@ -1870,9 +1864,9 @@ fn clean_dragon_cost_reducers_leave_coloured_mana() {
     let mut g = game();
     perm(&mut g, P, "Dragonspeaker Shaman");
     perm(&mut g, P, "Dragonlord's Servant");
-    let (n, pips) = legal::base_cost(&g, P, card(&g, "Thundermaw Hellkite"));
+    let (n, pips) = parts::base_cost(&g, P, card(&g, "Thundermaw Hellkite"));
     assert_eq!((n, &*pips), (0, "RR"));
-    assert_eq!(legal::base_cost(&g, P, card(&g, "Solemn Simulacrum")).0, 4);
+    assert_eq!(parts::base_cost(&g, P, card(&g, "Solemn Simulacrum")).0, 4);
 }
 
 #[test]
@@ -1913,7 +1907,6 @@ fn medium_printed_evasion_keywords_exist() {
 }
 
 #[test]
-#[ignore = "engine audit: Grave Titan token types, open"]
 fn medium_grave_titan_makes_zombies() {
     let mut g = game();
     perm(&mut g, P, "Grave Titan");

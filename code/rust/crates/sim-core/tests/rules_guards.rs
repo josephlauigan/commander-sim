@@ -138,8 +138,9 @@ fn a_sacrifice_cost_spell_needs_something_to_sacrifice() {
     });
 }
 
-/// Big Score: "As an additional cost to cast this spell, discard a card." Alone in hand it has nothing to discard:
-/// the menu offers it today, not with the guard on.
+/// Big Score: "As an additional cost to cast this spell, discard a card." Alone in hand it has nothing to discard: it
+/// is offered with neither the guard nor without it (CR 601.2h: a cost that can't be paid; the engine asks it of every
+/// cast now, not only the guard)
 #[test]
 fn a_discard_cost_spell_needs_another_card() {
     let mut g = game(&T5);
@@ -150,7 +151,7 @@ fn a_discard_cost_spell_needs_another_card() {
         let opts = sim_core::ai::brain::main_options(g, P0, false).unwrap();
         opts.iter().any(|o| matches!(o.act, Some(Action::Cast { card, .. }) if card == big))
     };
-    assert!(offered(&mut g), "today: Big Score is offered with an empty hand");
+    assert!(!offered(&mut g), "nothing to discard: not offered without the guard either");
     with(ALL, || {
         assert!(!rules::followup_ok(&g, P0, big));
         assert!(!offered(&mut g));

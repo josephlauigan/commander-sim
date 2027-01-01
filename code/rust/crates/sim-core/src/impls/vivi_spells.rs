@@ -9,14 +9,15 @@
 //! - **Boomerang Basics**, **Merchant Scroll**, **Warrior's Oath**.
 
 use super::partials::{eot_kw, remove_card};
-use super::vivi_cards::{Asked, Pay, Way, creature_targets, set_tapped};
+use super::vivi_cards::{Asked, Pay, Way, creature_targets};
 use crate::ai::lethal::{self, Blow};
 use crate::ai::{brain, guards, search};
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::altcost;
 use crate::engine::cast::{cast_card, castable};
-use crate::engine::chars::{colors, land_types};
-use crate::engine::mana::{can_pay_price, can_pay_spell, cost_of, pay_price, pay_spell};
+use crate::engine::chars::land_types;
+use crate::engine::cost::{Cost, Paid};
+use crate::engine::mana::{can_pay_price, cost_of, cost_of_alt, cost_of_free, pay_price};
 use crate::engine::stack::settle_stack;
 use crate::engine::turn;
 use crate::engine::values::{
@@ -100,8 +101,8 @@ fn cave_ok(g: &Game, p: PlayerId, card: CardId, _spell: Option<CardId>) -> bool 
     !red_cards(g, p, card).is_empty()
 }
 
-fn cave_pay(g: &mut Game, p: PlayerId, card: CardId, _spell: Option<CardId>) -> Res<bool> {
-    pitch_red(g, p, card)
+fn cave_pay(g: &mut Game, p: PlayerId, card: CardId, _spell: Option<CardId>) -> Res<Paid> {
+    pitch_red(g, p, card).map(Paid)
 }
 
 fn one_card(_g: &Game, _p: PlayerId, _c: CardId, _spell: Option<CardId>) -> f64 {
@@ -130,8 +131,8 @@ fn submerge_ok(g: &Game, p: PlayerId, _c: CardId, _spell: Option<CardId>) -> boo
     free_if(g, p, 'G', 'U')
 }
 
-fn free_pay(_g: &mut Game, _p: PlayerId, _c: CardId, _spell: Option<CardId>) -> Res<bool> {
-    Ok(true)
+fn free_pay(_g: &mut Game, _p: PlayerId, _c: CardId, _spell: Option<CardId>) -> Res<Paid> {
+    Ok(Paid(true))
 }
 
 fn nothing(_g: &Game, _p: PlayerId, _c: CardId, _spell: Option<CardId>) -> f64 {
@@ -143,7 +144,7 @@ fn clap_ok(g: &Game, p: PlayerId, _c: CardId, _spell: Option<CardId>) -> bool {
 }
 
 /// Thunderclap: sacrifice a Mountain (a person picks which; the AI a tapped one, then a basic one)
-fn clap_pay(g: &mut Game, p: PlayerId, _c: CardId, _spell: Option<CardId>) -> Res<bool> {
+fn clap_pay(g: &mut Game, p: PlayerId, _c: CardId, _spell: Option<CardId>) -> Res<Paid> {
     let mountains = lands_of(g, p, 'R');
     let pick = if is_human(g, p) {
         crate::human::cards::pick_perm(
@@ -160,9 +161,9 @@ fn clap_pay(g: &mut Game, p: PlayerId, _c: CardId, _spell: Option<CardId>) -> Re
             (if g.perm(l).tapped { 2.0 } else { 0.0 }) + (if basic { 1.0 } else { 0.0 })
         })
     };
-    let Some(l) = pick else { return Ok(false) };
+    let Some(l) = pick else { return Ok(Paid(false)) };
     crate::impls::lands::sac_land(g, p, l)?;
-    Ok(true)
+    Ok(Paid(true))
 }
 
 fn land_lost(_g: &Game, _p: PlayerId, _c: CardId, _spell: Option<CardId>) -> f64 {
@@ -199,8 +200,8 @@ fn cave_value(g: &Game, p: PlayerId, c: CardId) -> Option<f64> {
 
 fn cave_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     let Some(utility) = cave_value(g, p, c) else { return Ok(vec![]) };
-    let (gn, pips) = cost_of(g, p, c);
-    let payable = altcost::available(g, p, c, None) || can_pay_price(g, p, c, gn, &pips, false);
+    let cost = cost_of(g, p, c);
+    let payable = altcost::available(g, p, c, None) || can_pay_price(g, p, c, &cost, false);
     if post.is_none() || g.active != Some(p) || !payable || !castable(g, p, c, "hand") {
         return Ok(vec![]);
     }
@@ -209,14 +210,14 @@ fn cave_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res
 
 fn cave_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    let (gn, pips) = cost_of(g, p, c);
+    let cost = cost_of(g, p, c);
     if !g.player(p).hand.contains(&c) {
         return Ok(false);
     }
-    let paid = if altcost::use_alt(g, p, c, None, gn, &pips) {
-        altcost::pay_alt(g, p, c, None)?
+    let paid = if altcost::use_alt(g, p, c, None, &cost) {
+        altcost::pay_alt(g, p, c, None)?.ok()
     } else {
-        pay_price(g, p, c, gn, &pips, false)?
+        pay_price(g, p, c, &cost, false)?.ok()
     };
     if !paid {
         return Ok(false);
@@ -250,13 +251,13 @@ fn ask_shoal(g: &mut Game, p: PlayerId, c: CardId, way: &Way, ctx: &mut Ctx) -> 
     if targets.is_empty() {
         return Ok(Asked::Refused(format!("{SHOAL} needs a creature to target.")));
     }
-    let mut pay = way.pay(); // `pips` {R}{R} and the taxes; X comes on top
+    let mut pay = way.pay(); // {R}{R} and the taxes; X comes on top
     let mut x = 0;
     if !way.free {
-        let tax = altcost::tax(g, p, c);
+        let tax = cost_of_free(g, p, c); // (`altcost::tax`, as a total)
         let cands = pitches(g, p, c);
-        let can_pay = mana::card_cost_problem(g, p, c, pay.gn, &pay.pips);
-        let can_pitch = way.alt_ok && !cands.is_empty() && mana::card_cost_problem(g, p, c, tax, "").is_none();
+        let can_pay = mana::card_cost_problem(g, p, c, &pay.cost);
+        let can_pitch = way.alt_ok && !cands.is_empty() && mana::card_cost_problem(g, p, c, &tax).is_none();
         let mut labels = vec![];
         if can_pay.is_none() {
             labels.push("pay {X}{R}{R}".to_string());
@@ -279,13 +280,11 @@ fn ask_shoal(g: &mut Game, p: PlayerId, c: CardId, way: &Way, ctx: &mut Ctx) -> 
                 return Ok(Asked::Backed);
             };
             x = g.db.get(cands[k]).cmc;
-            pay = Pay { gn: tax, pips: String::new(), pitch: Some(cands[k]), ..Pay::default() };
+            pay = Pay { cost: tax, pitch: Some(cands[k]), ..Pay::default() };
         } else {
-            // what X adds to the price once every reduction and Trinisphere's minimum have their say (601.2f)
-            let at = |g: &Game, x: u32| crate::engine::mana::cost_of_x(g, p, c, x as i32).0;
-            let more = |g: &Game, x: u32| at(g, x).saturating_sub(at(g, 0));
+            // X is in the total (601.2f): every reduction and Trinisphere's minimum have their say over it
             let mut top = 0;
-            while top < 40 && mana::card_cost_problem(g, p, c, pay.gn + more(g, top + 1), &pay.pips).is_none() {
+            while top < 40 && mana::card_cost_problem(g, p, c, &pay.cost.plus(top + 1, "")).is_none() {
                 top += 1;
             }
             let xs: Vec<String> = (0..=top).map(|x| format!("X = {x}")).collect();
@@ -294,7 +293,7 @@ fn ask_shoal(g: &mut Game, p: PlayerId, c: CardId, way: &Way, ctx: &mut Ctx) -> 
                 return Ok(Asked::Backed);
             };
             x = k as u32;
-            pay.gn += more(g, x);
+            pay.cost = pay.cost.plus(x, "");
         }
     }
     let Some(t) = pick_creature(g, p, &format!("{SHOAL}: which creature gets +{x}/+0?"), &targets)? else {
@@ -321,26 +320,26 @@ fn shoal_blocks(g: &mut Game, c: CardId, p: PlayerId, atk: &[PermId], d: PlayerI
     let Some((t, need)) = needs.into_iter().filter(|n| targets.contains(&n.0)).min_by_key(|n| n.1) else {
         return Ok(());
     };
-    let tax = altcost::tax(g, p, c);
+    let tax = cost_of_free(g, p, c);
     // the cheapest red card that reaches, else X from mana
     let card =
         min_by(&pitches(g, p, c).into_iter().filter(|&x| g.db.get(x).cmc as i32 >= need).collect::<Vec<_>>(), |x| {
             g.db.get(x).cmc as f64
         });
-    let pitch = card.filter(|_| can_pay_spell(g, p, c, tax, "", false));
+    let pitch = card.filter(|_| can_pay_price(g, p, c, &tax, false));
     let x = pitch.map_or(need, |y| g.db.get(y).cmc as i32);
     let ctx = Ctx { target: Some(t), x, ..Ctx::default() };
     let _ = crate::engine::cast::cast_held(g, p, c, "hand", "hand", ctx, |h| match pitch {
         Some(y) => {
-            if !pay_spell(h, p, c, tax, "", false)? {
+            if !pay_price(h, p, c, &tax, false)?.ok() {
                 return Ok(false);
             }
             exile_from_hand(h, p, y, SHOAL);
             Ok(true)
         }
         None => {
-            let (gn, pips) = crate::engine::mana::cost_of_x(h, p, c, need); // {X}{R}{R}: X is in the total (601.2f)
-            pay_price(h, p, c, gn, &pips, false)
+            let cost = crate::engine::mana::cost_of_x(h, p, c, need); // {X}{R}{R}: X is in the total (601.2f)
+            pay_price(h, p, c, &cost, false).map(Paid::ok)
         }
     })?;
     Ok(())
@@ -356,49 +355,9 @@ fn favor_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
     Ok("gy")
 }
 
-/// p's untapped creatures, which convoke may tap (summoning-sick ones too)
+/// p's untapped creatures, which convoke or harmonize may tap (summoning-sick ones too)
 fn untapped(g: &Game, p: PlayerId) -> Vec<PermId> {
     g.player(p).perms.iter().copied().filter(|&m| g.is_creature(m) && !g.perm(m).tapped && !g.perm(m).phased).collect()
-}
-
-/// what one convoking creature m pays of (generic left, {R} left): a red creature the {R}, any creature {1} (702.51a)
-fn convoke_one(g: &Game, m: PermId, generic: &mut u32, red_left: &mut u32) -> bool {
-    if *red_left > 0 && colors(g, m).has('R') {
-        *red_left -= 1;
-    } else if *generic > 0 {
-        *generic -= 1;
-    } else {
-        return false;
-    }
-    true
-}
-
-/// how the AI would pay {R} (and taxes): the creatures it taps (none when its mana pays) and the mana left to pay
-fn favor_plan(g: &mut Game, p: PlayerId, c: CardId, keep: &[PermId]) -> Option<(Vec<PermId>, u32, String)> {
-    let (gn, pips) = cost_of(g, p, c);
-    if can_pay_price(g, p, c, gn, &pips, false) {
-        return Some((vec![], gn, pips));
-    }
-    // all that can convoke; if that leaves the rest unpayable, hold back one creature at a time (a mana creature that
-    // convokes makes no mana)
-    let creatures = untapped(g, p);
-    for held in std::iter::once(None).chain(creatures.iter().copied().map(Some)) {
-        let (mut gen_left, mut red_left) = (gn, pips.len() as u32);
-        let mut tapped = vec![];
-        for &m in &creatures {
-            if Some(m) != held && !keep.contains(&m) && convoke_one(g, m, &mut gen_left, &mut red_left) {
-                tapped.push(m);
-            }
-        }
-        let rest = "R".repeat(red_left as usize);
-        set_tapped(g, &tapped, true);
-        let ok = can_pay_price(g, p, c, gen_left, &rest, false);
-        set_tapped(g, &tapped, false);
-        if ok {
-            return Some((tapped, gen_left, rest));
-        }
-    }
-    None
 }
 
 fn favor_blocks(g: &mut Game, c: CardId, p: PlayerId, atk: &[PermId], _d: PlayerId, assign: &mut Assign) -> Res {
@@ -413,20 +372,17 @@ fn favor_blocks(g: &mut Game, c: CardId, p: PlayerId, atk: &[PermId], _d: Player
         g.perm(a).on_bf && targets.contains(&a) && epow(g, b) >= etgh(g, a) && epow(g, a) + 1 >= etgh(g, b)
     });
     let Some(t) = pick else { return Ok(()) };
-    let Some((tap, gn, pips)) = favor_plan(g, p, c, atk) else { return Ok(()) };
+    let cost = cost_of(g, p, c);
+    if !can_pay_price(g, p, c, &cost, true) {
+        return Ok(());
+    }
     let ctx = Ctx { target: Some(t), ..Ctx::default() };
-    let _ = crate::engine::cast::cast_held(g, p, c, "hand", "hand", ctx, |h| {
-        set_tapped(h, &tap, true); // convoke
-        let paid = pay_price(h, p, c, gn, &pips, false)?;
-        if !paid {
-            set_tapped(h, &tap, false);
-        }
-        Ok(paid)
-    })?;
+    let pay = |h: &mut Game| pay_price(h, p, c, &cost, true).map(Paid::ok); // convoke
+    let _ = crate::engine::cast::cast_held(g, p, c, "hand", "hand", ctx, pay)?;
     Ok(())
 }
 
-fn ask_favor(g: &mut Game, p: PlayerId, c: CardId, way: &Way, ctx: &mut Ctx) -> Res<Asked> {
+fn ask_favor(g: &mut Game, p: PlayerId, _c: CardId, way: &Way, ctx: &mut Ctx) -> Res<Asked> {
     let targets = creature_targets(g, p, red());
     if targets.is_empty() {
         return Ok(Asked::Refused(format!("{FAVOR} needs a creature to target.")));
@@ -435,38 +391,7 @@ fn ask_favor(g: &mut Game, p: PlayerId, c: CardId, way: &Way, ctx: &mut Ctx) -> 
         return Ok(Asked::Backed);
     };
     ctx.target = Some(t);
-    let mut pay = way.pay();
-    let (mut gen_left, mut red_left) = (pay.gn, pay.pips.len() as u32);
-    let mut tap: Vec<PermId> = vec![];
-    while gen_left + red_left > 0 {
-        let cands: Vec<PermId> = untapped(g, p)
-            .into_iter()
-            .filter(|m| !tap.contains(m) && (gen_left > 0 || (red_left > 0 && colors(g, *m).has('R'))))
-            .collect();
-        if cands.is_empty() {
-            break;
-        }
-        let mut labels: Vec<String> =
-            cands.iter().map(|&m| format!("tap {}", legal::describe_target(g, p, Target::Perm(m)))).collect();
-        labels.push("pay the rest with mana".into());
-        let prompt = format!("{FAVOR}: convoke with which creature?");
-        let Some(k) = choices::choose(g, p, "choose", &prompt, &labels, Some("cancel"), None)? else {
-            return Ok(Asked::Backed);
-        };
-        let Some(&m) = cands.get(k) else { break };
-        if convoke_one(g, m, &mut gen_left, &mut red_left) {
-            tap.push(m);
-        }
-    }
-    let rest = "R".repeat(red_left as usize);
-    set_tapped(g, &tap, true);
-    let why = mana::card_cost_problem(g, p, c, gen_left, &rest);
-    set_tapped(g, &tap, false);
-    if let Some(why) = why {
-        return Ok(Asked::Refused(format!("Can't cast {FAVOR}. {why}")));
-    }
-    (pay.gn, pay.pips, pay.tap) = (gen_left, rest, tap);
-    Ok(Asked::Go(pay))
+    Ok(Asked::Go(way.pay())) // (the creatures that convoke are chosen as it is paid: `cards::convoke_pay`)
 }
 
 // ================================================================== Secret Identity
@@ -519,9 +444,9 @@ fn identity_blocks(g: &mut Game, c: CardId, p: PlayerId, atk: &[PermId], d: Play
     let needs = lethal_need(g, p, c, atk, d, assign);
     let pick = needs.into_iter().find(|n| targets.contains(&n.0) && 3 - g.perm(n.0).pow >= n.1);
     let Some((t, _)) = pick else { return Ok(()) };
-    let (gn, pips) = cost_of(g, p, c);
+    let cost = cost_of(g, p, c);
     let ctx = Ctx { target: Some(t), mode: Some("reveal"), ..Ctx::default() };
-    let pay = |h: &mut Game| pay_price(h, p, c, gn, &pips, false);
+    let pay = |h: &mut Game| pay_price(h, p, c, &cost, false).map(|paid| paid.ok());
     let _ = crate::engine::cast::cast_held(g, p, c, "hand", "hand", ctx, pay)?;
     Ok(())
 }
@@ -568,9 +493,9 @@ fn ride_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res
     if !main_phase_one(g, p, post) || !castable(g, p, c, "hand") {
         return Ok(vec![]);
     }
-    let (gn, pips) = cost_of(g, p, c);
+    let cost = cost_of(g, p, c);
     let Some((_, utility)) = ride_pick(g, p, c) else { return Ok(vec![]) };
-    if !can_pay_price(g, p, c, gn, &pips, false) {
+    if !can_pay_price(g, p, c, &cost, false) {
         return Ok(vec![]);
     }
     Ok(vec![action(utility, RIDE, ride_go, c)])
@@ -578,17 +503,18 @@ fn ride_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res
 
 fn ride_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    let (gn, pips) = cost_of(g, p, c);
+    let price = cost_of(g, p, c);
     let Some((t, _)) = ride_pick(g, p, c) else { return Ok(false) };
-    if !g.player(p).hand.contains(&c) || !pay_price(g, p, c, gn, &pips, false)? {
+    if !g.player(p).hand.contains(&c) || !pay_price(g, p, c, &price, false)?.ok() {
         return Ok(false);
     }
     cast_card(g, p, c, "hand", Ctx { target: Some(t), ..Ctx::default() })
 }
 
-/// harmonize {4}{R}: the generic part left after tapping a creature of power `power` (and after taxes)
-fn harmonize_generic(g: &Game, p: PlayerId, c: CardId, power: i32) -> u32 {
-    (4 + altcost::tax(g, p, c)).saturating_sub(power.max(0) as u32)
+/// what harmonize {4}{R} costs with a creature of power `power` tapped for it: the alternative cost through the
+/// pipeline, the power off its generic mana with the other reductions, Trinisphere's minimum last (CR 601.2f, 118.9d)
+fn harmonize_cost(g: &Game, p: PlayerId, c: CardId, power: i32) -> Cost {
+    cost_of_alt(g, p, c, 4, "R").reduced(power.max(0) as u32, 0)
 }
 
 fn ride_gy_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
@@ -613,11 +539,11 @@ fn ride_gy_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> 
 
 /// can p pay the harmonize cost with `tapper` tapped for it? (a mana creature tapped that way makes no mana)
 fn payable_tapping(g: &mut Game, p: PlayerId, c: CardId, tapper: Option<PermId>) -> bool {
-    let generic = harmonize_generic(g, p, c, tapper.map_or(0, |m| epow(g, m)));
+    let cost = harmonize_cost(g, p, c, tapper.map_or(0, |m| epow(g, m)));
     if let Some(m) = tapper {
         g.perm_mut(m).tapped = true;
     }
-    let ok = can_pay_spell(g, p, c, generic, "R", false);
+    let ok = can_pay_price(g, p, c, &cost, false);
     if let Some(m) = tapper {
         g.perm_mut(m).tapped = false;
     }
@@ -636,11 +562,11 @@ fn harmonize_plan(g: &mut Game, p: PlayerId, c: CardId) -> Option<(PermId, Optio
         }
         if utility >= FINISHING {
             let mut after = crate::ai::search::clone(g);
-            let generic = harmonize_generic(&after, p, c, m.map_or(0, |m| epow(&after, m)));
+            let cost = harmonize_cost(&after, p, c, m.map_or(0, |m| epow(&after, m)));
             if let Some(m) = m {
                 after.perm_mut(m).tapped = true;
             }
-            if !matches!(pay_spell(&mut after, p, c, generic, "R", false), Ok(true))
+            if !pay_price(&mut after, p, c, &cost, false).is_ok_and(Paid::ok)
                 || ride_pick(&after, p, c).is_none_or(|(_, u)| u < FINISHING)
             {
                 continue;
@@ -680,14 +606,14 @@ fn harmonize_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         let Some(plan) = harmonize_plan(g, p, c) else { return Ok(false) };
         (plan.0, plan.1)
     };
-    let generic = harmonize_generic(g, p, c, tapper.map_or(0, |m| epow(g, m)));
+    let cost = harmonize_cost(g, p, c, tapper.map_or(0, |m| epow(g, m)));
     if !payable_tapping(g, p, c, tapper) {
         return Ok(false);
     }
     if let Some(m) = tapper {
         g.perm_mut(m).tapped = true;
     }
-    if !pay_spell(g, p, c, generic, "R", false)? {
+    if !pay_price(g, p, c, &cost, false)?.ok() {
         if let Some(m) = tapper {
             g.perm_mut(m).tapped = false;
         }
@@ -770,11 +696,11 @@ fn ask_pyro(g: &mut Game, p: PlayerId, c: CardId, way: &Way, ctx: &mut Ctx) -> R
     }
     let mut pay = way.pay();
     if !way.free {
-        let can_pay = mana::card_cost_problem(g, p, c, pay.gn, &pay.pips);
+        let can_pay = mana::card_cost_problem(g, p, c, &pay.cost);
         let can_pitch = way.alt_ok && altcost::available(g, p, c, None);
         let mut labels = vec![];
         if can_pay.is_none() {
-            labels.push(format!("pay {}", mana::cost_text(pay.gn, &pay.pips)));
+            labels.push(format!("pay {}", mana::cost_text(pay.cost.generic(), pay.cost.pips())));
         }
         if can_pitch {
             labels.push("exile a red card from your hand instead".to_string());
@@ -833,8 +759,8 @@ fn oath_wins(g: &Game, p: PlayerId, c: CardId, free: bool) -> bool {
         return false;
     }
     if !free {
-        let (gn, pips) = cost_of(g, p, c);
-        if !can_pay_price(g, p, c, gn, &pips, false) {
+        let cost = cost_of(g, p, c);
+        if !can_pay_price(g, p, c, &cost, false) {
             return false;
         }
     }

@@ -403,7 +403,7 @@ fn opposition_agent_misstep_is_not_charged_twice() {
     let (_, s) = push(&mut g, P1, "Brainstorm", Ctx::default());
     assert_eq!(stack::counter_cost(&g, c, Some(s), Some(P0)), (0, "U".into()));
     g.player_mut(P0).agent_ids.push(c);
-    let (gn, pips) = stack::counter_cost(&g, c, Some(s), Some(P0));
+    let (gn, pips) = stack::counter_cost(&g, c, Some(s), Some(P0)).parts();
     assert_eq!(gn as usize + pips.len(), 1, "one mana of any type, not {gn} and {pips:?}");
 }
 
@@ -416,7 +416,7 @@ fn hand_counter_prices_follow_taxes_and_floors() {
     // (mana for Misstep's {U}: an AI's quote is the way it would pay, and with none that is the 2 life)
     lands(&mut g, P0, "Island", 6, false);
     let (_, s) = push(&mut g, P1, "Brainstorm", Ctx::default());
-    let cost = |g: &Game, i: usize| stack::counter_cost(g, cs[i], Some(s), Some(P0));
+    let cost = |g: &Game, i: usize| stack::counter_cost(g, cs[i], Some(s), Some(P0)).parts();
     assert_eq!(cost(&g, 0), (0, "UU".into()));
     let thalia = perm(&mut g, P1, "Thalia, Guardian of Thraben");
     assert_eq!(cost(&g, 0), (1, "UU".into()));
@@ -480,7 +480,7 @@ fn tamiyos_emblem_frees_the_mana_cost_and_keeps_taxes() {
     g.player_mut(P0).emblems.push("tamiyo");
     let cs = hand(&mut g, P0, &["Counterspell", "Louisoix's Sacrifice", "Phantom Interference"]);
     let (_, s) = push(&mut g, P1, "Brainstorm", Ctx::default());
-    let cost = |g: &Game, i: usize| stack::counter_cost(g, cs[i], Some(s), Some(P0));
+    let cost = |g: &Game, i: usize| stack::counter_cost(g, cs[i], Some(s), Some(P0)).parts();
     assert_eq!((cost(&g, 0), cost(&g, 1), cost(&g, 2)), ((0, "".into()), (2, "".into()), (1, "".into())));
     perm(&mut g, P1, "Defense Grid");
     assert_eq!((cost(&g, 0), cost(&g, 1), cost(&g, 2)), ((3, "".into()), (5, "".into()), (4, "".into())));

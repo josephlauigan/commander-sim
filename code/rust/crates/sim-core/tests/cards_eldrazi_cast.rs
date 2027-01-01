@@ -255,7 +255,7 @@ fn tks_panharmonicon_second_instance_takes_another_opponent_when_hands_tie() {
         );
     }
     let c = hand(&mut g, P0, &[TKS])[0];
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     let ex: Vec<usize> = (1..4).map(|q| g.player(PlayerId(q)).exile.len()).collect();
     assert_eq!(ex.iter().sum::<usize>(), 2, "two instances, two exiles: {ex:?} {:?}", g.log);
     assert!(ex.iter().all(|&n| n <= 1), "not both from the same opponent here: {ex:?}");
@@ -452,7 +452,7 @@ fn sower_countered_still_takes_the_lands() {
     lands(&mut g, P1, "Island", 3, false);
     set_hand(&mut g, P1, &["Counterspell"]);
     let c = hand(&mut g, P0, &[SOWER])[0];
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     assert_eq!(named(&g, P0, "Forest").len(), 1, "the trigger had gone first: {:?}", g.log);
 }
 
@@ -518,7 +518,7 @@ fn twin_countered_still_makes_the_token() {
     lands(&mut g, P1, "Island", 3, false);
     set_hand(&mut g, P1, &["Counterspell"]);
     let c = hand(&mut g, P0, &[TWIN])[0];
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     assert!(
         g.player(P0).perms.iter().any(|&m| g.perm(m).token),
         "the token was made whatever happened to Twin: {:?}",
@@ -929,7 +929,7 @@ fn hunger_countered_still_exiles() {
     lands(&mut g, P1, "Island", 3, false);
     set_hand(&mut g, P1, &["Counterspell"]);
     let c = hand(&mut g, P0, &[HUNGER])[0];
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     assert!(!on(&g, lyra), "the trigger resolved whatever happened to the spell: {:?}", g.log);
 }
 

@@ -139,7 +139,9 @@ fn a_conduit_whose_card_can_no_longer_be_cast_stays_tapped() {
     let options = g.registry.get(g.perm(conduit).card()).unwrap().options.unwrap();
     let act = options(&mut g, conduit, P1, Some(false)).unwrap().remove(0).act.expect("offered");
     perm(&mut g, P0, "Drannith Magistrate"); // no spells from graveyards, after the offer
-    sim_core::ai::act::perform(&mut g, P1, &act).unwrap();
+    // (the ability's own function: `perform` refuses the whole play up front under a lock, `guards::locked_as_made`)
+    let sim_core::hooks::Action::Ability { src, f, arg } = act else { panic!("an ability") };
+    f(&mut g, src, P1, arg).unwrap();
     assert!(g.perm(conduit).tapped && g.player(P1).gy.contains(&ring), "{}", log(&g));
 }
 

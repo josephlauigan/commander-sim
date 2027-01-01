@@ -19,10 +19,9 @@
 
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::{cast_card, castable};
-use crate::engine::choice::{Slot, Spec, Tgt, TrigChoice};
+use crate::engine::choice::{self, Slot, Spec, Tgt, TrigChoice};
 use crate::engine::mana::{can_pay, can_pay_price, can_pay_spell, cost_of, pay, pay_price};
-use crate::engine::stack::target_window;
-use crate::engine::stack::trigger_window;
+use crate::engine::stack::{ability_run, target_window, trigger_window};
 use crate::engine::tutors::shuffle_only;
 use crate::engine::tutors::{card_worth, shuffle_library, tutor};
 use crate::engine::values::untargetable;
@@ -98,7 +97,7 @@ pub(crate) fn twister_all(g: &mut Game, p: PlayerId) -> Res {
         let gy = std::mem::take(&mut g.player_mut(q).gy);
         for c in hand.into_iter().chain(gy) {
             let owner = g.player_mut(q).stolen.swap_remove(&c).unwrap_or(q);
-            g.player_mut(q).agent_ids.retain(|&x| x != c);
+            g.player_mut(q).end_taken(c);
             g.player_mut(q).impulse.retain(|&x| x != c);
             if g.player(owner).is_commander(c) {
                 g.player_mut(owner).set_cmd_zone(c, true); // 903.9b
@@ -147,6 +146,9 @@ fn counsel_resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym
         return Ok("gy");
     }
     let cands: Vec<CardId> = searchable(g, p).into_iter().filter(|&c| is_demon(g, c)).collect();
+    if crate::engine::zones::agent_search(g, p, &cands, 1, "search for a Demon card", false)? {
+        return Ok("gy");
+    }
     if let Some(c) = max_by(&cands, |c| card_worth(g, p, c, false)) {
         if crate::engine::zones::take_found(g, p, c) {
             let pl = g.player_mut(p);
@@ -186,8 +188,8 @@ pub fn rain_enables(g: &mut Game, p: PlayerId, rain: CardId) -> Option<CardId> {
     let hand: Vec<CardId> = g.player(p).hand.iter().copied().filter(|&c| c != rain && !g.db.get(c).land).collect();
     let mut best: Option<(CardId, i32)> = None;
     for c in hand {
-        let (gn, pips) = cost_of(g, p, c);
-        if can_pay_price(g, p, c, gn, &pips, false) || !castable(g, p, c, "hand") {
+        let cost = cost_of(g, p, c);
+        if can_pay_price(g, p, c, &cost, false) || !castable(g, p, c, "hand") {
             continue;
         }
         let pr = crate::ai::pool::generic_prio(g, p, c);
@@ -195,7 +197,7 @@ pub fn rain_enables(g: &mut Game, p: PlayerId, rain: CardId) -> Option<CardId> {
             continue;
         }
         set_turn_flag(g, p, RAIN_FLAG);
-        let ok = can_pay_spell(g, p, c, gn, &format!("{pips}B"), false);
+        let ok = can_pay_spell(g, p, c, &cost.plus(0, "B"), false);
         g.player_mut(p).flag_turn.swap_remove(RAIN_FLAG);
         if ok {
             best = Some((c, pr));
@@ -208,7 +210,11 @@ pub fn rain_enables(g: &mut Game, p: PlayerId, rain: CardId) -> Option<CardId> {
 /// worth casting it can't pay for otherwise (`rain_enables`); then that card is cast as usual, the lands' {B} paid
 /// last (`mana::Source::SacLand`)
 fn rain_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    if post.is_none() || g.active != Some(p) || !castable(g, p, c, "hand") || !can_pay_spell(g, p, c, 0, "B", false) {
+    if post.is_none()
+        || g.active != Some(p)
+        || !castable(g, p, c, "hand")
+        || !crate::engine::mana::can_pay_cast(g, p, c, 0, "B")
+    {
         return Ok(vec![]);
     }
     let Some(t) = rain_enables(g, p, c) else { return Ok(vec![]) };
@@ -270,21 +276,6 @@ fn reclamation_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<
 }
 
 // ================================================================== Exhibition Tidecaller
-/// the mana spent on the spell being cast (c): its mana value plus X, or nothing when an alternative cost was paid.
-/// The engine records no real payment total, so cost reductions are not seen (see engine-needs-blue.md).
-fn mana_spent_on(g: &Game, c: CardId) -> i32 {
-    match &g.cur_cast {
-        Some((cc, ctx, _)) if *cc == c => {
-            if ctx.paid_otherwise {
-                0
-            } else {
-                g.db.get(c).cmc as i32 + ctx.x.max(0)
-            }
-        }
-        _ => g.db.get(c).cmc as i32,
-    }
-}
-
 /// Exhibition Tidecaller (Opus): whenever you cast an instant or sorcery spell, target player mills three cards; if
 /// five or more mana was spent to cast it, that player mills ten instead. The AI aims it at the opposing player it
 /// most wants to hurt (the DSL's "target player" rule: highest threat, not hexproof).
@@ -294,7 +285,7 @@ fn tidecaller_cast(g: &mut Game, src: Src, caster: PlayerId, c: CardId) -> Res {
     if caster != o || !(d.instant || d.sorcery) {
         return Ok(());
     }
-    let n = if mana_spent_on(g, c) >= 5 { 10 } else { 3 };
+    let n = if crate::engine::cast::mana_spent_on(g, c) >= 5 { 10 } else { 3 };
     let ok = move |g: &Game, q: PlayerId| {
         g.player(q).alive && (q == o || crate::engine::choice::player_legal(g, o, q, &|_, _| true))
     };
@@ -402,41 +393,46 @@ fn drift_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Re
     }])
 }
 
+/// How much a transmute matters to an opponent deciding whether to answer it. What it finds is hidden: a cEDH deck's
+/// search is read as fetching a piece of its combo, another deck's as an ordinary ability
+pub(super) fn transmute_imp(g: &Game, p: PlayerId) -> Option<f64> {
+    super::t6_plans::is_t6(g, p).then_some(6.0)
+}
+
+/// transmute's effect: a card with mana value mv from p's library to their hand, then shuffle
+pub(super) fn transmute_search(g: &mut Game, p: PlayerId, mv: u32) -> Res {
+    let same = |g: &Game, x: CardId| g.db.get(x).cmc == mv;
+    let prompt = format!("Search your library for a card with mana value {mv}");
+    let got = crate::engine::zones::search_cards(g, p, 1, &prompt, &same, &mut |g, _| {
+        transmute_pick(g, p, mv).into_iter().collect()
+    })?;
+    for t in got {
+        let pl = g.player_mut(p);
+        pl.hand.push(t);
+        pl.stat("tutored", 1);
+        pl.seen.insert(t);
+        crate::glog!(g, "    {} reveals {} (transmute)", g.player(p).name, g.db.get(t).name);
+        if !crate::human::is_human(g, p) {
+            crate::ai::rules::mark_tutored(g, p, t); // --- phase4-rules
+        }
+    }
+    Ok(())
+}
+
 fn drift_transmute(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
     if !g.player(p).hand.contains(&c) || !can_pay(g, p, 1, "UU", false) {
         return Ok(false);
     }
-    if !pay(g, p, 1, "UU", false)? {
+    if !pay(g, p, 1, "UU", false)?.ok() {
         return Ok(false);
     }
     crate::glog!(g, "  {} transmutes Drift of Phantasms", g.player(p).name);
     discard_cards(g, p, &[c])?;
-    // an activated ability: on the stack, where it may be answered or copied
-    crate::engine::stack::ability_run(g, p, None, Some(c), "transmute", None, None, |g| transmute_search(g, p, c))?;
-    Ok(true)
-}
-
-/// search for a card with c's mana value, reveal it, put it into the hand, shuffle
-fn transmute_search(g: &mut Game, p: PlayerId, c: CardId) -> Res {
+    // an activated ability: it goes on the stack, and the search happens as it resolves
     let mv = g.db.get(c).cmc;
-    if crate::human::is_human(g, p) {
-        let pred = move |g: &Game, x: CardId| g.db.get(x).cmc == mv;
-        crate::impls::t1::tutor_named(g, p, &pred, 1, "hand", "Drift of Phantasms")?;
-        return Ok(());
-    }
-    if let Some(t) = transmute_pick(g, p, mv) {
-        if crate::engine::zones::take_found(g, p, t) {
-            let pl = g.player_mut(p);
-            pl.hand.push(t);
-            pl.stat("tutored", 1);
-            pl.seen.insert(t);
-            crate::glog!(g, "    {} reveals {} (transmute)", g.player(p).name, g.db.get(t).name);
-            crate::ai::rules::mark_tutored(g, p, t); // --- phase4-rules
-        }
-    }
-    shuffle_library(g, p);
-    Ok(())
+    ability_run(g, p, None, Some(c), "transmute", transmute_imp(g, p), None, |g| transmute_search(g, p, mv))?;
+    Ok(true)
 }
 
 // ================================================================== Emrakul, the Promised End
@@ -484,23 +480,27 @@ fn silas_value(g: &Game, p: PlayerId, c: CardId) -> f64 {
 }
 
 /// Silas Renn: whenever it deals combat damage to a player, choose target artifact card in your graveyard; you may
-/// cast that card this turn. The AI picks the artifact card it values most and marks it for the turn; `silas_options`
-/// casts it from the graveyard in a main phase (artifacts are sorcery speed).
+/// cast that card this turn. The AI picks the artifact card it values most, a person any of them; it is marked for the
+/// turn and `silas_options` casts it from the graveyard in a main phase (artifacts are sorcery speed).
 fn silas_damage(g: &mut Game, src: Src, p: PlayerId, a: PermId, _d: PlayerId, _dmg: i32) -> Res {
     if a != src || g.perm(src).owner != p {
         return Ok(());
     }
-    let arts = |g: &Game| -> Vec<CardId> {
-        let art = |&c: &CardId| g.db.get(c).types.has(Types::ARTIFACT) && !g.db.get(c).land;
-        g.player(p).gy.iter().copied().filter(art).collect()
+    let artifact = |g: &Game, c: CardId| g.db.get(c).types.has(Types::ARTIFACT);
+    let cands = |g: &Game| -> Vec<Tgt> {
+        g.player(p).gy.iter().filter(|&&c| artifact(g, c)).map(|&c| Tgt::Card(c, p)).collect()
     };
-    let cands = |g: &Game| arts(g).into_iter().map(|c| Tgt::Card(c, p)).collect::<Vec<_>>();
-    let legal = |g: &Game, t: Tgt| cands(g).contains(&t);
-    let slot = Slot::one("Silas Renn: cast which artifact card from your graveyard this turn?", &cands, &legal);
-    let ai = |g: &Game| max_by(&arts(g), |c| silas_value(g, p, c)).map(|c| TrigChoice::of(Tgt::Card(c, p)));
-    let what = "choose an artifact card in your graveyard to cast";
-    let ch = target_window(g, p, Some(src), what, Some(3.0), &Spec::single(&slot), &ai)?;
-    let Some(c) = ch.and_then(|c| c.card(0)) else { return Ok(()) };
+    let legal = |g: &Game, t: Tgt| matches!(t, Tgt::Card(c, _) if choice::card_legal(g, p, c) && artifact(g, c));
+    let slot = Slot::one("Silas Renn: cast which artifact card in your graveyard this turn?", &cands, &legal);
+    let ai = |g: &Game| {
+        let cs: Vec<CardId> = g.player(p).gy.iter().copied().filter(|&c| artifact(g, c) && !g.db.get(c).land).collect();
+        max_by(&cs, |c| silas_value(g, p, c)).map(|c| TrigChoice::of(Tgt::Card(c, p)))
+    };
+    let name = "choose an artifact card in your graveyard to cast";
+    let Some(ch) = target_window(g, p, Some(src), name, Some(3.0), &Spec::single(&slot), &ai)? else {
+        return Ok(());
+    };
+    let Some(c) = ch.card(0) else { return Ok(()) };
     let st = g.turn_stamp();
     g.player_mut(p).flag_turn.insert(silas_key(c), st);
     crate::glog!(g, "    Silas Renn: {} may cast {} from the graveyard this turn", g.player(p).name, g.db.get(c).name);
@@ -516,13 +516,13 @@ fn silas_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
         if !silas_chosen(g, p, c) || !castable(g, p, c, "gy") {
             continue;
         }
-        let (gn, pips) = cost_of(g, p, c);
-        if !can_pay_price(g, p, c, gn, &pips, false) {
+        let cost = cost_of(g, p, c);
+        if !can_pay_price(g, p, c, &cost, false) {
             continue;
         }
         let v = silas_value(g, p, c);
-        if v <= 0.4 {
-            continue;
+        if v <= 0.4 && !crate::human::is_human(g, p) {
+            continue; // a person is offered whatever they chose
         }
         out.push(Opt {
             utility: v,
@@ -535,13 +535,29 @@ fn silas_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
 
 fn silas_cast(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    let (gn, pips) = cost_of(g, p, c);
-    if !silas_chosen(g, p, c) || !can_pay_price(g, p, c, gn, &pips, false) {
+    if crate::human::is_human(g, p) {
+        // the person's own cast: targets, X and the pool, as from the hand
+        if !silas_chosen(g, p, c) {
+            return Ok(false);
+        }
+        let casts = g.player(p).spells_this_turn;
+        if crate::human::human::cast(g, p, c, "mgy")?.is_some() {
+            return Ok(false);
+        }
+        if g.player(p).spells_this_turn == casts {
+            return Ok(true); // cancelled: the card may still be cast this turn
+        }
+        g.player_mut(p).flag_turn.shift_remove(silas_key(c));
+        return Ok(true);
+    }
+    let cost = cost_of(g, p, c);
+    if !silas_chosen(g, p, c) || !can_pay_spell(g, p, c, &cost, false) {
         return Ok(false);
     }
     g.player_mut(p).flag_turn.shift_remove(silas_key(c));
-    let r = pay_price(g, p, c, gn, &pips, false);
-    r?;
+    if !pay_price(g, p, c, &cost, false)?.ok() {
+        return Ok(false);
+    }
     crate::glog!(g, "  {} casts {} from the graveyard (Silas Renn)", g.player(p).name, g.db.get(c).name);
     cast_card(g, p, c, "mgy", Ctx::default())?;
     Ok(true)
@@ -710,7 +726,7 @@ pub fn betrayal_return(g: &mut Game) {
             let Some(k) = pl.hand.iter().position(|&x| x == c) else { continue }; // cast (or gone) already
             pl.hand.remove(k);
             pl.impulse.retain(|&x| x != c);
-            pl.agent_ids.retain(|&x| x != c);
+            pl.end_taken(c);
             let owner = pl.stolen.swap_remove(&c).unwrap_or(p);
             g.player_mut(owner).gy.push(c);
             back += 1;

@@ -4,6 +4,7 @@ use play_common::*;
 use sim_core::engine::{mana as emana, stack, turn, ward, zones};
 use sim_core::human::mana as hmana;
 use sim_core::state::{CopyExc, DataKey, PermData, Step, Val};
+use sim_core::testkit::parts;
 
 const PRIEST: &str = "Priest of Yawgmoth";
 const DREAD: &str = "Dread Presence";
@@ -38,7 +39,7 @@ fn two_priests_cannot_sacrifice_one_artifact_twice_for_a_single_payment() {
     perm(&mut g, P0, PRIEST);
     perm(&mut g, P0, "Lightning Greaves");
     let can = emana::can_pay(&g, P0, 4, "", false);
-    let paid = emana::pay(&mut g, P0, 4, "", false).unwrap();
+    let paid = parts::pay(&mut g, P0, 4, "", false).unwrap();
     assert!(!can && !paid, "only one artifact, worth two mana: can_pay={can}, paid={paid}");
 }
 

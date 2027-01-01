@@ -16,7 +16,7 @@ fn game() -> Game {
 
 fn cast_braids(g: &mut Game) {
     let c = hand(g, P0, &[BRAIDS])[0];
-    cast::cast_card(g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(g, P0, c, "hand", Ctx::default()).unwrap();
 }
 
 fn bury(g: &mut Game, p: PlayerId, name: &str) {
@@ -369,7 +369,7 @@ fn chapter_three_a_person_who_is_the_target_chooses_what_to_sacrifice() {
     let h = person(&mut g, P1, vec![("Braids's Frightful Return: sacrifice", 0)]);
     bury(&mut g, P0, "Massacre Wurm"); // the AI reads ahead to II
     let c = hand(&mut g, P0, &[BRAIDS])[0];
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     // the AI started on II; chapter III comes at its next upkeep
     g.active = Some(P0);
     turn::upkeep(&mut g, P0).unwrap();

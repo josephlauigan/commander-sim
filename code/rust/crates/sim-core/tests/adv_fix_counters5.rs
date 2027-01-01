@@ -932,7 +932,7 @@ fn affinity_counts_artifact_creature_tokens_for_emry() {
         let mut g = game();
         zones::make_tokens(&mut g, P0, zones::Tokens { types, ..zones::Tokens::new(2, 1) }).unwrap();
         let c = take(&mut g, P0, "Emry, Lurker of the Loch");
-        sim_core::engine::mana::cost_of(&g, P0, c).0
+        sim_core::engine::mana::cost_of(&g, P0, c).generic()
     };
     assert_eq!((price(vec!["thopter"]), price(vec!["artifact", "thopter"])), (2, 0));
 }

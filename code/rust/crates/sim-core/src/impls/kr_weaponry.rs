@@ -258,7 +258,11 @@ fn payable(g: &mut Game, p: PlayerId, n: u32) -> bool {
 fn pay_guarded(g: &mut Game, p: PlayerId, n: u32) -> Res<bool> {
     let keep = reserved(g, p); // computed now: a Key cast a moment ago is on the battlefield and keeps its {T} for its own cost
     let held = hold_down(g, &keep);
-    let ok = if can_pay(g, p, n, "", false) { pay(g, p, n, "", false) } else { Ok(false) };
+    let ok = if can_pay(g, p, n, "", false) {
+        pay(g, p, n, "", false).map(crate::engine::cost::Paid::ok)
+    } else {
+        Ok(false)
+    };
     release(g, held);
     ok
 }
@@ -287,6 +291,7 @@ fn echo_upkeep(g: &mut Game, src: Src, p: PlayerId) -> Res {
             "Thran Weaponry's echo",
             Some("Thran Weaponry: pay its echo cost {4}? (otherwise sacrifice it)".to_string()),
         )?
+        .ok()
     } else {
         holds_untapper(g, p) && karn_out(g, p) && pay_guarded(g, p, ECHO)?
     };
@@ -393,8 +398,8 @@ fn hand_key_locked(g: &Game, p: PlayerId) -> bool {
 /// p holds a Galvanic Key in the real hand that they can cast now with flash and activate once it is out
 fn hand_key(g: &Game, p: PlayerId) -> Option<CardId> {
     let c = hand_proper(g, p).into_iter().find(|&c| &*g.db.get(c).name == GALVANIC)?;
-    let (gn, pips) = cost_of(g, p, c);
-    (can_pay_price(g, p, c, gn, &pips, false)
+    let cost = cost_of(g, p, c);
+    (can_pay_price(g, p, c, &cost, false)
         && (!g.cast_checks() || crate::engine::cast::castable(g, p, c, "hand"))
         && !hand_key_locked(g, p)
         && !crate::engine::repl::enters_tapped(g, p, None)) // an artifact entering tapped (Blind Obedience) can't pay {T}
@@ -466,8 +471,8 @@ fn untappers(g: &Game, p: PlayerId, w: PermId) -> Vec<Ut> {
         }
     }
     if let Some(c) = hand_key(g, p).filter(|&c| hand_target_ok(g, p, c, w)) {
-        let (gn, pips) = cost_of(g, p, c);
-        out.push(Ut::Hand(c, gn + pips.chars().count() as u32 + galvanic_hand_cost(g, p)));
+        let cost = cost_of(g, p, c);
+        out.push(Ut::Hand(c, cost.total() + galvanic_hand_cost(g, p)));
     }
     out.sort_by_key(|u| u.cost()); // the cheap Voltaic Key first
     out

@@ -240,7 +240,8 @@ static TYVAR_AB: [WalkerAb; 2] = [
 // ================================================================== Loki's Scepter
 /// **Loki's Scepter** ({2}{R}, legendary artifact): when it enters, gain control of target creature until end of turn,
 /// untap it, it gains haste (it also becomes a Villain: no effect here); "{T}: Add one mana of any color" is the
-/// card's `rock` tag. The AI steals the best opposing creature worth at least 3 (not a commander), as Conscripts does.
+/// card's `rock` tag. Any creature is a legal target, the person's choice; the AI steals the best opposing creature
+/// worth at least 3 (not a commander), as Conscripts does.
 fn loki_etb(g: &mut Game, src: Src, _p: PlayerId, m: PermId) -> Res {
     if m != src {
         return Ok(());

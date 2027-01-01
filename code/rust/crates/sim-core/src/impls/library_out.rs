@@ -4,7 +4,9 @@ use super::combos::{self, Combo, Ready, Step as ComboStep, StepKind};
 use crate::ai::{self, t6_table};
 use crate::cards::CardDb;
 use crate::engine::cast::castable;
-use crate::engine::mana::{self, can_pay_price, cost_of, pay_price};
+use crate::engine::cost::Paid;
+use crate::engine::mana::{self, can_pay_price, can_pay_spell, cost_of};
+use crate::engine::reserve::{self, Later};
 use crate::engine::values::{chasm, epow, hand_proper, shielded, stopped};
 use crate::engine::{combat, life, repl, stack, zones};
 use crate::flow::Res;
@@ -130,8 +132,8 @@ fn exile_spells(g: &Game, p: PlayerId, doom: bool) -> Vec<CardId> {
 pub fn emptier(g: &Game, p: PlayerId, doom: bool) -> Option<Emptier> {
     necro(g, p).or_else(|| {
         exile_spells(g, p, doom).into_iter().find_map(|c| {
-            let (gn, pips) = cost_of(g, p, c);
-            can_pay_price(g, p, c, gn, &pips, false).then_some(if &*g.db.get(c).name == CONSULT {
+            let cost = cost_of(g, p, c);
+            can_pay_price(g, p, c, &cost, false).then_some(if &*g.db.get(c).name == CONSULT {
                 Emptier::Consult(c)
             } else {
                 Emptier::Pact(c)
@@ -172,8 +174,8 @@ fn doom_exile_ready(g: &Game, p: PlayerId) -> Ready {
         && !g.player(p).library.is_empty()
         && let Some(d) = doom_for_line(g, p)
         && let Some(c) = exile_spells(g, p, true).into_iter().find(|&c| {
-            let (gn, pips) = cost_of(g, p, c);
-            can_pay_price(g, p, c, gn, &pips, false)
+            let cost = cost_of(g, p, c);
+            can_pay_price(g, p, c, &cost, false)
         })
     {
         return (true, vec![d], vec![c]);
@@ -203,8 +205,8 @@ fn exile_step(g: &mut Game, p: PlayerId) -> Res<bool> {
     // The spell is committed even if this synthetic response removes Doom. Resolution supplies the soft fail.
     combos::interrupted(g, p, &[d])?;
     let Some(c) = exile_spells(g, p, true).into_iter().find(|&c| {
-        let (gn, pips) = cost_of(g, p, c);
-        can_pay_price(g, p, c, gn, &pips, false)
+        let cost = cost_of(g, p, c);
+        can_pay_price(g, p, c, &cost, false)
     }) else {
         return Ok(false);
     };
@@ -224,7 +226,15 @@ fn finish(_g: &mut Game, _p: PlayerId) -> Res {
     Ok(())
 }
 const fn step(label: &'static str, run: fn(&mut Game, PlayerId) -> Res<bool>) -> ComboStep {
-    ComboStep { label, kind: StepKind::Engine, src: combos::no_src, pay: (0, ""), run, keys: combos::no_keys }
+    ComboStep {
+        label,
+        kind: StepKind::Engine,
+        src: combos::no_src,
+        pay: (0, ""),
+        run,
+        keys: combos::no_keys,
+        bill: crate::impls::combos::no_bill,
+    }
 }
 pub static COMBOS: [Combo; 2] = [
     Combo {
@@ -383,47 +393,25 @@ pub fn fblthp_groups(
     groups
 }
 
-/// Hold the coloured sources needed by the second spell out of the first payment (as the self-deck line does).
-fn hold_back(g: &Game, p: PlayerId, first: CardId, second: CardId) -> Option<Vec<PermId>> {
-    let units = mana::mana_units(g, p, false);
-    let (gn, pips) = cost_of(g, p, second);
-    if mana::units_after_cast(g, p, first, &units).is_some_and(|u| mana::can_plan(g, &u, gn, &pips)) {
-        return Some(vec![]);
-    }
-    // These exile spells have one coloured pip; the other cost is generic, supplied by any remaining source.
-    for u in &units {
-        let m = match u.src {
-            mana::Source::Land(m) | mana::Source::Perm(m) => m,
-            _ => continue,
-        };
-        let rest: Vec<_> = units.iter().filter(|v| v.src != u.src).copied().collect();
-        let Some(mut left) = mana::units_after_cast(g, p, first, &rest) else { continue };
-        left.extend(units.iter().filter(|v| v.src == u.src).copied());
-        if mana::can_plan(g, &left, gn, &pips) {
-            return Some(vec![m]);
-        }
-    }
-    None
-}
-fn cast_spell(g: &mut Game, p: PlayerId, c: CardId, keep: &[PermId]) -> Res<bool> {
+/// cast `c`, `rest` left payable after it (`reserve`); false if it cannot be paid or cast, or was countered
+fn cast_spell(g: &mut Game, p: PlayerId, c: CardId, rest: &[Later]) -> Res<bool> {
     if !hand_proper(g, p).contains(&c) || !castable(g, p, c, "hand") {
         return Ok(false);
     }
-    let (gn, pips) = cost_of(g, p, c);
-    if !can_pay_price(g, p, c, gn, &pips, false) {
+    let cost = cost_of(g, p, c);
+    if !can_pay_spell(g, p, c, &cost, false) {
         return Ok(false);
     }
-    let pay = |h: &mut Game| {
-        for &m in keep {
-            h.perm_mut(m).tapped = true; // out of reach of the payment
-        }
-        let paid = pay_price(h, p, c, gn, &pips, false);
-        for &m in keep {
-            h.perm_mut(m).tapped = false;
-        }
-        paid
+    // whether c may be cast is asked first, then the cast is tried out, payment included (`cast_held`)
+    let pay = |h: &mut Game| -> Res<bool> {
+        let now = Later::spell(c, &cost);
+        let plan: Vec<Later> = std::iter::once(now.clone()).chain(rest.iter().cloned()).collect();
+        Ok(reserve::payable(h, p, &plan) && reserve::pay_part(h, p, &now, &[])?.ok())
     };
-    Ok(crate::engine::cast::cast_held(g, p, c, "hand", "hand", Ctx::default(), pay)?.resolved())
+    let r = reserve::keeping(g, p, rest.to_vec(), |g| {
+        crate::engine::cast::cast_held(g, p, c, "hand", "hand", Ctx::default(), pay)
+    })?;
+    Ok(r.resolved())
 }
 fn planning(g: &Game, p: PlayerId) -> Game {
     let mut copy = g.clone();
@@ -450,18 +438,13 @@ fn planning(g: &Game, p: PlayerId) -> Game {
     copy
 }
 /// Price a cast without its effect; the actual cast still goes through its own counter window.
-fn price_cast(g: &mut Game, p: PlayerId, c: CardId, keep: &[PermId]) -> bool {
+fn price_cast(g: &mut Game, p: PlayerId, c: CardId, rest: &[Later]) -> bool {
     if !castable(g, p, c, "hand") {
         return false;
     }
-    let (gn, pips) = cost_of(g, p, c);
-    for &m in keep {
-        g.perm_mut(m).tapped = true;
-    }
-    let paid = can_pay_price(g, p, c, gn, &pips, false) && pay_price(g, p, c, gn, &pips, false).unwrap_or(false);
-    for &m in keep {
-        g.perm_mut(m).tapped = false;
-    }
+    let cost = cost_of(g, p, c);
+    let paid = can_pay_spell(g, p, c, &cost, false)
+        && reserve::pay_part(g, p, &Later::spell(c, &cost), rest).is_ok_and(Paid::ok);
     if !paid {
         return false;
     }
@@ -476,7 +459,7 @@ fn price_cast(g: &mut Game, p: PlayerId, c: CardId, keep: &[PermId]) -> bool {
     true
 }
 /// The cast (if needed), its source reservation, and the emptier payable afterwards.
-fn arm_plan(g: &Game, p: PlayerId, emptier_needed: bool) -> Option<(Option<CardId>, Vec<PermId>, Option<Emptier>)> {
+fn arm_plan(g: &Game, p: PlayerId, emptier_needed: bool) -> Option<(Option<CardId>, Vec<Later>, Option<Emptier>)> {
     let emptier_needed = emptier_needed && !g.player(p).library.is_empty();
     let cast = if fblthp_live(g, p) {
         None
@@ -488,7 +471,7 @@ fn arm_plan(g: &Game, p: PlayerId, emptier_needed: bool) -> Option<(Option<CardI
         if necro(g, p).is_some() || !emptier_needed {
             candidates.push(vec![]);
         }
-        candidates.extend(exile_spells(g, p, false).into_iter().filter_map(|e| hold_back(g, p, c, e)));
+        candidates.extend(exile_spells(g, p, false).into_iter().map(|e| vec![Later::spell(e, &cost_of(g, p, e))]));
         for held in candidates {
             let mut copy = planning(g, p);
             if price_cast(&mut copy, p, c, &held) {
@@ -543,13 +526,16 @@ pub fn arm_fblthp(g: &mut Game, p: PlayerId) -> Res<bool> {
 }
 fn arm_need(g: &Game, p: PlayerId) -> Option<(u32, String)> {
     let (cast, _, e) = arm_plan(g, p, true)?;
-    let mut cost = cast.map_or((0, String::new()), |c| cost_of(g, p, c));
+    let mut need = cast.map_or((0, String::new()), |c| {
+        let cost = cost_of(g, p, c);
+        (cost.generic(), cost.pips().to_string())
+    });
     if let Some(Emptier::Consult(c) | Emptier::Pact(c)) = e {
-        let (gn, pips) = cost_of(g, p, c);
-        cost.0 += gn;
-        cost.1.push_str(&pips);
+        let cost = cost_of(g, p, c);
+        need.0 += cost.generic();
+        need.1.push_str(cost.pips());
     }
-    Some(cost)
+    Some(need)
 }
 fn arm_go(g: &mut Game, p: PlayerId, _arg: i64) -> Res<bool> {
     arm_fblthp(g, p)
@@ -586,8 +572,8 @@ pub fn keep_payable(g: &mut Game, p: PlayerId, cost: (u32, String), opts: Vec<Op
                         && reserved.map_or_else(
                             || mana::can_pay(&copy, p, cost.0, &cost.1, false),
                             |c| {
-                                let (gn, pips) = cost_of(&copy, p, c);
-                                can_pay_price(&copy, p, c, gn, &pips, false)
+                                let price = cost_of(&copy, p, c);
+                                can_pay_price(&copy, p, c, &price, false)
                             },
                         )))
         })
@@ -599,7 +585,7 @@ pub fn filter_opts(g: &mut Game, p: PlayerId, opts: &mut Vec<Opt>) -> Res {
     }
     if let Some(Emptier::Consult(c) | Emptier::Pact(c)) = emptier(g, p, false) {
         let cost = cost_of(g, p, c);
-        *opts = keep_payable(g, p, cost, std::mem::take(opts));
+        *opts = keep_payable(g, p, (cost.generic(), cost.pips().to_string()), std::mem::take(opts));
     }
     Ok(())
 }

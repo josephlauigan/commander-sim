@@ -93,12 +93,12 @@ fn a_lent_colour_avoids_tomb_damage_even_if_the_tomb_makes_more() {
     perm(&mut g, P1, "Damping Sphere");
     lands(&mut g, P1, "Urborg, Tomb of Yawgmoth", 1, true);
     g.player_mut(P0).life = 1;
-    assert!(sim_core::engine::mana::pay(&mut g, P0, 2, "", false).unwrap());
+    assert!(sim_core::engine::mana::pay(&mut g, P0, 2, "", false).unwrap().ok());
     assert_eq!(g.player(P0).life, 1);
 }
 
 fn pay_then_tax(g: &mut Game, _: PermId, p: PlayerId, _: i64) -> sim_core::flow::Res<bool> {
-    assert!(sim_core::engine::mana::pay(g, p, 0, "", false)?);
+    assert!(sim_core::engine::mana::pay(g, p, 0, "", false)?.ok());
     Ok(can_pay(g, p, 2, "", false))
 }
 
@@ -165,7 +165,7 @@ fn coloured_leftover_counts_past_five_before_lands_first() {
         let mut g = bare("B");
         let ls = lands(&mut g, P0, "Swamp", n, false);
         let ring = perm(&mut g, P0, "Sol Ring");
-        assert!(sim_core::engine::mana::pay(&mut g, P0, 2, "", false).unwrap());
+        assert!(sim_core::engine::mana::pay(&mut g, P0, 2, "", false).unwrap().ok());
         assert!(g.perm(ring).tapped);
         assert!(ls.iter().all(|&m| !g.perm(m).tapped));
     }
@@ -176,7 +176,7 @@ fn exactly_equal_payments_use_lands_before_nonlands() {
     let mut g = bare("");
     let ls = lands(&mut g, P0, "Wastes", 10, false);
     let ring = perm(&mut g, P0, "Sol Ring");
-    assert!(sim_core::engine::mana::pay(&mut g, P0, 2, "", false).unwrap());
+    assert!(sim_core::engine::mana::pay(&mut g, P0, 2, "", false).unwrap().ok());
     assert!(!g.perm(ring).tapped);
     assert_eq!(ls.iter().filter(|&&m| g.perm(m).tapped).count(), 2);
 }
@@ -193,7 +193,7 @@ fn arena_haste_mana_is_spent_on_the_spell_that_requested_it() {
             lands(&mut g, P0, "Arena of Glory", 1, false);
         }
         let c = card(&g, "Goblin Piledriver");
-        assert!(sim_core::engine::mana::pay_spell(&mut g, P0, c, 1, "R", false).unwrap());
+        assert!(sim_core::testkit::parts::pay_spell(&mut g, P0, c, 1, "R", false).unwrap());
         let arena = g.player(P0).lands.iter().copied().find(|&l| g.perm(l).name == "Arena of Glory").unwrap();
         if g.perm(arena).data.int(sim_core::state::DataKey::Frozen) > 0 {
             assert!(g.haste_cast.is_some());
@@ -212,7 +212,7 @@ fn a_combo_that_needs_no_haste_does_not_exert_arena() {
     perm(&mut g, P0, "Basalt Monolith");
     let c = card(&g, "Kinnan, Bonder Prodigy");
     assert!(sim_core::cardcode::combo_imp(&g, P0, c) >= 9.0);
-    assert!(sim_core::engine::mana::pay_spell(&mut g, P0, c, 0, "GU", false).unwrap());
+    assert!(sim_core::testkit::parts::pay_spell(&mut g, P0, c, 0, "GU", false).unwrap());
     assert_eq!(g.perm(arena).data.int(sim_core::state::DataKey::Frozen), 0);
 }
 
@@ -223,10 +223,10 @@ fn ai_noncreature_payment_preserves_marked_red_for_a_creature() {
     g.player_mut(P0).mana.add(Kind::R, 3);
     g.player_mut(P0).mana.mark_haste(2);
     let ring = card(&g, "Sol Ring");
-    assert!(sim_core::engine::mana::pay_spell(&mut g, P0, ring, 1, "", false).unwrap());
+    assert!(sim_core::testkit::parts::pay_spell(&mut g, P0, ring, 1, "", false).unwrap());
     assert_eq!(g.player(P0).mana.haste(), 2);
     let goblin = card(&g, "Goblin Lackey");
-    assert!(sim_core::engine::mana::pay_spell(&mut g, P0, goblin, 0, "R", false).unwrap());
+    assert!(sim_core::testkit::parts::pay_spell(&mut g, P0, goblin, 0, "R", false).unwrap());
     assert!(g.haste_cast.is_some());
 }
 
@@ -254,7 +254,7 @@ fn exact_leftover_ranking_does_not_change_when_floats_use_more_buckets() {
     }
     perm(&mut g, P0, "Dimir Signet");
     perm(&mut g, P0, "Boros Signet");
-    assert!(sim_core::engine::mana::pay(&mut g, P0, 1, "WWUU", false).unwrap());
+    assert!(sim_core::engine::mana::pay(&mut g, P0, 1, "WWUU", false).unwrap().ok());
     assert!(can_pay(&g, P0, 0, "BBBBBBBBB", false));
 }
 
@@ -267,8 +267,8 @@ fn reserving_haste_mana_does_not_prevent_a_legal_filter_payment() {
         g.player_mut(P0).mana.mark_haste(red);
         perm(&mut g, P0, "Azorius Signet");
         let c = card(&g, "Ninja of the Deep Hours");
-        assert!(sim_core::engine::mana::can_pay_spell(&g, P0, c, generic, "U", false));
-        assert!(sim_core::engine::mana::pay_spell(&mut g, P0, c, generic, "U", false).unwrap());
+        assert!(sim_core::testkit::parts::can_pay_spell(&g, P0, c, generic, "U", false));
+        assert!(sim_core::testkit::parts::pay_spell(&mut g, P0, c, generic, "U", false).unwrap());
         assert_eq!(g.haste_cast.is_some(), red == 2);
     }
 }
@@ -281,6 +281,6 @@ fn haste_mana_spent_to_activate_a_filter_does_not_give_the_spell_haste() {
     g.player_mut(P0).mana.mark_haste(1);
     perm(&mut g, P0, "Azorius Signet");
     let c = card(&g, "Ninja of the Deep Hours");
-    assert!(sim_core::engine::mana::pay_spell(&mut g, P0, c, 0, "U", false).unwrap());
+    assert!(sim_core::testkit::parts::pay_spell(&mut g, P0, c, 0, "U", false).unwrap());
     assert!(g.haste_cast.is_none());
 }

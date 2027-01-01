@@ -6,7 +6,7 @@
 mod play_common;
 use play_common::*;
 use sim_core::engine::chars;
-use sim_core::engine::mana::{can_pay_spell, cost_of};
+use sim_core::testkit::parts::{can_pay_spell, cost_of};
 use sim_core::testkit::{set_commander, table};
 
 const KARN: &str = "Karn, Gilded Guardian";
@@ -224,7 +224,7 @@ fn cursed_mirror_copy_of_courier_is_five_colours() {
     let mut g = tbl();
     perm(&mut g, P0, "Transguild Courier");
     let mirror = hand(&mut g, P0, &["Cursed Mirror"])[0];
-    sim_core::engine::cast::cast_card(&mut g, P0, mirror, "hand", Ctx::default()).unwrap();
+    let _ = sim_core::engine::cast::cast_card(&mut g, P0, mirror, "hand", Ctx::default()).unwrap();
     let copy = g
         .player(P0)
         .perms

@@ -152,7 +152,7 @@ fn ulamog_cast_target_still_destroyed_when_ulamog_is_countered() {
     lands(&mut g, P1, "Island", 3, false);
     hand(&mut g, P1, &["Counterspell"]);
     let c = hand(&mut g, P0, &[ULAMOG])[0];
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     assert!(!on(&g, victim), "the cast trigger resolved whatever happened to the spell");
     // the spell either resolved or was countered: either way the trigger had gone first
     assert!(log_has(&g, "destroy Lyra Dawnbringer"));
@@ -203,7 +203,7 @@ fn ulamog_cast_from_command_zone_triggers() {
     let mut g = tbl();
     let victim = perm(&mut g, P1, "Lyra Dawnbringer");
     let u = g.player(P0).cmd;
-    cast::cast_card(&mut g, P0, u, "cmd", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, u, "cmd", Ctx::default()).unwrap();
     assert!(!on(&g, victim));
 }
 
@@ -216,7 +216,7 @@ fn kozilek_cast_draws_four_even_if_countered() {
     hand(&mut g, P1, &["Counterspell"]);
     let before = g.player(P0).hand.len();
     let c = hand(&mut g, P0, &[KOZILEK])[0];
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     // Kozilek left the hand (cast), four cards came in
     assert_eq!(g.player(P0).hand.len(), before + 4, "{:?}", g.log);
 }
@@ -879,7 +879,6 @@ fn milled_darksteel_not_announced_to_cards_to_gy() {
 
 // ======================================================== proposed limit ELD-L2 (T-wipe)
 #[test]
-#[ignore = "ELD-L2 / T-wipe, proposed"]
 fn two_blood_artists_sacrificed_together_each_see_both_deaths() {
     let mut g = tbl();
     let u = perm(&mut g, P0, CRUSHER);
@@ -1174,10 +1173,7 @@ fn glaring_fleshraker_makes_no_tokens_as_it_enters() {
     let f = perm(&mut g, P0, "Glaring Fleshraker");
     assert!(on(&g, f) && !g.perm(f).token);
     assert_eq!(g.player(P0).perms.len(), before + 1, "only Glaring Fleshraker entered");
-    assert!(
-        g.player(P0).perms.iter().all(|&m| !g.perm(m).token || !g.is_creature(m)),
-        "no creature token was made"
-    );
+    assert!(g.player(P0).perms.iter().all(|&m| !g.perm(m).token || !g.is_creature(m)), "no creature token was made");
     // With the old tok tag the stray token was a 0/0 that died at once, leaving the permanent count unchanged: the
     // death is what shows it.
     assert!(g.player(P0).creature_died.is_none(), "no stray token died as it was made");

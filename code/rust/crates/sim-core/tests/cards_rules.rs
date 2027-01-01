@@ -548,7 +548,8 @@ fn winds_of_abandon_overloaded_exiles_every_opposing_creature() {
         token(&mut g, P1, 2);
     }
     let n = g.player(P1).lands.len();
-    resolve(&mut g, P0, "Winds of Abandon", Ctx::default());
+    let overload = Ctx { mode: Some(sim_core::sym::intern("overload")), ..Ctx::default() }; // chosen as it was cast
+    resolve(&mut g, P0, "Winds of Abandon", overload);
     assert!(g.player(P1).perms.iter().all(|&m| !g.is_creature(m)));
     assert_eq!(g.player(P1).lands.len(), n + 3);
 }

@@ -49,7 +49,7 @@ fn the_last_counter_waits_for_the_combo() {
     kinnan_out(&mut g);
     assert!(brain::combo_commander_out(&g, P0));
     let c = hand(&mut g, P1, &["Elvish Mystic"])[0];
-    cast::cast_card(&mut g, P1, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P1, c, "hand", Ctx::default()).unwrap();
     assert!(
         g.player(P0).hand.iter().any(|&x| &*g.db.get(x).name == "Counterspell"),
         "Counterspell kept for the combo, not spent on an Elvish Mystic"

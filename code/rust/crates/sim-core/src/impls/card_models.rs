@@ -2,6 +2,7 @@
 //! Each function says which Oracle sentence it plays; `tests/cards_jd_models.rs` checks them.
 
 use crate::cards::CardDb;
+use crate::engine::cost::Paid;
 use crate::engine::mana::{can_pay, pay};
 use crate::engine::stack::{ability_window, trigger_window};
 use crate::engine::tutors::card_worth;
@@ -24,10 +25,10 @@ fn baleful_ok(_g: &Game, _p: PlayerId, _c: CardId, _spell: Option<CardId>) -> bo
 }
 
 /// remembers the {1}{B} was paid for the resolution ("if the {1}{B} cost was paid, an opponent draws a card")
-fn baleful_pay(g: &mut Game, p: PlayerId, _c: CardId, _spell: Option<CardId>) -> Res<bool> {
+fn baleful_pay(g: &mut Game, p: PlayerId, _c: CardId, _spell: Option<CardId>) -> Res<Paid> {
     let st = g.turn_stamp();
     g.player_mut(p).flag_turn.insert(intern("baleful_alt"), st);
-    Ok(true)
+    Ok(Paid(true))
 }
 
 /// an opponent's card: about half a card of ours. The AI takes the cheap cost only when {3}{B} can't be paid
@@ -186,6 +187,7 @@ fn buster_pick(g: &Game, p: PlayerId, dmg: i32) -> Option<CardId> {
             !d.land && (d.cmc as i32) <= dmg && (d.perm || crate::impls::t0_stella::free_worth(g, p, x).is_some())
         })
         .filter(|&x| !g.cast_checks() || crate::engine::cast::castable(g, p, x, "hand"))
+        .filter(|&x| !crate::engine::cast::ai_wastes_free_cast(g, p, x))
         .max_by(|&a, &b| {
             let k = |x: CardId| g.db.get(x).cmc as f64 * 3.0 + card_worth(g, p, x, false) * 0.01;
             k(a).total_cmp(&k(b))
@@ -221,6 +223,10 @@ fn buster_hit(g: &mut Game, src: Src, p: PlayerId, a: PermId, _d: PlayerId, dmg:
     let ctx = if g.db.get(x).perm { Ctx::default() } else { crate::engine::cast::spell_targets(g, p, x, None) };
     // from the hand: not cast, it stays there
     let said = |h: &mut Game| {
+        // a cost increase is still paid (CR 601.2f, 118.9d)
+        if !crate::engine::cast::pay_free_resolving(h, p, x, "hand")?.ok() {
+            return Ok(false);
+        }
         crate::glog!(h, "    {} casts {} free (Buster Sword)", h.player(p).name, h.db.get(x).name);
         Ok(true)
     };
@@ -257,7 +263,7 @@ pub fn bolas_flip(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool
         return Ok(false);
     }
     let Some(back) = g.db.id(ARISEN) else { return Ok(false) };
-    if !pay(g, p, 4, "UBR", false)? {
+    if !pay(g, p, 4, "UBR", false)?.ok() {
         return Ok(false);
     }
     g.player_mut(p).stat("jr_bolas_flip", 1);
@@ -315,10 +321,10 @@ fn tinder_blocks(g: &mut Game, src: Src, _p: PlayerId, _atk: &[PermId], d: Playe
     }
     // (a person taps for it; the AI's mana is `pay`'s)
     if crate::human::is_human(g, d) {
-        if !crate::human::mana::pay_cost_ask(g, d, 0, "R", "Tinder Wall", None)? {
+        if !crate::human::mana::pay_cost_ask(g, d, 0, "R", "Tinder Wall", None)?.ok() {
             return Ok(());
         }
-    } else if !pay(g, d, 0, "R", false)? {
+    } else if !pay(g, d, 0, "R", false)?.ok() {
         return Ok(());
     }
     let cd = g.perm(src).cd;

@@ -15,6 +15,7 @@ use sim_core::hooks::{Call, Event, Src};
 use sim_core::ids::CardId;
 use sim_core::impls::madness;
 use sim_core::state::{Ctx, DataKey, Step};
+use sim_core::testkit::parts;
 use std::cell::RefCell;
 use std::sync::Arc;
 
@@ -176,7 +177,7 @@ fn asylum_visitor_madness_1b_jet_medallion_makes_it_b() {
     perm(&mut g, P0, "Jet Medallion");
     lands(&mut g, P0, "Swamp", 1, false);
     let v = hand(&mut g, P0, &[VISITOR])[0];
-    assert_eq!(madness::priced(&g, P0, v), Some((0, "B".to_string())));
+    assert_eq!(parts::madness_priced(&g, P0, v), Some((0, "B".to_string())));
     discard(&mut g, P0, &[v]);
     assert_eq!(bf(&g, P0, VISITOR), 1, "{:?}", g.log);
     assert_eq!(untapped_lands(&g, P0), 0);
@@ -274,12 +275,12 @@ fn dark_withering_madness_kills_nonblack_never_black() {
     lands(&mut g, P0, "Swamp", 6, false);
     let black = perm(&mut g, P1, "Grave Titan");
     let w = hand(&mut g, P0, &[WITHERING])[0];
-    cast::cast_card(&mut g, P0, w, "hand", Ctx { target: Some(black), ..Ctx::default() }).unwrap();
+    let _ = cast::cast_card(&mut g, P0, w, "hand", Ctx { target: Some(black), ..Ctx::default() }).unwrap();
     assert!(g.perm(black).on_bf, "Dark Withering destroys a nonblack creature only");
     let blue = perm(&mut g, P1, "Mulldrifter");
     let w2 = take(&mut g, P0, WITHERING);
     g.player_mut(P0).hand.push(w2);
-    cast::cast_card(&mut g, P0, w2, "hand", Ctx { target: Some(blue), ..Ctx::default() }).unwrap();
+    let _ = cast::cast_card(&mut g, P0, w2, "hand", Ctx { target: Some(blue), ..Ctx::default() }).unwrap();
     assert!(!g.perm(blue).on_bf);
 }
 
@@ -642,7 +643,7 @@ fn hymn_to_tourach_asks_a_person_for_the_target_player() {
     hand(&mut g, P1, &["Island"]);
     hand(&mut g, P2, &["Island", "Swamp", "Dark Ritual"]);
     lands(&mut g, P0, "Swamp", 2, false);
-    cast::cast_card(&mut g, P0, hymn, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, hymn, "hand", Ctx::default()).unwrap();
     assert_eq!((g.player(P1).hand.len(), g.player(P2).hand.len()), (1, 1));
 }
 
@@ -684,7 +685,7 @@ fn adv_tergrid_takes_land_from_delirium_skeins_and_nothing_from_madness_exile() 
     let skeins = hand(&mut g, P0, &["Delirium Skeins"])[0];
     let hs = hand(&mut g, P1, &["Swamp", IMP, "Dark Ritual"]);
     let lands0 = g.player(P0).lands.len();
-    cast::cast_card(&mut g, P0, skeins, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, skeins, "hand", Ctx::default()).unwrap();
     assert_eq!(g.player(P0).lands.len(), lands0 + 1, "the Swamp (a land card in a graveyard): {:?}", g.log);
     assert!(!gy_has(&g, P1, hs[0]));
     assert!(g.player(P0).perms.iter().all(|&m| g.perm(m).cd != Some(hs[1])), "the Imp was not taken: it was in exile");
@@ -704,7 +705,7 @@ fn adv_tergrid_with_specter_hymn_and_aclazotz() {
     let hs = hand(&mut g, P1, &["Swamp", "Island"]);
     hand(&mut g, P2, &["Island"]);
     let (lands0, perms0) = (g.player(P0).lands.len(), g.player(P0).perms.len());
-    cast::cast_card(&mut g, P0, hymn, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, hymn, "hand", Ctx::default()).unwrap();
     assert_eq!(g.player(P0).lands.len(), lands0 + 2, "both lands taken: {:?}", g.log);
     assert_eq!(g.player(P0).perms.iter().filter(|&&m| g.perm(m).token && values::has_type(&g, m, "bat")).count(), 2);
     assert_eq!(g.player(P0).perms.len(), perms0 + 2);

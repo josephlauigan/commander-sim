@@ -6,9 +6,9 @@ mod play_common;
 use play_common::*;
 use sim_core::cards::Types;
 use sim_core::engine::control::{self, Duration};
-use sim_core::engine::mana::{can_pay_spell, cost_of};
 use sim_core::engine::zones::{self, Tokens};
 use sim_core::impls::karn_gilded::colours_among_other_artifacts as colours;
+use sim_core::testkit::parts::{can_pay_spell, cost_of};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -506,7 +506,7 @@ fn a_metamorph_copy_of_karn_draws_for_the_original_and_the_legend_rule_keeps_the
     let a = perm(&mut g, P0, KARN);
     let meta = hand(&mut g, P0, &["Phyrexian Metamorph"])[0];
     let before = hand_size(&g) - 1;
-    cast_card(&mut g, P0, meta, "hand", Ctx::default()).unwrap();
+    let _ = cast_card(&mut g, P0, meta, "hand", Ctx::default()).unwrap();
     let drew = hand_size(&g) - before;
     let on: Vec<_> =
         g.player(P0).perms.iter().filter(|&&m| g.perm(m).on_bf).map(|&m| g.perm(m).name.to_string()).collect();

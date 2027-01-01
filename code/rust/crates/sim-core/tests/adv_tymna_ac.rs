@@ -7,6 +7,7 @@ use sim_core::flow::Stop;
 use sim_core::hooks::{Action, Opt};
 use sim_core::impls::{combos, doomsday, library_out as out, tymna_lines};
 use sim_core::state::{Ctx, StackItem, StackKind, Step};
+use sim_core::testkit::parts;
 use std::sync::{Arc, Mutex};
 
 const FB: &str = "Fblthp, Impossibly Lost";
@@ -346,7 +347,7 @@ fn novel_pile_does_not_exile_duplicate_basics_to_keep_fewer_than_five() {
     g.player_mut(P0).gy.clear();
     hand(&mut g, P0, &[DD]);
     let c = card(&g, DD);
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     assert_eq!(g.player(P0).library.len(), 5, "Doomsday requires five cards, not five names: {:?}", g.log);
 }
 
@@ -617,7 +618,9 @@ fn karn_exile_importance_and_resolution_preserve_both_replacements() {
             .map(|n| card(&g, n))
             .to_vec();
             let imp = *g.registry.get(c).unwrap();
-            assert_eq!(imp.spell_imp.unwrap()(&g, P0, c), 9.0);
+            // Jace can draw now (his +1); the Maniac waits for the draw step
+            let want = if outlet == "Jace, Wielder of Mysteries" { 9.0 } else { 8.0 };
+            assert_eq!(imp.spell_imp.unwrap()(&g, P0, c), want, "{outlet}, {spell}");
             g.exile_intent = Some((P0, c));
             assert!(cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap());
             g.exile_intent = None;
@@ -729,7 +732,7 @@ fn f2_does_not_add_own_spell_windows_for_other_decks_or_other_spells() {
                 if r.kind == "priority" { Answer::Action(json!({"do":"pass"})) } else { Answer::Pick(0) }
             }));
             g.humans.add(P0, h.clone());
-            cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+            let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
             assert!(!h.asked().iter().any(|r| r.kind == "priority" && r.prompt.contains("You cast")), "{key}: {spell}");
         }
     }
@@ -743,7 +746,7 @@ fn an_earlier_resolved_doomsday_does_not_disable_future_novel_options() {
     lands(&mut g, P0, "Swamp", 6, false);
     lands(&mut g, P0, "Island", 4, false);
     let c = card(&g, DD);
-    assert!(mana::pay_spell(&mut g, P0, c, 0, "BBB", false).unwrap());
+    assert!(parts::pay_spell(&mut g, P0, c, 0, "BBB", false).unwrap());
     assert!(cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap());
     assert_eq!(g.player(P0).library.len(), 5);
     assert!(doomsday::active(&g, P0));

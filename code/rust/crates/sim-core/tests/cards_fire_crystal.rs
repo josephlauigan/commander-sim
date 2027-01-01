@@ -11,13 +11,13 @@
 mod play_common;
 use play_common::*;
 use sim_core::engine::life::check_state;
-use sim_core::engine::mana::cost_of;
 use sim_core::engine::values::{epow, etgh};
 use sim_core::engine::zones::{self, Enter, Tokens};
 use sim_core::engine::{combat, turn};
 use sim_core::human::abilities::PermAbility;
 use sim_core::human::script::ScriptHuman;
 use sim_core::state::{DataKey, Step, Val};
+use sim_core::testkit::parts::cost_of;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 

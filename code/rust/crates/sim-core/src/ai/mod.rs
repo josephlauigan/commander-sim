@@ -27,6 +27,7 @@ pub mod plan_data; // --- phase4-plans
 pub mod planner; // --- ai-planner
 pub mod plans;
 pub mod pool;
+pub(crate) mod prereq;
 pub mod reanimate;
 pub mod rules; // --- phase4-rules
 pub mod search;
@@ -37,8 +38,9 @@ pub mod tape;
 pub mod topdeck;
 pub mod values; // --- phase4-values
 
-use crate::engine::mana::{can_pay_spell, pay_spell};
+use crate::engine::cost::Cost;
 use crate::engine::repl;
+use crate::engine::tutors::card_worth;
 use crate::engine::values::epow;
 use crate::flow::Res;
 use crate::ids::{CardId, PermId, PlayerId};
@@ -209,17 +211,9 @@ pub fn win(g: &mut Game, p: PlayerId, how: &'static str, through_life: Option<bo
         crate::glog!(g, "    {} can't win the game", g.player(p).name);
         return Ok(());
     }
+    use crate::impls::line_check::Takes;
     let all = g.opps(p).collect();
-    win_over(
-        g,
-        p,
-        &if through_life {
-            crate::impls::line_check::Takes::life(all)
-        } else {
-            crate::impls::line_check::Takes::alt(all)
-        },
-        how,
-    )
+    win_over(g, p, &if through_life { Takes::life(all) } else { Takes { outright: true, ..Takes::alt(all) } }, how)
 }
 
 fn cant_lose_now(g: &Game, q: PlayerId) -> bool {
@@ -228,6 +222,19 @@ fn cant_lose_now(g: &Game, q: PlayerId) -> bool {
 
 /// the opponents a line takes out (`takes`) lose; p wins when none is left
 pub fn win_over(g: &mut Game, p: PlayerId, takes: &crate::impls::line_check::Takes, how: &'static str) -> Res {
+    // a win or an emptied library, which no life total answers: each opponent it takes gets their Angel's Grace window
+    for q in g.opps(p).collect::<Vec<_>>() {
+        if g.player(q).alive && (takes.outright || takes.alt_who.contains(&q)) {
+            crate::engine::zones::grace_window(g, q)?;
+            if g.over || !g.player(p).alive {
+                return Ok(());
+            }
+            if takes.outright && cant_lose_now(g, q) {
+                crate::glog!(g, "    {} can't win the game", g.player(p).name);
+                return Ok(());
+            }
+        }
+    }
     let opps: Vec<PlayerId> = g.opps(p).collect();
     let by_life = |q: PlayerId| !takes.alt && !takes.alt_who.contains(&q);
     // the loop is one shortcut: everyone it would take out through their life answers it before anyone is gone, and
@@ -281,15 +288,8 @@ pub fn win_over(g: &mut Game, p: PlayerId, takes: &crate::impls::line_check::Tak
     Ok(())
 }
 
-/// ais.regrow (Eternal Witness, Mnemonic Wall): the first card of this list in the graveyard back to hand
-pub fn regrow(g: &mut Game, p: PlayerId, only_is: bool) -> Res {
-    if let Some(c) = regrow_pick(g, p, only_is) {
-        regrow_take(g, p, c);
-    }
-    Ok(())
-}
-
-/// the card `regrow` returns: the first of its list that is in p's graveyard
+/// the AI's card for Eternal Witness ("return target card") and Mnemonic Wall ("target instant or sorcery card"): the
+/// most valuable one. A person picks as the trigger goes on the stack (`engine::zones`)
 pub fn regrow_pick(g: &Game, p: PlayerId, only_is: bool) -> Option<CardId> {
     const ORDER: [&str; 17] = [
         "Reanimate",
@@ -310,10 +310,19 @@ pub fn regrow_pick(g: &Game, p: PlayerId, only_is: bool) -> Option<CardId> {
         "Swords to Plowshares",
         "Assassin's Trophy",
     ];
-    ORDER.iter().filter_map(|n| g.db.id(n)).find(|&c| {
+    let fits = |c: CardId| {
         let d = g.db.get(c);
-        (!only_is || d.instant || d.sorcery) && g.player(p).gy.contains(&c)
-    })
+        !only_is || d.instant || d.sorcery
+    };
+    // the recursion, tutor and interaction spells first, then what the card is worth to keep
+    let worth = |c: CardId| {
+        let d = g.db.get(c);
+        let listed = ORDER.iter().position(|&n| &*d.name == n).map_or(0.0, |i| 100.0 - i as f64);
+        // a land that is not a basic one does more than a basic
+        let land = if d.land && !d.basic { 1.0 } else { 0.0 };
+        listed + land + card_worth(g, p, c, false)
+    };
+    g.player(p).gy.iter().copied().filter(|&c| fits(c)).max_by(|&a, &b| worth(a).total_cmp(&worth(b)))
 }
 
 /// card c from p's graveyard to p's hand
@@ -358,6 +367,14 @@ pub fn wants_counter(val: f64, thr: f64, ncounters: usize) -> f64 {
 /// in p's main phase). None: the look-ahead doesn't decide this one (the probability roll does).
 pub fn search_counter(g: &mut Game, q: PlayerId, p: PlayerId, c: CardId, generic: bool) -> Option<bool> {
     use crate::state::Step;
+    // a spell that wins as it resolves is always answered
+    if g.stack.last().is_some_and(|t| {
+        t.card == Some(c)
+            && t.controller == p
+            && crate::engine::stack::imp_seen_by(g, q, t) >= crate::engine::cast::WIN_IMP
+    }) {
+        return Some(true);
+    }
     if generic
         && g.stack.len() == 1
         && search::enabled(g, q)
@@ -456,8 +473,8 @@ pub fn cleanup_discard(g: &Game, p: PlayerId, hand: &[CardId]) -> CardId {
     let sources =
         pl.lands.iter().filter(|&&l| g.perm(l).on_bf).count() + pl.perms.iter().filter(|&&m| mana_perm(m)).count();
     let cost = |c: CardId| {
-        let (gn, pips) = cost_of(g, p, c);
-        gn as usize + pips.chars().count()
+        let cost = cost_of(g, p, c);
+        cost.generic() as usize + cost.pips().chars().count()
     };
     let lands: Vec<CardId> = hand.iter().copied().filter(|&c| g.db.get(c).land && !is_piece(c)).collect();
     let nonl: Vec<CardId> = hand.iter().copied().filter(|&c| !g.db.get(c).land).collect();
@@ -523,7 +540,7 @@ pub fn wipe_response(g: &mut Game, q: PlayerId, kind: Sym, caster: PlayerId) -> 
 /// ais.seph_fill_resolve: a spell that fills the graveyard resolves (Entomb, Buried Alive, Unmarked Grave, Grisly
 /// Salvage; Deadly Dispute's Treasure).
 pub fn seph_fill_resolve(g: &mut Game, p: PlayerId, kind: Sym, _ctx: &Ctx) -> Res {
-    use crate::engine::zones::{add_treasure, searchable, take_found};
+    use crate::engine::zones::{add_treasure, agent_search, searchable, take_found};
     use crate::tag::Tag;
     if crate::human::is_human(g, p) {
         return crate::human::choices::fill(g, p, kind);
@@ -536,6 +553,20 @@ pub fn seph_fill_resolve(g: &mut Game, p: PlayerId, kind: Sym, _ctx: &Ctx) -> Re
     bombs = keyed.into_iter().map(|x| x.1).collect();
     let searches = matches!(kind, "entomb" | "buried" | "unmarked");
     if searches {
+        // Opposition Agent: its controller makes the search, by the card's rules
+        let legal: Vec<CardId> = searchable(g, p)
+            .into_iter()
+            .filter(|&c| match kind {
+                "buried" => g.db.get(c).creature,
+                "unmarked" => !g.db.get(c).tag(Tag::Leg),
+                _ => true,
+            })
+            .collect();
+        let k = if kind == "buried" { 3 } else { 1 };
+        let what = "search for cards to put into the graveyard";
+        if agent_search(g, p, &legal, k, what, kind == "entomb")? {
+            return Ok(());
+        }
         let seen = searchable(g, p); // Aven Mindcensor: only the top four can be found
         bombs.retain(|c| seen.contains(c));
     }
@@ -726,13 +757,23 @@ pub fn combo_interrupted(g: &mut Game, p: PlayerId, which: &str, key: &[PermId])
                 .into_iter()
                 .filter(|m| key.contains(m))
                 .collect();
-            let (generic, pips) = (d.generic, d.pips.to_string());
-            if tg.is_empty() || !can_pay_spell(g, q, c, generic, &pips, false) {
+            if tg.is_empty() || !crate::engine::cast::may_cast(g, q, c) {
                 continue;
             }
-            let ctx = Ctx { target: Some(tg[0]), ..Ctx::default() };
+            let mut ctx = Ctx { target: Some(tg[0]), ..Ctx::default() };
+            let cost = if &*d.name == crate::impls::split::WEAR_TEAR {
+                // the half that hits this target, or both, with its cost (every increase already in it)
+                let pays = |g: &Game, way: &Cost| crate::engine::mana::can_pay_spell(g, q, c, way, false);
+                let Some(way) = crate::impls::split::ai_prepare(g, q, c, tg[0], &mut ctx, &pays) else { continue };
+                way
+            } else {
+                crate::engine::mana::named_cost(g, q, c, d.generic, &d.pips)
+            };
+            if !crate::engine::mana::can_pay_spell(g, q, c, &cost, false) {
+                continue;
+            }
             let _ = crate::engine::cast::cast_held(g, q, c, "hand", "hand", ctx, |h| {
-                pay_spell(h, q, c, generic, &pips, false)
+                Ok(crate::engine::mana::pay_spell(h, q, c, &cost, false)?.ok())
             })?;
             let x = g.perm(tg[0]);
             if !x.on_bf || x.owner != p || x.phased {

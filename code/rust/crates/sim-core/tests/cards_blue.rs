@@ -2,13 +2,14 @@
 //! Seat 0 plays a stand-in deck (the cards are keyed by name), seat 1 the seph deck.
 
 use sim_core::ai::{act, brain};
-use sim_core::engine::mana::{cost_of, pay};
 use sim_core::engine::values::{epow, etgh, untargetable};
 use sim_core::engine::{cast, hooks, turn, zones};
 use sim_core::hooks::{Call, Event, Opt};
 use sim_core::ids::{CardId, PermId, PlayerId};
 use sim_core::impls::{alela, mine};
 use sim_core::state::{Ctx, DataKey, Game, Val};
+use sim_core::testkit::parts::cost_of;
+use sim_core::testkit::parts::pay;
 use sim_core::testkit::*;
 
 const P0: PlayerId = PlayerId(0);
@@ -67,13 +68,13 @@ fn cast_paid(g: &mut Game, p: PlayerId, name: &str) -> CardId {
     let c = hand(g, p, &[name])[0];
     let (gn, pips) = cost_of(g, p, c);
     pay(g, p, gn, &pips, false).unwrap();
-    cast::cast_card(g, p, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(g, p, c, "hand", Ctx::default()).unwrap();
     c
 }
 
 fn cast_free(g: &mut Game, p: PlayerId, name: &str) -> CardId {
     let c = hand(g, p, &[name])[0];
-    cast::cast_card(g, p, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(g, p, c, "hand", Ctx::default()).unwrap();
     c
 }
 
@@ -233,7 +234,7 @@ fn virtuoso_opus_grows_by_one_or_two_for_five_mana() {
     let mut g = game();
     let v = perm(&mut g, P0, "Deluge Virtuoso");
     assert_eq!((epow(&g, v), etgh(&g, v)), (2, 2));
-    lands(&mut g, P0, "Island", 5, false);
+    lands(&mut g, P0, "Island", 8, false); // both spells are paid for: the opus reads the mana spent
     cast_paid(&mut g, P0, "Quick Study"); // {2}{U}
     assert_eq!((epow(&g, v), etgh(&g, v)), (3, 3));
     cast_paid(&mut g, P0, "Unfathomable Truths"); // {4}{U}: five mana
@@ -290,7 +291,7 @@ fn matterbending_mage_is_unblockable_when_an_x_spell_is_cast() {
     cast_paid(&mut g, P0, "Quick Study");
     assert_ne!(g.perm(m).data.get(DataKey::Unbl), Some(&Val::Stamp(st)));
     let c = hand(&mut g, P0, &["West Coast Expansion"])[0];
-    cast::cast_card(&mut g, P0, c, "hand", Ctx { x: 2, ..Ctx::default() }).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx { x: 2, ..Ctx::default() }).unwrap();
     assert_eq!(g.perm(m).data.get(DataKey::Unbl), Some(&Val::Stamp(st)));
 }
 
@@ -529,7 +530,7 @@ fn hope_ender_coatl_is_cast_as_a_counter_and_then_enters() {
         for &l in &g.player(P1).lands.clone() {
             g.perm_mut(l).tapped = true; // nothing left to pay the {1}
         }
-        cast::cast_card(&mut g, P1, c, "hand", Ctx::default()).unwrap();
+        let _ = cast::cast_card(&mut g, P1, c, "hand", Ctx::default()).unwrap();
         if has_perm(&g, P0, "Hope-Ender Coatl") {
             assert!(!has_perm(&g, P1, "Glorybringer"), "countered unless they pay {{1}}");
             assert!(gy_has(&g, P1, "Glorybringer"));

@@ -85,11 +85,12 @@ pub fn cube_choose(
             if d.land || d.cmc as i32 > cap || !crate::engine::cast::castable(g, p, c, "lib") {
                 return false;
             }
-            let (n, _) = crate::engine::mana::cost_of_free(g, p, c);
-            n == 0 || mana::can_tap_to_pay_for(g, p, c, n, "")
+            let cost = crate::engine::mana::cost_of_free(g, p, c);
+            cost.total() == 0 || mana::can_tap_to_pay_for(g, p, c, &cost)
         })
         .collect();
-    if ok.is_empty() {
+    // (cast as the trigger resolves: not under an opponent's Teferi, Time Raveler)
+    if ok.is_empty() || !crate::impls::line_check::instant_speed_ok(g, p) {
         return Ok(None);
     }
     let labels: Vec<String> = ok.iter().map(|&c| choices::card_label(g, c)).collect();
@@ -99,12 +100,10 @@ pub fn cube_choose(
     };
     let c = ok[k];
     let Some((ctx, costs)) = super::triggers_t1::free_cast(g, p, c)? else { return Ok(None) };
-    let (n, _) = crate::engine::mana::cost_of_free(g, p, c);
-    if n > 0 {
-        let q = format!("Cosmic Cube: pay {{{n}}} (a cost increase) to cast {} free?", cards_name(g, c));
-        if !mana::pay_tax_for(g, p, c, n, "a cost increase", Some(q))? {
-            return Ok(None);
-        }
+    let name = cards_name(g, c).to_string();
+    let prompt = move |n: u32| format!("Cosmic Cube: pay {{{n}}} (a cost increase) to cast {name} free?");
+    if !crate::engine::cast::pay_free_asking(g, p, c, "lib", Some(&prompt))?.ok() {
+        return Ok(None); // the cost increase is declined or can't be paid
     }
     Ok(Some((c, ctx, costs)))
 }
@@ -335,7 +334,9 @@ fn camera_go(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     else {
         return Ok(None);
     };
-    mana::pay_from_pool(g, p, 2, "");
+    if let Some(why) = mana::pay_from_pool(g, p, 2, "") {
+        return Ok(Some(why));
+    }
     g.perm_mut(m).tapped = true;
     let n = g.perm(m).data.int(DataKey::Counters);
     g.perm_mut(m).data.set(DataKey::Counters, Val::Int(n - 1));
@@ -415,7 +416,9 @@ fn jaxis_go(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     let t = cre[k];
     let hand = g.player(p).hand.clone();
     let d = choices::pick_cards(g, p, &hand, 1, "Jaxis: discard a card", "choose")?[0];
-    mana::pay_from_pool(g, p, 0, "R");
+    if let Some(why) = mana::pay_from_pool(g, p, 0, "R") {
+        return Ok(Some(why));
+    }
     g.perm_mut(m).tapped = true;
     zones::discard_cards(g, p, &[d])?;
     crate::glog!(g, "  {} activates Jaxis: copy {} (discards {})", pname(g, p), g.perm(t).name, cards_name(g, d));
@@ -576,6 +579,8 @@ fn twinflame_tokens_in(g: &mut Game, p: PlayerId, targets: &[PermId], spell: Opt
                 let mut spec = zones::Tokens::new(1, x.pow);
                 spec.tgh = Some(x.tgh);
                 spec.fly = x.fly;
+                spec.color = Some(x.colors);
+                spec.types = x.ttypes.clone();
                 spec.sick = false;
                 zones::make_tokens(g, p, spec)?.first().copied()
             }
@@ -714,13 +719,10 @@ pub fn dualcaster_flash(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
     if !crate::engine::cast::castable(g, p, c, "hand") {
         return Ok(Some("Something on the battlefield stops you casting that right now.".into()));
     }
-    if let Some(why) = mana::card_cost_problem(g, p, c, 1, "RR") {
+    let cost = crate::engine::mana::named_cost(g, p, c, 1, "RR");
+    if let Some(why) = mana::pay_card_from_pool(g, p, c, &cost) {
         return Ok(Some(format!("Can't cast Dualcaster Mage. {why}")));
     }
-    if !crate::engine::cast::castable(g, p, c, "hand") {
-        return Ok(Some("Something on the battlefield stops you casting Dualcaster Mage right now.".into()));
-    }
-    mana::pay_card_from_pool(g, p, c, 1, "RR");
     crate::glog!(g, "  {} flashes in Dualcaster Mage", pname(g, p));
     if crate::engine::cast::cast_card(g, p, c, "hand", Default::default())?
         && !g.over

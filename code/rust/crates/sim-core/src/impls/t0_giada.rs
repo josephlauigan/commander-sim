@@ -10,11 +10,11 @@ use super::common::{may_be_targeted, person_targets, proliferate};
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::chars::card_types;
 use crate::engine::life::gain;
-use crate::engine::mana::{can_pay, can_pay_spell, pay, pay_spell};
+use crate::engine::mana::{can_pay, pay};
 use crate::engine::removal::{apply_removal, legal_targets};
 use crate::engine::repl;
+use crate::engine::reserve::{self, Held};
 use crate::engine::stack::{trigger_ability_window, trigger_window};
-use crate::engine::tutors::shuffle_library;
 use crate::engine::values::{colors_of, commander_out, etgh, has_type, pval};
 use crate::engine::zones::{Enter, Tokens, draw, enter, make_artifact_tokens, make_tokens, max_by};
 use crate::flow::Res;
@@ -310,27 +310,25 @@ fn ruins_cycle_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !can_pay(g, p, 2, "", false) {
         return Ok(false);
     }
-    if !pay(g, p, 2, "", false)? {
+    if !pay(g, p, 2, "", false)?.checked() {
         return Ok(false);
     }
-    crate::impls::partials::remove_card(&mut g.player_mut(p).hand, c);
-    g.player_mut(p).gy.push(c);
+    crate::engine::zones::discard_cards(g, p, &[c])?; // cycling discards it: a cost
     crate::glog!(g, "    {} plainscycles Angel of the Ruins", g.player(p).name);
-    let found = if crate::human::is_human(g, p) {
-        // any card with the land type, or none (a search may fail to find)
-        let cs: Vec<CardId> =
-            crate::engine::zones::searchable(g, p).into_iter().filter(|&x| g.db.get(x).has_subtype("plains")).collect();
-        crate::human::gaps_t2::pick_card(g, p, &cs, "Plainscycling: search for which Plains?", Some("none"))?
-    } else {
-        crate::engine::zones::searchable(g, p).into_iter().rev().find(|&x| &*g.db.get(x).name == "Plains")
+    let plains = |g: &Game, x: CardId| {
+        let d = g.db.get(x);
+        d.land && (&*d.name == "Plains" || d.has_subtype("plains"))
     };
-    if let Some(land) = found.filter(|&x| crate::engine::zones::take_found(g, p, x)) {
+    let got = crate::engine::zones::search_cards(g, p, 1, "Plainscycling", &plains, &mut |g, cs| {
+        let basic = cs.iter().rev().copied().find(|&x| &*g.db.get(x).name == "Plains");
+        basic.or(cs.last().copied()).into_iter().collect()
+    })?;
+    for land in got {
         let pl = g.player_mut(p);
         pl.hand.push(land);
         pl.seen.insert(land);
         crate::glog!(g, "    {} reveals {}", g.player(p).name, g.db.get(land).name);
     }
-    shuffle_library(g, p);
     Ok(true)
 }
 
@@ -695,17 +693,43 @@ fn flyers_to_tap(g: &Game, p: PlayerId) -> Vec<PermId> {
     v
 }
 
+/// the four flyers to tap for Sephara with {W} left payable without them (a tapped creature is never what pays the mana
+/// of the same cast): the least valuable ones, one that makes mana only when the {W} does not need it
+fn four_flyers(g: &mut Game, p: PlayerId, c: CardId) -> Option<Vec<PermId>> {
+    let fl = flyers_to_tap(g, p);
+    let makes: Vec<PermId> = crate::engine::mana::mana_units(g, p, false)
+        .iter()
+        .filter_map(|u| match u.src {
+            crate::engine::mana::Source::Perm(m) | crate::engine::mana::Source::Scion(m) => Some(m),
+            _ => None,
+        })
+        .collect();
+    let mut order = fl.clone();
+    order.sort_by_key(|m| makes.contains(m));
+    // the first four in that order, then those with one of them swapped out for a later one
+    let mut fours: Vec<Vec<PermId>> = vec![order.iter().take(4).copied().collect()];
+    for i in 0..4.min(order.len()) {
+        for &other in order.iter().skip(4) {
+            let mut four = fours[0].clone();
+            four[i] = other;
+            fours.push(four);
+        }
+    }
+    fours.into_iter().filter(|x| x.len() == 4).find(|x| {
+        let held = Held { perms: x.clone(), ..Held::default() };
+        reserve::holding(g, p, held, |g| crate::engine::mana::can_pay_cast(g, p, c, 0, "W"))
+    })
+}
+
 /// **Sephara's alternative cost**: pay {W} and tap four untapped creatures you control with flying rather than pay
 /// its mana cost (only when the ordinary cost is out of reach and the creatures can spare the turn)
 fn sephara_hand(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     if post == Some(true)
         || !g.player(p).hand.contains(&c)
         || g.active != Some(p)
-        || !can_pay_spell(g, p, c, 0, "W", false)
+        || four_flyers(g, p, c).is_none()
+        || crate::engine::mana::can_pay_cast(g, p, c, 4, "WWW")
     {
-        return Ok(vec![]);
-    }
-    if flyers_to_tap(g, p).len() < 4 || can_pay_spell(g, p, c, 4, "WWW", false) {
         return Ok(vec![]);
     }
     Ok(vec![Opt {
@@ -717,14 +741,15 @@ fn sephara_hand(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res
 
 fn sephara_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    let fl = flyers_to_tap(g, p);
-    if !g.player(p).hand.contains(&c) || fl.len() < 4 || !can_pay_spell(g, p, c, 0, "W", false) {
+    if !g.player(p).hand.contains(&c) {
         return Ok(false);
     }
-    if !pay_spell(g, p, c, 0, "W", false)? {
+    let Some(four) = four_flyers(g, p, c) else { return Ok(false) };
+    let held = Held { perms: four.clone(), ..Held::default() };
+    if !reserve::holding(g, p, held, |g| crate::engine::mana::pay_cast(g, p, c, 0, "W"))?.ok() {
         return Ok(false);
     }
-    for &m in fl.iter().take(4) {
+    for m in four {
         g.perm_mut(m).tapped = true;
     }
     crate::glog!(g, "    {} taps four flyers to cast Sephara", g.player(p).name);

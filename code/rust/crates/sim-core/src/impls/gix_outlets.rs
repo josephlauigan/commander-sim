@@ -26,9 +26,9 @@ use super::discard_engine::{crew_vehicle, discard_bonus, discard_bonus_after, en
 use super::t3::{ability, tokens};
 use crate::cardcode;
 use crate::cards::CardDb;
-use crate::engine::cast::{cost_discard_pick, discard_worst};
+use crate::engine::cast::discard_worst;
 use crate::engine::life::lose_life;
-use crate::engine::mana::{can_pay, cost_of, pay, total_mana};
+use crate::engine::mana::{can_pay, cost_of, total_mana};
 use crate::engine::pool::Kind;
 use crate::engine::stack::{ability_run_w, may_window_ask};
 use crate::engine::tutors::card_worth;
@@ -140,7 +140,11 @@ fn cryptbreaker_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>)
         o.push(ability(utility, "Cryptbreaker (tap three Zombies: draw a card)".into(), src, cryptbreaker_go, 0));
     }
     let x = g.perm(src);
-    if !x.tapped && x.on_bf && !crate::engine::combat::tap_sick(g, src) && can_pay(g, p, 1, "B", false) {
+    if !x.tapped
+        && x.on_bf
+        && !crate::engine::combat::tap_sick(g, src)
+        && crate::engine::mana::can_pay_tapping(g, p, &[src], 1, "B")
+    {
         if let Some(cs) = spare_cards(g, p, 1, CRYPTBREAKER_COST) {
             let bonus = discard_bonus_after(g, p, cs[0], CRYPTBREAKER_COST);
             let utility = 0.9 + if post.is_none() { 0.3 } else { 0.0 } + (bonus / 100.0).clamp(0.0, 1.0);
@@ -185,7 +189,7 @@ fn cryptbreaker_token_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> R
         return Ok(false);
     }
     let Some(cs) = spare_cards(g, p, 1, CRYPTBREAKER_COST) else { return Ok(false) };
-    if !pay(g, p, 1, "B", false)? {
+    if !crate::engine::reserve::pay_tapping(g, p, &[src], 1, "B")? {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;
@@ -321,10 +325,11 @@ fn witch_plan(g: &Game, p: PlayerId) -> Option<(CardId, f64)> {
         if d.land {
             continue;
         }
-        let (generic, pips) = cost_of(g, p, e);
-        let others: String = pips.chars().filter(|&c| c != 'B').collect();
-        let cost = generic + pips.chars().count() as u32;
-        let enabled = !can_pay(g, p, generic, &pips, false) && now + 2 >= cost && can_pay(g, p, 0, &others, false);
+        let cost = cost_of(g, p, e);
+        let others: String = cost.pips().chars().filter(|&c| c != 'B').collect();
+        let enabled = !can_pay(g, p, cost.generic(), cost.pips(), false)
+            && now + 2 >= cost.total()
+            && can_pay(g, p, 0, &others, false);
         consider(Some(e), card_worth(g, p, e, false), enabled);
     }
     // Gix's ability, not affordable now, is with the {B}{B}{B}: the cards that stay are what it discards
@@ -358,7 +363,7 @@ fn witch_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
         || x.tapped
         || !x.on_bf
         || crate::engine::combat::tap_sick(g, src)
-        || !can_pay(g, p, 0, "B", false)
+        || !crate::engine::mana::can_pay_tapping(g, p, &[src], 0, "B")
     {
         return Ok(vec![]);
     }
@@ -385,7 +390,10 @@ pub fn witch_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     }
     let want = CardId(arg as u16);
     let victim = if hand.contains(&want) { want } else { pick_victim(g, p, &hand) };
-    if !pay(g, p, 0, "B", false)? {
+    let taps = crate::engine::reserve::Held { perms: vec![src], ..Default::default() }; // {T}: the Witch pays none of it
+    if !crate::engine::reserve::holding(g, p, taps, |g| {
+        crate::engine::reserve::pay_keeping_cards(g, p, 0, "B", &[victim])
+    })? {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;
@@ -404,15 +412,10 @@ pub fn witch_mana(g: &mut Game, p: PlayerId) {
 
 // ------------------------------------------------------------------ Bitter Triumph
 /// "As an additional cost to cast this spell, discard a card or pay 3 life" for the AI, once its mana is paid: it discards
-/// (and no life is paid: `Ctx::paid_otherwise`) when a discard payoff is out or its life is under 10, and a card other
-/// than the spell is in the hand; otherwise it pays the life. A person chooses in `human.rs`.
+/// when a discard payoff is out or its life is under 10, and a card other
+/// than the spell is in the hand; otherwise it pays the life. Both choices are paid by the shared cost path.
 pub fn triumph_discard(g: &mut Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> Res {
-    let spare = hand_proper(g, p).iter().any(|&x| x != c);
-    if spare && (engine_on(g, p) || g.player(p).life < 10) {
-        let x = cost_discard_pick(g, p, c);
-        discard_cards(g, p, &[x])?;
-        ctx.paid_otherwise = true;
-    }
+    crate::engine::cast::additional_cost_ctx(g, p, c, false, ctx)?;
     Ok(())
 }
 

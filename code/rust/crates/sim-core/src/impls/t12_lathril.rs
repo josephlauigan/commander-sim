@@ -298,7 +298,7 @@ pub(crate) fn crown_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).gy.contains(&c) || !can_pay(g, p, 2, "G", false) {
         return Ok(false);
     }
-    if !pay(g, p, 2, "G", false)? {
+    if !pay(g, p, 2, "G", false)?.ok() {
         return Ok(false);
     }
     crate::engine::stack::ability_run(g, p, None, Some(c), "return it to hand", None, None, |g| {
@@ -375,28 +375,24 @@ pub fn behold_type(text: &str) -> Option<&str> {
     (!ty.contains(' ')).then_some(ty)
 }
 
-/// the card or permanent p would behold and exile for spell c: an Elf card from the hand (it comes back, so it costs
-/// half its worth) or an Elf p controls (a token is gone for good), the cheapest; never the commander
+/// the cards and permanents p may behold and exile for spell c: a card of the type from the hand, or one p controls
+/// (never the commander)
+pub fn behold_candidates(g: &Game, p: PlayerId, c: CardId, ty: &str) -> Vec<Behold> {
+    let of_type = |&h: &CardId| h != c && (g.db.get(h).has_subtype(ty) || g.db.get(h).has_kw("changeling"));
+    let mine = |&m: &PermId| live(g, m) && !g.perm(m).is_cmd && has_type(g, m, ty);
+    let hand = g.player(p).hand.iter().copied().filter(of_type).map(Behold::Hand);
+    hand.chain(g.player(p).perms.iter().copied().filter(mine).map(Behold::Perm)).collect()
+}
+
+/// the one the AI beholds: a card from the hand comes back, so it costs half its worth; a token is gone for good; the
+/// cheapest
 pub fn behold_pick(g: &Game, p: PlayerId, c: CardId, ty: &str) -> Option<Behold> {
-    let mut best: Option<(f64, Behold)> = None;
-    let mut consider = |v: f64, b: Behold| {
-        if best.is_none_or(|x| v < x.0) {
-            best = Some((v, b));
-        }
+    let value = |b: &Behold| match *b {
+        Behold::Hand(h) => 0.5 * card_worth(g, p, h, false),
+        Behold::Perm(m) => pval(g, m) * if g.perm(m).token { 1.0 } else { 0.8 },
     };
-    for &h in &g.player(p).hand {
-        let d = g.db.get(h);
-        if h != c && (d.has_subtype(ty) || d.has_kw("changeling")) {
-            consider(0.5 * card_worth(g, p, h, false), Behold::Hand(h));
-        }
-    }
-    for &m in &g.player(p).perms {
-        let x = g.perm(m);
-        if live(g, m) && !x.is_cmd && has_type(g, m, ty) {
-            consider(pval(g, m) * if x.token { 1.0 } else { 0.8 }, Behold::Perm(m));
-        }
-    }
-    best.map(|x| x.1)
+    // (the first of equals, in the order above)
+    behold_candidates(g, p, c, ty).into_iter().reduce(|best, b| if value(&b) < value(&best) { b } else { best })
 }
 
 /// pay it: exile the card (remembered with the spell, so it returns when the permanent leaves)
@@ -640,7 +636,7 @@ fn rhys_regen(g: &mut Game, m: PermId) -> Res<bool> {
     };
     let paid = match human {
         true => crate::human::mana::pay_own_cost_ask(g, m, p, 0, "B", "Rhys the Exiled")?,
-        false => crate::engine::mana::for_ability(g, m, |g| pay(g, p, 0, "B", false))?,
+        false => crate::engine::mana::for_ability(g, m, |g| pay(g, p, 0, "B", false))?.ok(),
     };
     if !paid {
         return Ok(false);

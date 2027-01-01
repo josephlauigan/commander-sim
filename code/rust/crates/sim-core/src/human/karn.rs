@@ -330,7 +330,9 @@ fn monolith(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     if let Some(why) = need(g, p, cost, "", "Grim Monolith") {
         return Ok(Some(why));
     }
-    mana::pay_from_pool(g, p, cost, "");
+    if let Some(why) = mana::pay_from_pool(g, p, cost, "") {
+        return Ok(Some(why));
+    }
     crate::glog!(g, "  {} activates Grim Monolith: untap it", g.player(p).name);
     // an ability on the stack: the Rings of Brighthearth copy untaps it too
     stack::ability_run(g, p, Some(m), None, "untap Grim Monolith", None, None, |g| {
@@ -513,7 +515,9 @@ fn lantern_draw(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     if let Some(why) = tap_ok(g, m, false).or_else(|| need(g, p, 1, "", "Soul-Guide Lantern")) {
         return Ok(Some(why));
     }
-    mana::pay_from_pool(g, p, 1, "");
+    if let Some(why) = mana::pay_from_pool(g, p, 1, "") {
+        return Ok(Some(why));
+    }
     g.perm_mut(m).tapped = true;
     die(g, m, "sac")?;
     let cd = g.perm(m).cd.unwrap();
@@ -528,7 +532,9 @@ fn hellkite_pump(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     if let Some(why) = need(g, p, cost, "", "Steel Hellkite") {
         return Ok(Some(why));
     }
-    mana::pay_from_pool(g, p, cost, "");
+    if let Some(why) = mana::pay_from_pool(g, p, cost, "") {
+        return Ok(Some(why));
+    }
     crate::glog!(g, "  {} pumps Steel Hellkite (+1/+0)", g.player(p).name);
     stack::ability_run(g, p, Some(m), None, "+1/+0", None, None, |g| {
         if live(g, m) {
@@ -592,7 +598,9 @@ fn obelisk(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     else {
         return Ok(None);
     };
-    mana::pay_from_pool(g, p, cost, "");
+    if let Some(why) = mana::pay_from_pool(g, p, cost, "") {
+        return Ok(Some(why));
+    }
     g.perm_mut(m).tapped = true;
     die(g, m, "sac")?;
     crate::glog!(g, "  {} activates Unstable Obelisk", g.player(p).name);
@@ -674,7 +682,9 @@ fn planar_bridge(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     if let Some(why) = tap_ok(g, m, true).or_else(|| need(g, p, cost, "", "Planar Bridge")) {
         return Ok(Some(why));
     }
-    mana::pay_from_pool(g, p, cost, "");
+    if let Some(why) = mana::pay_from_pool(g, p, cost, "") {
+        return Ok(Some(why));
+    }
     g.perm_mut(m).tapped = true;
     crate::glog!(g, "  {} activates Planar Bridge", g.player(p).name);
     stack::ability_run(g, p, Some(m), None, "search for a permanent card", Some(7.0), None, |g| {
@@ -694,7 +704,9 @@ fn ballista_grow(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     if let Some(why) = need(g, p, cost, "", "Walking Ballista") {
         return Ok(Some(why));
     }
-    mana::pay_from_pool(g, p, cost, "");
+    if let Some(why) = mana::pay_from_pool(g, p, cost, "") {
+        return Ok(Some(why));
+    }
     crate::glog!(g, "  {} activates Walking Ballista (+1/+1 counter)", g.player(p).name);
     stack::ability_run(g, p, Some(m), None, "+1/+1 counter", None, None, |g| {
         if live(g, m) {
@@ -829,7 +841,9 @@ fn foundry_pump(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     }
     let prompt = "Mishra's Foundry: which attacking Assembly-Worker gets +2/+2?";
     let Some(t) = cards::pick_perm(g, p, "target", prompt, &tg, Some("cancel"))? else { return Ok(None) };
-    mana::pay_from_pool(g, p, 1, "");
+    if let Some(why) = mana::pay_from_pool(g, p, 1, "") {
+        return Ok(Some(why));
+    }
     g.perm_mut(m).tapped = true;
     pump(g, p, Some(m), None, t, (2, 2), &tg)
 }
@@ -938,7 +952,9 @@ fn enclave(g: &mut Game, p: PlayerId, l: PermId) -> Res<Why> {
     if let Some(why) = need(g, p, 3, "", "Bonders' Enclave") {
         return Ok(Some(why));
     }
-    mana::pay_from_pool(g, p, 3, "");
+    if let Some(why) = mana::pay_from_pool(g, p, 3, "") {
+        return Ok(Some(why));
+    }
     g.perm_mut(l).tapped = true;
     crate::glog!(g, "  {} activates Bonders' Enclave", g.player(p).name);
     let cd = g.perm(l).card();
@@ -966,7 +982,9 @@ fn ruin(g: &mut Game, p: PlayerId, l: PermId) -> Res<Why> {
         return Ok(None);
     };
     let c = arts[k];
-    mana::pay_from_pool(g, p, 2, "");
+    if let Some(why) = mana::pay_from_pool(g, p, 2, "") {
+        return Ok(Some(why));
+    }
     let cd = g.perm(l).card();
     crate::impls::lands::sac_land(g, p, l)?;
     crate::glog!(g, "  {} sacrifices Buried Ruin", g.player(p).name);
@@ -1030,7 +1048,9 @@ fn vault(g: &mut Game, p: PlayerId, l: PermId) -> Res<Why> {
     if let Some(why) = need(g, p, 2 * x, "", "Treasure Vault") {
         return Ok(Some(why));
     }
-    mana::pay_from_pool(g, p, 2 * x, "");
+    if let Some(why) = mana::pay_from_pool(g, p, 2 * x, "") {
+        return Ok(Some(why));
+    }
     let cd = g.perm(l).card();
     crate::impls::lands::sac_land(g, p, l)?;
     crate::glog!(g, "  {} sacrifices Treasure Vault for {} Treasure(s)", g.player(p).name, x);
@@ -1044,7 +1064,9 @@ fn urza_factory(g: &mut Game, p: PlayerId, l: PermId) -> Res<Why> {
     if let Some(why) = land_tap_ok(g, l).or_else(|| need(g, p, 7, "", "Urza's Factory")) {
         return Ok(Some(why));
     }
-    mana::pay_from_pool(g, p, 7, "");
+    if let Some(why) = mana::pay_from_pool(g, p, 7, "") {
+        return Ok(Some(why));
+    }
     g.perm_mut(l).tapped = true;
     crate::glog!(g, "  {} activates Urza's Factory", g.player(p).name);
     let cd = g.perm(l).card();
@@ -1067,7 +1089,9 @@ fn animate(g: &mut Game, p: PlayerId, l: PermId) -> Res<Why> {
         return Ok(Some(why));
     }
     let new_land = g.player(p).land_turn == g.player(p).turns as i32 && g.player(p).lands.last() == Some(&l);
-    mana::pay_from_pool(g, p, cost, "");
+    if let Some(why) = mana::pay_from_pool(g, p, cost, "") {
+        return Ok(Some(why));
+    }
     let cd = g.perm(l).card();
     stack::ability_run(g, p, None, Some(cd), "becomes a creature", None, None, |g| {
         // a copy (Rings, Camera) finds the land already a creature: the creature stands in for the land until the
@@ -1104,7 +1128,9 @@ fn land_pump(g: &mut Game, p: PlayerId, l: PermId, pay: u32, by: (i32, i32)) -> 
     let prompt = format!("{nm}: which Assembly-Worker gets +{}/+{}?", by.0, by.1);
     let Some(t) = cards::pick_perm(g, p, "target", &prompt, &tg, Some("cancel"))? else { return Ok(None) };
     if pay > 0 {
-        mana::pay_from_pool(g, p, pay, "");
+        if let Some(why) = mana::pay_from_pool(g, p, pay, "") {
+            return Ok(Some(why));
+        }
     }
     g.perm_mut(l).tapped = true;
     let cd = g.perm(l).card();
@@ -1129,7 +1155,9 @@ fn thrasios(g: &mut Game, p: PlayerId, m: PermId, times: u32) -> Res<Why> {
         if let Some(why) = need(g, p, cost, "", "Thrasios") {
             return Ok((done == 0).then_some(why));
         }
-        mana::pay_from_pool(g, p, cost, "");
+        if let Some(why) = mana::pay_from_pool(g, p, cost, "") {
+            return Ok(Some(why));
+        }
         crate::glog!(g, "  {} activates Thrasios", g.player(p).name);
         stack::ability_run(g, p, Some(m), None, "scry 1, then a land or a card", None, None, |g| {
             crate::impls::tymna_cards::thrasios_resolve(g, p)
@@ -1171,7 +1199,9 @@ fn expedition_map(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     if let Some(why) = tap_ok(g, m, false).or_else(|| need(g, p, cost, "", "Expedition Map")) {
         return Ok(Some(why));
     }
-    mana::pay_from_pool(g, p, cost, "");
+    if let Some(why) = mana::pay_from_pool(g, p, cost, "") {
+        return Ok(Some(why));
+    }
     g.perm_mut(m).tapped = true;
     die(g, m, "sac")?;
     let cd = g.perm(m).cd.unwrap();
@@ -1190,7 +1220,9 @@ fn urzas_cave(g: &mut Game, p: PlayerId, l: PermId) -> Res<Why> {
     if crate::engine::mana::moon_land(g, l) {
         return Ok(Some("Urza's Cave has lost its abilities.".into()));
     }
-    mana::pay_from_pool(g, p, 3, "");
+    if let Some(why) = mana::pay_from_pool(g, p, 3, "") {
+        return Ok(Some(why));
+    }
     g.perm_mut(l).tapped = true;
     let cd = g.perm(l).card();
     crate::glog!(g, "  {} sacrifices Urza's Cave", g.player(p).name);
@@ -1214,7 +1246,9 @@ fn saga_construct(g: &mut Game, p: PlayerId, l: PermId) -> Res<Why> {
     if let Some(why) = land_tap_ok(g, l).or_else(|| need(g, p, 2, "", "Urza's Saga")) {
         return Ok(Some(why));
     }
-    mana::pay_from_pool(g, p, 2, "");
+    if let Some(why) = mana::pay_from_pool(g, p, 2, "") {
+        return Ok(Some(why));
+    }
     g.perm_mut(l).tapped = true;
     crate::glog!(g, "  {} activates Urza's Saga", g.player(p).name);
     let cd = g.perm(l).card();
@@ -1230,7 +1264,9 @@ fn urzas_tome(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
     if let Some(why) = tap_ok(g, m, false).or_else(|| need(g, p, 3, "", "Urza's Tome")) {
         return Ok(Some(why));
     }
-    mana::pay_from_pool(g, p, 3, "");
+    if let Some(why) = mana::pay_from_pool(g, p, 3, "") {
+        return Ok(Some(why));
+    }
     g.perm_mut(m).tapped = true;
     crate::glog!(g, "  {} activates Urza's Tome", g.player(p).name);
     let cd = g.perm(m).cd.unwrap();

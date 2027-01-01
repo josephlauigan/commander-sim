@@ -152,7 +152,7 @@ fn eiganjo_channel(g: &mut Game, c: CardId, who: PlayerId, t: PermId) -> Res<boo
     if !crate::engine::values::hand_proper(g, who).contains(&c)
         || !crate::engine::cast::use_allowed(g, who, c, "hand", Some(crate::hooks::CardUse::Ability))
         || !can_pay(g, who, gn, "W", false)
-        || !pay(g, who, gn, "W", false)?
+        || !pay(g, who, gn, "W", false)?.ok()
     {
         return Ok(false);
     }
@@ -357,8 +357,8 @@ fn emergence(g: &mut Game, l: PermId, p: PlayerId, post: Option<bool>) -> Res<Ve
     let has = g.player(p).hand.iter().any(|&c| {
         let d = g.db.get(c);
         d.creature && !d.land && {
-            let (gn, pips) = crate::engine::mana::cost_of(g, p, c);
-            gn + pips.chars().count() as u32 <= spare
+            let cost = crate::engine::mana::cost_of(g, p, c);
+            cost.total() <= spare
         }
     });
     if !has {
@@ -675,8 +675,8 @@ fn razorgrass_cast(g: &mut Game, c: CardId, who: PlayerId, t: PermId) -> Res<boo
     if !g.player(who).hand.contains(&c) || !castable(g, who, c, "hand") {
         return Ok(false);
     }
-    let (gn, pips) = cost_of(g, who, c);
-    if !can_pay_price(g, who, c, gn, &pips, false) || !pay_price(g, who, c, gn, &pips, false)? {
+    let cost = cost_of(g, who, c);
+    if !can_pay_price(g, who, c, &cost, false) || !pay_price(g, who, c, &cost, false)?.ok() {
         return Ok(false);
     }
     let i = g.player(who).hand.iter().position(|&x| x == c).unwrap();
@@ -711,8 +711,8 @@ fn razorgrass_defend(
     atk: &mut Vec<PermId>,
     _assign: &mut Vec<(PermId, PermId)>,
 ) -> Res {
-    let (gn, pips) = cost_of(g, d, c);
-    if !crate::engine::cast::castable(g, d, c, "hand") || !can_pay_price(g, d, c, gn, &pips, false) {
+    let cost = cost_of(g, d, c);
+    if !crate::engine::cast::castable(g, d, c, "hand") || !can_pay_price(g, d, c, &cost, false) {
         return Ok(());
     }
     let mine: Vec<PermId> = atk.iter().copied().filter(|&a| g.perm(a).owner == p).collect();
@@ -731,8 +731,8 @@ fn razorgrass_blocks(
     _d: PlayerId,
     assign: &mut Vec<(PermId, PermId)>,
 ) -> Res {
-    let (gn, pips) = cost_of(g, p, c);
-    if !can_pay_price(g, p, c, gn, &pips, false) {
+    let cost = cost_of(g, p, c);
+    if !can_pay_price(g, p, c, &cost, false) {
         return Ok(());
     }
     let blockers: Vec<PermId> = assign.iter().map(|x| x.1).collect();
@@ -921,16 +921,7 @@ fn smash_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
 /// defender against an attacker worth at least 5 (phasing it out of the attack)
 fn gates_phase(g: &mut Game, p: PlayerId, l: PermId) -> Res<Option<PermId>> {
     let t = if crate::human::is_human(g, p) {
-        // "up to one target creature": anyone's, or none
-        let all: Vec<PermId> = g
-            .players
-            .iter()
-            .filter(|q| q.alive)
-            .flat_map(|q| q.perms.iter().copied())
-            .filter(|&m| g.is_creature(m) && !g.perm(m).phased && crate::impls::vondam_elspeth::may_target(g, p, m))
-            .collect();
-        let ask = "Talon Gates of Madara: which creature phases out?";
-        crate::human::cards::pick_perm(g, p, "target", ask, &all, Some("none"))?
+        gates_ask(g, p, l)? // "up to one target creature": anyone's, or none
     } else {
         super::common::best_opp_creature(g, p, |m| pval(g, m) >= 3.0)
     };
@@ -955,6 +946,23 @@ fn gates_phase(g: &mut Game, p: PlayerId, l: PermId) -> Res<Option<PermId>> {
     Ok(None)
 }
 
+/// a person's target for the enter trigger: any creature that can be targeted, their own too, or none
+fn gates_ask(g: &mut Game, p: PlayerId, l: PermId) -> Res<Option<PermId>> {
+    let creature = |g: &Game, m: PermId| g.is_creature(m);
+    let cands: Vec<PermId> = crate::engine::choice::all_perms(g)
+        .into_iter()
+        .filter(|&m| crate::engine::choice::perm_legal(g, p, Some(l), m, &creature))
+        .collect();
+    if cands.is_empty() {
+        return Ok(None);
+    }
+    let labels: Vec<String> =
+        cands.iter().map(|&m| crate::human::legal::describe_target(g, p, crate::human::Target::Perm(m))).collect();
+    let prompt = "Talon Gates of Madara: which creature phases out?";
+    let k = crate::human::choices::choose(g, p, "target", prompt, &labels, Some("none"), None)?;
+    Ok(k.map(|k| cands[k]))
+}
+
 /// played from hand (the land drop): the City of Traitors check and the enter trigger
 fn gates_etb(g: &mut Game, p: PlayerId, l: PermId) -> Res {
     for _ in 0..crate::engine::hooks::enters_trigger_times(g, p, Some(l), Some(l)) {
@@ -966,7 +974,7 @@ fn gates_etb(g: &mut Game, p: PlayerId, l: PermId) -> Res {
 /// {4}: put Gates onto the battlefield (not a land play: no land drop, no "play another land" trigger); its enter trigger
 /// phases out `target` when it is still the best choice, else the best opposing creature. False: the cost wasn't paid
 fn gates_put(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
-    if !g.player(p).hand.contains(&c) || !can_pay(g, p, 4, "", false) || !pay(g, p, 4, "", false)? {
+    if !g.player(p).hand.contains(&c) || !can_pay(g, p, 4, "", false) || !pay(g, p, 4, "", false)?.ok() {
         return Ok(false);
     }
     gates_ability(g, p, c)?;
@@ -1065,7 +1073,7 @@ fn gates_defend(
     if !mine.iter().any(|&a| pval(g, a) >= 5.0) {
         return Ok(());
     }
-    if !pay(g, d, 4, "", false)? {
+    if !pay(g, d, 4, "", false)?.ok() {
         return Ok(());
     }
     let mut left = atk.clone();

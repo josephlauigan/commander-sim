@@ -21,7 +21,7 @@ const PLAY: &[&str] = &[
     "impls/garland.rs unsummon_go",
     "impls/generic_paths.rs will_go",
     "impls/green_cards.rs hypothesis_go lifestream_cast_foretold spider_go",
-    "impls/kefka.rs disintegrate_go embrace_go grab_go mayhem_go omens_go stargaze_go twinned_go voidborn_warp",
+    "impls/kefka.rs disintegrate_go embrace_go mayhem_go omens_go stargaze_go twinned_go voidborn_warp",
     "impls/marchesa.rs thief_go",
     "impls/mine.rs breach_escape muldrotha_go",
     "impls/self_mill.rs unmarked_go",
@@ -58,12 +58,11 @@ const PLAY: &[&str] = &[
 const ASKS: &[&str] = &[
     "ai/act.rs face",
     "ai/act.rs crackle", // (its only cost is its mana, tried by `perform`)
-    "ai/brain.rs cast_removal cast_wipe do_cast_with",
+    "ai/brain.rs do_cast_held",
     "engine/cast.rs cast_outcome will_cast flashback_grant",
     "impls/generic_paths.rs warped_from_exile",
     "impls/legends.rs cascade discover",
     "impls/partials.rs protege_cascade rabble_play",
-    "impls/t3_aurelia.rs sunforger_go",
     "impls/t4.rs scepter_copy",
     "impls/t45_urdragon.rs cube_attack",
     "impls/t6_counters.rs tibalt_after",
@@ -75,6 +74,7 @@ const STAYS: &[&str] = &[
     "impls/bulk_blue.rs west_resolve",
     "impls/cc_brago.rs get_agent",
     "impls/garth.rs cast_copy_at",
+    "impls/mine.rs triad_upkeep", // Triple Triad: still in its owner's exile
     "impls/t45_prosper.rs etali_attack ignite_resolve",
     "impls/vivi_spells.rs oath_played", // a copy of the game
 ];

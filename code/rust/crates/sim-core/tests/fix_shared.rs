@@ -587,7 +587,7 @@ fn dramatic_reversal_cast_from_hand_untaps_nonlands() {
     let land = lands(&mut g, P, "Island", 1, true)[0];
     g.perm_mut(ring).tapped = true;
     let c = hand(&mut g, P, &["Dramatic Reversal"])[0];
-    cast::cast_card(&mut g, P, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P, c, "hand", Ctx::default()).unwrap();
     assert!(!g.perm(ring).tapped && g.perm(land).tapped);
     assert!(g.player(P).gy.contains(&c));
 }

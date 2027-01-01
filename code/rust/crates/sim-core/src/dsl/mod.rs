@@ -17,6 +17,7 @@ use crate::engine::mana::{can_pay, pay, total_mana};
 use crate::engine::pool::Kind;
 use crate::engine::removal::apply_removal;
 use crate::engine::repl::{self, Ctr, On, Path};
+use crate::engine::reserve::{self, Held};
 use crate::engine::values::{colors_of, epow, etgh, has, has_type, protected_from, pval, threat, untargetable};
 use crate::engine::zones::{self, Enter, Tokens, max_by, min_by};
 use crate::flow::Res;
@@ -196,7 +197,7 @@ pub fn num(g: &Game, p: PlayerId, n: Option<&Num>, ctx: &DslCtx, src: Option<Per
         "target_toughness" => ctx.snapshot.map_or(2, |s| s.1),
         "target_mv" => ctx.snapshot.map_or(2, |s| s.2 as i32),
         "last_lost" => ctx.lost,
-        "event_spell_mv" => ctx.spell.map_or(2, |c| g.db.get(c).cmc as i32),
+        "event_spell_mv" => ctx.spell.map_or(2, |c| crate::engine::cast::spell_mv(g, c) as i32),
         "source_power" => src.map_or(2, |m| epow(g, m)),
         // --- Tiers 1/2 (lathril): "you gain life equal to its toughness" in an enters trigger (Wolverine Riders)
         "event_toughness" => ctx.event_perm.map_or(0, |m| etgh(g, m).max(0)),
@@ -1409,7 +1410,13 @@ fn run(
             };
             let kws = &e.keywords;
             let attacking = e.attacking == Some(true);
+            let mut data = crate::state::PermData::default();
+            data.set(
+                crate::state::DataKey::Kws,
+                crate::state::Val::List(kws.iter().map(|k| crate::state::Val::Str(intern(k))).collect()),
+            );
             let spec = Tokens {
+                data,
                 tgh: Some(tg),
                 fly: kws.iter().any(|k| k == "flying"),
                 dt: kws.iter().any(|k| k == "deathtouch"),
@@ -2048,6 +2055,10 @@ fn search(g: &mut Game, p: PlayerId, e: &Effect, x: i32, by: &str) -> Res {
         )?;
     } else {
         let mut seen = zones::searchable(g, p); // one search: what it saw as it began
+        let legal: Vec<CardId> = seen.iter().copied().filter(|&c| card_matches(g, c, Some(&f))).collect();
+        if zones::agent_search(g, p, &legal, k as usize, "search your library", false)? {
+            return Ok(()); // (an Opposition Agent's controller made the search)
+        }
         for _ in 0..k {
             let cands: Vec<CardId> = seen.iter().copied().filter(|&c| card_matches(g, c, Some(&f))).collect();
             if cands.is_empty() {
@@ -2893,6 +2904,11 @@ fn ability_mana_with(g: &Game, p: PlayerId, src: PermId, cost: &model::Cost, aur
             crate::impls::t45_urza_yawgmoth::artifact_cost(g, p, gn, colored)
         };
     }
+    if crate::impls::t6_legends1::wild_mana(g, p, src) {
+        // Agatha's Soul Cauldron: any colour pays a creature's abilities ({C} stays)
+        let c = pips.matches('C').count();
+        return (gn + (pips.len() - c) as u32, "C".repeat(c));
+    }
     (gn, pips)
 }
 
@@ -2966,7 +2982,19 @@ fn pay_ability_cost_in(g: &mut Game, p: PlayerId, src: PermId, cost: &model::Cos
             })
             .collect();
         if fod.is_none() {
-            let Some(f0) = min_by(&fods, |m| pval(g, m)) else { return Ok(false) };
+            // one the mana does not need (`reserve::hold_taken`)
+            let taps = cost.tap == Some(true);
+            g.perm_mut(src).tapped |= taps;
+            let mut spare = vec![];
+            for &m in &fods {
+                if reserve::can_pay_sparing(g, p, gn, &pips, &[m])? {
+                    spare.push(m);
+                }
+            }
+            if taps {
+                g.perm_mut(src).tapped = false; // it was untapped (checked above)
+            }
+            let Some(f0) = min_by(&spare, |m| pval(g, m)) else { return Ok(false) };
             fod = Some(f0);
         }
     }
@@ -2991,12 +3019,36 @@ fn pay_ability_cost_in(g: &mut Game, p: PlayerId, src: PermId, cost: &model::Cos
             can_pay(g, p, n, &pips, false)
         }
     };
+    // what the rest of the cost takes (the permanent sacrificed, the cards discarded) is not used up by paying its
+    // mana (`reserve::hold_taken`); a person chooses once the mana is in the pool
+    let human = crate::human::is_human(g, p);
+    let hold = |g: &mut Game, n: u32| -> Res<Option<Held>> {
+        // (a person pays from the pool: what was tapped or sacrificed for it is gone before they choose)
+        if human || (fod.is_none() && cost.discard.is_none()) {
+            return Ok(Some(Held::default()));
+        }
+        let takes = Held { perms: fod.into_iter().collect(), ..Held::default() };
+        let taps = cost.tap == Some(true);
+        g.perm_mut(src).tapped |= taps;
+        let held = reserve::hold_taken(g, p, n, &pips, takes, |g| {
+            fod.is_none_or(|f| g.perm(f).on_bf)
+                && cost.discard.is_none_or(|k| match cost.discard_type.as_deref() {
+                    Some(t) => discard_typed(g, p, t).len() >= k as usize,
+                    None => crate::engine::values::hand_count(g, p) >= k as usize,
+                })
+        });
+        if taps {
+            g.perm_mut(src).tapped = false; // it was untapped (checked above)
+        }
+        held
+    };
     let mut gn = gn;
     if let Some(k) = cost.x.filter(|&k| k > 0) {
         // an {X} cost: the largest X the mana pays (at least 1: X = 0 does nothing worth a card)
         // (never so large that an ability that hurts its controller kills them)
         let top = if crate::human::is_human(g, p) { 30 } else { crate::ai::guards::x_cap(g, p, src, cost) };
-        let xv = (1..=top).take_while(|&x| can(&mut *g, gn + k * x)).last().unwrap_or(0);
+        let fits = |g: &mut Game, n: u32| can(g, n) && matches!(hold(g, n), Ok(Some(_)));
+        let xv = (1..=top).take_while(|&x| fits(&mut *g, gn + k * x)).last().unwrap_or(0);
         if xv == 0 {
             return Ok(false);
         }
@@ -3008,6 +3060,7 @@ fn pay_ability_cost_in(g: &mut Game, p: PlayerId, src: PermId, cost: &model::Cos
     if !payable {
         return Ok(false);
     }
+    let Some(held) = hold(g, gn)? else { return Ok(false) };
     if dry {
         return Ok(true);
     }
@@ -3018,24 +3071,19 @@ fn pay_ability_cost_in(g: &mut Game, p: PlayerId, src: PermId, cost: &model::Cos
             None => return Ok(false),
         }
     }
-    if land_tap {
-        g.perm_mut(src).tapped = true;
-        let paid = crate::engine::mana::pay_ability(g, p, gn, &pips, cost.life.unwrap_or(0), false);
-        g.perm_mut(src).tapped = false;
-        if !paid? {
-            return Ok(false);
+    let life = cost.life.unwrap_or(0);
+    let paid = reserve::holding(g, p, held, |g| -> Res<bool> {
+        if land_tap || self_tap {
+            g.perm_mut(src).tapped = true;
+            let paid = crate::engine::mana::pay_ability(g, p, gn, &pips, life, false);
+            g.perm_mut(src).tapped = false; // the {T} cost below taps it, with its tap triggers
+            paid
+        } else {
+            crate::engine::mana::pay_ability(g, p, gn, &pips, life, false)
         }
-    } else if self_tap {
-        g.perm_mut(src).tapped = true;
-        let paid = crate::engine::mana::pay_ability(g, p, gn, &pips, cost.life.unwrap_or(0), false);
-        g.perm_mut(src).tapped = false; // the {T} cost below taps it, with its tap triggers
-        if !paid? {
-            return Ok(false);
-        }
-    } else {
-        if !crate::engine::mana::pay_ability(g, p, gn, &pips, cost.life.unwrap_or(0), false)? {
-            return Ok(false);
-        }
+    })?;
+    if !paid {
+        return Ok(false);
     }
     if cost.tap == Some(true) {
         g.perm_mut(src).tapped = true;
@@ -3266,6 +3314,16 @@ pub fn human_abilities(g: &Game, p: PlayerId, src: PermId) -> Vec<(String, u16)>
         ));
     }
     out
+}
+
+/// the text of card `from`'s activated ability `idx` as permanent `src` would activate it (a borrowed ability)
+pub fn ability_label(g: &Game, p: PlayerId, src: PermId, from: CardId, idx: u16) -> String {
+    match abilities(g, from).get(idx as usize) {
+        Some(Ability::Activated { cost, effects, .. }) => {
+            format!("{}: {}", cost_text(g, p, src, cost), effects_text(effects))
+        }
+        _ => String::new(),
+    }
 }
 
 /// does a Power Artifact on `src` make this ability's mana cost less (than Forensic Gadgeteer alone does)
@@ -3647,7 +3705,7 @@ pub fn equip(g: &mut Game, p: PlayerId, src: PermId, target: PermId, n: u32) -> 
     if !can_pay(g, p, n, "", false) || !g.perm(target).on_bf || g.perm(target).owner != p {
         return Ok(false);
     }
-    if !crate::engine::stack::may_equip(g, p, src, target) || !pay(g, p, n, "", false)? {
+    if !crate::engine::stack::may_equip(g, p, src, target) || !pay(g, p, n, "", false)?.ok() {
         return Ok(false);
     }
     crate::impls::cloud::note_equip(g, p); // Forge Anew: the first equip of the turn is spent
@@ -3670,7 +3728,17 @@ pub fn borrowed_abilities(g: &Game, p: PlayerId, src: PermId) -> Vec<(CardId, u1
         return out;
     }
     let me = g.perm(src).name;
-    for &m in &g.player(p).perms {
+    // Marvin borrows from the other creatures; Agatha's Soul Cauldron gives its exiled cards' abilities to a creature
+    // with a +1/+1 counter
+    let marvin = g.perm(src).cd.is_some_and(|c| &*g.db.get(c).name == crate::impls::newcards_b::MARVIN);
+    for cd in crate::impls::t6_legends1::donors(g, p, src) {
+        for (i, a) in abilities(g, cd).iter().enumerate() {
+            if matches!(a, Ability::Activated { .. }) && !out.contains(&(cd, i as u16)) {
+                out.push((cd, i as u16));
+            }
+        }
+    }
+    for &m in g.player(p).perms.iter().filter(|_| marvin) {
         let x = g.perm(m);
         let Some(cd) = x.cd else { continue };
         if m == src

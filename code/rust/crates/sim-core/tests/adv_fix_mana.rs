@@ -45,7 +45,7 @@ fn can(g: &Game, generic: u32, pips: &str) -> bool {
 }
 
 fn pays(g: &mut Game, generic: u32, pips: &str) -> bool {
-    pay(g, P0, generic, pips, false).unwrap()
+    pay(g, P0, generic, pips, false).unwrap().ok()
 }
 
 fn land(g: &mut Game, name: &str) -> PermId {
@@ -716,7 +716,6 @@ fn mox_amber_reads_every_live_legend_you_control() {
 
 /// Rograkh's cost is {0} and his colour indicator is red
 #[test]
-#[ignore = "adv: Mox Amber makes nothing with Rograkh (his colour indicator is not read), open"]
 fn mox_amber_makes_red_with_rograkh() {
     let mut g = tbl();
     perm(&mut g, P0, "Mox Amber");

@@ -3,12 +3,12 @@
 use sim_core::ai::act::perform;
 use sim_core::ai::brain::{self, Situation};
 use sim_core::engine::combat::{attack_triggers, can_block};
-use sim_core::engine::mana::cost_of;
 use sim_core::engine::values::{epow, etgh};
 use sim_core::engine::zones::die;
 use sim_core::hooks::Opt;
 use sim_core::ids::{PermId, PlayerId};
 use sim_core::state::{Ctx, Game};
+use sim_core::testkit::parts::cost_of;
 use sim_core::testkit::*;
 
 const P0: PlayerId = PlayerId(0);
@@ -32,7 +32,7 @@ fn labels(o: &[Opt]) -> Vec<String> {
 
 fn cast_free(g: &mut Game, p: PlayerId, name: &str) {
     let c = hand(g, p, &[name])[0];
-    sim_core::engine::cast::cast_card(g, p, c, "hand", Ctx::default()).unwrap();
+    let _ = sim_core::engine::cast::cast_card(g, p, c, "hand", Ctx::default()).unwrap();
 }
 
 fn plus(g: &Game, m: PermId) -> i32 {

@@ -20,6 +20,7 @@
 use super::abilities::{PermAbility, Why, ability};
 use super::{cards, choices, mana};
 use crate::engine::cast::{cast_allowed, cast_card};
+use crate::engine::cost::Cost;
 use crate::engine::values::{colors_of, hand_proper, protected_from};
 use crate::engine::zones::discard_cards;
 use crate::flow::Res;
@@ -162,21 +163,21 @@ pub fn mox_land(g: &Game, p: PlayerId, lands: &[CardId]) -> Res<Option<CardId>> 
 }
 
 /// Madness (`impls::madness::resolve`): p discarded the card c into exile, and its trigger has resolved. The person is
-/// asked whether to cast it for its madness cost `generic` + `pips` (already priced: cost reductions applied), then for the
+/// asked whether to cast it for its madness cost `price` (`madness::priced`), then for the
 /// target of a spell that has one (Ichor Slick: a creature; Dark Withering: a nonblack creature), and pays from the pool
 /// and the untapped sources. True if it was cast; false (the card goes to the graveyard) when it cannot be, or the person
 /// says no or cancels the target.
-pub fn madness_cast(g: &mut Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> Res<bool> {
+pub fn madness_cast(g: &mut Game, p: PlayerId, c: CardId, price: &Cost) -> Res<bool> {
     let name = g.db.get(c).name.to_string();
-    let cost = mana::cost_text(generic, pips);
+    let cost = mana::cost_text(price.generic(), price.pips());
     if !cast_allowed(g, p, c, "madness") {
         crate::glog!(g, "    {} can't cast {name} for its madness cost (something stops it)", g.player(p).name);
         return Ok(false);
     }
-    let Some(left) = super::legal::tap_way(g, p, c, generic, pips, 0) else {
+    let Some(left) = super::legal::tap_way(g, p, c, price, 0) else {
         return Ok(false);
     };
-    if !mana::can_tap_to_pay_for(g, p, c, generic, &left) {
+    if !mana::can_tap_to_pay_for(g, p, c, &left) {
         crate::glog!(g, "    {} can't pay {cost} for the madness of {name}", g.player(p).name);
         return Ok(false);
     }
@@ -216,8 +217,8 @@ pub fn madness_cast(g: &mut Game, p: PlayerId, c: CardId, generic: u32, pips: &s
         None
     };
     let (base_gn, base_pips) = crate::impls::madness::madness_cost(g, c).expect("madness cost");
-    if !mana::tap_to_pay_for(g, p, c, generic, &left)?
-        || !crate::engine::mana::pay_alternative(g, p, c, base_gn, base_pips, 0)?
+    if !mana::tap_to_pay_for(g, p, c, &left)?
+        || !crate::engine::mana::pay_alternative(g, p, c, base_gn, base_pips, 0)?.ok()
     {
         crate::glog!(g, "    {} can't pay {cost} for the madness of {name}", g.player(p).name);
         return Ok(false);

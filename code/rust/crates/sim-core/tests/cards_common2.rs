@@ -10,6 +10,7 @@ use sim_core::hooks::{Action, Opt};
 use sim_core::ids::{CardId, PermId, PlayerId};
 use sim_core::impls::{common, partials};
 use sim_core::state::{DataKey, Game, Val};
+use sim_core::testkit::parts;
 use sim_core::testkit::*;
 
 const P0: PlayerId = PlayerId(0);
@@ -215,9 +216,9 @@ fn stax_cost_taxes_and_spell_limits() {
 fn trinisphere_and_the_grand_arbiter() {
     let mut g = table(&[URZA, "seph"]);
     let sol = card(&g, "Sol Ring");
-    let (gn0, _) = mana::cost_of(&g, P1, sol);
+    let (gn0, _) = parts::cost_of(&g, P1, sol);
     perm(&mut g, P0, "Trinisphere");
-    let (gn, pips) = mana::cost_of(&g, P1, sol);
+    let (gn, pips) = parts::cost_of(&g, P1, sol);
     assert_eq!(gn as usize + pips.len(), 3);
     assert!(gn > gn0);
 }
@@ -405,17 +406,17 @@ fn karns_bastion_proliferates() {
 fn draco_costs_less_per_basic_type_and_delve() {
     let mut g = table(&["yuriko-dimir-ninjas", "seph"]);
     let draco = card(&g, "Draco");
-    let (gn0, _) = mana::cost_of(&g, P0, draco);
+    let (gn0, _) = parts::cost_of(&g, P0, draco);
     lands(&mut g, P0, "Island", 1, false);
     lands(&mut g, P0, "Swamp", 2, false);
     assert_eq!(partials::domain(&g, P0), 2);
-    let (gn, _) = mana::cost_of(&g, P0, draco);
+    let (gn, _) = parts::cost_of(&g, P0, draco);
     assert_eq!(gn, gn0 - 4);
     let cruise = card(&g, "Treasure Cruise");
     let junk: Vec<CardId> = ["Island", "Swamp", "Plains"].iter().map(|x| card(&g, x)).collect();
     g.player_mut(P0).gy.extend(junk);
     assert_eq!(partials::delve_count(&g, P0, cruise), 3);
-    let (gn, _) = mana::cost_of(&g, P0, cruise);
+    let (gn, _) = parts::cost_of(&g, P0, cruise);
     assert_eq!(gn, g.db.get(cruise).generic - 3);
 }
 

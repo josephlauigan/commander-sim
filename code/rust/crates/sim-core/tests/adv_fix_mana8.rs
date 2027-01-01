@@ -423,7 +423,7 @@ fn random_boards(
                 done
             } else {
                 let could = can_pay(&h, P0, gen_, &pips, false);
-                let done = pay(&mut h, P0, gen_, &pips, false).unwrap();
+                let done = pay(&mut h, P0, gen_, &pips, false).unwrap().ok();
                 if could != done {
                     bad.push(format!("SAID {what}: could {could} did {done}"));
                 }
@@ -624,11 +624,11 @@ fn coffers_mana_is_there_for_the_next_spell_of_the_phase() {
     // nine mana: {1}{B}, {1}{B}, {3}{B}{B} (seed 810149, Gix)
     let mut g = with("B", &["Cabal Coffers", "Swamp", "Urborg, Tomb of Yawgmoth", "Swamp", "Swamp", "Swamp"]);
     assert_eq!(total_mana(&g, P0, false), 9);
-    assert!(pay(&mut g, P0, 1, "B", false).unwrap() && pay(&mut g, P0, 1, "B", false).unwrap());
+    assert!(pay(&mut g, P0, 1, "B", false).unwrap().ok() && pay(&mut g, P0, 1, "B", false).unwrap().ok());
     let third = can_pay(&g, P0, 3, "BB", false);
     // five mana: {2}{R}, then a Signet (seed 810253, Sauron)
     let mut h = with("UBR", &["Command Tower", "Cabal Coffers", "Swamp", "Urborg, Tomb of Yawgmoth"]);
-    assert!(pay(&mut h, P0, 2, "R", false).unwrap());
+    assert!(pay(&mut h, P0, 2, "R", false).unwrap().ok());
     assert_eq!((third, can_pay(&h, P0, 2, "", false)), (true, true));
 }
 
@@ -636,7 +636,7 @@ fn coffers_mana_is_there_for_the_next_spell_of_the_phase() {
 fn sol_ring_pays_generic_mana_before_seven_swamps() {
     // (seed 810145, Sephiroth: a last {B} was missing)
     let mut g = with("B", &["Swamp", "Swamp", "Swamp", "Swamp", "Swamp", "Swamp", "Swamp", "Sol Ring"]);
-    assert!(pay(&mut g, P0, 2, "", false).unwrap());
+    assert!(pay(&mut g, P0, 2, "", false).unwrap().ok());
     assert!(
         can_pay(&g, P0, 0, "BBBBBBB", false),
         "the Ring is still untapped: {}",
@@ -654,7 +654,7 @@ fn the_ai_spends_the_mana_it_exerted_arena_of_glory_for() {
         ] {
             let mut g = with("R", &names);
             let c = card(&g, "Goblin Piledriver");
-            assert!(pay_spell(&mut g, P0, c, n, pips, false).unwrap());
+            assert!(sim_core::testkit::parts::pay_spell(&mut g, P0, c, n, pips, false).unwrap());
             let exerted = g.perm(find(&g, "Arena of Glory")).data.int(DataKey::Frozen) > 0;
             let left = total(&floats(&g, false)[0]);
             // four lands make five with the exert
@@ -674,7 +674,7 @@ fn haste_goes_with_the_mana_spent_on_a_tax() {
     person(&mut g);
     tap_for(&mut g, "Mountain", false, None);
     tap_for(&mut g, "Arena of Glory", true, Some('R'));
-    assert!(hm::pay_cost_ask(&mut g, P0, 2, "", "a tax", None).unwrap());
+    assert!(hm::pay_cost_ask(&mut g, P0, 2, "", "a tax", None).unwrap().ok());
     assert_eq!(pool_total(&g, P0), 0);
     tap_for(&mut g, "Mountain", false, None);
     cast(&mut g, "Goblin Lackey");
@@ -754,7 +754,7 @@ fn springleaf_drum_needs_a_creature_still_untapped() {
                 person(&mut g);
                 hm::tap_to_pay(&mut g, P0, n, "").unwrap()
             } else {
-                pay(&mut g, P0, n, "", false).unwrap()
+                pay(&mut g, P0, n, "", false).unwrap().ok()
             };
             if paid {
                 bad.push(format!("{names:?} paid {{{n}}}, by hand {by_hand}"));
@@ -808,7 +808,7 @@ fn a_lent_ability_under_nyxbloom_and_damping_sphere_costs_no_life() {
         g.player_mut(P0).life = 1;
         g
     };
-    let ai = pay(&mut table(), P0, 2, "", false).unwrap();
+    let ai = pay(&mut table(), P0, 2, "", false).unwrap().ok();
     let mut g = table();
     person(&mut g);
     let by_hand = hm::tap_to_pay(&mut g, P0, 2, "").unwrap();

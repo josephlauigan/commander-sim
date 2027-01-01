@@ -48,10 +48,12 @@
 
 use super::combos::{Combo, Ready, Step, StepKind, no_keys, no_src};
 use crate::engine::cast::{castable, grants_flash};
+use crate::engine::cost::Cost;
 use crate::engine::life::lose_life;
 use crate::engine::mana::{
     can_pay, can_pay_price, can_pay_spell, cost_of, cost_of_choosing, pay_price, rituals_in_hand,
 };
+use crate::engine::reserve::{self, Later};
 use crate::engine::tutors::card_worth;
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry};
@@ -1070,10 +1072,25 @@ fn zero_prio(_g: &Game, _p: PlayerId, _c: CardId) -> i32 {
     0 // cast only through `doomsday_options`
 }
 
+/// is c a Doomsday of p's that an opponent's Opposition Agent would search for: the AI never casts it then
+pub(crate) fn into_an_agent(g: &Game, p: PlayerId, c: CardId) -> bool {
+    &*g.db.get(c).name == "Doomsday" && crate::engine::zones::agent_for(g, p).is_some()
+}
+
 /// Doomsday resolves: the five chosen cards on top (top first), everything else of library and graveyard exiled, then
-/// half the life (rounded up) is lost
+/// half the life (rounded up) is lost. Under Opposition Agent its controller searches: the five they choose are exiled
+/// for them, so nothing goes on top
 fn resolve(g: &mut Game, p: PlayerId, _c: CardId, _ctx: &Ctx) -> Res<Sym> {
-    let chosen = if crate::human::is_human(g, p) { human_pile(g, p)? } else { ai_pile(g, p) };
+    let pl = g.player(p);
+    let pool: Vec<CardId> = pl.library.iter().rev().chain(&pl.gy).copied().collect();
+    let taken = crate::engine::zones::agent_search(g, p, &pool, pool.len().min(5), "Doomsday", true)?;
+    let chosen = if taken {
+        vec![]
+    } else if crate::human::is_human(g, p) {
+        human_pile(g, p)?
+    } else {
+        ai_pile(g, p)
+    };
     apply(g, p, &chosen)?;
     g.player_mut(p).dd_novel = None; // (the novel line's plan is used up: `novel_go` reads it as "it resolved")
     Ok("gy")
@@ -1288,7 +1305,7 @@ pub fn hold_oracle(g: &Game, p: PlayerId) -> bool {
         return false;
     }
     let Some(&sil) = g.player(p).hand.iter().find(|&&c| kd(g, c) == K::Silence) else { return false };
-    castable(g, p, sil, "hand") && can_pay_spell(g, p, sil, 0, "W", false)
+    castable(g, p, sil, "hand") && crate::engine::mana::can_pay_cast(g, p, sil, 0, "W")
 }
 
 /// the line from the current position, with the lock when opponents can stop a spell
@@ -1303,15 +1320,24 @@ fn cast_one(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
         return Ok(false);
     }
     // the pile chooses how Gitaxian Probe is paid, as it casts it
-    let (gn, pips) = match pile_probe_life(g, p).filter(|_| &*g.db.get(c).name == "Gitaxian Probe") {
+    let by_life = pile_probe_life(g, p).filter(|_| &*g.db.get(c).name == "Gitaxian Probe");
+    let mut cost = match by_life {
         Some(by_life) => cost_of_choosing(g, p, c, by_life),
         None => cost_of(g, p, c),
     };
-    if !can_pay_price(g, p, c, gn, &pips, false) {
+    let mut ctx = Ctx::default();
+    // else a mode or symbol chosen as the spell is cast
+    if by_life.is_none()
+        && let Some((with, mode)) = crate::cardcode::cast_option(g, p, c, &cost)
+    {
+        cost = with;
+        ctx.mode = mode;
+    }
+    if !can_pay_price(g, p, c, &cost, false) {
         return Ok(false);
     }
-    let pay = |h: &mut Game| pay_price(h, p, c, gn, &pips, false);
-    Ok(crate::engine::cast::cast_held(g, p, c, "hand", "hand", Ctx::default(), pay)?.resolved())
+    let pay = |h: &mut Game| pay_price(h, p, c, &cost, false).map(|paid| paid.ok());
+    Ok(crate::engine::cast::cast_held(g, p, c, "hand", "hand", ctx, pay)?.resolved())
 }
 
 /// the mana the line from `acts` on needs, as (generic, pips): what `pile_dig` leaves untapped
@@ -1321,9 +1347,9 @@ fn rest_cost(g: &Game, p: PlayerId, acts: &[Act]) -> (u32, String) {
         if a.dig {
             gn += crate::impls::t6_green1::creature_ability_cost(g, p, 4);
         } else {
-            let (cg, cp) = cost_of(g, p, a.card);
-            gn += cg;
-            pips.push_str(&cp);
+            let cost = cost_of(g, p, a.card);
+            gn += cost.generic();
+            pips.push_str(cost.pips());
         }
     }
     (gn, pips)
@@ -1413,31 +1439,40 @@ fn enabler(g: &Game, p: PlayerId) -> Option<CardId> {
         .find_map(|n| hand.iter().copied().find(|&c| &*g.db.get(c).name == *n))
 }
 
+/// cast the next ritual in hand toward spell `c`, its payment leaving what is to come after it (`reserve`); false when
+/// there is none or it was countered
+fn ritual_toward(g: &mut Game, p: PlayerId, c: CardId, cost: &Cost) -> Res<bool> {
+    let rituals = rituals_in_hand(g, p, &[]);
+    let Some(&r) = rituals.first() else { return Ok(false) };
+    let rest = reserve::ritual_rest(g, p, r, &rituals[1..], &[Later::spell(c, cost)]);
+    reserve::keeping(g, p, rest, |g| crate::ai::brain::do_cast(g, p, r, None))
+}
+
 /// can the player pay Doomsday (with the cost of `extra` more, an enabler) now: Some(owed) is what the lands still pay for
 /// it, as {B} pips + 16 x generic (`Env::owed_black`, `owed_generic`): 3 when they pay the {B}{B}{B}, 1 when a Dark Ritual
 /// ({B}: add {B}{B}{B}) makes them, 17 ({1}{B}) when a Cabal Ritual ({1}{B}: add {B}{B}{B}) does
 fn doomsday_cost(g: &Game, p: PlayerId, c: CardId, extra: Option<CardId>) -> Option<u8> {
-    let (mut gn, mut pips) = cost_of(g, p, c);
+    let mut cost = cost_of(g, p, c);
     if let Some(e) = extra {
-        let (eg, ep) = cost_of(g, p, e);
-        gn += eg;
-        pips.push_str(&ep);
+        let eg_cost = cost_of(g, p, e);
+        cost = cost.no_slack().plus(eg_cost.generic(), eg_cost.pips()); // the two costs in one check
     }
-    if can_pay_price(g, p, c, gn, &pips, false) {
+    if can_pay_price(g, p, c, &cost, false) {
         return Some(3);
     }
     let rituals = rituals_in_hand(g, p, &[]);
     let has = |n: &str| rituals.iter().any(|&r| &*g.db.get(r).name == n);
-    let rest = pips.replacen("BBB", "B", 1);
-    if rest == pips {
+    let rest = cost.pips().replacen("BBB", "B", 1);
+    if rest == cost.pips() {
         return None;
     }
     // a Dark Ritual pays the {B}{B}{B} for a {B}
-    if has("Dark Ritual") && can_pay_spell(g, p, c, gn, &rest, false) {
+    if has("Dark Ritual") && can_pay_spell(g, p, c, &cost.with_pips(rest.clone()), false) {
         return Some(1);
     }
     // --- doomsday-cabal: a Cabal Ritual pays them for {1}{B} (its threshold bonus is not counted: the lower bound)
-    (has("Cabal Ritual") && can_pay_spell(g, p, c, gn + 1, &rest, false)).then_some(1 + 16)
+    (has("Cabal Ritual") && can_pay_spell(g, p, c, &cost.with_pips(rest).no_slack().plus(1, ""), false))
+        .then_some(1 + 16)
 }
 
 /// the pile to build for a Doomsday in hand now, or None: Doomsday is not the line (Line 1 is in hand), it cannot be
@@ -1517,6 +1552,7 @@ fn base_checks(g: &Game, p: PlayerId, c: CardId, scn: Scn) -> Result<Option<Card
                     matches!(
                         &*g.db.get(x).name,
                         "Opposition Agent"
+                            | "Eidolon of Rhetoric"
                             | "Archon of Emeria"
                             | "Deafening Silence"
                             | "Rule of Law"
@@ -1566,13 +1602,13 @@ fn plan_mode(
     let pl = g.player(p);
     let b = if led {
         // the diamond pays the {B}{B}{B}; a tax on the spell, and the enabler, are paid by the lands
-        let (gn, pips) = cost_of(g, p, c);
-        if gn > 0 || pips != "BBB" {
+        let cost = cost_of(g, p, c);
+        if cost.generic() > 0 || cost.pips() != "BBB" {
             return Err("Lion's Eye Diamond: Doomsday is taxed");
         }
         if let Some(e) = en {
-            let (eg, ep) = cost_of(g, p, e);
-            if !can_pay_price(g, p, e, eg, &ep, false) {
+            let eg_cost = cost_of(g, p, e);
+            if !can_pay_price(g, p, e, &eg_cost, false) {
                 return Err("Lion's Eye Diamond: the enabler can't be paid");
             }
         }
@@ -1612,7 +1648,7 @@ fn plan_mode(
     // (counted too), the lock the pile carries, or Veil of Summer held with {G} open
     let veil = !led
         && pl.hand.iter().any(|&h| &*g.db.get(h).name == "Veil of Summer")
-        && g.db.id("Veil of Summer").is_some_and(|v| can_pay_spell(g, p, v, 0, "G", false));
+        && g.db.id("Veil of Summer").is_some_and(|v| crate::engine::mana::can_pay_cast(g, p, v, 0, "G"));
     if !risk_ok(gr, p, built.lock || veil) {
         return Err("the table's risk, with the pile's own cover");
     }
@@ -1742,7 +1778,7 @@ pub fn go_doomsday(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
             return Ok(true); // the enabler was spent (or answered)
         }
     }
-    let (gn, pips) = cost_of(g, p, c);
+    let cost = cost_of(g, p, c);
     if built.led {
         // Doomsday goes on the stack, the diamond is cracked for its {B}{B}{B} (the rest of the hand is discarded), and the
         // spell is paid from the pool. A diamond that is gone (answered meanwhile) means the plain way
@@ -1760,9 +1796,8 @@ pub fn go_doomsday(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
             return Ok(true);
         }
     }
-    while !can_pay_price(g, p, c, gn, &pips, false) {
-        let Some(&r) = rituals_in_hand(g, p, &[]).first() else { return Ok(true) };
-        if !crate::ai::brain::do_cast(g, p, r, None)? {
+    while !can_pay_price(g, p, c, &cost, false) {
+        if !ritual_toward(g, p, c, &cost)? {
             return Ok(true);
         }
     }
@@ -1810,6 +1845,7 @@ static STEPS: [Step; 1] = [Step {
     pay: (0, ""),
     run: play_pile,
     keys: no_keys,
+    bill: crate::impls::combos::no_bill,
 }];
 
 pub static COMBOS: [Combo; 1] = [Combo {
@@ -1955,8 +1991,8 @@ fn pile_size(g: &Game, p: PlayerId) -> usize {
 /// effect left out): what the rest of the line has to work with. None when the lands cannot pay it
 fn after_doomsday(g: &Game, p: PlayerId, c: CardId) -> Option<Game> {
     let mut copy = super::near_death::copy_of(g);
-    let (gn, pips) = cost_of(&copy, p, c);
-    if !can_pay_price(&copy, p, c, gn, &pips, false) || !pay_price(&mut copy, p, c, gn, &pips, false).ok()? {
+    let cost = cost_of(&copy, p, c);
+    if !can_pay_price(&copy, p, c, &cost, false) || !pay_price(&mut copy, p, c, &cost, false).ok()?.ok() {
         return None;
     }
     copy.player_mut(p).hand.retain(|&h| h != c);
@@ -1981,17 +2017,18 @@ fn cheaper_line(g: &Game, p: PlayerId) -> Option<&'static str> {
 }
 
 /// the protection step and the mana: with an opponent who could stop a spell and no lock in force, Silence is cast first
-/// when it is held and payable together with the whole line; else the line goes only into a risk the table's threshold
-/// covers
-fn protected_enough(g: &Game, p: PlayerId, total: &(u32, String)) -> bool {
+/// when it is held and payable together with the whole line (`spells` of them: under Damping Sphere each costs one more
+/// once Silence is cast); else the line goes only into a risk the table's threshold covers
+fn protected_enough(g: &Game, p: PlayerId, total: &(u32, String), spells: u32) -> bool {
     if stoppers(g, p) == 0 || silence_up(g, p) {
         return true;
     }
     if let Some(s) = named_in_hand(g, p, SILENCE)
         && castable(g, p, s, "hand")
     {
-        let (sg, sp) = cost_of(g, p, s);
-        if can_pay(g, p, total.0 + sg, &format!("{}{sp}", total.1), false) {
+        let sg_cost = cost_of(g, p, s);
+        let generic = total.0 + sg_cost.generic() + spells * super::line_check::damping(g);
+        if can_pay(g, p, generic, &format!("{}{}", total.1, sg_cost.pips()), false) {
             return true;
         }
     }
@@ -2006,7 +2043,7 @@ fn own_spell_limit(g: &Game, p: PlayerId, second_creature: bool) -> bool {
     g.player(p).perms.iter().any(|&m| {
         !g.perm(m).phased
             && g.perm(m).cd.is_some_and(|x| match &*g.db.get(x).name {
-                "Rule of Law" | "Archon of Emeria" | "Ethersworn Canonist" => true,
+                "Rule of Law" | "Eidolon of Rhetoric" | "Archon of Emeria" | "Ethersworn Canonist" => true,
                 "Deafening Silence" => !second_creature,
                 _ => false,
             })
@@ -2017,16 +2054,24 @@ fn own_spell_limit(g: &Game, p: PlayerId, second_creature: bool) -> bool {
 fn novel_feasible(g: &Game, p: PlayerId, c: CardId, kind: NovelKind, plain_cost: bool) -> bool {
     let life = life_after(g, p);
     let k = pile_size(g, p) as i32;
-    let (dg, dp) = cost_of(g, p, c);
-    let total = |extra: (u32, String)| (dg + extra.0, format!("{dp}{}", extra.1));
+    let dg_cost = cost_of(g, p, c);
+    // the line's second spell, after Doomsday: one more under Damping Sphere
+    let step = super::line_check::damping(g);
+    let total = |extra: (u32, String)| (dg_cost.generic() + extra.0, format!("{}{}", dg_cost.pips(), extra.1));
     let necro = super::near_death::necro_usable(g, p).is_some();
     let doom = super::library_out::doom_ready(g, p).is_some() || super::library_out::doom_greavable(g, p).is_some();
     match kind {
-        NovelKind::VaultDoom => necro && doom && k > 0 && life - k >= 1 && protected_enough(g, p, &(dg, dp.clone())),
+        NovelKind::VaultDoom => {
+            necro
+                && doom
+                && k > 0
+                && life - k >= 1
+                && protected_enough(g, p, &(dg_cost.generic(), dg_cost.pips().to_string()), 1)
+        }
         NovelKind::Gifts => {
             let Some(gf) = named_in_hand(g, p, GIFTS) else { return false };
-            let (gg, gp) = cost_of(g, p, gf);
-            let t = total((gg, gp));
+            let gg_cost = cost_of(g, p, gf);
+            let t = total((gg_cost.generic() + step, gg_cost.pips().to_string()));
             plain_cost
                 && doom
                 && life >= 1
@@ -2037,7 +2082,7 @@ fn novel_feasible(g: &Game, p: PlayerId, c: CardId, kind: NovelKind, plain_cost:
                 && !own_spell_limit(g, p, false)
                 && castable(g, p, gf, "hand")
                 && can_pay(g, p, t.0, &t.1, false)
-                && protected_enough(g, p, &t)
+                && protected_enough(g, p, &t, 2)
         }
         NovelKind::VaultFblthp => {
             // Fblthp in the hand (cast with the rest of the line) or already on the battlefield
@@ -2046,14 +2091,15 @@ fn novel_feasible(g: &Game, p: PlayerId, c: CardId, kind: NovelKind, plain_cost:
             if in_hand.is_none() && !on_bf {
                 return false;
             }
-            let t = total(in_hand.map_or((0, String::new()), |f| cost_of(g, p, f)));
+            let f = in_hand.map(|f| cost_of(g, p, f));
+            let t = total(f.map_or((0, String::new()), |c| (c.generic() + step, c.pips().to_string())));
             plain_cost
                 && (in_hand.is_none() || !own_spell_limit(g, p, true)) // Fblthp is a second spell
                 && necro
                 && k > 0
                 && life - k >= 1
                 && can_pay(g, p, t.0, &t.1, false)
-                && protected_enough(g, p, &t)
+                && protected_enough(g, p, &t, if in_hand.is_some() { 2 } else { 1 })
                 && after_doomsday(g, p, c).is_some_and(|after| super::library_out::fblthp_armable(&after, p, false))
         }
         NovelKind::LastBreath => {
@@ -2067,13 +2113,14 @@ fn novel_feasible(g: &Game, p: PlayerId, c: CardId, kind: NovelKind, plain_cost:
                 return false;
             }
             // Doomsday's {B}{B}{B} and Teferi's Protection's {2}{W} of the end step are both for this turn's lands
-            let t = total((2, "W".to_string()));
+            let tp_cost = cost_of(g, p, tp);
+            let t = total((tp_cost.generic() + step, tp_cost.pips().to_string()));
             plain_cost
                 && !own_spell_limit(g, p, false) // Teferi's Protection is a second spell of the turn
                 && k > 0
                 && life - k >= 2
                 && can_pay(g, p, t.0, &t.1, false)
-                && protected_enough(g, p, &t)
+                && protected_enough(g, p, &t, 2)
         }
         NovelKind::Thirteen => {
             let h = crate::engine::values::hand_proper(g, p).len().saturating_sub(1) as i32;
@@ -2084,7 +2131,7 @@ fn novel_feasible(g: &Game, p: PlayerId, c: CardId, kind: NovelKind, plain_cost:
                 && (8..=12).contains(&h)
                 && k >= n
                 && life - n >= crate::ai::necro_floor(g, p)
-                && protected_enough(g, p, &(dg, dp.clone()))
+                && protected_enough(g, p, &(dg_cost.generic(), dg_cost.pips().to_string()), 1)
         }
     }
 }
@@ -2198,22 +2245,18 @@ fn novel_pile(g: &Game, p: PlayerId) -> Vec<CardId> {
 
 /// the mana the whole line needs beyond what Doomsday itself costs, as the protection step prices it
 fn novel_need(g: &Game, p: PlayerId, c: CardId, kind: NovelKind) -> (u32, String) {
-    let (mut gn, mut pips) = cost_of(g, p, c);
-    let mut add = |name: &str| {
-        if let Some(x) = named_in_hand(g, p, name) {
-            let (a, b) = cost_of(g, p, x);
-            gn += a;
-            pips.push_str(&b);
-        }
+    let cost = cost_of(g, p, c);
+    let (mut gn, mut pips) = (cost.generic(), cost.pips().to_string());
+    let second = match kind {
+        NovelKind::Gifts => named_in_hand(g, p, GIFTS),
+        NovelKind::VaultFblthp => named_in_hand(g, p, FBLTHP),
+        NovelKind::LastBreath => g.db.id(TP),
+        NovelKind::VaultDoom | NovelKind::Thirteen => None,
     };
-    match kind {
-        NovelKind::Gifts => add(GIFTS),
-        NovelKind::VaultFblthp => add(FBLTHP),
-        NovelKind::LastBreath => {
-            gn += 2;
-            pips.push('W');
-        }
-        NovelKind::VaultDoom | NovelKind::Thirteen => {}
+    if let Some(x) = second {
+        let a_cost = cost_of(g, p, x);
+        gn += a_cost.generic() + super::line_check::damping(g);
+        pips.push_str(a_cost.pips());
     }
     (gn, pips)
 }
@@ -2233,7 +2276,13 @@ fn novel_go(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
     let Ok(mut kind) = novel_plan(g, p, c) else { return Ok(false) };
     if stoppers(g, p) > 0 && !silence_up(g, p) {
         let need = novel_need(g, p, c, kind);
-        let reprice = |_: &Game, _: CardId| Some(need.clone());
+        // (after the protection spell each of the line's spells costs one more under Damping Sphere; and no protection
+        // spell that a one-spell limit would leave no Doomsday after)
+        let spells = if matches!(kind, NovelKind::VaultDoom | NovelKind::Thirteen) { 1 } else { 2 };
+        let reprice = |g: &Game, s: CardId| {
+            super::combos::casts_in_a_row(g, p, &[(s, "hand"), (c, "hand")])
+                .then(|| (need.0 + spells * super::line_check::damping(g), need.1.clone()))
+        };
         crate::ai::t6_table::protect_before_go_opt_in(g, p, need.clone(), &reprice)?;
         if g.over || !g.player(p).alive {
             return Ok(true);
@@ -2248,10 +2297,9 @@ fn novel_go(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
         greaves_for_doom(g, p)?; // a move at sorcery speed: before the spells
     }
     let gifts = named_in_hand(g, p, GIFTS);
-    let (gn, pips) = cost_of(g, p, c);
-    while !can_pay_price(g, p, c, gn, &pips, false) {
-        let Some(&r) = rituals_in_hand(g, p, &[]).first() else { return Ok(true) };
-        if !crate::ai::brain::do_cast(g, p, r, None)? {
+    let cost = cost_of(g, p, c);
+    while !can_pay_price(g, p, c, &cost, false) {
+        if !ritual_toward(g, p, c, &cost)? {
             return Ok(true);
         }
     }

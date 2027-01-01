@@ -8,10 +8,12 @@ use play_common::*;
 use sim_core::ai::act;
 use sim_core::cardcode;
 use sim_core::dsl;
-use sim_core::engine::mana::{self, can_pay, can_pay_spell, cost_of};
+use sim_core::engine::mana::{self, can_pay};
 use sim_core::engine::{chars, values, zones};
 use sim_core::hooks::{Action, Opt};
 use sim_core::state::{DataKey, Step, Val};
+use sim_core::testkit::parts;
+use sim_core::testkit::parts::{can_pay_spell, cost_of};
 
 const KARN: &str = "Karn, Gilded Guardian";
 const STATION: &str = "Infinite Guideline Station";
@@ -480,7 +482,7 @@ fn doll_taps_for_mana_and_gets_a_nest_counter() {
     let d = doll(&mut g);
     let sparks = hand(&mut g, P0, &["Llanowar Elves"])[0];
     assert!(can_pay_spell(&g, P0, sparks, 0, "G", false), "one mana of any colour");
-    assert!(mana::pay(&mut g, P0, 0, "G", false).unwrap());
+    assert!(parts::pay(&mut g, P0, 0, "G", false).unwrap());
     assert!(g.perm(d).tapped);
     assert_eq!(g.perm(d).data.int(DataKey::Counters), 1, "a nest counter");
     // no Spider token from the compiled enters tag any more

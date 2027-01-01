@@ -1044,7 +1044,7 @@ fn human_that_became_an_elk_is_no_human() {
         let m = perm(&mut g, P, tagged);
         assert!(chars::is_human_creature(&g, m), "{tagged}");
         let c = hand(&mut g, Q, &["Kenrith's Transformation"])[0];
-        cast::cast_card(&mut g, Q, c, "hand", Ctx { target: Some(m), ..Ctx::default() }).unwrap();
+        let _ = cast::cast_card(&mut g, Q, c, "hand", Ctx { target: Some(m), ..Ctx::default() }).unwrap();
         settle(&mut g);
         assert_eq!(g.perm(m).pow, 3, "{tagged} is a 3/3 Elk");
         perm(&mut g, P, "Mikaeus, the Unhallowed");
@@ -1466,7 +1466,7 @@ fn undying_mikaeus_dying_in_the_same_wipe_still_gives_it() {
     perm(&mut g, P, "Mikaeus, the Unhallowed");
     perm(&mut g, P, "Llanowar Elves");
     let c = hand(&mut g, Q, &["Day of Judgment"])[0];
-    cast::cast_card(&mut g, Q, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, Q, c, "hand", Ctx::default()).unwrap();
     settle(&mut g);
     assert!(named(&g, P, "Mikaeus").is_empty());
     assert_eq!(named(&g, P, "Llanowar Elves").len(), 1, "it had undying as it died");

@@ -4,6 +4,7 @@
 use sim_core::engine::{life, mana, removal, stack, zones};
 use sim_core::ids::PlayerId;
 use sim_core::state::Ctx;
+use sim_core::testkit::parts;
 use sim_core::testkit::*;
 
 const P0: PlayerId = PlayerId(0);
@@ -27,10 +28,10 @@ fn paying_taps_the_sources() {
     let mut g = table(&["kefka", "seph"]);
     lands(&mut g, P0, "Island", 2, false);
     lands(&mut g, P0, "Mountain", 1, false);
-    assert!(mana::pay(&mut g, P0, 0, "UU", false).unwrap());
+    assert!(parts::pay(&mut g, P0, 0, "UU", false).unwrap());
     let tapped: Vec<bool> = g.player(P0).lands.iter().map(|&l| g.perm(l).tapped).collect();
     assert_eq!(tapped, [true, true, false]);
-    assert!(!mana::pay(&mut g, P0, 0, "U", false).unwrap()); // nothing blue left
+    assert!(!parts::pay(&mut g, P0, 0, "U", false).unwrap()); // nothing blue left
 }
 
 #[test]
@@ -45,7 +46,7 @@ fn treasure_is_spent_last() {
     let mut g = table(&["seph", "cloud"]);
     lands(&mut g, P0, "Swamp", 1, false);
     zones::add_treasure(&mut g, P0, 1).unwrap();
-    mana::pay(&mut g, P0, 1, "", false).unwrap();
+    parts::pay(&mut g, P0, 1, "", false).unwrap();
     assert_eq!(g.player(P0).treasures, 1);
     assert!(g.perm(g.player(P0).lands[0]).tapped);
 }
@@ -54,11 +55,11 @@ fn treasure_is_spent_last() {
 fn talisman_hurts_only_for_coloured_mana() {
     let mut g = table(&["seph", "cloud"]);
     perm(&mut g, P0, "Talisman of Hierarchy");
-    mana::pay(&mut g, P0, 1, "", false).unwrap();
+    parts::pay(&mut g, P0, 1, "", false).unwrap();
     assert_eq!(g.player(P0).life, 40);
     let mut g = table(&["seph", "cloud"]);
     perm(&mut g, P0, "Talisman of Hierarchy");
-    mana::pay(&mut g, P0, 0, "B", false).unwrap();
+    parts::pay(&mut g, P0, 0, "B", false).unwrap();
     assert_eq!(g.player(P0).life, 39);
 }
 

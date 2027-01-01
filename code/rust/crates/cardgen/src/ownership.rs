@@ -20,7 +20,7 @@
 use crate::data::Project;
 use crate::knowledge::{Index, fold, knowledge_dir};
 use serde_json::{Value, json};
-use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
 
 pub const USAGE: &str = "usage: cardgen ownership --check [--file PATH] [--data-dir DIR] [--json] [--strict]";

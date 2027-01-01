@@ -4,12 +4,13 @@
 
 use sim_core::ai::brain;
 use sim_core::control::Answer;
-use sim_core::engine::{cast, chars, combat, control, life, mana, stack, turn, zones};
+use sim_core::engine::{cast, chars, combat, control, life, stack, turn, zones};
 use sim_core::human::script::ScriptHuman;
 use sim_core::ids::{PermId, PlayerId};
 use sim_core::impls::{combos, rules};
 use sim_core::settings::Profile;
 use sim_core::state::{Ctx, DataKey, Game, Val};
+use sim_core::testkit::parts;
 use sim_core::testkit::*;
 use std::sync::Arc;
 
@@ -74,7 +75,7 @@ fn pool(g: &mut Game, p: PlayerId, mana: &str) {
 
 fn cast_now(g: &mut Game, p: PlayerId, name: &str, target: Option<PermId>) {
     let c = hand(g, p, &[name])[0];
-    cast::cast_card(g, p, c, "hand", Ctx { target, ..Ctx::default() }).unwrap();
+    let _ = cast::cast_card(g, p, c, "hand", Ctx { target, ..Ctx::default() }).unwrap();
     settle(g);
 }
 
@@ -1489,9 +1490,9 @@ fn lavinia_reads_each_spells_own_mana() {
     lands(&mut g, P, "Island", 4, false);
     let cast_now = |g: &mut Game, p: PlayerId, name: &str, _: Option<PermId>| {
         let c = hand(g, p, &[name])[0];
-        let (n, pips) = mana::cost_of(g, p, c);
-        assert!(mana::pay_spell(g, p, c, n, &pips, false).unwrap(), "{name} is paid for");
-        cast::cast_card(g, p, c, "hand", Ctx::default()).unwrap();
+        let (n, pips) = parts::cost_of(g, p, c);
+        assert!(parts::pay_spell(g, p, c, n, &pips, false).unwrap(), "{name} is paid for");
+        let _ = cast::cast_card(g, p, c, "hand", Ctx::default()).unwrap();
         settle(g);
     };
     cast_now(&mut g, P, "Ornithopter", None);

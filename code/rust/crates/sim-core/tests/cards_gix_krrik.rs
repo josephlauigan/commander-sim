@@ -8,6 +8,7 @@ use sim_core::engine::{cast, turn, values};
 use sim_core::human::legal;
 use sim_core::impls::{krrik, sephfs_cards};
 use sim_core::state::{Ctx, DataKey};
+use sim_core::testkit::parts;
 
 const GIX: &str = "The Cruelty of Gix";
 const KRRIK: &str = "K'rrik, Son of Yawgmoth";
@@ -18,7 +19,7 @@ fn gix_game() -> Game {
 
 fn cast_gix(g: &mut Game) {
     let c = hand(g, P0, &[GIX])[0];
-    cast::cast_card(g, P0, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(g, P0, c, "hand", Ctx::default()).unwrap();
 }
 
 fn bury(g: &mut Game, p: PlayerId, name: &str) {
@@ -196,7 +197,7 @@ fn krrik_gives_a_person_the_choice_for_every_black_pip() {
     pool(&mut g, P0, &[('C', 3)]); // a person pays from the mana pool
     let c = hand(&mut g, P0, &["Dread Slaver"])[0];
     assert_eq!(legal::phyrexian(&g, P0, c), "BB");
-    let ways = legal::phyrexian_ways(&g, P0, c, 3, "BB");
+    let ways = parts::phyrexian_ways(&g, P0, c, 3, "BB");
     assert!(ways.iter().any(|(l, left)| *l == 4 && left.is_empty()), "{ways:?}");
     // without K'rrik the card has no Phyrexian mana
     let g2 = table(&["sheoldred", "sephfs"]);
@@ -211,7 +212,7 @@ fn phyrexian_pips_stop_paying_life_at_ten() {
     g.player_mut(P0).life = 12;
     lands(&mut g, P0, "Swamp", 4, false);
     let c = hand(&mut g, P0, &[KRRIK])[0];
-    let (_, pips) = sim_core::engine::mana::cost_of(&g, P0, c);
+    let (_, pips) = parts::cost_of(&g, P0, c);
     assert_eq!(pips.len(), 2, "two {{B/P}} are left to pay with mana: {pips}");
     assert!(!brain::do_cast(&mut g, P0, c, None).unwrap_or(false), "4 Swamps can't pay {{4}}{{B}}{{B}}");
     assert_eq!(g.player(P0).life, 12);

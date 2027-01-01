@@ -195,7 +195,6 @@ fn d9_the_ai_keeps_its_island_when_it_casts_probe() {
 
 // ------------------------------------------------------------------ permanents without abilities
 #[test]
-#[ignore = "engine audit: OLDER: zones::agent_for reads the Agent tag of a permanent that has lost its abilities"]
 fn d10_an_opposition_agent_without_abilities_takes_no_searches() {
     let mut g = board();
     let agent = perm(&mut g, Q, "Opposition Agent");

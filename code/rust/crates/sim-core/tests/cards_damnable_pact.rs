@@ -27,7 +27,7 @@ fn life(g: &Game, p: PlayerId) -> i32 {
 
 fn cast_pact(g: &mut Game, p: PlayerId, face: Option<PlayerId>, x: i32) {
     let c = hand(g, p, &[PACT])[0];
-    cast::cast_card(g, p, c, "hand", Ctx { face, x, ..Ctx::default() }).unwrap();
+    let _ = cast::cast_card(g, p, c, "hand", Ctx { face, x, ..Ctx::default() }).unwrap();
 }
 
 fn pact_opts(g: &mut Game, p: PlayerId) -> Vec<Opt> {

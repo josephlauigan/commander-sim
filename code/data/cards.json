@@ -12,7 +12,8 @@
     "warrior": true,
     "pow": "4",
     "tok": "1",
-    "tokp": "1"
+    "tokp": "1",
+    "tokc": "W"
    },
    "pow": 4,
    "tgh": 4,
@@ -1141,7 +1142,8 @@
     "vig": true,
     "tokatk": "3",
     "leg": true,
-    "adeline": true
+    "adeline": true,
+    "tokc": "W"
    },
    "pow": 1,
    "tgh": 4,
@@ -11125,7 +11127,8 @@
        "types": [
         "human",
         "soldier"
-       ]
+       ],
+       "color": "W"
       }
      ],
      "event": "etb",
@@ -11842,7 +11845,11 @@
       },
       {
        "do": "opp_token",
-       "pow": 3
+       "pow": 3,
+       "color": "G",
+       "types": [
+        "beast"
+       ]
       }
      ]
     }
@@ -12615,7 +12622,8 @@
        "attacking": false,
        "warrior": false,
        "types": [
-        "robot"
+        "robot",
+        "artifact"
        ],
        "color": ""
       }
@@ -14208,7 +14216,9 @@
    "types": "E",
    "generic": 2,
    "pips": "B",
-   "tags": {},
+   "tags": {
+    "tokc": "BG"
+   },
    "pow": 0,
    "tgh": 0,
    "bomb": 0,
@@ -16060,7 +16070,8 @@
    "pips": "B",
    "tags": {
     "wizard": true,
-    "pow": "4"
+    "pow": "4",
+    "tokc": "B"
    },
    "pow": 4,
    "tgh": 4,
@@ -22675,7 +22686,12 @@
       },
       {
        "do": "opp_token",
-       "pow": 3
+       "pow": 3,
+       "color": "",
+       "types": [
+        "golem",
+        "artifact"
+       ]
       }
      ],
      "event": "etb",
@@ -23898,7 +23914,8 @@
     "pow": "2",
     "vig": true,
     "tok": "1",
-    "tokp": "1"
+    "tokp": "1",
+    "tokc": "W"
    },
    "pow": 2,
    "tgh": 2,
@@ -35259,6 +35276,7 @@
    "tags": {
     "tok": "1",
     "tokp": "1",
+    "tokc": "R",
     "c": "R",
     "t": true
    },
@@ -35470,10 +35488,7 @@
    "identity": "GUW",
    "game_changer": false,
    "source": "scryfall",
-   "unparsed": [
-    "When ~ enters and whenever a creature you control deals combat damage to a player, you may tap or untap target permanent.",
-    "{1}{G}{W}{U}: Put ~ onto the battlefield from the command zone."
-   ],
+   "unparsed": [],
    "derived": {
     "cmc": 3,
     "land": false,
@@ -35711,7 +35726,8 @@
    "pips": "",
    "tags": {
     "pow": "10",
-    "bomb": "9"
+    "bomb": "9",
+    "tokc": "C"
    },
    "pow": 10,
    "tgh": 10,
@@ -41704,7 +41720,8 @@
        "attacking": false,
        "warrior": false,
        "types": [
-        "thopter"
+        "thopter",
+        "artifact"
        ],
        "color": ""
       }
@@ -42373,6 +42390,7 @@
           "keywords": [],
           "attacking": false,
           "warrior": false,
+          "color": "",
           "types": [
            "eldrazi",
            "scion"
@@ -43564,12 +43582,31 @@
    "generic": 3,
    "pips": "G",
    "tags": {
-    "mktok": "1:1:0"
+    "mktok": "1:1:0",
+    "tokc": "G"
    },
    "pow": 0,
    "tgh": 0,
    "bomb": 0,
-   "dsl": null,
+   "dsl": [
+    {
+     "type": "spell",
+     "effects": [
+      {
+       "do": "token",
+       "n": "type_you:elf",
+       "pow": 1,
+       "tgh": 1,
+       "keywords": [],
+       "types": [
+        "elf",
+        "warrior"
+       ],
+       "color": "G"
+      }
+     ]
+    }
+   ],
    "start_loyalty": null,
    "kws": [],
    "subtypes": [],
@@ -43577,7 +43614,7 @@
    "ward": 0,
    "identity": "G",
    "game_changer": false,
-   "source": "scryfall",
+   "source": "pool",
    "unparsed": [],
    "derived": {
     "cmc": 4,
@@ -44007,7 +44044,8 @@
        "types": [
         "elf",
         "warrior"
-       ]
+       ],
+       "color": "G"
       }
      ]
     }
@@ -45116,7 +45154,8 @@
    "tags": {
     "pow": "2",
     "tokatk": "1",
-    "leg": true
+    "leg": true,
+    "tokc": "W"
    },
    "pow": 2,
    "tgh": 2,
@@ -50333,7 +50372,7 @@
    "name": "Feed the Cycle",
    "types": "I",
    "generic": 1,
-   "pips": "BB",
+   "pips": "B",
    "tags": {
     "rem": "destroy",
     "tgt": "cp"
@@ -50354,7 +50393,7 @@
    "source": "pool",
    "unparsed": [],
    "derived": {
-    "cmc": 3,
+    "cmc": 2,
     "land": false,
     "creature": false,
     "instant": true,
@@ -52114,7 +52153,8 @@
    "pips": "R",
    "tags": {
     "tok": "1",
-    "tokp": "2"
+    "tokp": "2",
+    "tokc": "R"
    },
    "pow": 0,
    "tgh": 0,
@@ -58705,7 +58745,8 @@
    "generic": 2,
    "pips": "C",
    "tags": {
-    "pow": "2"
+    "pow": "2",
+    "tokc": "C"
    },
    "pow": 2,
    "tgh": 2,
@@ -62147,7 +62188,8 @@
     "bomb": "7",
     "pow": "6",
     "dt": true,
-    "titan": true
+    "titan": true,
+    "tokc": "B"
    },
    "pow": 6,
    "tgh": 6,
@@ -65646,9 +65688,7 @@
     "human": true,
     "warrior": true,
     "pow": "2",
-    "tgh": "4",
-    "tok": "3",
-    "tokp": "1"
+    "tgh": "4"
    },
    "pow": 2,
    "tgh": 4,
@@ -65664,10 +65704,8 @@
    "ward": 0,
    "identity": "GRW",
    "game_changer": false,
-   "source": "scryfall",
-   "unparsed": [
-    "When Hazezon leaves the battlefield, exile all Sand Warriors."
-   ],
+   "source": "pool",
+   "unparsed": [],
    "derived": {
     "cmc": 7,
     "land": false,
@@ -66072,7 +66110,8 @@
        "attacking": false,
        "warrior": false,
        "types": [
-        "cleric"
+        "cleric",
+        "enchantment"
        ],
        "color": "W"
       }
@@ -68684,7 +68723,8 @@
     "dt": true,
     "tok": "4",
     "tokfly": true,
-    "tokdt": true
+    "tokdt": true,
+    "tokc": "G"
    },
    "pow": 2,
    "tgh": 2,
@@ -70519,7 +70559,8 @@
    "pips": "BB",
    "tags": {
     "leg": true,
-    "pow": "3"
+    "pow": "3",
+    "tokc": "B"
    },
    "pow": 3,
    "tgh": 3,
@@ -74535,7 +74576,8 @@
     "wizard": true,
     "pow": "1",
     "tok": "1",
-    "tokp": "2"
+    "tokp": "2",
+    "tokc": "B"
    },
    "pow": 1,
    "tgh": 1,
@@ -77406,7 +77448,8 @@
     "tgh": "4",
     "bomb": "5",
     "tok": "1",
-    "tokp": "3"
+    "tokp": "3",
+    "tokc": "R"
    },
    "pow": 5,
    "tgh": 4,
@@ -77745,7 +77788,8 @@
     "leg": true,
     "pow": "2",
     "tgh": "4",
-    "tokup": "1"
+    "tokup": "1",
+    "tokc": "W"
    },
    "pow": 2,
    "tgh": 4,
@@ -79923,7 +79967,8 @@
     "tokx": true,
     "rem": "exile",
     "tgt": "c",
-    "draw": "1"
+    "draw": "1",
+    "tokc": "C"
    },
    "pow": 0,
    "tgh": 0,
@@ -82212,7 +82257,8 @@
    "generic": 0,
    "pips": "W",
    "tags": {
-    "tok": "1"
+    "tok": "1",
+    "tokc": "W"
    },
    "pow": 0,
    "tgh": 0,
@@ -87640,34 +87686,7 @@
    "pow": 4,
    "tgh": 4,
    "bomb": 0,
-   "dsl": [
-    {
-     "type": "triggered",
-     "effects": [
-      {
-       "do": "token",
-       "n": 1,
-       "pow": 1,
-       "tgh": 1,
-       "keywords": [
-        "flying",
-        "haste"
-       ],
-       "attacking": false,
-       "warrior": false,
-       "types": [
-        "dragon",
-        "illusion"
-       ],
-       "color": "R"
-      }
-     ],
-     "event": "cast",
-     "who": "you",
-     "spell": "noncreature",
-     "nth": null
-    }
-   ],
+   "dsl": null,
    "start_loyalty": null,
    "kws": [
     "flying"
@@ -87679,10 +87698,8 @@
    "ward": 0,
    "identity": "R",
    "game_changer": false,
-   "source": "scryfall+dsl",
-   "unparsed": [
-    "Whenever you cast a noncreature spell, create an X/X red Dragon Illusion creature token with flying and haste, where X is the amount of mana spent to cast that spell. Exile that token at the beginning of the next end step.   [partly: exile that token at the beginning of the next end step]"
-   ],
+   "source": "pool",
+   "unparsed": [],
    "derived": {
     "cmc": 4,
     "land": false,
@@ -88117,7 +88134,8 @@
    "tags": {
     "tokx": true,
     "convoke": true,
-    "toklife": true
+    "toklife": true,
+    "tokc": "W"
    },
    "pow": 0,
    "tgh": 0,
@@ -89543,7 +89561,8 @@
     "leg": true,
     "pow": "2",
     "tok": "1",
-    "tokp": "1"
+    "tokp": "1",
+    "tokc": "W"
    },
    "pow": 2,
    "tgh": 2,
@@ -92225,6 +92244,7 @@
    "tags": {
     "tok": "1",
     "tokp": "1",
+    "tokc": "C",
     "c": "A"
    },
    "pow": 0,
@@ -94526,7 +94546,8 @@
     "tgh": "1",
     "fly": true,
     "tok": "1",
-    "tokp": "1"
+    "tokp": "1",
+    "tokc": "BG"
    },
    "pow": 2,
    "tgh": 1,
@@ -95902,7 +95923,8 @@
        "attacking": false,
        "warrior": false,
        "types": [
-        "myr"
+        "myr",
+        "artifact"
        ],
        "color": ""
       }
@@ -96023,7 +96045,8 @@
        "attacking": false,
        "warrior": false,
        "types": [
-        "soldier"
+        "soldier",
+        "artifact"
        ],
        "color": ""
       }
@@ -97681,7 +97704,8 @@
    "pips": "B",
    "tags": {
     "tok": "2",
-    "tokp": "1"
+    "tokp": "1",
+    "tokc": "B"
    },
    "pow": 0,
    "tgh": 0,
@@ -104263,7 +104287,8 @@
    "pips": "BB",
    "tags": {
     "shaman": true,
-    "pow": "2"
+    "pow": "2",
+    "tokc": "C"
    },
    "pow": 2,
    "tgh": 2,
@@ -111482,7 +111507,8 @@
    "generic": 4,
    "pips": "W",
    "tags": {
-    "rabble": true
+    "rabble": true,
+    "tokc": "GW"
    },
    "pow": 0,
    "tgh": 0,
@@ -116370,7 +116396,11 @@
       },
       {
        "do": "opp_token",
-       "pow": 4
+       "pow": 4,
+       "color": "UR",
+       "types": [
+        "elemental"
+       ]
       }
      ]
     }
@@ -117490,7 +117520,8 @@
     "tokup": "1",
     "warrior": true,
     "leg": true,
-    "rhys": true
+    "rhys": true,
+    "tokc": "GW"
    },
    "pow": 1,
    "tgh": 1,
@@ -120185,7 +120216,8 @@
     "fly": true,
     "tok": "1",
     "tokp": "1",
-    "tokfly": true
+    "tokfly": true,
+    "tokc": "C"
    },
    "pow": 4,
    "tgh": 4,
@@ -120252,7 +120284,8 @@
        "attacking": false,
        "warrior": false,
        "types": [
-        "thopter"
+        "thopter",
+        "artifact"
        ],
        "color": ""
       }
@@ -124395,7 +124428,8 @@
    "pips": "W",
    "tags": {
     "tokx": true,
-    "warrior": true
+    "warrior": true,
+    "tokc": "W"
    },
    "pow": 0,
    "tgh": 0,
@@ -128259,7 +128293,8 @@
    "pips": "B",
    "tags": {
     "pow": "4",
-    "tgh": "3"
+    "tgh": "3",
+    "tokc": "C"
    },
    "pow": 4,
    "tgh": 3,
@@ -133408,10 +133443,7 @@
    "identity": "G",
    "game_changer": false,
    "source": "scryfall",
-   "unparsed": [
-    "Devoid",
-    "When you cast ~, if it was kicked, exile target land."
-   ],
+   "unparsed": [],
    "derived": {
     "cmc": 4,
     "land": false,
@@ -135433,7 +135465,8 @@
    "generic": 1,
    "pips": "G",
    "tags": {
-    "pow": "1"
+    "pow": "1",
+    "tokc": "G"
    },
    "pow": 1,
    "tgh": 1,
@@ -135655,7 +135688,8 @@
        "attacking": false,
        "warrior": false,
        "types": [
-        "servo"
+        "servo",
+        "artifact"
        ],
        "color": ""
       }
@@ -140585,7 +140619,8 @@
        "warrior": false,
        "types": [
         "wolf"
-       ]
+       ],
+       "color": "G"
       },
       {
        "do": "mill",
@@ -144968,7 +145003,8 @@
    "generic": 0,
    "pips": "R",
    "tags": {
-    "tokx": true
+    "tokx": true,
+    "tokc": "R"
    },
    "pow": 0,
    "tgh": 0,
@@ -148554,7 +148590,8 @@
        "attacking": false,
        "warrior": false,
        "types": [
-        "thopter"
+        "thopter",
+        "artifact"
        ],
        "color": "U"
       },
@@ -149711,6 +149748,7 @@
    "tags": {
     "tok": "1",
     "tokp": "1",
+    "tokc": "W",
     "pumpall": "1"
    },
    "pow": 0,
@@ -154526,7 +154564,8 @@
    "pips": "B",
    "tags": {
     "tok": "1",
-    "tokp": "2"
+    "tokp": "2",
+    "tokc": "B"
    },
    "pow": 0,
    "tgh": 0,
@@ -156515,7 +156554,8 @@
    "pips": "U",
    "tags": {
     "draw": "3",
-    "mktok": "1:0:0"
+    "mktok": "1:0:0",
+    "tokc": "C"
    },
    "pow": 0,
    "tgh": 0,
@@ -157630,7 +157670,8 @@
        "types": [
         "artifact",
         "assembly-worker"
-       ]
+       ],
+       "color": ""
       }
      ],
      "sorcery": false,
@@ -157854,6 +157895,7 @@
    "tags": {
     "tok": "1",
     "tokp": "0",
+    "tokc": "C",
     "tut": "art",
     "c": "C"
    },
@@ -162495,7 +162537,8 @@
     "pow": "3",
     "tgh": "4",
     "tok": "3",
-    "tokp": "1"
+    "tokp": "1",
+    "tokc": "B"
    },
    "pow": 3,
    "tgh": 4,
@@ -166869,7 +166912,8 @@
        "keywords": [],
        "types": [
         "goat"
-       ]
+       ],
+       "color": "W"
       }
      ]
     }

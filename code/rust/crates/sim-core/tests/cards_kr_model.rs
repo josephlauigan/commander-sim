@@ -20,6 +20,7 @@ use sim_core::hooks::{Action, Opt};
 use sim_core::human::human::abilities_of;
 use sim_core::impls::kr_model::{JITTE, WASTELAND, counters};
 use sim_core::state::{DataKey, Step, Val};
+use sim_core::testkit::parts;
 
 fn tbl() -> Game {
     let mut g = table(&["sheoldred", "seph"]);
@@ -77,7 +78,7 @@ fn wasteland_taps_for_colourless_mana() {
     assert!(mana::can_pay(&g, P0, 1, "", false));
     assert!(mana::can_pay(&g, P0, 0, "C", false), "{{C}}, not a coloured mana");
     assert!(!mana::can_pay(&g, P0, 0, "B", false));
-    assert!(mana::pay(&mut g, P0, 1, "", false).unwrap());
+    assert!(parts::pay(&mut g, P0, 1, "", false).unwrap());
     assert!(g.perm(w).tapped);
     assert!(g.player(P0).lands.contains(&w), "tapping for mana does not sacrifice it");
 }

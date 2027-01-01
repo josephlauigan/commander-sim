@@ -118,6 +118,12 @@ fn mana_card_of(g: &Game, m: PermId) -> Option<CardId> {
 /// - a Treasure, a hand card, Priest of Yawgmoth, a land sacrificed (Rain of Filth), Quirion Ranger, Wirewood Symbiote:
 ///   never.
 pub fn makes_colourless(g: &Game, w: &Unit) -> bool {
+    if w.shape == crate::engine::mana::Shape::Convoke {
+        return false; // a creature tapped for convoke is no mana: it pays {1} or a pip of its colour, never {C}
+    }
+    if matches!(w.src, Source::Perm(m) if mana_card_of(g,m).is_some_and(|c| g.db.get(c).tag(Tag::Pain))) {
+        return true; // Talismans also have an unrestricted {T}: Add {C} ability.
+    }
     // a permanent whose owner has a coloured identity: an empty colour set is {C}, exactly as before E3a (Exotic Orchard
     // against opponents that share none of its colours, Fellwar Stone, Lotus Field under Damping Sphere)
     let coloured_owner = |x: PermId| !g.player(g.perm(x).owner).ident.is_empty();

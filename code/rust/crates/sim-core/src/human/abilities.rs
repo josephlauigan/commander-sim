@@ -324,6 +324,10 @@ pub fn birthing_pod(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
             cands.sort_by(|&a, &b| g.db.get(a).name.cmp(&g.db.get(b).name));
             let labels: Vec<String> = cands.iter().map(|&c| choices::card_label(g, c)).collect();
             let prompt = format!("Birthing Pod: find which creature card with mana value {}?", mv + 1);
+            // (Opposition Agent: its controller searches)
+            if zones::agent_search(g, p, &cands, 1, &prompt, false)? {
+                return Ok(());
+            }
             if !cands.is_empty()
                 && let Some(k) = choices::choose(g, p, "search", &prompt, &labels, Some("find nothing"), None)?
             {
@@ -336,7 +340,6 @@ pub fn birthing_pod(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
                 }
                 return Ok(());
             }
-            engine::tutors::shuffle_library(g, p);
             Ok(())
         },
     )?;
@@ -406,7 +409,7 @@ fn basalt_loop(g: &mut Game, p: PlayerId, _m: PermId) -> Res<Why> {
             "The loop needs Basalt Monolith and Rings of Brighthearth, and {5} in all to start it.".into(),
         ));
     };
-    if !mana::pay_tax_ask(g, p, 5, "the Basalt Monolith loop", None)? {
+    if !mana::pay_tax_ask(g, p, 5, "the Basalt Monolith loop", None)?.ok() {
         return Ok(Some("Can't pay the {5} to start the loop.".into()));
     }
     crate::glog!(g, "  {} starts the loop: Basalt Monolith and Rings of Brighthearth", g.player(p).name);
@@ -469,7 +472,7 @@ fn pa_loop(g: &mut Game, p: PlayerId, m: PermId) -> Res<Why> {
                 .into(),
         ));
     };
-    if need > 0 && !mana::pay_tax_ask(g, p, need, "the Monolith loop", None)? {
+    if need > 0 && !mana::pay_tax_ask(g, p, need, "the Monolith loop", None)?.ok() {
         return Ok(Some(format!("Can't pay the {{{need}}} to start the loop.")));
     }
     crate::glog!(g, "  {} starts the loop: {} with Power Artifact", g.player(p).name, g.perm(mono).name);
@@ -1212,7 +1215,9 @@ fn passage(g: &mut Game, p: PlayerId, l: PermId) -> Res<Why> {
     else {
         return Ok(None);
     };
-    mana::pay_from_pool(g, p, 4, "");
+    if let Some(why) = mana::pay_from_pool(g, p, 4, "") {
+        return Ok(Some(why));
+    }
     g.perm_mut(l).tapped = true;
     let m = cre[k];
     crate::glog!(g, "  {} activates Rogue's Passage: {} can't be blocked this turn", g.player(p).name, g.perm(m).name);

@@ -199,6 +199,7 @@ fn satoru_draws_when_a_creature_enters_without_being_cast() {
     zones::enter(&mut g, P0, c, zones::Enter::default()).unwrap();
     assert_eq!(g.player(P0).hand.len(), h + 1, "put onto the battlefield: draw");
     let c = take(&mut g, P0, "Faerie Seer");
+    g.entering_spent = 1; // cast for its cost
     zones::enter(&mut g, P0, c, zones::Enter { was_cast: true, ..zones::Enter::default() }).unwrap();
     assert_eq!(g.player(P0).hand.len(), h + 1, "a cast creature draws nothing");
     token(&mut g, P0, 1);
@@ -278,7 +279,9 @@ fn temporal_trespass_delves_and_takes_an_extra_turn() {
     g.player_mut(P0).gy = ["Island", "Swamp", "Island"].iter().map(|n| card(&g, n)).collect();
     let f = g.registry.get(c).unwrap().self_cost.unwrap();
     assert_eq!(f(&g, P0, c), -3, "three graveyard cards pay {{3}}");
-    assert_eq!(resolve(&mut g, P0, "Temporal Trespass", Ctx::default()), "exile");
+    g.player_mut(P0).hand.push(c);
+    assert!(sim_core::engine::cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap());
+    assert!(g.player(P0).exile.contains(&c));
     assert!(g.player(P0).gy.is_empty());
     assert_eq!(g.extra_turns, vec![(P0, false)]);
 }

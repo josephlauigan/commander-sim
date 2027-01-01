@@ -224,8 +224,8 @@ pub fn decision(g: &mut Game, p: PlayerId, opts: &[Opt]) {
     let any_cast = opts.iter().any(|o| spell_card(o).is_some());
     let nonland = pl.hand.iter().any(|&c| !g.db.get(c).land) || pl.cmds_in_zone().next().is_some();
     let pay = |c: CardId| {
-        let (gn, pips) = crate::engine::mana::cost_of(g, p, c);
-        crate::engine::mana::can_pay_price(g, p, c, gn, &pips, false) // (`cost_of` has a commander's tax)
+        let cost = crate::engine::mana::cost_of(g, p, c);
+        crate::engine::mana::can_pay_price(g, p, c, &cost, false) // (`cost_of` has a commander's tax)
     };
     let offered: Vec<CardId> = opts.iter().filter_map(spell_card).collect();
     let mut payable = false;

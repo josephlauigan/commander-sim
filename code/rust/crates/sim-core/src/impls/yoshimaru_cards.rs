@@ -12,7 +12,7 @@ use crate::engine::stack::{ability_window_card, trigger_window};
 use crate::engine::tutors::{card_worth, shuffle_library};
 use crate::engine::values::{card_name, epow, is_artifact_perm};
 use crate::engine::zones::take_found;
-use crate::engine::zones::{agent_for, draw, max_by, searchable};
+use crate::engine::zones::{draw, max_by, searchable};
 use crate::flow::Res;
 use crate::hooks::{Action, Opt, Registry, Src};
 use crate::ids::{CardId, PermId, PlayerId};
@@ -134,9 +134,8 @@ const SERIEMA_PT: (i32, i32) = (5, 5);
 const STATION_GOAL: i64 = 7;
 const WITCH: &str = "Witch Enchanter // Witch-Blessed Meadow";
 
-/// When The Seriema enters: search for a legendary creature card, reveal it, put it into your hand, then shuffle. The
-/// searcher chooses the card, unless an Opposition Agent is out: then the Agent's controller chooses it (a person is
-/// asked, the AI takes the card it values most) and takes it (`agent_take`). A person may find nothing.
+/// When The Seriema enters: search for a legendary creature card, reveal it, put it into your hand, then shuffle. A
+/// person may find nothing.
 fn seriema_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     if m != src || !live(g, src) || g.perm(src).owner != p {
         return Ok(());
@@ -144,38 +143,31 @@ fn seriema_etb(g: &mut Game, src: Src, p: PlayerId, m: PermId) -> Res {
     if !trigger_window(g, p, Some(src), "search for a legendary creature", None)? {
         return Ok(());
     }
-    let agent = agent_for(g, p);
-    let chooser = agent.unwrap_or(p);
+    let legal: Vec<CardId> =
+        searchable(g, p).into_iter().filter(|&c| g.db.get(c).creature && g.db.get(c).tag(Tag::Leg)).collect();
+    if crate::engine::zones::agent_search(g, p, &legal, 1, "search for a legendary creature card", false)? {
+        return Ok(()); // Opposition Agent
+    }
     let mut cands: Vec<CardId> = vec![];
-    for c in searchable(g, p) {
+    for c in legal {
         let d = g.db.get(c);
-        if d.creature && d.tag(Tag::Leg) && !cands.iter().any(|&x| g.db.get(x).name == d.name) {
+        if !cands.iter().any(|&x| g.db.get(x).name == d.name) {
             cands.push(c);
         }
     }
     cands.sort_by(|&a, &b| g.db.get(a).name.cmp(&g.db.get(b).name));
     let found = if cands.is_empty() {
         None
-    } else if crate::human::is_human(g, chooser) {
+    } else if crate::human::is_human(g, p) {
         let labels: Vec<String> = cands.iter().map(|&c| crate::human::choices::card_label(g, c)).collect();
-        let prompt = if agent.is_some() {
-            format!(
-                "The Seriema: search {}'s library for a legendary creature card (Opposition Agent)",
-                g.player(p).name
-            )
-        } else {
-            "The Seriema: search for a legendary creature card".to_string()
-        };
-        crate::human::choices::choose(g, chooser, "search", &prompt, &labels, Some("find nothing"), None)?
-            .map(|i| cands[i])
-    } else if agent.is_some() {
-        max_by(&cands, |c| card_worth(g, chooser, c, false) * 1000.0 + g.db.get(c).cmc as f64)
+        let prompt = "The Seriema: search for a legendary creature card";
+        crate::human::choices::choose(g, p, "search", prompt, &labels, Some("find nothing"), None)?.map(|i| cands[i])
     } else {
         let f = Filter { kind: Some("creature".into()), ..Filter::default() };
         crate::ai::dsl_search_pick(g, p, &f, &cands)
             .or_else(|| max_by(&cands, |c| card_worth(g, p, c, false) * 1000.0 + g.db.get(c).cmc as f64))
     };
-    let found = found.filter(|&c| take_found(g, p, c)); // under Opposition Agent the card is the Agent's to exile
+    let found = found.filter(|&c| take_found(g, p, c));
     shuffle_library(g, p);
     let Some(c) = found else { return Ok(()) };
     g.player_mut(p).hand.push(c);

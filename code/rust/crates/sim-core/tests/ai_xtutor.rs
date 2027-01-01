@@ -11,6 +11,7 @@
 use sim_core::ai::planner::{self, Step};
 use sim_core::ids::PlayerId;
 use sim_core::state::{Game, Step as TurnStep};
+use sim_core::testkit::parts;
 use sim_core::testkit::*;
 use std::sync::Arc;
 
@@ -86,7 +87,7 @@ fn cast_at_the_right_x(tutor: &str) {
     let untapped = |g: &Game| g.player(P0).lands.iter().filter(|&&l| !g.perm(l).tapped).count();
     assert_eq!(untapped(&g), 8);
     assert!(planner::perform(&mut g, P0, plan[0]).unwrap(), "{tutor}: the cast");
-    let (gn, pips) = sim_core::engine::mana::cost_of(&g, P0, t);
+    let (gn, pips) = parts::cost_of(&g, P0, t);
     let spent = 8 - untapped(&g);
     assert!(spent as u32 <= gn + pips.len() as u32 + 2, "{tutor}: paid {spent} lands for X = 2");
     assert!(g.player(P0).perms.iter().any(|&m| g.perm(m).cd == Some(thr)), "{tutor}: Thrasios is on the battlefield");

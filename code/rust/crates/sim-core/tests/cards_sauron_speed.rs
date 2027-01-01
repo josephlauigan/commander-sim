@@ -32,6 +32,6 @@ fn the_commander_resolving_sets_cmd_cast() {
     g.player_mut(P0).turns = 4;
     assert!(!g.player(P0).milestone.contains_key("cmd_cast"));
     let cmd = g.player(P0).cmd;
-    sim_core::engine::cast::cast_card(&mut g, P0, cmd, "cmd", Default::default()).unwrap();
+    let _ = sim_core::engine::cast::cast_card(&mut g, P0, cmd, "cmd", Default::default()).unwrap();
     assert_eq!(g.player(P0).milestone.get("cmd_cast"), Some(&4));
 }

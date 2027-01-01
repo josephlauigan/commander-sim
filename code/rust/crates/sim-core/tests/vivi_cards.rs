@@ -976,7 +976,7 @@ fn fiery_islet_costs_life_and_a_person_may_always_draw_from_it() {
     let mut g = game();
     lands(&mut g, P, "Fiery Islet", 1, false);
     let life = g.player(P).life;
-    assert!(mana::pay(&mut g, P, 0, "R", false).unwrap(), "blue or red");
+    assert!(mana::pay(&mut g, P, 0, "R", false).unwrap().ok(), "blue or red");
     assert_eq!(g.player(P).life, life - 1);
     // the AI cycles it when flooded
     let mut g = game();
@@ -1035,7 +1035,7 @@ fn depletion_lands_give_two_mana_twice_and_are_sacrificed() {
         let l = lands(&mut g, P, name, 1, false)[0];
         for _ in 0..2 {
             g.perm_mut(l).tapped = false;
-            assert!(mana::pay(&mut g, P, 0, pips, false).unwrap(), "{name}: the AI");
+            assert!(mana::pay(&mut g, P, 0, pips, false).unwrap().ok(), "{name}: the AI");
         }
         assert!(!g.perm(l).on_bf);
     }
@@ -1272,8 +1272,11 @@ fn infect_damage_still_counts_and_prevented_damage_does_not() {
     bowmasters_ping(&mut g, Q);
     assert_eq!((g.player(Q).life, g.player(Q).poison), (life, poison + 1), "poison, not life");
     assert_eq!(hand_len(&g, P), n + 1, "infect damage is damage");
-    // protection from everything prevents it: nothing was dealt
-    g.player_mut(Q).ring_prot = true;
+    // protection from everything prevents it: nothing was dealt. It stops the targeting too (CR 702.16b), so every
+    // opponent has it here, or the ping goes to another one
+    for q in g.opps(P).collect::<Vec<_>>() {
+        g.player_mut(q).ring_prot = true;
+    }
     let n = hand_len(&g, P);
     bowmasters_ping(&mut g, Q);
     assert_eq!(g.player(Q).poison, poison + 1);

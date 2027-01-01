@@ -5,7 +5,7 @@
 
 use super::abilities::{Ability, Why, ability};
 use super::{choices, mana};
-use crate::engine::{self, stack, turn};
+use crate::engine::{self, stack, turn, zones};
 use crate::flow::Res;
 use crate::ids::{PermId, PlayerId};
 use crate::state::Game;
@@ -97,7 +97,9 @@ pub fn crack(g: &mut Game, p: PlayerId, l: PermId) -> Res<Why> {
         if let Some(why) = mana::cost_problem(g, p, gn, "") {
             return Ok(Some(format!("Can't activate {name}. {why}")));
         }
-        mana::pay_from_pool(g, p, gn, "");
+        if let Some(why) = mana::pay_from_pool(g, p, gn, "") {
+            return Ok(Some(why));
+        }
     }
     g.perm_mut(l).tapped = true;
     if life > 0 {
@@ -121,7 +123,9 @@ pub fn crack(g: &mut Game, p: PlayerId, l: PermId) -> Res<Why> {
             true,
         )?;
         let Some(&c) = found.first() else {
-            crate::glog!(g, "    {} finds nothing", g.player(p).name);
+            if zones::agent_for(g, p).is_none() {
+                crate::glog!(g, "    {} finds nothing", g.player(p).name);
+            }
             return Ok(());
         };
         // the land comes in tapped unless the card says otherwise; Fabled Passage untaps it with four or more lands

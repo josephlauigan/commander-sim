@@ -9,6 +9,7 @@ use sim_core::cards::Colors;
 use sim_core::engine::{cast, combat, turn, zones};
 use sim_core::hooks::{Call, Event, Sacrificed};
 use sim_core::state::Ctx;
+use sim_core::testkit::parts;
 
 // the module name lets `cargo test thraximundar` select every test below
 mod thraximundar_tests {
@@ -284,11 +285,11 @@ mod thraximundar_tests {
     /// cast p's commander from the command zone: pay its cost (tax included) from p's untapped lands, then the cast itself
     fn cast_commander(g: &mut Game) -> bool {
         let cmd = g.player(P0).cmd;
-        let (generic, pips) = sim_core::engine::mana::cost_of(g, P0, cmd);
-        if !sim_core::engine::mana::can_pay_spell(g, P0, cmd, generic, &pips, false) {
+        let (generic, pips) = parts::cost_of(g, P0, cmd);
+        if !parts::can_pay_spell(g, P0, cmd, generic, &pips, false) {
             return false;
         }
-        assert!(sim_core::engine::mana::pay_spell(g, P0, cmd, generic, &pips, false).unwrap());
+        assert!(parts::pay_spell(g, P0, cmd, generic, &pips, false).unwrap());
         cast::cast_card(g, P0, cmd, "cmd", Ctx::default()).unwrap()
     }
 
@@ -299,7 +300,7 @@ mod thraximundar_tests {
         let cmd = g.player(P0).cmd;
         assert_eq!(g.db.get(cmd).name.as_ref(), THRAX);
         assert!(g.player(P0).cmd_in_zone);
-        assert_eq!(sim_core::engine::mana::cost_of(&g, P0, cmd), (4, "UBR".to_string()), "{{4}}{{U}}{{B}}{{R}}");
+        assert_eq!(parts::cost_of(&g, P0, cmd), (4, "UBR".to_string()), "{{4}}{{U}}{{B}}{{R}}");
         // six lands (all three colours) are one short
         for n in ["Island", "Swamp", "Mountain"] {
             lands(&mut g, P0, n, 1, false);
@@ -316,7 +317,7 @@ mod thraximundar_tests {
         // he dies: back to the command zone, and the next cast costs {2} more
         zones::die(&mut g, t, "destroy").unwrap();
         assert!(g.player(P0).cmd_in_zone, "back in the command zone");
-        assert_eq!(sim_core::engine::mana::cost_of(&g, P0, cmd), (6, "UBR".to_string()));
+        assert_eq!(parts::cost_of(&g, P0, cmd), (6, "UBR".to_string()));
         for &l in &g.player(P0).lands.clone() {
             g.perm_mut(l).tapped = false;
         }

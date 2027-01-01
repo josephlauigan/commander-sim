@@ -4,6 +4,7 @@
 
 mod deck_fixture;
 use deck_fixture::table;
+use sim_core::testkit::parts;
 mod play_common;
 use play_common::*;
 use sim_core::cards::Colors;
@@ -56,7 +57,7 @@ fn tomb_pays_one_coloured_mana_with_no_damage() {
         let t = tomb(&mut g);
         let pips = c.to_string();
         assert!(mana::can_pay(&g, P0, 0, &pips, false), "{{{c}}} from Ancient Tomb under Leyline");
-        assert!(mana::pay(&mut g, P0, 0, &pips, false).unwrap());
+        assert!(parts::pay(&mut g, P0, 0, &pips, false).unwrap());
         assert!(g.perm(t).tapped);
         assert_eq!(life(&g), 40, "Leyline's ability deals no damage");
         assert_eq!(g.player(P0).mana.total(), 0, "its second mana is not made");
@@ -69,14 +70,14 @@ fn tomb_pays_cc_with_two_damage() {
     let mut g = with_leyline();
     let t = tomb(&mut g);
     assert!(mana::can_pay(&g, P0, 2, "", false));
-    assert!(mana::pay(&mut g, P0, 2, "", false).unwrap());
+    assert!(parts::pay(&mut g, P0, 2, "", false).unwrap());
     assert!(g.perm(t).tapped);
     assert_eq!(life(&g), 38, "its own ability deals 2 damage to you");
     // ... and as two colourless pips (Thanos's power-up)
     let mut g = with_leyline();
     tomb(&mut g);
     assert!(mana::can_pay(&g, P0, 0, "CC", false));
-    assert!(mana::pay(&mut g, P0, 0, "CC", false).unwrap());
+    assert!(parts::pay(&mut g, P0, 0, "CC", false).unwrap());
     assert_eq!(life(&g), 38);
 }
 
@@ -84,7 +85,7 @@ fn tomb_pays_cc_with_two_damage() {
 fn one_generic_mana_uses_leylines_ability_no_damage() {
     let mut g = with_leyline();
     let t = tomb(&mut g);
-    assert!(mana::pay(&mut g, P0, 1, "", false).unwrap());
+    assert!(parts::pay(&mut g, P0, 1, "", false).unwrap());
     assert!(g.perm(t).tapped);
     assert_eq!(life(&g), 40, "one mana: Leyline's ability, not the {{C}}{{C}} one");
     assert_eq!(g.player(P0).mana.total(), 0, "and no second mana floats");
@@ -95,7 +96,7 @@ fn own_ability_floats_what_it_did_not_use() {
     // {C} pip from the {C}{C} ability: the other {C} floats (as before Leyline), the damage is taken
     let mut g = with_leyline();
     tomb(&mut g);
-    assert!(mana::pay(&mut g, P0, 0, "C", false).unwrap());
+    assert!(parts::pay(&mut g, P0, 0, "C", false).unwrap());
     assert_eq!(life(&g), 38);
     assert_eq!(g.player(P0).mana.total(), 1, "the unused {{C}} floats");
 }
@@ -106,7 +107,7 @@ fn five_lands_including_tomb_pay_wubrg_under_leyline() {
     let t = tomb(&mut g);
     let others = lands(&mut g, P0, "Island", 4, false);
     assert!(mana::can_pay(&g, P0, 0, "WUBRG", false));
-    assert!(mana::pay(&mut g, P0, 0, "WUBRG", false).unwrap());
+    assert!(parts::pay(&mut g, P0, 0, "WUBRG", false).unwrap());
     assert!(g.perm(t).tapped && others.iter().all(|&l| g.perm(l).tapped), "all five lands tapped");
     assert_eq!(life(&g), 40, "the Tomb made one coloured mana: no damage");
     // without Leyline the same five lands cannot (the Tomb makes {C}{C})
@@ -145,19 +146,19 @@ fn tomb_plus_island_costs() {
     let mut g = with_leyline();
     tomb(&mut g);
     lands(&mut g, P0, "Island", 1, false);
-    assert!(mana::pay(&mut g, P0, 2, "W", false).unwrap());
+    assert!(parts::pay(&mut g, P0, 2, "W", false).unwrap());
     assert_eq!(life(&g), 38);
     // {W}{U}: no damage at all
     let mut g = with_leyline();
     tomb(&mut g);
     lands(&mut g, P0, "Island", 1, false);
-    assert!(mana::pay(&mut g, P0, 0, "WU", false).unwrap());
+    assert!(parts::pay(&mut g, P0, 0, "WU", false).unwrap());
     assert_eq!(life(&g), 40);
     // two generic: the Island's mana and one of the Tomb's: Leyline's ability, no damage
     let mut g = with_leyline();
     tomb(&mut g);
     lands(&mut g, P0, "Island", 1, false);
-    assert!(mana::pay(&mut g, P0, 2, "", false).unwrap());
+    assert!(parts::pay(&mut g, P0, 2, "", false).unwrap());
     assert_eq!(life(&g), 40);
 }
 
@@ -170,7 +171,7 @@ fn at_two_life_tomb_still_makes_one_coloured_mana() {
     assert!(mana::can_pay(&g, P0, 0, "G", false));
     assert!(!mana::can_pay(&g, P0, 2, "", false), "{{C}}{{C}} is out of reach");
     assert!(!mana::can_pay(&g, P0, 0, "C", false));
-    assert!(mana::pay(&mut g, P0, 0, "G", false).unwrap());
+    assert!(parts::pay(&mut g, P0, 0, "G", false).unwrap());
     assert!(g.perm(t).tapped);
     assert_eq!(life(&g), 2);
     // without Leyline the Tomb is no source at 2 life
@@ -187,7 +188,7 @@ fn without_leyline_nothing_changes() {
     let u = unit_of(&g, t);
     assert_eq!((u.cols, u.amt, u.shape), (Colors::NONE, 2, Shape::Free));
     assert!(!mana::can_pay(&g, P0, 0, "W", false));
-    assert!(mana::pay(&mut g, P0, 1, "", false).unwrap());
+    assert!(parts::pay(&mut g, P0, 1, "", false).unwrap());
     assert_eq!(life(&g), 38, "one generic mana from a Tomb costs the 2 damage");
     assert_eq!(g.player(P0).mana.total(), 1, "and the other {{C}} floats");
     // an opponent's Tomb is not helped by my Leyline
@@ -219,7 +220,7 @@ fn gaeas_cradle_gets_the_any_colour_alternative() {
     assert!(!mana::can_pay(&g, P0, 1, "W", false));
     assert!(mana::can_pay(&g, P0, 1, "GG", false));
     // paying one {G}: the other two {G} float, as for any land
-    assert!(mana::pay(&mut g, P0, 0, "G", false).unwrap());
+    assert!(parts::pay(&mut g, P0, 0, "G", false).unwrap());
     assert_eq!(g.player(P0).mana.total(), 2);
 }
 

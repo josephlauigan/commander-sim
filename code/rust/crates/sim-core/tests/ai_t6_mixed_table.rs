@@ -1,6 +1,6 @@
-//! A Tier 6 deck at a table of another tier (JD, 2026-11-01): the cEDH pod's rules (every win step countered, Ad
-//! Nauseam a win spell, the quiet lines' progress) are how Tier 6 decks read each other. A deck of any other tier reads
-//! a Tier 6 player by the generic rules, as it reads anyone.
+//! A Tier 6 deck at a table of another tier (JD, 2026-11-01): the cEDH pod's rules (every win step countered, the quiet
+//! lines' progress) are how Tier 6 decks read each other. A deck of any other tier reads a Tier 6 player by the generic
+//! rules, as it reads anyone. Ad Nauseam is a winning spell to every tier (JD, 2026-12-23).
 
 use sim_core::ai::t6_table::{self, Verdict};
 use sim_core::ids::PlayerId;
@@ -23,32 +23,29 @@ fn tbl(keys: &[&str]) -> Game {
 
 #[test]
 fn a_tier_6_win_step_is_countered_by_the_tier_6_table_and_rolled_by_anyone_else() {
-    // P0 (Kraum/Tymna) is going for its line; P1 plays Tier 6, P2 Tier 5
+    // P0 (Kraum/Tymna) casts the exile spell with its Oracle's trigger to come; P1 plays Tier 6, P2 Tier 5
     let mut g = tbl(&[KRAUM, SISAY, URZA]);
     let c = card(&g, "Demonic Consultation");
     let it = sim_core::engine::stack::spell_item(&mut g, P0, c, Ctx::default(), 5.0);
-    g.t6_going = Some(P0);
+    perm(&mut g, P0, "Thassa's Oracle");
     assert_eq!(t6_table::counter_verdict(&g, P1, &it, 5.0, 4.0, 1), Verdict::Counter);
     assert_eq!(t6_table::counter_verdict(&g, P2, &it, 5.0, 4.0, 1), Verdict::Roll(5.0, 4.0));
 }
 
 #[test]
-fn ad_nauseam_is_a_win_spell_only_to_the_tier_6_table() {
+fn ad_nauseam_is_a_win_spell_to_every_tier() {
     let mut g = tbl(&[KRAUM, SISAY, URZA]);
     let c = card(&g, "Ad Nauseam");
-    let imp = sim_core::ai::spell_importance(&g, P0, c);
-    assert_eq!(imp, 8.0, "a Tier 6 caster's Ad Nauseam keeps its importance");
+    let imp = sim_core::engine::cast::spell_imp(&g, P0, c, &Ctx::default()).0;
+    assert_eq!(imp, sim_core::engine::cast::LIKELY_IMP);
     let it = sim_core::engine::stack::spell_item(&mut g, P0, c, Ctx::default(), imp);
-    // the Tier 6 counterer: the win spell, always countered
-    assert_eq!(sim_core::engine::stack::imp_seen_by(&g, P1, &it), 8.0);
-    assert_eq!(sim_core::engine::stack::value_seen_by(&g, P1, &it), 8.0);
-    assert_eq!(t6_table::counter_verdict(&g, P1, &it, 8.0, 4.0, 1), Verdict::Counter);
-    // the Tier 5 counterer: the importance the generic rules give the same spell
-    let generic = sim_core::ai::combo_imp(&g, P0, c).max(sim_core::ai::pool::spell_importance_generic(&g, P0, c));
-    assert!(generic < 8.0, "generic importance {generic}");
-    assert_eq!(sim_core::engine::stack::imp_seen_by(&g, P2, &it), generic);
-    assert_eq!(sim_core::engine::stack::value_seen_by(&g, P2, &it), generic);
-    assert!(matches!(t6_table::counter_verdict(&g, P2, &it, generic, 4.0, 1), Verdict::Roll(..)));
+    // the Tier 6 counterer and the Tier 5 one read the same importance
+    for q in [P1, P2] {
+        assert_eq!(sim_core::engine::stack::imp_seen_by(&g, q, &it), imp);
+        assert_eq!(sim_core::engine::stack::value_seen_by(&g, q, &it), imp);
+    }
+    assert_eq!(t6_table::counter_verdict(&g, P1, &it, imp, 4.0, 1), Verdict::Counter);
+    assert_eq!(t6_table::counter_verdict(&g, P2, &it, imp, 4.0, 1), Verdict::Roll(imp, 4.0));
 }
 
 #[test]

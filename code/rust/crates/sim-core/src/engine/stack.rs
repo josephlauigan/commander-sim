@@ -10,8 +10,9 @@
 use crate::ai;
 use crate::engine::altcost;
 use crate::engine::cast::discard_worst;
-use crate::engine::cast::{castable, casts_this_turn, on_cast, spell_imp};
+use crate::engine::cast::{self, castable, casts_this_turn, on_cast, spell_imp};
 use crate::engine::choice::{AiPick, Spec, TrigChoice};
+use crate::engine::cost::{Cost, Paid};
 use crate::engine::gycast;
 use crate::engine::hooks::run_hook;
 use crate::engine::life::{check_state, gain, lose_life};
@@ -38,6 +39,13 @@ pub fn queue_triggers(g: &mut Game, entries: Vec<Trigger>) -> Res {
     if g.resolving == 0 { flush_triggers(g) } else { Ok(()) }
 }
 
+/// put `spent` in the record a permanent enters with (`Game::entering_spent`); returns what was there
+fn swap_entering(g: &mut Game, spent: (u32, bool)) -> (u32, bool) {
+    let was = (g.entering_spent, g.entering_colored);
+    (g.entering_spent, g.entering_colored) = spent;
+    was
+}
+
 /// `queue_triggers` without the flush: for a mover that moves several things first (a mill of ten) and flushes at its
 /// end (`flush_if_idle`, or `flush_gy_shuffles` for a graveyard shuffle).
 pub fn queue_triggers_no_flush(g: &mut Game, mut entries: Vec<Trigger>) {
@@ -46,6 +54,7 @@ pub fn queue_triggers_no_flush(g: &mut Game, mut entries: Vec<Trigger>) {
     }
     for t in &mut entries {
         t.cast_etb = g.last_cast_etb;
+        t.cast_spent = (g.entering_spent, g.entering_colored);
     }
     // Effects that make a trigger happen an additional time add up (CR 603.2d: a trigger happens 1 + n times, and such an
     // effect does not apply to what another one made). So each trigger that is not itself a repeat (a Panharmonicon-style
@@ -400,6 +409,7 @@ fn late_order(g: &Game, ts: Vec<Trigger>, late_last: bool) -> Vec<Trigger> {
 /// carry out a trigger's effect
 fn call(g: &mut Game, t: &Trigger) -> Res {
     let prev = std::mem::replace(&mut g.last_cast_etb, t.cast_etb);
+    let prev_spent = swap_entering(g, t.cast_spent);
     // the trigger's permanent is the source of the damage it deals; what that damage triggers waits for the loop that
     // resolves this trigger (CR 603.3)
     let r = crate::impls::noncombat_damage::resolving(g, t.src, |g| match &t.act {
@@ -437,6 +447,7 @@ fn call(g: &mut Game, t: &Trigger) -> Res {
         TrigAct::CastCounter { p, c, aim } => cast_counter_trigger(g, *p, *c, *aim),
     });
     g.last_cast_etb = prev;
+    swap_entering(g, prev_spent);
     r
 }
 
@@ -503,6 +514,7 @@ fn probe_on(g: &mut Game, t: &Trigger, fast: bool) -> Res<Option<Probe>> {
     let saved = (!fast).then(|| (g.players.iter().map(|q| q.stats.clone()).collect::<Vec<_>>(), g.rng.clone()));
     let queued = g.trig_queue.len();
     let prev_ce = std::mem::replace(&mut g.last_cast_etb, t.cast_etb);
+    let prev_spent = swap_entering(g, t.cast_spent);
     let prev = std::mem::replace(&mut g.trig_probe, true);
     let prev_wins = std::mem::take(&mut g.probe_wins);
     let prev_chooses = std::mem::replace(&mut g.probe_chooses, false);
@@ -512,6 +524,7 @@ fn probe_on(g: &mut Game, t: &Trigger, fast: bool) -> Res<Option<Probe>> {
     g.resolving -= 1;
     g.trig_probe = prev;
     g.last_cast_etb = prev_ce;
+    swap_entering(g, prev_spent);
     let wins = std::mem::replace(&mut g.probe_wins, prev_wins);
     let chose = std::mem::replace(&mut g.probe_chooses, prev_chooses);
     if chose && g.probe_audit.is_some() && !chooses_on_push(g, t) {
@@ -2169,14 +2182,14 @@ fn rings_offer(g: &mut Game, p: PlayerId, id: u32) -> Res<()> {
                 Some(true) => None,
                 None => Some(format!("Rings of Brighthearth: pay {{2}} to copy {}?", it.name)),
             };
-            if !crate::human::mana::pay_tax_ask(g, p, 2, "Rings of Brighthearth", prompt)? {
+            if !crate::human::mana::pay_tax_ask(g, p, 2, "Rings of Brighthearth", prompt)?.ok() {
                 continue;
             }
         } else {
             // (the AI pays whenever it can, with its own payment)
             if !ai_rings_wants(g, p, &it)
                 || !crate::engine::mana::can_pay(g, p, 2, "", false)
-                || !crate::engine::mana::pay(g, p, 2, "", false)?
+                || !crate::engine::mana::pay(g, p, 2, "", false)?.ok()
             {
                 return Ok(());
             }
@@ -2522,7 +2535,7 @@ pub fn may_equip(g: &Game, p: PlayerId, e: PermId, m: PermId) -> bool {
 
 /// pay equip {n} for equipment e onto m; it attaches if the ability resolves and both are still there
 pub fn equip_to(g: &mut Game, p: PlayerId, e: PermId, m: PermId, n: u32) -> Res<bool> {
-    if !may_equip(g, p, e, m) || !pay(g, p, n, "", false)? {
+    if !may_equip(g, p, e, m) || !pay(g, p, n, "", false)?.ok() {
         return Ok(false);
     }
     crate::impls::cloud::note_equip(g, p); // Forge Anew: the first equip of the turn is spent
@@ -2666,9 +2679,12 @@ fn take_priority(g: &mut Game, q: PlayerId, _id: u32) -> Res<bool> {
         return Ok(false);
     }
     let n = g.stack_pushes;
-    crate::impls::noncombat_damage::outside(g, |g| {
+    let prev = g.priority_of.replace(q);
+    let r = crate::impls::noncombat_damage::outside(g, |g| {
         if crate::human::is_human(g, q) { crate::human::human::stack_priority(g, q) } else { ai_respond(g, q) }
-    })?;
+    });
+    g.priority_of = prev;
+    r?;
     Ok(g.stack_pushes != n)
 }
 
@@ -2773,6 +2789,13 @@ pub fn cast_begin(
     imp: f64,
     aff: Vec<(PlayerId, f64)>,
 ) -> Res<Pending> {
+    // the mana spent on it (CR 601.2h): the record of the payment just made goes with the spell, for its cast triggers
+    // (`cast::spent_record`) and for the permanent it enters as
+    let mut ctx = ctx;
+    if ctx.mana_spent == 0 {
+        (ctx.mana_spent, ctx.mana_colored) = crate::engine::cast::take_mana_record(g, p);
+    }
+    (g.entering_spent, g.entering_colored) = (ctx.mana_spent, ctx.mana_colored);
     let spell = cast_push(g, p, c, zone, ctx.clone(), imp, aff);
     // cast triggers see its targets and X; a caller that already says what they are is left alone
     let mine = g.cur_cast.as_ref().is_none_or(|x| x.0 != c);
@@ -2813,14 +2836,19 @@ pub fn flush_above(g: &mut Game, spell: &Pending) -> Res {
     flush_since(g, spell.mark)
 }
 
-/// The round of priority of a card-coded spell, and what became of it. Some: it resolves; the player is who controls it
+/// The round of priority of a card-coded spell, and what became of it. A permanent that counters a spell as it is cast
+/// (`cast::countered_as_cast`) is asked here, once, when the cast triggers have happened. Some: it resolves; the player is who controls it
 /// now (the caster, or whoever took it: the caller carries out what it says for them), the `Ctx` is what it has now (a
 /// target a response changed), and the caller puts the card away. None: it doesn't, and the card has already been put
 /// where that sends it (`cast::countered_to_zone`); the caller does nothing more with it
 pub fn cast_finish(g: &mut Game, p: PlayerId, spell: Pending) -> Res<Option<(PlayerId, Ctx)>> {
     let Pending { id, phys, zone, sent, .. } = spell;
-    let Some(it) = item(g, id).cloned() else { return Ok(None) };
-    let out = if g.over || !g.player(p).alive || it.countered {
+    let Some(mut it) = item(g, id).cloned() else { return Ok(None) };
+    let gone = g.over || !g.player(p).alive;
+    if !gone && !it.countered {
+        it.countered = it.card.is_some_and(|c| crate::engine::cast::countered_as_cast(g, p, c, &it.ctx));
+    }
+    let out = if gone || it.countered {
         remove_item(g, id);
         it
     } else {
@@ -2845,6 +2873,8 @@ pub fn cast_finish(g: &mut Game, p: PlayerId, spell: Pending) -> Res<Option<(Pla
     }
     let mut ctx = sent.clone();
     carry_targets(&mut ctx, &sent, &out.ctx);
+    // (a creature cast and entering in response left its own record: this spell's is the one it enters with)
+    (g.entering_spent, g.entering_colored) = (ctx.mana_spent, ctx.mana_colored);
     Ok(Some((out.controller, ctx)))
 }
 
@@ -3196,10 +3226,10 @@ pub fn ai_respond(g: &mut Game, q: PlayerId) -> Res {
     }
     if let Some(pk) = pk {
         // Force of Will pitched (no mana for it): two cards for one
-        let (cg, cp) = counter_cost(g, pk, Some(c), Some(q));
-        if g.db.get(pk).tag(Tag::Free) && !crate::engine::mana::can_pay_price(g, q, pk, cg, &cp, false) {
+        let cost = counter_cost(g, pk, Some(c), q);
+        if g.db.get(pk).tag(Tag::Free) && !crate::engine::mana::can_pay_price(g, q, pk, &cost, false) {
             thr += 1.5;
-        } else if altcost::use_alt(g, q, pk, Some(c), cg, &cp) {
+        } else if altcost::use_alt(g, q, pk, Some(c), &cost) {
             thr += 1.5 * altcost::lost(g, q, pk, Some(c)); // cards given up for the alternative cost
         }
     }
@@ -3272,30 +3302,18 @@ fn answer_with_counter(g: &mut Game, q: PlayerId, c: CardId, only: Option<&str>,
     // allowed its alternative costs as it then is). The Strip's {3} is paid first, so what is left must pay the counterspell:
     // its mana cost, or an alternative cost with the cost increases it still pays (Defense Grid)
     let pays = gycast::with_now(g, q, ctr, None, |g| {
-        let (cg, cp) = counter_cost(g, ctr, Some(c), Some(q));
-        can_pay(g, q, cg + 3, &cp, false)
+        let cost = counter_cost(g, ctr, Some(c), q);
+        can_pay(g, q, cost.generic() + 3, cost.pips(), false)
             || (counter_alt_label(g, q, ctr, Some(c)).is_some()
                 && can_pay(g, q, 3 + altcost::tax(g, q, ctr), "", false))
     });
     if pays && gycast::with_now(g, q, ctr, None, |g| pick(g, Some(&name))) == Some(ctr) {
-        // the Strip's {3} must leave the sources the counterspell's own mana needs (the planner pays a generic cost from the most
-        // plentiful colour, which can be the blue sources of a mixed base): they are held back while it is paid
-        let held = counter_lands(g, q, ctr, c);
-        for &l in &held {
-            g.perm_mut(l).tapped = true;
-        }
-        let spare = !held.is_empty() && can_pay(g, q, 3, "", false);
-        if !spare {
-            for &l in &held {
-                g.perm_mut(l).tapped = false; // not enough besides them: pay as before
-            }
-        }
-        let activated = gy_casters::strip_activate(g, m, q);
-        if spare {
-            for &l in &held {
-                g.perm_mut(l).tapped = false;
-            }
-        }
+        // the Strip's {3} is paid with the counterspell's own mana still to come
+        let cost = gycast::with_now(g, q, ctr, None, |g| counter_cost(g, ctr, Some(c), q));
+        let activated =
+            crate::engine::reserve::keeping(g, q, vec![crate::engine::reserve::Later::spell(ctr, &cost)], |g| {
+                gy_casters::strip_activate(g, m, q)
+            });
         if activated? && let Some(ctr) = pick(g, None) {
             cast_counter_spell(g, q, ctr, top_id)?;
         }
@@ -3303,40 +3321,63 @@ fn answer_with_counter(g: &mut Game, q: PlayerId, c: CardId, only: Option<&str>,
     Ok(())
 }
 
-/// --- gycast P2c: the untapped lands the mana cost of counterspell ctr (at spell c, priced as if cast from the graveyard) would
-/// tap by itself; none when that mana can't be paid after the Strip's {3} (the counterspell is then paid by an alternative cost)
-fn counter_lands(g: &mut Game, q: PlayerId, ctr: CardId, c: CardId) -> Vec<PermId> {
-    use crate::engine::mana::{self, Source};
-    let (cg, cp) = gycast::with_now(g, q, ctr, None, |g| counter_cost(g, ctr, Some(c), Some(q)));
-    if !can_pay(g, q, cg + 3, &cp, false) {
-        return vec![];
+/// The importance of `it` as responder q reads it: its own `imp`, which is read from public information and is the same
+/// for every tier (JD, 2026-12-23: opponents of every tier answer Ad Nauseam as any other winning spell), except for a
+/// spell that could take out other players and not q (q can't lose, or is out of its reach): that is still high when it
+/// would leave its controller the likely winner, else what the spell is worth apart from any win.
+pub fn imp_seen_by(g: &Game, q: PlayerId, it: &StackItem) -> f64 {
+    if it.kind == StackKind::Spell
+        && it.controller != q
+        && it.card.is_some_and(|c| crate::impls::combos::last_chance_part(g, q, it.controller, c))
+    {
+        return it.imp.max(cast::WIN_IMP);
     }
-    let prev = g.pay_for.replace(ctr);
-    let u = mana::mana_units(g, q, false);
-    let plan = mana::plan_pay(g, &u, cg, &cp);
-    g.pay_for = prev;
-    let Some((used, _)) = plan else { return vec![] };
-    u.iter()
-        .zip(used)
-        .filter(|(_, n)| *n > 0)
-        .filter_map(|(w, _)| if let Source::Land(l) = w.src { Some(l) } else { None })
-        .collect()
+    let t = threats(g, it);
+    if t.iter().all(|x| x.1.contains(&q)) {
+        return it.imp;
+    }
+    let Some(c) = it.card else { return it.imp };
+    let ordinary = cast::ordinary_imp(g, it.controller, c, &it.ctx);
+    let own = threat_to(g, q, it.controller, &t);
+    if own > 0.0 { own.max(ordinary) } else { ordinary.min(it.imp) }
 }
 
-/// The importance of `it` as responder q reads it. A Tier 6 caster's Ad Nauseam is a win spell (8) to the Tier 6
-/// table only. A counterer of any other tier judges it by the generic rules, as it would anyone's (JD, 2026-11-01).
-/// Every other item: its own `imp`.
-pub fn imp_seen_by(g: &Game, q: PlayerId, it: &StackItem) -> f64 {
-    match it.card {
-        Some(c)
-            if it.kind == StackKind::Spell
-                && !crate::impls::t6_plans::is_t6(g, q)
-                && ai::pool::t6_win_spell(g, it.controller, c) =>
-        {
-            ai::combo_imp(g, it.controller, c).max(ai::pool::spell_importance_generic(g, it.controller, c))
-        }
-        _ => it.imp,
+/// how close the spell `it` comes to taking q out, or to winning the game past q, as the board stands now
+/// (`cast::LIKELY_IMP` or more: stop it); 0 when it does neither
+pub fn danger_to(g: &Game, q: PlayerId, it: &StackItem) -> f64 {
+    threat_to(g, q, it.controller, &threats(g, it))
+}
+
+/// the ways the spell `it` could win or kill: (importance, the opponents it would take out)
+fn threats(g: &Game, it: &StackItem) -> Vec<(f64, Vec<PlayerId>)> {
+    let Some(c) = it.card.filter(|_| it.kind == StackKind::Spell) else { return vec![] };
+    let p = it.controller;
+    let mut v = vec![];
+    let single = crate::ai::pool::win_threat(g, p, c, &it.ctx);
+    if single.0 > 0.0 {
+        v.push(single);
     }
+    if cast::rated_by_lines(g, p, c, &it.ctx) {
+        v.extend(crate::impls::combos::combo_threats(g, p, c, Some(it.ctx.x)));
+    }
+    v
+}
+
+/// what q reads in `threats` of p's: its own death; or, when others go and nobody but q would be left against p, a very
+/// likely win of p's
+fn threat_to(g: &Game, q: PlayerId, p: PlayerId, threats: &[(f64, Vec<PlayerId>)]) -> f64 {
+    threats
+        .iter()
+        .map(|(v, reach)| {
+            if reach.contains(&q) {
+                *v
+            } else if g.opps(p).all(|o| o == q || !g.player(o).alive || reach.contains(&o)) {
+                v.min(cast::LIKELY_IMP)
+            } else {
+                0.0
+            }
+        })
+        .fold(0.0, f64::max)
 }
 
 /// `StackItem::value_to(q)` with q's reading of the importance (`imp_seen_by`)
@@ -3373,7 +3414,7 @@ pub fn aimed_at<T>(g: &mut Game, id: u32, x: Option<i32>, f: impl FnOnce(&mut Ga
 
 /// the mana value of card c's spell on the stack (X = 0 when it is not there)
 pub fn stack_mv(g: &Game, c: CardId) -> u32 {
-    spell_mv(g, c, spell_of(g, c).map_or(0, |x| x.ctx.x))
+    spell_of(g, c).map_or_else(|| spell_mv(g, c, 0), |x| crate::engine::cast::stack_mv(g, c, &x.ctx))
 }
 
 /// can counterspell ctr counter spell c, by its printed restriction (the `ctr` tag)? The spell is read from the stack
@@ -3416,7 +3457,8 @@ fn counter_aim_fits(g: &Game, q: PlayerId, ctr: CardId, c: CardId, it: Option<&S
         Some("faeries") => {
             let here = g.player(q).perms.iter().any(|&m| g.perm(m).cd == Some(ctr));
             let entering = g.player(q).hand.contains(&ctr) || !here;
-            spell_mv(g, c, it.map_or(0, |x| x.ctx.x)) <= faeries(g, q) + u32::from(entering)
+            it.map_or_else(|| spell_mv(g, c, 0), |x| crate::engine::cast::stack_mv(g, c, &x.ctx))
+                <= faeries(g, q) + u32::from(entering)
         }
         // Hope-Ender Coatl, Sink into Stupor: a spell an opponent controls
         Some("opp") => it.is_none_or(|x| x.controller != q),
@@ -3429,7 +3471,7 @@ fn counter_aim_fits(g: &Game, q: PlayerId, ctr: CardId, c: CardId, it: Option<&S
 fn counter_restriction(g: &Game, q: PlayerId, ctr: CardId, c: CardId, it: Option<&StackItem>) -> bool {
     let c = it.map_or(c, |x| crate::impls::faces::cast_as(g, c, &x.ctx));
     let d = g.db.get(c);
-    let mv = spell_mv(g, c, it.map_or(0, |x| x.ctx.x));
+    let mv = it.map_or_else(|| spell_mv(g, c, 0), |x| crate::engine::cast::stack_mv(g, c, &x.ctx));
     if &*g.db.get(ctr).name == RETURNS_ON_ENTER {
         return true; // "return target spell or permanent": any spell (a creature card, so no `ctr` tag)
     }
@@ -3463,9 +3505,10 @@ pub fn faeries(g: &Game, q: PlayerId) -> u32 {
 
 /// (generic, pips) a counterspell costs against this spell (Brush Off: {1}{U} against an instant or sorcery;
 /// Wizard's Retort: {1} less while q controls a Wizard)
-pub fn counter_cost(g: &Game, ctr: CardId, spell: Option<CardId>, q: Option<PlayerId>) -> (u32, String) {
+pub fn counter_cost(g: &Game, ctr: CardId, spell: Option<CardId>, q: impl Into<Option<PlayerId>>) -> Cost {
+    let q = q.into();
     let (gn, pips) = counter_cost_base(g, ctr, spell, q);
-    let Some(q) = q else { return (gn, pips) };
+    let Some(q) = q else { return Cost::new(gn, pips) };
     if let Some(price) = emblem_counter_cost(g, q, ctr, gn) {
         return price;
     }
@@ -3474,7 +3517,7 @@ pub fn counter_cost(g: &Game, ctr: CardId, spell: Option<CardId>, q: Option<Play
 }
 
 /// Tamiyo's emblem replaces the mana cost only: an additional cost is still paid (CR 118.9d)
-fn emblem_counter_cost(g: &Game, q: PlayerId, ctr: CardId, gn: u32) -> Option<(u32, String)> {
+fn emblem_counter_cost(g: &Game, q: PlayerId, ctr: CardId, gn: u32) -> Option<Cost> {
     let pl = g.player(q);
     if !pl.hand.contains(&ctr) || !pl.emblems.contains(&"tamiyo") {
         return None;
@@ -3489,7 +3532,7 @@ fn emblem_counter_cost(g: &Game, q: PlayerId, ctr: CardId, gn: u32) -> Option<(u
 
 /// The price ctr's caster pays for it: `counter_cost`, but the AI takes Mental Misstep's 2 life over its {U} when it can
 /// pay either (its life floor, a locked total, taxes and Trinisphere as for any price).
-fn counter_price(g: &Game, ctr: CardId, spell: Option<CardId>, q: PlayerId) -> (u32, String) {
+fn counter_price(g: &Game, ctr: CardId, spell: Option<CardId>, q: PlayerId) -> Cost {
     if g.db.get(ctr).tags.has(Tag::Misstep) && !crate::human::is_human(g, q) {
         let (gn, pips) = counter_cost_base(g, ctr, spell, Some(q));
         if emblem_counter_cost(g, q, ctr, gn).is_none() {
@@ -3514,14 +3557,15 @@ fn counter_cost_base(g: &Game, ctr: CardId, spell: Option<CardId>, q: Option<Pla
         return (d.generic + 2, d.pips.to_string()); // the additional cost: pay {2} (or sacrifice a legendary creature)
     }
     if &*d.name == "Phantom Interference" {
-        // spree: the counter mode costs {1} more (the Spirit mode: {3}; the AI's in bulk_blue::spree_extra, a person's
+        // spree: the counter mode costs {1} more (the Spirit mode: {3}; the AI's in bulk_blue::spree_cost, a person's
         // chosen as they cast it, `human::modes`)
         let spirit = g.person_modes.as_ref().is_some_and(|m| m.mode == Some("spirit"));
         return (if spirit { 4 } else { 1 }, "U".into());
     }
     if &*d.name == "Wizard's Retort"
-        && let Some(q) = q
-        && g.player(q).perms.iter().any(|&m| g.is_creature(m) && !g.perm(m).phased && has_type(g, m, "wizard"))
+        && q.is_some_and(|q| {
+            g.player(q).perms.iter().any(|&m| g.is_creature(m) && !g.perm(m).phased && has_type(g, m, "wizard"))
+        })
     {
         return (d.generic.saturating_sub(1), d.pips.to_string());
     }
@@ -3624,8 +3668,8 @@ fn pick_counter_where(
             continue; // --- phase4-rules: a Pact whose upkeep (with every debt owed) can't be paid
         }
         if &*d.name == RETURNS_ON_ENTER && g.settings.counter_threshold(g.player(q).key).is_none() && !t.has(Tag::Ctr) {
-            let (cg, cp) = counter_cost(g, ctr, Some(c), Some(q));
-            if crate::engine::mana::can_pay_price(g, q, ctr, cg, &cp, false)
+            let cost = counter_cost(g, ctr, Some(c), q);
+            if crate::engine::mana::can_pay_price(g, q, ctr, &cost, false)
                 && castable(g, q, ctr, zone)
                 && cheaper(best, ctr)
             {
@@ -3648,8 +3692,8 @@ fn pick_counter_where(
         let taxed_ok = || altcost::tax_payable(g, q, ctr);
         if gp.is_some_and(gycast::counter_mana_only) {
             // a flashback mark: the mana cost only, no alternative cost
-            let (cg, cp) = counter_cost(g, ctr, Some(c), Some(q));
-            if crate::engine::mana::can_pay_price(g, q, ctr, cg, &cp, false) && (cheaper(best, ctr) || loose) {
+            let cost = counter_cost(g, ctr, Some(c), q);
+            if crate::engine::mana::can_pay_price(g, q, ctr, &cost, false) && (cheaper(best, ctr) || loose) {
                 best = Some(ctr);
                 loose = false;
             }
@@ -3665,9 +3709,9 @@ fn pick_counter_where(
             continue; // Tier 6: a Pact whose upkeep can't be paid is not cast (the {0} cost fell through to `can_pay` below)
         }
         if t.has(Tag::Misstep) {
-            let (cg, cp) = counter_price(g, ctr, Some(c), q);
-            if crate::engine::mana::price_life(g, q, ctr, &cp) > 0
-                && crate::engine::mana::can_pay_price(g, q, ctr, cg, &cp, false)
+            let cost = counter_price(g, ctr, Some(c), q);
+            if crate::engine::mana::price_life(g, q, ctr, &cost) > 0
+                && crate::engine::mana::can_pay_price(g, q, ctr, &cost, false)
             {
                 return Some(ctr); // Mental Misstep: its mana paid with 2 life
             }
@@ -3679,18 +3723,17 @@ fn pick_counter_where(
         if !t.has(Tag::Free) && altcost::slot(g, ctr).is_none() && !cheaper(best, ctr) && !loose {
             continue;
         }
-        let (cg, cp) = counter_cost(g, ctr, Some(c), Some(q));
+        let cost = counter_cost(g, ctr, Some(c), q);
         if t.has(Tag::Free) {
             // the alternative cost takes 1 life
             let pitch = !blue_in_hand(g, q, ctr).is_empty() && may_pay_life(g, q, 1);
-            if (pitch && taxed_ok() || crate::engine::mana::can_pay_price(g, q, ctr, cg, &cp, false)) && best.is_none()
-            {
+            if (pitch && taxed_ok() || crate::engine::mana::can_pay_price(g, q, ctr, &cost, false)) && best.is_none() {
                 best = Some(ctr);
                 loose = true;
             }
             continue;
         }
-        if altcost::use_alt(g, q, ctr, Some(c), cg, &cp) {
+        if altcost::use_alt(g, q, ctr, Some(c), &cost) {
             // an alternative cost (Daze, Flare of Denial, Disrupting Shoal, Mindbreak Trap): taken at once when it gives
             // up nothing, else (the mana cost can't be paid) like a Force of Will pitch
             if altcost::lost(g, q, ctr, Some(c)) <= 0.0 {
@@ -3702,7 +3745,7 @@ fn pick_counter_where(
             }
             continue;
         }
-        if crate::engine::mana::can_pay_price(g, q, ctr, cg, &cp, false) && (cheaper(best, ctr) || loose) {
+        if crate::engine::mana::can_pay_price(g, q, ctr, &cost, false) && (cheaper(best, ctr) || loose) {
             best = Some(ctr);
             loose = false;
         } else if &*d.name == "Louisoix's Sacrifice"
@@ -3783,34 +3826,34 @@ pub fn pay_counter_alt(g: &mut Game, q: PlayerId, ctr: CardId, spell: Option<Car
         Ok(true)
     };
     if t.has(Tag::Fierce) && commander_out(g, q) {
-        return altcost::pay_tax(g, q, ctr);
+        return altcost::pay_tax(g, q, ctr).map(Paid::ok);
     }
     if t.has(Tag::Pact) {
-        if !altcost::pay_tax(g, q, ctr)? {
+        if !altcost::pay_tax(g, q, ctr)?.ok() {
             return Ok(false);
         }
         g.player_mut(q).pacts += 1;
         return Ok(true);
     }
     if t.has(Tag::Misstep) && crate::engine::mana::can_pay_life(g, q, 2) {
-        if !altcost::pay_tax(g, q, ctr)? {
+        if !altcost::pay_tax(g, q, ctr)?.ok() {
             return Ok(false);
         }
         lose_life(g, q, 2, Some(q), "other", None)?;
         return Ok(true);
     }
     if t.has(Tag::Fon) && g.active != Some(q) {
-        return Ok(altcost::pay_tax(g, q, ctr)? && pitch(g)?);
+        return Ok(altcost::pay_tax(g, q, ctr)?.ok() && pitch(g)?);
     }
     if t.has(Tag::Free) {
-        if !(crate::engine::mana::can_pay_life(g, q, 1) && altcost::pay_tax(g, q, ctr)? && pitch(g)?) {
+        if !(crate::engine::mana::can_pay_life(g, q, 1) && altcost::pay_tax(g, q, ctr)?.ok() && pitch(g)?) {
             return Ok(false);
         }
         lose_life(g, q, 1, Some(q), "other", None)?;
         return Ok(true);
     }
     if altcost::slot(g, ctr).is_some() {
-        return altcost::pay_alt(g, q, ctr, spell);
+        return altcost::pay_alt(g, q, ctr, spell).map(Paid::ok);
     }
     Ok(false)
 }
@@ -3836,35 +3879,13 @@ pub fn pay_counter_mode(
     let prev = g.pay_for.replace(ctr);
     let result = pay_counter_inner(g, q, ctr, spell, mana_only, prepaid);
     g.pay_for = prev;
-    if matches!(result, Ok(true)) && &*g.db.get(ctr).name == "Deprive" {
-        deprive_land(g, q)?;
-    }
     result
 }
 
-/// can q pay counterspell ctr's additional cost (Deprive: return a land they control)
+/// can q pay counterspell ctr's additional cost (Deprive: return a land they control)? "Sacrifice or pay" (Louisoix's
+/// Sacrifice) is part of its price
 pub fn additional_counter_cost_ok(g: &Game, q: PlayerId, ctr: CardId) -> bool {
-    &*g.db.get(ctr).name != "Deprive" || !g.player(q).lands.is_empty()
-}
-
-/// Deprive: q returns a land they control to its owner's hand. A person picks; the AI takes a tapped basic first
-fn deprive_land(g: &mut Game, q: PlayerId) -> Res {
-    let lands = g.player(q).lands.clone();
-    let key = |l: PermId| {
-        let basic = crate::engine::zones::BASIC_LANDS.contains(&&*g.db.get(g.perm(l).card()).name);
-        f64::from(u8::from(!g.perm(l).tapped)) * 2.0 + f64::from(u8::from(!basic))
-    };
-    let Some(mut l) = crate::engine::zones::min_by(&lands, key) else { return Ok(()) };
-    if crate::human::is_human(g, q) && lands.len() > 1 {
-        let labels: Vec<String> = lands
-            .iter()
-            .map(|&l| format!("{}{}", g.perm(l).name, if g.perm(l).tapped { " (tapped)" } else { "" }))
-            .collect();
-        let prompt = "Deprive: return which land to your hand?";
-        l = lands[crate::human::choices::choose_one(g, q, "target", prompt, &labels)?];
-    }
-    crate::engine::turn::remove_land(g, q, l, Some(crate::engine::zones::Zone::Hand));
-    Ok(())
+    crate::engine::cast::sac_or_pay(g, ctr).is_some() || crate::engine::cast::extra_payable(g, q, ctr)
 }
 
 fn pay_counter_inner(
@@ -3881,15 +3902,15 @@ fn pay_counter_inner(
     if mana_only {
         // the mana cost through the pipeline; a Phyrexian symbol it left out because the mana was missing (Mental Misstep's
         // {U/P}: not a second alternative cost, CR 107.4f) is paid with 2 life, after the mana
-        let (cg, cp) = counter_price(g, ctr, spell, q);
-        return crate::engine::mana::pay_price(g, q, ctr, cg, &cp, false);
+        let cost = crate::impls::bulk_blue::spree_cost(g, q, ctr, counter_price(g, ctr, spell, q));
+        return crate::engine::mana::pay_price(g, q, ctr, &cost, false).map(Paid::ok);
     }
     let t = g.db.get(ctr).tags.clone();
     // a cast without paying the mana cost still pays the cost increases (Defense Grid): `altcost::tax`
     let tax_free_cast = (t.has(Tag::Fierce) && commander_out(g, q))
         || t.has(Tag::Pact)
         || (t.has(Tag::Fon) && g.active != Some(q) && !blue_in_hand(g, q, ctr).is_empty());
-    if tax_free_cast && !altcost::pay_tax(g, q, ctr)? {
+    if tax_free_cast && !altcost::pay_tax(g, q, ctr)?.ok() {
         return Ok(false);
     }
     if t.has(Tag::Fierce) && commander_out(g, q) {
@@ -3918,34 +3939,35 @@ fn pay_counter_inner(
         pitch(g, b)?;
         return Ok(true);
     }
-    let (cg, cp) = counter_price(g, ctr, spell, q);
-    if t.has(Tag::Free) && !crate::engine::mana::can_pay_price(g, q, ctr, cg, &cp, false) {
+    let cost = counter_price(g, ctr, spell, q);
+    if t.has(Tag::Free) && !crate::engine::mana::can_pay_price(g, q, ctr, &cost, false) {
         let blues = blue_in_hand(g, q, ctr);
-        if blues.is_empty() || !may_pay_life(g, q, 1) || !altcost::pay_tax(g, q, ctr)? {
+        if blues.is_empty() || !may_pay_life(g, q, 1) || !altcost::pay_tax(g, q, ctr)?.ok() {
             return Ok(false);
         }
         pitch(g, blues)?;
         lose_life(g, q, 1, Some(q), "other", None)?;
         return Ok(true);
     }
-    if altcost::use_alt(g, q, ctr, spell, cg, &cp) {
-        return altcost::pay_alt(g, q, ctr, spell); // Daze, Flare of Denial, Disrupting Shoal, Mindbreak Trap
+    if altcost::use_alt(g, q, ctr, spell, &cost) {
+        return altcost::pay_alt(g, q, ctr, spell).map(Paid::ok); // Daze, Flare of Denial, Disrupting Shoal, Mindbreak Trap
     }
+    let price = crate::impls::bulk_blue::spree_cost(g, q, ctr, cost);
     if &*g.db.get(ctr).name == "Louisoix's Sacrifice"
         && !crate::human::is_human(g, q)
-        && !crate::engine::mana::can_pay_price(g, q, ctr, cg, &cp, false)
+        && !crate::engine::mana::can_pay_price(g, q, ctr, &price, false)
         && let Some(m) = louisoix_instead(g, q, ctr, spell)
     {
         // the other additional cost: sacrifice a legendary creature instead of paying {2}
-        let (gn, pips) = sacrifice_cost(g, q, ctr);
-        if !crate::engine::mana::pay_price(g, q, ctr, gn, &pips, false)? {
+        let cost = sacrifice_cost(g, q, ctr);
+        if !crate::engine::mana::pay_price(g, q, ctr, &cost, false)?.ok() {
             return Ok(false);
         }
         crate::glog!(g, "    {} sacrifices {} to Louisoix's Sacrifice", g.player(q).name, g.perm(m).name);
         die(g, m, "sac")?;
         return Ok(true);
     }
-    crate::engine::mana::pay_price(g, q, ctr, cg, &cp, false)
+    crate::engine::mana::pay_price(g, q, ctr, &price, false).map(Paid::ok)
 }
 
 /// the legendary creature the AI q sacrifices for Louisoix's Sacrifice instead of paying its {2}, when the rest of the
@@ -3956,7 +3978,7 @@ fn louisoix_instead(g: &Game, q: PlayerId, ctr: CardId, spell: Option<CardId>) -
 }
 
 /// Louisoix's Sacrifice's mana when a creature is the additional cost: {U} with the taxes, the minimum once
-pub fn sacrifice_cost(g: &Game, q: PlayerId, ctr: CardId) -> (u32, String) {
+pub fn sacrifice_cost(g: &Game, q: PlayerId, ctr: CardId) -> Cost {
     crate::engine::mana::cost_of(g, q, ctr)
 }
 
@@ -4037,6 +4059,21 @@ fn cast_counter_from(g: &mut Game, q: PlayerId, ctr: CardId, gp: Option<gycast::
     cast_counter_spell_core(g, q, ctr, gp, cast)
 }
 
+/// a counterspell's payment starts its own record of the mana spent (a person's counterspell already paid from the pool
+/// keeps the one it made)
+fn start_record(g: &mut Game) {
+    crate::engine::cast::clear_mana_record(g);
+    g.spree_paid = false;
+}
+
+/// the cast triggers of counterspell ctr, which read what was spent on it (`cast::spent_record`)
+fn counter_on_cast(g: &mut Game, q: PlayerId, ctr: CardId, (spent, colored): (u32, bool)) -> Res {
+    let outer = g.cur_paid.replace((ctr, spent, colored));
+    let r = on_cast(g, q, ctr);
+    g.cur_paid = outer;
+    r
+}
+
 /// the cast of counterspell ctr at stack item `target`: from the hand (`gp` None, the card is in it) or from the graveyard
 /// under permission `gp`. A graveyard cast pays the card's cost while it is still in the graveyard (Emet-Selch's {2} is read
 /// there), writes what the way carries (the once-each-turn stamp, exile instead) into the spell's `Ctx`, and sends the card
@@ -4083,6 +4120,17 @@ fn counter_cast(g: &mut Game, q: PlayerId, ctr: CardId, gp: Option<gycast::Gyp>,
         return Ok(false);
     }
     let mana_only = gp.as_ref().is_some_and(gycast::counter_mana_only);
+    // Deprive's land and the like; "sacrifice or pay" (Louisoix's Sacrifice) is paid in `counter_cost`, or by a person
+    // who chose the sacrifice (`human::cast_counterspell`)
+    let extra = crate::engine::cast::sac_or_pay(g, ctr).is_none() && crate::engine::cast::has_extra_cost(g, ctr);
+    if extra && !crate::engine::cast::extra_payable(g, q, ctr) {
+        flush_if_idle(g)?;
+        return Ok(false);
+    }
+    // what is recorded from here is this spell's (a price already paid was recorded as it was paid)
+    if !prepaid {
+        start_record(g);
+    }
     // (a price already paid still leaves the additional costs: Deprive's land)
     // (a pitch to Disrupting Shoal made while paying sets its X)
     let (paid, chosen_x) = aimed_at(g, target, chosen_x, |g| {
@@ -4090,15 +4138,23 @@ fn counter_cast(g: &mut Game, q: PlayerId, ctr: CardId, gp: Option<gycast::Gyp>,
         (paid, g.aim_x)
     });
     if !paid? {
+        g.spree_paid = false;
         flush_if_idle(g)?;
         return Ok(false);
     }
-    let spree = crate::impls::bulk_blue::spree_extra(g, q, ctr)?; // Phantom Interference: the Spirit mode too
+    let spree = std::mem::take(&mut g.spree_paid); // Phantom Interference: the Spirit mode too, paid with it
+    if spree {
+        crate::glog!(g, "    {} also chooses the Spirit mode", g.player(q).name);
+    }
     let name = g.db.get(ctr).name.to_string();
     // a creature that counters (or returns a spell) with an ability of its own is a creature spell that targets nothing
     let on_enter = ETB_COUNTERS.contains(&&*name) || name == RETURNS_ON_ENTER;
     let on_cast_trigger = name == CAST_COUNTER;
-    let mut ctx = Ctx { counter: Some(target), spells: also.to_vec(), ..Ctx::default() };
+    let mut ctx = Ctx { counter: Some(target), spells: also.to_vec(), extra_paid: true, ..Ctx::default() };
+    (ctx.mana_spent, ctx.mana_colored) = crate::engine::cast::take_mana_record(g, q);
+    if extra {
+        crate::engine::cast::pay_extra_cost(g, q, ctr, &mut ctx)?;
+    }
     if on_enter || on_cast_trigger {
         ctx.counter = None;
         ctx.aim = on_enter.then_some(target);
@@ -4219,6 +4275,7 @@ fn counter_cast(g: &mut Game, q: PlayerId, ctr: CardId, gp: Option<gycast::Gyp>,
         } else if g.db.get(ctr).creature {
             // Mystic Snake / Venser: the counter is a creature
             g.aim_intent = out.ctx.aim; // taken by `enter`, for this creature alone
+            (g.entering_spent, g.entering_colored) = (out.ctx.mana_spent, out.ctx.mana_colored);
             let queued = g.trig_queue.len();
             enter(g, q, ctr, Enter { was_cast: true, orig: out.ctx.owner, ..Enter::default() })?;
             if g.resolving > 0 {
@@ -4498,7 +4555,7 @@ fn resolve_counter_with(
         let paid = if crate::human::is_human(g, p) {
             crate::human::choices::pay_tax(g, p, soft as u32, &ctr_name)?
         } else {
-            pay(g, p, soft as u32, "", false)?
+            pay(g, p, soft as u32, "", false)?.checked()
         };
         if paid {
             crate::glog!(g, "    {} pays {}", g.player(p).name, soft);
@@ -4556,7 +4613,7 @@ fn resolve_counter_with(
 fn target_still_legal(g: &Game, q: PlayerId, ctr: CardId, own_x: Option<i32>, t: &StackItem) -> bool {
     let Some(c) = t.card else { return false };
     if let Some(x) = own_x {
-        return spell_mv(g, c, t.ctx.x) == x.max(0) as u32;
+        return crate::engine::cast::stack_mv(g, c, &t.ctx) == x.max(0) as u32;
     }
     let d = g.db.get(ctr);
     if d.tags.str(Tag::Ctr).is_some() {
@@ -4573,7 +4630,7 @@ fn counter_riders(g: &mut Game, q: PlayerId, p: PlayerId, ctr: CardId, t: &Stack
     if &*g.db.get(ctr).name == "Mana Drain"
         && let Some(c) = t.card
     {
-        g.player_mut(q).drain_mana += spell_mv(g, c, t.ctx.x);
+        g.player_mut(q).drain_mana += crate::engine::cast::stack_mv(g, c, &t.ctx);
     }
     Ok(())
 }
@@ -4670,6 +4727,7 @@ pub fn settle_stack(g: &mut Game) -> Res {
             continue;
         }
         if g.db.get(c).perm && !it.generic {
+            (g.entering_spent, g.entering_colored) = (it.ctx.mana_spent, it.ctx.mana_colored);
             let prev = std::mem::replace(&mut g.aim_intent, it.ctx.aim);
             let r = enter(g, p, c, Enter { was_cast: true, finality: it.ctx.finality, ..Enter::default() }); // (--- gycast: Noctis)
             g.aim_intent = prev;
@@ -4752,9 +4810,12 @@ pub fn cast_counter(g: &mut Game, q: PlayerId, ctr: CardId, spell: Option<CardId
         if counter_on_top(g, q) != Some(ctr) {
             // --- gycast P2c: a counterspell cast from the graveyard (exiled instead of reaching it)
             let Some(gp) = gycast::counter_permission(g, q, ctr) else { return Ok(false) };
+            start_record(g);
             if !pay_counter_mode(g, q, ctr, spell, gycast::counter_mana_only(&gp), false)? {
                 return Ok(false);
             }
+            let spent = crate::engine::cast::take_mana_record(g, q);
+            pay_counter_extra(g, q, ctr)?;
             let pl = g.player_mut(q);
             let Some(i) = pl.gy.iter().position(|&c| c == ctr) else { return Ok(false) };
             pl.gy.remove(i);
@@ -4763,7 +4824,7 @@ pub fn cast_counter(g: &mut Game, q: PlayerId, ctr: CardId, spell: Option<CardId
                 gycast::spend(g, &Ctx { gy_once: w.once, ..Ctx::default() });
             }
             g.player_mut(q).spells_this_turn += 1;
-            on_cast(g, q, ctr)?;
+            counter_on_cast(g, q, ctr, spent)?;
             let pl = g.player_mut(q);
             pl.stat("counters_cast", 1);
             pl.cast_names.insert(ctr);
@@ -4772,7 +4833,9 @@ pub fn cast_counter(g: &mut Game, q: PlayerId, ctr: CardId, spell: Option<CardId
         g.player_mut(q).library.pop();
         g.player_mut(q).hand.push(ctr);
     }
+    start_record(g);
     let paid = pay_counter(g, q, ctr, spell);
+    let spent = if matches!(paid, Ok(true)) { crate::engine::cast::take_mana_record(g, q) } else { (0, false) };
     if !matches!(paid, Ok(true)) {
         if from_top && let Some(i) = g.player(q).hand.iter().position(|&x| x == ctr) {
             g.player_mut(q).hand.remove(i);
@@ -4780,6 +4843,7 @@ pub fn cast_counter(g: &mut Game, q: PlayerId, ctr: CardId, spell: Option<CardId
         }
         return paid;
     }
+    pay_counter_extra(g, q, ctr)?;
     let pl = g.player_mut(q);
     let Some(i) = pl.hand.iter().position(|&c| c == ctr) else { return Ok(false) };
     pl.hand.remove(i);
@@ -4787,6 +4851,7 @@ pub fn cast_counter(g: &mut Game, q: PlayerId, ctr: CardId, spell: Option<CardId
         // Mystic Snake / Venser: the counter is a creature
         let n = &*g.db.get(ctr).name;
         g.skip_etb = n == "Venser, Shaper Savant" || ETB_COUNTERS.contains(&n);
+        (g.entering_spent, g.entering_colored) = spent;
         let r = enter(g, q, ctr, Enter { was_cast: true, ..Enter::default() });
         g.skip_etb = false;
         r?;
@@ -4794,12 +4859,21 @@ pub fn cast_counter(g: &mut Game, q: PlayerId, ctr: CardId, spell: Option<CardId
         g.player_mut(q).gy.push(ctr);
     }
     g.player_mut(q).spells_this_turn += 1;
-    on_cast(g, q, ctr)?;
+    counter_on_cast(g, q, ctr, spent)?;
     g.trig_queue.retain(|t| !matches!(t.act, TrigAct::CastCounter { .. })); // the caller does the countering
     let pl = g.player_mut(q);
     pl.stat("counters_cast", 1);
     pl.cast_names.insert(ctr);
     Ok(true)
+}
+
+/// the additional cost of a counterspell that is not part of its price (Deprive's land), for a cast that does not go
+/// through `counter_cast`
+fn pay_counter_extra(g: &mut Game, q: PlayerId, ctr: CardId) -> Res {
+    if crate::engine::cast::sac_or_pay(g, ctr).is_none() && crate::engine::cast::has_extra_cost(g, ctr) {
+        crate::engine::cast::pay_extra_cost(g, q, ctr, &mut Ctx::default())?;
+    }
+    Ok(())
 }
 
 /// Priority in a step of the turn, to each player in turn order from the active player. The AI acts here when it's
@@ -4816,7 +4890,11 @@ pub fn step_priority(g: &mut Game, step: &str, defender: Option<PlayerId>, attac
             continue;
         }
         if crate::human::is_human(g, q) {
-            crate::human::human::step_priority(g, q, step, defender, attackers)?;
+            // (priority in an upkeep, combat or end step: never a time to cast a sorcery, `Game::priority_of`)
+            let prev = g.priority_of.replace(q);
+            let r = crate::human::human::step_priority(g, q, step, defender, attackers);
+            g.priority_of = prev;
+            r?;
         } else if step == "attackers" && Some(q) == defender {
             ai::attack_response(g, q, a, attackers)?;
         } else if step == "combat" && q != a {

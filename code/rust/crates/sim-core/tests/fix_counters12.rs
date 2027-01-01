@@ -392,7 +392,8 @@ fn fused_mana_spent_includes_both_halves_with_taxes_and_reducers() {
         perm(&mut g, P0, "Sol Ring");
         perm(&mut g, P0, "Phyrexian Arena");
         let c = hand(&mut g, P1, &["Wear // Tear"])[0];
-        person(&mut g, P1, &["Sol Ring", "Phyrexian Arena"]);
+        // (split.rs asks which half, or both fused, before the targets)
+        person(&mut g, P1, &["fused", "Sol Ring", "Phyrexian Arena"]);
         mana(&mut g, P1);
         let seen = Arc::new(Mutex::new(None));
         let eye = seen.clone();

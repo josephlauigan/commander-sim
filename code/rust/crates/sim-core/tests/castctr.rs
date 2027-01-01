@@ -2,9 +2,10 @@
 //! cast (`Ctx::mana_spent`, `Ctx::mana_colored`): Vexing Bauble, Chalice of the Void, Void Mirror.
 
 use sim_core::engine::cast;
-use sim_core::engine::mana::{cost_of, pay};
 use sim_core::ids::{CardId, PlayerId};
 use sim_core::state::{Ctx, Game};
+use sim_core::testkit::parts::cost_of;
+use sim_core::testkit::parts::pay;
 use sim_core::testkit::*;
 
 const P0: PlayerId = PlayerId(0);
@@ -29,14 +30,14 @@ fn cast_paid(g: &mut Game, p: PlayerId, name: &str) -> CardId {
     let c = hand(g, p, &[name])[0];
     let (gn, pips) = cost_of(g, p, c);
     assert!(pay(g, p, gn, &pips, false).unwrap(), "{name} is paid");
-    cast::cast_card(g, p, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(g, p, c, "hand", Ctx::default()).unwrap();
     c
 }
 
 /// p casts the card without paying anything (a Mox, a free alternative cost)
 fn cast_free(g: &mut Game, p: PlayerId, name: &str) {
     let c = hand(g, p, &[name])[0];
-    cast::cast_card(g, p, c, "hand", Ctx::default()).unwrap();
+    let _ = cast::cast_card(g, p, c, "hand", Ctx::default()).unwrap();
 }
 
 fn chalice(g: &mut Game, p: PlayerId, x: i64) {
@@ -106,7 +107,7 @@ fn bauble_counters_a_free_alternative_cost_cast() {
     // an alternative cost that spends no mana: the pay record is zero
     token(&mut g, P1, 1); // a creature for Snuff Out (without one it can't be cast, CR 601.2c)
     let c = hand(&mut g, P0, &["Snuff Out"])[0];
-    cast::cast_card(&mut g, P0, c, "hand", Ctx { paid_otherwise: true, ..Ctx::default() }).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx { paid_otherwise: true, ..Ctx::default() }).unwrap();
     assert!(in_gy(&g, P0, "Snuff Out"));
 }
 

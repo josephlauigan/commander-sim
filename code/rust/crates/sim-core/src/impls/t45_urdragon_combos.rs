@@ -40,14 +40,16 @@
 //! choice about the newest Garths is `human::urdragon::garth_spare`), Garth Lotus mana
 //! paying for the first Twinflame (the mana must be open), the Regrowth copy's cast triggers.
 
-use super::combos::{Combo, Ready, Step, StepKind, done, no_keys, no_src};
+use super::combos::{Combo, Ready, Step, StepKind, done, no_keys, no_src, spell_bill};
 use super::line_check::{self as check, Takes};
 use super::t6_combos_godo::{affordable, bf, bf_last, cname, cost, in_hand, in_lib, live, nm, no, ok_ready};
 use crate::cards::Colors;
 use crate::engine::cast::castable;
 use crate::engine::life::check_state;
+use crate::engine::mana::cost_of;
 use crate::engine::mana::{can_pay_price, pay_price};
 use crate::engine::repl;
+use crate::engine::reserve::Later;
 use crate::engine::stack::cast_window;
 use crate::engine::zones::{TOKEN_CAP, Tokens, make_tokens};
 use crate::flow::Res;
@@ -190,8 +192,8 @@ pub fn spark_hold_shape(g: &Game, p: PlayerId) -> bool {
 /// the few with special rules are left out, so the answer can only err towards "not payable".
 fn payable_next_turn(g: &Game, p: PlayerId, c: CardId) -> bool {
     use crate::engine::mana::{cost_of, land_card_unit, mana_units, next_turn_mana, units_pay_with_rituals};
-    let (gn, pips) = cost_of(g, p, c);
-    if next_turn_mana(g, p) < gn + pips.len() as u32 {
+    let cost = cost_of(g, p, c);
+    if next_turn_mana(g, p) < cost.total() {
         return false;
     }
     let pl = g.player(p);
@@ -203,13 +205,13 @@ fn payable_next_turn(g: &Game, p: PlayerId, c: CardId) -> bool {
     }
     u.extend(crate::engine::mana::next_turn_perm_units(g, p));
     let skip = [c];
-    if units_pay_with_rituals(g, p, &u, gn, &pips, &skip) {
+    if units_pay_with_rituals(g, p, &u, cost.generic(), cost.pips(), &skip) {
         return true;
     }
     pl.hand.iter().copied().filter(|&h| g.db.get(h).land).any(|h| {
         let mut v = u.clone();
         v.push(land_card_unit(g, p, h));
-        units_pay_with_rituals(g, p, &v, gn, &pips, &skip)
+        units_pay_with_rituals(g, p, &v, cost.generic(), cost.pips(), &skip)
     })
 }
 
@@ -230,12 +232,12 @@ fn cast_from_hand(g: &mut Game, p: PlayerId, name: &str) -> Res<bool> {
     if !castable(g, p, c, "hand") {
         return Ok(false);
     }
-    let (gn, pips) = cost(g, p, c);
-    if !can_pay_price(g, p, c, gn, &pips, false) {
+    let cost = cost_of(g, p, c);
+    if !can_pay_price(g, p, c, &cost, false) {
         return Ok(false);
     }
     g.combo_spell = true;
-    let pay = |h: &mut Game| pay_price(h, p, c, gn, &pips, false);
+    let pay = |h: &mut Game| pay_price(h, p, c, &cost, false).map(|paid| paid.ok());
     let r = crate::engine::cast::cast_held(g, p, c, "hand", "hand", Ctx::default(), pay);
     g.combo_spell = false;
     Ok(r?.resolved())
@@ -336,11 +338,11 @@ fn miirym_keys(g: &Game, p: PlayerId) -> Vec<PermId> {
 /// the hasty token Garths (twice as many with Doubling Season; not legendary, exiled at the end step)
 fn cast_twinflame(g: &mut Game, p: PlayerId) -> Res<bool> {
     let (Some(c), Some(target)) = (in_hand(g, p, TWINFLAME), spark_garth(g, p)) else { return Ok(false) };
-    let (gn, pips) = cost(g, p, c);
-    if !castable(g, p, c, "hand") || !can_pay_price(g, p, c, gn, &pips, false) {
+    let cost = cost_of(g, p, c);
+    if !castable(g, p, c, "hand") || !can_pay_price(g, p, c, &cost, false) {
         return Ok(false);
     }
-    if !pay_price(g, p, c, gn, &pips, false)? {
+    if !pay_price(g, p, c, &cost, false)?.ok() {
         return Ok(false);
     }
     let hand = &mut g.player_mut(p).hand;
@@ -354,6 +356,9 @@ fn cast_twinflame(g: &mut Game, p: PlayerId) -> Res<bool> {
     crate::glog!(g, "  {} casts Twinflame -> {}", g.player(p).name, nm(g, target));
     let aimed = Ctx { target: Some(target), ..Ctx::default() };
     let Some((who, now)) = cast_window(g, p, c, "hand", aimed, 6.0, vec![])? else { return Ok(false) };
+    if g.over {
+        return Ok(false);
+    }
     let Some(target) = crate::engine::stack::still_aimed(g, who, p, c, &now) else {
         g.player_mut(p).gy.push(c);
         return Ok(false);
@@ -400,11 +405,14 @@ fn cast_regrowth_copy(g: &mut Game, p: PlayerId) -> Res<bool> {
     if !g.player(p).gy.iter().any(|&c| cname(g, c) == TWINFLAME) {
         return Ok(false);
     }
-    let (gn, pips) = cost(g, p, rg);
-    if !can_pay_price(g, p, rg, gn, &pips, false) {
+    let cost = cost_of(g, p, rg);
+    if !can_pay_price(g, p, rg, &cost, false) {
         return Ok(false);
     }
-    if !pay_price(g, p, rg, gn, &pips, false)? {
+    if !pay_price(g, p, rg, &cost, false)?.ok() {
+        return Ok(false);
+    }
+    if g.over {
         return Ok(false);
     }
     crate::glog!(g, "  {} casts a copy of Regrowth", g.player(p).name);
@@ -459,7 +467,7 @@ pub fn dragon_flood_n(g: &mut Game, p: PlayerId, n: u32) -> Res {
 
 // ------------------------------------------------------------------ the step tables
 const fn step(label: &'static str, kind: StepKind, run: fn(&mut Game, PlayerId) -> Res<bool>) -> Step {
-    Step { label, kind, src: no_src, pay: (0, ""), run, keys: no_keys }
+    Step { label, kind, src: no_src, pay: (0, ""), run, keys: no_keys, bill: crate::impls::combos::no_bill }
 }
 
 const fn trigger(
@@ -468,15 +476,23 @@ const fn trigger(
     src: fn(&Game, PlayerId) -> Option<PermId>,
     run: fn(&mut Game, PlayerId) -> Res<bool>,
 ) -> Step {
-    Step { label, kind, src, pay: (0, ""), run, keys: no_keys }
+    Step { label, kind, src, pay: (0, ""), run, keys: no_keys, bill: crate::impls::combos::no_bill }
 }
 
 const fn held(label: &'static str, keys: fn(&Game, PlayerId) -> Vec<PermId>) -> Step {
-    Step { label, kind: StepKind::Permanent, src: no_src, pay: (0, ""), run: done, keys }
+    Step {
+        label,
+        kind: StepKind::Permanent,
+        src: no_src,
+        pay: (0, ""),
+        run: done,
+        keys,
+        bill: crate::impls::combos::no_bill,
+    }
 }
 
 const MIRROR_STEPS: [Step; 3] = [
-    step("cast Astral Dragon", StepKind::Spell, cast_astral),
+    step("cast Astral Dragon", StepKind::Spell, cast_astral).billed(bill_astral),
     trigger(
         "Project Image: two Cursed Mirror tokens, each entering as another Astral Dragon",
         StepKind::Trigger,
@@ -487,7 +503,7 @@ const MIRROR_STEPS: [Step; 3] = [
 ];
 
 const MIIRYM_STEPS: [Step; 4] = [
-    step("cast Astral Dragon", StepKind::Spell, cast_astral),
+    step("cast Astral Dragon", StepKind::Spell, cast_astral).billed(bill_astral),
     step("Miirym's trigger: a token copy of Astral Dragon", StepKind::Engine, miirym_copied),
     trigger(
         "Project Image: token copies of Doubling Season, which double the next batch",
@@ -499,14 +515,14 @@ const MIIRYM_STEPS: [Step; 4] = [
 ];
 
 const GARTH_STEPS: [Step; 4] = [
-    step("cast Twinflame on Spark Double's Garth", StepKind::Spell, cast_twinflame),
+    step("cast Twinflame on Spark Double's Garth", StepKind::Spell, cast_twinflame).billed(bill_twinflame),
     trigger(
         "a hasty token Garth taps and chooses Regrowth",
         StepKind::Ability,
         token_garth_src,
         garth_chooses_regrowth,
     ),
-    step("cast the copy of Regrowth: Twinflame returns", StepKind::Spell, cast_regrowth_copy),
+    step("cast the copy of Regrowth: Twinflame returns", StepKind::Spell, cast_regrowth_copy).billed(bill_regrowth),
     held("the Garths and Doubling Season stay: Black Lotus, Braingeyser and Twinflame again", garth_keys),
 ];
 
@@ -543,3 +559,16 @@ pub static COMBOS: [Combo; 3] = [
         takes: Some(swarm_takes),
     },
 ];
+
+// what each step's casts will cost (`Step::bill`)
+fn bill_astral(g: &Game, p: PlayerId) -> Vec<Later> {
+    spell_bill(g, p, in_hand(g, p, ASTRAL).filter(|_| bf(g, p, ASTRAL).is_none()))
+}
+
+fn bill_twinflame(g: &Game, p: PlayerId) -> Vec<Later> {
+    spell_bill(g, p, in_hand(g, p, TWINFLAME))
+}
+
+fn bill_regrowth(g: &Game, p: PlayerId) -> Vec<Later> {
+    spell_bill(g, p, g.db.id(REGROWTH))
+}

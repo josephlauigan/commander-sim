@@ -101,9 +101,10 @@ const LOOP_RECASTS_PER_PAIR: u32 = 2;
 /// does a pair make at least as much mana as its recasts cost, at today's prices (a tax such as Thalia's makes the line
 /// finite: it runs out of mana, not of pairs)? `nm` is the Nightmare on the battlefield.
 fn loop_pays_for_itself(g: &Game, p: PlayerId, nm: PermId) -> bool {
-    let (generic, pips) = cost_of(g, p, g.perm(nm).card());
-    let cost = (generic + pips.chars().count() as u32) * LOOP_RECASTS_PER_PAIR;
-    LOOP_PRIEST_MANA + LOOP_ALTAR_MANA * LOOP_SACRIFICES_PER_PAIR >= cost
+    let cost = cost_of(g, p, g.perm(nm).card());
+    let cost = (cost.total()) * LOOP_RECASTS_PER_PAIR;
+    let each = crate::impls::line_check::death_yield(g, p, LOOP_ALTAR_MANA);
+    LOOP_PRIEST_MANA + each * LOOP_SACRIFICES_PER_PAIR >= cost
 }
 
 /// which half of the loop starts it
@@ -196,7 +197,9 @@ fn nightmare_loop_ready(g: &Game, p: PlayerId) -> Ready {
         || !check::enters_work(g, p, true)
         || nightmare_takes(g, p).is_empty()
         || !loop_pays_for_itself(g, p, nm)
-        || crate::impls::common::spell_count_limited(g, g.perm(nm).card())
+        // (the Nightmare is cast again and again: Rule of Law allows one, Lavinia none above the land count)
+        || !check::recasts(g, p, g.perm(nm).card(), "hand")
+        || check::loop_tax(g, p, g.perm(nm).card(), false).is_none()
     {
         return NOT_READY();
     }
@@ -224,11 +227,11 @@ fn nightmare_loop_recast(g: &mut Game, p: PlayerId) -> Res<bool> {
     let Some(c) = g.player(p).hand.iter().copied().find(|&c| name_is(g, c, NIGHTMARE)) else { return Ok(false) };
     let (Some(altar), Some(spawn)) = (on_bf(g, p, ALTAR), spawn_of(g, p)) else { return Ok(false) };
     crate::impls::common::sac_through(g, p, altar, spawn)?;
-    let (gn, pips) = cost_of(g, p, c);
-    if !castable(g, p, c, "hand") || !can_pay_price(g, p, c, gn, &pips, false) {
+    let cost = cost_of(g, p, c);
+    if !castable(g, p, c, "hand") || !can_pay_price(g, p, c, &cost, false) {
         return Ok(false);
     }
-    let pay = |h: &mut Game| pay_price(h, p, c, gn, &pips, false);
+    let pay = |h: &mut Game| pay_price(h, p, c, &cost, false).map(|paid| paid.ok());
     Ok(crate::engine::cast::cast_held(g, p, c, "hand", "hand", Ctx::default(), pay)?.resolved())
 }
 
@@ -253,6 +256,7 @@ static NIGHTMARE_LOOP_STEPS: [Step; 3] = [
         pay: (0, ""),
         run: nightmare_loop_first,
         keys: no_keys,
+        bill: crate::impls::combos::no_bill,
     },
     Step {
         label: "sacrifice a Spawn to Ashnod's Altar and cast Recurring Nightmare again",
@@ -261,6 +265,7 @@ static NIGHTMARE_LOOP_STEPS: [Step; 3] = [
         pay: (0, ""),
         run: nightmare_loop_recast,
         keys: no_keys,
+        bill: crate::impls::combos::no_bill,
     },
     Step {
         label: "Recurring Nightmare, Pawn of Ulamog, Ashnod's Altar and Priest of Gix stay",
@@ -269,6 +274,7 @@ static NIGHTMARE_LOOP_STEPS: [Step; 3] = [
         pay: (0, ""),
         run: done,
         keys: nightmare_loop_keys,
+        bill: crate::impls::combos::no_bill,
     },
 ];
 

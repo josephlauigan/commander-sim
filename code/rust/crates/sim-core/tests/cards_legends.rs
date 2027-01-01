@@ -17,6 +17,7 @@ use sim_core::hooks::{Call, Event, Opt};
 use sim_core::ids::{CardId, PermId, PlayerId};
 use sim_core::impls::{legends as J, marchesa as M};
 use sim_core::state::{Ctx, DataKey, Game};
+use sim_core::testkit::parts;
 use sim_core::testkit::*;
 
 const P0: PlayerId = PlayerId(0);
@@ -129,8 +130,8 @@ fn cascade_from_hand_finds_a_cheaper_legend() {
     lands(&mut g, P0, "Swamp", 2, false);
     lands(&mut g, P0, "Island", 2, false);
     let c = hand(&mut g, P0, &["Dakkon Blackblade"])[0];
-    mana::pay(&mut g, P0, 2, "WUUB", false).unwrap();
-    cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
+    parts::pay(&mut g, P0, 2, "WUUB", false).unwrap();
+    let _ = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
     assert!(has_perm(&g, P0, "King Darien XLVIII")); // first legend below 6 from the top
     assert!(!has_perm(&g, P0, "Lyra Dawnbringer"));
 }
@@ -155,7 +156,7 @@ fn no_cascade_from_a_free_cast() {
     jodah(&mut g, P0);
     set_library(&mut g, P0, &["Mirri, Weatherlight Duelist", "King Darien XLVIII"]);
     let lyra = card(&g, "Lyra Dawnbringer");
-    cast::cast_card(&mut g, P0, lyra, "lib", Ctx::default()).unwrap();
+    let _ = cast::cast_card(&mut g, P0, lyra, "lib", Ctx::default()).unwrap();
     assert!(!has_perm(&g, P0, "King Darien XLVIII"));
 }
 
@@ -413,12 +414,12 @@ fn vivid_creek_makes_any_colour_twice() {
     let l = lands(&mut g, P0, "Vivid Creek", 1, false)[0];
     for _ in 0..2 {
         assert!(mana::can_pay(&g, P0, 0, "R", false));
-        mana::pay(&mut g, P0, 0, "R", false).unwrap();
+        parts::pay(&mut g, P0, 0, "R", false).unwrap();
         g.perm_mut(l).tapped = false;
     }
     assert!(!mana::can_pay(&g, P0, 0, "R", false)); // the counters are gone: {U} only
     assert!(mana::can_pay(&g, P0, 0, "U", false));
-    mana::pay(&mut g, P0, 0, "U", false).unwrap();
+    parts::pay(&mut g, P0, 0, "U", false).unwrap();
     assert_eq!(g.perm(l).data.int(DataKey::Charge), 0);
 }
 
@@ -567,7 +568,7 @@ fn shalai_gives_hexproof_to_jodah_and_you_but_not_herself() {
     assert!(on(&g, P0, j));
     let life = g.player(P0).life;
     let bolt = hand(&mut g, P1, &["Lightning Bolt"])[0];
-    cast::cast_card(&mut g, P1, bolt, "hand", Ctx { face: Some(P0), ..Ctx::default() }).unwrap();
+    let _ = cast::cast_card(&mut g, P1, bolt, "hand", Ctx { face: Some(P0), ..Ctx::default() }).unwrap();
     assert_eq!(g.player(P0).life, life); // burn aimed at a hexproof player does nothing
     removal::apply_removal(&mut g, Some(P1), sh, "exile", s).unwrap();
     assert!(!values::untargetable(&g, j)); // Shalai gone: Jodah is exposed again
@@ -593,7 +594,7 @@ fn shalai_counters_with_mana_left_late() {
 fn feed_the_cycle_costs_1bb_and_answers_an_attack() {
     let mut g = jodah_table();
     let c = g.db.get(card(&g, "Feed the Cycle"));
-    assert_eq!((c.generic, &*c.pips), (1, "BB"));
+    assert_eq!((c.generic, &*c.pips), (1, "B")); // the additional {B} is paid separately when not foraging
     assert_eq!(c.tags.str(sim_core::tag::Tag::Rem), Some("destroy"));
     assert_eq!(c.tags.str(sim_core::tag::Tag::Tgt), Some("cp"));
     g.active = Some(P1);

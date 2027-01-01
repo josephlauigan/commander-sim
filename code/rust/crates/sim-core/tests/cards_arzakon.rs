@@ -16,6 +16,7 @@ use sim_core::human::human::{AbilityKind, abilities_of, human_main};
 use sim_core::impls::arzakon::plus_targets;
 use sim_core::impls::model_gaps_a4::{Tgt, ping, ping_legal};
 use sim_core::state::Ctx;
+use sim_core::testkit::parts;
 use std::sync::{Arc, Mutex};
 
 const ARZ: &str = "Arzakon";
@@ -97,7 +98,7 @@ fn it_is_cast_from_the_command_zone_with_four_loyalty_and_a_tax_of_two() {
     colour_lands(&mut g, P0);
     let cmd = g.player(P0).cmd;
     assert_eq!(&*g.db.get(cmd).name, ARZ);
-    let (gn, pi) = mana::cost_of(&g, P0, cmd);
+    let (gn, pi) = parts::cost_of(&g, P0, cmd);
     assert_eq!(gn + pi.len() as u32, 5, "{{W}}{{U}}{{B}}{{R}}{{G}}");
     assert!(cast::cast_card(&mut g, P0, cmd, "cmd", Ctx::default()).unwrap());
     let w = perms_named(&g, P0, ARZ)[0];
@@ -116,7 +117,7 @@ fn it_returns_to_the_command_zone_from_burn_its_own_minus_three_and_combat_and_c
     let cmd = g.player(P0).cmd;
     let cast_it = |g: &mut Game, n: u32| -> PermId {
         untap(g, P0);
-        let (gn, pi) = mana::cost_of(g, P0, cmd);
+        let (gn, pi) = parts::cost_of(g, P0, cmd);
         assert_eq!(gn + pi.len() as u32, 5 + 2 * n, "cast {n}: the commander tax");
         assert!(cast::cast_card(g, P0, cmd, "cmd", Ctx::default()).unwrap());
         assert_eq!(g.player(P0).tax, 2 * (n + 1));
@@ -300,7 +301,7 @@ fn minus_three_makes_a_black_lotus_token_that_pays_three_of_one_colour() {
     // one colour only: {U}{U}{U} yes, {U}{B}{R} no
     assert!(!mana::can_pay(&g, P0, 0, "UBR", false), "all three mana are one colour");
     assert!(mana::can_pay(&g, P0, 0, "UUU", false));
-    assert!(mana::pay(&mut g, P0, 0, "UUU", false).unwrap());
+    assert!(parts::pay(&mut g, P0, 0, "UUU", false).unwrap());
     assert!(!g.perm(t).on_bf, "sacrificed as it was tapped");
     assert_eq!(total_mana(&g, P0, false), 0);
 }
@@ -641,7 +642,7 @@ fn a_cali_table_makes_and_spends_a_lotus_token_without_a_refusal() {
     hand(&mut g, P0, &["Demonic Tutor"]);
     ai_use(&mut g, w, "-3");
     assert_eq!(lotus_tokens(&g, P0).len(), 1);
-    assert!(mana::pay(&mut g, P0, 0, "BBB", false).unwrap(), "spent for three of one colour");
+    assert!(parts::pay(&mut g, P0, 0, "BBB", false).unwrap(), "spent for three of one colour");
     assert!(lotus_tokens(&g, P0).is_empty());
 }
 

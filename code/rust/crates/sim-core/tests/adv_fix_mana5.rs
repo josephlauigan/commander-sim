@@ -669,7 +669,7 @@ fn sweep(names: &[&str], seed: u64, n: usize, rules: bool, auras: bool, quiet: b
                     let w = want(&b, gen_, pips);
                     let got = match cd {
                         None => can_pay(&g, P0, gen_, pips, false),
-                        Some(x) => can_pay_spell(&g, P0, x, gen_, pips, false),
+                        Some(x) => sim_core::testkit::parts::can_pay_spell(&g, P0, x, gen_, pips, false),
                     };
                     let at = format!("{spell:?} {gen_}+{pips} want {w:?}");
                     if w.is_some() && !got {
@@ -681,8 +681,8 @@ fn sweep(names: &[&str], seed: u64, n: usize, rules: bool, auras: bool, quiet: b
                     if got {
                         let mut h = g.clone();
                         let ok = match cd {
-                            None => pay(&mut h, P0, gen_, pips, false),
-                            Some(x) => pay_spell(&mut h, P0, x, gen_, pips, false),
+                            None => pay(&mut h, P0, gen_, pips, false).map(|x| x.ok()),
+                            Some(x) => sim_core::testkit::parts::pay_spell(&mut h, P0, x, gen_, pips, false),
                         }
                         .unwrap();
                         if !ok || h.player(P0).life <= 0 {
@@ -721,7 +721,7 @@ fn sweep(names: &[&str], seed: u64, n: usize, rules: bool, auras: bool, quiet: b
                         let paid = ok
                             && match cd {
                                 None => hm::pay_from_pool(&mut h, P0, gen_, pips),
-                                Some(x) => hm::pay_card_from_pool(&mut h, P0, x, gen_, pips),
+                                Some(x) => sim_core::testkit::parts::pay_card_from_pool(&mut h, P0, x, gen_, pips),
                             }
                             .is_none();
                         if !paid || h.player(P0).life <= 0 {
@@ -797,7 +797,7 @@ fn a_leftover_three_activations_would_have_to_rotate_for() {
     let mut memo = Untapped::new();
     for gen_ in [2, 4] {
         let mut h = g.clone();
-        assert!(pay(&mut h, P0, gen_, "WWUU", false).unwrap());
+        assert!(pay(&mut h, P0, gen_, "WWUU", false).unwrap().ok());
         let rank = (true, (life - h.player(P0).life) as u32, lasts(&g) - lasts(&h));
         let left = leftover(&g, &h, &LEFT_OUT, r, None, &mut memo, floating(&h, None));
         let better = wasteful(&LEFT_OUT, r, life, None, &states, &mut memo, gen_, "WWUU", rank, &left);
@@ -959,7 +959,7 @@ fn a_tax_paid_with_a_treasure_asks_for_both() {
     for (second, paid) in [(1, false), (0, true)] {
         let mut g = on(&plain(&["Treasure"]));
         seat(&mut g, P0, vec![pick(0), pick(second)]);
-        assert_eq!(hm::pay_tax(&mut g, P0, 1, "Rhystic Study").unwrap(), paid);
+        assert_eq!(hm::pay_tax(&mut g, P0, 1, "Rhystic Study").unwrap().ok(), paid);
         assert_eq!(g.player(P0).treasures, u32::from(!paid));
     }
 }
@@ -1067,7 +1067,7 @@ fn the_second_signets_cost_is_no_spell() {
     // {W}{W}{U}{U} needs both pairs whole: the second {1} must come from Workshop's mana or a convoking creature
     let mut wrong = vec![];
     let g = on(&plain(&["Azorius Signet", "Azorius Signet", "Island", "Mishra's Workshop"]));
-    if can_pay_spell(&g, P0, card(&g, "Sol Ring"), 0, "WWUU", false) {
+    if sim_core::testkit::parts::can_pay_spell(&g, P0, card(&g, "Sol Ring"), 0, "WWUU", false) {
         wrong.push("the AI with Workshop");
     }
     let mut h = g.clone();
@@ -1145,7 +1145,7 @@ fn a_payment_does_not_strand_a_signet() {
                 hm::tap_to_pay(&mut g, P0, generic, pips).unwrap()
                     && hm::pay_from_pool(&mut g, P0, generic, pips).is_none()
             } else {
-                pay(&mut g, P0, generic, pips, false).unwrap()
+                pay(&mut g, P0, generic, pips, false).unwrap().ok()
             };
             assert!(paid);
             let left = total_mana(&g, P0, false);
@@ -1192,7 +1192,7 @@ fn the_ai_keeps_a_petal_it_does_not_need() {
             let mut g = board();
             lands(&mut g, P0, land, 1, false);
             perm(&mut g, P0, one);
-            assert!(pay(&mut g, P0, generic, pips, false).unwrap());
+            assert!(pay(&mut g, P0, generic, pips, false).unwrap().ok());
             if !has(&g, one) {
                 lost.push(format!("{one} for {generic}{pips} beside {land}"));
             }
@@ -1216,7 +1216,7 @@ fn the_last_resort_given_up_is_the_least() {
     perm(&mut g, P0, "Priest of Yawgmoth");
     perm(&mut g, P0, "Wurmcoil Engine");
     g.player_mut(P0).treasures = 1;
-    assert!(pay(&mut g, P0, 1, "", false).unwrap());
+    assert!(pay(&mut g, P0, 1, "", false).unwrap().ok());
     assert!(has(&g, "Wurmcoil Engine"), "a Treasure pays {{1}}");
 }
 
@@ -1227,7 +1227,7 @@ fn a_madness_cast_does_not_tap_for_mana_it_cannot_spend() {
     let c = hand(&mut g, P0, &["Ichor Slick"])[0];
     token(&mut g, P1, 2);
     seat(&mut g, P0, vec![pick(0), pick(0), pick(0)]);
-    assert!(!sim_core::human::gix::madness_cast(&mut g, P0, c, 3, "B").unwrap(), "artifact-only mana can't pay it");
+    assert!(!sim_core::testkit::parts::madness_cast(&mut g, P0, c, 3, "B").unwrap(), "artifact-only mana can't pay it");
     assert_eq!((untapped(&g), pool_total(&g, P0)), (2, 0), "a cast that can't be paid taps nothing");
 }
 
@@ -1318,8 +1318,8 @@ fn held_mana_of_any_colour_waits_for_the_pip_that_needs_it() {
     g.player_mut(P0).mana.add_key(Key { restr: Restr::CreatureSpell, kind: Kind::Any, keep: Keep::Step }, 1);
     g.player_mut(P0).pool.add('W', 1);
     let bird = card(&g, "Birds of Paradise");
-    assert_eq!(hm::card_cost_problem(&g, P0, bird, 0, "UW"), None);
-    assert_eq!(hm::card_cost_problem(&g, P0, bird, 0, "WU"), None, "the same cost");
+    assert_eq!(sim_core::testkit::parts::card_cost_problem(&g, P0, bird, 0, "UW"), None);
+    assert_eq!(sim_core::testkit::parts::card_cost_problem(&g, P0, bird, 0, "WU"), None, "the same cost");
 }
 
 // ------------------------------------------------------------------ open: other sources whose mana costs mana
@@ -1390,7 +1390,7 @@ fn other_mana_abilities_that_cost_mana() {
     check(&mut bad, "Nykthos alone makes only {C}", &g, 0, "B", false);
     let g = with("Castle Garenbrig", &["Forest", "Forest", "Sol Ring"]);
     let big = card(&g, "Avenger of Zendikar");
-    let got = can_pay_spell(&g, P0, big, 0, "GGGGGG", false);
+    let got = sim_core::testkit::parts::can_pay_spell(&g, P0, big, 0, "GGGGGG", false);
     check(&mut bad, "(Garenbrig fixture)", &with("Castle Garenbrig", &[]), 0, "G", true);
     if !got {
         bad.push("Castle Garenbrig, {2}{G}{G}: six {G} for a creature spell".into());
