@@ -1075,9 +1075,7 @@ fn eliminate_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym
     Ok("gy")
 }
 
-/// (X, value of what dies, less what it costs): sacrificing the cheapest creatures for the best targets while each
-/// trade is worth it and the wards of the targets can all be paid
-/// the creatures the AI sacrifices to it, the first first: the least valuable, never a commander
+/// the creatures the AI sacrifices to Eliminate the Competition, in order: the least valuable, never a commander
 fn eliminate_fodder(g: &Game, p: PlayerId) -> Vec<PermId> {
     let mut fod: Vec<PermId> =
         creatures(g, p).into_iter().filter(|&m| !g.perm(m).is_cmd && !crate::engine::values::no_sac(g, m)).collect();
@@ -1085,6 +1083,8 @@ fn eliminate_fodder(g: &Game, p: PlayerId) -> Vec<PermId> {
     fod
 }
 
+/// (X, value of what dies, less what it costs): sacrificing the cheapest creatures for the best targets while each
+/// trade is worth it and the wards of the targets can all be paid
 fn eliminate_plan(g: &Game, p: PlayerId, c: CardId) -> (usize, f64) {
     let tg = eliminate_cands(g, p, c);
     let fod = eliminate_fodder(g, p);
