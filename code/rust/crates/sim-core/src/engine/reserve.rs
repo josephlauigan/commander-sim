@@ -679,6 +679,9 @@ fn share(
     let mut col = plan.col.clone();
     let used = &plan.used;
     let mana_of = |c: &String| c.chars().filter(|&c| c != OWN_FILTER).count() as u32;
+    // a source gives no more than it makes (CR 107.5: it is tapped once), a creature used one way nothing the other
+    let rival = mana::rivals(u);
+    let room = |take: &[u32], j: usize| take[j] < planned[j].amt.max(used[j]) && !mana::rival_used(&rival, take, j);
     let mut free: Vec<u32> = used.iter().zip(&col).map(|(&n, c)| n.saturating_sub(mana_of(c))).collect();
     let mut take = vec![0; u.len()];
     let mut mine = vec![String::new(); u.len()];
@@ -695,6 +698,9 @@ fn share(
         (take[i], free[i], need) = (take[i] + n, free[i] - n, need - n);
     }
     for &i in order {
+        if mana::rival_used(&rival, used, i) || mana::rival_used(&rival, &take, i) {
+            continue;
+        }
         let n = planned[i].amt.saturating_sub(used[i]).min(need);
         (take[i], need) = (take[i] + n, need - n);
     }
@@ -734,7 +740,7 @@ fn share(
             // the later costs can do without: the plan may have paid it with mana that floats only later, a
             // ritual's, or with that of a source that would have to be paid for first itself. Else the plan's
             let marked = |plain: bool| {
-                let pays = |j: &usize| *j != i && (!plain || u[*j].act.is_none());
+                let pays = |j: &usize| *j != i && room(&take, *j) && (!plain || u[*j].act.is_none());
                 let j = (0..u.len()).filter(pays).find(|&j| col[j].contains(|c| any.contains(&c)))?;
                 col[j].chars().find(|c| any.contains(c)).map(|c| (j, c))
             };
@@ -744,15 +750,17 @@ fn share(
                         Some(k) => u[j].cols.has(mana::PIPS[k]),
                         None => true,
                     };
+                    // (mana only spells may use activates nothing: CR 106.6)
                     let free = |&j: &usize| {
-                        j != i && u[j].act.is_none() && u[j].shape != Shape::Convoke && may(j) && take[j] < u[j].amt
+                        j != i && u[j].act.is_none() && mana::pays_abilities(g, &u[j]) && may(j) && room(&take, j)
                     };
                     order.iter().copied().find(free).map(|j| (j, c))
                 })
             };
             // (`chain`: a source the plan paid it with, in `order`, one with a cost of its own among them)
             let chained = || {
-                let j = order.iter().copied().find(|&j| j != i && col[j].contains(|c| any.contains(&c)))?;
+                let pays = |&j: &usize| j != i && room(&take, j) && col[j].contains(|c| any.contains(&c));
+                let j = order.iter().copied().find(pays)?;
                 col[j].chars().find(|c| any.contains(c)).map(|c| (j, c))
             };
             let first = if chain { chained() } else { marked(true) };
@@ -1583,5 +1591,61 @@ mod tests {
         assert!(pay_part(&mut g, p, &parts[0], &parts[1..]).unwrap().ok());
         assert!(payable(&g, p, &parts[1..]));
         TRIAL.set(None);
+    }
+
+    /// every share of a plan, on random boards of filter lands, Signets, Talismans and Mishra's Workshop: no source gives
+    /// more than it makes (CR 107.5), and mana that may not pay for abilities activates nothing (CR 106.6)
+    #[test]
+    fn no_share_takes_more_than_a_source_makes() {
+        const LANDS: [&str; 5] = ["Plains", "Mountain", "Island", "Rugged Prairie", "Cascade Bluffs"];
+        const ROCKS: [&str; 4] = ["Boros Signet", "Dimir Signet", "Talisman of Conviction", "Izzet Signet"];
+        let p = PlayerId(0);
+        let mut seed = 0x2027_0101_u64;
+        let mut roll = move |n: u64| {
+            seed = seed.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1);
+            (seed >> 33) % n
+        };
+        let mut shares = 0;
+        for _ in 0..2000 {
+            let mut g = crate::testkit::table_with(&["sisay-legends-toolbox", "krenko-mono-red-goblins"], 1, 40);
+            let mut names = vec![];
+            for n in LANDS.into_iter().chain(["Mishra's Workshop"]) {
+                if roll(3) == 0 {
+                    crate::testkit::lands(&mut g, p, n, 1, false);
+                    names.push(n);
+                }
+            }
+            for n in ROCKS {
+                if roll(3) == 0 {
+                    let m = crate::testkit::perm(&mut g, p, n);
+                    g.perm_mut(m).sick = false;
+                    names.push(n);
+                }
+            }
+            let mut parts = vec![];
+            for _ in 0..2 + roll(2) {
+                let pips = ["", "R", "W", "U", "B", "RW", "UR", "WW"][roll(8) as usize];
+                parts.push(Later::ability(roll(3) as u32, pips));
+            }
+            if roll(4) == 0 {
+                parts.insert(1, Later::Gain(vec![(Kind::R, 1)]));
+            }
+            let mut search = Search::new(&g, p, &parts);
+            let lists = sources(&g, p, &parts, &search.cards, None);
+            let u = &lists[0];
+            let rival = mana::rivals(u);
+            for ch in search.split(&g, &parts, u, &mut vec![false; u.len()]) {
+                shares += 1;
+                let tapped = mana::as_planned(u, &ch.col);
+                for (i, w) in tapped.iter().enumerate() {
+                    let what = format!("{names:?} {parts:?}: {:?} takes {} and {:?}", w.src, ch.used[i], ch.col[i]);
+                    assert!(ch.used[i] <= w.amt, "{what}");
+                    assert!(ch.used[i] == 0 || !mana::rival_used(&rival, &ch.used, i), "{what}");
+                    let activates = ch.col[i].chars().any(mana::activation_pip);
+                    assert!(!activates || mana::pays_abilities(&g, &u[i]), "{what}");
+                }
+            }
+        }
+        assert!(shares > 500, "too few shares: {shares}");
     }
 }
