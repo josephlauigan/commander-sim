@@ -1,5 +1,7 @@
 # Korvold, Fae-Cursed King (key `korvold`, since 2026-12-30): findings (living file)
 
+**Retired 2027-01-01 (JD):** the Garth One-Eye deck takes this deck's place (`decklists/CHANGELOG.md`, `documents/audit/garth/FINDINGS.md`). The list is `decklists/pool/retired/korvold_retired.md` (it was `decklists/JD/korvold_treasure_hoard.md`); it is not a test seat. Paths below are as they were.
+
 The deck's living list of strengths and weaknesses and what was tested. (The pool deck `korvold-jund-sacrifice` is a different list with its own folder.)
 
 **List:** `decklists/JD/korvold_treasure_hoard.md`, registered 2026-12-30 (JD's design, built from the broken-up Loot and Arzakon decks). B/R/G, Bracket 4, 36 lands. **Tiers:** t4 and t5 (`code/data/my_decks.toml`), chosen from the bracket, PROVISIONAL. **Ownership:** 62 `have`, 10 `borrow`, 8 `proxy`, none missing (basics excluded); confirmed 2026-12-31 (JD's own tagged list).

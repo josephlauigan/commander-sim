@@ -117,15 +117,15 @@ class ToolDetection(unittest.TestCase):
 
     def test_census_is_a_query_when_it_names_a_deck(self):
         q = kb_guard.bash_is_query
-        self.assertTrue(q("scripts/cardgen census --deck korvold"))
-        self.assertTrue(q("code/scripts/cardgen --root /x census --deck korvold --swap 'Sol Ring=>Mana Vault' --json"))
-        self.assertTrue(q("cargo run -p cardgen -- census --deck korvold"))
+        self.assertTrue(q("scripts/cardgen census --deck garth"))
+        self.assertTrue(q("code/scripts/cardgen --root /x census --deck garth --swap 'Sol Ring=>Mana Vault' --json"))
+        self.assertTrue(q("cargo run -p cardgen -- census --deck garth"))
         self.assertFalse(q("scripts/cardgen census"))
         self.assertFalse(q("scripts/cardgen census --deck"))
         self.assertFalse(q("scripts/cardgen census --deck --json"))
         self.assertFalse(q("scripts/cardgen census --help"))
-        self.assertFalse(q("scripts/cardgen census --deck korvold -h"))
-        self.assertFalse(q("echo 'scripts/cardgen census --deck korvold'"))
+        self.assertFalse(q("scripts/cardgen census --deck garth -h"))
+        self.assertFalse(q("echo 'scripts/cardgen census --deck garth'"))
         self.assertFalse(q("grep census --deck rust/crates/cardgen/src/main.rs"))
 
 

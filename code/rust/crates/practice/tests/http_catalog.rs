@@ -25,7 +25,7 @@ fn test_your_decks() {
         o["decks"].as_array().unwrap().iter().map(|x| (x["key"].as_str().unwrap(), x)).collect();
     assert_eq!(
         d.keys().copied().collect::<Vec<_>>(),
-        ["captain_sisay", "korvold", "lurrus", "molecule_man", "noctis", "tymna_esior", "vren"]
+        ["captain_sisay", "garth", "lurrus", "molecule_man", "noctis", "tymna_esior", "vren"]
     );
     assert_eq!(d["noctis"]["name"], "Noctis Prince of Lucis"); // the deck file's commander line
     assert_eq!(d["noctis"]["commander"], "Noctis, Prince of Lucis"); // the card the engine (and image) uses
@@ -33,7 +33,7 @@ fn test_your_decks() {
     assert_eq!(d["vren"]["bracket"], 3);
     assert_eq!(d["lurrus"]["bracket"], 5);
     assert_eq!(d["tymna_esior"]["bracket"], 5);
-    assert_eq!(d["korvold"]["bracket"], 4);
+    assert_eq!(d["garth"]["bracket"], 4);
     assert_eq!(d["molecule_man"]["bracket"], 4);
     assert_eq!(d["captain_sisay"]["bracket"], 3);
     assert!(d["lurrus"]["game_changers"].as_array().unwrap().len() > 6); // Bracket 5: above the six of Bracket 4
@@ -78,7 +78,7 @@ fn test_win_rates_from_a_fixture_results_table_reach_the_response() {
     }
     // the registry: one deck, a copy of a live Commander deck's record under the key `sheoldred`
     let mut doc: Value = serde_json::from_slice(&std::fs::read(real.join("decks.json")).unwrap()).unwrap();
-    let mut deck = doc["mine"].as_array().unwrap().iter().find(|d| d["key"] == "korvold").unwrap().clone();
+    let mut deck = doc["mine"].as_array().unwrap().iter().find(|d| d["key"] == "garth").unwrap().clone();
     deck["key"] = "sheoldred".into();
     doc["mine"] = Value::Array(vec![deck]);
     std::fs::write(data.join("decks.json"), serde_json::to_vec(&doc).unwrap()).unwrap();

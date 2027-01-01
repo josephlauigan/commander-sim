@@ -951,11 +951,11 @@ mod tier_tests {
     #[test]
     fn a_tier_outside_is_refused_unless_any_tier() {
         let own = v(&["t4", "t5"]);
-        let e = select_tiers("korvold", &own, "t1", false).unwrap_err();
-        assert!(e.contains("korvold") && e.contains("t4, t5") && e.contains("--any-tier"), "{e}");
-        assert_eq!(select_tiers("korvold", &own, "t1", true).unwrap(), v(&["t1"]));
+        let e = select_tiers("garth", &own, "t1", false).unwrap_err();
+        assert!(e.contains("garth") && e.contains("t4, t5") && e.contains("--any-tier"), "{e}");
+        assert_eq!(select_tiers("garth", &own, "t1", true).unwrap(), v(&["t1"]));
         // --any-tier with all: every tier
-        assert_eq!(select_tiers("korvold", &own, "all", true).unwrap().len(), 7);
+        assert_eq!(select_tiers("garth", &own, "all", true).unwrap().len(), 7);
     }
 
     #[test]
@@ -974,7 +974,7 @@ mod tier_tests {
             ("molecule_man", &["t4", "t5"], None), // Bracket 4, registered 2026-12-11 (took the sheoldred slot)
             ("noctis", &["t3", "t4"], None),
             ("tymna_esior", &["t5", "t6"], None), // current Commander partner list; tiers are provisional
-            ("korvold", &["t4", "t5"], None),     // Bracket 4, registered 2026-12-30
+            ("garth", &["t4", "t5"], None),     // Bracket 4, registered 2027-01-01 in Korvold's place
             ("lurrus", &["t4", "t5"], None),      // Bracket 5, 2026-12-28 (the Mikaeus deck merged into it)
             ("captain_sisay", &["t3", "t4"], None), // Bracket 3, 2026-12-19
             ("vren", &["t3", "t4"], None),        // Bracket 3, registered 2026-12-30
@@ -1032,7 +1032,7 @@ mod tier_tests {
         }
         let e = deck_tiers(&sim, "tymna_esior").unwrap_err();
         assert!(e.contains("tymna_esior cannot be played at a Commander table") && e.contains("Cali Commander"), "{e}");
-        assert_eq!(deck_tiers(&sim, "korvold").unwrap(), v(&["t4", "t5"]));
+        assert_eq!(deck_tiers(&sim, "garth").unwrap(), v(&["t4", "t5"]));
         assert!(
             select_tiers("tymna_esior", &v(&["t5", "t6"]), "t6", false).is_ok(),
             "the tier rule alone is unchanged"
@@ -1046,7 +1046,7 @@ mod tier_tests {
         let want = vec![
             ("molecule_man".to_string(), v(&["t4", "t5"])),
             ("noctis".to_string(), v(&["t3", "t4"])),
-            ("korvold".to_string(), v(&["t4", "t5"])),
+            ("garth".to_string(), v(&["t4", "t5"])),
             ("lurrus".to_string(), v(&["t4", "t5"])),
             ("captain_sisay".to_string(), v(&["t3", "t4"])),
             ("vren".to_string(), v(&["t3", "t4"])),
@@ -1061,14 +1061,14 @@ mod tier_tests {
         let plan = tier_plan(&sim, &args("--all-decks --pool t5")).unwrap();
         assert_eq!(
             plan.per_deck.iter().map(|(d, _)| d.as_str()).collect::<Vec<_>>(),
-            ["molecule_man", "korvold", "lurrus"] // noctis, captain_sisay and vren are t3-t4
+            ["molecule_man", "garth", "lurrus"] // noctis, captain_sisay and vren are t3-t4
         );
         assert!(tier_plan(&sim, &args("--all-decks --pool t6")).unwrap().per_deck.is_empty());
         // --any-tier lifts the tier limit, not the format one
         let plan = tier_plan(&sim, &args("--all-decks --pool all --any-tier")).unwrap();
         assert_eq!(
             plan.per_deck.iter().map(|(d, _)| d.as_str()).collect::<Vec<_>>(),
-            ["molecule_man", "noctis", "korvold", "lurrus", "captain_sisay", "vren"]
+            ["molecule_man", "noctis", "garth", "lurrus", "captain_sisay", "vren"]
         );
         assert!(plan.per_deck.iter().all(|(_, t)| t.len() == 7));
         assert_eq!(plan.skipped.len(), 1);
@@ -1093,11 +1093,11 @@ mod tier_tests {
     /// which decks a Cali Commander table admits: its own, and Commander decks with no card on its list (among the
     /// pool, only the Tier 6 stax deck with The Tabernacle at Pendrell Vale is kept out)
     #[test]
-    fn a_cali_table_admits_every_deck_of_yours_but_korvold_and_all_but_one_pool_deck() {
+    fn a_cali_table_admits_every_deck_of_yours_but_garth_and_all_but_one_pool_deck() {
         let sim = sim();
         for key in MINE {
-            if key == "korvold" {
-                // the Korvold list plays Yawgmoth's Bargain, which the Cali ban list holds
+            if key == "garth" {
+                // the Garth list plays Yawgmoth's Bargain, which the Cali ban list holds
                 let e = sim.engine.admits(key, "cali").unwrap_err();
                 assert!(e.iter().any(|l| l.contains("Yawgmoth's Bargain")), "{e:?}");
                 continue;

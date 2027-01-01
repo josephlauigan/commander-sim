@@ -129,10 +129,10 @@ fn commander_verdicts_over_the_whole_cache_are_the_old_ones() {
 }
 
 /// every deck in the repository, under Commander (with each deck's own waivers): the problem list is empty, tymna_esior is clean under
-/// plain Commander too, and korvold under plain Commander fails on exactly the three cards its waivers admit: Dockside
-/// Extortionist, Mana Crypt and Yawgmoth's Bargain
+/// plain Commander too, and garth under plain Commander fails on exactly the two cards its waivers admit: Mana Crypt and
+/// Yawgmoth's Bargain
 #[test]
-fn every_deck_validates_and_korvold_under_commander_fails_on_exactly_three() {
+fn every_deck_validates_and_garth_under_commander_fails_on_exactly_two() {
     let p = Project::new(root());
     let c = cache();
     let report = validate_all(&p, &c).unwrap();
@@ -151,9 +151,9 @@ fn every_deck_validates_and_korvold_under_commander_fails_on_exactly_three() {
         &|n| c.get(n).cloned(),
     );
     assert!(probs.is_empty(), "{probs:?}");
-    let korvold = report.iter().find(|(d, ..)| d.key == "korvold").unwrap().0.clone();
-    let (probs, _) = card_problems(&cmd, &korvold.cards, &[korvold.commander.as_str()], None, None, &|n| c.get(n).cloned());
-    assert_eq!(probs, ["banned in Commander: Dockside Extortionist, Mana Crypt, Yawgmoth's Bargain"]);
+    let garth = report.iter().find(|(d, ..)| d.key == "garth").unwrap().0.clone();
+    let (probs, _) = card_problems(&cmd, &garth.cards, &[garth.commander.as_str()], None, None, &|n| c.get(n).cloned());
+    assert_eq!(probs, ["banned in Commander: Mana Crypt, Yawgmoth's Bargain"]);
 }
 
 /// cardgen and sim-core must agree on which cards the Cali list bans: cardgen is what blesses a deck list, sim-core is

@@ -1,0 +1,3124 @@
+{
+  "key": "garth",
+  "name": "Garth",
+  "commander": "Garth One-Eye",
+  "summary": "Tap Garth for one of six cards, blink him to open them all again, and finish with a combo or a drain.",
+  "jobs": [
+    {
+      "id": "land",
+      "name": "Lands",
+      "what": "Find all five colours, with green first for the ramp.",
+      "feeds": {
+        "ramp": "A green land casts the mana creatures and ramp spells on turns one and two.",
+        "copy": "All five colours are needed to cast Garth."
+      }
+    },
+    {
+      "id": "ramp",
+      "name": "Ramp and rocks",
+      "what": "Mana creatures, land search and rocks that cast Garth early and fix his five colours.",
+      "feeds": {
+        "copy": "Early mana puts Garth out ahead of time.",
+        "treasure": "Early mana casts a Treasure maker on turn two or three."
+      }
+    },
+    {
+      "id": "copy",
+      "name": "Garth and his double",
+      "what": "Tap for a copy of one of six cards, each name once.",
+      "feeds": {
+        "ramp": "The Black Lotus copy gives three mana of one colour.",
+        "removal": "The Terror and Disenchant copies remove creatures, artifacts and enchantments.",
+        "draw": "The Braingeyser and Regrowth copies give you cards.",
+        "win": "The Shivan Dragon copy attacks, and a huge Braingeyser makes a player lose."
+      }
+    },
+    {
+      "id": "treasure",
+      "name": "Treasure makers",
+      "what": "Make Treasures: mana for the copies, and a token to sacrifice.",
+      "feeds": {
+        "copy": "Treasures pay for the expensive copies.",
+        "payoff": "Every Treasure you spend sets off the drains.",
+        "multi": "Each time you make Treasures, the multipliers add more.",
+        "win": "Treasures count toward Hellkite Tyrant's twenty artifacts."
+      }
+    },
+    {
+      "id": "multi",
+      "name": "Multipliers",
+      "what": "Add extra tokens each time you make Treasures.",
+      "feeds": {
+        "payoff": "More tokens mean more drain.",
+        "win": "Extra artifacts reach Hellkite Tyrant's twenty sooner."
+      }
+    },
+    {
+      "id": "blink",
+      "name": "Blink",
+      "what": "Exile Garth and return him, so all six names are open again.",
+      "feeds": {
+        "copy": "A returned Garth is a new object with all six names.",
+        "draw": "Blinking Mulldrifter or Eternal Witness gives more cards.",
+        "win": "Deadeye Navigator with Garth and Lightning Greaves, and Restoration Angel with Kiki-Jiki, are combos."
+      }
+    },
+    {
+      "id": "payoff",
+      "name": "Drains and sacrifice",
+      "what": "Turn spent tokens and dead creatures into damage or life loss.",
+      "feeds": {
+        "win": "The drains finish players without an attack."
+      }
+    },
+    {
+      "id": "draw",
+      "name": "Card draw",
+      "what": "Keep cards coming so the big turn does not stop.",
+      "feeds": {
+        "treasure": "More cards find the next Treasure maker.",
+        "blink": "More cards find a blink piece.",
+        "protect": "More cards find protection for the big turn."
+      }
+    },
+    {
+      "id": "win",
+      "name": "Finishers and combat",
+      "what": "Combo pieces, big attackers, extra attacks and cards that win outright.",
+      "feeds": {
+        "treasure": "Damage from your creatures makes Treasures with Professional Face-Breaker."
+      }
+    },
+    {
+      "id": "tutor",
+      "name": "Tutors",
+      "what": "Find the one card this turn needs.",
+      "feeds": {
+        "win": "A tutor finds the missing combo piece.",
+        "blink": "A tutor finds Deadeye Navigator or Restoration Angel.",
+        "multi": "A tutor finds a multiplier before a big Treasure turn."
+      }
+    },
+    {
+      "id": "removal",
+      "name": "Removal and sweepers",
+      "what": "Clear blockers, threats and the artifact hate that stops Treasures.",
+      "feeds": {
+        "treasure": "Removal clears Null Rod and Stony Silence, which stop Treasures from making mana."
+      }
+    },
+    {
+      "id": "protect",
+      "name": "Protection",
+      "what": "Keep Garth and your big turn safe from opponents.",
+      "feeds": {
+        "copy": "Protection keeps Garth on the battlefield.",
+        "win": "Protection stops opponents from answering the winning turn."
+      }
+    }
+  ],
+  "steps": [
+    {
+      "name": "Get going",
+      "what": "Ramp on turns one and two and find five colours.",
+      "jobs": [
+        "land",
+        "ramp"
+      ]
+    },
+    {
+      "name": "Set up",
+      "what": "Play a Treasure maker or a multiplier, then Garth.",
+      "jobs": [
+        "treasure",
+        "multi",
+        "copy"
+      ]
+    },
+    {
+      "name": "Blink and refill",
+      "what": "Use a name, blink Garth and use another. Draw into the pieces you lack.",
+      "jobs": [
+        "blink",
+        "draw"
+      ]
+    },
+    {
+      "name": "Win",
+      "what": "Finish with a combo, a drain, combat or an upkeep win.",
+      "jobs": [
+        "payoff",
+        "win"
+      ]
+    },
+    {
+      "name": "Along the way",
+      "what": "Find the missing piece, clear what stops you and protect the big turn.",
+      "jobs": [
+        "tutor",
+        "removal",
+        "protect"
+      ],
+      "side": true
+    }
+  ],
+  "cards": [
+    {
+      "name": "Arcane Sanctum",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "This land enters tapped.\n{T}: Add {W}, {U}, or {B}.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "White, blue or black from one land.",
+      "partners": [
+        "Deadeye Navigator",
+        "Night's Whisper"
+      ],
+      "bad": "It always enters tapped.",
+      "without": "One fewer source of white, blue and black."
+    },
+    {
+      "name": "Arcane Signet",
+      "qty": 1,
+      "cost": "{2}",
+      "mv": 2,
+      "type": "Artifact",
+      "text": "{T}: Add one mana of any color in your commander's color identity.",
+      "job": "ramp",
+      "also": [],
+      "quiz": true,
+      "role": "Two-mana rock for any of Garth's colours.",
+      "partners": [
+        "Garth One-Eye",
+        "Forest"
+      ],
+      "bad": "Late in the game it only adds one mana.",
+      "without": "One fewer turn-two play that fixes your colours."
+    },
+    {
+      "name": "Beast Within",
+      "qty": 1,
+      "cost": "{2}{G}",
+      "mv": 3,
+      "type": "Instant",
+      "text": "Destroy target permanent. Its controller creates a 3/3 green Beast creature token.",
+      "job": "removal",
+      "also": [],
+      "quiz": true,
+      "role": "Destroys any permanent at instant speed, enchantments and lands included.",
+      "partners": [
+        "Eternal Witness",
+        "Garth One-Eye"
+      ],
+      "bad": "The permanent's controller gets a 3/3 Beast.",
+      "without": "One fewer answer to artifact hate."
+    },
+    {
+      "name": "Big Score",
+      "qty": 1,
+      "cost": "{3}{R}",
+      "mv": 4,
+      "type": "Instant",
+      "text": "As an additional cost to cast this spell, discard a card.\nDraw two cards and create two Treasure tokens. (They're artifacts with \"{T}, Sacrifice this token: Add one mana of any color.\")",
+      "job": "treasure",
+      "also": [
+        "draw"
+      ],
+      "quiz": true,
+      "role": "An instant that draws two cards and makes two Treasures.",
+      "partners": [
+        "Storm-Kiln Artist",
+        "Doubling Season",
+        "Hellkite Tyrant"
+      ],
+      "bad": "You must discard a card to cast it.",
+      "without": "One fewer way to make Treasures at the end of an opponent's turn."
+    },
+    {
+      "name": "Birds of Paradise",
+      "qty": 1,
+      "cost": "{G}",
+      "mv": 1,
+      "type": "Creature — Bird",
+      "text": "Flying\n{T}: Add one mana of any color.",
+      "job": "ramp",
+      "also": [],
+      "quiz": true,
+      "role": "A one-mana creature that makes any colour.",
+      "partners": [
+        "Forest",
+        "Garth One-Eye"
+      ],
+      "bad": "It dies to every sweeper, your own included.",
+      "without": "Fewer turn-one plays, and Garth is a turn slower."
+    },
+    {
+      "name": "Black Market Connections",
+      "qty": 1,
+      "cost": "{2}{B}",
+      "mv": 3,
+      "type": "Enchantment",
+      "text": "At the beginning of your first main phase, choose one or more —\n• Sell Contraband — Create a Treasure token. You lose 1 life.\n• Buy Information — Draw a card. You lose 2 life.\n• Hire a Mercenary — Create a 3/2 colorless Shapeshifter creature token with changeling. You lose 3 life. (It is every creature type.)",
+      "job": "treasure",
+      "also": [
+        "draw"
+      ],
+      "quiz": true,
+      "role": "Every turn: a Treasure, a card and a body, for as much life as you choose.",
+      "partners": [
+        "Garth One-Eye",
+        "Mirkwood Bats",
+        "Doubling Season"
+      ],
+      "bad": "All three modes cost 6 life a turn.",
+      "without": "You lose steady value that needs no attack."
+    },
+    {
+      "name": "Blasphemous Act",
+      "qty": 1,
+      "cost": "{8}{R}",
+      "mv": 9,
+      "type": "Sorcery",
+      "text": "This spell costs {1} less to cast for each creature on the battlefield.\nBlasphemous Act deals 13 damage to each creature.",
+      "job": "removal",
+      "also": [],
+      "quiz": true,
+      "role": "Clears the creatures for as little as one mana.",
+      "partners": [
+        "Pitiless Plunderer",
+        "Marionette Apprentice"
+      ],
+      "bad": "It kills your own creatures too, unless they are very big.",
+      "without": "You lose the cheap reset against wide boards."
+    },
+    {
+      "name": "Blood Crypt",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land — Swamp Mountain",
+      "text": "({T}: Add {B} or {R}.)\nAs this land enters, you may pay 2 life. If you don't, it enters tapped.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Black or red, untapped for 2 life.",
+      "partners": [
+        "Farseek",
+        "Snuff Out"
+      ],
+      "bad": "No green for your early ramp.",
+      "without": "Farseek loses a target for black and red."
+    },
+    {
+      "name": "Bloom Tender",
+      "qty": 1,
+      "cost": "{1}{G}",
+      "mv": 2,
+      "type": "Creature — Elf Druid",
+      "text": "Vivid — {T}: For each color among permanents you control, add one mana of that color.",
+      "job": "ramp",
+      "also": [],
+      "quiz": true,
+      "role": "Taps for one mana of each colour among your permanents: all five with Garth out.",
+      "partners": [
+        "Garth One-Eye",
+        "Deadeye Navigator"
+      ],
+      "bad": "With only green permanents out it makes one {G}.",
+      "without": "One fewer turn-two ramp creature."
+    },
+    {
+      "name": "Breeches, Brazen Plunderer",
+      "qty": 1,
+      "cost": "{3}{R}",
+      "mv": 4,
+      "type": "Legendary Creature — Goblin Pirate",
+      "text": "Menace\nWhenever one or more Pirates you control deal damage to your opponents, exile the top card of each of those opponents' libraries. You may play those cards this turn, and you may spend mana as though it were mana of any color to cast those spells.\nPartner (You can have two commanders if both have partner.)",
+      "job": "draw",
+      "also": [
+        "win"
+      ],
+      "quiz": true,
+      "role": "When your Pirates deal damage, you may play the top card of each damaged opponent's library this turn.",
+      "partners": [
+        "Ragavan, Nimble Pilferer",
+        "Captain Lannery Storm",
+        "Pitiless Plunderer"
+      ],
+      "bad": "It costs four and needs Pirates that connect. Kiki-Jiki cannot copy it, and a blink adds nothing.",
+      "without": "Your Pirates give less value when they hit."
+    },
+    {
+      "name": "Captain Lannery Storm",
+      "qty": 1,
+      "cost": "{2}{R}",
+      "mv": 3,
+      "type": "Legendary Creature — Human Pirate",
+      "text": "Haste\nWhenever Captain Lannery Storm attacks, create a Treasure token. (It's an artifact with \"{T}, Sacrifice this token: Add one mana of any color.\")\nWhenever you sacrifice a Treasure, Captain Lannery Storm gets +1/+0 until end of turn.",
+      "job": "treasure",
+      "also": [],
+      "quiz": true,
+      "role": "A hasty attacker that makes a Treasure on every attack.",
+      "partners": [
+        "Doubling Season",
+        "Lightning Greaves",
+        "Hellkite Tyrant"
+      ],
+      "bad": "She must attack to make anything, and she is only a 2/2.",
+      "without": "One fewer three-mana play that makes a Treasure at once."
+    },
+    {
+      "name": "Caves of Koilos",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "{T}: Add {C}.\n{T}: Add {W} or {B}. This land deals 1 damage to you.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Untapped white or black, for 1 damage.",
+      "partners": [
+        "Garth One-Eye",
+        "Night's Whisper"
+      ],
+      "bad": "Coloured mana costs you 1 life each time.",
+      "without": "One fewer untapped white source."
+    },
+    {
+      "name": "Chaos Warp",
+      "qty": 1,
+      "cost": "{2}{R}",
+      "mv": 3,
+      "type": "Instant",
+      "text": "The owner of target permanent shuffles it into their library, then reveals the top card of their library. If it's a permanent card, they put it onto the battlefield.",
+      "job": "removal",
+      "also": [],
+      "quiz": true,
+      "role": "Removes any permanent at instant speed by shuffling it away.",
+      "partners": [
+        "Eternal Witness",
+        "Hexing Squelcher"
+      ],
+      "bad": "Its owner may get another permanent from the top of the library.",
+      "without": "One fewer answer to an indestructible permanent."
+    },
+    {
+      "name": "Chromatic Lantern",
+      "qty": 1,
+      "cost": "{3}",
+      "mv": 3,
+      "type": "Artifact",
+      "text": "Lands you control have \"{T}: Add one mana of any color.\"\n{T}: Add one mana of any color.",
+      "job": "ramp",
+      "also": [],
+      "quiz": true,
+      "role": "A rock that lets every land make any colour.",
+      "partners": [
+        "Garth One-Eye",
+        "Kiki-Jiki, Mirror Breaker"
+      ],
+      "bad": "At three mana it is your slowest rock.",
+      "without": "{R}{R}{R} for Kiki-Jiki gets harder."
+    },
+    {
+      "name": "Cinder Glade",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land — Mountain Forest",
+      "text": "({T}: Add {R} or {G}.)\nThis land enters tapped unless you control two or more basic lands.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Red or green, and Nature's Lore and Farseek can both find it.",
+      "partners": [
+        "Nature's Lore",
+        "Farseek"
+      ],
+      "bad": "With only six basics it usually enters tapped.",
+      "without": "One fewer dual your ramp spells can find."
+    },
+    {
+      "name": "City of Brass",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "Whenever this land becomes tapped, it deals 1 damage to you.\n{T}: Add one mana of any color.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Untapped, any colour.",
+      "partners": [
+        "Garth One-Eye",
+        "Command Tower"
+      ],
+      "bad": "It deals 1 damage to you each time it is tapped.",
+      "without": "One fewer land that makes any of Garth's colours."
+    },
+    {
+      "name": "Command Tower",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "{T}: Add one mana of any color in your commander's color identity.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Untapped, any of your five colours.",
+      "partners": [
+        "Garth One-Eye",
+        "Chromatic Lantern"
+      ],
+      "bad": "No search spell of yours can find it except a tutor for any card.",
+      "without": "Your colours get less reliable."
+    },
+    {
+      "name": "Conjurer's Closet",
+      "qty": 1,
+      "cost": "{5}",
+      "mv": 5,
+      "type": "Artifact",
+      "text": "At the beginning of your end step, you may exile target creature you control, then return that card to the battlefield under your control.",
+      "job": "blink",
+      "also": [],
+      "quiz": true,
+      "role": "At your end step, blinks a creature you control, so Garth's names open again.",
+      "partners": [
+        "Garth One-Eye",
+        "Eternal Witness",
+        "Zealous Conscripts"
+      ],
+      "bad": "It costs five mana and targets, so not while Garth wears the Greaves.",
+      "without": "Garth resets less often."
+    },
+    {
+      "name": "Conqueror's Flail",
+      "qty": 1,
+      "cost": "{2}",
+      "mv": 2,
+      "type": "Artifact — Equipment",
+      "text": "Equipped creature gets +1/+1 for each color among permanents you control.\nAs long as this Equipment is attached to a creature, your opponents can't cast spells during your turn.\nEquip {2}",
+      "job": "protect",
+      "also": [],
+      "quiz": true,
+      "role": "While it is on a creature, opponents cannot cast spells on your turn. On Garth it adds +5/+5.",
+      "partners": [
+        "Garth One-Eye",
+        "Kiki-Jiki, Mirror Breaker"
+      ],
+      "bad": "It costs {2} to cast and {2} to equip, and it needs a creature.",
+      "without": "Big turns are open to counterspells and removal."
+    },
+    {
+      "name": "Cultivate",
+      "qty": 1,
+      "cost": "{2}{G}",
+      "mv": 3,
+      "type": "Sorcery",
+      "text": "Search your library for up to two basic land cards, reveal those cards, put one onto the battlefield tapped and the other into your hand, then shuffle.",
+      "job": "ramp",
+      "also": [],
+      "quiz": true,
+      "role": "One basic onto the battlefield and one into your hand.",
+      "partners": [
+        "Tireless Tracker",
+        "Forest"
+      ],
+      "bad": "Three mana, and the land enters tapped.",
+      "without": "Fewer land drops and worse colours."
+    },
+    {
+      "name": "Deadeye Navigator",
+      "qty": 1,
+      "cost": "{4}{U}{U}",
+      "mv": 6,
+      "type": "Creature — Spirit",
+      "text": "Soulbond (You may pair this creature with another unpaired creature when either enters. They remain paired for as long as you control both of them.)\nAs long as Deadeye Navigator is paired with another creature, each of those creatures has \"{1}{U}: Exile this creature, then return it to the battlefield under your control.\"",
+      "job": "blink",
+      "also": [
+        "win"
+      ],
+      "quiz": true,
+      "role": "Pairs with a creature: for {1}{U} either one leaves and returns.",
+      "partners": [
+        "Garth One-Eye",
+        "Lightning Greaves",
+        "Mulldrifter"
+      ],
+      "bad": "It costs six mana and does nothing alone.",
+      "without": "The three-card combo is gone."
+    },
+    {
+      "name": "Deadly Dispute",
+      "qty": 1,
+      "cost": "{1}{B}",
+      "mv": 2,
+      "type": "Instant",
+      "text": "As an additional cost to cast this spell, sacrifice an artifact or creature.\nDraw two cards and create a Treasure token. (It's an artifact with \"{T}, Sacrifice this token: Add one mana of any color.\")",
+      "job": "draw",
+      "also": [
+        "treasure"
+      ],
+      "quiz": true,
+      "role": "Sacrifice an artifact or creature for two cards and a Treasure.",
+      "partners": [
+        "Mirkwood Bats",
+        "Pitiless Plunderer",
+        "Marionette Apprentice"
+      ],
+      "bad": "With nothing spare to sacrifice you cannot cast it.",
+      "without": "One fewer cheap instant that sacrifices, draws and makes a Treasure."
+    },
+    {
+      "name": "Demonic Tutor",
+      "qty": 1,
+      "cost": "{1}{B}",
+      "mv": 2,
+      "type": "Sorcery",
+      "text": "Search your library for a card, put that card into your hand, then shuffle.",
+      "job": "tutor",
+      "also": [],
+      "quiz": true,
+      "role": "Finds any card for two mana.",
+      "partners": [
+        "Deadeye Navigator",
+        "Kiki-Jiki, Mirror Breaker",
+        "Lightning Greaves"
+      ],
+      "bad": "It is a sorcery and uses two mana of your turn.",
+      "without": "The combo and the finishers are harder to find."
+    },
+    {
+      "name": "Doubling Season",
+      "qty": 1,
+      "cost": "{4}{G}",
+      "mv": 5,
+      "type": "Enchantment",
+      "text": "If an effect would create one or more tokens under your control, it creates twice that many of those tokens instead.\nIf an effect would put one or more counters on a permanent you control, it puts twice that many of those counters on that permanent instead.",
+      "job": "multi",
+      "also": [
+        "payoff"
+      ],
+      "quiz": true,
+      "role": "Doubles the tokens you create and the counters you put on your permanents.",
+      "partners": [
+        "Peregrin Took",
+        "Big Score",
+        "Mirkwood Bats"
+      ],
+      "bad": "Five mana that does nothing by itself, and it does not double a Black Lotus or Shivan Dragon copy.",
+      "without": "The big turns are half the size."
+    },
+    {
+      "name": "Dragonskull Summit",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "This land enters tapped unless you control a Swamp or a Mountain.\n{T}: Add {B} or {R}.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Black or red, untapped next to a Swamp or Mountain.",
+      "partners": [
+        "Swamp",
+        "Mountain"
+      ],
+      "bad": "On turn one it enters tapped.",
+      "without": "One fewer black and red source."
+    },
+    {
+      "name": "Eternal Witness",
+      "qty": 1,
+      "cost": "{1}{G}{G}",
+      "mv": 3,
+      "type": "Creature — Human Shaman",
+      "text": "When this creature enters, you may return target card from your graveyard to your hand.",
+      "job": "draw",
+      "also": [],
+      "quiz": true,
+      "role": "Returns any card from your graveyard to your hand.",
+      "partners": [
+        "Deadeye Navigator",
+        "Kiki-Jiki, Mirror Breaker",
+        "Restoration Angel"
+      ],
+      "bad": "Early, with an empty graveyard, it is only a 2/1.",
+      "without": "A used tutor or a lost combo piece stays gone."
+    },
+    {
+      "name": "Exotic Orchard",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "{T}: Add one mana of any color that a land an opponent controls could produce.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Makes colours your opponents' lands can make.",
+      "partners": [
+        "Fellwar Stone",
+        "Command Tower"
+      ],
+      "bad": "Its colours depend on your opponents.",
+      "without": "One fewer land that can make all your colours."
+    },
+    {
+      "name": "Farseek",
+      "qty": 1,
+      "cost": "{1}{G}",
+      "mv": 2,
+      "type": "Sorcery",
+      "text": "Search your library for a Plains, Island, Swamp, or Mountain card, put it onto the battlefield tapped, then shuffle.",
+      "job": "ramp",
+      "also": [],
+      "quiz": true,
+      "role": "Two mana for a land: a basic Plains, Island, Swamp or Mountain, or a dual with one of those types.",
+      "partners": [
+        "Blood Crypt",
+        "Watery Grave"
+      ],
+      "bad": "It cannot find a basic Forest, and the land enters tapped.",
+      "without": "One fewer turn-two ramp spell that fixes colours."
+    },
+    {
+      "name": "Fellwar Stone",
+      "qty": 1,
+      "cost": "{2}",
+      "mv": 2,
+      "type": "Artifact",
+      "text": "{T}: Add one mana of any color that a land an opponent controls could produce.",
+      "job": "ramp",
+      "also": [],
+      "quiz": true,
+      "role": "A two-mana rock for colours your opponents' lands can make.",
+      "partners": [
+        "Command Tower",
+        "Sol Ring"
+      ],
+      "bad": "Its colours depend on your opponents' lands.",
+      "without": "One fewer turn-two rock."
+    },
+    {
+      "name": "Forest",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Basic Land — Forest",
+      "text": "({T}: Add {G}.)",
+      "job": "land",
+      "also": [],
+      "quiz": false,
+      "role": "The basic green source for the early ramp.",
+      "partners": [
+        "Birds of Paradise",
+        "Nature's Lore"
+      ],
+      "bad": "It makes only green.",
+      "without": "The turn-one and turn-two ramp fails more often."
+    },
+    {
+      "name": "Fortified Village",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "As this land enters, you may reveal a Forest or Plains card from your hand. If you don't, this land enters tapped.\n{T}: Add {G} or {W}.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Green or white, untapped if you show a Forest or Plains card.",
+      "partners": [
+        "Forest",
+        "Plains"
+      ],
+      "bad": "Without such a card in hand it enters tapped.",
+      "without": "One fewer green and white source."
+    },
+    {
+      "name": "Frontier Bivouac",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "This land enters tapped.\n{T}: Add {G}, {U}, or {R}.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Green, blue or red from one land.",
+      "partners": [
+        "Kiki-Jiki, Mirror Breaker",
+        "Deadeye Navigator"
+      ],
+      "bad": "It always enters tapped.",
+      "without": "One fewer blue source."
+    },
+    {
+      "name": "Gamble",
+      "qty": 1,
+      "cost": "{R}",
+      "mv": 1,
+      "type": "Sorcery",
+      "text": "Search your library for a card, put that card into your hand, discard a card at random, then shuffle.",
+      "job": "tutor",
+      "also": [],
+      "quiz": true,
+      "role": "Finds any card for one mana, then you discard at random.",
+      "partners": [
+        "Eternal Witness",
+        "Kiki-Jiki, Mirror Breaker"
+      ],
+      "bad": "With a small hand you often discard the card you found.",
+      "without": "One fewer one-mana tutor."
+    },
+    {
+      "name": "Garth One-Eye",
+      "qty": 1,
+      "cost": "{W}{U}{B}{R}{G}",
+      "mv": 5,
+      "type": "Legendary Creature — Human Wizard",
+      "text": "{T}: Choose a card name that hasn't been chosen from among Disenchant, Braingeyser, Terror, Shivan Dragon, Regrowth, and Black Lotus. Create a copy of the card with the chosen name. You may cast the copy. (You still pay its costs.)",
+      "job": "copy",
+      "also": [
+        "win",
+        "ramp",
+        "removal",
+        "draw"
+      ],
+      "quiz": true,
+      "role": "Each tap makes a copy of one of six cards, each name once until he leaves and returns.",
+      "partners": [
+        "Deadeye Navigator",
+        "Lightning Greaves",
+        "Conjurer's Closet"
+      ],
+      "bad": "He costs all five colours, must tap, and the copies are not free except Black Lotus.",
+      "without": "There is no deck: the six copies are its engine."
+    },
+    {
+      "name": "Glacial Fortress",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "This land enters tapped unless you control a Plains or an Island.\n{T}: Add {W} or {U}.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "White or blue, untapped next to a Plains or Island.",
+      "partners": [
+        "Plains",
+        "Island"
+      ],
+      "bad": "On turn one it enters tapped.",
+      "without": "One fewer white and blue source."
+    },
+    {
+      "name": "Goblin Bombardment",
+      "qty": 1,
+      "cost": "{1}{R}",
+      "mv": 2,
+      "type": "Enchantment",
+      "text": "Sacrifice a creature: This enchantment deals 1 damage to any target.",
+      "job": "payoff",
+      "also": [
+        "win"
+      ],
+      "quiz": true,
+      "role": "Free sacrifice outlet: 1 damage to any target for each creature.",
+      "partners": [
+        "Pitiless Plunderer",
+        "Kiki-Jiki, Mirror Breaker",
+        "Marionette Apprentice"
+      ],
+      "bad": "It sacrifices creatures only, not Treasures.",
+      "without": "You lose the only free creature sacrifice outlet."
+    },
+    {
+      "name": "Goldspan Dragon",
+      "qty": 1,
+      "cost": "{3}{R}{R}",
+      "mv": 5,
+      "type": "Creature — Dragon",
+      "text": "Flying, haste\nWhenever this creature attacks or becomes the target of a spell, create a Treasure token.\nTreasures you control have \"{T}, Sacrifice this artifact: Add two mana of any one color.\"",
+      "job": "treasure",
+      "also": [
+        "win"
+      ],
+      "quiz": true,
+      "role": "Each Treasure makes two mana, and each attack makes another Treasure.",
+      "partners": [
+        "Kiki-Jiki, Mirror Breaker",
+        "Seize the Day",
+        "Doubling Season"
+      ],
+      "bad": "Five mana, and removal takes the extra mana away with it.",
+      "without": "Your Treasures make half as much mana on the big turn."
+    },
+    {
+      "name": "Guardian Project",
+      "qty": 1,
+      "cost": "{3}{G}",
+      "mv": 4,
+      "type": "Enchantment",
+      "text": "Whenever a nontoken creature you control enters, if it doesn't have the same name as another creature you control or a creature card in your graveyard, draw a card.",
+      "job": "draw",
+      "also": [],
+      "quiz": true,
+      "role": "Draws a card for each nontoken creature that enters, blinked ones included.",
+      "partners": [
+        "Garth One-Eye",
+        "Deadeye Navigator",
+        "Conjurer's Closet"
+      ],
+      "bad": "The draw is not optional, so a long loop can empty your library.",
+      "without": "Blinks and creatures stop giving you cards."
+    },
+    {
+      "name": "Hellkite Tyrant",
+      "qty": 1,
+      "cost": "{4}{R}{R}",
+      "mv": 6,
+      "type": "Creature — Dragon",
+      "text": "Flying, trample\nWhenever this creature deals combat damage to a player, gain control of all artifacts that player controls.\nAt the beginning of your upkeep, if you control twenty or more artifacts, you win the game.",
+      "job": "win",
+      "also": [],
+      "quiz": true,
+      "role": "Takes all artifacts of a player it hits, and wins at your upkeep with twenty artifacts.",
+      "partners": [
+        "Peregrin Took",
+        "Big Score",
+        "Sneak Attack"
+      ],
+      "bad": "The win is checked only at your upkeep, so you must keep the artifacts.",
+      "without": "You lose your only upkeep win."
+    },
+    {
+      "name": "Heroic Intervention",
+      "qty": 1,
+      "cost": "{1}{G}",
+      "mv": 2,
+      "type": "Instant",
+      "text": "Permanents you control gain hexproof and indestructible until end of turn.",
+      "job": "protect",
+      "also": [],
+      "quiz": true,
+      "role": "Your permanents gain hexproof and indestructible for the turn.",
+      "partners": [
+        "Garth One-Eye",
+        "Doubling Season"
+      ],
+      "bad": "It does not stop -X/-X effects, exile sweepers or forced sacrifices.",
+      "without": "A destroy sweeper costs you the whole board."
+    },
+    {
+      "name": "Hexing Squelcher",
+      "qty": 1,
+      "cost": "{1}{R}",
+      "mv": 2,
+      "type": "Creature — Goblin Sorcerer",
+      "text": "This spell can't be countered.\nWard—Pay 2 life.\nSpells you control can't be countered.\nOther creatures you control have \"Ward—Pay 2 life.\"",
+      "job": "protect",
+      "also": [],
+      "quiz": true,
+      "role": "Your spells cannot be countered, and your other creatures get ward.",
+      "partners": [
+        "Kiki-Jiki, Mirror Breaker",
+        "Zealous Conscripts",
+        "Garth One-Eye"
+      ],
+      "bad": "It does not stop removal: the ward costs opponents only 2 life.",
+      "without": "Blue players can counter the winning spell."
+    },
+    {
+      "name": "Island",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Basic Land — Island",
+      "text": "({T}: Add {U}.)",
+      "job": "land",
+      "also": [],
+      "quiz": false,
+      "role": "The basic blue source.",
+      "partners": [
+        "Farseek",
+        "Deadeye Navigator"
+      ],
+      "bad": "It makes only blue.",
+      "without": "Farseek and Cultivate cannot fetch a blue basic."
+    },
+    {
+      "name": "Jungle Shrine",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "This land enters tapped.\n{T}: Add {R}, {G}, or {W}.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Red, green or white from one land.",
+      "partners": [
+        "Kiki-Jiki, Mirror Breaker",
+        "Restoration Angel"
+      ],
+      "bad": "It always enters tapped.",
+      "without": "One fewer white source."
+    },
+    {
+      "name": "Karplusan Forest",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "{T}: Add {C}.\n{T}: Add {R} or {G}. This land deals 1 damage to you.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Untapped red or green, for 1 damage.",
+      "partners": [
+        "Birds of Paradise",
+        "Ragavan, Nimble Pilferer"
+      ],
+      "bad": "Coloured mana costs you 1 life each time. It has no Forest type.",
+      "without": "One fewer untapped green source on turn one."
+    },
+    {
+      "name": "Kiki-Jiki, Mirror Breaker",
+      "qty": 1,
+      "cost": "{2}{R}{R}{R}",
+      "mv": 5,
+      "type": "Legendary Creature — Goblin Shaman",
+      "text": "Haste\n{T}: Create a token that's a copy of target nonlegendary creature you control, except it has haste. Sacrifice it at the beginning of the next end step.",
+      "job": "win",
+      "also": [],
+      "quiz": true,
+      "role": "Copies a nonlegendary creature each turn. With Zealous Conscripts or Restoration Angel he makes any number of copies.",
+      "partners": [
+        "Zealous Conscripts",
+        "Restoration Angel",
+        "Goldspan Dragon"
+      ],
+      "bad": "He cannot copy legendary creatures, and he costs {R}{R}{R}.",
+      "without": "Both two-card combos are gone."
+    },
+    {
+      "name": "Kura, the Boundless Sky",
+      "qty": 1,
+      "cost": "{3}{G}{G}",
+      "mv": 5,
+      "type": "Legendary Creature — Dragon Spirit",
+      "text": "Flying, deathtouch\nWhen Kura dies, choose one —\n• Search your library for up to three land cards, reveal them, put them into your hand, then shuffle.\n• Create an X/X green Spirit creature token, where X is the number of lands you control.",
+      "job": "win",
+      "also": [
+        "ramp"
+      ],
+      "quiz": true,
+      "role": "A 4/4 flier that finds three lands or leaves a big Spirit when it dies.",
+      "partners": [
+        "Sneak Attack",
+        "Goblin Bombardment",
+        "Toxic Deluge"
+      ],
+      "bad": "It pays you only when it dies, so exile effects waste it.",
+      "without": "Sneak Attack loses a very good target."
+    },
+    {
+      "name": "Lash of the Balrog",
+      "qty": 1,
+      "cost": "{B}",
+      "mv": 1,
+      "type": "Sorcery",
+      "text": "As an additional cost to cast this spell, sacrifice a creature or pay {4}.\nDestroy target creature.",
+      "job": "removal",
+      "also": [],
+      "quiz": true,
+      "role": "Destroys any creature for one mana if you also sacrifice a creature, or for five mana.",
+      "partners": [
+        "Eternal Witness",
+        "Pitiless Plunderer"
+      ],
+      "bad": "Without a creature to spare it costs five mana, and it is a sorcery.",
+      "without": "One fewer cheap answer to a creature."
+    },
+    {
+      "name": "Lightning Greaves",
+      "qty": 1,
+      "cost": "{2}",
+      "mv": 2,
+      "type": "Artifact — Equipment",
+      "text": "Equipped creature has haste and shroud. (It can't be the target of spells or abilities.)\nEquip {0}",
+      "job": "protect",
+      "also": [],
+      "quiz": true,
+      "role": "Haste and shroud for a creature, and it costs {0} to equip. It lets a blinked Garth tap at once.",
+      "partners": [
+        "Garth One-Eye",
+        "Deadeye Navigator"
+      ],
+      "bad": "Shroud stops your own targets too: Closet, Thassa, the Angel and Seize the Day.",
+      "without": "The Navigator loop is gone, and Garth waits a turn after each blink."
+    },
+    {
+      "name": "Llanowar Wastes",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "{T}: Add {C}.\n{T}: Add {B} or {G}. This land deals 1 damage to you.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Untapped black or green, for 1 damage.",
+      "partners": [
+        "Birds of Paradise",
+        "Vampiric Tutor"
+      ],
+      "bad": "Coloured mana costs you 1 life each time.",
+      "without": "One fewer untapped green source on turn one."
+    },
+    {
+      "name": "Lotus Petal",
+      "qty": 1,
+      "cost": "{0}",
+      "mv": 0,
+      "type": "Artifact",
+      "text": "{T}, Sacrifice this artifact: Add one mana of any color.",
+      "job": "ramp",
+      "also": [],
+      "quiz": true,
+      "role": "A free mana of any colour, once.",
+      "partners": [
+        "Garth One-Eye",
+        "Marionette Apprentice"
+      ],
+      "bad": "It works once.",
+      "without": "One fewer fast source of Garth's colours."
+    },
+    {
+      "name": "Luxury Suite",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "This land enters tapped unless you have two or more opponents.\n{T}: Add {B} or {R}.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Untapped black or red while you have two or more opponents.",
+      "partners": [
+        "Terminate",
+        "Blood Crypt"
+      ],
+      "bad": "Against one last opponent it enters tapped, and it makes no green.",
+      "without": "One fewer untapped black and red source."
+    },
+    {
+      "name": "Mana Confluence",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "{T}, Pay 1 life: Add one mana of any color.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Untapped, any colour, for 1 life.",
+      "partners": [
+        "Garth One-Eye",
+        "Command Tower"
+      ],
+      "bad": "Every use costs 1 life.",
+      "without": "One fewer land that makes any of Garth's colours."
+    },
+    {
+      "name": "Mana Crypt",
+      "qty": 1,
+      "cost": "{0}",
+      "mv": 0,
+      "type": "Artifact",
+      "text": "At the beginning of your upkeep, flip a coin. If you lose the flip, this artifact deals 3 damage to you.\n{T}: Add {C}{C}.",
+      "job": "ramp",
+      "also": [],
+      "quiz": true,
+      "role": "Two free mana every turn from turn one.",
+      "partners": [
+        "Garth One-Eye",
+        "Yawgmoth's Bargain"
+      ],
+      "bad": "A lost coin flip at your upkeep costs 3 life.",
+      "without": "Fewer turn-three Garths."
+    },
+    {
+      "name": "Marionette Apprentice",
+      "qty": 1,
+      "cost": "{1}{B}",
+      "mv": 2,
+      "type": "Creature — Human Artificer",
+      "text": "Fabricate 1 (When this creature enters, put a +1/+1 counter on it or create a 1/1 colorless Servo artifact creature token.)\nWhenever another creature or artifact you control is put into a graveyard from the battlefield, each opponent loses 1 life.",
+      "job": "payoff",
+      "also": [
+        "win"
+      ],
+      "quiz": true,
+      "role": "Drains each opponent for 1 when another creature or artifact of yours goes from the battlefield to the graveyard.",
+      "partners": [
+        "Pitiless Plunderer",
+        "Deadly Dispute",
+        "Mirkwood Bats"
+      ],
+      "bad": "It gains you no life, and its own death drains nothing.",
+      "without": "You lose a two-mana drain that your Treasures set off."
+    },
+    {
+      "name": "Mirkwood Bats",
+      "qty": 1,
+      "cost": "{3}{B}",
+      "mv": 4,
+      "type": "Creature — Bat",
+      "text": "Flying\nWhenever you create or sacrifice a token, each opponent loses 1 life.",
+      "job": "payoff",
+      "also": [
+        "win"
+      ],
+      "quiz": true,
+      "role": "Each opponent loses 1 life for each token you create and each token you sacrifice.",
+      "partners": [
+        "Doubling Season",
+        "Peregrin Took",
+        "Deadly Dispute"
+      ],
+      "bad": "Only tokens count: a sacrificed land or creature card does nothing.",
+      "without": "You lose the drain that also fires when you make a token."
+    },
+    {
+      "name": "Mountain",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Basic Land — Mountain",
+      "text": "({T}: Add {R}.)",
+      "job": "land",
+      "also": [],
+      "quiz": false,
+      "role": "The basic red source.",
+      "partners": [
+        "Ragavan, Nimble Pilferer",
+        "Kiki-Jiki, Mirror Breaker"
+      ],
+      "bad": "It makes only red.",
+      "without": "Your ramp cannot fetch a red basic."
+    },
+    {
+      "name": "Mulldrifter",
+      "qty": 1,
+      "cost": "{4}{U}",
+      "mv": 5,
+      "type": "Creature — Elemental",
+      "text": "Flying\nWhen this creature enters, draw two cards.\nEvoke {2}{U} (You may cast this spell for its evoke cost. If you do, it's sacrificed when it enters.)",
+      "job": "draw",
+      "also": [],
+      "quiz": true,
+      "role": "Draws two cards when it enters, and can be evoked for {2}{U}.",
+      "partners": [
+        "Deadeye Navigator",
+        "Conjurer's Closet",
+        "Kiki-Jiki, Mirror Breaker"
+      ],
+      "bad": "Evoked, it is sacrificed as it enters and leaves no body.",
+      "without": "You lose a source of two cards that every blink repeats."
+    },
+    {
+      "name": "Mystic Monastery",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "This land enters tapped.\n{T}: Add {U}, {R}, or {W}.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Blue, red or white from one land.",
+      "partners": [
+        "Deadeye Navigator",
+        "Restoration Angel"
+      ],
+      "bad": "It enters tapped and makes no green.",
+      "without": "One fewer white and blue source."
+    },
+    {
+      "name": "Nadier's Nightblade",
+      "qty": 1,
+      "cost": "{2}{B}",
+      "mv": 3,
+      "type": "Creature — Elf Warrior",
+      "text": "Whenever a token you control leaves the battlefield, each opponent loses 1 life and you gain 1 life.",
+      "job": "payoff",
+      "also": [
+        "win"
+      ],
+      "quiz": true,
+      "role": "Each time a token of yours leaves the battlefield, each opponent loses 1 life and you gain 1.",
+      "partners": [
+        "Doubling Season",
+        "Mirkwood Bats",
+        "Big Score"
+      ],
+      "bad": "Only tokens count: a sacrificed land or creature card does nothing.",
+      "without": "You lose a drain that also keeps your life total up."
+    },
+    {
+      "name": "Nature's Lore",
+      "qty": 1,
+      "cost": "{1}{G}",
+      "mv": 2,
+      "type": "Sorcery",
+      "text": "Search your library for a Forest card, put that card onto the battlefield, then shuffle.",
+      "job": "ramp",
+      "also": [],
+      "quiz": true,
+      "role": "Two mana for an untapped Forest, or a dual with the Forest type.",
+      "partners": [
+        "Overgrown Tomb",
+        "Stomping Ground",
+        "Cinder Glade"
+      ],
+      "bad": "It finds only cards with the Forest type.",
+      "without": "One fewer turn-two ramp spell."
+    },
+    {
+      "name": "Night's Whisper",
+      "qty": 1,
+      "cost": "{1}{B}",
+      "mv": 2,
+      "type": "Sorcery",
+      "text": "You draw two cards and lose 2 life.",
+      "job": "draw",
+      "also": [],
+      "quiz": true,
+      "role": "Two cards for two mana and 2 life.",
+      "partners": [
+        "Swamp",
+        "Mana Crypt"
+      ],
+      "bad": "It is a sorcery and does nothing else.",
+      "without": "Fewer early cards."
+    },
+    {
+      "name": "Overgrown Tomb",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land — Swamp Forest",
+      "text": "({T}: Add {B} or {G}.)\nAs this land enters, you may pay 2 life. If you don't, it enters tapped.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Black or green, and Nature's Lore, Farseek and Wood Elves all find it.",
+      "partners": [
+        "Nature's Lore",
+        "Farseek",
+        "Wood Elves"
+      ],
+      "bad": "Untapped it costs 2 life.",
+      "without": "Your ramp has a harder time finding black."
+    },
+    {
+      "name": "Path of Ancestry",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "This land enters tapped.\n{T}: Add one mana of any color in your commander's color identity. When that mana is spent to cast a creature spell that shares a creature type with your commander, scry 1. (Look at the top card of your library. You may put that card on the bottom.)",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Any of Garth's colours, with a scry for creatures that share a type with him.",
+      "partners": [
+        "Garth One-Eye",
+        "Eternal Witness"
+      ],
+      "bad": "It always enters tapped.",
+      "without": "One fewer land that makes any colour."
+    },
+    {
+      "name": "Peregrin Took",
+      "qty": 1,
+      "cost": "{2}{G}",
+      "mv": 3,
+      "type": "Legendary Creature — Halfling Citizen",
+      "text": "If one or more tokens would be created under your control, those tokens plus an additional Food token are created instead. (It's an artifact with \"{2}, {T}, Sacrifice this token: You gain 3 life.\")\nSacrifice three Foods: Draw a card.",
+      "job": "multi",
+      "also": [
+        "draw"
+      ],
+      "quiz": true,
+      "role": "Each time you make tokens, you get one extra Food. Sacrifice three Foods to draw a card.",
+      "partners": [
+        "Doubling Season",
+        "Mirkwood Bats",
+        "Hellkite Tyrant"
+      ],
+      "bad": "One Food each time you make tokens, not one for each token.",
+      "without": "Fewer tokens for your drains and for Hellkite Tyrant."
+    },
+    {
+      "name": "Pitiless Plunderer",
+      "qty": 1,
+      "cost": "{3}{B}",
+      "mv": 4,
+      "type": "Creature — Human Pirate",
+      "text": "Whenever another creature you control dies, create a Treasure token. (It's an artifact with \"{T}, Sacrifice this token: Add one mana of any color.\")",
+      "job": "treasure",
+      "also": [],
+      "quiz": true,
+      "role": "Makes a Treasure each time another creature of yours dies.",
+      "partners": [
+        "Goblin Bombardment",
+        "Marionette Apprentice",
+        "Kiki-Jiki, Mirror Breaker"
+      ],
+      "bad": "Without creatures to sacrifice he does nothing.",
+      "without": "Sacrificing creatures no longer pays you back."
+    },
+    {
+      "name": "Plains",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Basic Land — Plains",
+      "text": "({T}: Add {W}.)",
+      "job": "land",
+      "also": [],
+      "quiz": false,
+      "role": "The basic white source.",
+      "partners": [
+        "Farseek",
+        "Fortified Village"
+      ],
+      "bad": "It makes only white.",
+      "without": "Farseek and Cultivate cannot fetch a white basic."
+    },
+    {
+      "name": "Professional Face-Breaker",
+      "qty": 1,
+      "cost": "{2}{R}",
+      "mv": 3,
+      "type": "Creature — Human Warrior",
+      "text": "Menace\nWhenever one or more creatures you control deal combat damage to a player, create a Treasure token.\nSacrifice a Treasure: Exile the top card of your library. You may play that card this turn.",
+      "job": "treasure",
+      "also": [
+        "draw"
+      ],
+      "quiz": true,
+      "role": "Combat damage makes a Treasure, and each Treasure can buy a card from the top of your library.",
+      "partners": [
+        "Ragavan, Nimble Pilferer",
+        "Mirkwood Bats",
+        "Kiki-Jiki, Mirror Breaker"
+      ],
+      "bad": "The exiled card can be played this turn only.",
+      "without": "You lose an outlet that sacrifices Treasures without spending mana."
+    },
+    {
+      "name": "Ragavan, Nimble Pilferer",
+      "qty": 1,
+      "cost": "{R}",
+      "mv": 1,
+      "type": "Legendary Creature — Monkey Pirate",
+      "text": "Whenever Ragavan deals combat damage to a player, create a Treasure token and exile the top card of that player's library. Until end of turn, you may cast that card.\nDash {1}{R} (You may cast this spell for its dash cost. If you do, it gains haste, and it's returned from the battlefield to its owner's hand at the beginning of the next end step.)",
+      "job": "treasure",
+      "also": [],
+      "quiz": true,
+      "role": "A one-mana creature that makes a Treasure and takes a card when it connects.",
+      "partners": [
+        "Professional Face-Breaker",
+        "Lightning Greaves",
+        "Doubling Season"
+      ],
+      "bad": "Later in the game a 2/1 rarely connects.",
+      "without": "You lose the best turn-one Treasure maker."
+    },
+    {
+      "name": "Restoration Angel",
+      "qty": 1,
+      "cost": "{3}{W}",
+      "mv": 4,
+      "type": "Creature — Angel",
+      "text": "Flash\nFlying\nWhen this creature enters, you may exile target non-Angel creature you control, then return that card to the battlefield under your control.",
+      "job": "blink",
+      "also": [
+        "protect",
+        "win"
+      ],
+      "quiz": true,
+      "role": "A flash flier that blinks a non-Angel creature: it saves Garth and resets him.",
+      "partners": [
+        "Garth One-Eye",
+        "Kiki-Jiki, Mirror Breaker",
+        "Eternal Witness"
+      ],
+      "bad": "It cannot blink an Angel, and it targets, so not through the Greaves' shroud.",
+      "without": "You lose a save for Garth and one of Kiki-Jiki's two partners."
+    },
+    {
+      "name": "Riveteers Overlook",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "When this land enters, sacrifice it. When you do, search your library for a basic Swamp, Mountain, or Forest card, put it onto the battlefield tapped, then shuffle and you gain 1 life.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Sacrifices itself for a basic Swamp, Mountain or Forest, and you gain 1 life.",
+      "partners": [
+        "Forest",
+        "Swamp"
+      ],
+      "bad": "The basic enters tapped, so it gives no mana the turn you play it.",
+      "without": "One fewer way to fetch green, black or red."
+    },
+    {
+      "name": "Rootbound Crag",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "This land enters tapped unless you control a Mountain or a Forest.\n{T}: Add {R} or {G}.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Red or green, untapped next to a Mountain or Forest.",
+      "partners": [
+        "Mountain",
+        "Forest"
+      ],
+      "bad": "On turn one it enters tapped.",
+      "without": "One fewer green source."
+    },
+    {
+      "name": "Sakashima the Impostor",
+      "qty": 1,
+      "cost": "{2}{U}{U}",
+      "mv": 4,
+      "type": "Legendary Creature — Human Rogue",
+      "text": "You may have Sakashima the Impostor enter as a copy of any creature on the battlefield, except its name is Sakashima the Impostor, it's legendary in addition to its other types, and it has \"{2}{U}{U}: Return Sakashima the Impostor to its owner's hand at the beginning of the next end step.\"",
+      "job": "copy",
+      "also": [],
+      "quiz": true,
+      "role": "Enters as a copy of any creature and keeps its own name: as Garth it has six more names.",
+      "partners": [
+        "Garth One-Eye",
+        "Kiki-Jiki, Mirror Breaker",
+        "Hellkite Tyrant"
+      ],
+      "bad": "With no good creature to copy it is a weak 3/1.",
+      "without": "You lose the second Garth."
+    },
+    {
+      "name": "Sakura-Tribe Elder",
+      "qty": 1,
+      "cost": "{1}{G}",
+      "mv": 2,
+      "type": "Creature — Snake Shaman",
+      "text": "Sacrifice this creature: Search your library for a basic land card, put that card onto the battlefield tapped, then shuffle.",
+      "job": "ramp",
+      "also": [],
+      "quiz": true,
+      "role": "Blocks, then sacrifices itself for a basic land.",
+      "partners": [
+        "Pitiless Plunderer",
+        "Tireless Tracker",
+        "Deadeye Navigator"
+      ],
+      "bad": "The land enters tapped.",
+      "without": "One fewer ramp card that also blocks."
+    },
+    {
+      "name": "Sandsteppe Citadel",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "This land enters tapped.\n{T}: Add {W}, {B}, or {G}.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "White, black or green from one land.",
+      "partners": [
+        "Garth One-Eye",
+        "Night's Whisper"
+      ],
+      "bad": "It always enters tapped.",
+      "without": "One fewer white source."
+    },
+    {
+      "name": "Seize the Day",
+      "qty": 1,
+      "cost": "{3}{R}",
+      "mv": 4,
+      "type": "Sorcery",
+      "text": "Untap target creature. After this main phase, there is an additional combat phase followed by an additional main phase.\nFlashback {2}{R} (You may cast this card from your graveyard for its flashback cost. Then exile it.)",
+      "job": "win",
+      "also": [],
+      "quiz": true,
+      "role": "Untaps a creature and gives another attack, twice with flashback. On Garth it is a second name.",
+      "partners": [
+        "Garth One-Eye",
+        "Goldspan Dragon",
+        "Ragavan, Nimble Pilferer"
+      ],
+      "bad": "With no good attacker it does nothing.",
+      "without": "You lose the second hit that finishes a player."
+    },
+    {
+      "name": "Smaug the Magnificent",
+      "qty": 1,
+      "cost": "{2}{R}{R}",
+      "mv": 4,
+      "type": "Legendary Creature — Dragon",
+      "text": "Flying, haste\nWhenever Smaug attacks, he deals damage equal to the number of Treasures you control to any target.\nAt the beginning of your upkeep, create a Treasure token.",
+      "job": "treasure",
+      "also": [
+        "win"
+      ],
+      "quiz": true,
+      "role": "A Treasure at each upkeep, and damage equal to your Treasures when he attacks.",
+      "partners": [
+        "Doubling Season",
+        "Goldspan Dragon",
+        "Seize the Day"
+      ],
+      "bad": "His damage counts the Treasures you still control, so spend them after the attack.",
+      "without": "One fewer hasty flier that makes Treasures."
+    },
+    {
+      "name": "Smoldering Marsh",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land — Swamp Mountain",
+      "text": "({T}: Add {B} or {R}.)\nThis land enters tapped unless you control two or more basic lands.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "A Swamp and a Mountain, untapped once you control two basics.",
+      "partners": [
+        "Farseek",
+        "Snuff Out"
+      ],
+      "bad": "It usually enters tapped, and it makes no green.",
+      "without": "Farseek loses a target, and Snuff Out is free less often."
+    },
+    {
+      "name": "Sneak Attack",
+      "qty": 1,
+      "cost": "{3}{R}",
+      "mv": 4,
+      "type": "Enchantment",
+      "text": "{R}: You may put a creature card from your hand onto the battlefield. That creature gains haste. Sacrifice the creature at the beginning of the next end step.",
+      "job": "win",
+      "also": [],
+      "quiz": true,
+      "role": "For {R}, puts a creature from your hand onto the battlefield with haste until the end step.",
+      "partners": [
+        "Kiki-Jiki, Mirror Breaker",
+        "Kura, the Boundless Sky",
+        "Zealous Conscripts"
+      ],
+      "bad": "You sacrifice the creature at the next end step.",
+      "without": "Your most expensive creatures cost full price again."
+    },
+    {
+      "name": "Snow-Covered Forest",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Basic Snow Land — Forest",
+      "text": "({T}: Add {G}.)",
+      "job": "land",
+      "also": [],
+      "quiz": false,
+      "role": "A second basic Forest with its own name, so Tainted Pact can pass both.",
+      "partners": [
+        "Nature's Lore",
+        "Wood Elves"
+      ],
+      "bad": "Farseek cannot fetch it: it is not a Plains, Island, Swamp or Mountain.",
+      "without": "One fewer basic for your ramp to fetch."
+    },
+    {
+      "name": "Snuff Out",
+      "qty": 1,
+      "cost": "{3}{B}",
+      "mv": 4,
+      "type": "Instant",
+      "text": "If you control a Swamp, you may pay 4 life rather than pay this spell's mana cost.\nDestroy target nonblack creature. It can't be regenerated.",
+      "job": "removal",
+      "also": [],
+      "quiz": true,
+      "role": "Destroys a nonblack creature for 4 life and no mana.",
+      "partners": [
+        "Swamp",
+        "Watery Grave"
+      ],
+      "bad": "It is free only while you control a Swamp, and it cannot hit black creatures.",
+      "without": "You lose removal you can cast while tapped out."
+    },
+    {
+      "name": "Sol Ring",
+      "qty": 1,
+      "cost": "{1}",
+      "mv": 1,
+      "type": "Artifact",
+      "text": "{T}: Add {C}{C}.",
+      "job": "ramp",
+      "also": [],
+      "quiz": true,
+      "role": "One mana for two mana every turn.",
+      "partners": [
+        "Garth One-Eye",
+        "Forest"
+      ],
+      "bad": "It makes no colours.",
+      "without": "Fewer fast starts."
+    },
+    {
+      "name": "Stomping Ground",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land — Mountain Forest",
+      "text": "({T}: Add {R} or {G}.)\nAs this land enters, you may pay 2 life. If you don't, it enters tapped.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Red or green, and Nature's Lore, Farseek and Wood Elves all find it.",
+      "partners": [
+        "Nature's Lore",
+        "Farseek",
+        "Wood Elves"
+      ],
+      "bad": "Untapped it costs 2 life.",
+      "without": "Your ramp has a harder time finding red."
+    },
+    {
+      "name": "Storm-Kiln Artist",
+      "qty": 1,
+      "cost": "{3}{R}",
+      "mv": 4,
+      "type": "Creature — Dwarf Shaman",
+      "text": "This creature gets +1/+0 for each artifact you control.\nMagecraft — Whenever you cast or copy an instant or sorcery spell, create a Treasure token. (It's an artifact with \"{T}, Sacrifice this token: Add one mana of any color.\")",
+      "job": "treasure",
+      "also": [],
+      "quiz": true,
+      "role": "Makes a Treasure for each instant or sorcery you cast or copy, Garth's four spell copies included.",
+      "partners": [
+        "Big Score",
+        "Seize the Day",
+        "Doubling Season"
+      ],
+      "bad": "Your creatures and rocks make nothing with it.",
+      "without": "Your ramp spells and removal stop making Treasures."
+    },
+    {
+      "name": "Sunlit Marsh",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land — Plains Swamp",
+      "text": "({T}: Add {W} or {B}.)\nThis land enters tapped.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "A Plains and a Swamp that Farseek can find.",
+      "partners": [
+        "Farseek",
+        "Snuff Out"
+      ],
+      "bad": "It always enters tapped.",
+      "without": "One fewer white source your ramp can find."
+    },
+    {
+      "name": "Sunpetal Grove",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "This land enters tapped unless you control a Forest or a Plains.\n{T}: Add {G} or {W}.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Green or white, untapped next to a Forest or Plains.",
+      "partners": [
+        "Forest",
+        "Plains"
+      ],
+      "bad": "On turn one it enters tapped.",
+      "without": "One fewer white source."
+    },
+    {
+      "name": "Swamp",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Basic Land — Swamp",
+      "text": "({T}: Add {B}.)",
+      "job": "land",
+      "also": [],
+      "quiz": false,
+      "role": "The basic black source, and it makes Snuff Out free.",
+      "partners": [
+        "Snuff Out",
+        "Demonic Tutor"
+      ],
+      "bad": "It makes only black.",
+      "without": "Snuff Out costs four mana more often."
+    },
+    {
+      "name": "Tainted Pact",
+      "qty": 1,
+      "cost": "{1}{B}",
+      "mv": 2,
+      "type": "Instant",
+      "text": "Exile the top card of your library. You may put that card into your hand unless it has the same name as another card exiled this way. Repeat this process until you put a card into your hand or you exile two cards with the same name, whichever comes first.",
+      "job": "tutor",
+      "also": [
+        "draw"
+      ],
+      "quiz": true,
+      "role": "An instant that digs through a library of all different names until you take a card.",
+      "partners": [
+        "Eternal Witness",
+        "Kiki-Jiki, Mirror Breaker"
+      ],
+      "bad": "Everything you pass is exiled, combo pieces included.",
+      "without": "One fewer instant that finds a key card."
+    },
+    {
+      "name": "Terminate",
+      "qty": 1,
+      "cost": "{B}{R}",
+      "mv": 2,
+      "type": "Instant",
+      "text": "Destroy target creature. It can't be regenerated.",
+      "job": "removal",
+      "also": [],
+      "quiz": true,
+      "role": "Destroys any creature for two mana, with no drawback.",
+      "partners": [
+        "Eternal Witness",
+        "Storm-Kiln Artist"
+      ],
+      "bad": "It hits only creatures.",
+      "without": "One fewer cheap answer to a creature."
+    },
+    {
+      "name": "Thassa, Deep-Dwelling",
+      "qty": 1,
+      "cost": "{3}{U}",
+      "mv": 4,
+      "type": "Legendary Enchantment Creature — God",
+      "text": "Indestructible\nAs long as your devotion to blue is less than five, Thassa isn't a creature.\nAt the beginning of your end step, exile up to one other target creature you control, then return that card to the battlefield under your control.\n{3}{U}: Tap another target creature.",
+      "job": "blink",
+      "also": [],
+      "quiz": true,
+      "role": "At your end step, blinks another creature, so Garth's names open again.",
+      "partners": [
+        "Garth One-Eye",
+        "Eternal Witness",
+        "Mulldrifter"
+      ],
+      "bad": "It is rarely a creature here, and it targets, so not while Garth wears the Greaves.",
+      "without": "Garth resets less often."
+    },
+    {
+      "name": "Tireless Tracker",
+      "qty": 1,
+      "cost": "{2}{G}",
+      "mv": 3,
+      "type": "Creature — Human Scout",
+      "text": "Landfall — Whenever a land you control enters, investigate. (Create a Clue token. It's an artifact with \"{2}, Sacrifice this token: Draw a card.\")\nWhenever you sacrifice a Clue, put a +1/+1 counter on this creature.",
+      "job": "draw",
+      "also": [],
+      "quiz": true,
+      "role": "Each land that enters makes a Clue. Pay {2} to crack it for a card, and the Tracker grows.",
+      "partners": [
+        "Cultivate",
+        "Sakura-Tribe Elder",
+        "Wood Elves"
+      ],
+      "bad": "Each card from a Clue costs {2}.",
+      "without": "Land drops and ramp spells stop giving you cards."
+    },
+    {
+      "name": "Toxic Deluge",
+      "qty": 1,
+      "cost": "{2}{B}",
+      "mv": 3,
+      "type": "Sorcery",
+      "text": "As an additional cost to cast this spell, pay X life.\nAll creatures get -X/-X until end of turn.",
+      "job": "removal",
+      "also": [],
+      "quiz": true,
+      "role": "For X life, all creatures get -X/-X, and you choose X.",
+      "partners": [
+        "Kura, the Boundless Sky",
+        "Garth One-Eye"
+      ],
+      "bad": "A large X costs a lot of life, and Garth shrinks too.",
+      "without": "You lose the sweeper that beats indestructible creatures."
+    },
+    {
+      "name": "Underground River",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "{T}: Add {C}.\n{T}: Add {U} or {B}. This land deals 1 damage to you.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Untapped blue or black, for 1 damage.",
+      "partners": [
+        "Deadeye Navigator",
+        "Demonic Tutor"
+      ],
+      "bad": "Coloured mana costs you 1 life each time.",
+      "without": "One fewer untapped blue source."
+    },
+    {
+      "name": "Vampiric Tutor",
+      "qty": 1,
+      "cost": "{B}",
+      "mv": 1,
+      "type": "Instant",
+      "text": "Search your library for a card, then shuffle and put that card on top. You lose 2 life.",
+      "job": "tutor",
+      "also": [],
+      "quiz": true,
+      "role": "Puts any card on top of your library at instant speed for one mana.",
+      "partners": [
+        "Deadeye Navigator",
+        "Kiki-Jiki, Mirror Breaker",
+        "Lightning Greaves"
+      ],
+      "bad": "You wait for a draw to get the card, and you lose 2 life.",
+      "without": "One fewer one-mana tutor."
+    },
+    {
+      "name": "Vernal Fen",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land — Swamp Forest",
+      "text": "({T}: Add {B} or {G}.)\nThis land enters tapped unless you control two or more basic lands.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "A Swamp and a Forest, untapped once you control two basics.",
+      "partners": [
+        "Nature's Lore",
+        "Farseek",
+        "Wood Elves"
+      ],
+      "bad": "With only six basics it usually enters tapped.",
+      "without": "One fewer black and green land that your ramp can find."
+    },
+    {
+      "name": "Watery Grave",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land — Island Swamp",
+      "text": "({T}: Add {U} or {B}.)\nAs this land enters, you may pay 2 life. If you don't, it enters tapped.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Blue or black, and Farseek finds it.",
+      "partners": [
+        "Farseek",
+        "Snuff Out"
+      ],
+      "bad": "Untapped it costs 2 life.",
+      "without": "Your ramp has a harder time finding blue."
+    },
+    {
+      "name": "Wood Elves",
+      "qty": 1,
+      "cost": "{2}{G}",
+      "mv": 3,
+      "type": "Creature — Elf Scout",
+      "text": "When this creature enters, search your library for a Forest card, put that card onto the battlefield, then shuffle.",
+      "job": "ramp",
+      "also": [],
+      "quiz": true,
+      "role": "A creature that puts a Forest card onto the battlefield untapped.",
+      "partners": [
+        "Overgrown Tomb",
+        "Deadeye Navigator",
+        "Kiki-Jiki, Mirror Breaker"
+      ],
+      "bad": "At three mana it is slower than your other ramp.",
+      "without": "One fewer ramp creature that a blink or Kiki-Jiki can repeat."
+    },
+    {
+      "name": "Woodland Cemetery",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "This land enters tapped unless you control a Swamp or a Forest.\n{T}: Add {B} or {G}.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Black or green, untapped next to a Swamp or Forest.",
+      "partners": [
+        "Swamp",
+        "Forest"
+      ],
+      "bad": "On turn one it enters tapped.",
+      "without": "One fewer black and green source."
+    },
+    {
+      "name": "Worldly Tutor",
+      "qty": 1,
+      "cost": "{G}",
+      "mv": 1,
+      "type": "Instant",
+      "text": "Search your library for a creature card, reveal it, then shuffle and put the card on top.",
+      "job": "tutor",
+      "also": [],
+      "quiz": true,
+      "role": "Puts any creature card on top of your library for {G}.",
+      "partners": [
+        "Deadeye Navigator",
+        "Zealous Conscripts",
+        "Hexing Squelcher"
+      ],
+      "bad": "It finds only creatures, and you wait for a draw.",
+      "without": "The Navigator and the Kiki-Jiki combos are harder to find."
+    },
+    {
+      "name": "Yawgmoth's Bargain",
+      "qty": 1,
+      "cost": "{4}{B}{B}",
+      "mv": 6,
+      "type": "Enchantment",
+      "text": "Skip your draw step.\nPay 1 life: Draw a card.",
+      "job": "draw",
+      "also": [],
+      "quiz": true,
+      "role": "Draws a card for each 1 life you pay, at any time.",
+      "partners": [
+        "Mana Crypt",
+        "Eternal Witness"
+      ],
+      "bad": "You skip your draw step, and it costs six mana.",
+      "without": "You lose the refill that needs no creatures."
+    },
+    {
+      "name": "Zealous Conscripts",
+      "qty": 1,
+      "cost": "{4}{R}",
+      "mv": 5,
+      "type": "Creature — Human Warrior",
+      "text": "Haste\nWhen this creature enters, gain control of target permanent until end of turn. Untap that permanent. It gains haste until end of turn.",
+      "job": "win",
+      "also": [
+        "removal"
+      ],
+      "quiz": true,
+      "role": "Takes and untaps any permanent for the turn. With Kiki-Jiki it wins the game.",
+      "partners": [
+        "Kiki-Jiki, Mirror Breaker",
+        "Sneak Attack",
+        "Deadeye Navigator"
+      ],
+      "bad": "Alone it is one attack for five mana.",
+      "without": "Kiki-Jiki no longer wins by himself."
+    }
+  ],
+  "checklist": {
+    "blue": [
+      "Forest",
+      "Snow-Covered Forest",
+      "Riveteers Overlook",
+      "Cinder Glade",
+      "City of Brass",
+      "Command Tower",
+      "Exotic Orchard",
+      "Fortified Village",
+      "Frontier Bivouac",
+      "Jungle Shrine",
+      "Karplusan Forest",
+      "Llanowar Wastes",
+      "Mana Confluence",
+      "Overgrown Tomb",
+      "Path of Ancestry",
+      "Rootbound Crag",
+      "Sandsteppe Citadel",
+      "Stomping Ground",
+      "Sunpetal Grove",
+      "Vernal Fen",
+      "Woodland Cemetery",
+      "Arcane Signet",
+      "Chromatic Lantern",
+      "Fellwar Stone"
+    ],
+    "blue_label": "Green source",
+    "rock": [
+      "Mana Crypt",
+      "Sol Ring",
+      "Lotus Petal",
+      "Arcane Signet",
+      "Fellwar Stone",
+      "Chromatic Lantern",
+      "Birds of Paradise",
+      "Bloom Tender",
+      "Wood Elves",
+      "Sakura-Tribe Elder",
+      "Nature's Lore",
+      "Farseek",
+      "Cultivate"
+    ],
+    "tutor": [
+      "Demonic Tutor",
+      "Vampiric Tutor",
+      "Worldly Tutor",
+      "Gamble",
+      "Tainted Pact"
+    ],
+    "engine": [
+      "Ragavan, Nimble Pilferer",
+      "Captain Lannery Storm",
+      "Smaug the Magnificent",
+      "Pitiless Plunderer",
+      "Storm-Kiln Artist",
+      "Tireless Tracker",
+      "Professional Face-Breaker",
+      "Goldspan Dragon",
+      "Black Market Connections",
+      "Big Score",
+      "Yawgmoth's Bargain",
+      "Night's Whisper",
+      "Deadly Dispute",
+      "Guardian Project",
+      "Mulldrifter"
+    ],
+    "combo": [],
+    "pairs": [],
+    "note": "Keep three lands, or two with a mana creature or a rock, with green or a rock for early ramp, and one card that makes Treasures or draws. Ship hands of five- and six-drops with no ramp. Exotic Orchard and Fellwar Stone depend on your opponents' lands. Riveteers Overlook finds a basic Forest, tapped, so it counts as green. Cinder Glade, Smoldering Marsh and Vernal Fen enter tapped unless you control two or more basic lands, and the deck has only six basics.",
+    "lands": {
+      "min": 2,
+      "rocks_for_one": 2,
+      "max": 5
+    },
+    "no_blue_ok": [
+      [
+        "Mana Crypt"
+      ],
+      [
+        "Sol Ring"
+      ],
+      [
+        "Lotus Petal"
+      ],
+      [
+        "Arcane Signet"
+      ],
+      [
+        "Fellwar Stone"
+      ],
+      [
+        "Chromatic Lantern"
+      ]
+    ],
+    "weak_blue": [
+      "Exotic Orchard",
+      "Fellwar Stone"
+    ],
+    "not_for_one": [
+      "Lotus Petal"
+    ],
+    "check_mana": true
+  },
+  "hands": [
+    {
+      "id": "h01",
+      "cards": [
+        "Forest",
+        "Command Tower",
+        "City of Brass",
+        "Birds of Paradise",
+        "Captain Lannery Storm",
+        "Demonic Tutor",
+        "Terminate"
+      ],
+      "call": "keep",
+      "plan": "Turn 1: Forest and Birds of Paradise. Turn 2: Command Tower and Captain Lannery Storm. Turn 3: City of Brass, and Demonic Tutor or hold Terminate.",
+      "why": "Three lands with every colour, a one-mana ramp creature, a Treasure maker and a tutor.",
+      "open": false
+    },
+    {
+      "id": "h02",
+      "cards": [
+        "Swamp",
+        "Island",
+        "Mountain",
+        "Hellkite Tyrant",
+        "Deadeye Navigator",
+        "Doubling Season",
+        "Zealous Conscripts"
+      ],
+      "call": "ship",
+      "plan": "Turns 1 to 3: lands, and nothing to cast.",
+      "why": "Only cards that cost five or more, no ramp and no green source.",
+      "open": false
+    },
+    {
+      "id": "h03",
+      "cards": [
+        "Forest",
+        "Stomping Ground",
+        "Swamp",
+        "Sol Ring",
+        "Nature's Lore",
+        "Goldspan Dragon",
+        "Deadly Dispute"
+      ],
+      "call": "keep",
+      "plan": "Turn 1: Stomping Ground and Sol Ring. Turn 2: Forest and Nature's Lore for Cinder Glade. Turn 3: Swamp and Goldspan Dragon, and attack for a Treasure.",
+      "why": "Three lands, two ramp cards and a Treasure maker on turn 3.",
+      "open": false
+    },
+    {
+      "id": "h04",
+      "cards": [
+        "Forest",
+        "Mana Crypt",
+        "Kiki-Jiki, Mirror Breaker",
+        "Yawgmoth's Bargain",
+        "Deadeye Navigator",
+        "Blasphemous Act",
+        "Hellkite Tyrant"
+      ],
+      "call": "ship",
+      "plan": "Turn 1: Forest and Mana Crypt. Then you wait for lands while the Crypt damages you.",
+      "why": "Mana Crypt is tempting, but this is one land and five expensive cards.",
+      "open": false
+    },
+    {
+      "id": "h05",
+      "cards": [
+        "Command Tower",
+        "Mountain",
+        "Forest",
+        "Arcane Signet",
+        "Captain Lannery Storm",
+        "Restoration Angel",
+        "Big Score"
+      ],
+      "call": "keep",
+      "plan": "Turn 2: Arcane Signet. Turn 3: Captain Lannery Storm. Then hold Restoration Angel or Big Score with mana open.",
+      "why": "Three lands, a rock, a Treasure maker and two instant-speed plays.",
+      "open": false
+    },
+    {
+      "id": "h06",
+      "cards": [
+        "Swamp",
+        "Island",
+        "Mountain",
+        "Night's Whisper",
+        "Terminate",
+        "Lash of the Balrog",
+        "Snuff Out"
+      ],
+      "call": "ship",
+      "plan": "Turn 2: Night's Whisper. After that you only react.",
+      "why": "Cheap spells, but no green source, no rock and nothing that makes Treasures.",
+      "open": false
+    },
+    {
+      "id": "h07",
+      "cards": [
+        "Forest",
+        "Cinder Glade",
+        "Bloom Tender",
+        "Farseek",
+        "Professional Face-Breaker",
+        "Vampiric Tutor",
+        "Mirkwood Bats"
+      ],
+      "call": "keep",
+      "plan": "Turn 1: Cinder Glade tapped. Turn 2: Forest and Bloom Tender. Turn 3: Professional Face-Breaker, or Farseek if you miss a land.",
+      "why": "Two lands are enough with two cheap ramp cards, and Face-Breaker makes Treasures.",
+      "open": false
+    },
+    {
+      "id": "h08",
+      "cards": [
+        "Forest",
+        "Island",
+        "Plains",
+        "Mountain",
+        "Swamp",
+        "Watery Grave",
+        "Marionette Apprentice"
+      ],
+      "call": "ship",
+      "plan": "Turn 2: Marionette Apprentice, with nothing to set it off.",
+      "why": "Six lands and one small drain, with no Treasure maker and no card draw.",
+      "open": false
+    },
+    {
+      "id": "h09",
+      "cards": [
+        "Forest",
+        "Swamp",
+        "Luxury Suite",
+        "Cultivate",
+        "Black Market Connections",
+        "Mulldrifter",
+        "Beast Within"
+      ],
+      "call": "keep",
+      "plan": "Turn 3: Black Market Connections, or Cultivate for the Island. Later: evoke Mulldrifter for two cards.",
+      "why": "Three lands, ramp, an engine that makes Treasures and draws, and more cards in Mulldrifter.",
+      "open": false
+    },
+    {
+      "id": "h10",
+      "cards": [
+        "Forest",
+        "Swamp",
+        "Pitiless Plunderer",
+        "Sneak Attack",
+        "Goldspan Dragon",
+        "Chaos Warp",
+        "Storm-Kiln Artist"
+      ],
+      "call": "ship",
+      "plan": "Turns 1 and 2: lands. Then you need more lands before you can cast anything.",
+      "why": "Two lands need a mana creature or a rock beside them, and the cheapest spell here costs three.",
+      "open": false
+    },
+    {
+      "id": "h11",
+      "cards": [
+        "Swamp",
+        "Woodland Cemetery",
+        "Forest",
+        "Sol Ring",
+        "Tireless Tracker",
+        "Sakura-Tribe Elder",
+        "Toxic Deluge"
+      ],
+      "call": "keep",
+      "plan": "Turn 1: Swamp and Sol Ring. Turn 2: Woodland Cemetery and Tireless Tracker. Turn 3: Forest makes a Clue, then Sakura-Tribe Elder fetches a land for a second Clue, and you have mana to crack one.",
+      "why": "Fast mana, ramp and a card engine that every land feeds.",
+      "open": false
+    },
+    {
+      "id": "h12",
+      "cards": [
+        "Lotus Petal",
+        "Mana Crypt",
+        "Sol Ring",
+        "Deadly Dispute",
+        "Marionette Apprentice",
+        "Kura, the Boundless Sky",
+        "Goldspan Dragon"
+      ],
+      "call": "ship",
+      "plan": "Turn 1: a pile of rocks, and only the Petal gives a coloured mana, once.",
+      "why": "Three fast rocks are tempting, but there is no land.",
+      "open": false
+    },
+    {
+      "id": "h13",
+      "cards": [
+        "Mountain",
+        "Overgrown Tomb",
+        "Fellwar Stone",
+        "Ragavan, Nimble Pilferer",
+        "Night's Whisper",
+        "Beast Within",
+        "Smaug the Magnificent"
+      ],
+      "call": "keep",
+      "plan": "Turn 1: Ragavan. Turn 2: attack, then Fellwar Stone. Turn 3: Night's Whisper to find lands, then Smaug.",
+      "why": "Two lands with a rock, a turn-one Treasure maker and a cheap draw spell.",
+      "open": false
+    },
+    {
+      "id": "h14",
+      "cards": [
+        "Mountain",
+        "Swamp",
+        "Island",
+        "Kiki-Jiki, Mirror Breaker",
+        "Seize the Day",
+        "Blasphemous Act",
+        "Thassa, Deep-Dwelling"
+      ],
+      "call": "ship",
+      "plan": "Turns 1 to 3: lands, and nothing to cast.",
+      "why": "No green source, no rock and no Treasure maker, and {R}{R}{R} is far away.",
+      "open": false
+    },
+    {
+      "id": "h15",
+      "cards": [
+        "Swamp",
+        "Plains",
+        "Mountain",
+        "Conqueror's Flail",
+        "Lightning Greaves",
+        "Conjurer's Closet",
+        "Heroic Intervention"
+      ],
+      "call": "ship",
+      "plan": "Turns 2 and 3: equipment with no creature to carry it.",
+      "why": "Protection and blink for a board you do not have, and no green source for Heroic Intervention.",
+      "open": false
+    }
+  ],
+  "third": {
+    "title": "Get the most from this turn",
+    "intro": "Count what Garth, each blink and each Treasure give you, then pick the best play or the right number. Unless a question says otherwise, each step resolves before the next one starts.",
+    "items": [
+      {
+        "id": "c01",
+        "board": [
+          "Garth One-Eye",
+          "Deadeye Navigator",
+          "Lightning Greaves"
+        ],
+        "hand": [],
+        "mana": "No other mana.",
+        "tutor": "",
+        "question": "Each round you cast the Black Lotus copy, sacrifice it and blink Garth. How much mana does each round add?",
+        "options": [
+          "1",
+          "2",
+          "3"
+        ],
+        "best": "1",
+        "ok": [],
+        "why": "The Lotus gives three mana and the blink costs {1}{U}, which is two.",
+        "wrong": {
+          "2": "The blink costs two mana, not one.",
+          "3": "That leaves out the cost of the blink."
+        },
+        "open": false,
+        "situation": "Your main phase. Garth is paired with Deadeye Navigator and wears the Greaves."
+      },
+      {
+        "id": "c02",
+        "board": [
+          "Garth One-Eye",
+          "Deadeye Navigator",
+          "Lightning Greaves"
+        ],
+        "hand": [],
+        "mana": "All your lands are tapped, and your mana pool is empty.",
+        "tutor": "",
+        "question": "You start the loop. Which colour must the first Black Lotus make?",
+        "options": [
+          "Red",
+          "Blue",
+          "Black"
+        ],
+        "best": "Blue",
+        "ok": [],
+        "why": "The blink costs {1}{U}. Later Lotuses can make any colour, as long as one blue mana is left for the next blink.",
+        "wrong": {
+          "Red": "The blink needs a blue mana, and you have none.",
+          "Black": "The blink needs a blue mana, and you have none."
+        },
+        "open": false,
+        "situation": "Your main phase. Garth is paired with Deadeye Navigator and wears the Greaves."
+      },
+      {
+        "id": "c03",
+        "board": [
+          "Kiki-Jiki, Mirror Breaker"
+        ],
+        "hand": [
+          "Restoration Angel"
+        ],
+        "mana": "Four mana, with white.",
+        "tutor": "",
+        "question": "How do you use these two cards?",
+        "options": [
+          "Cast the Angel, then copy it again and again",
+          "Cast the Angel and blink Kiki-Jiki once",
+          "Keep the Angel in hand and attack with Kiki-Jiki"
+        ],
+        "best": "Cast the Angel, then copy it again and again",
+        "ok": [],
+        "why": "Each Angel copy blinks Kiki-Jiki, who returns untapped and can copy the Angel again. Every copy has haste, so attack with them.",
+        "wrong": {
+          "Cast the Angel and blink Kiki-Jiki once": "One blink gains little. The copies are what loop.",
+          "Keep the Angel in hand and attack with Kiki-Jiki": "You pass up a win."
+        },
+        "open": false,
+        "situation": "Your first main phase. Kiki-Jiki is untapped, and no opponent has mana open."
+      },
+      {
+        "id": "c04",
+        "board": [
+          "Kiki-Jiki, Mirror Breaker"
+        ],
+        "hand": [
+          "Zealous Conscripts"
+        ],
+        "mana": "Five mana: enough for Conscripts.",
+        "tutor": "",
+        "question": "How do you use these two cards?",
+        "options": [
+          "Attack first, and cast Conscripts after combat",
+          "Cast Conscripts, then copy it again and again",
+          "Copy Conscripts once and take the best blocker"
+        ],
+        "best": "Cast Conscripts, then copy it again and again",
+        "ok": [],
+        "why": "Each Conscripts copy untaps Kiki-Jiki when it enters, so he can copy it again. Every copy has haste, so attack with as many as you need.",
+        "wrong": {
+          "Copy Conscripts once and take the best blocker": "You stop a loop that wins the game.",
+          "Attack first, and cast Conscripts after combat": "The hasty copies need the combat step to win."
+        },
+        "open": false,
+        "situation": "Your first main phase. Kiki-Jiki is untapped, and no opponent has mana open."
+      },
+      {
+        "id": "c05",
+        "board": [
+          "Kiki-Jiki, Mirror Breaker",
+          "Lightning Greaves",
+          "Birds of Paradise"
+        ],
+        "hand": [
+          "Zealous Conscripts"
+        ],
+        "mana": "Five mana: enough for Conscripts.",
+        "tutor": "",
+        "question": "The Greaves are on Kiki-Jiki. How do you run the combo?",
+        "options": [
+          "Move the Greaves to Birds of Paradise, then cast and copy Conscripts",
+          "Move the Greaves to Conscripts, then copy it",
+          "Leave the Greaves on Kiki-Jiki and copy Conscripts"
+        ],
+        "best": "Move the Greaves to Birds of Paradise, then cast and copy Conscripts",
+        "ok": [],
+        "why": "Kiki-Jiki targets Conscripts, and each copy targets Kiki-Jiki to untap him. Neither may have shroud.",
+        "wrong": {
+          "Move the Greaves to Conscripts, then copy it": "Shroud stops Kiki-Jiki from targeting Conscripts.",
+          "Leave the Greaves on Kiki-Jiki and copy Conscripts": "The copy cannot target him, so he stays tapped."
+        },
+        "open": false,
+        "situation": "Your first main phase. Kiki-Jiki is untapped."
+      },
+      {
+        "id": "c06",
+        "board": [
+          "Kiki-Jiki, Mirror Breaker",
+          "Sakashima the Impostor",
+          "Breeches, Brazen Plunderer",
+          "Kura, the Boundless Sky",
+          "Restoration Angel"
+        ],
+        "hand": [],
+        "mana": "",
+        "tutor": "",
+        "question": "Which of these can Kiki-Jiki copy?",
+        "options": [
+          "Breeches, Brazen Plunderer",
+          "Sakashima the Impostor",
+          "Restoration Angel",
+          "Kura, the Boundless Sky"
+        ],
+        "best": "Restoration Angel",
+        "ok": [],
+        "why": "Kiki-Jiki copies only nonlegendary creatures.",
+        "wrong": {
+          "Breeches, Brazen Plunderer": "Breeches is legendary.",
+          "Sakashima the Impostor": "Sakashima stays legendary, whatever it copies.",
+          "Kura, the Boundless Sky": "Kura is legendary."
+        },
+        "open": false,
+        "situation": "Kiki-Jiki is untapped."
+      },
+      {
+        "id": "c07",
+        "board": [
+          "Garth One-Eye"
+        ],
+        "hand": [
+          "Restoration Angel"
+        ],
+        "mana": "Four mana, with white.",
+        "tutor": "",
+        "question": "Garth has used Black Lotus and Terror. You blink him with Restoration Angel. Which names can he choose from now on?",
+        "options": [
+          "All six",
+          "Only the four he has not used",
+          "None: the Angel ends his ability"
+        ],
+        "best": "All six",
+        "ok": [],
+        "why": "He returns as a new object, which has chosen nothing. He needs haste or your next turn to tap.",
+        "wrong": {
+          "Only the four he has not used": "The old choices belonged to the Garth that left.",
+          "None: the Angel ends his ability": "The new Garth has his ability as printed."
+        },
+        "open": false
+      },
+      {
+        "id": "c08",
+        "board": [
+          "Garth One-Eye"
+        ],
+        "hand": [
+          "Restoration Angel",
+          "Heroic Intervention"
+        ],
+        "mana": "Six mana, with white and green.",
+        "tutor": "",
+        "question": "An opponent casts Swords to Plowshares on Garth. What do you do?",
+        "options": [
+          "Cast Restoration Angel and blink Garth",
+          "Cast Heroic Intervention",
+          "Let him go and recast him later"
+        ],
+        "best": "Cast Restoration Angel and blink Garth",
+        "ok": [
+          "Cast Heroic Intervention"
+        ],
+        "why": "The spell loses its target, all six names open again and you add a 3/4 flier.",
+        "wrong": {
+          "Let him go and recast him later": "Each recast costs {2} more, and two cards in hand can save him."
+        },
+        "open": false
+      },
+      {
+        "id": "c09",
+        "board": [
+          "Garth One-Eye"
+        ],
+        "hand": [
+          "Restoration Angel",
+          "Heroic Intervention"
+        ],
+        "mana": "Six mana, with white and green.",
+        "tutor": "",
+        "question": "An opponent casts Toxic Deluge for 5. How do you save Garth?",
+        "options": [
+          "Blink him with Restoration Angel",
+          "Cast Heroic Intervention",
+          "Nothing in your hand saves him"
+        ],
+        "best": "Nothing in your hand saves him",
+        "ok": [],
+        "why": "A blink in response brings him back before the Deluge resolves, and indestructible does not stop a toughness of 0.",
+        "wrong": {
+          "Blink him with Restoration Angel": "He returns before the Deluge resolves, and still gets -5/-5.",
+          "Cast Heroic Intervention": "Indestructible does not save a creature whose toughness is 0 or less."
+        },
+        "open": false,
+        "situation": "Garth is a 5/5 and tapped."
+      },
+      {
+        "id": "c10",
+        "board": [
+          "Garth One-Eye",
+          "Lightning Greaves",
+          "Birds of Paradise"
+        ],
+        "hand": [
+          "Seize the Day"
+        ],
+        "mana": "Four mana, with red.",
+        "tutor": "",
+        "question": "You have used Garth once this turn. How do you get a second name now?",
+        "options": [
+          "Move the Greaves to Birds of Paradise, then cast Seize the Day on Garth",
+          "Cast Seize the Day on Garth as he is",
+          "Cast Seize the Day on Birds of Paradise"
+        ],
+        "best": "Move the Greaves to Birds of Paradise, then cast Seize the Day on Garth",
+        "ok": [],
+        "why": "Shroud stops your own spells. Move the Greaves, untap him and tap him again.",
+        "wrong": {
+          "Cast Seize the Day on Garth as he is": "With shroud he cannot be the target.",
+          "Cast Seize the Day on Birds of Paradise": "That untaps a mana creature, not Garth."
+        },
+        "open": false,
+        "situation": "Your first main phase. Garth is tapped, and he has been out since your last turn."
+      },
+      {
+        "id": "c11",
+        "board": [
+          "Garth One-Eye",
+          "Lightning Greaves",
+          "Conjurer's Closet",
+          "Birds of Paradise"
+        ],
+        "hand": [],
+        "mana": "",
+        "tutor": "",
+        "question": "You want the Closet to reset Garth at your end step. What do you do first?",
+        "options": [
+          "Move the Greaves to Birds of Paradise in your main phase",
+          "Nothing: the Closet does not target",
+          "Move the Greaves during your end step"
+        ],
+        "best": "Move the Greaves to Birds of Paradise in your main phase",
+        "ok": [],
+        "why": "The Closet targets, and shroud stops it. Equip works only when you could cast a sorcery.",
+        "wrong": {
+          "Nothing: the Closet does not target": "It says target creature you control.",
+          "Move the Greaves during your end step": "You cannot equip in your end step."
+        },
+        "open": false,
+        "situation": "Your first main phase. Garth wears the Greaves."
+      },
+      {
+        "id": "c12",
+        "board": [
+          "Garth One-Eye",
+          "Mirkwood Bats"
+        ],
+        "hand": [],
+        "mana": "",
+        "tutor": "",
+        "question": "You cast the Black Lotus copy and then sacrifice it. How much life does each opponent lose to Mirkwood Bats?",
+        "options": [
+          "0",
+          "1",
+          "2"
+        ],
+        "best": "1",
+        "ok": [],
+        "why": "The copy becomes a token but is not created, so only the sacrifice counts.",
+        "wrong": {
+          "0": "It is a token when you sacrifice it.",
+          "2": "A copy that resolves is not created."
+        },
+        "open": false
+      },
+      {
+        "id": "c13",
+        "board": [
+          "Garth One-Eye",
+          "Doubling Season"
+        ],
+        "hand": [],
+        "mana": "Six mana, with two red.",
+        "tutor": "",
+        "question": "You cast the Shivan Dragon copy. How many Dragons do you get?",
+        "options": [
+          "1",
+          "2"
+        ],
+        "best": "1",
+        "ok": [],
+        "why": "The copy is a spell that becomes a token. No effect creates it, so Doubling Season does not double it.",
+        "wrong": {
+          "2": "Doubling Season doubles tokens that an effect creates, not a copy that resolves."
+        },
+        "open": false
+      },
+      {
+        "id": "c14",
+        "board": [
+          "Garth One-Eye",
+          "Storm-Kiln Artist"
+        ],
+        "hand": [],
+        "mana": "Enough for any copy.",
+        "tutor": "",
+        "question": "Which of Garth's copies makes a Treasure when you cast it?",
+        "options": [
+          "Shivan Dragon",
+          "Black Lotus",
+          "Braingeyser"
+        ],
+        "best": "Braingeyser",
+        "ok": [],
+        "why": "Storm-Kiln Artist watches instants and sorceries. Braingeyser is a sorcery.",
+        "wrong": {
+          "Shivan Dragon": "It is a creature spell.",
+          "Black Lotus": "It is an artifact spell."
+        },
+        "open": false
+      },
+      {
+        "id": "c15",
+        "board": [
+          "Peregrin Took",
+          "Doubling Season"
+        ],
+        "hand": [
+          "Big Score",
+          "Forest"
+        ],
+        "mana": "Four mana, with red.",
+        "tutor": "",
+        "question": "What is the most tokens Big Score can give you?",
+        "options": [
+          "4",
+          "5",
+          "6",
+          "8"
+        ],
+        "best": "6",
+        "ok": [],
+        "why": "You choose the order: Peregrin Took adds one Food first, then Doubling Season doubles. (2 + 1) x 2 = 6.",
+        "wrong": {
+          "4": "That leaves out Peregrin Took's Food.",
+          "5": "That is doubling first and adding the Food after. The other order is better.",
+          "8": "Took adds one Food for the whole event, not one for each Treasure."
+        },
+        "open": false
+      },
+      {
+        "id": "c16",
+        "board": [
+          "Marionette Apprentice",
+          "Nadier's Nightblade"
+        ],
+        "hand": [],
+        "mana": "",
+        "tutor": "",
+        "question": "You spend five Treasures. How much life does each opponent lose?",
+        "options": [
+          "5",
+          "10",
+          "15"
+        ],
+        "best": "10",
+        "ok": [],
+        "why": "Each Treasure leaves the battlefield and is put into the graveyard, so both drains see all five.",
+        "wrong": {
+          "5": "That counts only one of the two drains.",
+          "15": "Each Treasure sets off each drain once."
+        },
+        "open": false,
+        "situation": "All of your opponents are still in the game."
+      },
+      {
+        "id": "c17",
+        "board": [
+          "Hellkite Tyrant"
+        ],
+        "hand": [
+          "Big Score",
+          "Forest"
+        ],
+        "mana": "Four lands, one of them making red.",
+        "tutor": "",
+        "question": "When do you cast Big Score?",
+        "options": [
+          "Now, paying with lands",
+          "On your own turn, after you draw",
+          "Now, paying with Treasures"
+        ],
+        "best": "Now, paying with lands",
+        "ok": [],
+        "why": "Two more Treasures make twenty artifacts. Hellkite Tyrant checks at your upkeep, and you win.",
+        "wrong": {
+          "On your own turn, after you draw": "Your upkeep has passed by then, and you had only eighteen.",
+          "Now, paying with Treasures": "You spend four and make two, so you end with sixteen."
+        },
+        "open": false,
+        "situation": "The end step of the player just before you. You control eighteen artifacts, most of them Treasures."
+      },
+      {
+        "id": "c18",
+        "board": [
+          "Deadeye Navigator",
+          "Mulldrifter"
+        ],
+        "hand": [],
+        "mana": "Six mana, three of it blue.",
+        "tutor": "",
+        "question": "How many cards can you draw by blinking Mulldrifter?",
+        "options": [
+          "3",
+          "4",
+          "6"
+        ],
+        "best": "6",
+        "ok": [],
+        "why": "Each blink costs {1}{U}, so you blink three times, and Mulldrifter draws two each time it returns.",
+        "wrong": {
+          "3": "Mulldrifter draws two cards each time, not one.",
+          "4": "Six mana pays for three blinks."
+        },
+        "open": false,
+        "situation": "Mulldrifter is paired with Deadeye Navigator."
+      },
+      {
+        "id": "c19",
+        "board": [
+          "Garth One-Eye"
+        ],
+        "hand": [],
+        "mana": "Enough for a large Braingeyser.",
+        "tutor": "",
+        "question": "An opponent has 12 cards in their library. What is the smallest X that makes them lose right away?",
+        "options": [
+          "11",
+          "12",
+          "13"
+        ],
+        "best": "13",
+        "ok": [],
+        "why": "A player loses when told to draw from an empty library. The thirteenth draw does that.",
+        "wrong": {
+          "11": "They keep a card.",
+          "12": "Their library is empty, but they have not yet drawn from it."
+        },
+        "open": false
+      },
+      {
+        "id": "c20",
+        "board": [
+          "Garth One-Eye"
+        ],
+        "hand": [
+          "Sakashima the Impostor"
+        ],
+        "mana": "Four mana, with two blue.",
+        "tutor": "",
+        "question": "Sakashima enters as a copy of Garth. What do you have?",
+        "options": [
+          "A second Garth with its own six names",
+          "Only one of them: the legend rule removes the other",
+          "A copy that cannot use the names Garth used"
+        ],
+        "best": "A second Garth with its own six names",
+        "ok": [],
+        "why": "Sakashima keeps its own name, so the legend rule does not apply, and it has chosen nothing.",
+        "wrong": {
+          "Only one of them: the legend rule removes the other": "The two have different names.",
+          "A copy that cannot use the names Garth used": "Choices are not copied."
+        },
+        "open": false
+      },
+      {
+        "id": "c21",
+        "board": [
+          "Garth One-Eye",
+          "Deadeye Navigator"
+        ],
+        "hand": [],
+        "mana": "Six mana, with black.",
+        "tutor": "Demonic Tutor",
+        "question": "What do you fetch?",
+        "options": [
+          "Lightning Greaves",
+          "Conjurer's Closet",
+          "Thassa, Deep-Dwelling",
+          "Sol Ring"
+        ],
+        "best": "Lightning Greaves",
+        "ok": [],
+        "why": "With the Greaves the three-card loop runs at once.",
+        "wrong": {
+          "Conjurer's Closet": "You cannot cast it after the tutor, and it blinks only at your end step.",
+          "Thassa, Deep-Dwelling": "It blinks only once, at your end step.",
+          "Sol Ring": "More mana, but no loop."
+        },
+        "open": false,
+        "situation": "Your first main phase. Garth is paired with Deadeye Navigator."
+      },
+      {
+        "id": "c22",
+        "board": [
+          "Kiki-Jiki, Mirror Breaker"
+        ],
+        "hand": [],
+        "mana": "Six lands, with white and red.",
+        "tutor": "Demonic Tutor",
+        "question": "What do you fetch to win this turn?",
+        "options": [
+          "Zealous Conscripts",
+          "Restoration Angel",
+          "Goldspan Dragon"
+        ],
+        "best": "Restoration Angel",
+        "ok": [],
+        "why": "The tutor costs two and the Angel four. Then copy the Angel again and again.",
+        "wrong": {
+          "Zealous Conscripts": "It costs five, and only four mana is left after the tutor.",
+          "Goldspan Dragon": "More Treasures, but no win this turn."
+        },
+        "open": false,
+        "situation": "Your first main phase. Kiki-Jiki is untapped, and no opponent has mana open."
+      },
+      {
+        "id": "c23",
+        "board": [
+          "Garth One-Eye"
+        ],
+        "hand": [
+          "Beast Within",
+          "Terminate"
+        ],
+        "mana": "Three lands, making white, black and green.",
+        "tutor": "",
+        "question": "An opponent has cast Null Rod. What do you do?",
+        "options": [
+          "Tap Garth for Disenchant",
+          "Beast Within",
+          "Terminate"
+        ],
+        "best": "Tap Garth for Disenchant",
+        "ok": [
+          "Beast Within"
+        ],
+        "why": "Disenchant destroys the Rod and keeps your card. It gives no 3/3 away.",
+        "wrong": {
+          "Terminate": "It destroys only creatures."
+        },
+        "open": false,
+        "situation": "Your turn. Garth can tap, and he has not chosen Disenchant."
+      },
+      {
+        "id": "c24",
+        "board": [
+          "Garth One-Eye"
+        ],
+        "hand": [],
+        "mana": "Enough for a Terror copy.",
+        "tutor": "",
+        "question": "Which creature can the Terror copy destroy?",
+        "options": [
+          "A black creature",
+          "An artifact creature",
+          "A white creature"
+        ],
+        "best": "A white creature",
+        "ok": [],
+        "why": "Terror destroys a nonartifact, nonblack creature.",
+        "wrong": {
+          "A black creature": "Terror cannot target a black creature.",
+          "An artifact creature": "Terror cannot target an artifact creature."
+        },
+        "open": false
+      },
+      {
+        "id": "c25",
+        "board": [],
+        "hand": [
+          "Tainted Pact"
+        ],
+        "mana": "Two lands.",
+        "tutor": "",
+        "question": "How far can Tainted Pact dig for Kiki-Jiki?",
+        "options": [
+          "Through the whole library",
+          "Until it reaches a second basic land",
+          "Ten cards"
+        ],
+        "best": "Through the whole library",
+        "ok": [],
+        "why": "Every card in the deck has a different name, the six basic lands included, so the Pact never has to stop.",
+        "wrong": {
+          "Until it reaches a second basic land": "The six basics have six different names.",
+          "Ten cards": "There is no limit on the number of cards."
+        },
+        "open": false
+      },
+      {
+        "id": "c26",
+        "board": [],
+        "hand": [
+          "Gamble",
+          "Forest",
+          "Terminate"
+        ],
+        "mana": "{R}.",
+        "tutor": "",
+        "question": "How likely are you to discard the card you find with Gamble?",
+        "options": [
+          "1 in 4",
+          "1 in 3",
+          "1 in 2"
+        ],
+        "best": "1 in 3",
+        "ok": [],
+        "why": "After the search you hold three cards: Forest, Terminate and the card you found. One goes at random.",
+        "wrong": {
+          "1 in 2": "Two other cards are in hand with it, not one.",
+          "1 in 4": "Gamble itself is on the stack, not in your hand."
+        },
+        "open": false
+      },
+      {
+        "id": "c27",
+        "board": [
+          "Yawgmoth's Bargain"
+        ],
+        "hand": [],
+        "mana": "",
+        "tutor": "",
+        "question": "Your draw step comes. What happens?",
+        "options": [
+          "You skip it, and you pay life for cards when you want them",
+          "You draw a card, and may pay life for more",
+          "You must pay 1 life to draw"
+        ],
+        "best": "You skip it, and you pay life for cards when you want them",
+        "ok": [],
+        "why": "Bargain replaces your draw step. Each 1 life is one card, at any time you could cast an instant.",
+        "wrong": {
+          "You draw a card, and may pay life for more": "Bargain says to skip your draw step.",
+          "You must pay 1 life to draw": "Paying is your choice, at any time."
+        },
+        "open": false,
+        "situation": "You are at 25 life."
+      },
+      {
+        "id": "c28",
+        "board": [
+          "Sneak Attack"
+        ],
+        "hand": [
+          "Kura, the Boundless Sky"
+        ],
+        "mana": "{R}.",
+        "tutor": "",
+        "question": "What does Kura give you if you put it in with Sneak Attack?",
+        "options": [
+          "A hasty attacker, then three lands or a large Spirit at the end step",
+          "A hasty attacker that returns to your hand",
+          "Nothing, because a sacrificed creature does not die"
+        ],
+        "best": "A hasty attacker, then three lands or a large Spirit at the end step",
+        "ok": [],
+        "why": "Sneak Attack makes you sacrifice it, so it dies and you choose one of its two rewards.",
+        "wrong": {
+          "A hasty attacker that returns to your hand": "It is sacrificed and goes to the graveyard.",
+          "Nothing, because a sacrificed creature does not die": "A sacrificed creature goes to the graveyard, so it dies."
+        },
+        "open": false,
+        "situation": "Your first main phase."
+      }
+    ]
+  }
+}

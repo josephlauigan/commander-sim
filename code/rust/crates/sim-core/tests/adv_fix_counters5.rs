@@ -771,8 +771,8 @@ fn zones_of(g: &Game, c: CardId) -> Vec<String> {
 /// every nonland card of the nine owned decks and the cEDH decks
 fn deck_spells() -> Vec<CardId> {
     let mut v: Vec<CardId> = vec![];
-    // (Vren and Korvold replaced Loot and Arzakon among the owned decks: their cards count too)
-    let now = |key: &str| matches!(key, "vren" | "korvold");
+    // (Vren and Garth hold the places of Loot and Arzakon among the owned decks: their cards count too)
+    let now = |key: &str| matches!(key, "vren" | "garth");
     for d in decks().iter().filter(|d| OWNED.contains(&&*d.key) || now(&d.key) || d.tier.as_deref() == Some("t6")) {
         v.extend(d.cards.iter().map(|n| &**n).chain([&*d.commander]).filter_map(|n| db().id(n)));
     }

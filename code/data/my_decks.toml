@@ -24,12 +24,13 @@ commander2 = "Esior, Wardwing Familiar"
 ident = "WUB"
 tiers = ["t5", "t6"]
 
-[korvold]
-allow_banned = ["Dockside Extortionist", "Mana Crypt", "Yawgmoth's Bargain"]
-file = "JD/korvold_treasure_hoard.md"
-name = "Korvold"
-commander = "Korvold, Fae-Cursed King"
-ident = "BRG"
+[garth]
+allow_banned = ["Mana Crypt", "Yawgmoth's Bargain"]
+file = "JD/garth_treasure_blink.md"
+name = "Garth"
+commander = "Garth One-Eye"
+ident = "WUBRG"
+# tiers: a placeholder, JD to confirm
 tiers = ["t4", "t5"]
 
 [lurrus]

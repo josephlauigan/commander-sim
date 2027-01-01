@@ -156,7 +156,7 @@ fn noctis_t3() {
 }
 #[test]
 fn urdragon_t5() {
-    play("korvold", "t5", 1);
+    play("garth", "t5", 1);
 }
 #[test]
 fn karn_reforged_t3() {

@@ -491,18 +491,18 @@ max = 3
 why = "Bracket 3 allows three."
 source = "guide: Bracket and Rule 0"
 
-[deck.korvold]
-confirmed = "2026-12-30"
+# DRAFT, not confirmed by JD: no `confirmed` line, so these are shown and do not decide a swap.
+[deck.garth]
 
-[[deck.korvold.invariant]]
+[[deck.garth.invariant]]
 name = "Treasure makers"
 count = "cards"
-cards = ["Dockside Extortionist", "Ragavan, Nimble Pilferer", "Captain Lannery Storm", "Smaug the Magnificent", "Pitiless Plunderer", "Storm-Kiln Artist", "Professional Face-Breaker", "Goldspan Dragon", "Old Gnawbone", "Black Market Connections", "Big Score"]
-min = 9
-why = "Korvold draws from the Treasures they make."
+cards = ["Ragavan, Nimble Pilferer", "Captain Lannery Storm", "Smaug the Magnificent", "Pitiless Plunderer", "Storm-Kiln Artist", "Professional Face-Breaker", "Goldspan Dragon", "Black Market Connections", "Big Score"]
+min = 8
+why = "Treasures pay for Garth's copies and set off the drains."
 source = "guide: The packages (Treasure makers)"
 
-[[deck.korvold.invariant]]
+[[deck.garth.invariant]]
 name = "Multipliers"
 count = "cards"
 cards = ["Doubling Season", "Peregrin Took"]
@@ -510,47 +510,71 @@ min = 2
 why = "They turn each Treasure into more."
 source = "guide: The packages (Multipliers)"
 
-[[deck.korvold.invariant]]
-name = "Kiki-Jiki combo"
+[[deck.garth.invariant]]
+name = "Blink"
 count = "cards"
-cards = ["Kiki-Jiki, Mirror Breaker", "Zealous Conscripts"]
-min = 2
-why = "A two-card win line; neither piece has a substitute."
-source = "guide: How the deck wins"
+cards = ["Deadeye Navigator", "Restoration Angel", "Conjurer's Closet", "Thassa, Deep-Dwelling"]
+min = 3
+why = "A blink opens Garth's six names again."
+source = "guide: The packages (Blink)"
 
-[[deck.korvold.invariant]]
+[[deck.garth.invariant]]
+name = "Navigator loop"
+count = "cards"
+cards = ["Deadeye Navigator", "Lightning Greaves"]
+min = 2
+why = "With Garth, a three-card combo; neither piece has a substitute."
+source = "guide: The combos"
+
+[[deck.garth.invariant]]
+name = "Kiki-Jiki"
+count = "cards"
+cards = ["Kiki-Jiki, Mirror Breaker"]
+min = 1
+why = "Half of both two-card combos."
+source = "guide: The combos"
+
+[[deck.garth.invariant]]
+name = "Kiki-Jiki partners"
+count = "cards"
+cards = ["Zealous Conscripts", "Restoration Angel"]
+min = 2
+why = "Either one completes the combo with Kiki-Jiki."
+source = "guide: The combos"
+
+[[deck.garth.invariant]]
 name = "Upkeep wins"
 count = "cards"
 cards = ["Hellkite Tyrant"]
 min = 1
 why = "A win that needs no attack or combo."
-source = "guide: How the deck wins; min 2 to 1 when JD cut Revel in Riches, 2026-12-31"
+source = "guide: How the deck wins"
 
-[[deck.korvold.invariant]]
+[[deck.garth.invariant]]
 name = "Sacrifice payoffs"
 count = "cards"
 cards = ["Nadier's Nightblade", "Marionette Apprentice", "Mirkwood Bats"]
 min = 2
-why = "They turn spent Treasures into damage."
+why = "They turn spent Treasures and Lotus copies into damage."
 source = "guide: How the deck wins"
 
-[[deck.korvold.invariant]]
+[[deck.garth.invariant]]
 name = "Tutors"
 count = "cards"
 cards = ["Demonic Tutor", "Vampiric Tutor", "Worldly Tutor", "Gamble", "Tainted Pact"]
 min = 4
-why = "They find the missing combo piece or Dockside Extortionist."
+why = "They find the missing combo piece."
 source = "guide: What to tutor for"
 
-[[deck.korvold.invariant]]
+[[deck.garth.invariant]]
 name = "Removal"
 count = "cards"
-cards = ["Snuff Out", "Lash of the Balrog", "Terminate", "Grub's Command", "Beast Within", "Chaos Warp"]
-min = 5
-why = "Spot answers to a creature or a hate piece; the two sweepers are not counted."
-source = "guide: The packages (Removal); floor confirmed by JD 2026-12-30"
+cards = ["Snuff Out", "Lash of the Balrog", "Terminate", "Beast Within", "Chaos Warp"]
+min = 4
+why = "Spot answers to a creature or a hate piece; the two sweepers and Garth's copies are not counted."
+source = "guide: The packages (Removal)"
 
-[[deck.korvold.invariant]]
+[[deck.garth.invariant]]
 name = "Game Changers"
 count = "game-changers"
 max = 6

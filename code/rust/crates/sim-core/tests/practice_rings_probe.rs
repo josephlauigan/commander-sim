@@ -46,7 +46,7 @@ const DECKS: &[&str] = &[
     "loot_retired",
     "lurrus",
     "molecule_man",
-    "korvold",
+    "garth",
     "vren",
 ];
 
