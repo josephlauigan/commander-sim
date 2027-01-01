@@ -6,7 +6,7 @@
   "commanders": [
     "Captain Sisay"
   ],
-  "request_sha256": "89390d09fef0c48bcf175559ebb92aee50af91cc53401a25b8e3563e1ee2c9f6",
+  "request_sha256": "8dd935ff771ca8e25f769cf534ffaa1890161f96a35f04fa69b8e2db7b4449e9",
   "identity": "GW",
   "included": [],
   "included_by_changing_commanders": [],
@@ -33,7 +33,7 @@
       "mana": "{3}{W}",
       "bracket": null,
       "legal": true,
-      "popularity": 58865,
+      "popularity": 58927,
       "missing": [
         "Felidar Guardian"
       ]
@@ -66,7 +66,7 @@
       "mana": "",
       "bracket": null,
       "legal": true,
-      "popularity": 39642,
+      "popularity": 39690,
       "missing": [
         "Staff of Domination"
       ]
@@ -99,7 +99,7 @@
       "mana": "",
       "bracket": null,
       "legal": true,
-      "popularity": 35904,
+      "popularity": 35950,
       "missing": [
         "Staff of Domination"
       ]
@@ -126,7 +126,7 @@
       "mana": "",
       "bracket": null,
       "legal": true,
-      "popularity": 27169,
+      "popularity": 27235,
       "missing": [
         "Glacial Chasm"
       ]
@@ -157,7 +157,7 @@
       "mana": "",
       "bracket": null,
       "legal": true,
-      "popularity": 23717,
+      "popularity": 23740,
       "missing": [
         "Umbral Mantle"
       ]
@@ -188,7 +188,7 @@
       "mana": "",
       "bracket": null,
       "legal": true,
-      "popularity": 20641,
+      "popularity": 20663,
       "missing": [
         "Umbral Mantle"
       ]
@@ -217,7 +217,7 @@
       "mana": "{W}",
       "bracket": null,
       "legal": true,
-      "popularity": 13552,
+      "popularity": 13586,
       "missing": [
         "Jumbo Cactuar"
       ]
@@ -248,7 +248,7 @@
       "mana": "{1}{G}",
       "bracket": null,
       "legal": true,
-      "popularity": 12372,
+      "popularity": 12383,
       "missing": [
         "Basking Broodscale"
       ]
@@ -275,7 +275,7 @@
       "mana": "{3}{W}",
       "bracket": null,
       "legal": true,
-      "popularity": 10732,
+      "popularity": 10742,
       "missing": [
         "Icewind Stalwart"
       ]
@@ -305,7 +305,7 @@
       "mana": "{2}{G}",
       "bracket": null,
       "legal": true,
-      "popularity": 10066,
+      "popularity": 10073,
       "missing": [
         "Scurry Oak"
       ]
@@ -335,7 +335,7 @@
       "mana": "{8}{W}{W}",
       "bracket": null,
       "legal": true,
-      "popularity": 6224,
+      "popularity": 6238,
       "missing": [
         "Storm Herd"
       ]
@@ -365,7 +365,7 @@
       "mana": "{3}{G}{G}",
       "bracket": null,
       "legal": true,
-      "popularity": 6107,
+      "popularity": 6108,
       "missing": [
         "Herd Baloth"
       ]
@@ -395,7 +395,7 @@
       "mana": "",
       "bracket": null,
       "legal": true,
-      "popularity": 5861,
+      "popularity": 5867,
       "missing": [
         "Sword of the Paruns"
       ]
@@ -425,7 +425,7 @@
       "mana": "",
       "bracket": null,
       "legal": true,
-      "popularity": 5446,
+      "popularity": 5449,
       "missing": [
         "Sword of the Paruns"
       ]
@@ -457,7 +457,7 @@
       "mana": "{2}{G} plus enough mana to animate the land",
       "bracket": null,
       "legal": true,
-      "popularity": 5025,
+      "popularity": 5042,
       "missing": [
         "Springheart Nantuko"
       ]
@@ -525,7 +525,7 @@
       "mana": "",
       "bracket": null,
       "legal": true,
-      "popularity": 3096,
+      "popularity": 3107,
       "missing": [
         "Temur Sabertooth"
       ]
@@ -560,7 +560,7 @@
       "mana": "{1}{W}",
       "bracket": null,
       "legal": true,
-      "popularity": 2692,
+      "popularity": 2697,
       "missing": [
         "Abdel Adrian, Gorion's Ward"
       ]
@@ -595,7 +595,7 @@
       "mana": "",
       "bracket": null,
       "legal": true,
-      "popularity": 2297,
+      "popularity": 2303,
       "missing": [
         "Temur Sabertooth"
       ]
@@ -631,7 +631,7 @@
       "mana": "{1}{G}{G}{G}",
       "bracket": null,
       "legal": true,
-      "popularity": 1039,
+      "popularity": 1043,
       "missing": [
         "The Unbeatable Squirrel Girl"
       ]
@@ -661,7 +661,7 @@
       "mana": "",
       "bracket": null,
       "legal": true,
-      "popularity": 565,
+      "popularity": 566,
       "missing": [
         "Sword of the Paruns"
       ]
@@ -718,7 +718,7 @@
       "mana": "",
       "bracket": null,
       "legal": true,
-      "popularity": 420,
+      "popularity": 421,
       "missing": [
         "Gauntlets of Light"
       ]
@@ -782,7 +782,7 @@
       "mana": "",
       "bracket": null,
       "legal": true,
-      "popularity": 105,
+      "popularity": 104,
       "missing": [
         "Pili-Pala"
       ]

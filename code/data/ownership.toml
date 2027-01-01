@@ -665,6 +665,7 @@ missing = []
 
 [deck.captain_sisay]
 # 2027-01-01 (JD; no list change here): the Garth deck takes the Korvold deck's place; lends it Heroic Intervention, Worldly Tutor, Tireless Tracker, Guardian Project and Fortified Village. Restoration Angel, Path of Ancestry and Sunpetal Grove: Garth has its own copy of each (`copies`).
+# 2027-01-01 (JD; list change only, not simulated): Mask of Memory (`have`; no deck now) out for Sword of Feast and Famine (`have`: JD's copy from the retired Korvold deck, printing plst 2XM-296). Proxies 5.
 # 2026-12-31 (JD, from JD's tagged Archidekt list; no list change): Eternal Witness, Privileged Position, Thalia, Heretic Cathar and Urza's Ruinous Blast (all marked Getting) `proxy` => `have`; Thalia's printing is pemn 46. Proxies 15 => 11.
 # 2026-12-31 (JD, from the retagged Archidekt list after the card-sharing plan; `borrow` is new; no list change): lends none, borrows two. Proxies 11.
 # 2026-12-31 (JD; no list change): lends Tireless Tracker to Korvold (lends one).
@@ -734,7 +735,6 @@ have = [
   "Karn's Bastion",
   "Karn, Scion of Urza",
   "Llanowar Elves",
-  "Mask of Memory",
   "Minas Tirith",
   "Mirri, Weatherlight Duelist",
   "Mother of Runes",
@@ -759,6 +759,7 @@ have = [
   "Sphere of Safety",
   "Sunpearl Kirin",
   { card = "Sunpetal Grove", copies = 2 },
+  "Sword of Feast and Famine",
   { card = "Swords to Plowshares", copies = 2 },
   "Sylvan Library",
   "Talisman of Unity",
