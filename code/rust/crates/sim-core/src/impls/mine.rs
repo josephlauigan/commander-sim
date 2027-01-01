@@ -3082,6 +3082,10 @@ pub(crate) fn rtf_copy(g: &mut Game, c: CardId, p: PlayerId, spell: CardId) -> R
 fn rtf_copy_go(g: &mut Game, c: CardId, p: PlayerId, spell: CardId) -> Res {
     let item = crate::engine::stack::spell_item_of(g, spell);
     remove_card(&mut g.player_mut(p).hand, c);
+    if !crate::engine::mana::pay_cast(g, p, c, 1, "RR")?.ok() {
+        g.player_mut(p).hand.push(c); // unpaid: the card stays in hand
+        return Ok(());
+    }
     let pl = g.player_mut(p);
     pl.spells_this_turn += 1;
     pl.cast_names.insert(c);

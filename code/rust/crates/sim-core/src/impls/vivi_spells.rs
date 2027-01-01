@@ -9,13 +9,13 @@
 //! - **Boomerang Basics**, **Merchant Scroll**, **Warrior's Oath**.
 
 use super::partials::{eot_kw, remove_card};
-use super::vivi_cards::{Asked, Pay, Way, creature_targets, set_tapped};
+use super::vivi_cards::{Asked, Pay, Way, creature_targets};
 use crate::ai::lethal::{self, Blow};
 use crate::ai::{brain, guards, search};
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::altcost;
 use crate::engine::cast::{cast_card, castable};
-use crate::engine::chars::{colors, land_types};
+use crate::engine::chars::land_types;
 use crate::engine::cost::{Cost, Paid};
 use crate::engine::mana::{can_pay_price, cost_of, cost_of_alt, cost_of_free, pay_price};
 use crate::engine::stack::settle_stack;
@@ -355,49 +355,9 @@ fn favor_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
     Ok("gy")
 }
 
-/// p's untapped creatures, which convoke may tap (summoning-sick ones too)
+/// p's untapped creatures, which convoke or harmonize may tap (summoning-sick ones too)
 fn untapped(g: &Game, p: PlayerId) -> Vec<PermId> {
     g.player(p).perms.iter().copied().filter(|&m| g.is_creature(m) && !g.perm(m).tapped && !g.perm(m).phased).collect()
-}
-
-/// what one convoking creature m pays of (generic left, {R} left): a red creature the {R}, any creature {1} (702.51a)
-fn convoke_one(g: &Game, m: PermId, generic: &mut u32, red_left: &mut u32) -> bool {
-    if *red_left > 0 && colors(g, m).has('R') {
-        *red_left -= 1;
-    } else if *generic > 0 {
-        *generic -= 1;
-    } else {
-        return false;
-    }
-    true
-}
-
-/// how the AI would pay {R} (and taxes): the creatures it taps (none when its mana pays) and the mana left to pay
-fn favor_plan(g: &mut Game, p: PlayerId, c: CardId, keep: &[PermId]) -> Option<(Vec<PermId>, Cost)> {
-    let cost = cost_of(g, p, c);
-    if can_pay_price(g, p, c, &cost, false) {
-        return Some((vec![], cost));
-    }
-    // all that can convoke; if that leaves the rest unpayable, hold back one creature at a time (a mana creature that
-    // convokes makes no mana)
-    let creatures = untapped(g, p);
-    for held in std::iter::once(None).chain(creatures.iter().copied().map(Some)) {
-        let (mut gen_left, mut red_left) = (cost.generic(), cost.pips().len() as u32);
-        let mut tapped = vec![];
-        for &m in &creatures {
-            if Some(m) != held && !keep.contains(&m) && convoke_one(g, m, &mut gen_left, &mut red_left) {
-                tapped.push(m);
-            }
-        }
-        let left = cost.left(gen_left, "R".repeat(red_left as usize));
-        set_tapped(g, &tapped, true);
-        let ok = can_pay_price(g, p, c, &left, false);
-        set_tapped(g, &tapped, false);
-        if ok {
-            return Some((tapped, left));
-        }
-    }
-    None
 }
 
 fn favor_blocks(g: &mut Game, c: CardId, p: PlayerId, atk: &[PermId], _d: PlayerId, assign: &mut Assign) -> Res {
@@ -412,20 +372,17 @@ fn favor_blocks(g: &mut Game, c: CardId, p: PlayerId, atk: &[PermId], _d: Player
         g.perm(a).on_bf && targets.contains(&a) && epow(g, b) >= etgh(g, a) && epow(g, a) + 1 >= etgh(g, b)
     });
     let Some(t) = pick else { return Ok(()) };
-    let Some((tap, cost)) = favor_plan(g, p, c, atk) else { return Ok(()) };
+    let cost = cost_of(g, p, c);
+    if !can_pay_price(g, p, c, &cost, true) {
+        return Ok(());
+    }
     let ctx = Ctx { target: Some(t), ..Ctx::default() };
-    let _ = crate::engine::cast::cast_held(g, p, c, "hand", "hand", ctx, |h| {
-        set_tapped(h, &tap, true); // convoke
-        let paid = pay_price(h, p, c, &cost, false)?.ok();
-        if !paid {
-            set_tapped(h, &tap, false);
-        }
-        Ok(paid)
-    })?;
+    let pay = |h: &mut Game| pay_price(h, p, c, &cost, true).map(Paid::ok); // convoke
+    let _ = crate::engine::cast::cast_held(g, p, c, "hand", "hand", ctx, pay)?;
     Ok(())
 }
 
-fn ask_favor(g: &mut Game, p: PlayerId, c: CardId, way: &Way, ctx: &mut Ctx) -> Res<Asked> {
+fn ask_favor(g: &mut Game, p: PlayerId, _c: CardId, way: &Way, ctx: &mut Ctx) -> Res<Asked> {
     let targets = creature_targets(g, p, red());
     if targets.is_empty() {
         return Ok(Asked::Refused(format!("{FAVOR} needs a creature to target.")));
@@ -434,38 +391,7 @@ fn ask_favor(g: &mut Game, p: PlayerId, c: CardId, way: &Way, ctx: &mut Ctx) -> 
         return Ok(Asked::Backed);
     };
     ctx.target = Some(t);
-    let mut pay = way.pay();
-    let (mut gen_left, mut red_left) = (pay.cost.generic(), pay.cost.pips().len() as u32);
-    let mut tap: Vec<PermId> = vec![];
-    while gen_left + red_left > 0 {
-        let cands: Vec<PermId> = untapped(g, p)
-            .into_iter()
-            .filter(|m| !tap.contains(m) && (gen_left > 0 || (red_left > 0 && colors(g, *m).has('R'))))
-            .collect();
-        if cands.is_empty() {
-            break;
-        }
-        let mut labels: Vec<String> =
-            cands.iter().map(|&m| format!("tap {}", legal::describe_target(g, p, Target::Perm(m)))).collect();
-        labels.push("pay the rest with mana".into());
-        let prompt = format!("{FAVOR}: convoke with which creature?");
-        let Some(k) = choices::choose(g, p, "choose", &prompt, &labels, Some("cancel"), None)? else {
-            return Ok(Asked::Backed);
-        };
-        let Some(&m) = cands.get(k) else { break };
-        if convoke_one(g, m, &mut gen_left, &mut red_left) {
-            tap.push(m);
-        }
-    }
-    let left = pay.cost.left(gen_left, "R".repeat(red_left as usize));
-    set_tapped(g, &tap, true);
-    let why = mana::card_cost_problem(g, p, c, &left);
-    set_tapped(g, &tap, false);
-    if let Some(why) = why {
-        return Ok(Asked::Refused(format!("Can't cast {FAVOR}. {why}")));
-    }
-    (pay.cost, pay.tap) = (left, tap);
-    Ok(Asked::Go(pay))
+    Ok(Asked::Go(way.pay())) // (the creatures that convoke are chosen as it is paid: `cards::convoke_pay`)
 }
 
 // ================================================================== Secret Identity

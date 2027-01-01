@@ -1908,16 +1908,18 @@ pub fn hook_options(g: &mut Game, p: PlayerId, s: &Situation, post: Option<bool>
 /// Silence), and so is a suspend; Pithing Needle stops its activated abilities; a foretell, a plot and a land drop are
 /// neither
 fn unlocked(g: &Game, p: PlayerId, c: CardId, zone: &str, plays: &mut Vec<Opt>) {
-    // (Fertile Footsteps is the adventure's option and asks the locks about that face: judged as the creature card, a
-    // Chalice of the Void on 7 would hold back a spell with mana value 3)
-    if plays.is_empty() || &*g.db.get(c).name == "Beanstalk Giant // Fertile Footsteps" {
+    if plays.is_empty() {
         return;
     }
+    // an adventure card's own options cast its adventure (the permanent half is the plain cast), so that face is what
+    // the locks judge: as the creature card, a Chalice of the Void on 7 would hold back Fertile Footsteps (mana value 3)
+    let spell = crate::impls::faces::adventure_of(g, c).unwrap_or(c);
     // (an ability is always asked, for Pithing Needle; a cast only when something may forbid one)
     let casts_locked = g.cast_checks() || crate::engine::values::silenced(g, p);
     plays.retain(|x| {
         let how = crate::human::alt::use_of(x);
-        how.is_none() && !casts_locked || crate::engine::cast::use_allowed(g, p, c, zone, how)
+        let what = if how.is_none() { spell } else { c };
+        how.is_none() && !casts_locked || crate::engine::cast::use_allowed(g, p, what, zone, how)
     });
 }
 

@@ -2551,9 +2551,6 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         }
         cast::put_mana_record(g, spent);
     }
-    // convoke: the chosen creatures are tapped with the payment, and untapped again if it fails
-    let tap = asked.as_ref().map(|a| a.tap.clone()).unwrap_or_default();
-    crate::impls::vivi_cards::set_tapped(g, &tap, true);
     let problem = if asked.as_ref().is_some_and(|a| a.alt) {
         cast::clear_mana_record(g);
         if !pay_spell_alt(g, p, c)? {
@@ -2563,7 +2560,7 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
     } else if alt_paid.get() {
         // (the alternative cost is paid and recorded: only the additional cost is left)
         mana::pay_card_extra(g, p, c, &cost)
-    } else if asked.is_none() && d.tags.has(Tag::Convoke) {
+    } else if d.tags.has(Tag::Convoke) {
         // convoke: the person picks the creatures, and the pool pays the rest
         g.mana_spent = 0;
         g.mana_colored = false;
@@ -2572,7 +2569,6 @@ fn cast_inner(g: &mut Game, p: PlayerId, c: CardId, zone: &str) -> Res<Option<St
         mana::pay_card_from_pool(g, p, c, &cost)
     };
     if let Some(why) = problem {
-        crate::impls::vivi_cards::set_tapped(g, &tap, false);
         return Ok(Some(format!("Can't cast {cname}. {why}{}", legal::cost_changers(g, p, c))));
     }
     if let Some(y) = asked.as_ref().and_then(|a| a.pitch) {

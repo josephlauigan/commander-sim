@@ -1171,9 +1171,11 @@ fn war_rebound(g: &mut Game, p: PlayerId, c: CardId) -> Res {
     {
         return Ok(());
     }
-    if !g.player_mut(p).exile.take(c) {
+    // without its mana cost, as the delayed trigger resolves: the cost increases are still paid
+    if !g.player(p).exile.contains(&c) || !crate::engine::cast::pay_free_resolving(g, p, c, "exile")?.ok() {
         return Ok(());
     }
+    g.player_mut(p).exile.take(c);
     let pl = g.player_mut(p);
     pl.spells_this_turn += 1;
     pl.stat("spells_cast", 1);

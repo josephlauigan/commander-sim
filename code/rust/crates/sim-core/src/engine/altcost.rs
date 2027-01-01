@@ -74,8 +74,10 @@ fn price_payable(g: &Game, p: PlayerId, c: CardId) -> bool {
     (w.cost.total() == 0 && w.life == 0) || can_pay_spell_with_life(g, p, c, &w.cost, false, w.life)
 }
 
-/// pay the tax of a free cast; false (nothing paid) if p can't
+/// pay the tax of a free cast; false (nothing paid) if p can't. The tax is all the mana spent on the spell, so an
+/// earlier payment's record goes, also when nothing taxes it
 pub fn pay_tax(g: &mut Game, p: PlayerId, c: CardId) -> Res<Paid> {
+    crate::engine::cast::clear_mana_record(g);
     let t = crate::engine::mana::cost_of_free(g, p, c);
     if t.total() == 0 {
         return Ok(Paid(true));

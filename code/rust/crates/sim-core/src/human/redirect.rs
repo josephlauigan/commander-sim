@@ -9,7 +9,7 @@
 
 use super::{Target, choices, legal, mana};
 use crate::engine::life::lose_life;
-use crate::engine::{self, stack};
+use crate::engine::stack;
 use crate::flow::Res;
 use crate::ids::{CardId, PermId, PlayerId};
 use crate::state::{Ctx, Game, StackItem, StackKind};

@@ -651,8 +651,6 @@ pub struct Way {
 #[derive(Debug, Clone, Default)]
 pub struct Pay {
     pub cost: Cost,
-    /// creatures convoking
-    pub tap: Vec<PermId>,
     /// a card exiled from hand (Blazing Shoal)
     pub pitch: Option<CardId>,
     /// the card's alternative cost (`engine::altcost`)
@@ -680,13 +678,6 @@ impl Way {
 pub fn has_person_hand(g: &Game, c: CardId) -> bool {
     matches!(cname(g, c), VIRTUE | INVERT | "Brazen Borrower // Petty Theft" | "Beanstalk Giant // Fertile Footsteps")
         || vivi_spells::has_person_hand(g, c)
-}
-
-/// creatures convoking are tapped (or untapped again when the payment fails)
-pub fn set_tapped(g: &mut Game, ms: &[PermId], on: bool) {
-    for &m in ms {
-        g.perm_mut(m).tapped = on;
-    }
 }
 
 /// does c put questions of this module's to a person, however it is cast
