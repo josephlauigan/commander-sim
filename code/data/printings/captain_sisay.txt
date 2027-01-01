@@ -37,7 +37,6 @@
 1 Karn's Bastion (onc) 156
 1 Karn, Scion of Urza (dom) 1
 1 Llanowar Elves (4ed) 261
-1 Mask of Memory (fic) 350
 1 Minas Tirith (hoc) 49
 1 Mirri, Weatherlight Duelist (sld) 26
 1 Mother of Runes (slz) 248
@@ -64,6 +63,7 @@
 1 Sphere of Safety (sld) 588
 1 Sunpearl Kirin (slp) 53
 1 Sunpetal Grove (ltc) 336
+1 Sword of Feast and Famine (plst) 2XM-296
 1 Swords to Plowshares (ice) 54
 1 Sylvan Library (5ed) 329
 1 Talisman of Unity (mrd) 257

@@ -2,7 +2,7 @@
 
 The deck's living list of strengths and weaknesses and what was tested.
 
-**List:** `decklists/JD/captain_sisay_legends.md`: Captain Sisay legends toolbox, Bracket 3, 100 cards; 34 lands, one modal creature/land and 64 other spells besides the commander. **Plan:** `code/data/plans/captain_sisay.toml`; priorities and wishes are PROVISIONAL, unmeasured. **Tiers:** t3 and t4 (`code/data/my_decks.toml`). **Ownership:** confirmed 2026-12-31 in `code/data/ownership.toml`; 72 `have`, 6 `proxy`, no missing cards (basics excluded), none provisional.
+**List:** `decklists/JD/captain_sisay_legends.md`: Captain Sisay legends toolbox, Bracket 3, 100 cards; 34 lands, one modal creature/land and 64 other spells besides the commander. **Plan:** `code/data/plans/captain_sisay.toml`; priorities and wishes are PROVISIONAL, unmeasured. **Tiers:** t3 and t4 (`code/data/my_decks.toml`). **Ownership:** confirmed 2026-12-31 in `code/data/ownership.toml`; 73 `have`, 5 `proxy`, no missing cards (basics excluded), none provisional.
 
 ## Plan (what the deck is meant to do)
 - **Engine:** eight mana creatures, rocks and Badgermole Cub develop Captain Sisay; Thousand-Year Elixir permits immediate searches, Puppet Strings adds an untap, and Seedborn Muse untaps the board on each opponent's turn. Sisay finds a legend payoff (Yoshimaru, Reki, Flowering), a threat (Aragorn and Arwen grows the whole team), mana or the answer the table needs. Twenty-one legendary cards in the library, including three lands, give the search useful targets across several jobs. Eight Elves include Reclamation Sage and Aragorn and Arwen, which do not tap for mana; the two doublers are Elspeth, Storm Slayer and Elesh Norn. Karn, Scion of Urza is a searchable card engine that works without Sisay.
@@ -12,6 +12,16 @@ The deck's living list of strengths and weaknesses and what was tested.
 Not measured for the current list (no sim has run on it; see Tested). The strategic benefits and costs below are from card text and counts, not measured game outcomes.
 
 ## Tested
+
+### 2027-01-01: Mask of Memory => Sword of Feast and Famine (JD's choice; list change only, not simulated)
+- **Why:** JD's choice. JD owns the Sword: it was in the retired Korvold deck and is in no other live deck.
+- **Jobs lost:** card draw on combat damage (two cards, then discard one); the cheaper cost (2 to cast and 1 to equip, now 3 and 2).
+- **Jobs gained:** +2/+2; protection from black and from green; the player hit discards a card; all our lands untap, so they pay again after combat (the legend Sisay found, Elixir or Strings, Castle Ardenvale, Karn's Bastion, Minas Tirith, or mana held for Heroic Intervention, Path or Swords). Mana creatures and rocks do not untap.
+- **Risks:** the protection is from our own green too: Black Panther cannot move counters onto the wearer, itself included. White, blue and red removal still hits the wearer. No cards come from the hit.
+- **Counts** (census, chance of at least one in 12 of 99 cards): draw 11 => 10 (78% => 74%), protection role 6 => 7 (55% => 61%), untap role 3 => 4 (32% => 41%), discard 0 => 1, nonland ramp 15 => 16; average nonland mana value 3.15 => 3.17. Legendary cards, Game Changers (3) and every recorded minimum and maximum unchanged. By the slot rule this is a package change, not slot for slot: the card stops drawing cards.
+- **Ownership:** Mask of Memory (`have`) is now in no deck; the Sword is `have` (printing plst 2XM-296). 73 have, 5 proxy. **Spellbook:** refetched, 0 included, 26 near-misses, the same combinations as before; none uses either card.
+- **Engine facts (after the verdict):** both are Full. No sim.
+- **KB:** `cardgen find --name NAME --full` for both cards and the cards that meet them; `cardgen census --deck captain_sisay --swap "Mask of Memory=>Sword of Feast and Famine"` (data 2026-12-27, roles rules-only; `?` role tags unreviewed).
 
 ### 2026-12-31 (later): Chord of Calling => Omnath, Locus of Mana; Satyr Wayfinder => Swords to Plowshares (JD's choice; list change only, not simulated)
 - **Why:** JD's choice; both incoming cards are owned, and Chord was a proxy.

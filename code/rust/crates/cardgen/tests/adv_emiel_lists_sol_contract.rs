@@ -141,6 +141,8 @@ const CHEAP_PAIRS: &[(&str, &str)] = &[
 // 2026-12-31 (JD, later): two cards JD owns, applied last. Swords to Plowshares comes back (JD's extra copy).
 const OMNATH_PAIRS: &[(&str, &str)] =
     &[("Chord of Calling", "Omnath, Locus of Mana"), ("Satyr Wayfinder", "Swords to Plowshares")];
+// 2027-01-01 (JD): Sword of Feast and Famine (JD's copy, from the retired Korvold deck) for Mask of Memory, applied last.
+const FEAST_PAIRS: &[(&str, &str)] = &[("Mask of Memory", "Sword of Feast and Famine")];
 // Relic of Legends is JD's copy from JD's tagged list of 2026-12-27.
 // Flowering of the White Tree since 2026-12-29 (JD is getting it); Thalia and Urza's Ruinous Blast since 2026-12-31 (Getting).
 const LEGEND_OWNED: &[&str] = &[
@@ -364,9 +366,13 @@ fn live_list_is_exactly_the_approved_pairs_placements_faster_package_commander_c
         assert_eq!(expected.remove(out), Some(1), "Omnath swap cut {out}");
         assert_eq!(expected.insert(incoming, 1), None, "Omnath swap card {incoming}");
     }
+    for &(out, incoming) in FEAST_PAIRS {
+        assert_eq!(expected.remove(out), Some(1), "Sword of Feast and Famine swap cut {out}");
+        assert_eq!(expected.insert(incoming, 1), None, "Sword of Feast and Famine swap card {incoming}");
+    }
     assert_eq!(counts(d.cards.iter().map(String::as_str)), expected);
     assert_eq!(d.cards.len(), 100);
-    // Captain Sisay is the commander; Mask of Memory (after the Sword) occupies the former blink-engine slot
+    // Captain Sisay is the commander; Sword of Feast and Famine (after two other pieces) occupies the former blink-engine slot
     assert_eq!(d.commander, "Captain Sisay");
     assert_eq!(d.cards.iter().filter(|n| n.as_str() == "Emiel the Blessed").count(), 0);
     assert_eq!(d.tiers, ["t3", "t4"]);
@@ -390,6 +396,7 @@ fn incoming_cards_are_legal_in_wg_and_only_basics_repeat() {
         .chain(WED_PAIRS)
         .chain(MASK_PAIRS)
         .chain(CHEAP_PAIRS)
+        .chain(FEAST_PAIRS)
     {
         let r = &c[name.to_lowercase()];
         assert_eq!(r["legalities"]["commander"], "legal", "{name}");
@@ -529,9 +536,14 @@ fn incoming_ownership_is_provisional_proxy_and_printings_name_only_current_cards
         }
     }
     assert_eq!(recorded.get("Emiel the Blessed"), None);
-    for &(out, incoming) in WED_PAIRS.iter().chain(MASK_PAIRS) {
+    for &(out, incoming) in WED_PAIRS.iter().chain(FEAST_PAIRS) {
         assert_eq!(recorded.get(incoming), Some(&"have"), "{incoming}");
         assert_eq!(recorded.get(out), None, "{out} left the list");
+    }
+    // 2027-01-01: Mask of Memory has left again, so neither it nor the Sword it replaced has a row
+    for &(out, incoming) in MASK_PAIRS {
+        assert_eq!(recorded.get(out), None, "{out} left the list");
+        assert_eq!(recorded.get(incoming), None, "{incoming} left the list");
     }
     for &(out, _) in SISAY_PAIRS {
         assert_eq!(recorded.get(out), None, "{out} left the list");

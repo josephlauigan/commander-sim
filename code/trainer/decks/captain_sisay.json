@@ -1667,23 +1667,25 @@
       "without": "White costs like {W}{W} get much harder."
     },
     {
-      "name": "Mask of Memory",
+      "name": "Sword of Feast and Famine",
       "qty": 1,
-      "cost": "{2}",
-      "mv": 2,
+      "cost": "{3}",
+      "mv": 3,
       "type": "Artifact — Equipment",
-      "text": "Whenever equipped creature deals combat damage to a player, you may draw two cards. If you do, discard a card.\nEquip {1} ({1}: Attach to target creature you control. Equip only as a sorcery.)",
+      "text": "Equipped creature gets +2/+2 and has protection from black and from green.\nWhenever equipped creature deals combat damage to a player, that player discards a card and you untap all lands you control.\nEquip {2}",
       "job": "flow",
-      "also": [],
+      "also": [
+        "protect"
+      ],
       "quiz": true,
-      "role": "Combat damage to a player draws two cards, then you discard one.",
+      "role": "Combat damage makes that player discard a card and untaps all your lands.",
       "partners": [
         "Shalai, Voice of Plenty",
         "Dragonlord Dromoka",
         "Akroma's Will"
       ],
-      "bad": "A blocked carrier draws nothing, and it is not legendary, so Sisay cannot fetch it.",
-      "without": "One fewer cheap way to turn an attack into cards."
+      "bad": "A blocked carrier gets no trigger, and it is not legendary, so Sisay cannot fetch it.",
+      "without": "You lose a way to turn an attack into a discard and a second use of your lands."
     },
     {
       "name": "Mother of Runes",
@@ -2159,14 +2161,14 @@
         "tutor": "",
         "question": "Which of these can Captain Sisay not fetch?",
         "options": [
-          "Mask of Memory",
+          "Sword of Feast and Famine",
           "Umezawa's Jitte",
           "Aragorn and Arwen, Wed",
           "Flowering of the White Tree"
         ],
-        "best": "Mask of Memory",
+        "best": "Sword of Feast and Famine",
         "ok": [],
-        "why": "Sisay finds only legendary cards, and the Mask is not legendary.",
+        "why": "Sisay finds only legendary cards, and the Sword is not legendary.",
         "wrong": {
           "Umezawa's Jitte": "It is a legendary artifact.",
           "Aragorn and Arwen, Wed": "It is a legendary creature.",
@@ -2739,64 +2741,65 @@
         "id": "m32",
         "board": [
           "Conclave Mentor",
-          "Mask of Memory"
+          "Sword of Feast and Famine"
         ],
         "hand": [],
         "mana": "",
         "tutor": "",
-        "question": "The creature carrying the Mask deals combat damage to a player, and you use the trigger. What happens?",
+        "question": "The creature carrying the Sword deals combat damage to a player. What happens?",
         "options": [
-          "Draw two cards, then discard one",
-          "Exile two cards and play them this turn",
-          "Draw two cards and keep both"
+          "That player discards a card and your lands untap",
+          "You draw two cards, then discard one",
+          "Your lands and creatures all untap"
         ],
-        "best": "Draw two cards, then discard one",
+        "best": "That player discards a card and your lands untap",
         "ok": [],
-        "why": "You draw two cards, then discard a card. The discard can be any card in your hand.",
+        "why": "The player discards a card and you untap all lands you control. Use those lands again after combat.",
         "wrong": {
-          "Exile two cards and play them this turn": "The Mask draws the cards to your hand.",
-          "Draw two cards and keep both": "If you draw, you also discard a card."
+          "You draw two cards, then discard one": "The Sword draws no cards.",
+          "Your lands and creatures all untap": "Only your lands untap. Tapped creatures stay tapped."
         },
         "open": false,
-        "situation": "The Mask was equipped before this attack."
+        "situation": "The Sword was equipped before this attack."
       },
       {
         "id": "m33",
         "board": [
           "Captain Sisay",
-          "Mask of Memory"
+          "Sword of Feast and Famine"
         ],
         "hand": [],
         "mana": "",
         "tutor": "",
-        "question": "Sisay wears the Mask. What does it do for her against removal?",
+        "question": "Sisay wears the Sword. What does it do for her against removal?",
         "options": [
+          "Black and green removal cannot target her",
           "Nothing",
-          "It gives her protection from red and green",
           "It gives her hexproof"
         ],
-        "best": "Nothing",
+        "best": "Black and green removal cannot target her",
         "ok": [],
-        "why": "The Mask only has a combat damage trigger. Mother of Runes, Shalai or Flowering protects her.",
+        "why": "Protection from black and from green stops those colours only. White, blue and red removal can still target her.",
         "wrong": {
-          "It gives her protection from red and green": "The Mask gives no protection.",
-          "It gives her hexproof": "The Mask gives no hexproof. Shalai does."
+          "Nothing": "She has protection from black and from green.",
+          "It gives her hexproof": "The Sword gives no hexproof. Shalai does."
         },
         "open": false,
-        "situation": "The Mask is already equipped."
+        "situation": "The Sword is already equipped."
       },
       {
         "id": "m34",
         "board": [
           "Shalai, Voice of Plenty",
-          "Mask of Memory",
+          "Sword of Feast and Famine",
           "Llanowar Elves",
-          "Forest"
+          "Forest",
+          "Plains"
         ],
         "hand": [],
-        "mana": "{G} open.",
+        "mana": "{G}{W} open.",
         "tutor": "",
-        "question": "You want the Mask on Shalai for this attack. When can you equip it?",
+        "question": "You want the Sword on Shalai for this attack. When can you equip it?",
         "options": [
           "In your main phase, with nothing on the stack",
           "After blockers are declared",
@@ -2804,13 +2807,13 @@
         ],
         "best": "In your main phase, with nothing on the stack",
         "ok": [],
-        "why": "Equip works only as a sorcery, so move the Mask before combat. Shalai flies, so she is hard to block.",
+        "why": "Equip works only as a sorcery, so pay {2} and move the Sword before combat. Shalai flies, and black and green creatures cannot block her while she wears it.",
         "wrong": {
           "After blockers are declared": "Equip works only at sorcery speed.",
           "At the end of an opponent's turn": "Equip works only on your own turn, in a main phase."
         },
         "open": false,
-        "situation": "The Mask is on Llanowar Elves. Shalai can attack."
+        "situation": "The Sword is on Llanowar Elves. Shalai can attack."
       },
       {
         "id": "m26",
