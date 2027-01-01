@@ -9,8 +9,8 @@ use std::collections::HashSet;
 
 use crate::cardcode;
 use crate::cards::Colors;
-use crate::engine::cost::{Cost, Paid};
 use crate::engine::activation::{Gives as ActGives, Makes, Plain, Spec};
+use crate::engine::cost::{Cost, Paid};
 use crate::engine::hooks;
 use crate::engine::life::lose_life;
 use crate::engine::pool::{Keep, Key, Kind, Restr, Rider};
@@ -1421,7 +1421,7 @@ pub(crate) fn ability(w: &Unit, second: bool) -> Option<(Colors, u32, Shape)> {
 /// can w's own ability make {C}? --- thanos: a {C} pip (colourless mana, not generic: Thanos's power-up) is paid only by
 /// a unit whose mana really is {C}: one with no colours that stands for "any colour" in a colourless-identity deck (Mox
 /// Diamond, a Treasure, floating `Kind::Any`) is coloured mana (E3a)
-fn makes_c(g: &Game, w: &Unit) -> bool {
+pub(crate) fn makes_c(g: &Game, w: &Unit) -> bool {
     match w.shape {
         Shape::OrC { .. } => true,        // the granted {C}{C}
         Shape::Convoke => false,          // (CR 702.51a: generic or a coloured pip)
@@ -2796,7 +2796,7 @@ pub(crate) fn plan_priced(g: &Game, u: &[Unit], generic: u32, pips: &str, pool_f
 }
 
 /// `plan_priced` before the other choices of what to leave are looked at
-fn plan_any(g: &Game, u: &[Unit], generic: u32, pips: &str, pool_first: bool) -> Option<Plan> {
+pub(crate) fn plan_any(g: &Game, u: &[Unit], generic: u32, pips: &str, pool_first: bool) -> Option<Plan> {
     if !enough(u, generic, pips) {
         return None;
     }
@@ -4741,6 +4741,41 @@ pub(crate) fn host_price(g: &Game, u: &[Unit], host: &[Option<usize>], used: &[u
     }
 }
 
+/// A Scion or Spawn shows a convoked spell two units: sacrificed for its mana, or tapped for convoke. Never both for one
+/// cost (mana abilities come first, and the creature is tapped as the cost is paid: CR 601.2g-h, 702.51a). For each such
+/// unit, the other one; empty where there is none
+pub(crate) fn rivals(u: &[Unit]) -> Vec<Option<usize>> {
+    let mut v = vec![];
+    for (j, w) in u.iter().enumerate().filter(|x| x.1.shape == Shape::Convoke) {
+        let Source::Perm(m) = w.src else { continue };
+        if let Some(i) = u.iter().position(|x| x.src == Source::Scion(m)) {
+            v.resize(u.len(), None);
+            (v[i], v[j]) = (Some(j), Some(i));
+        }
+    }
+    v
+}
+
+/// is unit i's creature used the other way already (`rivals`)?
+pub(crate) fn rival_used(rivals: &[Option<usize>], used: &[u32], i: usize) -> bool {
+    rivals.get(i).copied().flatten().is_some_and(|j| used[j] > 0)
+}
+
+/// what a payment given unit by unit costs in life, as `Plan::price` of the planner's own (`engine::reserve`)
+pub(crate) fn price_of(g: &Game, u: &[Unit], used: &[u32], col: &[String]) -> Price {
+    let v = as_planned(u, col);
+    let host = if v.iter().any(|w| matches!(w.src, Source::LandAura(_))) { hosts(g, &v) } else { vec![] };
+    let mut total = Price::default();
+    for (i, w) in v.iter().enumerate() {
+        if used[i] > 0 && can_hurt(g, w.src) {
+            total = total + cheapest(g, w, used[i], &col[i]).map_or_else(Price::default, |x| x.0);
+        } else if used[i] == 0 && (0..host.len()).any(|a| used[a] > 0 && host[a] == Some(i)) {
+            total = total + tap_price(g, w); // the land tapped for its Aura's mana alone
+        }
+    }
+    total
+}
+
 /// Python's `plan_pay`, with its tie-breaking (the first best unit wins): coloured pips first (the scarcest colour
 /// first), then generic mana, one source at a time, never looking back.
 /// how much of `n` more generic mana the tap of w already paying `used` mana (pips `col`) can give: Nykthos, one of
@@ -4766,6 +4801,7 @@ fn greedy_plan(g: &Game, u: &[Unit], generic: u32, pips: &str, pool_first: bool)
     let auras = u.iter().any(|w| matches!(w.src, Source::LandAura(_)));
     let host = if auras { hosts(g, u) } else { vec![None; u.len()] };
     let who = u.iter().find_map(|w| payer(g, w.src));
+    let rival = rivals(u);
     // the life the AI has left covers it (a person decides for themself)
     let ok = |c: Price| who.is_none_or(|p| within(g, p, c));
     let hurt: Vec<bool> = u.iter().map(|w| can_hurt(g, w.src)).collect();
@@ -4794,7 +4830,7 @@ fn greedy_plan(g: &Game, u: &[Unit], generic: u32, pips: &str, pool_first: bool)
         let mut best: Option<(usize, PipKey, bool, Price, Price)> = None;
         for (i, w) in u.iter().enumerate() {
             let fresh = used[i] == 0;
-            if !fresh && rem[i] == 0 {
+            if !fresh && rem[i] == 0 || rival_used(&rival, &used, i) {
                 continue;
             }
             // (a unit that can't make this colour by any means: the common case, told at once)
@@ -4875,7 +4911,7 @@ fn greedy_plan(g: &Game, u: &[Unit], generic: u32, pips: &str, pool_first: bool)
         let mut best: Option<(usize, Key, bool, Price, Price)> = None;
         for (i, w) in u.iter().enumerate() {
             let fresh = used[i] == 0;
-            if rem[i] == 0 && !(fresh && w.lent_n > 0) {
+            if rem[i] == 0 && !(fresh && w.lent_n > 0) || rival_used(&rival, &used, i) {
                 continue;
             }
             let pips = &col[i];
@@ -7112,7 +7148,7 @@ pub fn units_after_ritual(g: &Game, p: PlayerId, c: CardId, u: &[Unit]) -> Optio
     let made = ritual_mana(g, p, c)?;
     let cost = cost_of(g, p, c);
     let (used, col) = plan_pay(g, u, cost.generic(), cost.pips())?;
-    let mut v: Vec<Unit> = units_left(g,u, &used, &col);
+    let mut v: Vec<Unit> = units_left(g, u, &used, &col);
     // each kind floats as that colour (the same units `mana_units` makes of the pool)
     for (kind, k) in made {
         v.extend((0..k).map(|_| Unit::free(Source::float(kind), kind.cols(), 1)));
@@ -7186,7 +7222,7 @@ pub fn units_after_cast(g: &Game, p: PlayerId, c: CardId, u: &[Unit]) -> Option<
     }
     let cost = cost_of(g, p, c);
     let (used, col) = plan_pay(g, u, cost.generic(), cost.pips())?;
-    let mut v: Vec<Unit> = units_left(g,u, &used, &col);
+    let mut v: Vec<Unit> = units_left(g, u, &used, &col);
     let d = g.db.get(c);
     let adds = match crate::impls::common::aura_spec(g, c) {
         // a land Aura's mana comes with its land's tap: there is some only if a host stays untapped
@@ -7247,7 +7283,7 @@ pub fn choose_one_colour(g: &Game, p: PlayerId, n: u32) -> Kind {
         .map(|&c| {
             let cost = cost_of(g, p, c);
             let now = can_plan(g, &u, cost.generic(), cost.pips());
-            (cost.generic(), cost. pips().to_string(), now)
+            (cost.generic(), cost.pips().to_string(), now)
         })
         .collect();
     let mut best: Option<(Kind, (u32, u32))> = None;

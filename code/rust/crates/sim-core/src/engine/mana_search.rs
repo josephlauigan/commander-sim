@@ -18,6 +18,27 @@ use crate::state::Game;
 /// The most placements one search tries. Past it, the best payment found so far stands (none: the cost is refused).
 pub const NODE_LIMIT: u32 = 200_000;
 
+// The limits of `engine::reserve` (mana paid in parts): counted, never timed, so that a game is reproducible. At any of
+// them the planner's own answer stands
+
+/// the most runs of the payment planner one search makes
+pub(crate) const BUDGET: u32 = 4000;
+/// the most ways of giving the mana of one cost to the sources that one search looks at
+pub(crate) const WAYS: u32 = 20_000;
+/// the most steps of work one question takes: a payment planned or a way looked at is one, a copy of the game made to
+/// read a position is `COPY_STEPS`
+pub(crate) const STEPS: u32 = 10_000;
+/// the most steps all the questions of one line's trial take together
+pub(crate) const TRIAL_STEPS: u32 = 40_000;
+pub(crate) const COPY_STEPS: u32 = 25;
+/// the most search nodes (`nodes_visited`) the planner's runs for one question take
+pub(crate) const QUESTION_NODES: u64 = 2 * NODE_LIMIT as u64;
+/// the most costs (and ways of one cost) nested: recursion must fit even the default test-thread stack
+pub(crate) const MAX_DEPTH: usize = 32;
+/// the most taps ahead one search looks at, and the most of them in a row
+pub(crate) const AHEAD_TRIES: u32 = 200;
+pub(crate) const AHEAD_DEPTH: usize = 3;
+
 /// searches made, and searches cut off at `NODE_LIMIT` (for tests and reports; no game reads them)
 pub static SEARCHES: AtomicU64 = AtomicU64::new(0);
 pub static LIMIT_HITS: AtomicU64 = AtomicU64::new(0);
@@ -136,6 +157,8 @@ struct Search<'a> {
     u: &'a [Unit],
     who: Option<PlayerId>,
     host: Vec<Option<usize>>,
+    /// a creature's other unit (`rivals`)
+    rival: Vec<Option<usize>>,
     /// units in the order they are tried, and which of them are alike
     order: Vec<usize>,
     class: Vec<usize>,
@@ -210,10 +233,12 @@ impl<'a> Search<'a> {
         let mut order: Vec<usize> = (0..u.len()).collect();
         order.sort_by(|&a, &b| ranks[a].cmp(&ranks[b])); // stable
         let mut class: Vec<usize> = (0..u.len()).collect();
+        let rival = rivals(u);
+        let rivalled = |i: usize| rival.get(i).copied().flatten().is_some();
         let tied = |i: usize| host[i].is_some() || host.contains(&Some(i));
         for w in order.windows(2) {
             let (a, b) = (w[0], w[1]);
-            if ranks[a] == ranks[b] && !tied(a) && !tied(b) {
+            if ranks[a] == ranks[b] && !tied(a) && !tied(b) && rivalled(a) == rivalled(b) {
                 class[b] = class[a];
             }
         }
@@ -231,6 +256,7 @@ impl<'a> Search<'a> {
             u,
             who: u.iter().find_map(|w| payer(g, w.src)),
             host,
+            rival,
             order,
             class,
             pips,
@@ -303,6 +329,10 @@ impl<'a> Search<'a> {
         let (mut tried, mut more): (u128, Vec<usize>) = (0, vec![]);
         for pos in start..self.order.len() {
             let i = self.order[pos];
+            // (before the class is marked as tried: another of it may still be free)
+            if rival_used(&self.rival, &self.used, i) {
+                continue;
+            }
             if self.used[i] == 0 {
                 let k = self.class[i];
                 if if k < 128 { tried & (1 << k) != 0 } else { more.contains(&k) } {
@@ -369,6 +399,14 @@ impl<'a> Search<'a> {
                 && !charged(h)
             {
                 continue; // an Aura on a land not tapped yet comes with the land, below
+            }
+            // (a creature pays once: used the other way it gives nothing, and unused it is offered as its mana ability)
+            if rival_used(&self.rival, &self.used, i)
+                || w.shape == Shape::Convoke
+                    && self.used[i] == 0
+                    && self.rival.get(i).copied().flatten().is_some_and(|j| self.used[j] == 0)
+            {
+                continue;
             }
             let used = self.used[i];
             // the price so far of this tap: its own, or the land's tap an Aura on it already asked for
@@ -597,7 +635,12 @@ pub(crate) fn most(g: &Game, p: PlayerId, u: &[Unit]) -> u32 {
 pub(crate) fn most_plain(g: &Game, p: PlayerId, u: &[Unit]) -> u32 {
     let mut free_of_price = 0u32;
     let mut priced = false;
-    for w in u {
+    let rival = rivals(u);
+    for (i, w) in u.iter().enumerate() {
+        // (a creature counted by its mana ability is not counted again for convoke)
+        if w.shape == Shape::Convoke && rival.get(i).copied().flatten().is_some() {
+            continue;
+        }
         let n = most_of(w);
         if n > 0 && cheapest(g, w, n, "").is_none_or(|x| x.0 != Price::default()) {
             priced = true;

@@ -89,79 +89,143 @@ fn ways(w: &Unit, colourless: bool) -> Vec<Vec<Bit>> {
 
 /// Can the parts be paid, whatever is tapped for what? Each mana pays one symbol; a source may be tapped for any part
 /// from the first on, and what it makes floats. `may[i][k]`: source i's mana may pay part k
+///
+/// (An ability with a cost of its own, a Signet's "{1}, {T}", is paid for: its mana is made only when other mana pays
+/// that cost first, CR 605.3a and 601.2g. The solver first counted what such a source shows as free mana, which was the
+/// old "net one mana" model of the Signets, and called sums payable that no order of activations pays. A pain land also
+/// has its "{T}: Add {C}".)
 fn brute(units: &[Unit], may: &[Vec<bool>], parts: &[Part], g: &Game) -> bool {
-    // the demands: (part, colour or None)
-    let mut want: Vec<(usize, Option<char>)> = vec![];
+    // the demands: (part, colour or None, the activation it pays: its place in the order, MAX for a part's own)
+    let mut want: Vec<Need> = vec![];
     for (k, p) in parts.iter().enumerate() {
         if let Part::Cost(_, n, pips) = p {
-            want.extend(pips.chars().map(|c| (k, Some(c))));
-            want.extend((0..*n).map(|_| (k, None)));
+            want.extend(pips.chars().map(|c| (k, Some(c), usize::MAX)));
+            want.extend((0..*n).map(|_| (k, None, usize::MAX)));
         }
     }
-    let mut bits: Vec<(Bit, Vec<bool>, bool)> = vec![];
+    let mut bits: Vec<Mana> = vec![];
     for (k, p) in parts.iter().enumerate() {
         if let Part::Gain(kind, n) = p {
             let c = kind.cols();
-            bits.extend((0..*n).map(|_| (c, (0..parts.len()).map(|j| j > k).collect(), true)));
+            let after = (0..parts.len()).map(|j| j > k).collect::<Vec<_>>();
+            bits.extend((0..*n).map(|_| Mana { cols: c, may: after.clone(), c: true, rank: 0, ability: true }));
         }
     }
-    fn choose(
-        i: usize,
-        units: &[Unit],
-        may: &[Vec<bool>],
-        bits: &mut Vec<(Bit, Vec<bool>, bool)>,
-        want: &[(usize, Option<char>)],
-        colourless: &[bool],
-    ) -> bool {
-        if i == units.len() {
-            return matching(bits, want);
-        }
-        let real_c = colourless[i];
-        ways(&units[i], real_c).into_iter().any(|way| {
-            let n = bits.len();
-            bits.extend(way.into_iter().map(|b| (b, may[i].clone(), real_c)));
-            let r = choose(i + 1, units, may, bits, want, colourless);
-            bits.truncate(n);
-            r
-        })
-    }
-    /// a perfect matching of the demands (augmenting paths)
-    fn matching(bits: &[(Bit, Vec<bool>, bool)], want: &[(usize, Option<char>)]) -> bool {
-        let fits = |b: &(Bit, Vec<bool>, bool), w: &(usize, Option<char>)| {
-            b.1[w.0]
-                && match w.1 {
-                    None => true,
-                    Some('C') => b.0.is_empty() && b.2,
-                    Some(c) => b.0.has(c),
-                }
+    // (when an ability may be activated to matter: at the first cost, or once a ritual's mana is there)
+    let times: Vec<usize> = (0..parts.len())
+        .filter(|&k| matches!(parts[k], Part::Cost(..)) && (k == 0 || matches!(parts[k - 1], Part::Gain(..))))
+        .collect();
+    let acts = units.iter().filter(|w| w.act.is_some()).count();
+    let solver = Solver { units, may, g, times, acts };
+    solver.choose(0, &mut bits, &mut want)
+}
+
+type Need = (usize, Option<char>, usize);
+
+#[derive(Clone)]
+struct Mana {
+    cols: Colors,
+    may: Vec<bool>,
+    /// may it be {C}
+    c: bool,
+    /// it is there for the activations after this place in the order (0: needs none)
+    rank: usize,
+    /// may it pay an ability's cost (not mana only spells may use)
+    ability: bool,
+}
+
+struct Solver<'a> {
+    units: &'a [Unit],
+    may: &'a [Vec<bool>],
+    g: &'a Game,
+    times: Vec<usize>,
+    acts: usize,
+}
+
+impl Solver<'_> {
+    fn choose(&self, i: usize, bits: &mut Vec<Mana>, want: &mut Vec<Need>) -> bool {
+        let Some(w) = self.units.get(i) else { return matching(bits, want) };
+        let name = match w.src {
+            Source::Perm(m) | Source::Land(m) => self.g.perm(m).name,
+            _ => "",
         };
-        fn go(
-            w: usize,
-            bits: &[(Bit, Vec<bool>, bool)],
-            want: &[(usize, Option<char>)],
-            fits: &dyn Fn(&(Bit, Vec<bool>, bool), &(usize, Option<char>)) -> bool,
-            seen: &mut [bool],
-            at: &mut [Option<usize>],
-        ) -> bool {
-            for b in 0..bits.len() {
-                if !seen[b] && fits(&bits[b], &want[w]) {
-                    seen[b] = true;
-                    if at[b].is_none() || go(at[b].unwrap(), bits, want, fits, seen, at) {
-                        at[b] = Some(w);
+        let colourless = w.cols.is_empty() || ["Talisman of Dominance", "Underground River"].contains(&name);
+        let ability = name != "Mishra's Workshop";
+        let add = |made: Vec<Bit>, from: usize, rank: usize, bits: &mut Vec<Mana>| {
+            let may: Vec<bool> = self.may[i].iter().enumerate().map(|(k, &x)| x && k >= from).collect();
+            bits.extend(made.into_iter().map(|b| Mana { cols: b, may: may.clone(), c: colourless, rank, ability }));
+        };
+        let n = bits.len();
+        let plain = if w.act.is_some() && w.shape == Shape::Filter { vec![vec![]] } else { ways(w, colourless) };
+        for way in plain {
+            add(way, 0, 0, bits);
+            let r = self.choose(i + 1, bits, want);
+            bits.truncate(n);
+            if r {
+                return true;
+            }
+        }
+        let Some(act) = w.act else { return false };
+        let made = Unit { cols: act.cols, amt: act.amt, shape: act.shape, act: None, ..*w };
+        let mut cost: Vec<Option<char>> = vec![None; usize::from(act.generic)];
+        for (k, c) in "WUBRG".chars().enumerate() {
+            cost.extend(std::iter::repeat_n(Some(c), usize::from(act.pips[k])));
+        }
+        // (a hybrid symbol of the cost is paid with either of its colours)
+        let hybrid: Vec<Vec<Option<char>>> = match act.hybrid.is_empty() {
+            true => vec![cost],
+            false => "WUBRG"
+                .chars()
+                .filter(|&c| act.hybrid.has(c))
+                .map(|c| cost.iter().copied().chain([Some(c)]).collect())
+                .collect(),
+        };
+        for (way, cost) in
+            ways(&made, act.cols.is_empty()).into_iter().flat_map(|w| hybrid.iter().map(move |c| (w.clone(), c)))
+        {
+            for &at in &self.times {
+                for rank in 1..=self.acts {
+                    let m = want.len();
+                    want.extend(cost.iter().map(|&c| (at, c, rank)));
+                    add(way.clone(), at, rank, bits);
+                    let r = self.choose(i + 1, bits, want);
+                    bits.truncate(n);
+                    want.truncate(m);
+                    if r {
                         return true;
                     }
                 }
             }
-            false
         }
-        let mut at = vec![None; bits.len()];
-        (0..want.len()).all(|w| go(w, bits, want, &fits, &mut vec![false; bits.len()], &mut at))
+        false
     }
-    let colourless: Vec<bool> = units
-        .iter()
-        .map(|w| w.cols.is_empty() || matches!(w.src, Source::Perm(m) if g.perm(m).name == "Talisman of Dominance"))
-        .collect();
-    choose(0, units, may, &mut bits, &want, &colourless)
+}
+
+/// a perfect matching of the demands (augmenting paths)
+fn matching(bits: &[Mana], want: &[Need]) -> bool {
+    fn fits(b: &Mana, w: &Need) -> bool {
+        b.may[w.0]
+            && (w.2 == usize::MAX || b.ability && b.rank < w.2)
+            && match w.1 {
+                None => true,
+                Some('C') => b.cols.is_empty() && b.c,
+                Some(c) => b.cols.has(c),
+            }
+    }
+    fn go(w: usize, bits: &[Mana], want: &[Need], seen: &mut [bool], at: &mut [Option<usize>]) -> bool {
+        for b in 0..bits.len() {
+            if !seen[b] && fits(&bits[b], &want[w]) {
+                seen[b] = true;
+                if at[b].is_none_or(|x| go(x, bits, want, seen, at)) {
+                    at[b] = Some(w);
+                    return true;
+                }
+            }
+        }
+        false
+    }
+    let mut at = vec![None; bits.len()];
+    bits.len() >= want.len() && (0..want.len()).all(|w| go(w, bits, want, &mut vec![false; bits.len()], &mut at))
 }
 
 const LANDS: [&str; 18] = [
@@ -335,10 +399,7 @@ fn compare(seeds: u64, first: &[&str]) -> Found {
         let (mut g, mut d, added) = a_board(seed, first);
         let parts = a_plan(&mut g, &mut d);
         let (units, may) = sources(&mut g, &parts);
-        if units
-            .iter()
-            .any(|w| matches!(w.src, Source::RestrLand(_)) || matches!(w.shape, Shape::OrC { .. }))
-        {
+        if units.iter().any(|w| matches!(w.src, Source::RestrLand(_)) || matches!(w.shape, Shape::OrC { .. })) {
             continue; // (one land shown as two units)
         }
         n += 1;
@@ -1094,8 +1155,12 @@ fn a_person_who_backs_out_has_paid_nothing() {
         "Snuff Out",
         "Dismember",
     ];
-    let names: Vec<(&str, &str)> =
-        ADDITIONAL.iter().chain(&KICKERS).map(|x| (x.0, x.1)).chain(xs.iter().map(|&n| (n, "arzakon_retired"))).collect();
+    let names: Vec<(&str, &str)> = ADDITIONAL
+        .iter()
+        .chain(&KICKERS)
+        .map(|x| (x.0, x.1))
+        .chain(xs.iter().map(|&n| (n, "arzakon_retired")))
+        .collect();
     let (mut backed, mut bad) = (0, vec![]);
     for (name, deck) in names {
         for stop in 0..6 {
@@ -1166,7 +1231,11 @@ fn a_persons_x_takes_the_pool_and_no_more() {
             // offered up to what the pool pays: what is left is less than one more X
             let convoked = if g.db.get(c).tag(sim_core::tag::Tag::Convoke) { tapped(&g) - before } else { 0 };
             // (Curse of the Swine's X is its number of targets: no more than the creatures there are, CR 601.2c)
-            if said.is_some() || x.is_none() || 60 - left + convoked != want || left >= per && name != "Curse of the Swine" {
+            if said.is_some()
+                || x.is_none()
+                || 60 - left + convoked != want
+                || left >= per && name != "Curse of the Swine"
+            {
                 bad.push(format!("{name}, {on}: X {x:?}, paid {}, by hand {want}, left {left}, {said:?}", 60 - left));
             }
         }

@@ -195,7 +195,9 @@ fn a_plan(g: &Game, d: &mut Dice) -> Vec<Later> {
         letters.extend("WUBRG".chars().filter(|&c| w.cols.has(c)));
     }
     letters.extend(['C', 'R', 'W']);
-    let total: u32 = mana::mana_units(g, P, false).iter().map(|w| w.amt).sum();
+    // (what a source with a cost of its own adds: a Signet shows two mana and costs one)
+    let total: u32 =
+        mana::mana_units(g, P, false).iter().map(|w| w.amt.saturating_sub(w.act.map_or(0, |a| a.cost()))).sum();
     let parts = 2 + d.below(3);
     let mut v: Vec<Later> = (0..parts)
         .map(|_| {
@@ -214,8 +216,39 @@ fn a_plan(g: &Game, d: &mut Dice) -> Vec<Later> {
 /// one mana made so far: its colours, is it really colourless, the first part it can pay
 type Bit = (Colors, bool, usize);
 
-/// the colours each mana of a source tapped now may be, in every way it can be tapped
+/// the colours each mana of a source tapped now may be, in every way it can be tapped: what the source makes, and what
+/// triggers add. (Kinnan and the like add "one mana of any type that permanent produced", so it is the colour of mana
+/// the tap made: counted as any colour, a lone Mox Amber would pay {G}{U}.)
 fn ways(w: &Unit) -> Vec<Vec<Colors>> {
+    let one = |c: char| Colors::from_letters(&c.to_string());
+    let base = Unit { amt: w.amt.saturating_sub(w.extra.total()), ..*w };
+    let named: Vec<Colors> = "WUBRG"
+        .chars()
+        .enumerate()
+        .flat_map(|(k, c)| std::iter::repeat_n(one(c), usize::from(w.extra.col[k])))
+        .collect();
+    let mut out = vec![];
+    for mut way in own_ways(&base) {
+        way.extend(named.iter().copied());
+        let same = usize::from(w.extra.same);
+        if same == 0 || w.cols.is_empty() {
+            way.extend(vec![w.cols; same]);
+            out.push(way);
+            continue;
+        }
+        for c in "WUBRG".chars().filter(|&c| w.cols.has(c)) {
+            if let Some(i) = way.iter().position(|x| x.has(c)) {
+                let mut way = way.clone();
+                way[i] = one(c);
+                way.extend(vec![one(c); same]);
+                out.push(way);
+            }
+        }
+    }
+    out
+}
+
+fn own_ways(w: &Unit) -> Vec<Vec<Colors>> {
     let one = |c: char| Colors::from_letters(&c.to_string());
     let letters: Vec<char> = "WUBRG".chars().filter(|&c| w.cols.has(c)).collect();
     match w.shape {
@@ -262,6 +295,24 @@ fn matching(bits: &[Bit], want: &[(usize, Option<char>)]) -> bool {
     (0..want.len()).all(|w| go(w, bits, want, &mut vec![false; bits.len()], &mut at))
 }
 
+/// every way to take the mana of an ability's cost from `bits` (equal mana is tried once): what is left, and the first
+/// part the ability's own mana can pay then (none before the mana that paid for it)
+fn paid_for(bits: &[Bit], cost: &[Option<Colors>], first: usize) -> Vec<(Vec<Bit>, usize)> {
+    let Some((&c, more)) = cost.split_first() else { return vec![(bits.to_vec(), first)] };
+    let mut out = vec![];
+    let mut tried = vec![];
+    for (i, b) in bits.iter().enumerate() {
+        if c.is_some_and(|c| !b.0.intersects(c)) || tried.contains(b) {
+            continue;
+        }
+        tried.push(*b);
+        let mut rest = bits.to_vec();
+        rest.remove(i);
+        out.extend(paid_for(&rest, more, first.max(b.2)));
+    }
+    out
+}
+
 /// The ground truth, by the engine's own sources: every order of tapping them, each read as the board stands when it is
 /// tapped, its mana floating (CR 601.2g, 500.4: all of the plan is in one step). `None`: too many orders to try
 fn brute(g: &Game, bits: &mut Vec<Bit>, want: &[(usize, Option<char>)], seen: &mut HashSet<String>) -> Option<bool> {
@@ -277,35 +328,65 @@ fn brute(g: &Game, bits: &mut Vec<Bit>, want: &[(usize, Option<char>)], seen: &m
             continue;
         }
         tried.push(w);
-        let mut t = g.clone();
-        t.log = None;
-        mana::spend_unit(&mut t, P, w, w.amt, "").unwrap();
-        let left: Vec<Unit> = mana::mana_units(&t, P, false);
-        let mut made = ways(&w);
-        if let Source::Land(l) | Source::RestrLand(l) = w.src {
-            for a in units.iter().filter(|a| matches!(a.src, Source::LandAura(x) if g.perm(x).attached == Some(l))) {
-                let more = ways(a);
-                made = made.iter().flat_map(|x| more.iter().map(move |y| [&x[..], &y[..]].concat())).collect();
-            }
+        // A tap of it as it is, and, for an ability with a cost of its own, that ability paid for first (CR 605.3a,
+        // 601.2g). The solver first took what such a source shows for free mana, which was the old "net one mana" model
+        // of the Signets, and called sums payable that no order of activations pays
+        let mut taps: Vec<(Unit, Vec<Bit>, usize)> = vec![];
+        if w.act.is_none() {
+            taps.push((w, bits.clone(), 0));
+        } else if w.shape != Shape::Filter {
+            taps.push((Unit { act: None, ..w }, bits.clone(), 0));
         }
-        for way in made {
-            let n = bits.len();
-            let real_c = w.cols.is_empty();
-            bits.extend(way.into_iter().map(|c| (c, real_c, 0)));
-            let mut sorted: Vec<String> = bits.iter().map(|b| format!("{b:?}")).collect();
-            sorted.sort_unstable();
-            let mut rest: Vec<String> = left.iter().map(|w| format!("{w:?}")).collect();
-            rest.sort_unstable();
-            let r = if seen.len() > 30_000 {
-                None
-            } else if seen.insert(format!("{sorted:?}{rest:?}")) {
-                brute(&t, bits, want, seen)
-            } else {
-                Some(false)
-            };
-            bits.truncate(n);
-            if r != Some(false) {
-                return r;
+        if let Some(act) = w.act {
+            let made = Unit { cols: act.cols, amt: act.amt + w.extra.total(), shape: act.shape, ..w };
+            let mut cost: Vec<Option<Colors>> = vec![None; usize::from(act.generic)];
+            for (k, c) in "WUBRG".chars().enumerate() {
+                cost.extend(std::iter::repeat_n(Some(Colors::from_letters(&c.to_string())), usize::from(act.pips[k])));
+            }
+            if !act.hybrid.is_empty() {
+                cost.push(Some(act.hybrid));
+            }
+            taps.extend(paid_for(bits, &cost, 0).into_iter().map(|(left, first)| (made, left, first)));
+        }
+        for (w, held, first) in taps {
+            let mut t = g.clone();
+            t.log = None;
+            mana::spend_unit(&mut t, P, w, w.amt, "").unwrap();
+            let left: Vec<Unit> = mana::mana_units(&t, P, false);
+            let mut made = ways(&w);
+            if let Source::Land(l) | Source::RestrLand(l) = w.src {
+                for a in units.iter().filter(|a| matches!(a.src, Source::LandAura(x) if g.perm(x).attached == Some(l)))
+                {
+                    let more = ways(a);
+                    made = made.iter().flat_map(|x| more.iter().map(move |y| [&x[..], &y[..]].concat())).collect();
+                }
+            }
+            // (Spire of Industry's unit shows the colours of its other ability: it also has "{T}: Add {C}", which the
+            // solver first left out, and so called such a {C} unpayable)
+            if matches!(w.src, Source::Land(l) if g.perm(l).name == "Spire of Industry") {
+                made.extend(made.clone().into_iter().map(|x| vec![Colors::NONE; x.len()]));
+                made.dedup();
+            }
+            for way in made {
+                let before = std::mem::replace(bits, held.clone());
+                let real_c = w.cols.is_empty();
+                let spire = matches!(w.src, Source::Land(l) if g.perm(l).name == "Spire of Industry");
+                bits.extend(way.into_iter().map(|c| (c, real_c || spire && c.is_empty(), first)));
+                let mut sorted: Vec<String> = bits.iter().map(|b| format!("{b:?}")).collect();
+                sorted.sort_unstable();
+                let mut rest: Vec<String> = left.iter().map(|w| format!("{w:?}")).collect();
+                rest.sort_unstable();
+                let r = if seen.len() > 30_000 {
+                    None
+                } else if seen.insert(format!("{sorted:?}{rest:?}")) {
+                    brute(&t, bits, want, seen)
+                } else {
+                    Some(false)
+                };
+                *bits = before;
+                if r != Some(false) {
+                    return r;
+                }
             }
         }
     }
@@ -366,7 +447,9 @@ fn a_payable_plan_with_sources_that_feed_each_other_is_paid_to_its_end() {
     let (mut bad, mut worst, mut total) = (vec![], 0, 0);
     for (on, with) in SOURCES {
         let (mut yes, mut no) = (0, 0);
-        for seed in 0..400 {
+        // (500 boards: a lone Signet makes nothing, its "{1}" unpaid, so the Chalice board, which has no counters, is
+        // payable on fewer than 21 of 400)
+        for seed in 0..500 {
             let (mut g, mut d, added) = a_board(seed, on, with);
             let parts = a_plan(&g, &mut d);
             let Some(truth) = truth(&g, &parts) else {

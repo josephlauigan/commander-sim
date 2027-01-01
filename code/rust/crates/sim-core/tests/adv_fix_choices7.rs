@@ -241,7 +241,14 @@ fn the_oracle_line_could_have_been_paid() {
             kept.iter().for_each(|&m| h.perm_mut(m).tapped = false);
             mana::can_pay_spell(&h, P, second, &mana::cost_of(&h, P, second), false)
         });
-        assert!(works, "seed {seed}, {added:?}: not payable at all");
+        // (a Signet's "{1}" may have to be paid with mana left floating by the first spell, which no choice of sources
+        // held back says: Tundra into the Simic Signet for {U}, its {G} into the Rakdos Signet for {B}. Both spells are
+        // cast in one step, so the mana stays (CR 500.4) and what pays the sum of them pays them)
+        let sum = || {
+            let (a, b) = (mana::cost_of(&g, P, first), mana::cost_of(&g, P, second));
+            mana::can_pay(&g, P, a.generic() + b.generic(), &format!("{}{}", a.pips(), b.pips()), false)
+        };
+        assert!(works || sum(), "seed {seed}, {added:?}: not payable at all");
     }
     assert!(boards > 300, "{boards}");
 }
@@ -801,7 +808,16 @@ fn the_record_of_one_spell_is_not_the_next_ones() {
     let free = card(&g, "Llanowar Elves");
     nowhere(&mut g, free);
     cast::clear_mana_record(&mut g);
-    let through = sim_core::engine::stack::cast_begin(&mut g, P, free, sim_core::sym::intern("hand"), Ctx::default(), 1.0, vec![]).unwrap();
+    let through = sim_core::engine::stack::cast_begin(
+        &mut g,
+        P,
+        free,
+        sim_core::sym::intern("hand"),
+        Ctx::default(),
+        1.0,
+        vec![],
+    )
+    .unwrap();
     let inner = hand(&mut g, P, &["Birds of Paradise"])[0];
     sim_core::ai::brain::do_cast(&mut g, P, inner, None).unwrap();
     assert!(sim_core::engine::stack::cast_finish(&mut g, P, through).unwrap().is_some());
