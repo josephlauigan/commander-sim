@@ -1648,7 +1648,8 @@ fn throwdown_plan(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let Some(f) = throwdown_fodder(g, p, t) else { return Ok(false) };
     let was_modified = modified(g, p, f);
     crate::glog!(g, "  {} sacrifices {} to Lethal Throwdown", pname(g, p), g.perm(f).name);
-    crate::ai::brain::do_cast_with(g, p, c, None, Ctx { target: Some(t), x: was_modified as i32, ..Ctx::default() })
+    let ctx = Ctx { target: Some(t), x: was_modified as i32, gives_perms: vec![f], ..Ctx::default() };
+    crate::ai::brain::do_cast_with(g, p, c, None, ctx)
 }
 
 /// destroy target creature or planeswalker; if the sacrificed creature was modified, draw a card

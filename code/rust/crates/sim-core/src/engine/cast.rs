@@ -304,6 +304,33 @@ fn return_candidates(g: &Game, p: PlayerId, t: &str) -> Option<Vec<PermId>> {
     }
 }
 
+/// the first permanent the caster named for a sacrifice (`Ctx::gives_perms`) that is among `legal`, used up
+fn named_perm(ctx: &mut Ctx, legal: &[PermId]) -> Option<PermId> {
+    let i = ctx.gives_perms.iter().position(|m| legal.contains(m))?;
+    Some(ctx.gives_perms.remove(i))
+}
+
+/// is `x`, named for the discard of c's cost, another card p may still discard?
+fn may_name(g: &Game, p: PlayerId, c: CardId, x: CardId) -> bool {
+    x != c && crate::engine::values::hand_proper(g, p).contains(&x)
+}
+
+/// the card the caster named for the discard (`Ctx::gives_card`), where it may still be discarded; used up
+fn named_card(g: &Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> Option<CardId> {
+    ctx.gives_card.take().filter(|&x| may_name(g, p, c, x))
+}
+
+/// what the caster named for the cost `t` of c, where that cost still allows it
+fn named_choice(g: &Game, p: PlayerId, c: CardId, t: &str, ctx: &mut Ctx) -> Option<Choice> {
+    if let Some(what) = sac_phrase(t)
+        && let Some(m) = named_perm(ctx, &sac_candidates(g, p, &what, None))
+    {
+        return Some(Choice::Sac(Fodder::Perm(m)));
+    }
+    let card = ctx.gives_card.is_some_and(|x| may_name(g, p, c, x));
+    (card && t.contains("discard a card")).then_some(Choice::Discard)
+}
+
 /// what the AI gives for the cost `t` of c; None: nothing it can or will give
 fn ai_choice(g: &Game, p: PlayerId, c: CardId, t: &str) -> Option<Choice> {
     if t.ends_with("discard a card or pay 3 life") {
@@ -449,14 +476,11 @@ fn pay_text(g: &mut Game, p: PlayerId, c: CardId, t: &str, may_cancel: bool, ctx
             return Ok(false);
         }
         for _ in 0..ctx.x {
-            if !pay_text(
-                g,
-                p,
-                c,
-                "as an additional cost to cast ~, sacrifice a creature",
-                may_cancel,
-                &mut Ctx::default(),
-            )? {
+            // (each one a cost of its own, which takes the next of those named)
+            let mut one = Ctx { gives_perms: std::mem::take(&mut ctx.gives_perms), ..Ctx::default() };
+            let paid = pay_text(g, p, c, "as an additional cost to cast ~, sacrifice a creature", may_cancel, &mut one);
+            ctx.gives_perms = one.gives_perms;
+            if !paid? {
                 return Ok(false);
             }
         }
@@ -669,7 +693,8 @@ fn pay_text(g: &mut Game, p: PlayerId, c: CardId, t: &str, may_cancel: bool, ctx
             Some(Choice::Behold(mine[k]))
         }
     } else {
-        ai_choice(g, p, c, t)
+        let named = if person { None } else { named_choice(g, p, c, t, ctx) };
+        named.or_else(|| ai_choice(g, p, c, t))
     };
     let Some(choice) = choice else { return Ok(false) };
     if &*name == "Bitter Triumph" {
@@ -751,7 +776,7 @@ fn pay_text(g: &mut Game, p: PlayerId, c: CardId, t: &str, may_cancel: bool, ctx
             discard_cards(g, p, &[x])?;
         }
         Choice::Discard => {
-            let x = cost_discard_pick(g, p, c);
+            let x = named_card(g, p, c, ctx).unwrap_or_else(|| cost_discard_pick(g, p, c));
             if &*name == "Grab the Prize" {
                 ctx.x = i32::from(!g.db.get(x).land);
             }
@@ -783,8 +808,8 @@ pub(crate) fn pay_extra_cost(g: &mut Game, p: PlayerId, c: CardId, ctx: &mut Ctx
                 let prompt = format!("{name}: sacrifice which creature?");
                 Some(mine[crate::human::choices::choose_one(g, p, "choose", &prompt, &labels)?])
             } else {
-                ai::brain::spare_creature(g, p)
-                    .filter(|m| mine.contains(m))
+                named_perm(ctx, &mine)
+                    .or_else(|| ai::brain::spare_creature(g, p).filter(|m| mine.contains(m)))
                     .or_else(|| ai::brain::planned_fodder(g, p).filter(|m| mine.contains(m)))
                     .or_else(|| min_by(&mine, |m| sac_worth(g, m)))
             };
@@ -803,7 +828,7 @@ pub(crate) fn pay_extra_cost(g: &mut Game, p: PlayerId, c: CardId, ctx: &mut Ctx
                 let prompt = format!("{name}: discard a card as an additional cost");
                 crate::human::choices::pick_cards(g, p, &others, 1, &prompt, "choose")?[0]
             } else {
-                cost_discard_pick(g, p, c)
+                named_card(g, p, c, ctx).unwrap_or_else(|| cost_discard_pick(g, p, c))
             };
             discard_cards(g, p, &[x])?;
         }

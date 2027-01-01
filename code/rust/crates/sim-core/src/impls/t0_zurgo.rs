@@ -1077,11 +1077,17 @@ fn eliminate_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym
 
 /// (X, value of what dies, less what it costs): sacrificing the cheapest creatures for the best targets while each
 /// trade is worth it and the wards of the targets can all be paid
-fn eliminate_plan(g: &Game, p: PlayerId, c: CardId) -> (usize, f64) {
-    let tg = eliminate_cands(g, p, c);
+/// the creatures the AI sacrifices to it, the first first: the least valuable, never a commander
+fn eliminate_fodder(g: &Game, p: PlayerId) -> Vec<PermId> {
     let mut fod: Vec<PermId> =
         creatures(g, p).into_iter().filter(|&m| !g.perm(m).is_cmd && !crate::engine::values::no_sac(g, m)).collect();
     fod.sort_by(|&a, &b| pval(g, a).total_cmp(&pval(g, b)));
+    fod
+}
+
+fn eliminate_plan(g: &Game, p: PlayerId, c: CardId) -> (usize, f64) {
+    let tg = eliminate_cands(g, p, c);
+    let fod = eliminate_fodder(g, p);
     for x in (1..=tg.len().min(fod.len())).rev() {
         let paid = crate::engine::ward::once_paid(g, p, |g| {
             if !crate::engine::ward::pay_printed(g, p, c)? {
@@ -1132,7 +1138,9 @@ fn eliminate_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if x == 0 {
         return Ok(false);
     }
-    crate::ai::brain::do_cast_with(g, p, c, None, Ctx { x: x as i32, ..Ctx::default() })
+    // the creatures the plan was scored on
+    let gives_perms = eliminate_fodder(g, p).into_iter().take(x).collect();
+    crate::ai::brain::do_cast_with(g, p, c, None, Ctx { x: x as i32, gives_perms, ..Ctx::default() })
 }
 
 /// Divine Visitation: worth casting once the deck has tokens to turn into Angels

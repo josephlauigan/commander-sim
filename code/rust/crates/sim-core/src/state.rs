@@ -1318,6 +1318,11 @@ impl PartialEq for AimRule {
 pub struct Ctx {
     /// the costs beside the mana (a sacrifice, a discard) are paid: `cast_card` pays those of a cast that did not
     pub extra_paid: bool,
+    /// what the caster gives for those costs, where the card code that scored or planned the play names it: permanents to
+    /// sacrifice and the card to discard. The payer (`engine::cast`) takes a named one the cost allows, each once; with
+    /// none it chooses for the AI. A person is always asked
+    pub gives_perms: Vec<PermId>,
+    pub gives_card: Option<CardId>,
     /// Mana paid by the shared additional-cost path, retained separately while nonmana payments fire triggers.
     pub additional_mana: (u32, bool),
     /// the graveyard cards delve exiles for this cast, counted as its cost was paid (a tax that counts this spell, Damping

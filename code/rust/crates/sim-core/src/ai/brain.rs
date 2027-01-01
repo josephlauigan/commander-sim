@@ -792,10 +792,7 @@ fn do_cast_held(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx0: C
     let mut fodder = None;
     if d.tag(Tag::Needsac) {
         // Diabolic Intent: sacrifice a creature as an additional cost
-        fodder = crate::engine::cast::sac_fodder(g, p, "creature", None).and_then(|f| match f {
-            crate::engine::cast::Fodder::Perm(m) => Some(m),
-            _ => None,
-        });
+        fodder = spare_creature(g, p).or_else(|| planned_fodder(g, p));
         if fodder.is_none() {
             return Ok(false);
         }

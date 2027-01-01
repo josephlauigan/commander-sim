@@ -546,7 +546,10 @@ fn grab_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !crate::engine::mana::can_pay_cast(g, p, c, 1, "R") {
         return Ok(false);
     }
-    crate::ai::brain::do_cast_with(g, p, c, None, Ctx::default())
+    // the card the play was scored on is the one discarded (`grab_hand`)
+    let hand: Vec<CardId> = g.player(p).hand.iter().copied().filter(|&x| x != c).collect();
+    let gives_card = discard_choice(g, p, &hand, 0);
+    crate::ai::brain::do_cast_with(g, p, c, None, Ctx { gives_card, ..Ctx::default() })
 }
 
 /// **Twinned Vision**: draw a card; if it wasn't cast from your hand, draw two instead (`ctx.x` is 1 for the
