@@ -423,45 +423,45 @@
       "without": "One fewer draw for opponents' turns."
     },
     {
-      "name": "Command Beacon",
+      "name": "Buried Ruin",
       "qty": 1,
       "cost": "",
       "mv": 0,
       "type": "Land",
-      "text": "{T}: Add {C}.\n{T}, Sacrifice this land: Put your commander into your hand from the command zone.",
-      "job": "protect",
+      "text": "{T}: Add {C}.\n{2}, {T}, Sacrifice this land: Return target artifact card from your graveyard to your hand.",
+      "job": "land",
       "also": [
-        "land"
+        "tutor"
       ],
       "quiz": true,
-      "role": "Puts Molecule Man from the command zone into your hand, so you pay no commander tax.",
+      "role": "Returns a destroyed artifact from your graveyard to your hand.",
       "partners": [
-        "Molecule Man",
         "Mithril Coat",
-        "Swiftfoot Boots"
+        "Sensei's Divining Top",
+        "Meteor Golem"
       ],
-      "bad": "Until you have cast Molecule Man from the command zone, it is only a colourless land.",
-      "without": "Each cast from the command zone makes the next one cost {2} more."
+      "bad": "It returns only artifact cards, and it does nothing for Molecule Man himself.",
+      "without": "A destroyed rock, reducer or Top stays in the graveyard."
     },
     {
-      "name": "Conduit Pylons",
+      "name": "Zhalfirin Void",
       "qty": 1,
       "cost": "",
       "mv": 0,
-      "type": "Land — Desert",
-      "text": "When this land enters, surveil 1. (Look at the top card of your library. You may put it into your graveyard.)\n{T}: Add {C}.\n{1}, {T}: Add one mana of any color.",
+      "type": "Land",
+      "text": "When this land enters, scry 1. (Look at the top card of your library. You may put that card on the bottom.)\n{T}: Add {C}.",
       "job": "land",
       "also": [
         "free"
       ],
       "quiz": true,
-      "role": "Surveil 1 as it enters: bin a card you do not want to draw next.",
+      "role": "Scry 1 as it enters: send a card you do not want to draw next to the bottom.",
       "partners": [
         "Planetarium of Wan Shi Tong",
         "Molecule Man",
         "Scroll Rack"
       ],
-      "bad": "It looks once, and can only keep the card or put it in your graveyard.",
+      "bad": "It looks once, and can only keep the card or put it on the bottom.",
       "without": "One fewer look at your next draw."
     },
     {
@@ -1179,7 +1179,7 @@
       "role": "Flashes in to make Molecule Man indestructible.",
       "partners": [
         "Molecule Man",
-        "Command Beacon",
+        "Buried Ruin",
         "Swiftfoot Boots"
       ],
       "bad": "It does not stop exile or bounce.",
@@ -1322,7 +1322,7 @@
       "partners": [
         "Molecule Man",
         "Kozilek, Butcher of Truth",
-        "Conduit Pylons"
+        "Zhalfirin Void"
       ],
       "bad": "It casts only once each turn, and costs {6} first.",
       "without": "One fewer free cast each turn."
@@ -2475,7 +2475,7 @@
       "id": "h15",
       "cards": [
         "Wastes",
-        "Conduit Pylons",
+        "Zhalfirin Void",
         "Wayfarer's Bauble",
         "Mystic Forge",
         "Meteor Golem",
@@ -2483,7 +2483,7 @@
         "Desolation Twin"
       ],
       "call": "keep",
-      "plan": "Turn 1: Wastes and Wayfarer's Bauble. Turn 2: Conduit Pylons and It That Heralds the End. Turn 3: use the Bauble. Turn 4: with one more land, Mystic Forge.",
+      "plan": "Turn 1: Wastes and Wayfarer's Bauble. Turn 2: Zhalfirin Void and It That Heralds the End. Turn 3: use the Bauble. Turn 4: with one more land, Mystic Forge.",
       "why": "Slow but working: two lands and the Bauble carry you, and Mystic Forge then casts cards off the top of your library.",
       "open": false
     }
@@ -2686,7 +2686,7 @@
           "Wastes, then Mind Stone, then Ulamog": "Your first free draw after casting Molecule Man gets only Mind Stone, unless you pay to reorder again."
         },
         "open": false,
-        "situation": "It is the end of an opponent's turn. Command Beacon put Molecule Man into your hand. Top shows Ulamog, the Infinite Gyre, Mind Stone and Wastes."
+        "situation": "It is the end of an opponent's turn. Molecule Man is in your hand. Top shows Ulamog, the Infinite Gyre, Mind Stone and Wastes."
       },
       {
         "id": "m08",

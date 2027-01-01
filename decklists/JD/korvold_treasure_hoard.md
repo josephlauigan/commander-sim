@@ -34,7 +34,7 @@ A black-red-green deck that makes Treasures, spends them, and is paid each time.
 
 ### The packages
 
-- **Treasure makers (11):** Dockside Extortionist, Ragavan, Captain Lannery Storm, Smaug the Magnificent, Pitiless Plunderer, Storm-Kiln Artist, Professional Face-Breaker, Goldspan Dragon, Old Gnawbone, Black Market Connections, Big Score. Treasure Vault and Deadly Dispute add more.
+- **Treasure makers (11):** Dockside Extortionist, Ragavan, Captain Lannery Storm, Smaug the Magnificent, Pitiless Plunderer, Storm-Kiln Artist, Professional Face-Breaker, Goldspan Dragon, Old Gnawbone, Black Market Connections, Big Score. Deadly Dispute adds more.
   - **Dockside Extortionist** ({1}{R}): a Treasure for each artifact and enchantment your opponents control. Wait until they have several. Kiki-Jiki copies it every turn, and Sneak Attack brings it in for {R}.
   - **Goldspan Dragon** makes each Treasure worth two mana. **Old Gnawbone** makes as many Treasures as the combat damage your creatures deal to players, Korvold's included.
   - **Storm-Kiln Artist** makes a Treasure for each instant or sorcery you cast (21 in the deck).
@@ -98,17 +98,17 @@ A black-red-green deck that makes Treasures, spends them, and is paid each time.
 
 ## Mana
 
-36 lands: Command Tower, Exotic Orchard, Blood Crypt, Overgrown Tomb, Stomping Ground, Cinder Glade, Karplusan Forest, Llanowar Wastes, Smoldering Marsh, Vernal Fen, Dragonskull Summit, Woodland Cemetery, Rootbound Crag, Game Trail, Luxury Suite, Treasure Vault, 7 Swamp, 7 Mountain and 6 Forest.
+36 lands: Command Tower, Exotic Orchard, Blood Crypt, Overgrown Tomb, Stomping Ground, Cinder Glade, Karplusan Forest, Llanowar Wastes, Smoldering Marsh, Vernal Fen, Dragonskull Summit, Woodland Cemetery, Rootbound Crag, Game Trail, Luxury Suite, Riveteers Overlook, 7 Swamp, 7 Mountain and 6 Forest.
 
 | Colour | Lands (of 36) | Pips in nonland costs |
 | --- | --- | --- |
-| Red | 18 | 28 |
-| Black | 17 | 19 |
-| Green | 17 | 19 |
+| Red | 19 | 28 |
+| Black | 18 | 19 |
+| Green | 18 | 19 |
 
 - **Green first:** the ramp needs it on turn one or two. Red is the main colour after that, with {R}{R} in four cards and {R}{R}{R} for Kiki-Jiki.
 - **Nature's Lore and Wood Elves** find Overgrown Tomb, Stomping Ground, Cinder Glade, Vernal Fen or a Forest. **Farseek** finds Blood Crypt, Smoldering Marsh, Overgrown Tomb, Vernal Fen, Stomping Ground or Cinder Glade by their other type.
-- **Treasure Vault** makes X Treasures for {X}{X}, and its own sacrifice draws with Korvold.
+- **Riveteers Overlook** is sacrificed when it enters, which draws and adds a counter with Korvold out. It fetches a basic Swamp, Mountain or Forest, tapped, and you gain 1 life; it is counted above for all three colours.
 - **Average mana value** of the nonland cards: 2.94.
 
 ---
@@ -139,7 +139,7 @@ Bracket 4 (High-Power) under Wizards' 2026-12-14 Brackets update. Tell the table
 
 **Sorceries (11).** Blasphemous Act, Cultivate, Demonic Tutor, Farseek, Gamble, Grub's Command, Lash of the Balrog, Nature's Lore, Night's Whisper, Seize the Day, Toxic Deluge
 
-**Lands (36).** Blood Crypt, Cinder Glade, Command Tower, Dragonskull Summit, Exotic Orchard, Game Trail, Karplusan Forest, Llanowar Wastes, Luxury Suite, Overgrown Tomb, Rootbound Crag, Smoldering Marsh, Stomping Ground, Treasure Vault, Vernal Fen, Woodland Cemetery, 6 Forest, 7 Mountain, 7 Swamp
+**Lands (36).** Blood Crypt, Cinder Glade, Command Tower, Dragonskull Summit, Exotic Orchard, Game Trail, Karplusan Forest, Llanowar Wastes, Luxury Suite, Overgrown Tomb, Riveteers Overlook, Rootbound Crag, Smoldering Marsh, Stomping Ground, Vernal Fen, Woodland Cemetery, 6 Forest, 7 Mountain, 7 Swamp
 
 ---
 
@@ -201,6 +201,7 @@ Bracket 4 (High-Power) under Wizards' 2026-12-14 Brackets update. Tell the table
 1 Pitiless Plunderer
 1 Professional Face-Breaker
 1 Ragavan, Nimble Pilferer
+1 Riveteers Overlook
 1 Rootbound Crag
 1 Sakura-Tribe Elder
 1 Seize the Day
@@ -216,7 +217,6 @@ Bracket 4 (High-Power) under Wizards' 2026-12-14 Brackets update. Tell the table
 1 Terminate
 1 Tireless Tracker
 1 Toxic Deluge
-1 Treasure Vault
 1 Vampiric Tutor
 1 Vernal Fen
 1 Viscera Seer

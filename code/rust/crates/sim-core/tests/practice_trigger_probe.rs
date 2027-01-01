@@ -1162,8 +1162,12 @@ const UNPROBED: &[(&str, &str)] = &[
         "its end-step ability exists only once the stone is harnessed ({5}{W}): the driven moments never harness it, so the trigger does not fire",
     ),
     (
-        "captain_sisay: Patriar's Seal",
-        "found 2026-12-27 (JD put it in the Captain Sisay list): the untap is the AI's hand-written path; no choice fired in the driven moments; open for JD (not accepted).",
+        "captain_sisay: Puppet Strings",
+        "found 2026-12-31 (JD put it in the Captain Sisay list): Unmodeled; no choice fired in the driven moments; open for JD (not accepted).",
+    ),
+    (
+        "captain_sisay: She-Hulk, Jade Defender",
+        "found 2026-12-31 (JD put it in the Captain Sisay list): Partial, the power-up is unmodelled; no choice fired in the driven moments; open for JD (not accepted).",
     ),
     (
         "captain_sisay: Thousand-Year Elixir",

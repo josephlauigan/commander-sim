@@ -2,7 +2,7 @@
 
 The deck's living list of strengths and weaknesses and what was tested. (The pool deck `korvold-jund-sacrifice` is a different list with its own folder.)
 
-**List:** `decklists/JD/korvold_treasure_hoard.md`, registered 2026-12-30 (JD's design, built from the broken-up Loot and Arzakon decks). B/R/G, Bracket 4, 36 lands. **Tiers:** t4 and t5 (`code/data/my_decks.toml`), chosen from the bracket, PROVISIONAL. **Ownership:** 61 `have`, 10 `borrow`, 9 `proxy`, none missing (basics excluded); confirmed 2026-12-31 (JD's own tagged list).
+**List:** `decklists/JD/korvold_treasure_hoard.md`, registered 2026-12-30 (JD's design, built from the broken-up Loot and Arzakon decks). B/R/G, Bracket 4, 36 lands. **Tiers:** t4 and t5 (`code/data/my_decks.toml`), chosen from the bracket, PROVISIONAL. **Ownership:** 62 `have`, 10 `borrow`, 8 `proxy`, none missing (basics excluded); confirmed 2026-12-31 (JD's own tagged list).
 
 ## Plan (what the deck is meant to do)
 - **Engine:** Treasure makers and multipliers; each Treasure sacrificed draws a card and grows Korvold.
@@ -13,6 +13,15 @@ The deck's living list of strengths and weaknesses and what was tested. (The poo
 Not measured (no sim has run on this list). Nothing here is a finding yet.
 
 ## Tested
+
+### 2026-12-31 (later): Treasure Vault => Riveteers Overlook (JD's choice; list change only, not simulated)
+- **Why:** a proxy gives way to a cheap real card.
+- **Swaps:** Treasure Vault => Riveteers Overlook.
+- **Jobs lost:** X Treasures for {X}{X} late; one artifact toward Hellkite Tyrant's twenty; untapped {C}. **Jobs gained:** a sacrifice on the land drop (a Korvold trigger), colour fixing and 1 life.
+- **Counts:** lands 36 unchanged; every minimum holds with no number changed.
+- **Ownership:** Vault was a proxy; Overlook is ordered. 62 have, 10 borrow, 8 proxy. **Spellbook:** refetched, 1 included and 171 near-misses, unchanged.
+- **Engine facts (after the verdict):** Riveteers Overlook is Full.
+- **KB:** `cardgen find --name NAME --full` for the cards in and out; `cardgen census --deck korvold` on the new list (data 2026-12-27, roles rules-only; `?` role tags unreviewed).
 
 ### 2026-12-31: seven cards JD did not have (JD's choice; list change only, not simulated)
 - **Why:** JD had neither the card nor a proxy. Cheap cards in stock locally, one card JD owns, and two real cards shared with other decks.

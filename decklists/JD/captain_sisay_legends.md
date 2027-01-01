@@ -10,15 +10,15 @@ A Selesnya (green-white) Bracket 3 deck built around one ability: Captain Sisay'
 > - **Bracket:** 3 under Wizards' 2026-12-14 Brackets update (Bracket 3, "Clash": up to three Game Changers, none from Permanent
 >   Fast Mana, no two-card combos). Three Game Changers (Natural Order, Seedborn Muse, Worldly Tutor), five tutors and Birthing Pod
 >   besides Sisay, no two-card combo, no extra turns, no mass land destruction.
-> - **More searches:** Thousand-Year Elixir (she searches the turn she lands, and {1} untaps her for another), Patriar's Seal ({1}: another untap) and Seedborn Muse (she and both artifacts untap in every other player's untap step).
+> - **More searches:** Thousand-Year Elixir (she searches the turn she lands, and {1} untaps her for another), Puppet Strings ({2}: another untap) and Seedborn Muse (she and both artifacts untap in every other player's untap step).
 > - **Getting paid:** Yoshimaru, Ever Faithful grows with every legendary permanent, Reki, the History of Kamigawa draws a card for every legendary spell, Flowering of the White Tree pumps the legends.
-> - **The toolbox:** Loran, Shalai, Thalia, Boseiju, Urza's Ruinous Blast, Dragonlord Dromoka, Umezawa's Jitte, Mirri and both Elspeths (see "What to fetch when").
+> - **The toolbox:** She-Hulk, Shalai, Thalia, Boseiju, Urza's Ruinous Blast, Dragonlord Dromoka, Umezawa's Jitte, Mirri and both Elspeths (see "What to fetch when").
 > - **Wins:** a grown Yoshimaru, Akroma's Will, Craterhoof Behemoth or Overwhelming Stampede.
 > - **Combat finish:** grow Yoshimaru and the team, then attack with a finisher and protection.
 > - ⚠️ **Weak to:**
 >   - removal on Captain Sisay before her first search (2 toughness), and a table that stops her being cast;
 >   - an exile sweeper or a destroy sweeper with no Heroic Intervention or Akroma's Will: the legends are the deck;
->   - searches being punished or cut short (Opposition Agent, Aven Mindcensor), and a lock on artifacts' activated abilities, which stops the Elixir's and the Seal's untaps.
+>   - searches being punished or cut short (Opposition Agent, Aven Mindcensor), and a lock on artifacts' activated abilities, which stops the Elixir's and the Strings' untaps.
 
 ---
 
@@ -40,13 +40,13 @@ A Selesnya (green-white) Bracket 3 deck built around one ability: Captain Sisay'
 | On the battlefield | What it adds |
 | --- | --- |
 | **Thousand-Year Elixir** ({3}) | Your creatures' abilities work as though they had haste, so Sisay searches the turn she lands. {1}, {T}: untap her for a second search each turn cycle. |
-| **Patriar's Seal** ({3}) | {1}, {T}: untap a legendary creature of yours: another search. It does not help on the turn she lands. Otherwise it taps for one mana of any colour. |
+| **Puppet Strings** ({3}) | {2}, {T}: tap or untap target creature: untap Sisay for another search, or tap a blocker or an attacker. It does not help on the turn she lands, and it makes no mana. |
 | **Seedborn Muse** ({3}{G}{G}) | Your permanents untap in each other player's untap step: a search on every turn of the table once Sisay can use {T}. Muse does not bypass summoning sickness. |
-| Elixir, Seal and Muse | Three searches on each turn of the table, at {1} for each extra one. The Seal cannot also make mana while tapped for its untap ability. |
+| Elixir, Strings and Muse | Three searches on each turn of the table; the extra ones cost {1} (Elixir) and {2} (Strings). |
 
 - Elixir permits activated abilities, not attacks by new creatures. The untaps are instant-speed abilities: tap Sisay, untap her, tap her again whenever you have priority.
 - The harnessed Mind Stone can blink her at your end step; with the Elixir out, that is one more search before your next turn.
-- ⚠️ **No tutor in this list finds Thousand-Year Elixir or Patriar's Seal.** They are drawn (or returned by Eternal Witness), so play the deck as a Sisay deck that sometimes searches twice.
+- ⚠️ **No tutor in this list finds Thousand-Year Elixir or Puppet Strings.** They are drawn (or returned by Eternal Witness), so play the deck as a Sisay deck that sometimes searches twice.
 
 ### Getting paid for each legend
 
@@ -61,11 +61,11 @@ A Selesnya (green-white) Bracket 3 deck built around one ability: Captain Sisay'
 | The situation | Fetch | Notes |
 | --- | --- | --- |
 | Early, nothing urgent | Yoshimaru or Reki | Yoshimaru counts legendary permanents entering; Reki counts legendary spells cast. |
-| Short of mana or a colour | Selvala, The Mind Stone or Three Tree City | See "Mana". |
+| Short of mana or a colour | Selvala (green mana), The Mind Stone (white) or Three Tree City | See "Mana". |
 | No land drop | Minas Tirith, Three Tree City or Boseiju | A land drop that also grows Yoshimaru. |
 | Several legends already out | Flowering | The legends become larger and gain ward {1}. |
 | A wide board, or a life race | Aragorn and Arwen, Wed ({4}{G}{W}, 3/6 vigilance) | A +1/+1 counter on each other creature of yours and 1 life for each, on entering and on each attack. |
-| An artifact or enchantment stops you, on your turn | Loran of the Third Path ({2}{W}, 2/1) | Destroys it on entering; her {T} draws a card for you and for one opponent. |
+| An artifact or enchantment stops you, on your turn | She-Hulk, Jade Defender ({3}{G}, 4/4 reach, trample) | Her power-up destroys it and gives her a +1/+1 counter. It works once and costs {1}{G} on the turn she enters ({4}{G}{G} later). |
 | The same, or a nonbasic land, at instant speed | Boseiju, Who Endures | Channel from hand: {1}{G}, down to {G}. |
 | Targeted removal or burn is coming | Shalai, Voice of Plenty ({3}{W}, 3/4 flier) | Hexproof for you, your planeswalkers and your other creatures. No flash: cast her ahead of time. She does not give herself hexproof. |
 | Hasty attackers, or decks that need untapped lands and creatures | Thalia, Heretic Cathar ({2}{W}, 3/2 first strike) | Opposing creatures and nonbasic lands enter tapped. |
@@ -82,20 +82,20 @@ A Selesnya (green-white) Bracket 3 deck built around one ability: Captain Sisay'
 
 The 64 spells besides Captain Sisay; 34 lands and the Witch Enchanter land slot are the rest (see "Mana").
 
-- **Extra searches (3):** Thousand-Year Elixir, Patriar's Seal, Seedborn Muse. See "More than one search a turn". Muse also untaps your mana, so Heroic Intervention and Restoration Angel are open on every turn.
+- **Extra searches (3):** Thousand-Year Elixir, Puppet Strings, Seedborn Muse. See "More than one search a turn". Muse also untaps your mana, so Heroic Intervention and Restoration Angel are open on every turn.
 - **Legend payoffs (3):** Yoshimaru, Ever Faithful, Reki, the History of Kamigawa, Flowering of the White Tree. All three are legendary, so Sisay finds them, and each one grows Yoshimaru.
-- **Ramp (13):** Sol Ring, The Mind Stone, Talisman of Unity, Relic of Legends, Llanowar Elves, Elvish Mystic, Delighted Halfling, Paradise Druid, Selvala, Heart of the Wilds, Faeburrow Elder, Priest of Titania, Elvish Archdruid, Badgermole Cub. Eight are mana creatures, and the deck has eight Elves (Llanowar Elves, Elvish Mystic, Paradise Druid, Selvala, Priest of Titania, Elvish Archdruid, Reclamation Sage and Aragorn and Arwen, Wed; the last two do not tap for mana).
+- **Ramp (13):** Sol Ring, The Mind Stone, Talisman of Unity, Relic of Legends, Llanowar Elves, Elvish Mystic, Delighted Halfling, Paradise Druid, Selvala, Explorer Returned, Faeburrow Elder, Priest of Titania, Elvish Archdruid, Badgermole Cub. Eight are mana creatures, and the deck has eight Elves (Llanowar Elves, Elvish Mystic, Paradise Druid, Selvala, Priest of Titania, Elvish Archdruid, Reclamation Sage and Aragorn and Arwen, Wed; the last two do not tap for mana).
   - Priest of Titania taps for {G} for each Elf on the battlefield, Elvish Archdruid for each Elf you control (and gives your other Elves +1/+1).
-  - **Selvala** ({1}{G}{G}, 2/3): {G}, {T}: X mana of any colours, X the greatest power among your creatures, so with a large creature out she is a fixer and a large source (it nets X - 1). Her other ability is symmetric: when another creature enters with more power than each other creature, its controller may draw a card, opponents included.
+  - **Selvala** ({1}{G}{W}, 2/4 Elf Scout): {T}, parley: each player reveals the top card of their library; you add {G} and gain 1 life for each nonland card revealed, then every player draws a card, opponents included. The mana is green only and varies. Activate her only when you could cast an instant, then spend the mana in the same step or phase.
   - **Delighted Halfling** ({G}, 1/2): {C}, or one mana of any colour for a legendary spell only, which then can't be countered.
   - **Faeburrow Elder** taps for {G} and {W}. **Paradise Druid** taps for any colour and has hexproof while untapped.
   - **The Mind Stone** ({1}{W}) is an indestructible white rock. Harnessed ({5}{W}, {T}), it blinks another nonland permanent of yours at each of your end steps.
   - **Badgermole Cub** ({1}{G}) earthbends a land (a 0/0 hasty creature land with a counter) and adds {G} whenever you tap a creature for mana. It supplies its own mana creature. A land tapped to cast the Cub stays tapped: a turn-two Cub usually improves turn three's mana.
-- **Legendary answers (5):** Loran of the Third Path, Shalai, Voice of Plenty, Thalia, Heretic Cathar, Urza's Ruinous Blast, Umezawa's Jitte. What Sisay fetches for a problem. Shalai also has {4}{G}{G}: a +1/+1 counter on each creature you control.
+- **Legendary answers (5):** She-Hulk, Jade Defender, Shalai, Voice of Plenty, Thalia, Heretic Cathar, Urza's Ruinous Blast, Umezawa's Jitte. What Sisay fetches for a problem. Shalai also has {4}{G}{G}: a +1/+1 counter on each creature you control.
 - **Doublers (2):** Elspeth, Storm Slayer, Elesh Norn, Mother of Machines. Both are legendary. Keep the package floors at two doublers, eight mana creatures and seven Elves.
   - Storm Slayer ({3}{W}{W}) doubles your tokens: Elspeth Soldiers, Castle Ardenvale Humans, Tireless Tracker's Clues and Karn's Constructs.
   - Storm Slayer also makes a Soldier (+1), puts a +1/+1 counter on each of your creatures and gives them flying until your next turn (0), or removes a threat (-3).
-  - Elesh Norn ({4}{W}, 4/7 vigilance) doubles your triggers from permanents entering (Yoshimaru, Loran, Eternal Witness, Craterhoof Behemoth, Cathars' Crusade) and stops the opponents' ones.
+  - Elesh Norn ({4}{W}, 4/7 vigilance) doubles your triggers from permanents entering (Yoshimaru, Reclamation Sage, Eternal Witness, Craterhoof Behemoth, Cathars' Crusade) and stops the opponents' ones.
 - **Legendary threats (5):** Black Panther, Wakandan King, Mirri, Weatherlight Duelist, Dragonlord Dromoka, Aragorn and Arwen, Wed, Elspeth, Sun's Champion.
   - **Aragorn and Arwen** ({4}{G}{W}, 3/6 vigilance, a green and white Human Elf): whenever they enter or attack, each other creature of yours gets a +1/+1 counter and you gain 1 life for each. Conclave Mentor makes it two counters each, and Elesh Norn doubles the enters trigger (not the attack trigger). Restoration Angel or the harnessed Mind Stone blinks them for another. They do little on an empty board, and have no evasion or protection.
   - **Black Panther** ({G}{W}, first strike): each creature of yours entering, himself included, puts a counter on a land of yours; {3} moves that land's +1/+1 counters to a creature, gaining that much life and drawing a card if any move. Conclave Mentor adds one when counters land on a creature, never on an ordinary noncreature land.
@@ -144,19 +144,19 @@ Each legendary permanent is a counter: a legend cast each turn, a legendary land
 - ⚠️ **Five lands:** keep if both other cards matter and one of them can be cast by turn 3.
 - ❌ **Ship:** six or seven lands; only finishers; only expensive legends with no mana.
 - ⚠️ **{G}{W} for Sisay is the common problem.** Llanowar Elves, Elvish Mystic, Priest of Titania and Elvish Archdruid make only {G}: keep a white source with them.
-- ⚠️ **Sylvan Library costs 4 life per extra card.** Life comes from Black Panther, Aragorn and Arwen, Conclave Mentor's death trigger, Dragonlord Dromoka's lifelink, Umezawa's Jitte and Akroma's Will's lifelink mode.
+- ⚠️ **Sylvan Library costs 4 life per extra card.** Life comes from Selvala, Black Panther, Aragorn and Arwen, Conclave Mentor's death trigger, Dragonlord Dromoka's lifelink, Umezawa's Jitte and Akroma's Will's lifelink mode.
 
 ### What to tutor for
 
 Sisay finds legendary cards of any type. The other six tutors find creatures, and none of them finds an artifact or an enchantment that is not a creature.
 
-- **What the creature tutors are for:** Seedborn Muse (more searches), Craterhoof Behemoth (the finish), All-Fates Stalker or Reclamation Sage (an answer), Eternal Witness (a lost Elixir, legend or tutor back), and Selvala for mana when Sisay cannot be used.
+- **What the creature tutors are for:** Seedborn Muse (more searches), Craterhoof Behemoth (the finish), All-Fates Stalker, Reclamation Sage or She-Hulk (an answer), Eternal Witness (a lost Elixir, legend or tutor back), and Selvala for mana when Sisay cannot be used.
 - **Worldly Tutor** ({G}, instant): any creature, on top of the library.
 - **Eladamri's Call** ({G}{W}, instant): any creature, to hand.
 - **Chord of Calling** ({X}{G}{G}{G}, instant, convoke): a creature of mana value X or less, onto the battlefield.
 - **Finale of Devastation** ({X}{G}{G}): a creature of mana value X or less from library or graveyard, onto the battlefield.
-- **Natural Order** (sacrifice a green creature): a green creature card, onto the battlefield: Craterhoof Behemoth, Seedborn Muse, Selvala, Dragonlord Dromoka, Aragorn and Arwen, Black Panther or Reki. Not Elesh Norn, Shalai, Thalia, Loran or Yoshimaru (no green).
-- **Birthing Pod** ({3}{G/P}; {1}{G/P}, {T}, sacrifice a creature; sorcery speed): a creature with mana value exactly one higher. A three-drop becomes Shalai or Restoration Angel; a four-drop becomes Seedborn Muse or Elesh Norn; a five-drop becomes Dromoka or Aragorn and Arwen.
+- **Natural Order** (sacrifice a green creature): a green creature card, onto the battlefield: Craterhoof Behemoth, Seedborn Muse, Selvala, Dragonlord Dromoka, Aragorn and Arwen, Black Panther, She-Hulk or Reki. Not Elesh Norn, Shalai, Thalia or Yoshimaru (no green).
+- **Birthing Pod** ({3}{G/P}; {1}{G/P}, {T}, sacrifice a creature; sorcery speed): a creature with mana value exactly one higher. A three-drop becomes Shalai, She-Hulk or Restoration Angel; a four-drop becomes Seedborn Muse or Elesh Norn; a five-drop becomes Dromoka or Aragorn and Arwen.
 
 ### Protecting the engine
 
@@ -180,14 +180,14 @@ Keep {W} up from turn 3 (Path to Exile) and {1}{G} once Sisay is out (Heroic Int
 - **Darksteel Mutation** ({1}{W}, sorcery speed): the creature becomes an indestructible 0/1 Insect artifact creature with no other abilities. Counters still count.
 - **All-Fates Stalker** ({3}{W}; warp {1}{W}): exiles a non-Assassin creature until the Stalker leaves. A blink changes the target: the first creature returns. With warp, the Stalker is exiled at the next end step and the creature comes back then.
 - **Reclamation Sage** ({2}{G}): destroys an artifact or enchantment on entering (a "may").
-- **Loran** ({2}{W}) does the same from Sisay's search. **Witch Enchanter** ({3}{W}) destroys an opponent's artifact or enchantment on entering; as a land it is Witch-Blessed Meadow.
+- **She-Hulk** ({3}{G}) does the same from Sisay's search with her power-up: {1}{G} on the turn she enters, {4}{G}{G} later, once. **Witch Enchanter** ({3}{W}) destroys an opponent's artifact or enchantment on entering; as a land it is Witch-Blessed Meadow.
 
 **Sweepers**
 
 - **Urza's Ruinous Blast** ({4}{W}, legendary sorcery): exiles every nonland permanent that is not legendary. Sisay, your legends, both Elspeths, Jitte, the Mind Stone, Flowering and lands stay.
   - ⚠️ You can cast it only while you control a legendary creature or planeswalker.
-  - ⚠️ It exiles your nonlegendary mana creatures, Sol Ring, Talisman of Unity, Relic of Legends, the Elixir, the Seal, Mask of Memory, Birthing Pod, your nonlegendary enchantments, tokens and your Auras on opposing commanders, which frees them. Opposing legendary commanders and other legends survive it. Heroic Intervention does not stop this non-targeting exile.
-- **Ultima** ({3}{W}{W}, sorcery): destroys all artifacts and creatures, then ends the turn. Sisay, your mana creatures, rocks, the Elixir and Mask of Memory die; the Mind Stone is indestructible; planeswalkers, enchantments and ordinary lands stay. Earthbent creature lands also die; ending the turn exiles their pending return triggers. Attack first and cast it in main phase 2. With Heroic Intervention in response (7 mana in all), everything of yours survives.
+  - ⚠️ It exiles your nonlegendary mana creatures, Sol Ring, Talisman of Unity, Relic of Legends, the Elixir, Puppet Strings, Mask of Memory, Birthing Pod, your nonlegendary enchantments, tokens and your Auras on opposing commanders, which frees them. Opposing legendary commanders and other legends survive it. Heroic Intervention does not stop this non-targeting exile.
+- **Ultima** ({3}{W}{W}, sorcery): destroys all artifacts and creatures, then ends the turn. Sisay, your mana creatures, rocks, the Elixir, Puppet Strings and Mask of Memory die; the Mind Stone is indestructible; planeswalkers, enchantments and ordinary lands stay. Earthbent creature lands also die; ending the turn exiles their pending return triggers. Attack first and cast it in main phase 2. With Heroic Intervention in response (7 mana in all), everything of yours survives.
 
 **Protection**
 
@@ -203,7 +203,7 @@ Keep {W} up from turn 3 (Path to Exile) and {1}{G} once Sisay is out (Heroic Int
 1. Searching in your own main phase when nothing needs the card yet: the search can wait for the end step before your turn.
 2. Tapping Sisay for Relic of Legends or Elven Chorus mana while you still want her search.
 3. Blinking Sisay without Thousand-Year Elixir: she comes back unable to tap until your turn.
-4. Casting Urza's Ruinous Blast without counting your own Elixir, Seal, mana creatures and Auras.
+4. Casting Urza's Ruinous Blast without counting your own Elixir, Strings, mana creatures and Auras.
 5. Using Sun's Champion's -3 with Dromoka or pumped legends you want to keep.
 6. Blinking a token (gone for good), or Tireless Tracker for value (it has no enters trigger).
 7. Playing Boseiju as a land when an artifact, enchantment or nonbasic land at the table will need it.
@@ -215,13 +215,13 @@ Keep {W} up from turn 3 (Path to Exile) and {1}{G} once Sisay is out (Heroic Int
 
 ## Mana
 
-35 land slots (34 lands and one modal double-faced card): Command Tower, Path of Ancestry, Exotic Orchard, Temple Garden, Sunpetal Grove, Fabled Passage, Evolving Wilds, Karn's Bastion, Boseiju, Who Endures, Castle Ardenvale, Minas Tirith, Three Tree City, Witch Enchanter // Witch-Blessed Meadow, 11 Forest and 11 Plains.
+35 land slots (34 lands and one modal double-faced card): Command Tower, Path of Ancestry, Exotic Orchard, Fortified Village, Sunpetal Grove, Fabled Passage, Evolving Wilds, Karn's Bastion, Boseiju, Who Endures, Castle Ardenvale, Minas Tirith, Three Tree City, Witch Enchanter // Witch-Blessed Meadow, 11 Forest and 11 Plains.
 
-- **Sources:** 19 lands make {G} (11 Forests, Command Tower, Path of Ancestry, Exotic Orchard, Temple Garden, Sunpetal Grove, Fabled Passage, Evolving Wilds, Boseiju). 21 make {W} (11 Plains, Castle Ardenvale, Minas Tirith, Witch-Blessed Meadow and the same seven fixing lands). Three Tree City is counted for neither: its colour costs {2}.
-- **Ramp on top (14):** eight mana creatures (Delighted Halfling, Elvish Mystic, Llanowar Elves, Paradise Druid, Selvala, Faeburrow Elder, Priest of Titania, Elvish Archdruid), five rocks (Sol Ring, The Mind Stone, Talisman of Unity, Patriar's Seal, Relic of Legends) and Badgermole Cub.
-- **White without a land:** Paradise Druid, Selvala (she needs {G} to start), Faeburrow Elder, The Mind Stone, Talisman of Unity, Patriar's Seal, Relic of Legends, Delighted Halfling (legendary spells only) and every creature once Elven Chorus is out.
+- **Sources:** 19 lands make {G} (11 Forests, Command Tower, Path of Ancestry, Exotic Orchard, Fortified Village, Sunpetal Grove, Fabled Passage, Evolving Wilds, Boseiju). 21 make {W} (11 Plains, Castle Ardenvale, Minas Tirith, Witch-Blessed Meadow and the same seven fixing lands). Three Tree City is counted for neither: its colour costs {2}.
+- **Ramp on top (13):** eight mana creatures (Delighted Halfling, Elvish Mystic, Llanowar Elves, Paradise Druid, Selvala, Faeburrow Elder, Priest of Titania, Elvish Archdruid), four rocks (Sol Ring, The Mind Stone, Talisman of Unity, Relic of Legends) and Badgermole Cub.
+- **White without a land:** Paradise Druid, Faeburrow Elder, The Mind Stone, Talisman of Unity, Relic of Legends, Delighted Halfling (legendary spells only) and every creature once Elven Chorus is out.
 - **Count both colours.** Sisay needs {G}{W}, Flowering {W}{W}, Storm Slayer and Ultima {3}{W}{W}, Craterhoof {5}{G}{G}{G}.
-- **Tapped lands:** Path of Ancestry always; Sunpetal Grove and Castle Ardenvale unless you control the right land; Minas Tirith unless you control a legendary creature; Fabled Passage and Evolving Wilds (the fetched land is tapped, though Passage untaps it with four or more lands); Temple Garden unless you pay 2 life; Witch-Blessed Meadow unless you pay 3 life.
+- **Tapped lands:** Path of Ancestry always; Sunpetal Grove and Castle Ardenvale unless you control the right land; Minas Tirith unless you control a legendary creature; Fabled Passage and Evolving Wilds (the fetched land is tapped, though Passage untaps it with four or more lands); Fortified Village unless you show a Forest or Plains card from hand as it enters; Witch-Blessed Meadow unless you pay 3 life.
 - **Exotic Orchard** makes only colours an opponent's land could make, possibly none.
 - **Three Tree City** (legendary land): name Elf when that fits the board; another type can make more mana. It taps for {C}, or for {2} one mana of one colour for each Elf you control.
 - **Late-game lands:** Castle Ardenvale ({2}{W}{W}, {T}: a 1/1 Human) and Karn's Bastion ({4}, {T}: proliferate: Yoshimaru's and other +1/+1 counters and both Elspeths' loyalty).
@@ -244,15 +244,15 @@ Bracket 3 under Wizards' 2026-12-14 Brackets update (Bracket 3, "Clash": up to t
 ## Decklist by type (100)
 **Commander (1).** Captain Sisay
 
-**Lands (34).** Boseiju, Who Endures, Castle Ardenvale, Command Tower, Evolving Wilds, Exotic Orchard, Fabled Passage, Karn's Bastion, Minas Tirith, Path of Ancestry, Sunpetal Grove, Temple Garden, Three Tree City, 11 Forest, 11 Plains
+**Lands (34).** Boseiju, Who Endures, Castle Ardenvale, Command Tower, Evolving Wilds, Exotic Orchard, Fabled Passage, Fortified Village, Karn's Bastion, Minas Tirith, Path of Ancestry, Sunpetal Grove, Three Tree City, 11 Forest, 11 Plains
 
-**Creatures (32).** All-Fates Stalker, Aragorn and Arwen, Wed, Badgermole Cub, Black Panther, Wakandan King, Conclave Mentor, Craterhoof Behemoth, Delighted Halfling, Dragonlord Dromoka, Elesh Norn, Mother of Machines, Elvish Archdruid, Elvish Mystic, Eternal Witness, Faeburrow Elder, Icetill Explorer, Llanowar Elves, Loran of the Third Path, Mirri, Weatherlight Duelist, Mother of Runes, Paradise Druid, Priest of Titania, Reclamation Sage, Reki, the History of Kamigawa, Restoration Angel, Satyr Wayfinder, Seedborn Muse, Selvala, Heart of the Wilds, Shalai, Voice of Plenty, Sunpearl Kirin, Thalia, Heretic Cathar, Tireless Tracker, Witch Enchanter // Witch-Blessed Meadow, Yoshimaru, Ever Faithful
+**Creatures (32).** All-Fates Stalker, Aragorn and Arwen, Wed, Badgermole Cub, Black Panther, Wakandan King, Conclave Mentor, Craterhoof Behemoth, Delighted Halfling, Dragonlord Dromoka, Elesh Norn, Mother of Machines, Elvish Archdruid, Elvish Mystic, Eternal Witness, Faeburrow Elder, Icetill Explorer, Llanowar Elves, Mirri, Weatherlight Duelist, Mother of Runes, Paradise Druid, Priest of Titania, Reclamation Sage, Reki, the History of Kamigawa, Restoration Angel, Satyr Wayfinder, Seedborn Muse, Selvala, Explorer Returned, Shalai, Voice of Plenty, She-Hulk, Jade Defender, Sunpearl Kirin, Thalia, Heretic Cathar, Tireless Tracker, Witch Enchanter // Witch-Blessed Meadow, Yoshimaru, Ever Faithful
 
 **Planeswalkers (3).** Elspeth, Storm Slayer, Elspeth, Sun's Champion, Karn, Scion of Urza
 
 **Enchantments (9).** Cathars' Crusade, Darksteel Mutation, Elven Chorus, Flowering of the White Tree, Guardian Project, Privileged Position, Song of the Dryads, Sphere of Safety, Sylvan Library
 
-**Artifacts (9).** Birthing Pod, Mask of Memory, Patriar's Seal, Relic of Legends, Sol Ring, Talisman of Unity, The Mind Stone, Thousand-Year Elixir, Umezawa's Jitte
+**Artifacts (9).** Birthing Pod, Mask of Memory, Puppet Strings, Relic of Legends, Sol Ring, Talisman of Unity, The Mind Stone, Thousand-Year Elixir, Umezawa's Jitte
 
 **Sorceries (5).** Finale of Devastation, Natural Order, Overwhelming Stampede, Ultima, Urza's Ruinous Blast
 
@@ -292,6 +292,7 @@ Bracket 3 under Wizards' 2026-12-14 Brackets update (Bracket 3, "Clash": up to t
 1 Faeburrow Elder
 1 Finale of Devastation
 1 Flowering of the White Tree
+1 Fortified Village
 1 Generous Gift
 1 Guardian Project
 1 Heroic Intervention
@@ -299,7 +300,6 @@ Bracket 3 under Wizards' 2026-12-14 Brackets update (Bracket 3, "Clash": up to t
 1 Karn's Bastion
 1 Karn, Scion of Urza
 1 Llanowar Elves
-1 Loran of the Third Path
 1 Mask of Memory
 1 Minas Tirith
 1 Mirri, Weatherlight Duelist
@@ -309,17 +309,18 @@ Bracket 3 under Wizards' 2026-12-14 Brackets update (Bracket 3, "Clash": up to t
 1 Paradise Druid
 1 Path of Ancestry
 1 Path to Exile
-1 Patriar's Seal
 1 Priest of Titania
 1 Privileged Position
+1 Puppet Strings
 1 Reclamation Sage
 1 Reki, the History of Kamigawa
 1 Relic of Legends
 1 Restoration Angel
 1 Satyr Wayfinder
 1 Seedborn Muse
-1 Selvala, Heart of the Wilds
+1 Selvala, Explorer Returned
 1 Shalai, Voice of Plenty
+1 She-Hulk, Jade Defender
 1 Sol Ring
 1 Song of the Dryads
 1 Sphere of Safety
@@ -327,7 +328,6 @@ Bracket 3 under Wizards' 2026-12-14 Brackets update (Bracket 3, "Clash": up to t
 1 Sunpetal Grove
 1 Sylvan Library
 1 Talisman of Unity
-1 Temple Garden
 1 Thalia, Heretic Cathar
 1 The Mind Stone
 1 Thousand-Year Elixir

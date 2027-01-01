@@ -464,7 +464,7 @@ fn emiel_loop_pieces_have_no_combo_lines_yet() {
 #[test]
 fn live_mask_selvala_elixir_support_has_no_catalogue_combo() {
     let mut g = live_position();
-    for name in ["Mask of Memory", "Selvala, Heart of the Wilds", "Thousand-Year Elixir"] {
+    for name in ["Mask of Memory", "Selvala, Explorer Returned", "Thousand-Year Elixir"] {
         assert!(deck("captain_sisay").cards.iter().any(|n| n == name));
         perm(&mut g, P0, name);
     }
@@ -619,7 +619,7 @@ fn guide_import_types_packages_fixture_and_export_agree() {
     }
     assert_eq!(packages.iter().map(|p| p.1).sum::<usize>(), 64);
     // Mask of Memory and the mana support are in the 99 and the guide says Bracket 3.
-    for piece in ["Mask of Memory", "Selvala, Heart of the Wilds", "Thousand-Year Elixir"] {
+    for piece in ["Mask of Memory", "Selvala, Explorer Returned", "Thousand-Year Elixir"] {
         assert!(exported.iter().any(|n| n == piece), "{piece} is in the deck");
     }
     assert!(guide.contains("Bracket 3"));

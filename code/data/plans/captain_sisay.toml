@@ -5,20 +5,20 @@
 # without Thousand-Year Elixir; Seedborn Muse untaps her on each opponent's turn), the legend payoffs (Yoshimaru, Reki),
 # the doublers and whatever legend the table calls for, with Craterhoof Behemoth or Overwhelming Stampede for a wide board.
 # No included Commander Spellbook combination remains; combat is the finish.
-# Urza's Ruinous Blast, Loran, Shalai, Thalia and the other answers have no row.
+# Urza's Ruinous Blast, She-Hulk, Shalai, Thalia and the other answers have no row.
 # PROVISIONAL (2026-12-27, list change, not simulated): every priority and wish below is unmeasured. The keep rule and the
 # tutor order are the generic ones plus these rows. Card behaviour is card code, not a plan row.
 deck = "captain_sisay"
 default = "plan"
 # card engines the tutors want once no line wants a card: the untappers, the doublers and the legend payoffs (PROVISIONAL)
-engines = ["Seedborn Muse", "Thousand-Year Elixir", "Patriar's Seal", "Yoshimaru, Ever Faithful", "Reki, the History of Kamigawa", "Elesh Norn, Mother of Machines", "Elspeth, Storm Slayer", "Cathars' Crusade"]
+engines = ["Seedborn Muse", "Thousand-Year Elixir", "Yoshimaru, Ever Faithful", "Reki, the History of Kamigawa", "Elesh Norn, Mother of Machines", "Elspeth, Storm Slayer", "Cathars' Crusade"]
 
 [commander]
 prio = 90
 
 # PROVISIONAL (unmeasured)
 [[prio]]
-cards = ["Yoshimaru, Ever Faithful", "Reki, the History of Kamigawa", "Thousand-Year Elixir", "Patriar's Seal"]
+cards = ["Yoshimaru, Ever Faithful", "Reki, the History of Kamigawa", "Thousand-Year Elixir"]
 value = 60
 
 [[prio]]

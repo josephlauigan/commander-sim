@@ -2,16 +2,25 @@
 
 The deck's living list of strengths and weaknesses and what was tested.
 
-**List:** `decklists/JD/captain_sisay_legends.md`: Captain Sisay legends toolbox, Bracket 3, 100 cards; 34 lands, one modal creature/land and 64 other spells besides the commander. **Plan:** `code/data/plans/captain_sisay.toml`; priorities and wishes are PROVISIONAL, unmeasured. **Tiers:** t3 and t4 (`code/data/my_decks.toml`). **Ownership:** confirmed 2026-12-29 in `code/data/ownership.toml` (JD's own tagged list); 63 `have`, 15 `proxy`, no missing cards (basics excluded), none provisional.
+**List:** `decklists/JD/captain_sisay_legends.md`: Captain Sisay legends toolbox, Bracket 3, 100 cards; 34 lands, one modal creature/land and 64 other spells besides the commander. **Plan:** `code/data/plans/captain_sisay.toml`; priorities and wishes are PROVISIONAL, unmeasured. **Tiers:** t3 and t4 (`code/data/my_decks.toml`). **Ownership:** confirmed 2026-12-31 in `code/data/ownership.toml`; 72 `have`, 6 `proxy`, no missing cards (basics excluded), none provisional.
 
 ## Plan (what the deck is meant to do)
-- **Engine:** eight mana creatures, rocks and Badgermole Cub develop Captain Sisay; Thousand-Year Elixir permits immediate searches, Patriar's Seal adds an untap, and Seedborn Muse untaps the board on each opponent's turn. Sisay finds a legend payoff (Yoshimaru, Reki, Flowering), a threat (Aragorn and Arwen grows the whole team), mana or the answer the table needs. Twenty-one legendary cards in the library, including three lands, give the search useful targets across several jobs. Eight Elves include Reclamation Sage and Aragorn and Arwen, which do not tap for mana; the two doublers are Elspeth, Storm Slayer and Elesh Norn. Karn, Scion of Urza is a searchable card engine that works without Sisay.
-- **Wins:** a grown Yoshimaru or a team attack with Akroma's Will, Craterhoof Behemoth, Overwhelming Stampede or Finale of Devastation. A creature tutor finds Muse or Craterhoof; none finds Elixir or Seal. Urza's Ruinous Blast is a searchable reset that also exiles our nonlegendary support and disabling Auras.
+- **Engine:** eight mana creatures, rocks and Badgermole Cub develop Captain Sisay; Thousand-Year Elixir permits immediate searches, Puppet Strings adds an untap, and Seedborn Muse untaps the board on each opponent's turn. Sisay finds a legend payoff (Yoshimaru, Reki, Flowering), a threat (Aragorn and Arwen grows the whole team), mana or the answer the table needs. Twenty-one legendary cards in the library, including three lands, give the search useful targets across several jobs. Eight Elves include Reclamation Sage and Aragorn and Arwen, which do not tap for mana; the two doublers are Elspeth, Storm Slayer and Elesh Norn. Karn, Scion of Urza is a searchable card engine that works without Sisay.
+- **Wins:** a grown Yoshimaru or a team attack with Akroma's Will, Craterhoof Behemoth, Overwhelming Stampede or Finale of Devastation. A creature tutor finds Muse or Craterhoof; none finds Elixir or Strings. Urza's Ruinous Blast is a searchable reset that also exiles our nonlegendary support and disabling Auras.
 
 ## Strengths and weaknesses
 Not measured for the current list (no sim has run on it; see Tested). The strategic benefits and costs below are from card text and counts, not measured game outcomes.
 
 ## Tested
+
+### 2026-12-31: four cheap real cards for four proxies (JD's choice; list change only, not simulated)
+- **Why:** proxies give way to cheap real cards.
+- **Swaps:** Temple Garden => Fortified Village; Patriar's Seal => Puppet Strings; Selvala, Heart of the Wilds => Selvala, Explorer Returned; Loran of the Third Path => She-Hulk, Jade Defender.
+- **Jobs lost:** a Forest Plains that can always enter untapped (the Village is neither type, so it does not turn on Sunpetal Grove); a rock of any colour; Selvala's large mana in any colour; removal on entering that every blink repeats, and Loran's card draw. **Jobs gained:** an untap or tap for any creature; green mana and life from each parley, with a card for every player; a 4/4 reach trampler that Natural Order finds.
+- **Counts:** lands 34, sources ({G} 19, {W} 21), legendary cards 21, Elves 8 and mana creatures 8 unchanged; ramp on top of the lands 14 => 13. Every minimum holds with no number changed.
+- **Ownership:** the four out were proxies, the four in are ordered (She-Hulk foil). Shalai, Voice of Plenty `proxy` => `have` (ordered, woc 74). 72 have, 6 proxy. **Spellbook:** refetched, 0 included, near-misses 34 => 25.
+- **Engine facts (after the verdict):** Fortified Village is Full. She-Hulk is Partial (the power-up is unmodelled). Puppet Strings is Unmodeled. Selvala, Explorer Returned is Partial and wrong as a mana source: the compiled ability only draws each player a card and adds no {G} and no life, so the engine does not treat her as a mana creature. Open for JD, not accepted.
+- **KB:** `cardgen find --name NAME --full` for the cards in and out; `cardgen census --deck captain_sisay` on the new list (data 2026-12-27, roles rules-only; `?` role tags unreviewed).
 
 ### 2026-12-29 (later still): Sword of Forge and Frontier => Mask of Memory (JD's choice; list change only, not simulated)
 - **Verdict:** slot for slot by the slot rule: one combat-damage card engine for another, both Equipment that Sisay cannot fetch.

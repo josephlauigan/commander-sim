@@ -359,7 +359,7 @@
       "partners": [
         "Polymorph",
         "Proteus Staff",
-        "Swan Song"
+        "Spell Pierce"
       ],
       "bad": "It is one small creature, so it does little for a mass switch.",
       "without": "You lose the one-mana setup for Polymorph."
@@ -781,21 +781,21 @@
       "without": "One fewer clean answer to anything."
     },
     {
-      "name": "Swan Song",
+      "name": "Spell Pierce",
       "qty": 1,
       "cost": "{U}",
       "mv": 1,
       "type": "Instant",
-      "text": "Counter target enchantment, instant, or sorcery spell. Its controller creates a 2/2 blue Bird creature token with flying.",
+      "text": "Counter target noncreature spell unless its controller pays {2}.",
       "job": "counter",
       "also": [],
       "quiz": true,
-      "role": "One mana to counter an enchantment, instant or sorcery.",
+      "role": "One mana to counter a noncreature spell, unless they pay {2}.",
       "partners": [
         "Polymorph",
         "Hullbreaker Horror"
       ],
-      "bad": "It cannot counter creatures or artifacts, and it gives a 2/2 flier.",
+      "bad": "It cannot counter creature spells, and a player with {2} spare can pay.",
       "without": "One fewer one-mana answer to protect the switch."
     },
     {
@@ -1432,7 +1432,7 @@
       "quiz": true,
       "role": "An Island and a Swamp, untapped for 2 life.",
       "partners": [
-        "Drowned Catacomb",
+        "Choked Estuary",
         "Counterspell"
       ],
       "bad": "Untapped it costs 2 life.",
@@ -1475,22 +1475,22 @@
       "without": "One fewer untapped land for both colours on turn one."
     },
     {
-      "name": "Drowned Catacomb",
+      "name": "Creeping Tar Pit",
       "qty": 1,
       "cost": "",
       "mv": 0,
       "type": "Land",
-      "text": "This land enters tapped unless you control an Island or a Swamp.\n{T}: Add {U} or {B}.",
+      "text": "This land enters tapped.\n{T}: Add {U} or {B}.\n{1}{U}{B}: Until end of turn, this land becomes a 3/2 blue and black Elemental creature. It's still a land. It can't be blocked this turn.",
       "job": "land",
       "also": [],
       "quiz": true,
-      "role": "Blue or black, untapped next to an Island or Swamp.",
+      "role": "Blue or black, and late a 3/2 attacker that cannot be blocked.",
       "partners": [
-        "Island",
-        "Swamp"
+        "Counterspell",
+        "Scroll Rack"
       ],
-      "bad": "On turn one it enters tapped.",
-      "without": "One fewer land for both colours."
+      "bad": "It always enters tapped, and it is open to removal while it is a creature.",
+      "without": "One fewer land for both colours that can also attack."
     },
     {
       "name": "Choked Estuary",
@@ -1529,22 +1529,22 @@
       "without": "One fewer land that improves your next draw."
     },
     {
-      "name": "Darkslick Shores",
+      "name": "River of Tears",
       "qty": 1,
       "cost": "",
       "mv": 0,
       "type": "Land",
-      "text": "This land enters tapped unless you control two or fewer other lands.\n{T}: Add {U} or {B}.",
+      "text": "{T}: Add {U}. If you played a land this turn, add {B} instead.",
       "job": "land",
       "also": [],
       "quiz": true,
-      "role": "Blue or black, untapped as one of your first three lands.",
+      "role": "Blue on turns you play no land and on opponents' turns, black on a turn you played a land.",
       "partners": [
-        "Ponder",
-        "Arcane Signet"
+        "Counterspell",
+        "Bitter Triumph"
       ],
-      "bad": "From your fourth land on it enters tapped.",
-      "without": "One fewer untapped land for both colours early."
+      "bad": "On a turn you played a land it makes only {B}.",
+      "without": "One fewer untapped land that can make either colour."
     },
     {
       "name": "Fetid Pools",
@@ -1558,7 +1558,7 @@
       "quiz": true,
       "role": "An Island and a Swamp that enters tapped, or cycle it for {2}.",
       "partners": [
-        "Drowned Catacomb",
+        "Counterspell",
         "Choked Estuary"
       ],
       "bad": "It always enters tapped.",
@@ -1644,8 +1644,8 @@
       "Choked Estuary",
       "Fetid Pools",
       "Command Tower",
-      "Darkslick Shores",
-      "Drowned Catacomb",
+      "River of Tears",
+      "Creeping Tar Pit",
       "Exotic Orchard",
       "Darkwater Catacombs",
       "Temple of Deceit",
@@ -1694,13 +1694,13 @@
       "Resculpt",
       "Bitter Triumph",
       "Counterspell",
-      "Swan Song",
+      "Spell Pierce",
       "An Offer You Can't Refuse",
       "Arcane Denial"
     ],
     "combo": [],
     "pairs": [],
-    "note": "Keep three or four lands with both colours or a rock, and card selection, a token maker or cheap interaction. A giant in hand is a problem unless you also have Brainstorm, Scroll Rack, Jace or Quicksilver Amulet. Mirrex is colourless after its first turn. Darkwater Catacombs makes no mana by itself, and Fetid Pools and Temple of Deceit enter tapped.",
+    "note": "Keep three or four lands with both colours or a rock, and card selection, a token maker or cheap interaction. A giant in hand is a problem unless you also have Brainstorm, Scroll Rack, Jace or Quicksilver Amulet. Mirrex is colourless after its first turn. Darkwater Catacombs makes no mana by itself, and Fetid Pools, Temple of Deceit and Creeping Tar Pit enter tapped. River of Tears makes {B}, not {U}, on a turn you played a land.",
     "lands": {
       "min": 2,
       "rocks_for_one": 2,
@@ -1709,7 +1709,8 @@
     "weak_blue": [
       "Exotic Orchard",
       "Fellwar Stone",
-      "Darkwater Catacombs"
+      "Darkwater Catacombs",
+      "River of Tears"
     ],
     "check_mana": true,
     "second": {
@@ -1719,8 +1720,8 @@
         "Choked Estuary",
         "Fetid Pools",
         "Command Tower",
-        "Darkslick Shores",
-        "Drowned Catacomb",
+        "River of Tears",
+        "Creeping Tar Pit",
         "Exotic Orchard",
         "Darkwater Catacombs",
         "Temple of Deceit",
@@ -1776,11 +1777,11 @@
         "Swamp",
         "Hard Evidence",
         "Polymorph",
-        "Swan Song",
+        "Spell Pierce",
         "Bitter Triumph"
       ],
       "call": "keep",
-      "plan": "Turn 1: Hard Evidence. Turns 2 and 3: hold up Swan Song or Bitter Triumph. Turn 4 with a fourth land: Polymorph on the Crab.",
+      "plan": "Turn 1: Hard Evidence. Turns 2 and 3: hold up Spell Pierce or Bitter Triumph. Turn 4 with a fourth land: Polymorph on the Crab.",
       "why": "Three lands with both colours, a token and its switch, and cheap answers.",
       "open": false
     },
@@ -1852,7 +1853,7 @@
       "id": "h08",
       "cards": [
         "Underground River",
-        "Drowned Catacomb",
+        "Creeping Tar Pit",
         "Island",
         "Talisman of Dominance",
         "Retrofitter Foundry",
@@ -1860,7 +1861,7 @@
         "Fierce Guardianship"
       ],
       "call": "keep",
-      "plan": "Turn 1: Retrofitter Foundry. Turn 2: Talisman. Turn 3: Vren, with Pongify ready next turn and Fierce Guardianship free.",
+      "plan": "Turn 1: Creeping Tar Pit, tapped. Turn 2: Island, Talisman, then Retrofitter Foundry off it. Turn 3: Underground River and Vren, with Pongify ready next turn and Fierce Guardianship free.",
       "why": "Three lands with both colours, a rock, a token maker and cheap interaction.",
       "open": false
     },
@@ -2362,7 +2363,7 @@
         "question": "You will cast Polymorph on a Rat this turn. What do you fetch to protect it?",
         "options": [
           "Counterspell",
-          "Swan Song",
+          "Spell Pierce",
           "Synthetic Destiny",
           "Fierce Guardianship"
         ],
@@ -2371,7 +2372,7 @@
         "why": "Three mana for the tutor and four for Polymorph leave nothing, and Fierce Guardianship is free while you control Vren.",
         "wrong": {
           "Counterspell": "You have no mana left for it.",
-          "Swan Song": "You have no mana left for it, not even one.",
+          "Spell Pierce": "You have no mana left for it, not even one.",
           "Synthetic Destiny": "A second switch does not protect the first one."
         },
         "open": false,
@@ -2620,7 +2621,7 @@
         "hand": [
           "Preordain",
           "Brainstorm",
-          "Swan Song"
+          "Spell Pierce"
         ],
         "mana": "Three lands.",
         "tutor": "",
