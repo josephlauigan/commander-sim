@@ -16,6 +16,16 @@ Not measured (no sim has run on this list). Nothing here is a finding yet.
 
 ## Tested
 
+### 2027-01-01 (lands): four land swaps (JD's decision; list change only, not simulated)
+- **Why:** blue sources 12 => 15. A scratch mana calculator, not the simulator, put Garth castable by turn 5 at about 76% => just under 80%. That is not a sim result and no verdict on the deck.
+- **Out => In:** Riveteers Overlook => Yavimaya Coast, Dragonskull Summit => Shivan Reef, Snow-Covered Forest => Hinterland Harbor, Sunlit Marsh => Secluded Courtyard (land for land, 36 lands).
+- **Job lost:** a fetch of a basic Swamp, Mountain or Forest; a second basic Forest (five basics now); a Plains Swamp dual that Farseek finds; one black or red check land.
+- **Job gained:** two untapped blue pain lands (with green, with red), a green/blue check land, and any colour for Human creature spells (Secluded Courtyard, naming Human; Garth is one). It does not pay for Garth's six copies.
+- **Colour sources (lands):** white 15 => 14, blue 12 => 15, black 21 => 18, red 18 => 17, green 21 => 21. Courtyard is counted in no colour.
+- **Ownership:** 63 have, 5 basics, 22 borrowed, 10 proxies, nothing to buy. Coast, Reef and Harbor are the real copies from the broken-up Loot deck. JD thinks they have a Secluded Courtyard; no printing line yet. Sunlit Marsh stays in Tymna/Esior.
+- **Engine facts (after the verdict):** all four incoming cards are Full.
+- **KB:** `cardgen find --name NAME --full` for the four incoming cards, Glacial Fortress, Riveteers Overlook and Sunlit Marsh; `cardgen census --deck garth` (data 2026-12-27, roles rules-only; Secluded Courtyard's role tags are unreviewed).
+
 ### 2027-01-01 (later): Mana Crypt => Delighted Halfling, Yawgmoth's Bargain => Rhystic Study (JD's decision; list change only, not simulated)
 - **Why:** JD took the two Commander-banned cards out. The deck now needs no house rule.
 - **Out => In:** Mana Crypt => Delighted Halfling (mana value 0 => 1, artifact => creature); Yawgmoth's Bargain => Rhystic Study (6 => 3, enchantment for enchantment).

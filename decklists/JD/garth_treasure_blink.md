@@ -128,28 +128,30 @@ A five-colour deck that makes Treasures, spends Garth One-Eye's six cards, and b
 4. Running the Navigator loop with Guardian Project out and drawing your whole library.
 5. Spending Treasures before Hellkite Tyrant checks at your upkeep.
 6. Adding a second copy of a basic land.
-7. Counting Delighted Halfling as a colour source for Garth's copies or other spells that are not legendary.
+7. Counting Delighted Halfling (legendary spells only) or Secluded Courtyard (Human creatures only) as a colour source for other spells, Garth's copies included.
 
 ---
 
 ## Mana
 
-36 lands: Command Tower, Exotic Orchard, City of Brass, Mana Confluence, Path of Ancestry, Blood Crypt, Overgrown Tomb, Stomping Ground, Watery Grave, Luxury Suite, Cinder Glade, Smoldering Marsh, Vernal Fen, Karplusan Forest, Llanowar Wastes, Underground River, Dragonskull Summit, Rootbound Crag, Sunpetal Grove, Woodland Cemetery, Glacial Fortress, Fortified Village, Arcane Sanctum, Caves of Koilos, Frontier Bivouac, Jungle Shrine, Mystic Monastery, Sandsteppe Citadel, Sunlit Marsh, Riveteers Overlook, Plains, Island, Swamp, Mountain, Forest and Snow-Covered Forest.
+36 lands: Command Tower, Exotic Orchard, City of Brass, Mana Confluence, Path of Ancestry, Secluded Courtyard, Blood Crypt, Overgrown Tomb, Stomping Ground, Watery Grave, Luxury Suite, Cinder Glade, Smoldering Marsh, Vernal Fen, Karplusan Forest, Llanowar Wastes, Underground River, Yavimaya Coast, Shivan Reef, Rootbound Crag, Sunpetal Grove, Woodland Cemetery, Hinterland Harbor, Glacial Fortress, Fortified Village, Arcane Sanctum, Caves of Koilos, Frontier Bivouac, Jungle Shrine, Mystic Monastery, Sandsteppe Citadel, Plains, Island, Swamp, Mountain and Forest.
 
 | Colour | Lands (of 36) | Pips in nonland costs (99) |
 | --- | --- | --- |
-| White | 15 | 1 |
-| Blue | 12 | 7 |
-| Black | 21 | 14 |
-| Red | 18 | 24 |
+| White | 14 | 1 |
+| Blue | 15 | 7 |
+| Black | 18 | 14 |
+| Red | 17 | 24 |
 | Green | 21 | 19 |
 
-- **Garth needs all five.** White and blue are the thinnest; five lands, Birds of Paradise and Chromatic Lantern make any colour, and Delighted Halfling does for a legendary spell, Garth included. Exotic Orchard depends on your opponents' lands.
+- **How the table counts:** a land counts in the row of every colour it can make, whether it enters tapped or not. Lands with a condition count in full, and so does Exotic Orchard. Secluded Courtyard is in no row.
+- **Garth needs all five.** White is the thinnest, then blue. Command Tower, City of Brass, Mana Confluence, Path of Ancestry, Exotic Orchard, Birds of Paradise and Chromatic Lantern can make any colour; Exotic Orchard depends on your opponents' lands. For Garth, Secluded Courtyard and Delighted Halfling can too.
+- **Secluded Courtyard:** name Human. Its coloured mana pays only for Human creature spells and abilities of Human creatures. The spells are Garth, Captain Lannery Storm, Eternal Witness, Marionette Apprentice, Pitiless Plunderer, Professional Face-Breaker, Sakashima, Tireless Tracker and Zealous Conscripts. For anything else it makes only {C}. It does not pay for Garth's six copies.
 - **Green first:** the ramp needs it on turn one or two. Red and black follow, with {R}{R}{R} for Kiki-Jiki.
-- **Nature's Lore and Wood Elves** find Overgrown Tomb, Stomping Ground, Cinder Glade, Vernal Fen, Forest or Snow-Covered Forest. **Farseek** finds Blood Crypt, Overgrown Tomb, Stomping Ground, Watery Grave, Cinder Glade, Smoldering Marsh, Vernal Fen, Sunlit Marsh or a basic Plains, Island, Swamp or Mountain, but neither basic Forest.
-- **Only six basics,** two of them Forests (Forest and Snow-Covered Forest) and one each of the rest, for Cultivate, Sakura-Tribe Elder and Riveteers Overlook: a long game can use them up. Cinder Glade, Smoldering Marsh and Vernal Fen enter tapped without two basics, so expect them tapped.
-- **Glacial Fortress** makes white or blue, and enters untapped if you control a Plains or Island: Plains, Island, Watery Grave and Sunlit Marsh are the cards that count.
-- **Riveteers Overlook** is sacrificed when it enters. It fetches a basic Swamp, Mountain or Forest (either one), tapped, and you gain 1 life; it is counted above for those three colours.
+- **Nature's Lore and Wood Elves** find Overgrown Tomb, Stomping Ground, Cinder Glade, Vernal Fen or Forest. **Farseek** finds Blood Crypt, Overgrown Tomb, Stomping Ground, Watery Grave, Cinder Glade, Smoldering Marsh, Vernal Fen or a basic Plains, Island, Swamp or Mountain, but not the basic Forest.
+- **Only five basics,** one of each, for Cultivate and Sakura-Tribe Elder: a long game can use them up. Cinder Glade, Smoldering Marsh and Vernal Fen enter tapped without two basics, so expect them tapped.
+- **Glacial Fortress** makes white or blue, and enters untapped if you control a Plains or Island: Plains, Island and Watery Grave are the cards that count.
+- **Hinterland Harbor** makes green or blue, and enters untapped if you control a Forest or Island: Forest, Island, Overgrown Tomb, Stomping Ground, Watery Grave, Cinder Glade and Vernal Fen are the cards that count.
 - **Average mana value** of the nonland cards in the 99: 3.05.
 
 ---
@@ -179,7 +181,7 @@ Bracket 4 (High-Power) under Wizards' 2026-12-14 Brackets update. Tell the table
 
 **Sorceries (10).** Blasphemous Act, Cultivate, Demonic Tutor, Farseek, Gamble, Lash of the Balrog, Nature's Lore, Night's Whisper, Seize the Day, Toxic Deluge
 
-**Lands (36).** Arcane Sanctum, Blood Crypt, Caves of Koilos, Cinder Glade, City of Brass, Command Tower, Dragonskull Summit, Exotic Orchard, Fortified Village, Frontier Bivouac, Glacial Fortress, Jungle Shrine, Karplusan Forest, Llanowar Wastes, Luxury Suite, Mana Confluence, Mystic Monastery, Overgrown Tomb, Path of Ancestry, Riveteers Overlook, Rootbound Crag, Sandsteppe Citadel, Smoldering Marsh, Stomping Ground, Sunlit Marsh, Sunpetal Grove, Underground River, Vernal Fen, Watery Grave, Woodland Cemetery, Forest, Island, Mountain, Plains, Snow-Covered Forest, Swamp
+**Lands (36).** Arcane Sanctum, Blood Crypt, Caves of Koilos, Cinder Glade, City of Brass, Command Tower, Exotic Orchard, Fortified Village, Frontier Bivouac, Glacial Fortress, Hinterland Harbor, Jungle Shrine, Karplusan Forest, Llanowar Wastes, Luxury Suite, Mana Confluence, Mystic Monastery, Overgrown Tomb, Path of Ancestry, Rootbound Crag, Sandsteppe Citadel, Secluded Courtyard, Shivan Reef, Smoldering Marsh, Stomping Ground, Sunpetal Grove, Underground River, Vernal Fen, Watery Grave, Woodland Cemetery, Yavimaya Coast, Forest, Island, Mountain, Plains, Swamp
 
 ---
 
@@ -211,7 +213,6 @@ Bracket 4 (High-Power) under Wizards' 2026-12-14 Brackets update. Tell the table
 1 Delighted Halfling
 1 Demonic Tutor
 1 Doubling Season
-1 Dragonskull Summit
 1 Eternal Witness
 1 Exotic Orchard
 1 Farseek
@@ -228,6 +229,7 @@ Bracket 4 (High-Power) under Wizards' 2026-12-14 Brackets update. Tell the table
 1 Hellkite Tyrant
 1 Heroic Intervention
 1 Hexing Squelcher
+1 Hinterland Harbor
 1 Island
 1 Jungle Shrine
 1 Karplusan Forest
@@ -256,21 +258,20 @@ Bracket 4 (High-Power) under Wizards' 2026-12-14 Brackets update. Tell the table
 1 Ragavan, Nimble Pilferer
 1 Restoration Angel
 1 Rhystic Study
-1 Riveteers Overlook
 1 Rootbound Crag
 1 Sakashima the Impostor
 1 Sakura-Tribe Elder
 1 Sandsteppe Citadel
+1 Secluded Courtyard
 1 Seize the Day
+1 Shivan Reef
 1 Smaug the Magnificent
 1 Smoldering Marsh
 1 Sneak Attack
-1 Snow-Covered Forest
 1 Snuff Out
 1 Sol Ring
 1 Stomping Ground
 1 Storm-Kiln Artist
-1 Sunlit Marsh
 1 Sunpetal Grove
 1 Swamp
 1 Tainted Pact
@@ -285,5 +286,6 @@ Bracket 4 (High-Power) under Wizards' 2026-12-14 Brackets update. Tell the table
 1 Wood Elves
 1 Woodland Cemetery
 1 Worldly Tutor
+1 Yavimaya Coast
 1 Zealous Conscripts
 ```

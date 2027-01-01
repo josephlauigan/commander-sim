@@ -396,7 +396,7 @@ missing = []
 
 [deck.tymna_esior]
 # 2027-01-01 (JD; no list change here): lends Rhystic Study to Garth.
-# 2027-01-01 (JD; no list change here): the Garth deck takes the Korvold deck's place; lends it Vampiric Tutor, City of Brass, Mana Confluence, Sunlit Marsh, Thassa, Deep-Dwelling, Caves of Koilos and Glacial Fortress. Restoration Angel and Underground River: Garth has its own copy of each (`copies`).
+# 2027-01-01 (JD; no list change here): the Garth deck takes the Korvold deck's place; lends it Vampiric Tutor, City of Brass, Mana Confluence, Thassa, Deep-Dwelling, Caves of Koilos and Glacial Fortress (Sunlit Marsh too, until Garth's land swaps later that day; it stays here and is not lent now). Restoration Angel and Underground River: Garth has its own copy of each (`copies`).
 # 2026-12-31 (JD, from JD's tagged Archidekt list; no list change): Enlightened Tutor `proxy` => `have`; Overlord of the Mistmoors `missing` => `have` (printing dsk 23). Proxies 16 => 15, nothing missing.
 # 2026-12-31 (JD, from the retagged Archidekt list after the card-sharing plan; `borrow` is new; no list change): lends four (Entomb, Mana Confluence, Urborg, Vampiric Tutor: `have`), borrows four; its own Counterspell is not shared. Proxies 15 => 10.
 # 2026-12-31 (JD; list change only, not simulated): Concealed Courtyard (`proxy`) out for Sunlit Marsh (`have`: ordered, foil). Proxies 10 => 9.
@@ -883,8 +883,9 @@ missing = []
 
 [deck.garth]
 # 2027-01-01 (JD; new deck, list only, not simulated): Garth One-Eye takes the place of the Korvold deck. Statuses are JD's decision of that day. Borrows twenty-one: Heroic Intervention, Worldly Tutor, Tireless Tracker, Guardian Project and Fortified Village (home Captain Sisay); Toxic Deluge, Marionette Apprentice, Conjurer's Closet, Sakashima the Impostor and Watery Grave (home Noctis); Vampiric Tutor, City of Brass, Mana Confluence, Sunlit Marsh, Thassa, Deep-Dwelling, Caves of Koilos and Glacial Fortress (home Tymna/Esior); Demonic Tutor and Deadly Dispute (home Vren); Mirkwood Bats and Pitiless Plunderer (home Lurrus). Proxies 10, nothing `missing` (Deadeye Navigator and Mulldrifter are bought: `have`). Lends nothing.
-# Printing to come (JD's extra real copies, no printing line yet): Restoration Angel, Path of Ancestry, Arcane Sanctum, Snow-Covered Forest, Sunpetal Grove, Underground River.
+# Printing to come (JD's extra real copies and Secluded Courtyard, no printing line yet): Restoration Angel, Path of Ancestry, Arcane Sanctum, Secluded Courtyard, Sunpetal Grove, Underground River.
 # 2027-01-01 (JD; list change only, not simulated): Mana Crypt and Yawgmoth's Bargain (both `have`; no deck now) out for Delighted Halfling (borrowed, home Captain Sisay) and Rhystic Study (borrowed, home Tymna/Esior). Borrows twenty-three.
+# 2027-01-01 (JD; list change only, not simulated): Riveteers Overlook, Dragonskull Summit, Snow-Covered Forest and Sunlit Marsh out for Yavimaya Coast, Shivan Reef, Hinterland Harbor and Secluded Courtyard (all `have`). Coast (ori 252), Reef (m15 246) and Harbor (soc 381) are the real copies from JD's broken-up Loot deck. Secluded Courtyard: JD thinks they have one; no printing line yet. Sunlit Marsh stays in Tymna/Esior, its home, and is no longer borrowed. Borrows twenty-two, basics five.
 confirmed = "2027-01-01"
 have = [
   { card = "Arcane Sanctum", copies = 2 },
@@ -905,7 +906,6 @@ have = [
   "Cultivate",
   "Deadeye Navigator",
   "Doubling Season",
-  "Dragonskull Summit",
   { card = "Eternal Witness", copies = 2 },
   { card = "Exotic Orchard", copies = 4 },
   "Farseek",
@@ -915,6 +915,7 @@ have = [
   "Goblin Bombardment",
   "Hellkite Tyrant",
   "Hexing Squelcher",
+  "Hinterland Harbor",
   "Karplusan Forest",
   "Kiki-Jiki, Mirror Breaker",
   "Kura, the Boundless Sky",
@@ -931,10 +932,11 @@ have = [
   "Professional Face-Breaker",
   "Ragavan, Nimble Pilferer",
   { card = "Restoration Angel", copies = 3 },
-  "Riveteers Overlook",
   "Rootbound Crag",
   "Sakura-Tribe Elder",
+  "Secluded Courtyard",
   "Seize the Day",
+  "Shivan Reef",
   "Smaug the Magnificent",
   "Smoldering Marsh",
   "Sneak Attack",
@@ -947,6 +949,7 @@ have = [
   "Vernal Fen",
   "Wood Elves",
   "Woodland Cemetery",
+  "Yavimaya Coast",
   "Zealous Conscripts",
 ]
 borrow = [
@@ -966,7 +969,6 @@ borrow = [
   "Pitiless Plunderer",
   "Rhystic Study",
   "Sakashima the Impostor",
-  "Sunlit Marsh",
   "Thassa, Deep-Dwelling",
   "Tireless Tracker",
   "Toxic Deluge",
