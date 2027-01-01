@@ -1,12 +1,12 @@
 {
   "source": "Commander Spellbook (https://commanderspellbook.com), find-my-combos API (https://backend.commanderspellbook.com/find-my-combos)",
   "credit": "Combo data by Commander Spellbook, https://commanderspellbook.com. Commander Spellbook is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy.",
-  "fetched": "2026-12-31",
+  "fetched": "2027-01-01",
   "deck": "vren",
   "commanders": [
     "Vren, the Relentless"
   ],
-  "request_sha256": "fda99aa7e851f45e1fffc7aad7f2a5004540a84ceb526de868cb3f552145286d",
+  "request_sha256": "fda520a9e5b851fe84aa711653b313170d64800542fc8f175f096f1920902e27",
   "identity": "UB",
   "included": [
     {
@@ -35,7 +35,7 @@
       "mana": "",
       "bracket": null,
       "legal": true,
-      "popularity": 389608
+      "popularity": 390149
     },
     {
       "id": "542-5034",
@@ -61,7 +61,7 @@
       "mana": "{1}",
       "bracket": null,
       "legal": true,
-      "popularity": 39492
+      "popularity": 39532
     }
   ],
   "included_by_changing_commanders": [],
@@ -92,7 +92,7 @@
       "mana": "",
       "bracket": null,
       "legal": true,
-      "popularity": 82712,
+      "popularity": 82807,
       "missing": [
         "Mana Vault"
       ]
@@ -121,7 +121,7 @@
       "mana": "",
       "bracket": null,
       "legal": true,
-      "popularity": 71692,
+      "popularity": 71757,
       "missing": [
         "Mox Amber"
       ]
@@ -150,7 +150,7 @@
       "mana": "{1}",
       "bracket": null,
       "legal": true,
-      "popularity": 14207,
+      "popularity": 14217,
       "missing": [
         "Mana Vault"
       ]
@@ -180,7 +180,7 @@
       "mana": "",
       "bracket": null,
       "legal": true,
-      "popularity": 13553,
+      "popularity": 13584,
       "missing": [
         "Intruder Alarm"
       ]
@@ -207,7 +207,7 @@
       "mana": "{1}",
       "bracket": null,
       "legal": true,
-      "popularity": 12875,
+      "popularity": 12885,
       "missing": [
         "Mox Amber"
       ]
@@ -234,7 +234,7 @@
       "mana": "",
       "bracket": null,
       "legal": true,
-      "popularity": 12144,
+      "popularity": 12150,
       "missing": [
         "Mox Opal"
       ]
@@ -261,7 +261,7 @@
       "mana": "",
       "bracket": null,
       "legal": true,
-      "popularity": 11098,
+      "popularity": 11107,
       "missing": [
         "Maha, Its Feathers Night"
       ]
@@ -290,7 +290,7 @@
       "mana": "{2}",
       "bracket": null,
       "legal": true,
-      "popularity": 8916,
+      "popularity": 8921,
       "missing": [
         "Grim Monolith"
       ]
@@ -320,38 +320,7 @@
       "mana": "{3}{U}{U}{U}",
       "bracket": null,
       "legal": true,
-      "popularity": 5208,
-      "missing": [
-        "Naru Meha, Master Wizard"
-      ]
-    },
-    {
-      "id": "141-5726",
-      "cards": [
-        {
-          "name": "Naru Meha, Master Wizard",
-          "zones": [
-            "H",
-            "C"
-          ]
-        },
-        {
-          "name": "Three Steps Ahead",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Near-infinite card draw",
-        "Near-infinite looting"
-      ],
-      "requires": [],
-      "prerequisites": "You control at least one creature.",
-      "mana": "{5}{U}{U}{U} plus enough mana to pay for commander tax, if applicable",
-      "bracket": null,
-      "legal": true,
-      "popularity": 1270,
+      "popularity": 5213,
       "missing": [
         "Naru Meha, Master Wizard"
       ]
@@ -380,7 +349,7 @@
       "mana": "{7}{U}{U}{U} each turn",
       "bracket": null,
       "legal": true,
-      "popularity": 963,
+      "popularity": 967,
       "missing": [
         "Nexus of Fate"
       ]
@@ -409,7 +378,7 @@
       "mana": "{8}{U}{U}{U} each turn",
       "bracket": null,
       "legal": true,
-      "popularity": 355,
+      "popularity": 357,
       "missing": [
         "Beacon of Tomorrows"
       ]
@@ -442,38 +411,9 @@
       "mana": "",
       "bracket": null,
       "legal": true,
-      "popularity": 296,
+      "popularity": 297,
       "missing": [
         "Wormfang Newt"
-      ]
-    },
-    {
-      "id": "2084-5726",
-      "cards": [
-        {
-          "name": "Mirror-Mad Phantasm",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Three Steps Ahead",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite self-mill"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{4}{U}{U}",
-      "bracket": null,
-      "legal": true,
-      "popularity": 158,
-      "missing": [
-        "Mirror-Mad Phantasm"
       ]
     },
     {

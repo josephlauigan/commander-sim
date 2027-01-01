@@ -36,7 +36,8 @@ fn every_printed_multimana_land_keeps_its_native_payments() {
     // 22: Eldrazi Temple and Shrine of the Forsaken Gods lost their unrestricted `amt` tag (E3a: their {C}{C} is a second,
     // restricted ability, `Source::RestrLand`, tests/cards_colourless_mana.rs)
     // 23: Saprazzan Skerry (the Vivi Ornitier list, 2026-12-23) adds {U}{U}
-    assert_eq!(names.len(), 23);
+    // 24: Darkwater Catacombs (the Vren list, 2026-12-31): {1}, {T}: Add {U}{B}
+    assert_eq!(names.len(), 24);
     for name in names {
         let mut g = game();
         let l = lands(&mut g, P0, &name, 1, false)[0];

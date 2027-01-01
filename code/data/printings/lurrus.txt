@@ -40,6 +40,7 @@
 1 Lurrus of the Dream-Den (mul) 51
 1 Mana Vault (4ed) 334
 1 Marauding Blight-Priest (znr) 112
+1 Marionette Apprentice (mh3) 410
 1 Mikaeus, the Unhallowed (sld) 490
 1 Mirkwood Bats (ltr) 421
 1 Necropotence (5ed) 182
@@ -70,7 +71,6 @@
 1 Tombstone Stairwell (mir) 149
 1 Urborg, Tomb of Yawgmoth (ltc) 375
 1 Vampiric Tutor (soa) 100
-1 Vengeful Bloodwitch (fdn) 325
 1 Viscera Seer (soc) 229
 1 Vito, Thorn of the Dusk Rose (j25) 71
 1 Volrath's Stronghold (sth) 143

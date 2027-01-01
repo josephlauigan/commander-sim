@@ -642,7 +642,8 @@ fn every_ctr_card_is_checked_against_its_oracle_restriction() {
         }
     }
     eprintln!("Oracle restriction matrix: {n} ctr cards x 10 spells x 2 controllers");
-    assert_eq!(n, 61, "review every newly added ctr card");
+    // 63: Disallow and Neutralize (the Vren list, 2026-12-31) counter any spell
+    assert_eq!(n, 63, "review every newly added ctr card");
 }
 
 struct Cancel;

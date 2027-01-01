@@ -1,12 +1,11 @@
 1 An Offer You Can't Refuse (fdn) 311
 1 Arcane Denial (msc) 147
 1 Arcane Signet (fic) 333
-1 Archmage's Charm (otp) 8
 1 Bitter Triumph (sch) 42
 1 Bitterblossom (wot) 72
+1 Black Sun's Zenith (mbs) 39
 1 Brainstorm (5ed) 76
 1 Choked Estuary (who) 261
-1 Clearwater Pathway // Murkwater Pathway (plst) ZNR-260
 1 Coalition Relic (m3c) 286
 1 Command Tower (cmm) 659
 1 Counterspell (wc00) tvdl61b
@@ -15,28 +14,32 @@
 1 Curtains' Call (c16) 13
 1 Cyclonic Rift (2xm) 339
 1 Darkslick Shores (otc) 281
+1 Darkwater Catacombs (c20) 265
 1 Deadly Dispute (sld) 2091
 1 Demonic Tutor (3ed) 105
 1 Diabolic Tutor (sld) 1592
 1 Dimir Signet (rav) 260
+1 Disallow (drc) 74
+1 Dreadhorde Invasion (mic) 114
 1 Drowned Catacomb (trc) 525
 1 Duress (sta) 29
 1 Exotic Orchard (brc) 185
 1 Fact or Fiction (cmm) 631
 1 Feed the Swarm (mic) 117
 1 Fellwar Stone (frc) 57
+1 Fetid Pools (akh) 243
 1 Fierce Guardianship (cmm) 694
-1 Forbidden Orchard (2x2) 323
 1 Gruesome Realization (bro) 103
 1 Hard Evidence (mh2) 46
 1 Hullbreaker Horror (slz) 19
 1 Impulse (vis) 34
 1 Innocent Blood (ody) 145
+1 Mastermind's Acquisition (rix) 77
+1 Neutralize (iko) 59
 1 Shark Typhoon (iko) 67
 11 Island (mdd) 294
 1 Jace, the Mind Sculptor (2xm) 56
 1 Kindred Dominance (cmm) 169
-1 Lazotep Plating (scd) 57
 1 Lim-Dûl's Vault (all) 107
 1 Mass Polymorph (m11) 64
 1 Mind Stone (onc) 137
@@ -45,7 +48,6 @@
 1 Necrodominance (spg) 165
 1 Night of Souls' Betrayal (ima) 99
 1 Otawara, Soaring City (neo) 414
-1 Personal Tutor (cmm) 110
 1 Polymorph (m10) 67
 1 Ponder (m10) 68
 1 Pongify (tsr) 79
@@ -60,7 +62,6 @@
 1 Retrofitter Foundry (drc) 136
 1 Rewind (9ed) 94
 1 Scroll Rack (tmp) 308
-1 Shipwreck Marsh (fra) 189
 1 Snap (ulg) 43
 1 Sol Ring (trc) 499
 1 Solve the Equation (stx) 54
@@ -70,8 +71,7 @@
 1 Swiftfoot Boots (brr) 58
 1 Synthetic Destiny (c15) 15
 1 Talisman of Dominance (mrd) 253
-1 The Meathook Massacre (inr) 122
-1 Three Steps Ahead (otj) 75
+1 Temple of Deceit (who) 314
 1 Tidespout Tyrant (rvr) 63
 1 Toxrill, the Corrosive (plst) VOW-132
 1 Underground River (wc98) bs362
