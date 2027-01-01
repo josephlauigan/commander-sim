@@ -124,10 +124,7 @@ fn ulamog_cast_destroys_the_ai_pick_before_the_spell_resolves() {
     perm(&mut g, P1, "Sol Ring");
     let u = take(&mut g, P0, ULAMOG);
     g.player_mut(P0).hand.push(u);
-    assert!(
-        cast::cast_card(&mut g, P0, u, "hand", Ctx::default())
-            .unwrap()
-    );
+    assert!(cast::cast_card(&mut g, P0, u, "hand", Ctx::default()).unwrap());
     assert!(!on(&g, victim), "the best opposing permanent is destroyed");
     assert_eq!(named(&g, P0, ULAMOG).len(), 1, "Ulamog resolved");
     let d = log_pos(&g, "destroy Lyra Dawnbringer").expect("the destroy is logged");
@@ -1176,10 +1173,7 @@ fn glaring_fleshraker_makes_no_tokens_as_it_enters() {
     let f = perm(&mut g, P0, "Glaring Fleshraker");
     assert!(on(&g, f) && !g.perm(f).token);
     assert_eq!(g.player(P0).perms.len(), before + 1, "only Glaring Fleshraker entered");
-    assert!(
-        g.player(P0).perms.iter().all(|&m| !g.perm(m).token || !g.is_creature(m)),
-        "no creature token was made"
-    );
+    assert!(g.player(P0).perms.iter().all(|&m| !g.perm(m).token || !g.is_creature(m)), "no creature token was made");
     // With the old tok tag the stray token was a 0/0 that died at once, leaving the permanent count unchanged: the
     // death is what shows it.
     assert!(g.player(P0).creature_died.is_none(), "no stray token died as it was made");
