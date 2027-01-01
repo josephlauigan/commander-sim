@@ -677,7 +677,9 @@ fn baral_resolve(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
     if let Some(x) = baral_pick(g, p, c) {
         let ctx = if g.db.get(x).perm { Ctx::default() } else { spell_targets(g, p, x, None) };
         // from the hand: not cast, it stays there
-        let _ = crate::engine::cast::cast_held(g, p, x, "hand", "hand", ctx, |h| Ok(crate::engine::cast::pay_free_resolving(h, p, x, "hand")?.ok()))?;
+        let _ = crate::engine::cast::cast_held(g, p, x, "hand", "hand", ctx, |h| {
+            Ok(crate::engine::cast::pay_free_resolving(h, p, x, "hand")?.ok())
+        })?;
     }
     Ok(intern("gy"))
 }

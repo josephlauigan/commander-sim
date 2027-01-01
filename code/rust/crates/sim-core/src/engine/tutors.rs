@@ -350,7 +350,8 @@ pub fn pile_tutor(g: &mut Game, p: PlayerId, n: usize, keep: usize) -> Res {
         // practice mode: you pick the cards; the opponent (the AI) still splits them. Only the chosen cards are scored,
         // with no person seated: the AI's scoring of a card can run its targeting, which asked the person (six stray
         // "choose a target" questions before the search)
-        let prompt = if gifts { format!("Search for up to {n} cards with different names")
+        let prompt = if gifts {
+            format!("Search for up to {n} cards with different names")
         } else {
             format!("Search for {n} cards")
         };

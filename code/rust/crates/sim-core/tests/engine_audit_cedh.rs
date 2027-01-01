@@ -1363,8 +1363,7 @@ fn brain_freeze_storm_copies_survive_countering_the_original() {
     );
     let c = hand(&mut g, P, &["Brain Freeze"])[0];
     assert!(
-        !cast::cast_card(&mut g, P, c, "hand", Ctx { storm: Some(2), mill: vec![Q; 3], ..Ctx::default() })
-            .unwrap(),
+        !cast::cast_card(&mut g, P, c, "hand", Ctx { storm: Some(2), mill: vec![Q; 3], ..Ctx::default() }).unwrap(),
         "setup: original spell is countered"
     );
     assert!(g.player(Q).gy.contains(&ctr));

@@ -545,10 +545,7 @@ fn line_by_casting(g: &Game, line: &[(CardId, i32)]) -> (u32, String) {
             mana::total_mana(&g2, P, false),
             g2.player(P).lands.iter().filter(|&&l| !g2.perm(l).tapped).count()
         );
-        assert!(
-            cast_card(&mut g2, P, c, "hand", Ctx { x: x / 2, ..Default::default() })
-                .unwrap()
-        );
+        assert!(cast_card(&mut g2, P, c, "hand", Ctx { x: x / 2, ..Default::default() }).unwrap());
         assert_eq!(casts_this_turn(&g2, P), before + 1, "a cast is counted once");
     }
     (gn, pips)

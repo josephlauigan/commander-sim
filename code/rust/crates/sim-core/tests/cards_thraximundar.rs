@@ -23,10 +23,7 @@ mod thraximundar_tests {
         let mut g = table(&["emet_selch_retired", "yshtola", "sauron"]);
         set_commander(&mut g, P0, THRAX);
         let cmd = g.player(P0).cmd;
-        assert!(
-            cast::cast_card(&mut g, P0, cmd, "cmd", Ctx::default())
-                .unwrap()
-        );
+        assert!(cast::cast_card(&mut g, P0, cmd, "cmd", Ctx::default()).unwrap());
         let t = g.player(P0).perms.iter().copied().find(|&m| g.perm(m).cd == Some(cmd)).unwrap();
         (g, t)
     }

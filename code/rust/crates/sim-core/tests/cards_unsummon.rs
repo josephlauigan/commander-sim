@@ -19,10 +19,7 @@ fn tbl() -> Game {
 /// P0 casts Unsummon on m (the payment is done; it goes through the spell machinery)
 fn unsummon(g: &mut Game, m: PermId) {
     let c = hand(g, P0, &[UNSUMMON])[0];
-    assert!(
-        cast::cast_card(g, P0, c, "hand", Ctx { target: Some(m), ..Ctx::default() })
-            .unwrap()
-    );
+    assert!(cast::cast_card(g, P0, c, "hand", Ctx { target: Some(m), ..Ctx::default() }).unwrap());
 }
 
 fn names(g: &Game, p: PlayerId) -> Vec<String> {

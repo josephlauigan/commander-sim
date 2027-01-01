@@ -147,7 +147,8 @@ pub fn card_types(g: &Game, m: PermId) -> Types {
     } else {
         base
     };
-    let base = if x.token && x.ttypes.contains(&"enchantment") { Types::union(base, Types::ENCHANTMENT) } else { base };    Types::union(base, also)
+    let base = if x.token && x.ttypes.contains(&"enchantment") { Types::union(base, Types::ENCHANTMENT) } else { base };
+    Types::union(base, also)
 }
 
 pub const ALL_TYPES: [&str; 19] = [

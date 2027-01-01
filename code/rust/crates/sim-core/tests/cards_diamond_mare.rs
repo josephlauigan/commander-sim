@@ -31,10 +31,7 @@ fn life_of(g: &Game, p: PlayerId) -> i32 {
 /// cast a card from the hand (the cast is free here: payment has finished by the time `cast_card` runs)
 fn cast_spell(g: &mut Game, p: PlayerId, name: &str, ctx: Ctx) -> CardId {
     let c = hand(g, p, &[name])[0];
-    assert!(
-        cast::cast_card(g, p, c, "hand", ctx).unwrap(),
-        "{name} was cast"
-    );
+    assert!(cast::cast_card(g, p, c, "hand", ctx).unwrap(), "{name} was cast");
     c
 }
 
@@ -179,10 +176,7 @@ fn a_commander_cast_from_the_command_zone_triggers_it() {
     perm(&mut g, P0, MARE);
     set_commander(&mut g, P0, "Sheoldred, the Apocalypse");
     let c = g.player(P0).cmd;
-    assert!(
-        cast::cast_card(&mut g, P0, c, "cmd", Ctx::default())
-            .unwrap()
-    );
+    assert!(cast::cast_card(&mut g, P0, c, "cmd", Ctx::default()).unwrap());
     assert_eq!(life_of(&g, P0), 41, "Sheoldred is a black spell");
 }
 
@@ -192,10 +186,7 @@ fn a_spell_cast_from_the_graveyard_triggers_it() {
     perm(&mut g, P0, MARE);
     let c = take(&mut g, P0, "Dark Ritual");
     g.player_mut(P0).gy.push(c);
-    assert!(
-        cast::cast_card(&mut g, P0, c, "gy", Ctx::default())
-            .unwrap()
-    );
+    assert!(cast::cast_card(&mut g, P0, c, "gy", Ctx::default()).unwrap());
     assert_eq!(life_of(&g, P0), 41);
 }
 

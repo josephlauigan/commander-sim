@@ -127,8 +127,7 @@ fn urzas_counterspell_is_held_for_a_spell_and_the_permission_ends_with_the_turn(
     assert!(in_exile(&g, P0, "Counterspell"), "not wasted at once: nothing to counter now");
     g.active = Some(P1);
     let titan = hand(&mut g, P1, &["Grave Titan"])[0];
-    let resolved = sim_core::engine::cast::cast_card(&mut g, P1, titan, "hand", Ctx::default())
-        .unwrap_or(true);
+    let resolved = sim_core::engine::cast::cast_card(&mut g, P1, titan, "hand", Ctx::default()).unwrap_or(true);
     assert!(!resolved, "countered: {:?}", h.told());
     assert!(!has_perm(&g, P1, "Grave Titan"));
     assert!(in_gy(&g, P0, "Counterspell"), "the spell is in its owner's graveyard");

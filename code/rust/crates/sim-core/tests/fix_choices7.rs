@@ -324,7 +324,16 @@ fn a_creature_entering_in_response_does_not_change_what_was_spent_on_the_spell()
         lands(&mut g, Q, "Island", 2, false);
         let x = card(&g, "Freestrider Commando");
         cast::clear_mana_record(&mut g);
-        let through = sim_core::engine::stack::cast_begin(&mut g, P, x, sim_core::sym::intern("hand"), Ctx::default(), 10.0, vec![]).unwrap();
+        let through = sim_core::engine::stack::cast_begin(
+            &mut g,
+            P,
+            x,
+            sim_core::sym::intern("hand"),
+            Ctx::default(),
+            10.0,
+            vec![],
+        )
+        .unwrap();
         if sim_core::engine::stack::cast_finish(&mut g, P, through).unwrap().is_none() {
             continue;
         }

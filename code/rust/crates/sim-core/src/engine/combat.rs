@@ -867,9 +867,9 @@ pub fn ai_blocks(
             .iter()
             .copied()
             .filter(|&b| {
-                ((bp( b).saturating_mul(fd) >= at || deathtouch_bites( g,b))
+                ((bp(b).saturating_mul(fd) >= at || deathtouch_bites(g, b))
                     && !(mon_p && !counters(b) && indestructible(g, a)))
-                    && !((ap.saturating_mul(fp) >= bt( b) || deathtouch_bites( g,a))
+                    && !((ap.saturating_mul(fp) >= bt(b) || deathtouch_bites(g, a))
                         && !(mon_d && !counters_a && indestructible(g, b)))
             })
             .collect();
@@ -889,7 +889,9 @@ pub fn ai_blocks(
                 .iter()
                 .copied()
                 .filter(|&b| {
-                    (bp( b).saturating_mul(fd) >= at || deathtouch_bites( g,b) || card_name(g, b) == Some("Defiant Vanguard"))
+                    (bp(b).saturating_mul(fd) >= at
+                        || deathtouch_bites(g, b)
+                        || card_name(g, b) == Some("Defiant Vanguard"))
                         && !(mon_p && !counters(b) && indestructible(g, a))
                 })
                 .collect();

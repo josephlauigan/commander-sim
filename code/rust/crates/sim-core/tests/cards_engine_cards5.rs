@@ -449,10 +449,7 @@ fn rivaz_common_cast_grant_survives_removal_during_its_cast_trigger() {
             }
         })),
     );
-    assert!(
-        cast::cast_card(&mut g, P0, dragon, "escape", Ctx::default())
-            .unwrap()
-    );
+    assert!(cast::cast_card(&mut g, P0, dragon, "escape", Ctx::default()).unwrap());
     assert!(!g.perm(src).on_bf);
     let m = perms_named(&g, P0, "Shivan Dragon")[0];
     assert_eq!(g.perm(m).data.get(DataKey::RivazExile), Some(&Val::Int(1)));
@@ -466,10 +463,7 @@ fn rivaz_dies_exile_can_be_countered_and_obeys_the_trigger_probe() {
     perm(&mut g, P0, RIVAZ);
     let dragon = card(&g, "Shivan Dragon");
     g.player_mut(P0).gy = vec![dragon];
-    assert!(
-        cast::cast_card(&mut g, P0, dragon, "mgy", Ctx::default())
-            .unwrap()
-    );
+    assert!(cast::cast_card(&mut g, P0, dragon, "mgy", Ctx::default()).unwrap());
     let m = perms_named(&g, P0, "Shivan Dragon")[0];
     g.trig_probe = true;
     let before_rng = g.rng.clone();
@@ -604,10 +598,7 @@ fn rivaz_with_no_abilities_grants_no_mana_permission_or_dies_trigger() {
     g.player_mut(P0).gy = vec![dragon];
     assert!(parts::gy_mode(&g, P0, dragon).is_none());
     assert!(hm::sources(&g, P0).iter().all(|s| s.perm.is_none()));
-    assert!(
-        cast::cast_card(&mut g, P0, dragon, "escape", Ctx::default())
-            .unwrap()
-    );
+    assert!(cast::cast_card(&mut g, P0, dragon, "escape", Ctx::default()).unwrap());
     let m = perms_named(&g, P0, "Shivan Dragon")[0];
     assert!(g.perm(m).data.get(DataKey::RivazExile).is_none());
     zones::die(&mut g, m, "destroy").unwrap();
@@ -739,10 +730,7 @@ fn spell_helpers_restore_context_and_do_not_enable_ability_payments() {
     assert!(parts::pay_spell(&mut g, P0, spell, 1, "", false).unwrap());
     assert_eq!(g.pay_for, Some(outer));
     g.player_mut(P0).hand.push(spell);
-    assert!(
-        cast::cast_card(&mut g, P0, spell, "hand", Ctx::default())
-            .unwrap()
-    );
+    assert!(cast::cast_card(&mut g, P0, spell, "hand", Ctx::default()).unwrap());
     assert!(has_perm(&g, P0, "Sol Ring"));
     g.perm_mut(perms_named(&g, P0, "Sol Ring")[0]).tapped = true;
     g.pay_for = None;
@@ -763,10 +751,7 @@ fn rivaz_does_not_offer_graveyard_casts_that_rule_of_law_forbids() {
     assert!(!f(&mut g, src, P0, Some(true)).unwrap().is_empty());
     let ring = card(&g, "Sol Ring");
     g.player_mut(P0).hand.push(ring);
-    assert!(
-        cast::cast_card(&mut g, P0, ring, "hand", Ctx::default())
-            .unwrap()
-    );
+    assert!(cast::cast_card(&mut g, P0, ring, "hand", Ctx::default()).unwrap());
     assert!(!cast::castable(&g, P0, dragon, "mgy"));
     assert!(f(&mut g, src, P0, Some(true)).unwrap().is_empty());
 }
@@ -781,9 +766,7 @@ fn twilight_diviner_sees_rivaz_and_escape_graveyard_casts() {
         g.player_mut(P0).gy = vec![dragon];
         sim_core::impls::t12_brago_meren::note_gy(&mut g, dragon);
         let ctx = Ctx { rivaz_permission: (zone == "mgy").then_some(src), ..Default::default() };
-        assert!(
-            cast::cast_card(&mut g, P0, dragon, zone, ctx).unwrap()
-        );
+        assert!(cast::cast_card(&mut g, P0, dragon, zone, ctx).unwrap());
         let dragons = perms_named(&g, P0, "Shivan Dragon");
         assert_eq!(dragons.len(), 2, "{zone}: original plus Diviner token");
         assert_eq!(dragons.iter().filter(|&&m| g.perm(m).token).count(), 1);

@@ -178,10 +178,7 @@ fn cast_spell_is_already_on_stack_while_its_cast_trigger_waits() {
     let observed = std::sync::Arc::new(AtomicBool::new(false));
     g.humans.add(P1, std::sync::Arc::new(Observe(observed.clone())));
     let c = hand(&mut g, P0, &[KOZILEK])[0];
-    assert!(
-        cast::cast_card(&mut g, P0, c, "hand", Ctx::default())
-            .unwrap()
-    );
+    assert!(cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap());
     assert!(observed.load(Ordering::Relaxed), "the trigger's priority window must actually be observed");
 }
 

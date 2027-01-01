@@ -191,7 +191,10 @@ fn damage_under_angels_grace_still_leaves_one_life() {
     resolve(&mut g, P, c, &Ctx::default()).unwrap();
     g.player_mut(P).ident = sim_core::cards::Colors::from_letters("WUBRG");
     lands(&mut g, P, "City of Brass", 1, false);
-    assert!(sim_core::testkit::parts::can_pay_spell(&g, P, card(&g, "Brainstorm"), 0, "U", false), "1 damage is no loss");
+    assert!(
+        sim_core::testkit::parts::can_pay_spell(&g, P, card(&g, "Brainstorm"), 0, "U", false),
+        "1 damage is no loss"
+    );
     life::lose_life(&mut g, P, 1, Some(P), "other", Some(true)).unwrap();
     turn::end_step(&mut g, P).unwrap();
     turn::step_start(&mut g, Q).unwrap();

@@ -34,10 +34,7 @@ mod thraximundar_marchesa_tests {
     fn thrax_commander(g: &mut Game) -> PermId {
         set_commander(g, P0, THRAX);
         let c = card(g, THRAX);
-        assert!(
-            cast::cast_card(g, P0, c, "cmd", Ctx::default())
-                .unwrap()
-        );
+        assert!(cast::cast_card(g, P0, c, "cmd", Ctx::default()).unwrap());
         cmd_perm(g).expect("Thraximundar is on the battlefield")
     }
 
@@ -152,10 +149,7 @@ mod thraximundar_marchesa_tests {
         let t = thrax_commander(&mut g);
         assert!(!g.marchesa_on, "no Marchesa has entered yet");
         let m = hand(&mut g, P0, &[MARCHESA])[0];
-        assert!(
-            cast::cast_card(&mut g, P0, m, "hand", Ctx::default())
-                .unwrap()
-        );
+        assert!(cast::cast_card(&mut g, P0, m, "hand", Ctx::default()).unwrap());
         assert!(g.marchesa_on, "set when she enters");
         assert!(has_perm(&g, P0, MARCHESA) && !g.player(P0).hand.contains(&m));
         assert_eq!(g.player(P0).tax, 2, "casting an ordinary card does not touch the commander's tax");

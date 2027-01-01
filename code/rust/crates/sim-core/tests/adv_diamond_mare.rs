@@ -70,9 +70,7 @@ fn event(g: &mut Game, p: PlayerId, name: &str) {
 
 fn cast_hand(g: &mut Game, p: PlayerId, name: &str) -> CardId {
     let c = hand(g, p, &[name])[0];
-    assert!(
-        cast::cast_card(g, p, c, "hand", Ctx::default()).unwrap()
-    );
+    assert!(cast::cast_card(g, p, c, "hand", Ctx::default()).unwrap());
     c
 }
 
@@ -180,10 +178,7 @@ fn bounce_and_recast_choose_again_without_changing_old_object_data() {
     choose(&mut g, P0, "red");
     let c = card(&g, MARE);
     assert!(g.player(P0).hand.contains(&c));
-    assert!(
-        cast::cast_card(&mut g, P0, c, "hand", Ctx::default())
-            .unwrap()
-    );
+    assert!(cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap());
     let m2 = *g.player(P0).perms.last().unwrap();
     assert_ne!(m, m2);
     assert_eq!(chosen(&g, m2), "R");
@@ -336,10 +331,7 @@ fn spells_cast_from_library_and_exile_trigger() {
         } else {
             g.player_mut(P0).exile.push(c);
         }
-        assert!(
-            cast::cast_card(&mut g, P0, c, zone, Ctx::default())
-                .unwrap()
-        );
+        assert!(cast::cast_card(&mut g, P0, c, zone, Ctx::default()).unwrap());
         assert_eq!(g.player(P0).life, 41, "cast from {zone}");
     }
 }
@@ -503,10 +495,7 @@ fn hybrid_paid_entirely_with_green_still_triggers_a_white_mare_once() {
     lands(&mut g, P0, "Forest", 3, false);
     let c = hand(&mut g, P0, &["Kitchen Finks"])[0];
     assert!(parts::pay_spell(&mut g, P0, c, 1, "GG", false).unwrap());
-    assert!(
-        cast::cast_card(&mut g, P0, c, "hand", Ctx::default())
-            .unwrap()
-    );
+    assert!(cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap());
     assert_eq!(g.player(P0).life, 43, "1 from Mare, 2 from Finks; payment does not change color");
 }
 
@@ -570,10 +559,7 @@ fn x_in_a_colorless_spell_does_not_change_its_color() {
         let mut g = game();
         mare(&mut g, P0, "black");
         let c = hand(&mut g, P0, &["Walking Ballista"])[0];
-        assert!(
-            cast::cast_card(&mut g, P0, c, "hand", Ctx { x, ..Ctx::default() })
-                .unwrap()
-        );
+        assert!(cast::cast_card(&mut g, P0, c, "hand", Ctx { x, ..Ctx::default() }).unwrap());
         assert_eq!(g.player(P0).life, 40, "X = {x}");
     }
 }
@@ -599,10 +585,7 @@ fn colored_x_spell_gains_once_for_casting_independently_of_x() {
         lands(&mut g, P0, "Swamp", 5, false);
         let c = hand(&mut g, P0, &["Exsanguinate"])[0];
         assert!(parts::pay_spell(&mut g, P0, c, x as u32, "BB", false).unwrap());
-        assert!(
-            cast::cast_card(&mut g, P0, c, "hand", Ctx { x, ..Ctx::default() })
-                .unwrap()
-        );
+        assert!(cast::cast_card(&mut g, P0, c, "hand", Ctx { x, ..Ctx::default() }).unwrap());
         assert_eq!(g.player(P0).life, 41 + x, "1 from casting, X from resolving");
         assert_eq!(g.player(P1).life, 40 - x);
     }
@@ -618,10 +601,7 @@ fn fused_wear_tear_is_white_as_well_as_red_when_cast() {
     let artifact = perm(&mut g, P1, "Sol Ring");
     let enchantment = perm(&mut g, P1, "Sanguine Bond");
     let c = hand(&mut g, P0, &["Wear // Tear"])[0];
-    assert!(
-        cast::cast_card(&mut g, P0, c, "hand", Ctx { target: Some(artifact), ..Ctx::default() })
-            .unwrap()
-    );
+    assert!(cast::cast_card(&mut g, P0, c, "hand", Ctx { target: Some(artifact), ..Ctx::default() }).unwrap());
     assert!(!g.perm(artifact).on_bf && !g.perm(enchantment).on_bf, "both halves resolved and the fuse cost was paid");
     assert_eq!(g.player(P0).life, 41, "a fused split spell combines both halves' colors (CR 702.102b, 709.4d)");
 }

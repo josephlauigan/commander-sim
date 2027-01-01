@@ -118,8 +118,7 @@ fn cast_free(g: &mut Game, p: PlayerId, name: &str) -> bool {
 
 fn cast_on(g: &mut Game, p: PlayerId, name: &str, t: PermId) -> bool {
     let c = hand(g, p, &[name])[0];
-    cast::cast_card(g, p, c, "hand", Ctx { target: Some(t), ..Ctx::default() })
-        .unwrap()
+    cast::cast_card(g, p, c, "hand", Ctx { target: Some(t), ..Ctx::default() }).unwrap()
 }
 
 fn wear(g: &mut Game, e: PermId, m: PermId) {
@@ -435,10 +434,7 @@ fn puresteel_draws_when_an_equipment_is_cast_and_not_for_a_non_equipment_artifac
     hand(&mut g, P0, &[SOFI, "Sol Ring"]);
     let lib = lib_len(&g, P0);
     let c = card(&g, SOFI);
-    assert!(
-        cast::cast_card(&mut g, P0, c, "hand", Ctx::default())
-            .unwrap()
-    );
+    assert!(cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap());
     assert!(on(&g, P0, SOFI).is_some());
     assert_eq!(lib_len(&g, P0), lib - 1, "one card drawn");
     let lib = lib_len(&g, P0);
@@ -1557,10 +1553,7 @@ fn delney_doubles_puresteel_paladins_draw_for_each_equipment() {
     hand(&mut g, P0, &[SOFI]);
     let lib = lib_len(&g, P0);
     let c = card(&g, SOFI);
-    assert!(
-        cast::cast_card(&mut g, P0, c, "hand", Ctx::default())
-            .unwrap()
-    );
+    assert!(cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap());
     assert_eq!(lib_len(&g, P0), lib - 2, "two instances of the draw");
 }
 

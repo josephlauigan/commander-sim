@@ -453,7 +453,10 @@ fn a_shelter_that_ends_with_the_turn_never_lets_the_ai_pay_its_last_life() {
     d.player_mut(P).ident = sim_core::cards::Colors::from_letters("WUBRG");
     d.player_mut(P).life = 1;
     lands(&mut d, P, "City of Brass", 1, false);
-    assert!(sim_core::testkit::parts::can_pay_spell(&d, P, card(&d, "Brainstorm"), 0, "U", false), "1 damage is no loss");
+    assert!(
+        sim_core::testkit::parts::can_pay_spell(&d, P, card(&d, "Brainstorm"), 0, "U", false),
+        "1 damage is no loss"
+    );
     // a permanent that shelters is what it is for
     let mut h = board();
     perm(&mut h, P, "Platinum Angel");

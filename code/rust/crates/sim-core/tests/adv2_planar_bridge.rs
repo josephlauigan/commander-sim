@@ -254,10 +254,7 @@ fn real_main_options_keep_an_end_to_end_no_cast_trigger_test() {
     perm(&mut control, P0, "Beast Whisperer");
     let c = hand(&mut control, P0, &["Wurmcoil Engine"])[0];
     control.player_mut(P0).mana.add_art(8);
-    assert!(
-        sim_core::engine::cast::cast_card(&mut control, P0, c, "hand", Default::default())
-            .unwrap()
-    );
+    assert!(sim_core::engine::cast::cast_card(&mut control, P0, c, "hand", Default::default()).unwrap());
     assert_eq!(control.player(P0).hand.len(), 1, "positive control must see the cast trigger");
     let (mut g, b) = board(&["Wurmcoil Engine", "Sol Ring", "Darksteel Forge"]);
     perm(&mut g, P0, "Beast Whisperer");

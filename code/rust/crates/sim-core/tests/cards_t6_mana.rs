@@ -67,10 +67,7 @@ fn desperate_ritual_adds_rrr_for_two_mana() {
     lands(&mut g, P0, "Mountain", 2, false);
     let c = hand(&mut g, P0, &["Desperate Ritual"])[0];
     assert!(parts::pay(&mut g, P0, 1, "R", false).unwrap(), "{{1}}{{R}}");
-    assert!(
-        sim_core::engine::cast::cast_card(&mut g, P0, c, "hand", Default::default())
-            .unwrap()
-    );
+    assert!(sim_core::engine::cast::cast_card(&mut g, P0, c, "hand", Default::default()).unwrap());
     assert_eq!(g.player(P0).mana.get(Kind::R), 3, "RRR");
     assert_eq!(sim_core::engine::mana::total_mana(&g, P0, false), 3, "both Mountains were tapped for the cost");
     assert!(g.player(P0).gy.contains(&c), "an instant goes to the graveyard");
@@ -84,10 +81,7 @@ fn rite_of_flame_adds_rr_and_one_more_per_copy_in_a_graveyard() {
     lands(&mut g, P0, "Mountain", 1, false);
     let c = hand(&mut g, P0, &["Rite of Flame"])[0];
     assert!(parts::pay(&mut g, P0, 0, "R", false).unwrap());
-    assert!(
-        sim_core::engine::cast::cast_card(&mut g, P0, c, "hand", Default::default())
-            .unwrap()
-    );
+    assert!(sim_core::engine::cast::cast_card(&mut g, P0, c, "hand", Default::default()).unwrap());
     assert_eq!(g.player(P0).mana.get(Kind::R), 2, "RR with no other copy");
     // two more copies (other players' graveyards count too) make RRRR
     let again = card(&g, "Rite of Flame");

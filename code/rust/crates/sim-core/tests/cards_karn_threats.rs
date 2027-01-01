@@ -162,10 +162,7 @@ fn all_is_dust_sacrifices_every_coloured_permanent_and_leaves_ours() {
     let o = brain::main_options(&mut g, P0, false).unwrap();
     assert!(labels(&o).contains(&"All Is Dust".to_string()), "{:?}", labels(&o));
     sim_core::ai::table_fixes::force_wipevalue(None);
-    assert!(
-        cast::cast_card(&mut g, P0, c, "hand", Ctx::default())
-            .unwrap()
-    );
+    assert!(cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap());
     assert!(!on(&g, lyra) && !on(&g, titan) && !on(&g, own_col));
     assert!(on(&g, ring) && on(&g, own_art), "colourless permanents stay");
     assert!(gy_has(&g, P0, "Grave Titan") && gy_has(&g, P1, BIG));

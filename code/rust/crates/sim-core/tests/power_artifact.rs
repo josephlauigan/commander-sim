@@ -906,9 +906,7 @@ fn a_cast_with_no_target_and_no_host_leaves_a_clean_mana_record() {
     g.mana_spent = 2;
     g.mana_colored = true;
     g.treasure_paid = 1;
-    assert!(
-        !cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap()
-    );
+    assert!(!cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap());
     assert!(g.player(P0).hand.contains(&c), "the card stays in hand");
     assert_eq!((g.mana_spent, g.mana_colored, g.treasure_paid), (0, false, 0));
 }

@@ -749,9 +749,7 @@ fn oppression_makes_every_caster_discard_a_card() {
     let gy0 = g.player(P1).gy.len();
     let before = g.player(P1).hand.len();
     assert!(
-        cast::cast_card(&mut g, P1, c, "hand", Ctx::default())
-            .unwrap_or(false)
-            || g.player(P1).hand.len() < before
+        cast::cast_card(&mut g, P1, c, "hand", Ctx::default()).unwrap_or(false) || g.player(P1).hand.len() < before
     );
     // the spell left the hand, then one card was discarded (the spell itself may fizzle: only the discard is checked)
     assert_eq!(g.player(P1).hand.len(), before - 2, "the spell and a discarded card");

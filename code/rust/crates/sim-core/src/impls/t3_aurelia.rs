@@ -783,8 +783,8 @@ fn sunforger_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     let got = crate::engine::zones::search_cards(g, p, 1, "Sunforger", &it, &mut |_, cs| cs.to_vec())?;
     let Some(&c) = got.first() else { return Ok(true) };
     crate::glog!(g, "    {} casts {} without paying its mana cost (Sunforger)", pname(g, p), cname(g, c));
-    let cast =
-        crate::engine::cast::pay_free_resolving(g, p, c, "lib")?.ok() && crate::engine::cast::cast_outcome(g, p, c, "lib", ctx)?.was_cast();
+    let cast = crate::engine::cast::pay_free_resolving(g, p, c, "lib")?.ok()
+        && crate::engine::cast::cast_outcome(g, p, c, "lib", ctx)?.was_cast();
     // not cast (forbidden, a cost increase unpaid, no target): the card stays in the library (the search shuffled it)
     if !cast {
         g.player_mut(p).library.push(c);

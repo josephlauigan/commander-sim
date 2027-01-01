@@ -66,7 +66,7 @@ pub fn drop_black(g: &Game, p: PlayerId, c: CardId, pips: &mut String, can: impl
         if !pips.contains('B')
             || !crate::engine::mana::can_pay_life(g, p, 2 * (missing + 1))
             || g.player(p).life - 2 * (missing + 1) < LIFE_FLOOR
-            || can( pips)
+            || can(pips)
         {
             return;
         }

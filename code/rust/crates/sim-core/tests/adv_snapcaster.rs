@@ -496,10 +496,7 @@ fn grant_on_opponents_turn_keeps_sorcery_timing_and_ai_window_filter() {
 fn real_blink_can_grant_a_second_cast_but_not_reuse_an_exiled_card() {
     let mut g = game();
     let ritual = hand(&mut g, P0, &["Dark Ritual"])[0];
-    assert!(
-        cast::cast_card(&mut g, P0, ritual, "hand", Ctx::default())
-            .unwrap()
-    );
+    assert!(cast::cast_card(&mut g, P0, ritual, "hand", Ctx::default()).unwrap());
     let m = perm(&mut g, P0, SNAP);
     lands(&mut g, P0, "Swamp", 1, false);
     assert!(brain::do_cast(&mut g, P0, ritual, Some("gy")).unwrap());
@@ -607,11 +604,7 @@ fn exiling_a_flashback_spell_on_the_stack_works_through_uncounterability() {
         }
         None
     });
-    assert!(
-        !cast::cast_card(&mut g, P0, c, "gy", Ctx::default())
-            .unwrap(),
-        "exiled before resolution"
-    );
+    assert!(!cast::cast_card(&mut g, P0, c, "gy", Ctx::default()).unwrap(), "exiled before resolution");
     assert!(g.player(P1).gy.contains(&trap), "the response resolved; {:?}", h.asked());
     assert_eq!(g.player(P0).exile.iter().filter(|&&x| x == c).count(), 1);
     assert!(!g.player(P0).gy.contains(&c));
@@ -633,10 +626,7 @@ fn hexing_squelcher_protects_flashback_against_a_held_counterspell() {
         }
         None
     });
-    assert!(
-        cast::cast_card(&mut g, P0, c, "gy", Ctx::default())
-            .unwrap()
-    );
+    assert!(cast::cast_card(&mut g, P0, c, "gy", Ctx::default()).unwrap());
     assert!(g.player(P0).exile.contains(&c));
     // Uncounterable spells may still be targeted (CR 115.4, 701.5): the Counterspell is cast and does nothing
     assert!(g.player(P1).gy.contains(&card(&g, "Counterspell")), "{:?}", h.asked());

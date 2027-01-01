@@ -418,10 +418,7 @@ fn person_own_protection_gets_necro_priority_with_only_ai_opponents() {
     let mut g = line();
     let h = passing(&mut g, P0);
     let c = card(&g, TP);
-    assert!(
-        sim_core::engine::cast::cast_card(&mut g, P0, c, "hand", Ctx::default())
-            .unwrap()
-    );
+    assert!(sim_core::engine::cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap());
     assert!(g.player(P0).life_locked, "spell resolved");
     assert!(
         h.asked().iter().any(|r| r.kind == "priority" && r.prompt.contains("You cast Teferi's Protection")),

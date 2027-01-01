@@ -337,8 +337,7 @@ fn mystic_confluence_two_counter_modes_need_six_and_a_draw() {
     }));
     g.humans.add(P0, h.clone());
     let s = hand(&mut g, P1, &["Grave Titan"])[0];
-    let resolved = sim_core::engine::cast::cast_card(&mut g, P1, s, "hand", Ctx::default())
-        .unwrap();
+    let resolved = sim_core::engine::cast::cast_card(&mut g, P1, s, "hand", Ctx::default()).unwrap();
     assert!(!resolved, "four lands can't pay {{6}}: countered ({:?})", h.told());
     assert_eq!(g.player(P0).hand.len(), before - 1 + 1, "and the draw mode drew one");
 }

@@ -79,9 +79,7 @@ fn trostani_gains_two_for_mirri() {
     perm(&mut g, P0, TROSTANI);
     let before = g.player(P0).life;
     let c = hand(&mut g, P0, &[MIRRI])[0];
-    assert!(
-        cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap()
-    );
+    assert!(cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap());
     flush_triggers(&mut g).unwrap();
     assert_eq!(g.player(P0).life, before + 2);
 }

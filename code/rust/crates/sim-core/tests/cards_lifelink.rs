@@ -512,11 +512,7 @@ fn a_lifelink_attacker_on_a_battle_gains() {
     g.active = Some(P0);
     token(&mut g, P1, 2);
     let c = hand(&mut g, P0, &["Invasion of Ikoria // Zilortha, Apex of Ikoria"])[0];
-    assert!(
-        sim_core::engine::cast::cast_card(&mut g, P0, c, "hand", Ctx { x: 3, ..Ctx::default() })
-            .unwrap(),
-        "cast"
-    );
+    assert!(sim_core::engine::cast::cast_card(&mut g, P0, c, "hand", Ctx { x: 3, ..Ctx::default() }).unwrap(), "cast");
     let w = g.player(P0).perms.iter().copied().find(|&m| g.perm(m).on_bf && cm3::defense(&g, m) > 0).unwrap();
     let d = cm3::protector(&g, w).unwrap();
     let a = body(&mut g, P0, 4, 4);

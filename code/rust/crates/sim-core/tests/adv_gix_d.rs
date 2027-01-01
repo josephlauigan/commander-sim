@@ -665,8 +665,7 @@ fn adv_heros_downfall_the_ai_never_casts_it_at_a_hexproof_or_pro_black_creature(
         let t = perm(&mut g, P1, name);
         let c = hand(&mut g, P0, &[DOWNFALL])[0];
         lands(&mut g, P0, "Swamp", 3, false);
-        let cast = cast::cast_card(&mut g, P0, c, "hand", Ctx::default())
-            .unwrap();
+        let cast = cast::cast_card(&mut g, P0, c, "hand", Ctx::default()).unwrap();
         assert!(g.perm(t).on_bf, "{name} is hexproof or pro-black and survives: {:?}", g.log);
         assert!(!cast || !on_gy(&g, P0, c) || g.perm(t).on_bf);
     }

@@ -489,10 +489,7 @@ fn arzakon_returns_to_the_command_zone_from_every_zone_it_can_be_sent_to() {
         let mut g = tbl();
         colour_lands(&mut g, P0);
         let cmd = g.player(P0).cmd;
-        assert!(
-            cast::cast_card(&mut g, P0, cmd, "cmd", Ctx::default())
-                .unwrap()
-        );
+        assert!(cast::cast_card(&mut g, P0, cmd, "cmd", Ctx::default()).unwrap());
         let w = perms_named(&g, P0, ARZ)[0];
         zones::leave(&mut g, w).unwrap();
         zones::to_zone_card(&mut g, w, z);

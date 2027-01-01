@@ -407,7 +407,8 @@ pub(crate) fn otharri_return(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let Some(r) = rebel else { return Ok(false) };
     if !g.player(p).gy.contains(&c)
         || !can_pay(g, p, 2, "RW", false)
-        || !crate::engine::reserve::pay_tapping(g, p, &[r], 2, "RW")? {
+        || !crate::engine::reserve::pay_tapping(g, p, &[r], 2, "RW")?
+    {
         return Ok(false);
     }
     g.perm_mut(r).tapped = true;

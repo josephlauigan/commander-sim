@@ -3,8 +3,8 @@
 //! must still learn is in rust/agents/engine-needs-legends1.md). Each card's doc comment says how it is modeled.
 
 use crate::cards::Colors;
-use crate::engine::choice::{self, Slot, Spec, Tgt, TrigChoice};
 use crate::engine::activation::Plain;
+use crate::engine::choice::{self, Slot, Spec, Tgt, TrigChoice};
 use crate::engine::mana::{Shape, Source, Unit, can_pay, pay};
 use crate::engine::pool::Restr;
 use crate::engine::repl;

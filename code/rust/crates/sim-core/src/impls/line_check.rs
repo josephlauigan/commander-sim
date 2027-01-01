@@ -98,7 +98,11 @@ fn mana_locked(g: &Game, p: PlayerId, name: &str, artifact: bool, creature: bool
 // ------------------------------------------------------------------ f (what one pass of a loop leaves)
 /// the mana of p's untapped sources read now (every unit's amount: doublers, Kinnan, Auras on lands counted)
 fn open_mana(g: &Game, p: PlayerId) -> u32 {
-    crate::engine::mana::units_for(g, p, None, false).iter().filter(|w| w.shape != crate::engine::mana::Shape::Convoke).map(|w| w.amt).sum()
+    crate::engine::mana::units_for(g, p, None, false)
+        .iter()
+        .filter(|w| w.shape != crate::engine::mana::Shape::Convoke)
+        .map(|w| w.amt)
+        .sum()
 }
 
 /// the mana a loop gets back by untapping the `k` of `perms` that make the most (bounce lands, mana doublers and Auras
@@ -280,7 +284,8 @@ pub struct Takes {
     pub alt: bool,
     pub alt_who: Vec<PlayerId>,
     /// "you win the game": one opponent who says p can't win stops all of it
-    pub outright: bool,    /// None: certain. Some: the line is a random loop and takes them only with this probability
+    pub outright: bool,
+    /// None: certain. Some: the line is a random loop and takes them only with this probability
     /// (`urza_loop::chance`)
     pub chance: Option<f64>,
     /// the ways each seat is taken, a byte of `Way` bits a seat, read once more when the line finishes (`stopped`): a
@@ -387,7 +392,7 @@ impl Takes {
             }
         }
         self.alt = if self.who.is_empty() { other.alt } else { self.alt && other.alt };
-        self.outright |= other.outright;        // (a seat one of the two takes by no named way stays open whatever the other's way is)
+        self.outright |= other.outright; // (a seat one of the two takes by no named way stays open whatever the other's way is)
         let unnamed =
             |t: &Takes| t.who.iter().filter(|&&q| !Way::named(t.ways, q)).fold(0, |w, &q| w | Way::Open.of(q));
         self.ways |= unnamed(&self) | unnamed(&other) | other.ways;
@@ -457,9 +462,7 @@ pub(crate) fn attacked(g: &Game, p: PlayerId, one_swing: bool) -> Takes {
     if g.active != Some(p) || !matches!(g.step, Step::Start | Step::Main1) {
         return Takes::none();
     }
-    let who = opps_where(g, p, |q| {
-        attackable(g, p, q, one_swing) && !(one_swing && outlasts_one_hit(g, q))
-    });
+    let who = opps_where(g, p, |q| attackable(g, p, q, one_swing) && !(one_swing && outlasts_one_hit(g, q)));
     Takes::by(who, Way::Attack)
 }
 
