@@ -224,12 +224,17 @@ fn diabolic_intent_needs_a_creature_to_sacrifice() {
 }
 
 #[test]
-fn diabolic_intent_can_sacrifice_the_only_army() {
-    // Army tokens are legal creatures to sacrifice; strategic preference belongs to the chooser.
+fn diabolic_intent_never_sacrifices_the_army() {
+    // the AI used to sacrifice the Army (often with ten or more counters) when it was the only creature,
+    // frequently to fetch the Sword that goes on it
     let mut g = table(&["sauron", "cloud"]);
     lands(&mut g, P0, "Swamp", 2, false);
     let c = hand(&mut g, P0, &["Diabolic Intent"])[0];
     zones::amass(&mut g, P0, 6).unwrap();
+    assert!(!brain::do_cast(&mut g, P0, c, None).unwrap());
+    assert!(values::army_of(&g, P0).is_some());
+    // an Army token is a creature, so the rules allow it (CR 701.21a): the tutor a line planner chose gives it
+    g.player_mut(P0).plan_tutor = Some(c);
     assert!(brain::do_cast(&mut g, P0, c, None).unwrap());
     assert!(values::army_of(&g, P0).is_none());
 }
