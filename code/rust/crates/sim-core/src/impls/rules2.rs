@@ -299,7 +299,8 @@ fn hullbreaker_cast(g: &mut Game, src: Src, caster: PlayerId, _c: CardId) -> Res
         if let Some(it) = item {
             return Some(TrigChoice::with_modes(0b01).and(0, Tgt::Item(it.id)));
         }
-        let t = best_opp_nonland(g, o, |_, _| true).filter(|&t| pval(g, t) >= 3.0);
+        let may = |g: &Game, x: PermId| choice::perm_legal(g, o, Some(src), x, &nonland);
+        let t = best_opp_nonland(g, o, may).filter(|&t| pval(g, t) >= 3.0);
         Some(t.map_or_else(TrigChoice::none, |t| TrigChoice::with_modes(0b10).and(1, Tgt::Perm(t))))
     };
     let name = "return a spell or a nonland permanent";

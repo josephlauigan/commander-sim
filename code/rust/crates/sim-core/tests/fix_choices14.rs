@@ -395,3 +395,24 @@ fn parts_paid_one_at_a_time_never_get_more_than_the_board_makes() {
     }
     assert!(boards > 400 && paid_some > 800, "too few payable boards: {boards}, {paid_some} parts");
 }
+
+/// Hullbreaker Horror is blue: the AI's best target with protection from blue can't be chosen (CR 702.16b), so it takes
+/// the best one that can
+#[test]
+fn hullbreaker_horror_picks_a_permanent_it_may_target() {
+    let q = PlayerId(1);
+    let mut g = bare();
+    perm(&mut g, P, "Hullbreaker Horror");
+    let sheoldred = perm(&mut g, q, "Sheoldred, the Apocalypse");
+    let study = perm(&mut g, q, "Rhystic Study");
+    g.perm_mut(sheoldred).eot_kw.push("pro_U"); // Giver of Runes: protection from blue
+    lands(&mut g, P, "Forest", 3, false);
+    hand(&mut g, P, &["Llanowar Elves"]);
+    let c = card(&g, "Llanowar Elves");
+    g.probe_audit = Some(Default::default());
+    assert!(sim_core::ai::brain::do_cast(&mut g, P, c, None).unwrap(), "{:?}", g.log);
+    let illegal = g.probe_audit.take().unwrap().chooser_illegal;
+    assert!(illegal.is_empty(), "{illegal:?}");
+    assert!(g.perm(sheoldred).on_bf, "protection from blue: {:?}", g.log);
+    assert!(!g.perm(study).on_bf, "the best legal target is returned: {:?}", g.log);
+}
