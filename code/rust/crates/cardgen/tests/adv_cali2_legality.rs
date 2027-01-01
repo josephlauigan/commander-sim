@@ -128,11 +128,10 @@ fn commander_verdicts_over_the_whole_cache_are_the_old_ones() {
     assert!(other.iter().all(|o| o.ends_with(": Scryfall not_legal") && o.starts_with("_____")), "{other:?}");
 }
 
-/// every deck in the repository, under Commander (with each deck's own waivers): the problem list is empty, tymna_esior is clean under
-/// plain Commander too, and garth under plain Commander fails on exactly the two cards its waivers admit: Mana Crypt and
-/// Yawgmoth's Bargain
+/// every deck in the repository, under Commander (with each deck's own waivers): the problem list is empty, tymna_esior and garth are
+/// clean under plain Commander too, and garth with Mana Crypt and Yawgmoth's Bargain put back fails on exactly those two
 #[test]
-fn every_deck_validates_and_garth_under_commander_fails_on_exactly_two() {
+fn every_deck_validates_and_two_banned_cards_in_garth_fail_under_commander() {
     let p = Project::new(root());
     let c = cache();
     let report = validate_all(&p, &c).unwrap();
@@ -153,6 +152,13 @@ fn every_deck_validates_and_garth_under_commander_fails_on_exactly_two() {
     assert!(probs.is_empty(), "{probs:?}");
     let garth = report.iter().find(|(d, ..)| d.key == "garth").unwrap().0.clone();
     let (probs, _) = card_problems(&cmd, &garth.cards, &[garth.commander.as_str()], None, None, &|n| c.get(n).cloned());
+    assert!(probs.is_empty(), "{probs:?}");
+    let mut banned = garth.cards.clone();
+    for (out, new) in [("Delighted Halfling", "Mana Crypt"), ("Rhystic Study", "Yawgmoth's Bargain")] {
+        let i = banned.iter().position(|c| c == out).unwrap();
+        banned[i] = new.into();
+    }
+    let (probs, _) = card_problems(&cmd, &banned, &[garth.commander.as_str()], None, None, &|n| c.get(n).cloned());
     assert_eq!(probs, ["banned in Commander: Mana Crypt, Yawgmoth's Bargain"]);
 }
 

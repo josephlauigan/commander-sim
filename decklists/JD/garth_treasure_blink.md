@@ -7,7 +7,7 @@ A five-colour deck that makes Treasures, spends Garth One-Eye's six cards, and b
 ## At a glance
 
 > - **Commander:** Garth One-Eye ({W}{U}{B}{R}{G}, 5/5).
-> - **Bracket:** 4 (High-Power) under Wizards' 2026-12-14 Brackets update. Five Game Changers (Demonic Tutor, Vampiric Tutor, Worldly Tutor, Gamble, Tainted Pact) and three infinite combos. It also plays two Commander-banned cards allowed by JD's house rule: Mana Crypt and Yawgmoth's Bargain.
+> - **Bracket:** 4 (High-Power) under Wizards' 2026-12-14 Brackets update. Six Game Changers (Demonic Tutor, Vampiric Tutor, Worldly Tutor, Gamble, Tainted Pact, Rhystic Study) and three infinite combos.
 > - **Garth:** each tap makes a copy of one of six cards: Disenchant, Braingeyser, Terror, Shivan Dragon, Regrowth or Black Lotus.
 > - **The blink:** a Garth who leaves the battlefield and returns is a new object with all six names open again.
 > - **Treasure:** mana for the copies, and damage with the drains.
@@ -73,14 +73,16 @@ A five-colour deck that makes Treasures, spends Garth One-Eye's six cards, and b
   - **Seize the Day** untaps Garth for a second name, but cannot target him through the Greaves' shroud.
   - **Sneak Attack** ({R}: a creature from hand, with haste, sacrificed at the end step): Kura pays you when it dies.
 - **Tutors (5):** Demonic Tutor, Vampiric Tutor, Worldly Tutor, Gamble, Tainted Pact.
-- **Cards:** Yawgmoth's Bargain, Guardian Project, Breeches, Night's Whisper, Deadly Dispute, Big Score, Tireless Tracker (a Clue for each land), Mulldrifter, Eternal Witness.
+- **Cards:** Rhystic Study, Guardian Project, Breeches, Night's Whisper, Deadly Dispute, Big Score, Tireless Tracker (a Clue for each land), Mulldrifter, Eternal Witness.
+  - **Rhystic Study** ({2}{U}): each time an opponent casts a spell, you may draw a card unless that player pays {1}.
   - **Breeches, Brazen Plunderer** ({3}{R}, legendary 3/3 with menace): when one or more Pirates you control deal damage to your opponents, exile the top card of each of those opponents' libraries. You may play those cards this turn, with mana of any colour for the spells. The Pirates are Breeches, Ragavan, Captain Lannery Storm and Pitiless Plunderer. Kiki-Jiki cannot copy Breeches, and a blink gets nothing from it.
   - **Mulldrifter** draws two when it enters. Evoke it for {2}{U} when five mana is too much; it is sacrificed as it enters and you still draw.
   - **Guardian Project** draws a card for each nontoken creature that enters, Garth's returns included. The draw is not optional.
 - **Removal (5) and sweepers (2):** Snuff Out, Lash of the Balrog, Terminate, Beast Within, Chaos Warp; Blasphemous Act and Toxic Deluge. Garth adds Terror and Disenchant.
   - **For an enchantment or a planeswalker** you have Beast Within and Chaos Warp, plus Disenchant for enchantments.
 - **Protection (4):** Hexing Squelcher (your spells can't be countered), Lightning Greaves, Conqueror's Flail (no spells from opponents on your turn; +1/+1 for each colour you control, so +5/+5 while Garth is out), Heroic Intervention.
-- **Ramp (7) and rocks (6):** Birds of Paradise, Bloom Tender, Wood Elves, Sakura-Tribe Elder, Nature's Lore, Farseek, Cultivate; Mana Crypt, Sol Ring, Lotus Petal, Arcane Signet, Fellwar Stone, Chromatic Lantern. Bloom Tender taps for all five colours with Garth out.
+- **Ramp (8) and rocks (5):** Birds of Paradise, Bloom Tender, Delighted Halfling, Wood Elves, Sakura-Tribe Elder, Nature's Lore, Farseek, Cultivate; Sol Ring, Lotus Petal, Arcane Signet, Fellwar Stone, Chromatic Lantern. Bloom Tender taps for all five colours with Garth out.
+  - **Delighted Halfling** ({G}) taps for {C}, or for one mana of any colour that pays only for a legendary spell, and that spell can't be countered. The legendary spells here are Garth, Breeches, Captain Lannery Storm, Kiki-Jiki, Kura, Peregrin Took, Ragavan, Sakashima, Smaug and Thassa. Garth's six copies are not legendary spells, and the coloured mana cannot pay for an ability such as the Navigator's blink.
 
 ### How the deck wins
 
@@ -111,7 +113,7 @@ A five-colour deck that makes Treasures, spends Garth One-Eye's six cards, and b
 | Kiki-Jiki | Zealous Conscripts or Restoration Angel |
 | Zealous Conscripts or Restoration Angel | Kiki-Jiki |
 | The Navigator loop | Mirkwood Bats, Nadier's Nightblade or Marionette Apprentice |
-| Fast mana and an empty hand | Yawgmoth's Bargain |
+| Mana to spare but few cards, and no win yet | Rhystic Study |
 | A combo turn into open mana | Conqueror's Flail or Hexing Squelcher |
 
 - **Worldly Tutor** finds creatures only.
@@ -126,7 +128,7 @@ A five-colour deck that makes Treasures, spends Garth One-Eye's six cards, and b
 4. Running the Navigator loop with Guardian Project out and drawing your whole library.
 5. Spending Treasures before Hellkite Tyrant checks at your upkeep.
 6. Adding a second copy of a basic land.
-7. Forgetting that Yawgmoth's Bargain skips your draw step.
+7. Counting Delighted Halfling as a colour source for Garth's copies or other spells that are not legendary.
 
 ---
 
@@ -137,18 +139,18 @@ A five-colour deck that makes Treasures, spends Garth One-Eye's six cards, and b
 | Colour | Lands (of 36) | Pips in nonland costs (99) |
 | --- | --- | --- |
 | White | 15 | 1 |
-| Blue | 12 | 6 |
-| Black | 21 | 16 |
+| Blue | 12 | 7 |
+| Black | 21 | 14 |
 | Red | 18 | 24 |
-| Green | 21 | 18 |
+| Green | 21 | 19 |
 
-- **Garth needs all five.** White and blue are the thinnest; five lands, Birds of Paradise and Chromatic Lantern make any colour. Exotic Orchard depends on your opponents' lands.
+- **Garth needs all five.** White and blue are the thinnest; five lands, Birds of Paradise and Chromatic Lantern make any colour, and Delighted Halfling does for a legendary spell, Garth included. Exotic Orchard depends on your opponents' lands.
 - **Green first:** the ramp needs it on turn one or two. Red and black follow, with {R}{R}{R} for Kiki-Jiki.
 - **Nature's Lore and Wood Elves** find Overgrown Tomb, Stomping Ground, Cinder Glade, Vernal Fen, Forest or Snow-Covered Forest. **Farseek** finds Blood Crypt, Overgrown Tomb, Stomping Ground, Watery Grave, Cinder Glade, Smoldering Marsh, Vernal Fen, Sunlit Marsh or a basic Plains, Island, Swamp or Mountain, but neither basic Forest.
 - **Only six basics,** two of them Forests (Forest and Snow-Covered Forest) and one each of the rest, for Cultivate, Sakura-Tribe Elder and Riveteers Overlook: a long game can use them up. Cinder Glade, Smoldering Marsh and Vernal Fen enter tapped without two basics, so expect them tapped.
 - **Glacial Fortress** makes white or blue, and enters untapped if you control a Plains or Island: Plains, Island, Watery Grave and Sunlit Marsh are the cards that count.
 - **Riveteers Overlook** is sacrificed when it enters. It fetches a basic Swamp, Mountain or Forest (either one), tapped, and you gain 1 life; it is counted above for those three colours.
-- **Average mana value** of the nonland cards in the 99: 3.08.
+- **Average mana value** of the nonland cards in the 99: 3.05.
 
 ---
 
@@ -156,8 +158,7 @@ A five-colour deck that makes Treasures, spends Garth One-Eye's six cards, and b
 
 Bracket 4 (High-Power) under Wizards' 2026-12-14 Brackets update. Tell the table before the game:
 
-- **Five Game Changers:** Demonic Tutor, Vampiric Tutor, Worldly Tutor, Gamble, Tainted Pact.
-- **Two Commander-banned cards, allowed by JD's house rule:** Mana Crypt and Yawgmoth's Bargain. Banned cards sit outside the bracket system, so ask whether the table accepts them.
+- **Six Game Changers,** the most Bracket 4 allows: Demonic Tutor, Vampiric Tutor, Worldly Tutor, Gamble, Tainted Pact, Rhystic Study.
 - **Infinite combos:** Kiki-Jiki with Zealous Conscripts or with Restoration Angel (two cards each), and Garth with Deadeye Navigator and Lightning Greaves (three).
 - **Hellkite Tyrant** wins the game outright at your upkeep with twenty artifacts.
 - **No extra turns, no mass land destruction.** Seize the Day adds a combat.
@@ -168,11 +169,11 @@ Bracket 4 (High-Power) under Wizards' 2026-12-14 Brackets update. Tell the table
 
 **Commander (1).** Garth One-Eye
 
-**Creatures (28).** Birds of Paradise, Bloom Tender, Breeches, Brazen Plunderer, Captain Lannery Storm, Deadeye Navigator, Eternal Witness, Goldspan Dragon, Hellkite Tyrant, Hexing Squelcher, Kiki-Jiki, Mirror Breaker, Kura, the Boundless Sky, Marionette Apprentice, Mirkwood Bats, Mulldrifter, Nadier's Nightblade, Peregrin Took, Pitiless Plunderer, Professional Face-Breaker, Ragavan, Nimble Pilferer, Restoration Angel, Sakashima the Impostor, Sakura-Tribe Elder, Smaug the Magnificent, Storm-Kiln Artist, Thassa, Deep-Dwelling, Tireless Tracker, Wood Elves, Zealous Conscripts
+**Creatures (29).** Birds of Paradise, Bloom Tender, Breeches, Brazen Plunderer, Captain Lannery Storm, Deadeye Navigator, Delighted Halfling, Eternal Witness, Goldspan Dragon, Hellkite Tyrant, Hexing Squelcher, Kiki-Jiki, Mirror Breaker, Kura, the Boundless Sky, Marionette Apprentice, Mirkwood Bats, Mulldrifter, Nadier's Nightblade, Peregrin Took, Pitiless Plunderer, Professional Face-Breaker, Ragavan, Nimble Pilferer, Restoration Angel, Sakashima the Impostor, Sakura-Tribe Elder, Smaug the Magnificent, Storm-Kiln Artist, Thassa, Deep-Dwelling, Tireless Tracker, Wood Elves, Zealous Conscripts
 
-**Artifacts (9).** Arcane Signet, Chromatic Lantern, Conjurer's Closet, Conqueror's Flail, Fellwar Stone, Lightning Greaves, Lotus Petal, Mana Crypt, Sol Ring
+**Artifacts (8).** Arcane Signet, Chromatic Lantern, Conjurer's Closet, Conqueror's Flail, Fellwar Stone, Lightning Greaves, Lotus Petal, Sol Ring
 
-**Enchantments (6).** Black Market Connections, Doubling Season, Goblin Bombardment, Guardian Project, Sneak Attack, Yawgmoth's Bargain
+**Enchantments (6).** Black Market Connections, Doubling Season, Goblin Bombardment, Guardian Project, Rhystic Study, Sneak Attack
 
 **Instants (10).** Beast Within, Big Score, Chaos Warp, Deadly Dispute, Heroic Intervention, Snuff Out, Tainted Pact, Terminate, Vampiric Tutor, Worldly Tutor
 
@@ -207,6 +208,7 @@ Bracket 4 (High-Power) under Wizards' 2026-12-14 Brackets update. Tell the table
 1 Cultivate
 1 Deadeye Navigator
 1 Deadly Dispute
+1 Delighted Halfling
 1 Demonic Tutor
 1 Doubling Season
 1 Dragonskull Summit
@@ -237,7 +239,6 @@ Bracket 4 (High-Power) under Wizards' 2026-12-14 Brackets update. Tell the table
 1 Lotus Petal
 1 Luxury Suite
 1 Mana Confluence
-1 Mana Crypt
 1 Marionette Apprentice
 1 Mirkwood Bats
 1 Mountain
@@ -254,6 +255,7 @@ Bracket 4 (High-Power) under Wizards' 2026-12-14 Brackets update. Tell the table
 1 Professional Face-Breaker
 1 Ragavan, Nimble Pilferer
 1 Restoration Angel
+1 Rhystic Study
 1 Riveteers Overlook
 1 Rootbound Crag
 1 Sakashima the Impostor
@@ -283,6 +285,5 @@ Bracket 4 (High-Power) under Wizards' 2026-12-14 Brackets update. Tell the table
 1 Wood Elves
 1 Woodland Cemetery
 1 Worldly Tutor
-1 Yawgmoth's Bargain
 1 Zealous Conscripts
 ```

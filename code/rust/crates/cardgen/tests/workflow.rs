@@ -230,8 +230,8 @@ fn list_of(p: &Project, key: &str) -> (PathBuf, Vec<String>) {
     (path, cards)
 }
 
-/// The deck-wide waiver (`ignore_bans`) is a supported feature that none of JD's decks uses since 2026-12-08 (every banned card sits
-/// in the garth deck under `allow_banned`). The tests that need a deck with it add it to the scratch copy of `my_decks.toml` and
+/// The deck-wide waiver (`ignore_bans`) is a supported feature that none of JD's decks uses since 2026-12-08, and no deck of JD's
+/// names a card under `allow_banned` since 2027-01-01. The tests that need a deck with it add it to the scratch copy of `my_decks.toml` and
 /// swap Mana Crypt and Tinker into the Tymna list; this returns that list.
 fn tymna_with_waiver(p: &Project) -> Vec<String> {
     let toml = std::fs::read_to_string(p.data("my_decks.toml")).unwrap();
@@ -243,6 +243,25 @@ fn tymna_with_waiver(p: &Project) -> Vec<String> {
         cards[i] = new.into();
     }
     cards
+}
+
+/// `allow_banned` is a supported feature that none of JD's decks uses since 2027-01-01 (Garth dropped Mana Crypt and Yawgmoth's
+/// Bargain). The tests that need a deck with it give the scratch Garth deck the waiver and put the two cards into its scratch list;
+/// this returns that list's path and cards.
+fn garth_with_waiver(p: &Project) -> (PathBuf, Vec<String>) {
+    let toml = std::fs::read_to_string(p.data("my_decks.toml")).unwrap();
+    let waived = toml.replace("[garth]\n", "[garth]\nallow_banned = [\"Mana Crypt\", \"Yawgmoth's Bargain\"]\n");
+    assert_ne!(waived, toml);
+    std::fs::write(p.data("my_decks.toml"), waived).unwrap();
+    let (path, _) = list_of(p, "garth");
+    let mut guide = std::fs::read_to_string(&path).unwrap();
+    for (out, new) in [("Delighted Halfling", "Mana Crypt"), ("Rhystic Study", "Yawgmoth's Bargain")] {
+        let line = format!("\n1 {out}\n");
+        assert!(guide.contains(&line), "{out}");
+        guide = guide.replace(&line, &format!("\n1 {new}\n"));
+    }
+    std::fs::write(&path, guide).unwrap();
+    list_of(p, "garth")
 }
 
 fn dry(p: &Project, which: &str, cards: &[String]) -> cardgen::update_deck::Outcome {
@@ -288,7 +307,7 @@ fn cardgen_deck_checks_a_deck_under_its_own_format() {
 #[test]
 fn a_commander_deck_with_mana_crypt_swapped_in_is_refused() {
     let p = scratch("deck_commander_ban");
-    // no deck of JD's is waived for Mana Crypt except garth, so the plain Commander deck is the Tymna one
+    // no deck of JD's is waived for Mana Crypt; the plain Commander deck here is the Tymna one
     let (_, mut cards) = list_of(&p, "tymna_esior");
     let o = dry(&p, "tymna_esior", &cards);
     assert!(o.ok, "{}", o.text);
@@ -365,7 +384,7 @@ fn export_writes_the_formats_and_owned_decks_default_to_commander() {
 fn rule_zero_waivers_apply_to_validation_and_updates_but_not_structure_or_colours() {
     let p = scratch("ban_waivers");
     let cache = cardgen::scryfall::Cache::load(&p.data("scryfall_cache.json")).unwrap();
-    let (ur_path, ur_cards) = list_of(&p, "garth");
+    let (ur_path, ur_cards) = garth_with_waiver(&p);
     let tt_cards = tymna_with_waiver(&p);
     let (tt_path, _) = list_of(&p, "tymna_esior");
     for (key, path, cards) in [("garth", ur_path, ur_cards), ("tymna_esior", tt_path, tt_cards.clone())] {
@@ -415,6 +434,7 @@ fn rule_zero_waivers_apply_to_validation_and_updates_but_not_structure_or_colour
 fn validate_fails_when_an_allow_banned_name_is_not_in_the_deck() {
     let p = scratch("ban_waiver_stray");
     let cache = cardgen::scryfall::Cache::load(&p.data("scryfall_cache.json")).unwrap();
+    garth_with_waiver(&p);
     let original = std::fs::read_to_string(p.data("my_decks.toml")).unwrap();
     let typo = original.replace(
         "allow_banned = [\"Mana Crypt\", \"Yawgmoth's Bargain\"]",
@@ -432,6 +452,7 @@ fn validate_fails_when_an_allow_banned_name_is_not_in_the_deck() {
 #[test]
 fn ban_waiver_fields_reject_wrong_types() {
     let p = scratch("ban_waiver_types");
+    garth_with_waiver(&p);
     let original = std::fs::read_to_string(p.data("my_decks.toml"))
         .unwrap()
         .replace("[tymna_esior]\n", "[tymna_esior]\nignore_bans = true\n");

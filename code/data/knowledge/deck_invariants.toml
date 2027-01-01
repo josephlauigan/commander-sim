@@ -491,8 +491,8 @@ max = 3
 why = "Bracket 3 allows three."
 source = "guide: Bracket and Rule 0"
 
-# DRAFT, not confirmed by JD: no `confirmed` line, so these are shown and do not decide a swap.
 [deck.garth]
+confirmed = "2027-01-01"
 
 [[deck.garth.invariant]]
 name = "Treasure makers"
@@ -506,9 +506,9 @@ source = "guide: The packages (Treasure makers)"
 name = "Multipliers"
 count = "cards"
 cards = ["Doubling Season", "Peregrin Took"]
-min = 2
-why = "They turn each Treasure into more."
-source = "guide: The packages (Multipliers)"
+min = 1
+why = "They turn each Treasure into more; no combo needs either one."
+source = "guide: The packages (Multipliers); JD 2027-01-01 (min 2 to 1)"
 
 [[deck.garth.invariant]]
 name = "Blink"
@@ -573,6 +573,14 @@ cards = ["Snuff Out", "Lash of the Balrog", "Terminate", "Beast Within", "Chaos 
 min = 4
 why = "Spot answers to a creature or a hate piece; the two sweepers and Garth's copies are not counted."
 source = "guide: The packages (Removal)"
+
+[[deck.garth.invariant]]
+name = "Ramp and rocks"
+count = "cards"
+cards = ["Birds of Paradise", "Bloom Tender", "Wood Elves", "Sakura-Tribe Elder", "Nature's Lore", "Farseek", "Cultivate", "Delighted Halfling", "Sol Ring", "Lotus Petal", "Arcane Signet", "Fellwar Stone", "Chromatic Lantern"]
+min = 11
+why = "Garth costs all five colours, and the deck needs early mana to cast and use him."
+source = "guide: The packages (Ramp and rocks), Mulligans; floor set by JD 2027-01-01"
 
 [[deck.garth.invariant]]
 name = "Game Changers"
