@@ -193,6 +193,27 @@
       "without": "One fewer way to refill your whole hand at once."
     },
     {
+      "name": "Corpse Dance",
+      "qty": 1,
+      "cost": "{2}{B}",
+      "mv": 3,
+      "type": "Instant",
+      "text": "Buyback {2} (You may pay an additional {2} as you cast this spell. If you do, put this card into your hand as it resolves.)\nReturn the top creature card of your graveyard to the battlefield. That creature gains haste until end of turn. Exile it at the beginning of the next end step.",
+      "job": "loop",
+      "also": [
+        "tutor"
+      ],
+      "quiz": true,
+      "role": "Returns your top creature card at instant speed, and with buyback it loops Priest of Gix.",
+      "partners": [
+        "Priest of Gix",
+        "Ashnod's Altar",
+        "Gray Merchant of Asphodel"
+      ],
+      "bad": "Only the top creature card returns, and it is exiled at the next end step if still there.",
+      "without": "You lose the instant-speed return and the Corpse Dance loop."
+    },
+    {
       "name": "Mikaeus, the Unhallowed",
       "qty": 1,
       "cost": "{3}{B}{B}{B}",
@@ -770,26 +791,6 @@
       "without": "One fewer tutor that also leaves a body."
     },
     {
-      "name": "Hypnotic Specter",
-      "qty": 1,
-      "cost": "{1}{B}{B}",
-      "mv": 3,
-      "type": "Creature — Specter",
-      "text": "Flying\nWhenever this creature deals damage to an opponent, that player discards a card at random.",
-      "job": "answer",
-      "also": [
-        "finish"
-      ],
-      "quiz": true,
-      "role": "A flyer that takes random cards from hands it hits.",
-      "partners": [
-        "Tergrid, God of Fright // Tergrid's Lantern",
-        "Mikaeus, the Unhallowed"
-      ],
-      "bad": "With flying blockers out it does nothing.",
-      "without": "Less pressure on opponents' answers."
-    },
-    {
       "name": "Imperial Seal",
       "qty": 1,
       "cost": "{B}",
@@ -1112,7 +1113,7 @@
         "Reanimate"
       ],
       "bad": "Alone it is a small one-time burst of mana. It is a Human.",
-      "without": "You lose its Deathmantle loop. The other backup loops still work."
+      "without": "You lose its Deathmantle and Corpse Dance loops. The other backup loops still work."
     },
     {
       "name": "Profane Tutor",
@@ -1620,8 +1621,7 @@
       "role": "Takes the nontoken permanents opponents sacrifice and the permanent cards they discard.",
       "partners": [
         "Grave Pact",
-        "Liliana of the Veil",
-        "Hypnotic Specter"
+        "Liliana of the Veil"
       ],
       "bad": "The creature side needs opponents who still have things to lose.",
       "without": "What they sacrifice or discard stays in their graveyard."
@@ -1790,6 +1790,7 @@
       "Plague Belcher",
       "Nim Deathmantle",
       "Priest of Gix",
+      "Corpse Dance",
       "Phyrexian Altar",
       "Ashnod's Altar",
       "Yawgmoth, Thran Physician",
@@ -1881,6 +1882,26 @@
       },
       {
         "piece": "Priest of Gix",
+        "tutor": "Imperial Seal"
+      },
+      {
+        "piece": "Corpse Dance",
+        "tutor": "Demonic Tutor"
+      },
+      {
+        "piece": "Corpse Dance",
+        "tutor": "Diabolic Tutor"
+      },
+      {
+        "piece": "Corpse Dance",
+        "tutor": "Diabolic Intent"
+      },
+      {
+        "piece": "Corpse Dance",
+        "tutor": "Vampiric Tutor"
+      },
+      {
+        "piece": "Corpse Dance",
         "tutor": "Imperial Seal"
       },
       {

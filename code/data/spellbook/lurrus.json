@@ -6,7 +6,7 @@
   "commanders": [
     "Lurrus of the Dream-Den"
   ],
-  "request_sha256": "5d6ddf2469508f66a3af4ba994a6c99cc138fda315bf0f660e6297ac786c68e2",
+  "request_sha256": "227bc550b5bf4501e09170cc263ef05768a5c55c8729aea768a118237419625c",
   "identity": "WB",
   "included": [
     {
@@ -916,6 +916,36 @@
       "bracket": null,
       "legal": true,
       "popularity": 471
+    },
+    {
+      "id": "313-586-2034",
+      "cards": [
+        {
+          "name": "Corpse Dance",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Priest of Gix",
+          "zones": [
+            "G"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{4}{B}",
+      "bracket": null,
+      "legal": true,
+      "popularity": 175
     }
   ],
   "included_by_changing_commanders": [],
@@ -13413,39 +13443,6 @@
       ]
     },
     {
-      "id": "313-586-2034",
-      "cards": [
-        {
-          "name": "Corpse Dance",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Priest of Gix",
-          "zones": [
-            "G"
-          ]
-        },
-        {
-          "name": "Ashnod's Altar",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{4}{B}",
-      "bracket": null,
-      "legal": true,
-      "popularity": 175,
-      "missing": [
-        "Corpse Dance"
-      ]
-    },
-    {
       "id": "1939-2577-5670",
       "cards": [
         {
@@ -15913,6 +15910,42 @@
       ]
     },
     {
+      "id": "313-2034-2479",
+      "cards": [
+        {
+          "name": "Corpse Dance",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Magus of the Coffers",
+          "zones": [
+            "G"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite black mana",
+        "Infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "You control at least 6 swamps.",
+      "mana": "{6}{B}",
+      "bracket": null,
+      "legal": true,
+      "popularity": 55,
+      "missing": [
+        "Magus of the Coffers"
+      ]
+    },
+    {
       "id": "1417-2034-5003",
       "cards": [
         {
@@ -16975,6 +17008,42 @@
       "popularity": 27,
       "missing": [
         "Dream Seizer"
+      ]
+    },
+    {
+      "id": "313-2034-2236",
+      "cards": [
+        {
+          "name": "Witch Engine",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Corpse Dance",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Ashnod's Altar",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite black mana",
+        "Infinite colorless mana"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 25,
+      "missing": [
+        "Witch Engine"
       ]
     },
     {

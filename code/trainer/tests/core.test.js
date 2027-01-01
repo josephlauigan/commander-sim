@@ -520,7 +520,7 @@ test('the retired Jin deck: the hopeless hands from review are no longer keeps',
 const REVIEWED = [
   ['lurrus', '!keep', 'Jet Medallion', 'Plague Belcher', 'Sanguine Bond', 'Diabolic Tutor', 'The Soul Stone', 'Blood Artist', 'Swamp'],
   ['lurrus', '!keep', 'Ancient Tomb', 'Phyrexian Tower', 'Chrome Mox', 'Sol Ring', 'Skullclamp', 'Nim Deathmantle', "Ashnod's Altar"],
-  ['lurrus', '!ship', 'Sheoldred, the Apocalypse', 'Dark Ritual', 'Hypnotic Specter', 'Swamp', 'Mana Vault', 'Necropotence', 'Grave Pact'],
+  ['lurrus', '!ship', 'Sheoldred, the Apocalypse', 'Dark Ritual', 'Corpse Dance', 'Swamp', 'Mana Vault', 'Necropotence', 'Grave Pact'],
   ['retired_arzakon', '!keep', 'Plains', 'Mox Diamond', 'Arcane Signet', 'Tinker', 'Doomsday', 'Near-Death Experience', 'Pact of Negation'],
   ['retired_arzakon', '!ship', 'Island', 'Plains', 'Hallowed Fountain', 'Mana Crypt', 'Tinker', 'Pact of Negation', 'Force of Will'],
   ['retired_arzakon', '!keep', 'Swamp', 'Plains', 'Sol Ring', 'Diabolic Intent', 'Silence', 'Pact of Negation', 'Near-Death Experience'],

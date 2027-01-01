@@ -607,12 +607,12 @@ fn guide_import_types_packages_fixture_and_export_agree() {
         ("Ramp", 13),
         ("Legendary answers", 5),
         ("Doublers", 2),
-        ("Legendary threats", 5),
+        ("Legendary threats", 6),
         ("Finishers", 3),
-        ("Tutors", 6),
-        ("Removal", 7),
+        ("Tutors", 5),
+        ("Removal", 8),
         ("Protection", 7),
-        ("Cards and value", 10),
+        ("Cards and value", 9),
     ] {
         assert!(packages.contains(&(heading, count)), "{heading} ({count})");
     }

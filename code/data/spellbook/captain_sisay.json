@@ -6,7 +6,7 @@
   "commanders": [
     "Captain Sisay"
   ],
-  "request_sha256": "a4c79c16f6b6d0cf3ad437ddad1719225513771feafca591ee6d04b65dc2cfaf",
+  "request_sha256": "89390d09fef0c48bcf175559ebb92aee50af91cc53401a25b8e3563e1ee2c9f6",
   "identity": "GW",
   "included": [],
   "included_by_changing_commanders": [],
@@ -191,6 +191,35 @@
       "popularity": 20641,
       "missing": [
         "Umbral Mantle"
+      ]
+    },
+    {
+      "id": "3779-6323",
+      "cards": [
+        {
+          "name": "Swords to Plowshares",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Jumbo Cactuar",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Near-infinite lifegain"
+      ],
+      "requires": [],
+      "prerequisites": "Jumbo Cactuar does not have summoning sickness.",
+      "mana": "{W}",
+      "bracket": null,
+      "legal": true,
+      "popularity": 13552,
+      "missing": [
+        "Jumbo Cactuar"
       ]
     },
     {

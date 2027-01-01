@@ -270,6 +270,7 @@ missing = []
 # 2026-12-31 (JD, from the retagged Archidekt list after the card-sharing plan; `borrow` is new; no list change): lends four (An Offer You Can't Refuse, Counterspell, Sunken Hollow, Watery Grave), borrows four. Proxies 0.
 # 2026-12-31 (JD; no list change): also lends Marionette Apprentice, to Lurrus and Korvold (lends five).
 # 2026-12-31 (JD; no list change): Korvold lends nothing from here on, so Toxic Deluge lives here again (`borrow` => `have`) and Deadly Dispute comes from Vren. Lends six, borrows three.
+# 2026-12-31 (JD; list change only, not simulated): Corpse Dance (`have`; JD's copy moves to the Lurrus deck) out for Sakashima the Impostor (`have`: JD's copy, moved from the Tymna deck with its printing sld 1232). Proxies 0.
 # 2026-12-30 (JD, from JD's leftover cards; list change only, not simulated): Forbidden Alchemy (`have`; no deck now) out for Karn, Living Legacy (`have`: JD's copy). Proxies 0.
 # 2026-12-30 (JD; list change only, not simulated): Archmage of Runes, Bösium Strip and Rewrite Regrets (`have`; no deck now) out for Conjurer's Closet and Mycosynth Lattice (`have`: JD's copies, from the Loot deck) and Dread Return (`have`: bought, no printing line yet). Proxies 0.
 # 2026-12-23 (JD: "i own archmage"; list change only, not simulated by the engine): Sauron, the Necromancer (`have`) out, no spare record, for Archmage of Runes (`have`: JD's copy, printing fdn 450).
@@ -311,7 +312,6 @@ have = [
   "Chromatic Star",
   { card = "Command Tower", copies = 5 },
   "Conjurer's Closet",
-  "Corpse Dance",
   { card = "Counterspell", copies = 2 },
   "Cryogen Relic",
   "Cut Down",
@@ -354,6 +354,7 @@ have = [
   "Prairie Stream",
   "Priest of Yawgmoth",
   "Sai, Master Thopterist",
+  "Sakashima the Impostor",
   "Sculpting Steel",
   "Seat of the Synod",
   { card = "Skullclamp", copies = 2 },
@@ -396,6 +397,7 @@ missing = []
 # 2026-12-31 (JD, from JD's tagged Archidekt list; no list change): Enlightened Tutor `proxy` => `have`; Overlord of the Mistmoors `missing` => `have` (printing dsk 23). Proxies 16 => 15, nothing missing.
 # 2026-12-31 (JD, from the retagged Archidekt list after the card-sharing plan; `borrow` is new; no list change): lends four (Entomb, Mana Confluence, Urborg, Vampiric Tutor: `have`), borrows four; its own Counterspell is not shared. Proxies 15 => 10.
 # 2026-12-31 (JD; list change only, not simulated): Concealed Courtyard (`proxy`) out for Sunlit Marsh (`have`: ordered, foil). Proxies 10 => 9.
+# 2026-12-31 (JD; list change only, not simulated): Sakashima the Impostor (`have`; JD's copy moves to the Noctis deck) out for Demonic Pact (`have`: JD's copy, printing fdn 602, nonfoil). Proxies 9.
 # 2026-12-30 (JD, from JD's leftover cards; list change only, not simulated): Morphic Pool (`proxy`), The Eldest Reborn (`have`; no deck now) and Shark Typhoon (`have`; JD's copy goes to Vren) out for Tolaria West, Geist of Saint Thalia (JD has a second copy, in no deck) and Orim's Chant (`have`: JD's copies). Proxies 17 => 16.
 # 2026-12-30 (JD; list change only, not simulated): Hullbreaker Horror (`have`; JD's copy moves to the Vren deck) and Elspeth Tirel (`have`; no deck now, JD keeps the card) out for Thassa, Deep-Dwelling (`have`: JD's copy, from the Loot deck) and Overlord of the Mistmoors (`missing`: to buy). Proxies 17.
 # 2026-12-24 (JD: JD has the card; list change only, not simulated): Idyllic Tutor (`proxy`) out for The Wind Crystal (`have`: JD's copy, no printing line yet). Proxy 21 => 20.
@@ -435,6 +437,7 @@ have = [
   { card = "Counterspell", copies = 2 },
   "Court of Grace",
   "Dance of the Dead",
+  "Demonic Pact",
   "Donate",
   "Doomwake Giant",
   "Dovin's Veto",
@@ -473,7 +476,6 @@ have = [
   "Resurgent Belief",
   "Return to Dust",
   "Rhystic Study",
-  "Sakashima the Impostor",
   "Samut, Tyrant of Naktamun",
   "Silence",
   "Skyclave Apparition",
@@ -482,7 +484,7 @@ have = [
   "Spirited Companion",
   "Stiltzkin, Moogle Merchant",
   "Sunlit Marsh",
-  "Swords to Plowshares",
+  { card = "Swords to Plowshares", copies = 2 },
   "Talisman of Hierarchy",
   "Talon Gates of Madara",
   "Teferi's Protection",
@@ -531,6 +533,7 @@ missing = []
 # 2026-12-31 (JD, from JD's tagged Archidekt list; no list change): Vengeful Bloodwitch `missing` => `proxy` (no tag; printing fdn 325). Proxies 1 => 2, nothing missing.
 # 2026-12-31 (JD, from the retagged Archidekt list after the card-sharing plan; `borrow` is new; no list change): lends five (Ancient Tomb, Ashnod's Altar, Mana Vault, Mirkwood Bats, Pitiless Plunderer), borrows four; Vengeful Bloodwitch (Don't Have) is `missing`. Proxies 2 => 1.
 # 2026-12-31 (JD; list change only, not simulated): Vengeful Bloodwitch (`missing`) out for Marionette Apprentice (`borrow`: home Noctis). Borrows five, nothing missing. Proxies 1.
+# 2026-12-31 (JD; list change only, not simulated): Hypnotic Specter (`have`; no deck now) out for Corpse Dance (`have`: JD's copy, moved from the Noctis deck with its printing tmp 116). Proxies 1.
 # 2026-12-30 (JD; list change only, not simulated): Bontu the Glorified (traded away) out for Vengeful Bloodwitch (`missing`: to buy). Proxies 1.
 # 2026-12-24 (JD: JD has both cards; list change only, not simulated): Tithing Blade (`proxy`) and Conjurer's Closet (`have`; JD's copy moves to the Captain Sisay deck) out for Liliana, Dreadhorde General and Volrath the Fallen (`have`: JD's copies, no printing lines yet). Proxy 18 => 17.
 # 2026-12-21 (JD): Shineshadow Snarl (`proxy`, PROVISIONAL) out for Concealed Courtyard (`proxy`: back in the list, JD keeps it over the Snarl; printing sld 1372 as on main).
@@ -587,6 +590,7 @@ have = [
   "Cabal Coffers",
   "Carrion Feeder",
   "Chrome Mox",
+  "Corpse Dance",
   "Crypt Ghast",
   "Dark Confidant",
   "Dark Ritual",
@@ -600,7 +604,6 @@ have = [
   "Gravecrawler",
   "Gray Merchant of Asphodel",
   "Grim Servant",
-  "Hypnotic Specter",
   "Imperial Seal",
   "Infernal Grasp",
   "Jadar, Ghoulcaller of Nephalia",
@@ -663,6 +666,7 @@ missing = []
 # 2026-12-31 (JD; no list change): lends Tireless Tracker to Korvold (lends one).
 # 2026-12-31 (JD; no list change): Korvold lends nothing from here on, so Heroic Intervention and Worldly Tutor live here again (`borrow` => `have`). Lends three, borrows none.
 # 2026-12-31 (JD; list change only, not simulated): Temple Garden, Patriar's Seal, Selvala, Heart of the Wilds and Loran of the Third Path (`proxy`) out for Fortified Village, Puppet Strings, Selvala, Explorer Returned and She-Hulk, Jade Defender (`have`: ordered, She-Hulk foil); Shalai, Voice of Plenty `proxy` => `have` (ordered, woc 74). Proxies 11 => 6.
+# 2026-12-31 (JD; list change only, not simulated): Chord of Calling (`proxy`; no deck now) and Satyr Wayfinder (`have`; no deck now) out for Omnath, Locus of Mana (`have`; JD's copy, printing cmm 310) and Swords to Plowshares (`have`: JD's extra copy, not shared with the Tymna deck's; printing ice 54). Proxies 6 => 5.
 # 2026-12-24 (JD, list change only, not simulated): Master Chef (`proxy`) out for Conjurer's Closet (`have`: JD's copy, moved from the Lurrus deck with its printing inr 321). Proxy 20 => 19.
 # 2026-12-21 (JD): Gavony Township (`proxy`) out for Karn's Bastion (`have`: JD's copy, no printing line yet).
 # 2026-12-21 (JD, Bracket 3 mana bases; list change only, not simulated by the engine): Temple Garden => Canopy Vista. Temple Garden was `proxy` and leaves no spare record. Canopy Vista is `proxy`, PROVISIONAL (JD has not said whether JD owns it; no printing line). Evolving Wilds and Fabled Passage (JD's own copies, landfall fuel) stay.
@@ -731,6 +735,7 @@ have = [
   "Mirri, Weatherlight Duelist",
   "Mother of Runes",
   "Natural Order",
+  "Omnath, Locus of Mana",
   "Overwhelming Stampede",
   "Paradise Druid",
   { card = "Path of Ancestry", copies = 2 },
@@ -741,7 +746,6 @@ have = [
   "Reclamation Sage",
   "Relic of Legends",
   { card = "Restoration Angel", copies = 2 },
-  "Satyr Wayfinder",
   "Seedborn Muse",
   "Selvala, Explorer Returned",
   "Shalai, Voice of Plenty",
@@ -751,6 +755,7 @@ have = [
   "Sphere of Safety",
   "Sunpearl Kirin",
   "Sunpetal Grove",
+  { card = "Swords to Plowshares", copies = 2 },
   "Sylvan Library",
   "Talisman of Unity",
   "Thalia, Heretic Cathar",
@@ -765,7 +770,6 @@ have = [
 ]
 borrow = []
 proxy = [
-  "Chord of Calling",
   "Elspeth, Storm Slayer",
   "Finale of Devastation",
   "Reki, the History of Kamigawa",

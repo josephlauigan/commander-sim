@@ -35120,6 +35120,48 @@
    "spell_prio": false
   },
   {
+   "name": "Demonic Pact",
+   "types": "E",
+   "generic": 2,
+   "pips": "BB",
+   "tags": {},
+   "pow": 0,
+   "tgh": 0,
+   "bomb": 0,
+   "dsl": null,
+   "start_loyalty": null,
+   "kws": [],
+   "subtypes": [],
+   "protfrom": "",
+   "ward": 0,
+   "identity": "B",
+   "game_changer": false,
+   "source": "scryfall",
+   "unparsed": [
+    "At the beginning of your upkeep, choose one that hasn't been chosen —",
+    "• Target opponent discards two cards.",
+    "• Draw two cards.",
+    "• You lose the game."
+   ],
+   "derived": {
+    "cmc": 4,
+    "land": false,
+    "creature": false,
+    "instant": false,
+    "sorcery": false,
+    "perm": true
+   },
+   "phyrexian": "",
+   "hybrid": [],
+   "xcount": 0,
+   "enters_rule": null,
+   "land_types": [],
+   "basic": false,
+   "python_hooks": [],
+   "spell_prio": false,
+   "takes": "s"
+  },
+  {
    "name": "Demonic Tutor",
    "types": "S",
    "generic": 1,

@@ -11,6 +11,16 @@ put it in), and Thassa's Oracle with Demonic Consultation or Tainted Pact (Under
 line). **First sims 2026-11-26 (Cali, final list: t5 23.6%, t6 34.8%): see the entry of that date.** The findings of the artifacts-and-Dragons list are in `FINDINGS-artifacts-and-dragons-list.md`,
 those of the cEDH list in `FINDINGS-old-list.md`.
 
+## 2026-12-31 (later): Sakashima the Impostor => Demonic Pact (JD's choice; list change only, not simulated)
+- **Why:** JD moves Sakashima to Noctis and adds the Pact.
+- **Job lost:** a creature that enters as a copy of the best one (a second Skyclave Apparition, a second Archon of Sun's Grace).
+- **Job gained:** three upkeeps of value (4 damage and 4 life, two cards from an opponent's hand, two cards), then Donate or Stiltzkin gives it to an opponent, who has only "You lose the game" left (2770-6676, 6331-6676). It removes one player. It is an enchantment (Enlightened Tutor, Replenish, constellation). A blink under Opalescence or Starfield of Nyx (Thassa, Restoration Angel, Ephemerate) or Otawara resets the modes.
+- **Risks:** it makes us lose at the fourth upkeep if it is still ours; Replenish and Resurgent Belief return it without asking; Teferi's Protection and phasing do not help; Donate and Stiltzkin are shared with Illusions of Grandeur.
+- **Counts:** creatures 17 => 16, enchantment cards 29 => 30 (minimum 24), draw 9 => 10, removal 8 => 9, discard 2 => 3, average nonland mana value unchanged, black pips 14 => 16, blue 29 => 27, cards with {B}{B} 3 => 4. Every recorded minimum holds with no number changed.
+- **Ownership:** Sakashima moves to Noctis with its printing; the Pact is `have` (fdn 602, nonfoil). 81 have, 4 borrow, 9 proxy. **Spellbook:** refetched; included 2 => 4, near-misses 46 => 45.
+- **Engine facts (after the verdict):** Demonic Pact is Unmodeled (no mode happens, the loss included); Sakashima is Partial. No sim.
+- **KB:** `cardgen find --name NAME --full` for both cards and the give-away and reset pieces; `cardgen census --deck tymna_esior` on the old and new lists (data 2026-12-27, roles rules-only; `?` role tags unreviewed).
+
 ## 2026-12-31: Concealed Courtyard => Sunlit Marsh (JD's choice; list change only, not simulated)
 
 - **Why:** a proxy gives way to a cheap real card.

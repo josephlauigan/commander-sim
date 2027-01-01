@@ -7,7 +7,7 @@
     "Tymna the Weaver",
     "Esior, Wardwing Familiar"
   ],
-  "request_sha256": "d3e30a375d2070aebcd1f50532e6164f985f57b4c2f7352d429f83d877ddda7f",
+  "request_sha256": "b76ab7d9761a04edc1d30d3229e90a0f3144c2e645324b9901efe6b1b7af18b2",
   "identity": "WUB",
   "included": [
     {
@@ -57,6 +57,58 @@
       "bracket": null,
       "legal": true,
       "popularity": 1638
+    },
+    {
+      "id": "2770-6676",
+      "cards": [
+        {
+          "name": "Demonic Pact",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Donate",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Target opponent loses the game at the beginning of their next upkeep"
+      ],
+      "requires": [],
+      "prerequisites": "The first three modes of Demonic Pact have been selected.",
+      "mana": "{2}{U}",
+      "bracket": null,
+      "legal": true,
+      "popularity": 1615
+    },
+    {
+      "id": "6331-6676",
+      "cards": [
+        {
+          "name": "Demonic Pact",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Stiltzkin, Moogle Merchant",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Target opponent loses the game at the beginning of their next upkeep"
+      ],
+      "requires": [],
+      "prerequisites": "The first three modes of Demonic Pact have been selected.",
+      "mana": "{2}",
+      "bracket": null,
+      "legal": true,
+      "popularity": 1073
     }
   ],
   "included_by_changing_commanders": [],
@@ -444,33 +496,6 @@
       ]
     },
     {
-      "id": "804-2781",
-      "cards": [
-        {
-          "name": "Sakashima the Impostor",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Felidar Guardian",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "You have enough mana to cast Sakashima the Impostor.",
-      "mana": "",
-      "bracket": null,
-      "legal": true,
-      "popularity": 3704,
-      "missing": [
-        "Felidar Guardian"
-      ]
-    },
-    {
       "id": "1917-4608",
       "cards": [
         {
@@ -614,35 +639,6 @@
       ]
     },
     {
-      "id": "2770-6676",
-      "cards": [
-        {
-          "name": "Demonic Pact",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Donate",
-          "zones": [
-            "H"
-          ]
-        }
-      ],
-      "results": [
-        "Target opponent loses the game at the beginning of their next upkeep"
-      ],
-      "requires": [],
-      "prerequisites": "The first three modes of Demonic Pact have been selected.",
-      "mana": "{2}{U}",
-      "bracket": null,
-      "legal": true,
-      "popularity": 1615,
-      "missing": [
-        "Demonic Pact"
-      ]
-    },
-    {
       "id": "1462-5299",
       "cards": [
         {
@@ -740,7 +736,7 @@
       ]
     },
     {
-      "id": "6331-6676",
+      "id": "6676-8418",
       "cards": [
         {
           "name": "Demonic Pact",
@@ -749,7 +745,7 @@
           ]
         },
         {
-          "name": "Stiltzkin, Moogle Merchant",
+          "name": "Puca's Mischief",
           "zones": [
             "B"
           ]
@@ -759,13 +755,13 @@
         "Target opponent loses the game at the beginning of their next upkeep"
       ],
       "requires": [],
-      "prerequisites": "The first three modes of Demonic Pact have been selected.",
-      "mana": "{2}",
+      "prerequisites": "An opponent controls a nonland permanent with an equal or lesser mana value than Demonic Pact. Two out of the first three modes of Demonic Pact have been selected.",
+      "mana": "",
       "bracket": null,
       "legal": true,
-      "popularity": 1073,
+      "popularity": 1011,
       "missing": [
-        "Demonic Pact"
+        "Puca's Mischief"
       ]
     },
     {
@@ -801,6 +797,93 @@
       "popularity": 985,
       "missing": [
         "Lethal Vapors"
+      ]
+    },
+    {
+      "id": "6676-8419",
+      "cards": [
+        {
+          "name": "Demonic Pact",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Shifting Grift",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Target opponent loses the game at the beginning of their next upkeep"
+      ],
+      "requires": [],
+      "prerequisites": "An opponent must control an enchantment. The first three modes of Demonic Pact have been selected.",
+      "mana": "{1}{U}{U}",
+      "bracket": null,
+      "legal": true,
+      "popularity": 967,
+      "missing": [
+        "Shifting Grift"
+      ]
+    },
+    {
+      "id": "6676-6922",
+      "cards": [
+        {
+          "name": "Demonic Pact",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Coveted Falcon",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Target opponent loses the game at the beginning of their next upkeep"
+      ],
+      "requires": [],
+      "prerequisites": "Your deck size is at least 2. The first three modes of Demonic Pact have been selected.",
+      "mana": "{1}{U}",
+      "bracket": null,
+      "legal": true,
+      "popularity": 903,
+      "missing": [
+        "Coveted Falcon"
+      ]
+    },
+    {
+      "id": "6676-8423",
+      "cards": [
+        {
+          "name": "Demonic Pact",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "The Trickster-God's Heist",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Target opponent loses the game at the beginning of their next upkeep"
+      ],
+      "requires": [],
+      "prerequisites": "The Trickster-God's Heist has one lore counter on it.\r\nAn opponent controls a permanent that shares a type with the one you intend to donate. The first three modes of Demonic Pact have been selected.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 836,
+      "missing": [
+        "The Trickster-God's Heist"
       ]
     },
     {
@@ -1090,6 +1173,93 @@
       ]
     },
     {
+      "id": "5169-6676",
+      "cards": [
+        {
+          "name": "Demonic Pact",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Daring Thief",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Target opponent loses the game at the beginning of their next upkeep"
+      ],
+      "requires": [],
+      "prerequisites": "You have a way to untap Daring Thief.\r\nAn opponent must control a permanent that shares a type with the one you wish to exchange. The first three modes of Demonic Pact have been selected.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 331,
+      "missing": [
+        "Daring Thief"
+      ]
+    },
+    {
+      "id": "6676-8396",
+      "cards": [
+        {
+          "name": "Demonic Pact",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Rules of Acquisition",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Target opponent loses the game at the beginning of their next upkeep"
+      ],
+      "requires": [],
+      "prerequisites": "There are at least three cards in your library. The first three modes of Demonic Pact have been selected.",
+      "mana": "{3}{U}{U}",
+      "bracket": null,
+      "legal": true,
+      "popularity": 205,
+      "missing": [
+        "Rules of Acquisition"
+      ]
+    },
+    {
+      "id": "6676-8420",
+      "cards": [
+        {
+          "name": "Demonic Pact",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Shifting Loyalties",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [
+        "Target opponent loses the game at the beginning of their next upkeep"
+      ],
+      "requires": [],
+      "prerequisites": "An opponent controls a permanent that shares a card type with the one you intend to donate. The first three modes of Demonic Pact have been selected.",
+      "mana": "{5}{U}",
+      "bracket": null,
+      "legal": true,
+      "popularity": 199,
+      "missing": [
+        "Shifting Loyalties"
+      ]
+    },
+    {
       "id": "1090-4875",
       "cards": [
         {
@@ -1114,39 +1284,6 @@
       "popularity": 142,
       "missing": [
         "Conspiracy"
-      ]
-    },
-    {
-      "id": "804-2084",
-      "cards": [
-        {
-          "name": "Mirror-Mad Phantasm",
-          "zones": [
-            "H",
-            "B",
-            "C",
-            "E",
-            "G"
-          ]
-        },
-        {
-          "name": "Sakashima the Impostor",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite self-mill"
-      ],
-      "requires": [],
-      "prerequisites": "Sakashima the Impostor is a copy of Mirror-Mad Phantasm.",
-      "mana": "{1}{U}",
-      "bracket": null,
-      "legal": true,
-      "popularity": 128,
-      "missing": [
-        "Mirror-Mad Phantasm"
       ]
     },
     {
@@ -1180,57 +1317,32 @@
       ]
     },
     {
-      "id": "205-804",
+      "id": "6676-7666",
       "cards": [
         {
-          "name": "Azor, the Lawbringer",
+          "name": "Demonic Pact",
           "zones": [
             "B"
           ]
         },
         {
-          "name": "Sakashima the Impostor",
+          "name": "Bilbo, Luckwearer // Burglar's Plot",
           "zones": [
             "H"
           ]
         }
       ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{4}{U}{U}{U}{U} each turn",
-      "bracket": null,
-      "legal": true,
-      "popularity": 120,
-      "missing": [
-        "Azor, the Lawbringer"
-      ]
-    },
-    {
-      "id": "804-1621",
-      "cards": [
-        {
-          "name": "Sakashima the Impostor",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Wispweaver Angel",
-          "zones": [
-            "B"
-          ]
-        }
+      "results": [
+        "Target opponent loses the game at the beginning of their next upkeep"
       ],
-      "results": [],
       "requires": [],
-      "prerequisites": "You have enough mana to cast Sakashima the Impostor.",
-      "mana": "",
+      "prerequisites": "An opponent controls an enchantment. The first three modes of Demonic Pact have been selected.",
+      "mana": "{4}{U}",
       "bracket": null,
       "legal": true,
-      "popularity": 114,
+      "popularity": 127,
       "missing": [
-        "Wispweaver Angel"
+        "Bilbo, Luckwearer // Burglar's Plot"
       ]
     },
     {
@@ -1260,41 +1372,6 @@
       "popularity": 69,
       "missing": [
         "Day of the Dragons"
-      ]
-    },
-    {
-      "id": "804-4428-7009",
-      "cards": [
-        {
-          "name": "The Legend of Kuruk // Avatar Kuruk",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Thassa, Deep-Dwelling",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Sakashima the Impostor",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [
-        "Infinite turns"
-      ],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{20} minus {1} for each creature and artifact you control each turn",
-      "bracket": null,
-      "legal": true,
-      "popularity": 67,
-      "missing": [
-        "The Legend of Kuruk // Avatar Kuruk"
       ]
     },
     {
@@ -1357,72 +1434,6 @@
       "popularity": 64,
       "missing": [
         "Skybind"
-      ]
-    },
-    {
-      "id": "157-804-5299",
-      "cards": [
-        {
-          "name": "Sakashima the Impostor",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Opalescence",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Detention Sphere",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "",
-      "mana": "{2}{U}{U}",
-      "bracket": null,
-      "legal": true,
-      "popularity": 47,
-      "missing": [
-        "Detention Sphere"
-      ]
-    },
-    {
-      "id": "157-804-4608",
-      "cards": [
-        {
-          "name": "Sakashima the Impostor",
-          "zones": [
-            "H"
-          ]
-        },
-        {
-          "name": "Starfield of Nyx",
-          "zones": [
-            "B"
-          ]
-        },
-        {
-          "name": "Detention Sphere",
-          "zones": [
-            "B"
-          ]
-        }
-      ],
-      "results": [],
-      "requires": [],
-      "prerequisites": "You control at least three additional enchantments.",
-      "mana": "{2}{U}{U}",
-      "bracket": null,
-      "legal": true,
-      "popularity": 16,
-      "missing": [
-        "Detention Sphere"
       ]
     }
   ]

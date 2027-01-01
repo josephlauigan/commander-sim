@@ -1,12 +1,12 @@
 {
   "source": "Commander Spellbook (https://commanderspellbook.com), find-my-combos API (https://backend.commanderspellbook.com/find-my-combos)",
   "credit": "Combo data by Commander Spellbook, https://commanderspellbook.com. Commander Spellbook is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy.",
-  "fetched": "2026-12-31",
+  "fetched": "2027-01-01",
   "deck": "noctis",
   "commanders": [
     "Noctis, Prince of Lucis"
   ],
-  "request_sha256": "afc0400bba86575c2c939536195923c145489fedca5ae08457faa71f47c139da",
+  "request_sha256": "d32a172c493d65d2cc552b34bdffc320518953e80f08c83bc5d0be163ae8d364",
   "identity": "WUB",
   "included": [],
   "included_by_changing_commanders": [],
@@ -37,7 +37,7 @@
       "mana": "",
       "bracket": null,
       "legal": true,
-      "popularity": 389608,
+      "popularity": 390149,
       "missing": [
         "Hullbreaker Horror"
       ]
@@ -68,7 +68,7 @@
       "mana": "",
       "bracket": null,
       "legal": true,
-      "popularity": 64855,
+      "popularity": 64928,
       "missing": [
         "Exquisite Blood"
       ]
@@ -99,7 +99,7 @@
       "mana": "",
       "bracket": null,
       "legal": true,
-      "popularity": 52953,
+      "popularity": 53015,
       "missing": [
         "Bloodthirsty Conqueror"
       ]
@@ -128,7 +128,7 @@
       "mana": "{1}",
       "bracket": null,
       "legal": true,
-      "popularity": 39492,
+      "popularity": 39532,
       "missing": [
         "Tidespout Tyrant"
       ]
@@ -157,7 +157,7 @@
       "mana": "{4}{U}{U}",
       "bracket": null,
       "legal": true,
-      "popularity": 25839,
+      "popularity": 25890,
       "missing": [
         "Bruvac the Grandiloquent"
       ]
@@ -184,7 +184,7 @@
       "mana": "",
       "bracket": null,
       "legal": true,
-      "popularity": 23638,
+      "popularity": 23674,
       "missing": [
         "Karn, the Great Creator"
       ]
@@ -213,7 +213,7 @@
       "mana": "{6}{U}{U}{U}{U}",
       "bracket": null,
       "legal": true,
-      "popularity": 20691,
+      "popularity": 20731,
       "missing": [
         "Riverchurn Monument"
       ]
@@ -242,7 +242,7 @@
       "mana": "{4}{U}{U}",
       "bracket": null,
       "legal": true,
-      "popularity": 14298,
+      "popularity": 14332,
       "missing": [
         "Fraying Sanity"
       ]
@@ -269,7 +269,7 @@
       "mana": "",
       "bracket": null,
       "legal": true,
-      "popularity": 12144,
+      "popularity": 12150,
       "missing": [
         "Tidespout Tyrant"
       ]
@@ -296,7 +296,7 @@
       "mana": "",
       "bracket": null,
       "legal": true,
-      "popularity": 10763,
+      "popularity": 10768,
       "missing": [
         "Felidar Guardian"
       ]
@@ -333,7 +333,7 @@
       "mana": "{2}{W}",
       "bracket": null,
       "legal": true,
-      "popularity": 8860,
+      "popularity": 8919,
       "missing": [
         "Gleaming Splendor"
       ]
@@ -360,7 +360,7 @@
       "mana": "",
       "bracket": null,
       "legal": true,
-      "popularity": 8829,
+      "popularity": 8839,
       "missing": [
         "Stasis"
       ]
@@ -389,7 +389,7 @@
       "mana": "{1}{U}",
       "bracket": null,
       "legal": true,
-      "popularity": 8478,
+      "popularity": 8474,
       "missing": [
         "Dramatic Reversal"
       ]
@@ -416,7 +416,7 @@
       "mana": "{3}{U/P}",
       "bracket": null,
       "legal": true,
-      "popularity": 7946,
+      "popularity": 7960,
       "missing": [
         "Sharuum the Hegemon"
       ]
@@ -455,7 +455,7 @@
       "mana": "",
       "bracket": null,
       "legal": true,
-      "popularity": 7359,
+      "popularity": 7367,
       "missing": [
         "Sword of the Meek"
       ]
@@ -484,7 +484,7 @@
       "mana": "{10} each turn",
       "bracket": null,
       "legal": true,
-      "popularity": 7174,
+      "popularity": 7185,
       "missing": [
         "Mindslaver"
       ]
@@ -519,7 +519,7 @@
       "mana": "{7} each turn",
       "bracket": null,
       "legal": true,
-      "popularity": 5564,
+      "popularity": 5569,
       "missing": [
         "Time Sieve"
       ]
@@ -546,7 +546,7 @@
       "mana": "{3}",
       "bracket": null,
       "legal": true,
-      "popularity": 5517,
+      "popularity": 5528,
       "missing": [
         "Sharuum the Hegemon"
       ]
@@ -583,7 +583,7 @@
       "mana": "",
       "bracket": null,
       "legal": true,
-      "popularity": 5227,
+      "popularity": 5233,
       "missing": [
         "Drafna, Founder of Lat-Nam"
       ]
@@ -621,9 +621,36 @@
       "mana": "{3}{U}",
       "bracket": null,
       "legal": true,
-      "popularity": 4026,
+      "popularity": 4038,
       "missing": [
         "Faerie Mastermind"
+      ]
+    },
+    {
+      "id": "804-2781",
+      "cards": [
+        {
+          "name": "Sakashima the Impostor",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Felidar Guardian",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "You have enough mana to cast Sakashima the Impostor.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 3704,
+      "missing": [
+        "Felidar Guardian"
       ]
     },
     {
@@ -648,7 +675,7 @@
       "mana": "",
       "bracket": null,
       "legal": true,
-      "popularity": 1194,
+      "popularity": 1199,
       "missing": [
         "March of the Machines"
       ]
@@ -776,7 +803,7 @@
       "mana": "{4}",
       "bracket": null,
       "legal": true,
-      "popularity": 816,
+      "popularity": 818,
       "missing": [
         "Spawnsire of Ulamog"
       ]
@@ -803,7 +830,7 @@
       "mana": "{1}{U}",
       "bracket": null,
       "legal": true,
-      "popularity": 779,
+      "popularity": 778,
       "missing": [
         "Hurkyl's Recall"
       ]
@@ -830,7 +857,7 @@
       "mana": "",
       "bracket": null,
       "legal": true,
-      "popularity": 752,
+      "popularity": 755,
       "missing": [
         "Ancestral Statue"
       ]
@@ -865,7 +892,7 @@
       "mana": "{1}{U}",
       "bracket": null,
       "legal": true,
-      "popularity": 550,
+      "popularity": 551,
       "missing": [
         "Deadeye Navigator"
       ]
@@ -892,7 +919,7 @@
       "mana": "",
       "bracket": null,
       "legal": true,
-      "popularity": 477,
+      "popularity": 476,
       "missing": [
         "Null Rod"
       ]
@@ -954,7 +981,7 @@
       "mana": "{5}",
       "bracket": null,
       "legal": true,
-      "popularity": 362,
+      "popularity": 363,
       "missing": [
         "Consulate Crackdown"
       ]
@@ -981,7 +1008,7 @@
       "mana": "",
       "bracket": null,
       "legal": true,
-      "popularity": 340,
+      "popularity": 341,
       "missing": [
         "Stony Silence"
       ]
@@ -1014,7 +1041,7 @@
       "mana": "{2}",
       "bracket": null,
       "legal": true,
-      "popularity": 252,
+      "popularity": 251,
       "missing": [
         "Kill Switch"
       ]
@@ -1134,7 +1161,7 @@
       "mana": "{1}{U}",
       "bracket": null,
       "legal": true,
-      "popularity": 151,
+      "popularity": 152,
       "missing": [
         "Deadeye Navigator"
       ]
@@ -1164,6 +1191,93 @@
       "popularity": 150,
       "missing": [
         "Clarion Conqueror"
+      ]
+    },
+    {
+      "id": "804-2084",
+      "cards": [
+        {
+          "name": "Mirror-Mad Phantasm",
+          "zones": [
+            "H",
+            "B",
+            "C",
+            "E",
+            "G"
+          ]
+        },
+        {
+          "name": "Sakashima the Impostor",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite self-mill"
+      ],
+      "requires": [],
+      "prerequisites": "Sakashima the Impostor is a copy of Mirror-Mad Phantasm.",
+      "mana": "{1}{U}",
+      "bracket": null,
+      "legal": true,
+      "popularity": 128,
+      "missing": [
+        "Mirror-Mad Phantasm"
+      ]
+    },
+    {
+      "id": "205-804",
+      "cards": [
+        {
+          "name": "Azor, the Lawbringer",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Sakashima the Impostor",
+          "zones": [
+            "H"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{4}{U}{U}{U}{U} each turn",
+      "bracket": null,
+      "legal": true,
+      "popularity": 120,
+      "missing": [
+        "Azor, the Lawbringer"
+      ]
+    },
+    {
+      "id": "804-1621",
+      "cards": [
+        {
+          "name": "Sakashima the Impostor",
+          "zones": [
+            "H"
+          ]
+        },
+        {
+          "name": "Wispweaver Angel",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [],
+      "requires": [],
+      "prerequisites": "You have enough mana to cast Sakashima the Impostor.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 114,
+      "missing": [
+        "Wispweaver Angel"
       ]
     },
     {
@@ -1249,6 +1363,41 @@
       "popularity": 57,
       "missing": [
         "Energy Arc"
+      ]
+    },
+    {
+      "id": "804-933-7009",
+      "cards": [
+        {
+          "name": "The Legend of Kuruk // Avatar Kuruk",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Conjurer's Closet",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Sakashima the Impostor",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite turns"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "{20} minus {1} for each creature and artifact you control each turn",
+      "bracket": null,
+      "legal": true,
+      "popularity": 45,
+      "missing": [
+        "The Legend of Kuruk // Avatar Kuruk"
       ]
     },
     {
