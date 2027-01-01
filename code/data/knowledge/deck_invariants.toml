@@ -397,7 +397,7 @@ source = "guide: What Captain Sisay finds; floor confirmed by JD 2026-12-26"
 [[deck.captain_sisay.invariant]]
 name = "Creature tutors"
 count = "cards"
-cards = ["Worldly Tutor", "Natural Order", "Eladamri's Call", "Chord of Calling", "Finale of Devastation", "Birthing Pod"]
+cards = ["Worldly Tutor", "Natural Order", "Eladamri's Call", "Finale of Devastation", "Birthing Pod"]
 min = 5
 why = "They find the creatures that Captain Sisay cannot, Craterhoof Behemoth first."
 source = "guide: What to tutor for; floor confirmed by JD 2026-12-26"

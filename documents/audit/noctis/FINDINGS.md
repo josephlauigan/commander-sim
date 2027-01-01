@@ -7,6 +7,16 @@ work. Updated after every run. Newest evidence first; numbers are look-ahead, lo
 tiers (t3, t4: `data/my_decks.toml`) unless noted. The guide is `decklists/JD/noctis_artifact_recursion.md` (`emet_selch_spells.md` until 2026-12-17); the
 plan file is `data/plans/noctis.toml` (`emet_selch.toml` until 2026-12-17).
 
+## 2026-12-31: Corpse Dance => Sakashima the Impostor (JD's choice; list change only, not simulated)
+- **Why:** JD moves Corpse Dance to Lurrus and Sakashima here.
+- **Job lost:** an instant, repeatable return of the top creature card, with haste (Gearhulk, Myr Battlesphere, Solemn and Strix work on entering). Dread Return is the only reanimation left.
+- **Job gained:** one more copy of the best creature on the battlefield (Pactdoll Terror, Myr Battlesphere, Noxious Gearhulk, Urza); the legend rule does not set it against the original, and with Gandalf the White its copied enters trigger happens twice. Conjurer's Closet chooses a new copy each end step.
+- **Limits:** nothing to copy leaves a 3/1; Noctis cannot recast it (not an artifact card in the graveyard; Phyrexian Metamorph is the recastable copy).
+- **Counts:** recast routes 6 => 5, reanimation 2 => 1 (23% => 12% to see one in 12 cards), copy 3 => 4, creatures 27 => 28, instants 11 => 10, average nonland mana value 3.05 => 3.06, Game Changers 3. Every recorded minimum holds with no number changed.
+- **Ownership:** both cards are `have` and move with their printings (Sakashima sld 1232, from Tymna/Esior). 81 have, 3 borrow, no proxies. **Spellbook:** refetched; 0 included, near-misses 52 => 57 (the five new ones use Sakashima and a card the deck does not play).
+- **Engine facts (after the verdict):** Sakashima is Partial (body only: the copy is not modeled); Corpse Dance is Unmodeled. No sim.
+- **KB:** `cardgen find --name NAME --full` for both cards and Gandalf the White; `cardgen census --deck noctis` on the old and new lists (data 2026-12-27, roles rules-only; `?` role tags unreviewed).
+
 ## 2026-12-30 (later): Forbidden Alchemy => Karn, Living Legacy (JD's choice, from JD's leftover cards; list change only, not simulated)
 - **Job lost:** an instant that keeps one card and puts three in the graveyard, with a late flashback. **Job gained:** an artifact entering each turn (a Pactdoll Terror drain, fodder for the Foundry and Sai, blue mana with Urza) that also makes mana for artifact spells and abilities, but not for Noctis. A package change, not slot for slot (mana value 3 => 4).
 - **Considered:** Volrath the Fallen. JD decided against it, and kept Ornithopter.

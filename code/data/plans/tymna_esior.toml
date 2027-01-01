@@ -145,6 +145,7 @@ enchantments = ["Attunement", "Cemetery Tampering", "Court of Grace", "Dance of 
 # 2026-12-27 (list change, not simulated): Solitude left the list, `pieces` and the midrange prio row; Hullbreaker Horror is in no set.
 # 2026-12-30 (list change, not simulated): Hullbreaker Horror and Elspeth Tirel left the list (they were in no set); Thassa, Deep-Dwelling and Overlord of the Mistmoors are in no set.
 # 2026-12-30 (later; list change, not simulated): The Eldest Reborn and Shark Typhoon left the list and every set here; Geist of Saint Thalia, Orim's Chant and Tolaria West are in no set.
+# 2026-12-31 (list change, not simulated): Sakashima the Impostor left the list (it was in no set); Demonic Pact, which came in for it, is in no set (the engine does not model it).
 pieces = ["Restoration Angel", "Skyclave Apparition",
     "Elspeth Conquers Death", "The Cruelty of Gix",
     "Tymaret Calls the Dead", "The Restoration of Eiganjo // Architect of Restoration", "Court of Grace",

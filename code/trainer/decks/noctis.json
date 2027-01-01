@@ -362,6 +362,25 @@
       "without": "Noctis is much easier to remove for good."
     },
     {
+      "name": "Sakashima the Impostor",
+      "qty": 1,
+      "cost": "{2}{U}{U}",
+      "mv": 4,
+      "type": "Legendary Creature — Human Rogue",
+      "text": "You may have Sakashima the Impostor enter as a copy of any creature on the battlefield, except its name is Sakashima the Impostor, it's legendary in addition to its other types, and it has \"{2}{U}{U}: Return Sakashima the Impostor to its owner's hand at the beginning of the next end step.\"",
+      "job": "drain",
+      "also": [],
+      "quiz": true,
+      "role": "A second copy of the best creature, such as Pactdoll Terror, Myr Battlesphere, Noxious Gearhulk or Urza.",
+      "partners": [
+        "Pactdoll Terror",
+        "Myr Battlesphere",
+        "Noxious Gearhulk"
+      ],
+      "bad": "With no creature worth copying it is a 3/1, and Noctis cannot recast it from the graveyard.",
+      "without": "One fewer copy of your drain engine or your best enters trigger."
+    },
+    {
       "name": "Susurian Voidborn",
       "qty": 1,
       "cost": "{2}{B}",
@@ -1706,7 +1725,7 @@
         "Gandalf the White",
         "Urza, Lord High Artificer"
       ],
-      "bad": "Seven mana. Dread Return and Corpse Dance can put it back for less, but Tezzeret needs seven loyalty to tutor it.",
+      "bad": "Seven mana. Dread Return can put it back for less, but Tezzeret needs seven loyalty to tutor it.",
       "without": "One fewer artifact token burst for drain, Urza mana and Tezzeret attacks."
     },
     {
@@ -1726,25 +1745,6 @@
       ],
       "bad": "It costs 3 life and needs white.",
       "without": "You lose the cleanest answer to Rest in Peace and Null Rod."
-    },
-    {
-      "name": "Corpse Dance",
-      "qty": 1,
-      "cost": "{2}{B}",
-      "mv": 3,
-      "type": "Instant",
-      "text": "Buyback {2} (You may pay an additional {2} as you cast this spell. If you do, put this card into your hand as it resolves.)\nReturn the top creature card of your graveyard to the battlefield. That creature gains haste until end of turn. Exile it at the beginning of the next end step.",
-      "job": "recast",
-      "also": [],
-      "quiz": true,
-      "role": "Returns the top creature card of your graveyard with haste at instant speed, and buyback lets it repeat.",
-      "partners": [
-        "Noxious Gearhulk",
-        "Myr Battlesphere",
-        "Thopter Foundry"
-      ],
-      "bad": "Only the top creature card returns, and it is exiled at the end step unless you sacrifice it first.",
-      "without": "You lose the way to return a creature of any mana value."
     },
     {
       "name": "Gix, Yawgmoth Praetor",

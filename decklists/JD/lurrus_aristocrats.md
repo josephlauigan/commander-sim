@@ -20,7 +20,7 @@ A Bracket 5 sacrifice deck: cheap bodies and free outlets feed a wall of death a
 > - **Wins:** an infinite drain loop (see "Bracket and Rule 0"), Gray Merchant for devotion, Bolas's Citadel sacrificing ten nonland
 >   permanents, or combat with the fliers and Grave Titan.
 > - ⚠️ **Weak to:**
->   - graveyard exile (Rest in Peace, Bojuka Bog, Dauthi Voidwalker): Lurrus, Gravecrawler, Reanimate, Animate Dead and Takenuma need the graveyard (Nim Deathmantle returns a creature the moment it dies, with {4} open and no exile in response to its trigger);
+>   - graveyard exile (Rest in Peace, Bojuka Bog, Dauthi Voidwalker): Lurrus, Gravecrawler, Reanimate, Animate Dead, Corpse Dance and Takenuma need the graveyard (Nim Deathmantle returns a creature the moment it dies, with {4} open and no exile in response to its trigger);
 >   - a sweeper before the engine is set (Bastion of Remembrance and the Altars keep something behind);
 >   - life-loss pressure while the deck pays life (Necropotence, Bolas's Citadel, the tutors, Dark Confidant, Warren Soultrader);
 >   - removal on Lurrus (a 3/2; {2} more each recast) and on Mikaeus (six mana, and no command zone to return to: bring him back with Reanimate, Animate Dead or Nim Deathmantle);
@@ -56,7 +56,7 @@ A Bracket 5 sacrifice deck: cheap bodies and free outlets feed a wall of death a
 
 ### The packages
 
-- **Bodies and tokens (14):** Bitterblossom, Bitterbloom Bearer, Jadar, Gravecrawler, Putrid Goblin ({1}{B} 2/2 Zombie, persist), Plague Belcher ({2}{B} 5/4 menace Zombie; on entering it puts two -1/-1 counters on a creature of ours), Pawn of Ulamog (Spawn on a nontoken creature's death), Priest of Gix ({B}{B}{B} on entering), Grim Servant, Mirkwood Bats, Dark Confidant, Hypnotic Specter (a 2/2 flier; each opponent it damages discards a card at random), Orcish Bowmasters (flash; 1 damage and an Orc Army on entering and on each extra card an opponent draws), Grave Titan ({4}{B}{B} 6/6 deathtouch; two 2/2 Zombies on entering and on each attack).
+- **Bodies and tokens (13):** Bitterblossom, Bitterbloom Bearer, Jadar, Gravecrawler, Putrid Goblin ({1}{B} 2/2 Zombie, persist), Plague Belcher ({2}{B} 5/4 menace Zombie; on entering it puts two -1/-1 counters on a creature of ours), Pawn of Ulamog (Spawn on a nontoken creature's death), Priest of Gix ({B}{B}{B} on entering), Grim Servant, Mirkwood Bats, Dark Confidant, Orcish Bowmasters (flash; 1 damage and an Orc Army on entering and on each extra card an opponent draws), Grave Titan ({4}{B}{B} 6/6 deathtouch; two 2/2 Zombies on entering and on each attack).
   - **Bitterblossom** and **Bitterbloom Bearer** make a 1/1 flier each upkeep for 1 life; with Mirkwood Bats each token drains.
   - **Gravecrawler** can be cast from the graveyard while another Zombie is out. Skullclamp (+1/-1) kills a toughness-1 body on equip and draws two, but only while its toughness before the Clamp is 1: with Mikaeus out (+1/+1) or a +1/+1 counter on it, Gravecrawler survives the equip and needs an outlet.
   - **Jadar** makes a 2/2 decayed Zombie at our end step when we have none.
@@ -81,6 +81,7 @@ A Bracket 5 sacrifice deck: cheap bodies and free outlets feed a wall of death a
 - **Loop and finishers (5):** Putrid Goblin and Plague Belcher (Mikaeus loops), K'rrik (pay 2 life for each {B} of a cost; grows with black spells), Tombstone Stairwell, Sorin, Imperious Bloodlord (Vampire sacrifice: 3 damage; our Vampires are Viscera Seer, Pawn of Ulamog, Blood Artist, Vito, Bloodthirsty Conqueror and Bloodletter of Aclazotz).
 - **Reanimation (2):** Reanimate ({B}, any graveyard; lose life equal to the mana value) and Animate Dead ({1}{B} Aura, any graveyard; -1/-0; Lurrus recasts it). Best on Mikaeus, Grave Titan, Gray Merchant, Tergrid or the best creature in an opponent's graveyard.
 - **The Masamune (1):** {3} Equipment, equip {2}. The equipped creature's own triggers from a creature dying happen twice: Pitiless Plunderer makes two Treasures, Blood Artist and Zulaport Cutthroat drain 2, Pawn of Ulamog makes two Spawn, Syr Konrad deals 2. It does nothing for Grave Pact, which is no creature.
+- **Instant recursion (1):** Corpse Dance ({2}{B}, buyback {2}): the top creature card of our graveyard returns with haste and is exiled at the next end step; with buyback the spell returns to hand. Only the top creature card counts, so the one you want has to go there last. Good targets: Gray Merchant (drains again), Grave Titan (two more Zombies), Grim Servant (searches again) and Priest of Gix (Loop 11). Sacrifice the creature before the exile, or it is gone. Lurrus cannot recast Corpse Dance: it is not a permanent.
 - **Repeatable recursion (1):** Nim Deathmantle ({2} Equipment; whenever a nontoken creature of yours dies, pay {4} to return it and attach Deathmantle; Equip {4}). It covers Yawgmoth, Priest of Gix and the other Humans that Mikaeus's undying never returns, works at instant speed, and is the third piece of Loops 3, 9 and 10.
 - **Protection (none as a card):** Nim Deathmantle ({4}) returns a Human engine piece at instant speed and Mikaeus's undying covers the non-Humans; nothing protects a Human when {4} is not open. Deathmantle also returns Mikaeus and Lurrus after they die (leave Lurrus in the graveyard).
 
@@ -116,8 +117,9 @@ Most likely to resolve first. A free outlet here is Viscera Seer, Carrion Feeder
 4. **Gravecrawler, Phyrexian Altar, another Zombie and a payoff** (Loop 2): no Mikaeus needed, but sorcery speed.
 5. **Exquisite Blood or Bloodthirsty Conqueror with Vito, Marauding Blight-Priest or Sanguine Bond** (Loop 4): graveyard hate does not stop it, but it is expensive and needs a life gain or loss to start.
 6. **Nim Deathmantle and Ashnod's Altar with Marionette Apprentice, Orcish Bowmasters, Grave Titan or Priest of Gix** (Loops 3 and 10): the Apprentice and the Bowmasters win alone, the other two need a payoff.
-7. **Yawgmoth, Mikaeus and two non-Human bodies** (Loop 1): it costs life, and the library can run out first.
-8. **Gravecrawler, Phyrexian Altar, Pitiless Plunderer, another Zombie and a payoff** (Loop 5): the most pieces.
+7. **Corpse Dance, Priest of Gix, Ashnod's Altar and a payoff** (Loop 11): at instant speed, with {4}{B} to start; graveyard hate stops it.
+8. **Yawgmoth, Mikaeus and two non-Human bodies** (Loop 1): it costs life, and the library can run out first.
+9. **Gravecrawler, Phyrexian Altar, Pitiless Plunderer, another Zombie and a payoff** (Loop 5): the most pieces.
 
 ### Mulligans
 
@@ -131,6 +133,7 @@ Most likely to resolve first. A free outlet here is Viscera Seer, Carrion Feeder
 - **With Mikaeus out or castable:** Putrid Goblin or Plague Belcher when a free outlet and a payoff are out (Loops 7 and 8), the free outlet or the payoff when the other two are, Yawgmoth when two non-Human bodies are out (Loop 1).
 - **Gray Merchant** when devotion is high, Skullclamp or Pawn of Ulamog when the board is empty, **Bolas's Citadel** with the life to spend.
 - **Nim Deathmantle** when Ashnod's Altar and Marionette Apprentice, Orcish Bowmasters, Priest of Gix or Grave Titan are out or in hand (Loops 3 and 10), or to keep Yawgmoth and Gray Merchant coming back.
+- **Corpse Dance** when Ashnod's Altar and a death payoff are out and Priest of Gix is on the battlefield or the top creature card of our graveyard (Loop 11).
 - **Vampiric Tutor and Imperial Seal** put the card on top: take it next turn with Dark Confidant, or play it from the top with Bolas's Citadel.
 - **Demonic Tutor, Diabolic Intent and Diabolic Tutor** for the missing piece of a loop (the outlet, the payoff or Pawn of Ulamog); Diabolic Intent needs a creature to sacrifice (a Gravecrawler, Spawn or token), so it is a turn-2 play only with a body out.
 
@@ -138,7 +141,7 @@ Most likely to resolve first. A free outlet here is Viscera Seer, Carrion Feeder
 
 - **Respond with outlets:** sacrifice a body in response to a removal spell (the free outlets need no mana); a body with undying returns once while Mikaeus is out.
 - **Sweepers:** Lurrus from the command zone recasts a piece the turn he returns; Bastion of Remembrance, Nim Deathmantle (if {4} is open) and the Altars rebuild.
-- **Graveyard hate:** Lurrus, Gravecrawler, Reanimate and Animate Dead stop; go for the life-gain loop (Loop 4). Takenuma and Volrath's Stronghold are graveyard lands.
+- **Graveyard hate:** Lurrus, Gravecrawler, Reanimate, Animate Dead and Corpse Dance stop; go for the life-gain loop (Loop 4). Takenuma and Volrath's Stronghold are graveyard lands.
 - **Removal:** Infernal Grasp and Bitter Triumph for the creature that stops a loop; Ritual of the Machine takes it instead, for a creature that was dying anyway.
 
 ### Interaction
@@ -160,6 +163,7 @@ Most likely to resolve first. A free outlet here is Viscera Seer, Carrion Feeder
 9. Plague Belcher's enters trigger on a toughness-2 body we need: it must target a creature of ours.
 10. Spending Lurrus's one cast on a rock when an outlet or a payoff is in the graveyard.
 11. Using Liliana of the Veil's +1 with a hand we need: we discard too.
+12. Casting Corpse Dance with the wrong creature card on top of the graveyard, or leaving the returned creature on the battlefield until it is exiled: sacrifice it first.
 
 ---
 
@@ -191,6 +195,7 @@ Bracket 5 (Unlimited) under Wizards' 2026-12-14 Brackets update: Bracket 4 stops
   - **Loop 8: Mikaeus, Plague Belcher and a free outlet.** Sacrifice Belcher with no +1/+1 counter: undying returns it with one, and its enters trigger puts two -1/-1 counters on itself; a +1/+1 and a -1/-1 counter cancel, so it is left with one -1/-1 counter and no +1/+1 counter, a 5/4 under Mikaeus, ready for the next pass. Each pass is one death and one enters trigger: it needs a death payoff to win (its own drain counts other Zombies only), or Phyrexian Altar for unbounded {B} or Carrion Feeder for unbounded +1/+1 counters. Commander Spellbook variants 243-628-4050 (Phyrexian Altar) and 243-628-2438 (Carrion Feeder). With Putrid Goblin also out, the Goblin's loop drains through Belcher with no other payoff.
   - **Loop 9: Nim Deathmantle, Ashnod's Altar and a creature with persist or undying.** Sacrifice it to the Altar for {C}{C}; persist or undying returns it with a counter; sacrifice it again for {C}{C}; now nothing returns it, so Deathmantle's trigger does, for the {4} the two sacrifices made, with no counter on it. Each pass is two deaths and nets no mana, so it needs a death payoff. Putrid Goblin does it without Mikaeus; with Mikaeus out any nontoken non-Human does. Commander Spellbook variant 2034-5003 (any creature with persist or undying). Opponents stop it with artifact removal or by exiling the creature in response to the trigger.
   - **Loop 10: Nim Deathmantle, Ashnod's Altar and Grave Titan, Orcish Bowmasters or Marionette Apprentice.** Sacrifice Grave Titan and its two Zombies for six mana and pay {4} to return the Titan with two more Zombies: each pass nets {C}{C} and is three deaths, so any death payoff wins. Sacrifice Bowmasters and the Army for four mana, which pays the {4}: each pass is 1 damage to any target and two deaths, so it wins alone. Commander Spellbook variants 2034-3968-5003 (Grave Titan) and 2034-3862-5003 (Bowmasters). Sacrifice Marionette Apprentice's Servo and then the Apprentice for {C}{C}{C}{C}, which pays the {4} that returns it with a new Servo: each pass breaks even and each opponent loses 1, so it also wins alone (Commander Spellbook variant 2034-5003-6199).
+  - **Loop 11: Corpse Dance, Priest of Gix and Ashnod's Altar.** With Priest of Gix the top creature card of the graveyard, cast Corpse Dance with buyback ({4}{B} in all): Priest returns and adds {B}{B}{B}, sacrifice it to the Altar for {C}{C}, and Corpse Dance is back in hand with Priest the top creature card again. Each pass makes 5 and spends 5, so it nets no mana, and is one death and one enters trigger: it needs a death payoff to win (Blood Artist, Zulaport Cutthroat, Marionette Apprentice, Bastion of Remembrance, or Syr Konrad, who deals 2 a pass: the death, and Priest leaving the graveyard). With Jet Medallion Corpse Dance costs {3}{B}, and with Pitiless Plunderer or Pawn of Ulamog each death leaves one more mana: any of the three makes each pass net one. With Phyrexian Altar in place of Ashnod's Altar a pass makes only 4, one short, so it also needs one of those three. It works at instant speed; the first pass takes its {4}{B} from elsewhere. Opponents stop it with graveyard exile, a counterspell or artifact removal. Commander Spellbook variant 313-586-2034 (Corpse Dance, Priest of Gix, Ashnod's Altar).
   - **More loops with the same pieces:**
     - Gravecrawler, Pitiless Plunderer, another Zombie and Viscera Seer or Carrion Feeder (Feeder is itself the Zombie): the Treasure pays for the recast. It needs a death payoff to win.
     - Nim Deathmantle, Ashnod's Altar and Pawn of Ulamog: Pawn and the Spawn it leaves make {C}{C} each, which pays the {4} that returns Pawn. It breaks even, so it needs a death payoff.
@@ -211,9 +216,9 @@ Bracket 5 (Unlimited) under Wizards' 2026-12-14 Brackets update: Bracket 4 stops
 
 **Sorceries (8).** Demonic Tutor, Diabolic Intent, Diabolic Tutor, Feed the Swarm, Imperial Seal, Profane Tutor, Reanimate, Ritual of the Machine
 
-**Instants (5).** Ad Nauseam, Bitter Triumph, Dark Ritual, Infernal Grasp, Vampiric Tutor
+**Instants (6).** Ad Nauseam, Bitter Triumph, Corpse Dance, Dark Ritual, Infernal Grasp, Vampiric Tutor
 
-**Creatures (32).** Bitterbloom Bearer, Blood Artist, Bloodletter of Aclazotz, Bloodthirsty Conqueror, Carrion Feeder, Crypt Ghast, Dark Confidant, Grave Titan, Gravecrawler, Gray Merchant of Asphodel, Grim Servant, Hypnotic Specter, Jadar Ghoulcaller of Nephalia, K'rrik Son of Yawgmoth, Marauding Blight-Priest, Marionette Apprentice, Mikaeus the Unhallowed, Mirkwood Bats, Orcish Bowmasters, Pawn of Ulamog, Pitiless Plunderer, Plague Belcher, Priest of Gix, Putrid Goblin, Sheoldred the Apocalypse, Syr Konrad the Grim, Tergrid God of Fright // Tergrid's Lantern, Viscera Seer, Vito Thorn of the Dusk Rose, Warren Soultrader, Yawgmoth Thran Physician, Zulaport Cutthroat
+**Creatures (31).** Bitterbloom Bearer, Blood Artist, Bloodletter of Aclazotz, Bloodthirsty Conqueror, Carrion Feeder, Crypt Ghast, Dark Confidant, Grave Titan, Gravecrawler, Gray Merchant of Asphodel, Grim Servant, Jadar Ghoulcaller of Nephalia, K'rrik Son of Yawgmoth, Marauding Blight-Priest, Marionette Apprentice, Mikaeus the Unhallowed, Mirkwood Bats, Orcish Bowmasters, Pawn of Ulamog, Pitiless Plunderer, Plague Belcher, Priest of Gix, Putrid Goblin, Sheoldred the Apocalypse, Syr Konrad the Grim, Tergrid God of Fright // Tergrid's Lantern, Viscera Seer, Vito Thorn of the Dusk Rose, Warren Soultrader, Yawgmoth Thran Physician, Zulaport Cutthroat
 
 **Enchantments (8).** Animate Dead, Bastion of Remembrance, Bitterblossom, Exquisite Blood, Grave Pact, Necropotence, Sanguine Bond, Tombstone Stairwell
 
@@ -236,6 +241,7 @@ Bracket 5 (Unlimited) under Wizards' 2026-12-14 Brackets update: Bracket 4 stops
 1 Cabal Coffers
 1 Carrion Feeder
 1 Chrome Mox
+1 Corpse Dance
 1 Crypt Ghast
 1 Dark Confidant
 1 Dark Ritual
@@ -251,7 +257,6 @@ Bracket 5 (Unlimited) under Wizards' 2026-12-14 Brackets update: Bracket 4 stops
 1 Gravecrawler
 1 Gray Merchant of Asphodel
 1 Grim Servant
-1 Hypnotic Specter
 1 Imperial Seal
 1 Infernal Grasp
 1 Jadar, Ghoulcaller of Nephalia

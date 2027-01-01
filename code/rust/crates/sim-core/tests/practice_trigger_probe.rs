@@ -1058,6 +1058,10 @@ const UNPROBED: &[(&str, &str)] = &[
         "found 2026-12-20 (JD put it in the Captain Sisay list): Approximate: the {2}, {T} chosen-type mana ability did not fire in the driven moments; cause not investigated, proposed, not accepted (open for JD).",
     ),
     (
+        "tymna_esior: Demonic Pact",
+        "found 2026-12-31 (JD put it in the Tymna/Esior list): Unmodeled: none of its modes is implemented, so its upkeep trigger never fires in the driven moments; open for JD (not accepted).",
+    ),
+    (
         "vren: Necrodominance",
         "found 2026-12-29 (JD put it in the Arzakon list): Unmodeled: all four lines are unparsed, so its end-step payment never fires; open for JD (not accepted).",
     ),

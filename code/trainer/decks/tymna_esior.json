@@ -358,6 +358,27 @@
       "without": "You lose your biggest dump from hand to graveyard."
     },
     {
+      "name": "Demonic Pact",
+      "qty": 1,
+      "cost": "{2}{B}{B}",
+      "mv": 4,
+      "type": "Enchantment",
+      "text": "At the beginning of your upkeep, choose one that hasn't been chosen —\n• This enchantment deals 4 damage to any target and you gain 4 life.\n• Target opponent discards two cards.\n• Draw two cards.\n• You lose the game.",
+      "job": "draw",
+      "also": [
+        "answer"
+      ],
+      "quiz": true,
+      "role": "Three upkeeps of value, then Donate or Stiltzkin hands it to an opponent to lose with.",
+      "partners": [
+        "Donate",
+        "Stiltzkin, Moogle Merchant",
+        "Opalescence"
+      ],
+      "bad": "After three modes it makes you lose at your next upkeep unless you gave it away.",
+      "without": "You lose a value source and the give-away that knocks a player out."
+    },
+    {
       "name": "Oppression",
       "qty": 1,
       "cost": "{1}{B}{B}",
@@ -1472,25 +1493,6 @@
       "without": "You lose a steady draw engine."
     },
     {
-      "name": "Sakashima the Impostor",
-      "qty": 1,
-      "cost": "{2}{U}{U}",
-      "mv": 4,
-      "type": "Legendary Creature — Human Rogue",
-      "text": "You may have Sakashima the Impostor enter as a copy of any creature on the battlefield, except its name is Sakashima the Impostor, it's legendary in addition to its other types, and it has \"{2}{U}{U}: Return Sakashima the Impostor to its owner's hand at the beginning of the next end step.\"",
-      "job": "board",
-      "also": [],
-      "quiz": true,
-      "role": "A copy of the best creature on any side, without the legend rule getting in the way.",
-      "partners": [
-        "Archon of Sun's Grace",
-        "Skyclave Apparition",
-        "Restoration Angel"
-      ],
-      "bad": "With nothing worth copying, hold it.",
-      "without": "One fewer flexible threat."
-    },
-    {
       "name": "Samut, Tyrant of Naktamun",
       "qty": 1,
       "cost": "{1}{U}",
@@ -1579,8 +1581,7 @@
       "role": "A body that exiles a nonland, nontoken permanent with mana value 4 or less.",
       "partners": [
         "Ephemerate",
-        "Restoration Angel",
-        "Sakashima the Impostor"
+        "Restoration Angel"
       ],
       "bad": "It misses tokens and expensive permanents.",
       "without": "One fewer answer to graveyard hate."
@@ -2391,7 +2392,7 @@
         "Elspeth Conquers Death",
         "Starfield of Nyx",
         "Restoration Angel",
-        "Sakashima the Impostor"
+        "Demonic Pact"
       ],
       "call": "ship",
       "plan": "Turn 1: Plains and Sol Ring. Then nothing: every other spell costs four or five.",

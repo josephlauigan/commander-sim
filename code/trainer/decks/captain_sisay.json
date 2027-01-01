@@ -346,22 +346,25 @@
       "without": "You lose team growth from each creature entering."
     },
     {
-      "name": "Chord of Calling",
+      "name": "Omnath, Locus of Mana",
       "qty": 1,
-      "cost": "{X}{G}{G}{G}",
+      "cost": "{2}{G}",
       "mv": 3,
-      "type": "Instant",
-      "text": "Convoke (Your creatures can help cast this spell. Each creature you tap while casting this spell pays for {1} or one mana of that creature's color.)\nSearch your library for a creature card with mana value X or less, put it onto the battlefield, then shuffle.",
-      "job": "tutor",
-      "also": [],
-      "quiz": true,
-      "role": "A creature onto the battlefield at instant speed, paid partly by tapping creatures.",
-      "partners": [
-        "Eternal Witness",
-        "Llanowar Elves"
+      "type": "Legendary Creature — Elemental",
+      "text": "You don't lose unspent green mana as steps and phases end.\nOmnath gets +1/+1 for each unspent green mana you have.",
+      "job": "mana",
+      "also": [
+        "finish"
       ],
-      "bad": "It needs {G}{G}{G} and is costly on an empty board.",
-      "without": "You lose your instant-speed way to put a piece into play."
+      "quiz": true,
+      "role": "Keeps your unspent green mana and grows with each point of it.",
+      "partners": [
+        "Priest of Titania",
+        "Elvish Archdruid",
+        "Finale of Devastation"
+      ],
+      "bad": "Spending the mana shrinks him, and he has no trample.",
+      "without": "Green mana you cannot use is lost, and you have one fewer large threat."
     },
     {
       "name": "Command Tower",
@@ -618,8 +621,7 @@
       "role": "A turn-one mana creature toward Sisay.",
       "partners": [
         "Priest of Titania",
-        "Natural Order",
-        "Chord of Calling"
+        "Natural Order"
       ],
       "bad": "Weak late, and it makes only green.",
       "without": "Fewer early Sisays."
@@ -638,8 +640,7 @@
       "quiz": true,
       "role": "Returns any card from your graveyard, again with each blink.",
       "partners": [
-        "Natural Order",
-        "Chord of Calling"
+        "Natural Order"
       ],
       "bad": "With an empty graveyard it is a 2/1.",
       "without": "You lose flexible return-to-hand for any card type. Finale can still recover creatures from the graveyard."
@@ -863,7 +864,6 @@
       "role": "A turn-one mana creature toward Sisay.",
       "partners": [
         "Badgermole Cub",
-        "Chord of Calling",
         "Elvish Archdruid"
       ],
       "bad": "Weak late, and it dies to most sweepers.",
@@ -1180,24 +1180,21 @@
       "without": "One fewer instant answer to targeted removal on Sisay."
     },
     {
-      "name": "Satyr Wayfinder",
+      "name": "Swords to Plowshares",
       "qty": 1,
-      "cost": "{1}{G}",
-      "mv": 2,
-      "type": "Creature — Satyr",
-      "text": "When this creature enters, reveal the top four cards of your library. You may put a land card from among them into your hand. Put the rest into your graveyard.",
-      "job": "flow",
-      "also": [
-        "blink"
-      ],
+      "cost": "{W}",
+      "mv": 1,
+      "type": "Instant",
+      "text": "Exile target creature. Its controller gains life equal to its power.",
+      "job": "remove",
+      "also": [],
       "quiz": true,
-      "role": "A cheap body that finds a land.",
+      "role": "One mana exiles a creature at instant speed.",
       "partners": [
-        "Icetill Explorer",
-        "Eternal Witness"
+        "Captain Sisay"
       ],
-      "bad": "It can put a key card into your graveyard.",
-      "without": "Fewer land drops early."
+      "bad": "Its controller gains life, which matters in a race.",
+      "without": "One fewer cheap instant answer."
     },
     {
       "name": "Seedborn Muse",
@@ -1732,7 +1729,6 @@
       "Natural Order",
       "Eladamri's Call",
       "Finale of Devastation",
-      "Chord of Calling",
       "Birthing Pod"
     ],
     "engine": [
@@ -1891,7 +1887,7 @@
         "Selvala, Explorer Returned",
         "Paradise Druid",
         "Elvish Archdruid",
-        "Chord of Calling",
+        "Omnath, Locus of Mana",
         "Craterhoof Behemoth"
       ],
       "call": "ship",
@@ -2002,13 +1998,13 @@
         "Plains",
         "Worldly Tutor",
         "Natural Order",
-        "Chord of Calling",
+        "Finale of Devastation",
         "Overwhelming Stampede",
         "Akroma's Will"
       ],
       "call": "ship",
       "plan": "Worldly Tutor could find ramp, but replaces a draw. Two lands alone cannot cast Sisay.",
-      "why": "Natural Order has no sacrifice, Chord has no convokers, and the combat spells have no board. For a first seven, look for development.",
+      "why": "Natural Order has no sacrifice, Finale has no mana for a large X, and the combat spells have no board. For a first seven, look for development.",
       "open": false
     },
     {
@@ -2389,12 +2385,10 @@
           "Forest",
           "Plains"
         ],
-        "hand": [
-          "Finale of Devastation"
-        ],
-        "mana": "Five untapped creatures to convoke plus three untapped lands.",
-        "tutor": "Chord of Calling",
-        "question": "Which missing creature can Chord put straight onto the battlefield for mana?",
+        "hand": [],
+        "mana": "Three untapped lands and two Elves: five mana.",
+        "tutor": "Finale of Devastation",
+        "question": "Which missing creature can Finale put straight onto the battlefield for mana?",
         "options": [
           "Selvala, Explorer Returned",
           "Craterhoof Behemoth",
@@ -2403,14 +2397,14 @@
         ],
         "best": "Selvala, Explorer Returned",
         "ok": [],
-        "why": "X = 3 costs six. Three green creatures can convoke the green pips; the remaining sources cover the generic cost. Selvala then makes green mana for each nonland card revealed.",
+        "why": "X = 3 costs five. Selvala then makes green mana for each nonland card revealed, at once with Thousand-Year Elixir.",
         "wrong": {
-          "Craterhoof Behemoth": "X = 8 costs eleven, beyond these resources.",
+          "Craterhoof Behemoth": "X = 8 costs ten, beyond these resources.",
           "Reki, the History of Kamigawa": "A draw payoff, not the missing mana producer.",
           "She-Hulk, Jade Defender": "An answer, not the missing mana producer."
         },
         "open": false,
-        "situation": "End step before your turn. No immediate removal target; no mandatory draw engine is out."
+        "situation": "Your main phase (Finale is a sorcery). No immediate removal target; no mandatory draw engine is out."
       },
       {
         "id": "m13",
@@ -2425,9 +2419,9 @@
           "Plains"
         ],
         "hand": [],
-        "mana": "Four creatures to convoke and four untapped lands.",
-        "tutor": "Chord of Calling",
-        "question": "You cast Chord of Calling with X = 3. What do you get?",
+        "mana": "Four untapped lands and three creatures that make mana.",
+        "tutor": "Finale of Devastation",
+        "question": "You cast Finale of Devastation with X = 3. What do you get?",
         "options": [
           "Reclamation Sage",
           "She-Hulk, Jade Defender",
@@ -2436,14 +2430,14 @@
         ],
         "best": "Eternal Witness",
         "ok": [],
-        "why": "Eternal Witness returns Shalai to your hand, and you can recast her on your turn.",
+        "why": "Eternal Witness returns Shalai to your hand, and you can recast her later.",
         "wrong": {
-          "Shalai, Voice of Plenty": "She is in your graveyard. Chord searches only your library, and her mana value is above 3.",
+          "Shalai, Voice of Plenty": "She is in your graveyard. Finale can take a creature from there, but her mana value is above 3.",
           "Reclamation Sage": "There is nothing you need to destroy, and Shalai stays dead.",
           "She-Hulk, Jade Defender": "Her mana value is 4, above X."
         },
         "open": false,
-        "situation": "Shalai was destroyed and is in your graveyard. It is an opponent's end step."
+        "situation": "Shalai was destroyed and is in your graveyard. It is your main phase."
       },
       {
         "id": "m14",

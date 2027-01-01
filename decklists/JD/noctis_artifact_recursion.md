@@ -73,13 +73,13 @@ An Esper (white-blue-black) artifact deck: every artifact is cast once from hand
 
 ### The packages
 
-65 noncommander spells (27 creatures, 15 other artifacts, 12 instants, 7 sorceries, 1 enchantment, 3 planeswalkers) and 34 lands. Ten of the 27 creatures are artifacts and Seat of the Synod is an artifact land, so 26 artifacts in all.
+65 noncommander spells (28 creatures, 15 other artifacts, 10 instants, 7 sorceries, 1 enchantment, 4 planeswalkers) and 34 lands. Ten of the 28 creatures are artifacts and Seat of the Synod is an artifact land, so 26 artifacts in all.
 
 - **Drain engine (6): Pactdoll Terror, Imotekh, Marauding Blight-Priest, Marionette Apprentice, Susurian Voidborn, Exsanguinate.**
   - **Pactdoll Terror** ({3}{B}, 3/4 artifact creature): whenever it or another artifact you control enters, each opponent loses 1 and you gain 1. Tokens count.
   - **Imotekh the Stormlord** ({2}{B}{B}, 3/3 legendary artifact creature): whenever one or more artifact cards leave your graveyard, two 2/2 Necron Warrior artifact
     creature tokens. A graveyard cast is one trigger, and it resolves before the spell. Emry's casts, Yawgmoth's Will,
-    and Corpse Dance or Dread Return returning one trigger it too. At the start of combat another artifact creature gets +2/+2 and menace.
+    and Dread Return returning one trigger it too. At the start of combat another artifact creature gets +2/+2 and menace.
   - **Marauding Blight-Priest** ({2}{B}, 3/2): whenever you gain life, each opponent loses 1. Each gain is one trigger.
   - **Marionette Apprentice** ({1}{B}, 1/2): enters with a +1/+1 counter or with a 1/1 Servo artifact token. Whenever another creature or artifact you control goes to the graveyard from the battlefield, each opponent loses 1; tokens count.
     Take the Servo most of the time: it is an artifact entering for Pactdoll Terror and one more thing to sacrifice. She does not see a finality artifact, which is exiled, so sacrifice an artifact after its hand cast. She gains you no life. She needs an outlet (Foundry, Sai, Barrin, Priest of Yawgmoth, Deadly Dispute, Star or Relic; a spent Treasure counts too). She is not an artifact, so Noctis cannot recast her.
@@ -105,16 +105,17 @@ An Esper (white-blue-black) artifact deck: every artifact is cast once from hand
   - **Trinket Mage** ({2}{U}, 2/2): an artifact card with mana value 1 or less to hand: Sol Ring, Chromatic Star, Skullclamp or Seat of the Synod (a land drop that is an artifact).
 - **Treasure (1): Smothering Tithe.**
   - **Smothering Tithe** ({3}{W}, Game Changer): whenever an opponent draws a card, that player may pay {2}; if they do not, you create a Treasure. A Treasure is an artifact entering: Pactdoll Terror drains 1 for each one (a gain, so Blight-Priest drains 1 more), and the tokens are fodder for Barrin and Fatal Push, and any-colour mana. Imotekh and Sai do not see it (it is no card leaving the graveyard and no spell cast). It makes a Treasure each draw step per opponent that does not pay, It is one of the deck's five {W} cards.
-- **Flash, draw, copies and artifact support (6): Gandalf the White, The Theorist, Conjurer's Closet, Mycosynth Lattice, Gix, Sculpting Steel.**
+- **Flash, draw, copies and artifact support (7): Gandalf the White, The Theorist, Conjurer's Closet, Mycosynth Lattice, Gix, Sculpting Steel, Sakashima the Impostor.**
   - **Gandalf the White** ({3}{W}{W}, 4/5 flash, legendary): you may cast legendary spells and artifact spells as though they had flash, so Noctis's graveyard casts, the artifact creatures and the legendary creatures (Emet-Selch, Imotekh, Sai) can come at instant speed. If a legendary permanent or an artifact entering or leaving the battlefield causes a triggered ability of a permanent you control to trigger, that ability triggers an additional time: each artifact entering triggers Pactdoll Terror twice, each artifact going to the graveyard triggers Marionette Apprentice twice, and an artifact's own enters or leaves trigger (Noxious Gearhulk, The Mightstone and Weakstone, Baleful Strix, Cryogen Relic, Ichor Wellspring, Solemn Simulacrum) twice. It does not double Imotekh (a card leaving the graveyard is not a permanent leaving the battlefield). It needs {W}{W}.
   - **The Theorist, Jace Beleren** ({2}{U}{U}, loyalty 3, legendary): you draw a card at the beginning of each opponent's draw step; +1 makes a 1/1 Illusion (a permanent for Barrin); -2 returns up to one artifact or creature of each opponent to its owner's hand; -6 draws three and puts counters on your creatures. It is a draw engine that costs no cards and stacks with Smothering Tithe.
   - **Conjurer's Closet** ({5} artifact): at the beginning of your end step, exile a creature you control and return it. Noxious Gearhulk destroys another creature, Myr Battlesphere makes four more Myr, Solemn Simulacrum finds a land and Baleful Strix draws, every turn; each artifact creature that returns is also an artifact entering for Pactdoll Terror. The creature comes back as a new object with no finality counter, so an artifact creature cast through Noctis can die and be cast again. Noctis can recast the Closet itself.
   - **Mycosynth Lattice** ({6} artifact): all permanents are artifacts, and mana can be spent as any colour. Each land, creature and token of yours that enters is an artifact entering for Pactdoll Terror; Urza taps any permanent, lands included, for {U}; Unwinding Clock untaps your lands and creatures on every opponent's turn; Mycosynth Golem counts everything you control; Thopter Foundry and Priest of Yawgmoth can sacrifice any nontoken permanent. It does not make cards in the graveyard artifacts, so Noctis casts the same cards as before. Opponents' permanents are artifacts too. With the Lattice out, Null Rod, Stony Silence or Collector Ouphe also stops every land from making mana: do not cast it into one.
   - **Sculpting Steel** ({3} artifact): enters as a copy of any artifact on the battlefield: a second Pactdoll Terror, Noxious Gearhulk (its enters trigger too), a mana rock or an opponent's best artifact. It is an artifact card, so Noctis can cast it again from the graveyard and it copies something new. Copying a legendary artifact we control (Imotekh, The Mightstone and Weakstone) keeps only one of the two, our choice (legend rule).
+  - **Sakashima the Impostor** ({2}{U}{U}, 3/1 legendary): it may enter as a copy of any creature on the battlefield, except its name stays Sakashima the Impostor, it is legendary, and it has "{2}{U}{U}: return it to its owner's hand at the beginning of the next end step". The legend rule never puts it against the original. Best copies: Pactdoll Terror (each artifact entering then drains twice), Myr Battlesphere (four more Myr), Noxious Gearhulk (another creature destroyed) and Urza (another Construct). With Gandalf the White out its copied enters trigger happens twice. Conjurer's Closet returns it to choose a new copy each end step, and so does Dread Return from the graveyard. Noctis cannot recast it: in the graveyard it is not an artifact card. Phyrexian Metamorph is the recastable copy.
   - **Gix, Yawgmoth Praetor** ({1}{B}{B}, 3/3 legendary): whenever a creature deals combat damage to one of our opponents, its controller may pay 1 life to draw a card. Thopters, Baleful Strix and Noctis each draw one when they connect, and other players' attacks at our opponents tempt them to pay life. {4}{B}{B}{B}, discard X cards: exile the top X cards of an opponent's library and play them free; the artifacts we discard are fuel for Noctis.
-- **Recast routes and returns (6): Emry, Emet-Selch, Yawgmoth's Will, Snapcaster Mage, Corpse Dance, Dread Return.** See "The recast routes".
+- **Recast routes and returns (5): Emry, Emet-Selch, Yawgmoth's Will, Snapcaster Mage, Dread Return.** See "The recast routes".
 - **Two-cast artifacts (10).** What the second cast does:
-  - **Myr Battlesphere** ({7}, 4/7 artifact creature): enters with four 1/1 Myr artifact creatures. Itself plus the Myr are five artifact entries for Pactdoll Terror. With Gandalf, Battlesphere's creation trigger also happens twice: eight Myr plus itself are nine entries, each triggering Pactdoll twice, for eighteen drains and eighteen separate gains. Each gain triggers Blight-Priest once, for 36 from each opponent in all. On attack, tap X untapped Myr to get +X/+0 and deal X damage to the player or planeswalker attacked. Urza can tap the five artifacts for five {U}; Tezzeret's -5 makes them 5/5s, but new creatures still need haste to attack. Tezzeret needs seven loyalty to find Battlesphere with -X; he starts at four. Noctis can recast it; Dread Return returns it for good, and Corpse Dance for a turn with haste.
+  - **Myr Battlesphere** ({7}, 4/7 artifact creature): enters with four 1/1 Myr artifact creatures. Itself plus the Myr are five artifact entries for Pactdoll Terror. With Gandalf, Battlesphere's creation trigger also happens twice: eight Myr plus itself are nine entries, each triggering Pactdoll twice, for eighteen drains and eighteen separate gains. Each gain triggers Blight-Priest once, for 36 from each opponent in all. On attack, tap X untapped Myr to get +X/+0 and deal X damage to the player or planeswalker attacked. Urza can tap the five artifacts for five {U}; Tezzeret's -5 makes them 5/5s, but new creatures still need haste to attack. Tezzeret needs seven loyalty to find Battlesphere with -X; he starts at four. Noctis can recast it; Dread Return returns it for good.
   - **Cryogen Relic** ({1}{U}): draws on entering and on leaving, and a finality exile still leaves the battlefield: both casts draw twice.
     {1}{U}, sacrifice it (the stun target is optional) to cash in.
   - **Chromatic Star** ({1}) and **Ichor Wellspring** ({2}): the first cast draws (Star when sacrificed, Wellspring on entering and when put into a graveyard); a second cast through Noctis only
@@ -171,8 +172,7 @@ The estimate below is paper, not simulated. Noctis, Pactdoll Terror, Imotekh and
   finality counter, and with Imotekh each is three artifacts entering. Nonartifact creatures too: Emet-Selch, Blight-Priest. Cast it on your own turn so the sorceries can go.
 - **Emet-Selch's trigger:** once each turn, instants and sorceries, any turn.
 - **Snapcaster Mage** ({1}{U}, flash): once, when it enters. Keep it for Counterspell, Cut Down or Fatal Push at instant speed, or Toxic Deluge in main phase.
-- **Corpse Dance** ({2}{B} instant, buyback {2}): the top creature card of the graveyard returns with haste, and is exiled at the next end step. Only the top creature counts, so sacrifice or discard the one you want last. Gearhulk, Solemn, Baleful Strix and Myr Battlesphere do their work on entering; sacrifice the creature (Thopter Foundry, Sai, Deadly Dispute, Priest of Yawgmoth, Barrin) before the end step and it stays available. **Dread Return** ({2}{B}{B} sorcery):
-  any creature card from your graveyard to the battlefield, with no limit on size: Mycosynth Golem, Myr Battlesphere, Gearhulk, Emet-Selch, Imotekh, Urza. Its flashback costs no mana: sacrifice three creatures (Thopters, Myr, Necron Warriors), and each one that goes to the graveyard triggers Marionette Apprentice and Susurian Voidborn. A Dread Return milled or discarded is as good as one in hand. Each artifact card leaving the graveyard triggers Imotekh.
+- **Dread Return** ({2}{B}{B} sorcery): any creature card from your graveyard to the battlefield, with no limit on size: Mycosynth Golem, Myr Battlesphere, Gearhulk, Emet-Selch, Imotekh, Urza. Its flashback costs no mana: sacrifice three creatures (Thopters, Myr, Necron Warriors), and each one that goes to the graveyard triggers Marionette Apprentice and Susurian Voidborn. A Dread Return milled or discarded is as good as one in hand. Each artifact card leaving the graveyard triggers Imotekh.
 
 ### How the deck wins
 
@@ -254,7 +254,7 @@ Sample hands:
 - **Instant removal:** Cut Down, Fatal Push, Anguished Unmaking.
 - **Deadly Dispute** in response to removal or an edict. **Barrin** in response to exile, a tuck or a steal.
 - **Snapcaster Mage** in response or at an end step, flashing back a counter or removal spell. **Emet-Selch's trigger** on an opponent's turn: sacrifice an artifact with Marionette Apprentice or Susurian Voidborn out.
-- **Card flow at their end step:** Fact or Fiction, Entomb, Corpse Dance.
+- **Card flow at their end step:** Fact or Fiction, Entomb.
 
 ### Common mistakes
 
@@ -282,7 +282,7 @@ Mystic Sanctuary, Path of Ancestry, Port Town, Prairie Stream, Seat of the Synod
   Chromatic Star is one mana of any colour; Deadly Dispute and Treasures make any.
 - **Black and blue are about even.** Imotekh, Noxious Gearhulk, Gix, Liliana, Damnation
   and Exsanguinate need {B}{B}.
-- **Blue:** Counterspell, Mindbreak Trap, The Theorist, Barrin, Urza, Lord High Artificer and Tezzeret the Seeker need {U}{U}; Emet-Selch, Sai, Emry, Kitsa, Trinket Mage, Alpharael, Strix, Snapcaster Mage and the card-flow spells one {U}.
+- **Blue:** Counterspell, Mindbreak Trap, The Theorist, Barrin, Urza, Lord High Artificer, Tezzeret the Seeker and Sakashima the Impostor need {U}{U}; Emet-Selch, Sai, Emry, Kitsa, Trinket Mage, Alpharael, Strix, Snapcaster Mage and the card-flow spells one {U}.
 - **White is six cards:** Noctis, Smothering Tithe, Lotho, Anguished Unmaking, and Mondrak and Gandalf the White, who need {W}{W} (Thopter Foundry's {W/B} takes {B}). Count the {W} source before you plan Noctis: Port Town, Prairie Stream,
   Glacial Fortress, Arcane Sanctum, Command Tower, Path of Ancestry, Mana Confluence, Caves of Koilos, Isolated Chapel, the six Plains, Arcane Signet, Mox Opal, Talisman of Progress.
 - **Painlands:** Underground River ({U} or {B}) and Caves of Koilos ({W} or {B}) tap for {C} free, or a colour for 1 damage.
@@ -302,7 +302,7 @@ Mystic Sanctuary, Path of Ancestry, Port Town, Prairie Stream, Seat of the Synod
 
 ## Bracket and Rule 0
 
-Bracket 4 (High-Power) under Wizards' 2026-12-14 Brackets update (up to six Game Changers, three of them Permanent Fast Mana), with a Rule 0 note. Mox Opal, the one Permanent Fast Mana card, is what puts the deck here: without it the list fits Bracket 3. Three Game Changers: Smothering Tithe, Entomb and Mox Opal (the repo's card data flags only Tithe until its Game Changer refresh). There is no combo: Commander Spellbook (`code/data/spellbook/noctis.json`) finds 0 included combos and 52 near-misses, each needing one card the deck does not play. Mycosynth Lattice is in ten of them: with Karn, the Great Creator, Null Rod, Stony Silence, Clarion Conqueror or Kill Switch it locks players out of their mana, and March of the Machines, Hurkyl's Recall, Consulate Crackdown, Leonin Relic-Warder and Blinkmoth Infusion are the others. Kitsa, Otterball Elite is in nine (untap spells such as Dramatic Reversal), Urza, Lord High Artificer in five (with Sword of the Meek and Thopter Foundry, or Deadeye Navigator), and Time Sieve makes infinite turns with Myr Battlesphere and Emry, or with Conjurer's Closet and Gandalf the White. Never add those cards, nor Time Vault (Tezzeret the Seeker), Exquisite Blood or Bloodthirsty Conqueror, which loop Marauding Blight-Priest into infinite drain, nor Hullbreaker Horror or Tidespout Tyrant, which loop Sol Ring. Noctis's casts exile on the second use and pay 3 life, Emry casts one artifact a turn, Emet-Selch's recast is once each turn, and every chain is finite. The deck wins by drain and by board. Say before the game that it is an artifact deck that casts every artifact twice and
+Bracket 4 (High-Power) under Wizards' 2026-12-14 Brackets update (up to six Game Changers, three of them Permanent Fast Mana), with a Rule 0 note. Mox Opal, the one Permanent Fast Mana card, is what puts the deck here: without it the list fits Bracket 3. Three Game Changers: Smothering Tithe, Entomb and Mox Opal (the repo's card data flags only Tithe until its Game Changer refresh). There is no combo: Commander Spellbook (`code/data/spellbook/noctis.json`) finds 0 included combos and 57 near-misses, each needing one card the deck does not play. Mycosynth Lattice is in ten of them: with Karn, the Great Creator, Null Rod, Stony Silence, Clarion Conqueror or Kill Switch it locks players out of their mana, and March of the Machines, Hurkyl's Recall, Consulate Crackdown, Leonin Relic-Warder and Blinkmoth Infusion are the others. Kitsa, Otterball Elite is in nine (untap spells such as Dramatic Reversal), Urza, Lord High Artificer in five (with Sword of the Meek and Thopter Foundry, or Deadeye Navigator), Sakashima the Impostor in five (with Felidar Guardian, Wispweaver Angel, Mirror-Mad Phantasm, Azor, the Lawbringer or The Legend of Kuruk), and Time Sieve makes infinite turns with Myr Battlesphere and Emry, or with Conjurer's Closet and Gandalf the White. Never add those cards, nor Time Vault (Tezzeret the Seeker), Exquisite Blood or Bloodthirsty Conqueror, which loop Marauding Blight-Priest into infinite drain, nor Hullbreaker Horror or Tidespout Tyrant, which loop Sol Ring. Noctis's casts exile on the second use and pay 3 life, Emry casts one artifact a turn, Emet-Selch's recast is once each turn, and every chain is finite. The deck wins by drain and by board. Say before the game that it is an artifact deck that casts every artifact twice and
 drains on each one.
 
 Engines to name at Rule 0:
@@ -324,7 +324,7 @@ Engines to name at Rule 0:
 
 **Lands (34).** Arcane Sanctum, Caves of Koilos, Command Tower, Glacial Fortress, Isolated Chapel, Jidoor Aristocratic Capital // Overture, Mana Confluence, Mystic Sanctuary, Path of Ancestry, Port Town, Prairie Stream, Seat of the Synod, Spire of Industry, Sunken Hollow, Treno Dark City, Underground River, Urza's Saga, Watery Grave, 3 Island, 7 Swamp, 6 Plains
 
-**Creatures (27).** Alpharael Dreaming Acolyte, Baleful Strix, Barrin Master Wizard, Emet-Selch of the Third Seat, Emry Lurker of the Loch, Foundry Inspector, Gandalf the White, Gix Yawgmoth Praetor, Imotekh the Stormlord, Kitsa Otterball Elite, Lotho Corrupt Shirriff, Marauding Blight-Priest, Marionette Apprentice, Mondrak Glory Dominus, Mycosynth Golem, Myr Battlesphere, Noxious Gearhulk, Ornithopter, Pactdoll Terror, Phyrexian Metamorph, Priest of Yawgmoth, Sai Master Thopterist, Snapcaster Mage, Solemn Simulacrum, Susurian Voidborn, Trinket Mage, Urza Lord High Artificer
+**Creatures (28).** Alpharael Dreaming Acolyte, Baleful Strix, Barrin Master Wizard, Emet-Selch of the Third Seat, Emry Lurker of the Loch, Foundry Inspector, Gandalf the White, Gix Yawgmoth Praetor, Imotekh the Stormlord, Kitsa Otterball Elite, Lotho Corrupt Shirriff, Marauding Blight-Priest, Marionette Apprentice, Mondrak Glory Dominus, Mycosynth Golem, Myr Battlesphere, Noxious Gearhulk, Ornithopter, Pactdoll Terror, Phyrexian Metamorph, Priest of Yawgmoth, Sai Master Thopterist, Sakashima the Impostor, Snapcaster Mage, Solemn Simulacrum, Susurian Voidborn, Trinket Mage, Urza Lord High Artificer
 
 **Artifacts (15).** Arcane Signet, Chromatic Star, Conjurer's Closet, Cryogen Relic, Ichor Wellspring, Mox Opal, Mycosynth Lattice, Sculpting Steel, Skullclamp, Sol Ring, Talisman of Dominance, Talisman of Progress, The Mightstone and Weakstone, Thopter Foundry, Unwinding Clock
 
@@ -332,7 +332,7 @@ Engines to name at Rule 0:
 
 **Enchantments (1).** Smothering Tithe
 
-**Instants (11).** An Offer You Can't Refuse, Anguished Unmaking, Arcane Denial, Corpse Dance, Counterspell, Cut Down, Deadly Dispute, Entomb, Fact or Fiction, Fatal Push, Mindbreak Trap
+**Instants (10).** An Offer You Can't Refuse, Anguished Unmaking, Arcane Denial, Counterspell, Cut Down, Deadly Dispute, Entomb, Fact or Fiction, Fatal Push, Mindbreak Trap
 
 **Planeswalkers (4).** Karn Living Legacy, Liliana the Last Hope, Tezzeret the Seeker, The Theorist Jace Beleren
 
@@ -351,7 +351,6 @@ Engines to name at Rule 0:
 1 Chromatic Star
 1 Command Tower
 1 Conjurer's Closet
-1 Corpse Dance
 1 Counterspell
 1 Cryogen Relic
 1 Cut Down
@@ -397,6 +396,7 @@ Engines to name at Rule 0:
 1 Prairie Stream
 1 Priest of Yawgmoth
 1 Sai, Master Thopterist
+1 Sakashima the Impostor
 1 Sculpting Steel
 1 Seat of the Synod
 1 Skullclamp

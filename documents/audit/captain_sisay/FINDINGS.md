@@ -13,6 +13,16 @@ Not measured for the current list (no sim has run on it; see Tested). The strate
 
 ## Tested
 
+### 2026-12-31 (later): Chord of Calling => Omnath, Locus of Mana; Satyr Wayfinder => Swords to Plowshares (JD's choice; list change only, not simulated)
+- **Why:** JD's choice; both incoming cards are owned, and Chord was a proxy.
+- **Jobs lost:** the instant-speed creature tutor, which creatures could convoke, new ones included (Muse or an answer at an opponent's end step now means Eladamri's Call to hand, or Worldly Tutor to the top); a two-mana body that took a land from four cards and put the rest in the graveyard.
+- **Jobs gained:** a legend Sisay finds that keeps unspent green mana (Selvala's, Priest's and Archdruid's no longer empties) and grows with it; a second one-mana instant exile.
+- **Risks:** spending the mana shrinks Omnath, he has no trample, and the bank is lost if he leaves; Swords gives its target's controller life.
+- **Counts:** tutors 6 => 5 (the Creature tutors minimum of 5 now has no spare; Chord left that list's cards, as a cut card does), removal 10 => 11 (census role; 74% => 78% to see one in 12 cards), legendary cards 22 => 23 with Sisay, creatures 32 and instants 7 unchanged, average nonland mana value 3.17 => 3.15, Game Changers 3. No minimum changed.
+- **Ownership:** Chord (`proxy`) and Wayfinder (`have`) are in no deck of this list now; Omnath is `have`; Swords is `have`, JD's extra copy (`copies = 2` with Tymna/Esior's). Printings: Swords ice 54; Omnath cmm 310. 73 have, 5 proxy. **Spellbook:** refetched, 0 included, 26 near-misses.
+- **Engine facts (after the verdict):** Omnath is Partial (unspent green mana is not kept); Swords is Full; Chord and Wayfinder were Full. No sim.
+- **KB:** `cardgen find --name NAME --full` for the cards in and out; `cardgen census --deck captain_sisay` on the old and new lists (data 2026-12-27, roles rules-only; `?` role tags unreviewed).
+
 ### 2026-12-31: four cheap real cards for four proxies (JD's choice; list change only, not simulated)
 - **Why:** proxies give way to cheap real cards.
 - **Swaps:** Temple Garden => Fortified Village; Patriar's Seal => Puppet Strings; Selvala, Heart of the Wilds => Selvala, Explorer Returned; Loran of the Third Path => She-Hulk, Jade Defender.

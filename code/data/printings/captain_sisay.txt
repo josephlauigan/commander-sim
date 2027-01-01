@@ -8,7 +8,6 @@
 1 Captain Sisay (sld) 1913
 1 Castle Ardenvale (eld) 238
 1 Cathars' Crusade (inr) 483
-1 Chord of Calling (rvr) 345
 1 Command Tower (tdc) 107
 1 Conclave Mentor (2x2) 195
 1 Craterhoof Behemoth (tdm) 404
@@ -43,6 +42,7 @@
 1 Mirri, Weatherlight Duelist (sld) 26
 1 Mother of Runes (slz) 248
 1 Natural Order (mb2) 210
+1 Omnath, Locus of Mana (cmm) 310
 1 Overwhelming Stampede (m11) 189
 1 Paradise Druid (pwar) 171
 1 Path of Ancestry (p30a) 25
@@ -55,7 +55,6 @@
 1 Reki, the History of Kamigawa (sld) 263
 1 Relic of Legends (msc) 209
 1 Restoration Angel (j22) 233
-1 Satyr Wayfinder (c15) 201
 1 Seedborn Muse (plst) C19-179
 1 Selvala, Explorer Returned (cns) 51
 1 Shalai, Voice of Plenty (woc) 74
@@ -65,6 +64,7 @@
 1 Sphere of Safety (sld) 588
 1 Sunpearl Kirin (slp) 53
 1 Sunpetal Grove (ltc) 336
+1 Swords to Plowshares (ice) 54
 1 Sylvan Library (5ed) 329
 1 Talisman of Unity (mrd) 257
 1 Thalia, Heretic Cathar (pemn) 46

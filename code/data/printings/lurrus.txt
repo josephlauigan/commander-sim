@@ -14,6 +14,7 @@
 1 Cabal Coffers (mh2) 325
 1 Carrion Feeder (sld) 1114
 1 Chrome Mox (2xm) 240
+1 Corpse Dance (tmp) 116
 1 Crypt Ghast (rvr) 322
 1 Dark Confidant (rav) 81
 1 Dark Ritual (3ed) 99
@@ -29,7 +30,6 @@
 1 Gravecrawler (plst) DDQ-59
 1 Gray Merchant of Asphodel (slz) 43
 1 Grim Servant (mh3) 97
-1 Hypnotic Specter (3ed) 115
 1 Imperial Seal (2x2) 354
 1 Infernal Grasp (mar) 18
 1 Jadar, Ghoulcaller of Nephalia (mid) 315

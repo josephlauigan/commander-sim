@@ -10,8 +10,18 @@ The deck's living list of strengths and weaknesses and what was tested.
 
 ## Plan (what the deck is meant to do)
 - **Engine:** cheap bodies and free outlets feed death and life-gain drains; Lurrus casts one permanent of mana value 2 or less from the graveyard each turn (20 targets).
-- **Wins:** the loops in the guide (Warren Soultrader with Gravecrawler; Mikaeus with Putrid Goblin, Plague Belcher or Yawgmoth; Nim Deathmantle with Ashnod's Altar, where Marionette Apprentice wins alone; the life-gain pairs), Gray Merchant, Bolas's Citadel, combat.
-- **Rule 0:** 30 included Commander Spellbook combinations and 581 near-misses (fetched 2026-12-31).
+- **Wins:** the loops in the guide (Warren Soultrader with Gravecrawler; Mikaeus with Putrid Goblin, Plague Belcher or Yawgmoth; Nim Deathmantle with Ashnod's Altar, where Marionette Apprentice wins alone; Corpse Dance with Priest of Gix and Ashnod's Altar; the life-gain pairs), Gray Merchant, Bolas's Citadel, combat.
+- **Rule 0:** 31 included Commander Spellbook combinations and 582 near-misses (fetched 2026-12-31).
+
+## 2026-12-31 (later): Hypnotic Specter => Corpse Dance (JD's choice; list change only, not simulated)
+- **Why:** JD wants Corpse Dance here; JD's copy moves from Noctis.
+- **Job lost:** a 2/2 flier that took a card at random on each hit; a creature for the outlets; one of two discard sources for Tergrid (Liliana of the Veil stays).
+- **Job gained:** an instant return of the top creature card (Gray Merchant, Grave Titan, Grim Servant again), repeatable with buyback; with Priest of Gix and Ashnod's Altar a loop that wins with a death payoff (313-586-2034), one mana ahead each pass with Jet Medallion, Pitiless Plunderer or Pawn of Ulamog.
+- **Risks:** it needs the graveyard, Lurrus cannot recast it (not a permanent), and the returned creature is exiled at the end step unless it leaves first.
+- **Counts:** creatures 32 => 31, reanimation 4 => 5 (41% => 48% to see one in 12 cards), discard 2 => 1 (23% => 12%), Lurrus targets 20, Game Changers 11, average nonland mana value unchanged. Every recorded minimum holds with no number changed.
+- **Ownership:** Specter was `have` and is in no deck now; Corpse Dance is `have` and moves with its printing (tmp 116). 72 have, 5 borrow, 1 proxy. **Spellbook:** refetched; included 30 => 31 (313-586-2034 in), near-misses 581 => 582.
+- **Engine facts (after the verdict):** Corpse Dance is Unmodeled; Hypnotic Specter was Full. No sim.
+- **KB:** `cardgen find --name NAME --full` for both cards and the loop pieces; `cardgen census --deck lurrus` on the old and new lists (data 2026-12-27, roles rules-only; `?` role tags unreviewed).
 
 ## 2026-12-31: Vengeful Bloodwitch => Marionette Apprentice (JD's choice; list change only, not simulated)
 - **Why:** JD did not have Bloodwitch. The Apprentice is JD's own card, shared from Noctis, so the two decks can no longer both be complete on one night (JD accepts that).

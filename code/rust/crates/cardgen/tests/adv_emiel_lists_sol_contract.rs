@@ -138,6 +138,9 @@ const CHEAP_PAIRS: &[(&str, &str)] = &[
     ("Selvala, Heart of the Wilds", "Selvala, Explorer Returned"),
     ("Loran of the Third Path", "She-Hulk, Jade Defender"),
 ];
+// 2026-12-31 (JD, later): two cards JD owns, applied last. Swords to Plowshares comes back (JD's extra copy).
+const OMNATH_PAIRS: &[(&str, &str)] =
+    &[("Chord of Calling", "Omnath, Locus of Mana"), ("Satyr Wayfinder", "Swords to Plowshares")];
 // Relic of Legends is JD's copy from JD's tagged list of 2026-12-27.
 // Flowering of the White Tree since 2026-12-29 (JD is getting it); Thalia and Urza's Ruinous Blast since 2026-12-31 (Getting).
 const LEGEND_OWNED: &[&str] = &[
@@ -357,6 +360,10 @@ fn live_list_is_exactly_the_approved_pairs_placements_faster_package_commander_c
         assert_eq!(expected.remove(out), Some(1), "2026-12-31 cut {out}");
         assert_eq!(expected.insert(incoming, 1), None, "2026-12-31 card {incoming}");
     }
+    for &(out, incoming) in OMNATH_PAIRS {
+        assert_eq!(expected.remove(out), Some(1), "Omnath swap cut {out}");
+        assert_eq!(expected.insert(incoming, 1), None, "Omnath swap card {incoming}");
+    }
     assert_eq!(counts(d.cards.iter().map(String::as_str)), expected);
     assert_eq!(d.cards.len(), 100);
     // Captain Sisay is the commander; Mask of Memory (after the Sword) occupies the former blink-engine slot
@@ -465,7 +472,7 @@ fn incoming_ownership_is_provisional_proxy_and_printings_name_only_current_cards
     // (five of the eight, Aura Shards, Enlightened Tutor, Teferi's Protection, Village Bell-Ringer and Dionus, left on 2026-12-19:
     // they have no ownership row now and are skipped here)
     for &(_, n) in PAIRS {
-        if BRACKET3_PAIRS.iter().chain(SISAY_PAIRS).chain(LEGEND_PAIRS).any(|&(out, _)| out == n) {
+        if BRACKET3_PAIRS.iter().chain(SISAY_PAIRS).chain(LEGEND_PAIRS).chain(OMNATH_PAIRS).any(|&(out, _)| out == n) {
             assert_eq!(recorded.get(n), None, "{n} left the list");
             continue;
         }
@@ -531,6 +538,10 @@ fn incoming_ownership_is_provisional_proxy_and_printings_name_only_current_cards
     }
     // 2026-12-31: the four incoming cards are ordered (`have`); the proxies they replace have no row
     for &(out, incoming) in CHEAP_PAIRS {
+        assert_eq!(recorded.get(incoming), Some(&"have"), "{incoming}");
+        assert_eq!(recorded.get(out), None, "{out} left the list");
+    }
+    for &(out, incoming) in OMNATH_PAIRS {
         assert_eq!(recorded.get(incoming), Some(&"have"), "{incoming}");
         assert_eq!(recorded.get(out), None, "{out} left the list");
     }
@@ -617,7 +628,7 @@ fn badgermole_cub_is_a_ramp_amplifier_not_a_loop_piece_and_the_elf_count_is_eigh
     let bullet = |head: &str| guide.lines().find(|l| l.starts_with(head)).unwrap().to_string();
     let ramp = bullet("- **Ramp (13):**");
     assert!(ramp.contains("Badgermole Cub") && ramp.contains("the deck has eight Elves"));
-    let loops = bullet("- **Legendary threats (5):**");
+    let loops = bullet("- **Legendary threats (6):**");
     assert!(!loops.contains("Badgermole Cub"));
     assert!(!guide.contains("Quirion Ranger"));
 }
@@ -633,9 +644,9 @@ fn song_and_ultima_are_removal_and_gargaroth_and_path_are_gone() {
     assert_eq!(d.cards.iter().filter(|x| x.as_str() == "Path to Exile").count(), 1);
     let guide = include_str!("../../../../../decklists/JD/captain_sisay_legends.md");
     let bullet = |head: &str| guide.lines().find(|l| l.starts_with(head)).unwrap().to_string();
-    let removal = bullet("- **Removal (7):**");
+    let removal = bullet("- **Removal (8):**");
     assert!(removal.contains("Song of the Dryads") && removal.contains("Ultima") && removal.contains("Path to Exile"));
-    let value = bullet("- **Cards and value (10):**");
+    let value = bullet("- **Cards and value (9):**");
     assert!(!value.contains("Elder Gargaroth"));
     assert!(
         guide.contains("**Creatures (32).**")
