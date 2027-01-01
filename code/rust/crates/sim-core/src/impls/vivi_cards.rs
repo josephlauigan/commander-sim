@@ -17,6 +17,7 @@ use crate::ai::guards;
 use crate::ai::lethal::{self, Blow};
 use crate::cards::{CardDb, Colors};
 use crate::engine::cast::{cast_card, castable};
+use crate::engine::cost::Cost;
 use crate::engine::life::{check_state, gain, lose_life, lose_life_dealt};
 use crate::engine::mana::{can_pay_price, cost_of, pay_price};
 use crate::engine::removal::apply_removal;
@@ -279,11 +280,11 @@ fn blaze_pick(g: &Game, p: PlayerId) -> Option<(Target, f64)> {
 
 fn blaze_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     let blaze = faces::face(g, "Embereth Blaze");
-    let (gn, pips) = cost_of(g, p, blaze).parts();
+    let cost = cost_of(g, p, blaze);
     if post.is_none() && g.active == Some(p)
         || !blaze_open(g, p, c)
         || !castable(g, p, blaze, "hand")
-        || !can_pay_price(g, p, blaze, gn, &pips, false)
+        || !can_pay_price(g, p, blaze, &cost, false)
     {
         return Ok(vec![]);
     }
@@ -299,8 +300,8 @@ fn blaze_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
     let Some((t, _)) = blaze_pick(g, p) else { return Ok(false) };
     let blaze = faces::face(g, "Embereth Blaze");
-    let (gn, pips) = cost_of(g, p, blaze).parts();
-    if !blaze_open(g, p, c) || !castable(g, p, blaze, "hand") || !pay_price(g, p, blaze, gn, &pips, false)? {
+    let cost = cost_of(g, p, blaze);
+    if !blaze_open(g, p, c) || !castable(g, p, blaze, "hand") || !pay_price(g, p, blaze, &cost, false)?.ok() {
         return Ok(false);
     }
     cast_card(g, p, c, "hand", blaze_ctx(t))?;
@@ -312,7 +313,7 @@ fn blaze_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 fn ask_adventure(g: &mut Game, p: PlayerId, c: CardId, way: &Way, ctx: &mut Ctx) -> Res<Asked> {
     let Some(spell) = faces::adventure_of(g, c) else { return Ok(Asked::Go(way.pay())) };
     let name = cname(g, spell);
-    let (gn, pips) = way.price(g, p, spell);
+    let cost = way.price(g, p, spell);
     let targets: Vec<Target> = match name {
         "Embereth Blaze" => choices::damage_targets(g, p, red()),
         "Petty Theft" => crate::engine::removal::legal_targets(g, p, "bounce", "nl", false, Some(spell))
@@ -325,7 +326,7 @@ fn ask_adventure(g: &mut Game, p: PlayerId, c: CardId, way: &Way, ctx: &mut Ctx)
     let open = !g.player(p).adv_done.contains(&c)
         && castable(g, p, spell, way.zone)
         && (aimed || way.free || legal::sorcery_timing(g, p).is_none()) // Fertile Footsteps is a sorcery
-        && (way.free || mana::card_cost_problem(g, p, spell, gn, &pips).is_none())
+        && (way.free || mana::card_cost_problem(g, p, spell, &cost).is_none())
         && !(aimed && targets.is_empty());
     if open {
         let labels = match name {
@@ -365,7 +366,7 @@ fn ask_adventure(g: &mut Game, p: PlayerId, c: CardId, way: &Way, ctx: &mut Ctx)
                 }
             }
             ctx.mode = Some("adventure");
-            return Ok(Asked::Go(Pay { gn, pips, ..way.pay() }));
+            return Ok(Asked::Go(Pay { cost, ..way.pay() }));
         }
     }
     // the permanent half, at its own timing
@@ -436,7 +437,7 @@ fn twisted_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym>
 
 fn twisted_options(g: &mut Game, c: CardId, p: PlayerId, _post: Option<bool>) -> Res<Vec<Opt>> {
     let Some((_, utility)) = twisted_pick(g, p) else { return Ok(vec![]) };
-    if !castable(g, p, c, "hand") || !can_pay_price(g, p, c, 0, "U", false) {
+    if !castable(g, p, c, "hand") || !can_pay_price(g, p, c, &cost_of(g, p, c), false) {
         return Ok(vec![]);
     }
     let act = Some(Action::Plan { f: twisted_go, arg: c.0 as i64 });
@@ -446,7 +447,8 @@ fn twisted_options(g: &mut Game, c: CardId, p: PlayerId, _post: Option<bool>) ->
 fn twisted_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
     let Some((t, _)) = twisted_pick(g, p) else { return Ok(false) };
-    if !g.player(p).hand.contains(&c) || !pay_price(g, p, c, 0, "U", false)? {
+    let cost = cost_of(g, p, c);
+    if !g.player(p).hand.contains(&c) || !pay_price(g, p, c, &cost, false)?.ok() {
         return Ok(false);
     }
     cast_card(g, p, c, "hand", Ctx { target: Some(t), ..Ctx::default() })
@@ -514,30 +516,39 @@ fn split_options(g: &mut Game, c: CardId, p: PlayerId, _post: Option<bool>) -> R
         return Ok(out);
     }
     let kills = switch_kills(g, p, blue_red());
-    if !kills.is_empty() && (can_pay_price(g, p, c, 0, "U", false) || can_pay_price(g, p, c, 0, "R", false)) {
+    let blue = cost_of(g, p, faces::face(g, "Invert"));
+    if !kills.is_empty() && (can_pay_price(g, p, c, &blue, false) || can_pay_price(g, p, c, &with_red(&blue), false)) {
         let utility = 2.0 + kills.iter().take(2).map(|&m| pval(g, m)).sum::<f64>() / 2.0;
         let act = Some(Action::Plan { f: invert_go, arg: c.0 as i64 });
         out.push(Opt { utility, label: "Invert".into(), act });
     }
     let invent = faces::face(g, "Invent");
-    let (gn, pips) = cost_of(g, p, invent).parts();
-    if castable(g, p, invent, "hand") && can_pay_price(g, p, invent, gn, &pips, false) {
+    let cost = cost_of(g, p, invent);
+    if castable(g, p, invent, "hand") && can_pay_price(g, p, invent, &cost, false) {
         let act = Some(Action::Plan { f: invent_go, arg: c.0 as i64 });
         out.push(Opt { utility: 3.0, label: "Invent".into(), act });
     }
     Ok(out)
 }
 
+/// Invert's {U/R} paid with red (an increase beside it is generic mana)
+fn with_red(cost: &Cost) -> Cost {
+    match cost.pips() {
+        "U" => cost.with_pips("R".into()),
+        _ => cost.clone(),
+    }
+}
+
 fn invert_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
     let perms: Vec<PermId> = switch_kills(g, p, blue_red()).into_iter().take(2).collect();
     let invert = faces::face(g, "Invert");
-    let (gn, pips) = cost_of(g, p, invert).parts();
+    let cost = cost_of(g, p, invert);
     // {U/R}: blue, else red
     if perms.is_empty()
         || !g.player(p).hand.contains(&c)
         || !castable(g, p, invert, "hand")
-        || !(pay_price(g, p, invert, gn, &pips, false)? || pay_price(g, p, invert, gn, "R", false)?)
+        || !(pay_price(g, p, invert, &cost, false)?.ok() || pay_price(g, p, invert, &with_red(&cost), false)?.ok())
     {
         return Ok(false);
     }
@@ -547,8 +558,8 @@ fn invert_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 fn invent_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
     let invent = faces::face(g, "Invent");
-    let (gn, pips) = cost_of(g, p, invent).parts();
-    if !g.player(p).hand.contains(&c) || !castable(g, p, invent, "hand") || !pay_price(g, p, invent, gn, &pips, false)?
+    let cost = cost_of(g, p, invent);
+    if !g.player(p).hand.contains(&c) || !castable(g, p, invent, "hand") || !pay_price(g, p, invent, &cost, false)?.ok()
     {
         return Ok(false);
     }
@@ -566,19 +577,19 @@ fn ask_split(g: &mut Game, p: PlayerId, way: &Way, ctx: &mut Ctx) -> Res<Asked> 
         return Ok(Asked::Backed);
     };
     if k == 1 {
-        let (gn, pips) = way.price(g, p, invent);
-        if let Some(why) = mana::card_cost_problem(g, p, invent, gn, &pips) {
+        let cost = way.price(g, p, invent);
+        if let Some(why) = mana::card_cost_problem(g, p, invent, &cost) {
             return Ok(Asked::Refused(format!("Can't cast Invent. {why}")));
         }
         ctx.mode = Some("invent");
-        return Ok(Asked::Go(Pay { gn, pips, ..way.pay() }));
+        return Ok(Asked::Go(Pay { cost, ..way.pay() }));
     }
-    let (gn, mut pips) = way.price(g, p, invert);
+    let mut cost = way.price(g, p, invert);
     // {U/R}: blue, else red
-    if pips == "U" && mana::card_cost_problem(g, p, invert, gn, "U").is_some() {
-        pips = "R".into();
+    if mana::card_cost_problem(g, p, invert, &cost).is_some() {
+        cost = with_red(&cost);
     }
-    if let Some(why) = mana::card_cost_problem(g, p, invert, gn, &pips) {
+    if let Some(why) = mana::card_cost_problem(g, p, invert, &cost) {
         return Ok(Asked::Refused(format!("Can't cast Invert. {why}")));
     }
     let mut perms: Vec<PermId> = vec![];
@@ -598,7 +609,7 @@ fn ask_split(g: &mut Game, p: PlayerId, way: &Way, ctx: &mut Ctx) -> Res<Asked> 
     }
     ctx.mode = Some("invert");
     ctx.perms = perms;
-    Ok(Asked::Go(Pay { gn, pips, ..way.pay() }))
+    Ok(Asked::Go(Pay { cost, ..way.pay() }))
 }
 
 /// cards whose every AI cast is one of this module's own options (never the generic cast)
@@ -612,9 +623,9 @@ pub fn ai_own_options(g: &Game, c: CardId) -> bool {
 #[derive(Debug, Clone)]
 pub struct Way {
     pub zone: &'static str,
-    /// the mana the way charges for the printed card
-    pub gn: u32,
-    pub pips: String,
+    /// what the way charges for the printed card (a cast without paying its mana cost: the cost increases, if it pays
+    /// them, CR 118.9d)
+    pub cost: Cost,
     /// may an alternative cost be used (not beside flashback or another alternative cost, CR 118.9a)
     pub alt_ok: bool,
     /// cast without paying its mana cost: X is 0 (107.3b)
@@ -626,8 +637,7 @@ pub struct Way {
 /// what there is to pay once the questions are answered
 #[derive(Debug, Clone, Default)]
 pub struct Pay {
-    pub gn: u32,
-    pub pips: String,
+    pub cost: Cost,
     /// creatures convoking
     pub tap: Vec<PermId>,
     /// a card exiled from hand (Blazing Shoal)
@@ -644,13 +654,12 @@ pub enum Asked {
 
 impl Way {
     pub fn pay(&self) -> Pay {
-        let (gn, pips) = if self.free { (0, String::new()) } else { (self.gn, self.pips.clone()) };
-        Pay { gn, pips, ..Pay::default() }
+        Pay { cost: self.cost.clone(), ..Pay::default() }
     }
 
     /// the mana for one half of the card
-    fn price(&self, g: &Game, p: PlayerId, face: CardId) -> (u32, String) {
-        if self.free { (0, String::new()) } else { cost_of(g, p, face).parts() }
+    fn price(&self, g: &Game, p: PlayerId, face: CardId) -> Cost {
+        if self.free { self.cost.clone() } else { cost_of(g, p, face) }
     }
 }
 
@@ -746,7 +755,7 @@ pub fn free_choices(g: &mut Game, p: PlayerId, c: CardId, zone: Sym, ctx: &mut C
         return Ok(true);
     }
     if is_human(g, p) {
-        let way = Way { zone, gn: 0, pips: String::new(), alt_ok: false, free: true, gyway: None };
+        let way = Way { zone, cost: Cost::default(), alt_ok: false, free: true, gyway: None };
         return Ok(matches!(ask(g, p, c, &way, ctx)?, Asked::Go(_)));
     }
     Ok(match cname(g, c) {

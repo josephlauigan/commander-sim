@@ -197,7 +197,7 @@ fn krrik_gives_a_person_the_choice_for_every_black_pip() {
     pool(&mut g, P0, &[('C', 3)]); // a person pays from the mana pool
     let c = hand(&mut g, P0, &["Dread Slaver"])[0];
     assert_eq!(legal::phyrexian(&g, P0, c), "BB");
-    let ways = legal::phyrexian_ways(&g, P0, c, 3, "BB");
+    let ways = parts::phyrexian_ways(&g, P0, c, 3, "BB");
     assert!(ways.iter().any(|(l, left)| *l == 4 && left.is_empty()), "{ways:?}");
     // without K'rrik the card has no Phyrexian mana
     let g2 = table(&["sheoldred", "sephfs"]);

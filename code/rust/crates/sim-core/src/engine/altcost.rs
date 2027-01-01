@@ -71,8 +71,7 @@ pub fn tax_payable(g: &Game, p: PlayerId, c: CardId) -> bool {
 fn price_payable(g: &Game, p: PlayerId, c: CardId) -> bool {
     let Some((generic, pips)) = slot(g, c).and_then(|a| a.mana) else { return tax_payable(g, p, c) };
     let w = alternative_payment(g, p, c, generic, pips);
-    (w.generic == 0 && w.pips.is_empty() && w.life == 0)
-        || can_pay_spell_with_life(g, p, c, w.generic, &w.pips, false, w.life)
+    (w.cost.total() == 0 && w.life == 0) || can_pay_spell_with_life(g, p, c, &w.cost, false, w.life)
 }
 
 /// pay the tax of a free cast; false (nothing paid) if p can't
@@ -116,9 +115,8 @@ pub fn open(g: &Game, p: PlayerId, c: CardId, spell: Option<CardId>) -> bool {
             _ => return false,
         }
     };
-    let wasted = || {
-        !crate::human::is_human(g, p) && crate::engine::cast::free_cast_countered(g, p, c, total(g, p, c).total())
-    };
+    let wasted =
+        || !crate::human::is_human(g, p) && crate::engine::cast::free_cast_countered(g, p, c, total(g, p, c).total());
     (a.ok)(g, p, c, spell) && (!g.cast_checks() || castable(g, p, c, zone)) && !wasted()
 }
 
@@ -147,7 +145,7 @@ pub fn pay_alt(g: &mut Game, p: PlayerId, c: CardId, spell: Option<CardId>) -> R
         // the alternative cost's mana and what is added to it are one payment, the one `available` checked
         let paid = reserve::holding(g, p, held, |g| -> Res<bool> {
             match a.mana {
-                Some((generic, pips)) => pay_alternative(g, p, c, generic, pips, 0),
+                Some((generic, pips)) => pay_alternative(g, p, c, generic, pips, 0).map(Paid::ok),
                 None => pay_tax(g, p, c).map(Paid::ok),
             }
         })?;

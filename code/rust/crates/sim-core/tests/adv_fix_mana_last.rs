@@ -139,7 +139,7 @@ fn a_persons_filter_activation_uses_up_arenas_mana() {
         assert_eq!(hm::tap(&mut g, P0, id, None).unwrap(), None);
     }
     let c = card(&g, "Goblin Lackey");
-    assert_eq!(hm::pay_card_from_pool(&mut g, P0, c, 0, "R"), None);
+    assert_eq!(sim_core::testkit::parts::pay_card_from_pool(&mut g, P0, c, 0, "R"), None);
     assert!(g.haste_cast.is_none(), "the Mountain's {{R}} gave haste");
 }
 
@@ -154,7 +154,7 @@ fn a_persons_automatic_activation_spends_plain_red_before_arenas() {
     assert!(hm::tap_to_pay(&mut g, P0, 0, "WU").unwrap());
     assert!(hm::pay_from_pool(&mut g, P0, 0, "WU").is_none());
     let c = card(&g, "Goblin Lackey");
-    assert_eq!(hm::pay_card_from_pool(&mut g, P0, c, 0, "R"), None);
+    assert_eq!(sim_core::testkit::parts::pay_card_from_pool(&mut g, P0, c, 0, "R"), None);
     assert!(g.haste_cast.is_some(), "the marked {{R}} paid the Signet though a plain {{R}} floated");
 }
 

@@ -536,10 +536,10 @@ fn dread_flashback_go(g: &mut Game, p: PlayerId, arg: i64) -> crate::flow::Res<b
     let Some(&(val, cd, src)) = rean_targets(g, p, "dread").first() else { return Ok(false) };
     let fod = dread_fodder(g, p, val);
     // (the taxes on the cast are paid beside the sacrifice, CR 601.2f)
-    let (gn, pips) = crate::engine::mana::cost_of_alt(g, p, c, 0, "").parts();
+    let price = crate::engine::mana::cost_of_alt(g, p, c, 0, "");
     if fod.len() < 3
         || !crate::engine::cast::castable(g, p, c, "gy")
-        || !crate::engine::mana::can_pay_price(g, p, c, gn, &pips, false)
+        || !crate::engine::mana::can_pay_price(g, p, c, &price, false)
     {
         return Ok(false);
     }

@@ -134,8 +134,8 @@ fn footsteps_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -
         return Ok(vec![]);
     }
     let spell = super::faces::face(g, "Fertile Footsteps");
-    let (gn, pips) = cost_of(g, p, spell).parts();
-    if !can_pay_price(g, p, spell, gn, &pips, false) || can_pay_price(g, p, c, 6, "G", false) {
+    let cost = cost_of(g, p, spell);
+    if !can_pay_price(g, p, spell, &cost, false) || can_pay_price(g, p, c, &cost_of(g, p, c), false) {
         return Ok(vec![]);
     }
     let basic = pl.library.iter().any(|&x| g.db.get(x).basic && g.db.get(x).land);
@@ -153,8 +153,8 @@ fn footsteps_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -
 fn footsteps_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
     let spell = super::faces::face(g, "Fertile Footsteps");
-    let (gn, pips) = cost_of(g, p, spell).parts();
-    if !g.player(p).hand.contains(&c) || !pay_price(g, p, spell, gn, &pips, false)? {
+    let cost = cost_of(g, p, spell);
+    if !g.player(p).hand.contains(&c) || !pay_price(g, p, spell, &cost, false)?.ok() {
         return Ok(false);
     }
     cast_card(g, p, c, "hand", Ctx { mode: Some("adventure"), ..Ctx::default() })

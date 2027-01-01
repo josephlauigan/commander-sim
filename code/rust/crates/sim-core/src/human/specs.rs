@@ -12,6 +12,7 @@
 use super::cards::pick_perm;
 use super::{Target, choices, legal, mana};
 use crate::cards::{Colors, Types};
+use crate::engine::cost::Cost;
 use crate::engine::values::{protected_from, untargetable};
 use crate::engine::zones;
 use crate::flow::Res;
@@ -510,7 +511,7 @@ pub fn choose_pre(g: &Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> Res<Pre> {
             Ask::Overload => {
                 // overload {4}{W}{W} (instead of {1}{W}): offered when the pool can pay it; it has no target
                 let whole = crate::engine::mana::named_cost(g, p, c, 4, "WW");
-                let can = mana::card_cost_problem(g, p, c, whole.generic(), whole.pips()).is_none();
+                let can = mana::card_cost_problem(g, p, c, &whole).is_none();
                 let mut over = false;
                 if can {
                     let labels = vec![
@@ -543,7 +544,7 @@ pub fn choose_pre(g: &Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> Res<Pre> {
             Ask::Entwine => {
                 // offered when the pool can pay both costs together
                 let whole = crate::engine::mana::cost_of(g, p, c).plus(1, "R");
-                if mana::card_cost_problem(g, p, c, whole.generic(), whole.pips()).is_none()
+                if mana::card_cost_problem(g, p, c, &whole).is_none()
                     && choices::yes_no(g, p, &format!("{name}: entwine it for {{1}}{{R}} (double strike as well)?"))?
                 {
                     ctx.mode = Some(intern("entwine"));
@@ -578,7 +579,7 @@ pub fn choose_pre(g: &Game, p: PlayerId, c: CardId, ctx: &mut Ctx) -> Res<Pre> {
             Ask::Dismissal => {
                 // kicker {2}{W}: each creature target player controls phases out instead of one target creature
                 let kicked_cost = crate::engine::mana::cost_of(g, p, c).plus(2, "W");
-                let can = mana::card_cost_problem(g, p, c, kicked_cost.generic(), kicked_cost.pips()).is_none();
+                let can = mana::card_cost_problem(g, p, c, &kicked_cost).is_none();
                 let mut kicked = false;
                 if can {
                     let labels = vec![
@@ -655,7 +656,7 @@ pub fn pay_costs(g: &mut Game, p: PlayerId, c: CardId, costs: &Costs) -> Res {
 /// the one total, which is paid at once (CR 601.2b, 601.2f)
 pub struct Price<'a> {
     /// the whole price with `more` generic mana and `syms` symbols of additional cost in the total
-    pub at: &'a dyn Fn(&Game, u32, &str) -> (u32, String),
+    pub at: &'a dyn Fn(&Game, u32, &str) -> Cost,
     /// what the choices so far have added
     pub add: (u32, String),
     /// cast without paying its mana cost: X = 0 (CR 107.3b)
@@ -670,8 +671,8 @@ impl Price<'_> {
     /// can the whole price, with `more` and `syms` added to what has been chosen, be paid: from the pool, and with life
     /// where a symbol takes it (`legal::payment_ways`)
     pub fn payable(&self, g: &Game, p: PlayerId, c: CardId, more: u32, syms: &str) -> bool {
-        let (gn, pips) = (self.at)(g, self.add.0 + more, &format!("{}{syms}", self.add.1));
-        !crate::human::legal::payment_ways(g, p, c, gn, &pips, self.life).is_empty()
+        let cost = (self.at)(g, self.add.0 + more, &format!("{}{syms}", self.add.1));
+        !crate::human::legal::payment_ways(g, p, c, &cost, self.life).is_empty()
     }
 
     /// the largest n, at most `cap`, for which `per` * n more generic mana is still payable (0 when nothing is)
@@ -750,7 +751,9 @@ pub fn choose_post(g: &mut Game, p: PlayerId, c: CardId, ctx: &mut Ctx, price: &
                 let rest = if price.x_locked { 0 } else { price.most(g, p, c, 1, price.x_cap) };
                 let xl: Vec<String> = (0..=rest).map(|x| format!("X = {x}")).collect();
                 let pr = format!("{name}: choose X (damage to each target)");
-                let Some(x) = choices::choose(g, p, "choose", &pr, &xl, Some("cancel"), None)? else { return Ok(false) };
+                let Some(x) = choices::choose(g, p, "choose", &pr, &xl, Some("cancel"), None)? else {
+                    return Ok(false);
+                };
                 let x = x as u32;
                 price.add.0 += x;
                 ctx.x = x as i32;

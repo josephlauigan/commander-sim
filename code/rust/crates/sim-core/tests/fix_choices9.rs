@@ -402,6 +402,10 @@ fn truth(g: &Game, parts: &[Later]) -> Option<bool> {
                 want.extend(pips.chars().map(|c| (k, Some(c))));
                 want.extend((0..*generic).map(|_| (k, None)));
             }
+            Later::Spell { cost, .. } => {
+                want.extend(cost.pips().chars().map(|c| (k, Some(c))));
+                want.extend((0..cost.generic()).map(|_| (k, None)));
+            }
             Later::Gain(made) => {
                 for &(kind, n) in made {
                     let c = kind.cols();
@@ -420,6 +424,7 @@ fn truth(g: &Game, parts: &[Later]) -> Option<bool> {
 fn show(parts: &[Later]) -> String {
     let one = |p: &Later| match p {
         Later::Cost { generic, pips, .. } => format!("{{{generic}}}{pips}"),
+        Later::Spell { cost, .. } => format!("{{{}}}{}", cost.generic(), cost.pips()),
         Later::Gain(m) => format!("+{m:?}"),
     };
     parts.iter().map(one).collect::<Vec<_>>().join(", ")

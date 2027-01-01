@@ -126,8 +126,8 @@ fn options(g: &mut Game, l: PermId, p: PlayerId, post: Option<bool>) -> Res<Vec<
         let next_n_cost = cost_of(&after, p, c);
         !d.land
             && castable(g, p, c, zone)
-            && can_pay_price(g, p, c, n_cost.generic(), n_cost.pips(), false)
-            && !can_pay_price(&after, p, c, next_n_cost.generic(), next_n_cost.pips(), false)
+            && can_pay_price(g, p, c, &n_cost, false)
+            && !can_pay_price(&after, p, c, &next_n_cost, false)
     }) {
         return Ok(vec![]);
     }

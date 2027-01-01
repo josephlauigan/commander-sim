@@ -669,8 +669,8 @@ fn spider_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> R
     if post.is_none() || g.active != Some(p) || !crate::engine::mana::can_pay_cast(g, p, c, 2, "G") {
         return Ok(vec![]);
     }
-    let (gn, pips) = crate::engine::mana::cost_of(g, p, c).parts();
-    if can_pay_price(g, p, c, gn, &pips, false) {
+    let price = crate::engine::mana::cost_of(g, p, c);
+    if can_pay_price(g, p, c, &price, false) {
         return Ok(vec![]); // cast it for its mana cost
     }
     let Some((m, lose)) = web_victim(g, p) else { return Ok(vec![]) };
@@ -810,7 +810,9 @@ fn radical_down(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     pl.cast_names.insert(c);
     crate::glog!(g, "  {} casts a face-down creature (disguise)", pname(g, p));
     // (a creature spell: nothing takes it; face down: mana value 0, CR 708.4)
-    let Some((who, _)) = crate::engine::stack::cast_window(g, p, c, "hand", Ctx { mv: Some(0), ..Ctx::default() }, 3.0, vec![])? else {
+    let Some((who, _)) =
+        crate::engine::stack::cast_window(g, p, c, "hand", Ctx { mv: Some(0), ..Ctx::default() }, 3.0, vec![])?
+    else {
         return Ok(true);
     };
     super::galadriel::enter_face_down(g, who, c)?;

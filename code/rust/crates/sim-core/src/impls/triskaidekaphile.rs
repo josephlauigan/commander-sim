@@ -167,8 +167,8 @@ fn tune_down(g: &mut Game, p: PlayerId) -> Vec<Opt> {
         if !(ritual || tutor) {
             continue;
         }
-        let (gn, pips) = cost_of(g, p, c).parts();
-        if !can_pay_price(g, p, c, gn, &pips, false) || !castable(g, p, c, "hand") {
+        let cost = cost_of(g, p, c);
+        if !can_pay_price(g, p, c, &cost, false) || !castable(g, p, c, "hand") {
             continue;
         }
         let u = TUNE_UTILITY - 0.01 * d.cmc as f64;

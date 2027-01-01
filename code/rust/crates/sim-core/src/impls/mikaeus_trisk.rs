@@ -227,11 +227,11 @@ fn nightmare_loop_recast(g: &mut Game, p: PlayerId) -> Res<bool> {
     let Some(c) = g.player(p).hand.iter().copied().find(|&c| name_is(g, c, NIGHTMARE)) else { return Ok(false) };
     let (Some(altar), Some(spawn)) = (on_bf(g, p, ALTAR), spawn_of(g, p)) else { return Ok(false) };
     crate::impls::common::sac_through(g, p, altar, spawn)?;
-    let (gn, pips) = cost_of(g, p, c).parts();
-    if !castable(g, p, c, "hand") || !can_pay_price(g, p, c, gn, &pips, false) {
+    let cost = cost_of(g, p, c);
+    if !castable(g, p, c, "hand") || !can_pay_price(g, p, c, &cost, false) {
         return Ok(false);
     }
-    let pay = |h: &mut Game| pay_price(h, p, c, gn, &pips, false);
+    let pay = |h: &mut Game| pay_price(h, p, c, &cost, false).map(|paid| paid.ok());
     Ok(crate::engine::cast::cast_held(g, p, c, "hand", "hand", Ctx::default(), pay)?.resolved())
 }
 

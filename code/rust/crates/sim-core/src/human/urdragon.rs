@@ -85,8 +85,8 @@ pub fn cube_choose(
             if d.land || d.cmc as i32 > cap || !crate::engine::cast::castable(g, p, c, "lib") {
                 return false;
             }
-            let (n, _) = crate::engine::mana::cost_of_free(g, p, c).parts();
-            n == 0 || mana::can_tap_to_pay_for(g, p, c, n, "")
+            let cost = crate::engine::mana::cost_of_free(g, p, c);
+            cost.total() == 0 || mana::can_tap_to_pay_for(g, p, c, &cost)
         })
         .collect();
     // (cast as the trigger resolves: not under an opponent's Teferi, Time Raveler)
@@ -720,7 +720,7 @@ pub fn dualcaster_flash(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
         return Ok(Some("Something on the battlefield stops you casting that right now.".into()));
     }
     let cost = crate::engine::mana::named_cost(g, p, c, 1, "RR");
-    if let Some(why) = mana::pay_card_from_pool(g, p, c, cost.generic(), cost.pips()) {
+    if let Some(why) = mana::pay_card_from_pool(g, p, c, &cost) {
         return Ok(Some(format!("Can't cast Dualcaster Mage. {why}")));
     }
     crate::glog!(g, "  {} flashes in Dualcaster Mage", pname(g, p));

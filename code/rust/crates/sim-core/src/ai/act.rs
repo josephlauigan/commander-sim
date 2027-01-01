@@ -50,8 +50,8 @@ fn perform_one(g: &mut Game, p: PlayerId, a: &Action) -> Res<bool> {
 /// burn at q's face (kicked: 2 more damage)
 fn face(g: &mut Game, p: PlayerId, c: CardId, q: crate::ids::PlayerId, kick: u32) -> Res<bool> {
     let d = g.db.get(c);
-    let (gn, pips) = crate::engine::cast::price_with(g, p, c, kick, "").parts();
-    if !g.player(p).hand.contains(&c) || !can_pay_price(g, p, c, gn, &pips, false) {
+    let cost = crate::engine::cast::price_with(g, p, c, kick, "");
+    if !g.player(p).hand.contains(&c) || !can_pay_price(g, p, c, &cost, false) {
         return Ok(false);
     }
     let mut ctx = Ctx { face: Some(q), ..Ctx::default() };
@@ -62,7 +62,7 @@ fn face(g: &mut Game, p: PlayerId, c: CardId, q: crate::ids::PlayerId, kick: u32
     if crate::ai::guards::kills_caster(g, p, c, |h| face(h, p, c, q, kick)) {
         return Ok(false);
     }
-    if !pay_price(g, p, c, gn, &pips, false)? {
+    if !pay_price(g, p, c, &cost, false)?.ok() {
         return Ok(false);
     }
     g.cleared = Some(c);

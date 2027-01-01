@@ -809,8 +809,8 @@ fn lathliss_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> 
         return Ok(vec![]);
     }
     let castable = g.player(p).hand.iter().any(|&c| {
-        let (gn, pips) = cost_of(g, p, c).parts();
-        !g.db.get(c).land && can_pay_price(g, p, c, gn, &pips, false)
+        let cost = cost_of(g, p, c);
+        !g.db.get(c).land && can_pay_price(g, p, c, &cost, false)
     });
     let power: i32 = ds.iter().map(|&m| epow(g, m)).ssum();
     if castable || !crate::impls::lands::open_attack(g, p, power + k * ds.len() as i32, true) {
@@ -944,9 +944,9 @@ fn rivaz_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
         if crate::impls::t6_scion::copy_clash(g, p, c) {
             continue; // Scion is a copy of this legendary card this turn: the legend rule would take one
         }
-        let (gn, pips) = cost_of(g, p, c).parts();
+        let cost = cost_of(g, p, c);
         g.pay_for = Some(c);
-        let can = can_pay_price(g, p, c, gn, &pips, false);
+        let can = can_pay_price(g, p, c, &cost, false);
         g.pay_for = None;
         if can && crate::engine::cast::castable(g, p, c, "mgy") {
             ok.push(c);
@@ -973,8 +973,8 @@ fn rivaz_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     {
         return Ok(false);
     }
-    let (gn, pips) = cost_of(g, p, c).parts();
-    let paid = can_pay_price(g, p, c, gn, &pips, false) && pay_price(g, p, c, gn, &pips, false)?;
+    let cost = cost_of(g, p, c);
+    let paid = can_pay_price(g, p, c, &cost, false) && pay_price(g, p, c, &cost, false)?.ok();
     if !paid {
         return Ok(false);
     }

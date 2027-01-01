@@ -264,13 +264,13 @@ fn lantern_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     use crate::engine::zones::{Enter, enter};
     let c = crate::ids::CardId(arg as u16);
     let Some(l) = g.db.id(LANTERN) else { return Ok(false) };
-    let (gn, pips) = cost_of(g, p, l).parts();
+    let cost = cost_of(g, p, l);
     // the back face is the spell paid for: its price and its symbol life
-    if !g.player(p).hand.contains(&c) || !can_pay_price(g, p, l, gn, &pips, false) || !castable(g, p, l, "hand") {
+    if !g.player(p).hand.contains(&c) || !can_pay_price(g, p, l, &cost, false) || !castable(g, p, l, "hand") {
         return Ok(false);
     }
     remove_card(&mut g.player_mut(p).hand, c);
-    if !pay_price(g, p, l, gn, &pips, false)? {
+    if !pay_price(g, p, l, &cost, false)?.ok() {
         g.player_mut(p).hand.push(c); // unpaid: the card stays in hand
         return Ok(false);
     }

@@ -1333,10 +1333,10 @@ fn cast_one(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
         cost = with;
         ctx.mode = mode;
     }
-    if !can_pay_price(g, p, c, cost.generic(), cost.pips(), false) {
+    if !can_pay_price(g, p, c, &cost, false) {
         return Ok(false);
     }
-    let pay = |h: &mut Game| pay_price(h, p, c, cost.generic(), cost.pips(), false);
+    let pay = |h: &mut Game| pay_price(h, p, c, &cost, false).map(|paid| paid.ok());
     Ok(crate::engine::cast::cast_held(g, p, c, "hand", "hand", ctx, pay)?.resolved())
 }
 
@@ -1457,7 +1457,7 @@ fn doomsday_cost(g: &Game, p: PlayerId, c: CardId, extra: Option<CardId>) -> Opt
         let eg_cost = cost_of(g, p, e);
         cost = cost.no_slack().plus(eg_cost.generic(), eg_cost.pips()); // the two costs in one check
     }
-    if can_pay_price(g, p, c, cost.generic(), cost.pips(), false) {
+    if can_pay_price(g, p, c, &cost, false) {
         return Some(3);
     }
     let rituals = rituals_in_hand(g, p, &[]);
@@ -1608,7 +1608,7 @@ fn plan_mode(
         }
         if let Some(e) = en {
             let eg_cost = cost_of(g, p, e);
-            if !can_pay_price(g, p, e, eg_cost.generic(), eg_cost.pips(), false) {
+            if !can_pay_price(g, p, e, &eg_cost, false) {
                 return Err("Lion's Eye Diamond: the enabler can't be paid");
             }
         }
@@ -1796,7 +1796,7 @@ pub fn go_doomsday(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
             return Ok(true);
         }
     }
-    while !can_pay_price(g, p, c, cost.generic(), cost.pips(), false) {
+    while !can_pay_price(g, p, c, &cost, false) {
         if !ritual_toward(g, p, c, &cost)? {
             return Ok(true);
         }
@@ -1991,8 +1991,8 @@ fn pile_size(g: &Game, p: PlayerId) -> usize {
 /// effect left out): what the rest of the line has to work with. None when the lands cannot pay it
 fn after_doomsday(g: &Game, p: PlayerId, c: CardId) -> Option<Game> {
     let mut copy = super::near_death::copy_of(g);
-    let (gn, pips) = cost_of(&copy, p, c).parts();
-    if !can_pay_price(&copy, p, c, gn, &pips, false) || !pay_price(&mut copy, p, c, gn, &pips, false).ok()? {
+    let cost = cost_of(&copy, p, c);
+    if !can_pay_price(&copy, p, c, &cost, false) || !pay_price(&mut copy, p, c, &cost, false).ok()?.ok() {
         return None;
     }
     copy.player_mut(p).hand.retain(|&h| h != c);
@@ -2298,7 +2298,7 @@ fn novel_go(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
     }
     let gifts = named_in_hand(g, p, GIFTS);
     let cost = cost_of(g, p, c);
-    while !can_pay_price(g, p, c, cost.generic(), cost.pips(), false) {
+    while !can_pay_price(g, p, c, &cost, false) {
         if !ritual_toward(g, p, c, &cost)? {
             return Ok(true);
         }

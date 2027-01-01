@@ -3,6 +3,7 @@
 
 use sim_core::cards::Colors;
 use sim_core::control::{Answer, Request};
+use sim_core::engine::cost::Cost;
 use sim_core::engine::mana::{self, Shape, Source, Unit};
 use sim_core::engine::pool::Kind;
 use sim_core::engine::reserve::{self, Later};
@@ -348,7 +349,8 @@ fn later_of(parts: &[Part]) -> Vec<Later> {
     parts
         .iter()
         .map(|p| match p {
-            Part::Cost(c, n, pips) => Later::Cost { card: *c, generic: *n, pips: pips.clone(), convoke: false },
+            Part::Cost(Some(c), n, pips) => Later::Spell { card: *c, cost: Cost::stated(*n, pips), convoke: false },
+            Part::Cost(None, n, pips) => Later::Cost { card: None, generic: *n, pips: pips.clone(), convoke: false },
             Part::Gain(k, n) => Later::Gain(vec![(*k, *n)]),
         })
         .collect()

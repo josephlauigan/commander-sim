@@ -242,12 +242,12 @@ fn garth_resolve(g: &mut Game, p: PlayerId, m: PermId) -> Res {
         .iter()
         .map(|&i| {
             let Some(c) = g.db.id(garth::NAMES[i]) else { return garth::NAMES[i].to_string() };
-            let (gn, pips) = cost_of(g, p, c).parts();
-            let ok = legal::tap_way(g, p, c, gn, &pips, 0).is_some();
+            let cost = cost_of(g, p, c);
+            let ok = legal::tap_way(g, p, c, &cost, 0).is_some();
             format!(
                 "{} {}{}",
                 garth::NAMES[i],
-                mana::cost_text(gn, &pips),
+                mana::cost_text(cost.generic(), cost.pips()),
                 if ok { "" } else { " (you can't pay for it now)" }
             )
         })
@@ -291,10 +291,10 @@ fn garth_resolve(g: &mut Game, p: PlayerId, m: PermId) -> Res {
         target = Some(tgts[k]);
     }
     if name == "Braingeyser" {
-        let (gn, pips) = cost_of(g, p, c).parts();
         // the most X the pool and the untapped sources can pay for this spell (tapped into the pool before the cast)
-        let have = mana::available(g, p).saturating_sub(gn + pips.chars().count() as u32);
-        let top = (1..=have).take_while(|&x| mana::can_tap_to_pay_for(g, p, c, gn + x, &pips)).count() as u32;
+        let have = mana::available(g, p).saturating_sub(cost_of(g, p, c).total());
+        let priced = |x: u32| legal::base_cost_with(g, p, c, x, ""); // X is in the total (601.2f)
+        let top = (1..=have).take_while(|&x| mana::can_tap_to_pay_for(g, p, c, &priced(x))).count() as u32;
         if top > 0 {
             let xs = choices::amount_choices(top);
             let labels: Vec<String> = xs.iter().map(|x| format!("X = {x}")).collect();
@@ -324,11 +324,9 @@ fn garth_resolve(g: &mut Game, p: PlayerId, m: PermId) -> Res {
     }
     {
         // the costs come out of the pool: tap what it lacks, as the person would at the table
-        let (gn, pips) = legal::base_cost_with(g, p, c, x, ""); // X is in the total (601.2f)
-        let left = legal::tap_way(g, p, c, gn, &pips, 0).unwrap_or_else(|| pips.clone());
-        let gn = crate::engine::mana::symbol_generic(g, p, c, gn, &pips, &left);
-        let pips = left;
-        if !mana::tap_to_pay_for(g, p, c, gn, &pips)? {
+        let cost = legal::base_cost_with(g, p, c, x, ""); // X is in the total (601.2f)
+        let cost = legal::tap_way(g, p, c, &cost, 0).unwrap_or(cost);
+        if !mana::tap_to_pay_for(g, p, c, &cost)? {
             return Ok(());
         }
     }

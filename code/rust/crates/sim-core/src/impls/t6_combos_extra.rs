@@ -19,7 +19,7 @@ use super::combos::{
 };
 use super::line_check::{self as check, Takes, TakesFn};
 use super::t6_combos_godo as gd;
-use super::t6_combos_godo::{Cost, affordable, bf, cost, in_hand, in_lib, nm, ok_ready};
+use super::t6_combos_godo::{Mana, affordable, bf, cost, in_hand, in_lib, nm, ok_ready};
 use super::t6_godo::welder_go;
 use crate::cards::Colors;
 use crate::engine::cast::{cast_card, castable};
@@ -74,11 +74,11 @@ fn cast_hand(g: &mut Game, p: PlayerId, name: &str) -> Res<bool> {
     if !castable(g, p, c, "hand") {
         return Ok(false);
     }
-    let (gn, pips) = cost(g, p, c);
-    if !can_pay_price(g, p, c, gn, &pips, false) {
+    let price = cost_of(g, p, c);
+    if !can_pay_price(g, p, c, &price, false) {
         return Ok(false);
     }
-    let pay = |h: &mut Game| pay_price(h, p, c, gn, &pips, false);
+    let pay = |h: &mut Game| pay_price(h, p, c, &price, false).map(|paid| paid.ok());
     Ok(crate::engine::cast::cast_held(g, p, c, "hand", "hand", Ctx::default(), pay)?.resolved())
 }
 
@@ -92,11 +92,11 @@ fn cast_marked(g: &mut Game, p: PlayerId, names: &[&str]) -> Res<bool> {
     if !castable(g, p, c, "gy") {
         return Ok(false);
     }
-    let (gn, pips) = cost(g, p, c);
-    if !can_pay_price(g, p, c, gn, &pips, false) {
+    let price = cost_of(g, p, c);
+    if !can_pay_price(g, p, c, &price, false) {
         return Ok(false);
     }
-    let pay = |h: &mut Game| pay_price(h, p, c, gn, &pips, false);
+    let pay = |h: &mut Game| pay_price(h, p, c, &price, false).map(|paid| paid.ok());
     Ok(crate::engine::cast::cast_held(g, p, c, "gy", "gy", Ctx::default(), pay)?.resolved())
 }
 
@@ -914,7 +914,7 @@ fn ready_horror(g: &Game, p: PlayerId) -> Ready {
     if !check::recasts(g, p, rock, "hand") || horror_takes(g, p).is_empty() {
         return no();
     }
-    let mut parts: Vec<Cost> = vec![cost(g, p, rock)];
+    let mut parts: Vec<Mana> = vec![cost(g, p, rock)];
     let horror = bf(g, p, HORROR);
     if horror.is_none() {
         let Some(h) = in_hand(g, p, HORROR) else { return no() };

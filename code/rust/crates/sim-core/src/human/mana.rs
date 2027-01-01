@@ -4,9 +4,9 @@
 //! The AI seats keep the engine's automatic payment (`engine::mana::pay`). A tapped source goes through
 //! `engine::mana::spend_unit`, so pain lands, Treasures and on-tap triggers behave exactly as they do for the AI.
 
-use crate::engine::cost::Paid;
 use crate::cards::{Colors, Types};
 use crate::engine::activation::Plain;
+use crate::engine::cost::{Cost, Paid};
 use crate::engine::mana::{
     Act, Extra, Gives, OWN_FILTER, PIPS, Plan, Shape, Source, Unit, activation_pip, auto_units, exigent_grant,
     float_made, human_sources, land_aura_taps, moon_land, pain_source, plan_priced, sacrificed_by, spend_order,
@@ -575,39 +575,26 @@ fn problem(g: &Game, p: PlayerId, pool: &ManaPool, generic: u32, pips: &str) -> 
 
 /// what p owes of `generic` + `pips`, asked for casting c: all of it, or, cast without paying its mana cost
 /// (`Game::waived`), only the cost increases and what is added to the mana cost (CR 118.9d)
-pub(super) fn owed(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> (u32, String) {
+pub(super) fn owed(g: &Game, p: PlayerId, c: CardId, cost: &Cost) -> Cost {
     if g.waived != Some((p, c)) {
-        return (generic, pips.to_string());
+        return cost.clone();
     }
-    let (cg, cp) = crate::engine::mana::cost_of(g, p, c).parts();
-    let mut more = pips.to_string();
-    for x in cp.chars() {
-        if let Some(i) = more.find(x) {
-            more.remove(i);
-        }
-    }
-    (crate::engine::altcost::tax(g, p, c) + generic.saturating_sub(cg), more)
+    let own = crate::engine::mana::cost_of(g, p, c);
+    cost.beyond(&own, &crate::engine::mana::cost_of_free(g, p, c))
 }
 
 /// None if p's pool can pay this now, else the reason (nothing is spent).
-pub fn card_cost_problem(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> Option<String> {
+pub fn card_cost_problem(g: &Game, p: PlayerId, c: CardId, cost: &Cost) -> Option<String> {
     if g.db.get(c).tag(crate::tag::Tag::Convoke) {
-        let (generic, pips) = convoke_left_except(g, p, c, generic, pips, &[]).unwrap_or((generic, pips.to_string()));
-        return card_extra_problem(g, p, c, generic, &pips);
+        let left = convoke_left_except(g, p, c, cost, &[]);
+        return card_extra_problem(g, p, c, left.as_ref().unwrap_or(cost));
     }
-    card_extra_problem(g, p, c, generic, pips)
+    card_extra_problem(g, p, c, cost)
 }
 
 /// A complete matching of creatures and eligible floating mana. Excluded creatures were already chosen to convoke.
 /// Return the part the pool pays; no object or mana is spent by this check.
-pub(crate) fn convoke_left_except(
-    g: &Game,
-    p: PlayerId,
-    c: CardId,
-    generic: u32,
-    pips: &str,
-    excluded: &[PermId],
-) -> Option<(u32, String)> {
+pub(crate) fn convoke_left_except(g: &Game, p: PlayerId, c: CardId, cost: &Cost, excluded: &[PermId]) -> Option<Cost> {
     let mut pool = gathered(g, p);
     pool.spending = Some(Spending::Card(c));
     let mut u = vec![];
@@ -656,45 +643,43 @@ pub(crate) fn convoke_left_except(
             u.push(Unit::shaped(Source::Perm(m), crate::engine::values::colors_of(g, m), 1, Shape::Convoke));
         }
     }
-    let (used, cols) = crate::engine::mana::plan_pay(g, &u, generic, pips)?;
-    let mut generic = generic;
-    let mut pips = pips.to_string();
+    let (used, cols) = crate::engine::mana::plan_pay(g, &u, cost.generic(), cost.pips())?;
+    let mut generic = cost.generic();
+    let mut pips = cost.pips().to_string();
     for i in start..u.len() {
         generic -= used[i] - cols[i].len() as u32;
         for letter in cols[i].chars() {
             pips.remove(pips.find(letter)?);
         }
     }
-    Some((generic, pips))
+    Some(cost.left(generic, pips))
 }
 
 /// `card_cost_problem` for a further payment for a spell whose cost is paid (a kicker: `pay_card_extra`)
-pub fn card_extra_problem(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> Option<String> {
-    let (generic, pips) = owed(g, p, c, generic, pips);
-    let pips = pips.as_str();
+pub fn card_extra_problem(g: &Game, p: PlayerId, c: CardId, cost: &Cost) -> Option<String> {
+    let owed = owed(g, p, c, cost);
     let mut pool = gathered(g, p);
     pool.spending = Some(Spending::Card(c));
-    (!pool.can_pay(g, p, generic, pips)).then(|| problem(g, p, &pool, generic, pips))
+    (!pool.can_pay(g, p, owed.generic(), owed.pips())).then(|| problem(g, p, &pool, owed.generic(), owed.pips()))
 }
 
 /// Pay only the mana cost of casting c, without carrying that context into its resolution.
 #[must_use = "the reason the cost was not paid: nothing is cast then"]
-pub fn pay_card_from_pool(g: &mut Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> Option<String> {
+pub fn pay_card_from_pool(g: &mut Game, p: PlayerId, c: CardId, cost: &Cost) -> Option<String> {
     g.mana_spent = 0;
     g.mana_colored = false;
-    pay_card_extra(g, p, c, generic, pips)
+    pay_card_extra(g, p, c, cost)
 }
 
 /// a further payment for the same spell (X, a kicker): it adds to the record of mana spent on it, which the cast takes
 /// (`Ctx::mana_spent`, `mana_colored`: Lavinia, Vexing Bauble, Void Mirror, Chalice of the Void)
 #[must_use = "the reason the cost was not paid"]
-pub fn pay_card_extra(g: &mut Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> Option<String> {
+pub fn pay_card_extra(g: &mut Game, p: PlayerId, c: CardId, cost: &Cost) -> Option<String> {
     gather_floating(g, p);
-    let (generic, pips) = owed(g, p, c, generic, pips);
-    let pips = pips.as_str();
+    let owed = owed(g, p, c, cost);
     let before = gathered(g, p);
     let prev = g.player_mut(p).pool.spending.replace(Spending::Card(c));
-    let result = pay_from_pool(g, p, generic, pips);
+    let result = pay_from_pool(g, p, owed.generic(), owed.pips());
     g.player_mut(p).pool.spending = prev;
     if result.is_none() {
         let colored = |pool: &ManaPool| {
@@ -1667,7 +1652,7 @@ fn pay_cost_inner(
     let mut ways = crate::engine::mana::symbol_choices(pips, &phy);
     ways.retain(|(life, left)| {
         crate::engine::mana::can_pay_life(g, p, *life)
-            && (can_tap_inner(g, p, None, generic, left, false) || can_tap_inner(g, p, None, generic, left, true))
+            && (can_tap_inner(g, p, generic, left, false) || can_tap_inner(g, p, generic, left, true))
     });
     if ways.is_empty() {
         crate::glog!(g, "    {} can't pay {} for {}", name, cost_text(generic, pips), what);
@@ -1686,7 +1671,7 @@ fn pay_cost_inner(
     let pips = pips.as_str();
     // a sacrifice for mana (Priest of Yawgmoth) is the person's own choice: asked before any land is tapped, and only
     // when the automatic tapping could not pay without it
-    if !can_tap_inner(g, p, None, generic, pips, false) && !sacrifice_until_tappable(g, p, generic, pips, what)? {
+    if !can_tap_inner(g, p, generic, pips, false) && !sacrifice_until_tappable(g, p, generic, pips, what)? {
         return Ok(None);
     }
     if !tap_to_pay(g, p, generic, pips)? {
@@ -1714,7 +1699,7 @@ fn pay_cost_inner(
 /// as they were; the mana of a sacrifice already made stays in the pool.
 fn sacrifice_until_tappable(g: &mut Game, p: PlayerId, generic: u32, pips: &str, what: &str) -> Res<bool> {
     for _ in 0..64 {
-        if can_tap_inner(g, p, None, generic, pips, false) {
+        if can_tap_inner(g, p, generic, pips, false) {
             return Ok(true);
         }
         let srcs: Vec<SourceInfo> =
@@ -1733,21 +1718,20 @@ fn sacrifice_until_tappable(g: &mut Game, p: PlayerId, generic: u32, pips: &str,
             return Ok(false);
         }
     }
-    Ok(can_tap_inner(g, p, None, generic, pips, false))
+    Ok(can_tap_inner(g, p, generic, pips, false))
 }
 
 /// Whether the automatic tapping can pay, without tapping sources or spending mana. A yes may rest on a sacrifice:
 /// `tap_to_pay` asks before it makes one.
 pub fn can_tap_to_pay(g: &Game, p: PlayerId, generic: u32, pips: &str) -> bool {
-    can_tap_inner(g, p, None, generic, pips, true)
+    can_tap_inner(g, p, generic, pips, true)
 }
 
 /// could p come up with `generic` + `pips` to cast c, for a priority stop: the pool, untapped sources (a restricted one
 /// when c may spend its mana), what they could sacrifice, and what delve, convoke or improvise would pay
-pub fn could_pay_card(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> bool {
-    let (generic, pips) = owed(g, p, c, generic, pips);
-    let pips = pips.as_str();
-    if could_spend(g, p, c, generic, pips) {
+pub fn could_pay_card(g: &Game, p: PlayerId, c: CardId, cost: &Cost) -> bool {
+    let cost = owed(g, p, c, cost);
+    if could_spend(g, p, c, &cost) {
         return true;
     }
     let d = g.db.get(c);
@@ -1755,11 +1739,11 @@ pub fn could_pay_card(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str
     if !(delve || convoke || improvise) {
         return false;
     }
-    let mut generic = generic;
+    let mut generic = cost.generic();
     if delve {
         generic = generic.saturating_sub(g.player(p).gy.iter().filter(|&&x| x != c).count() as u32);
     }
-    let mut pips = pips.to_string();
+    let mut pips = cost.pips().to_string();
     // the helpers, those that make no mana first: a source is tapped for its mana as long as that could be enough
     let making: Vec<usize> = sources(g, p).iter().filter_map(|s| s.perm).collect();
     let mut helpers: Vec<(bool, PermId)> = g
@@ -1779,7 +1763,7 @@ pub fn could_pay_card(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str
     helpers.sort_by_key(|x| x.0);
     let mut sim = g.clone();
     for (_, m) in helpers {
-        if could_spend(&sim, p, c, generic, &pips) {
+        if could_spend(&sim, p, c, &cost.left(generic, pips.clone())) {
             return true;
         }
         let colors = crate::engine::chars::colors(&sim, m);
@@ -1793,11 +1777,11 @@ pub fn could_pay_card(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str
         }
         sim.perm_mut(m).tapped = true;
     }
-    could_spend(&sim, p, c, generic, &pips)
+    could_spend(&sim, p, c, &cost.left(generic, pips))
 }
 
-fn could_spend(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> bool {
-    can_tap_to_pay_for(g, p, c, generic, pips)
+fn could_spend(g: &Game, p: PlayerId, c: CardId, cost: &Cost) -> bool {
+    can_tap_to_pay_for(g, p, c, cost)
 }
 
 /// `could_pay` with permanent m gone (it is sacrificed for the same cost)
@@ -1809,13 +1793,13 @@ pub fn could_pay_without(g: &Game, p: PlayerId, m: PermId, generic: u32, pips: &
 
 /// `can_tap_to_pay` for the mana cost of casting card c: mana restricted to it counts, mana it can't use does not.
 /// Every price of a cast is asked here, and paid by `tap_to_pay_for`
-pub fn can_tap_to_pay_for(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> bool {
-    can_tap_inner(g, p, Some(c), generic, pips, true)
+pub fn can_tap_to_pay_for(g: &Game, p: PlayerId, c: CardId, cost: &Cost) -> bool {
+    card_cost_problem(g, p, c, cost).is_none() || auto_plan(g, p, Some(c), cost.generic(), cost.pips(), true).is_some()
 }
 
 /// `tap_to_pay` for the mana cost of casting card c (`paying_for`)
-pub fn tap_to_pay_for(g: &mut Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> Res<bool> {
-    paying_for(g, p, c, |g| tap_to_pay(g, p, generic, pips))
+pub fn tap_to_pay_for(g: &mut Game, p: PlayerId, c: CardId, cost: &Cost) -> Res<bool> {
+    paying_for(g, p, c, |g| tap_to_pay(g, p, cost.generic(), cost.pips()))
 }
 
 /// Run `f` with card c as what p is paying for: both the sources (`Game::pay_for`) and the pool (`Spending`) know it,
@@ -1838,14 +1822,9 @@ pub(crate) fn for_ability_of<T>(g: &mut Game, p: PlayerId, m: PermId, f: impl Fn
     out
 }
 
-/// `can_tap_to_pay`; `card`: the card whose cast is paid for (None: what is already being paid for); `sacrifice`: with
-/// what Priest of Yawgmoth could sacrifice
-fn can_tap_inner(g: &Game, p: PlayerId, card: Option<CardId>, generic: u32, pips: &str, sacrifice: bool) -> bool {
-    let pool = match card {
-        Some(c) => card_cost_problem(g, p, c, generic, pips).is_none(),
-        None => pool_can_pay(g, p, generic, pips),
-    };
-    pool || auto_plan(g, p, card, generic, pips, sacrifice).is_some()
+/// `can_tap_to_pay`, for what is already being paid for; `sacrifice`: with what Priest of Yawgmoth could sacrifice
+fn can_tap_inner(g: &Game, p: PlayerId, generic: u32, pips: &str, sacrifice: bool) -> bool {
+    pool_can_pay(g, p, generic, pips) || auto_plan(g, p, None, generic, pips, sacrifice).is_some()
 }
 
 /// What the automatic payment would tap: the planner's payment (`mana::plan_pay`: every way to pay, sacrificing as
@@ -1872,7 +1851,8 @@ fn sacrifice_text(g: &Game, src: Source) -> Option<String> {
     })
 }
 
-/// `sacrifice`: with what Priest of Yawgmoth could sacrifice for mana; `card` as for `can_tap_inner`
+/// `sacrifice`: with what Priest of Yawgmoth could sacrifice for mana; `card`: the card whose cast is paid for (None:
+/// what is already being paid for)
 fn auto_plan(g: &Game, p: PlayerId, card: Option<CardId>, generic: u32, pips: &str, sacrifice: bool) -> Option<Auto> {
     let mut pool = gathered(g, p);
     if let Some(c) = card {
@@ -1909,9 +1889,7 @@ fn auto_plan(g: &Game, p: PlayerId, card: Option<CardId>, generic: u32, pips: &s
         .perms
         .iter()
         .copied()
-        .filter(|&m| {
-            units.iter().filter(|w| on(w, m)).count() > 1 && crate::impls::t6_legends1::one_tap(g, p, m)
-        })
+        .filter(|&m| units.iter().filter(|w| on(w, m)).count() > 1 && crate::impls::t6_legends1::one_tap(g, p, m))
         .collect();
     let mut choices = vec![units];
     for m in many {
@@ -2075,35 +2053,26 @@ pub fn tap_to_pay(g: &mut Game, p: PlayerId, generic: u32, pips: &str) -> Res<bo
 // ------------------------------------------------------------------ Phyrexian symbols of a cost that is not a spell
 /// The ways p can pay `gn` generic and `pips` when the symbols `phy` (their colours; each is {X/P}) are paid with their
 /// colour or 2 life (CR 107.4f): [(life paid, pips left to pay with mana)], each way one you can afford now. The life needs
-/// a total of at least that much (CR 119.4) that can change (CR 119.8). `spend`: the card whose spell this is (its
-/// restricted mana counts), None for an ability's cost. `legal::phyrexian_ways` is this for a spell.
-pub fn phyrexian_ways_cost(
-    g: &Game,
-    p: PlayerId,
-    gn: u32,
-    pips: &str,
-    phy: &str,
-    spend: Option<CardId>,
-) -> Vec<(i32, String)> {
+/// a total of at least that much (CR 119.4) that can change (CR 119.8). For an ability's or another cost, never a
+/// spell's: `legal::phyrexian_ways` is this for a spell.
+pub fn phyrexian_ways_cost(g: &Game, p: PlayerId, gn: u32, pips: &str, phy: &str) -> Vec<(i32, String)> {
     crate::engine::mana::symbol_choices(pips, phy)
         .into_iter()
-        .filter(|(life, left)| {
-            crate::engine::mana::can_pay_life(g, p, *life)
-                && match spend {
-                    Some(c) => {
-                        card_extra_problem(g, p, c, crate::engine::mana::symbol_generic(g, p, c, gn, pips, left), left)
-                            .is_none()
-                    }
-                    None => cost_problem(g, p, gn, left).is_none(),
-                }
-        })
+        .filter(|(life, left)| crate::engine::mana::can_pay_life(g, p, *life) && cost_problem(g, p, gn, left).is_none())
         .collect()
 }
 
 /// How p pays the symbols `phy` of a price, one of `ways` (`phyrexian_ways_cost`). Asked when there is a choice, and
 /// when life is the only way the floating mana allows too: life is never paid without the person having chosen it. The
 /// way chosen, or None: cancelled, nothing is paid
-pub fn ask_way(g: &Game, p: PlayerId, name: &str, phy: &str, full: &str, ways: &[(i32, String)]) -> Res<Option<usize>> {
+pub fn ask_way<S: AsRef<str>>(
+    g: &Game,
+    p: PlayerId,
+    name: &str,
+    phy: &str,
+    full: &str,
+    ways: &[(i32, S)],
+) -> Res<Option<usize>> {
     if ways.len() == 1 && ways[0].0 == 0 {
         return Ok(Some(0));
     }
@@ -2115,7 +2084,7 @@ pub fn ask_way(g: &Game, p: PlayerId, name: &str, phy: &str, full: &str, ways: &
     let labels: Vec<String> = ways
         .iter()
         .map(|(paid, left)| {
-            let mut variable = left.clone();
+            let mut variable = left.as_ref().to_string();
             for col in fixed.chars() {
                 variable = variable.replacen(col, "", 1);
             }
@@ -2139,7 +2108,7 @@ pub fn ask_way(g: &Game, p: PlayerId, name: &str, phy: &str, full: &str, ways: &
 /// payment that fails costs no life (CR 602.2b). Some(life paid), or None when nothing was paid.
 /// `engine::mana::pay_phyrexian` calls this for a person's seat.
 pub fn pay_phyrexian_ask(g: &mut Game, p: PlayerId, gn: u32, pips: &str, phy: &str, what: &str) -> Res<Option<i32>> {
-    let ways = phyrexian_ways_cost(g, p, gn, pips, phy, None);
+    let ways = phyrexian_ways_cost(g, p, gn, pips, phy);
     if ways.is_empty() {
         return Ok(None);
     }

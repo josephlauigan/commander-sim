@@ -675,8 +675,8 @@ fn razorgrass_cast(g: &mut Game, c: CardId, who: PlayerId, t: PermId) -> Res<boo
     if !g.player(who).hand.contains(&c) || !castable(g, who, c, "hand") {
         return Ok(false);
     }
-    let (gn, pips) = cost_of(g, who, c).parts();
-    if !can_pay_price(g, who, c, gn, &pips, false) || !pay_price(g, who, c, gn, &pips, false)? {
+    let cost = cost_of(g, who, c);
+    if !can_pay_price(g, who, c, &cost, false) || !pay_price(g, who, c, &cost, false)?.ok() {
         return Ok(false);
     }
     let i = g.player(who).hand.iter().position(|&x| x == c).unwrap();
@@ -711,8 +711,8 @@ fn razorgrass_defend(
     atk: &mut Vec<PermId>,
     _assign: &mut Vec<(PermId, PermId)>,
 ) -> Res {
-    let (gn, pips) = cost_of(g, d, c).parts();
-    if !crate::engine::cast::castable(g, d, c, "hand") || !can_pay_price(g, d, c, gn, &pips, false) {
+    let cost = cost_of(g, d, c);
+    if !crate::engine::cast::castable(g, d, c, "hand") || !can_pay_price(g, d, c, &cost, false) {
         return Ok(());
     }
     let mine: Vec<PermId> = atk.iter().copied().filter(|&a| g.perm(a).owner == p).collect();
@@ -731,8 +731,8 @@ fn razorgrass_blocks(
     _d: PlayerId,
     assign: &mut Vec<(PermId, PermId)>,
 ) -> Res {
-    let (gn, pips) = cost_of(g, p, c).parts();
-    if !can_pay_price(g, p, c, gn, &pips, false) {
+    let cost = cost_of(g, p, c);
+    if !can_pay_price(g, p, c, &cost, false) {
         return Ok(());
     }
     let blockers: Vec<PermId> = assign.iter().map(|x| x.1).collect();

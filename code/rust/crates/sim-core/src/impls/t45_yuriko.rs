@@ -271,19 +271,19 @@ fn nashi(g: &mut Game, src: Src, p: PlayerId, a: PermId, _d: PlayerId, _dmg: i32
         return Ok(());
     }
     let mv = g.db.get(c).cmc as i32;
-        let own = if q == p { None } else { Some(q) };
-        let Some(ctx) = crate::impls::vivi_cards::effect_ctx(g, p, c, own)? else { return Ok(()) };
-        let _ = crate::engine::cast::cast_held(g, p, c, "exile", "exile", ctx, |h| {
-            // a cost increase is still paid (CR 601.2f, 118.9d)
-            if !crate::engine::cast::pay_free_resolving(h, p, c, "exile")?.ok() {
-                return Ok(false);
-            }
-            let spent = crate::engine::cast::take_mana_record(h, p);
-            crate::glog!(h, "    {} casts {} with Nashi for {} life", pname(h, p), cname(h, c), mv);
-            lose_life(h, p, mv, Some(p), "other", None)?; // the life is the cost
-            crate::engine::cast::put_mana_record(h, spent);
-            Ok(true)
-        })?;
+    let own = if q == p { None } else { Some(q) };
+    let Some(ctx) = crate::impls::vivi_cards::effect_ctx(g, p, c, own)? else { return Ok(()) };
+    let _ = crate::engine::cast::cast_held(g, p, c, "exile", "exile", ctx, |h| {
+        // a cost increase is still paid (CR 601.2f, 118.9d)
+        if !crate::engine::cast::pay_free_resolving(h, p, c, "exile")?.ok() {
+            return Ok(false);
+        }
+        let spent = crate::engine::cast::take_mana_record(h, p);
+        crate::glog!(h, "    {} casts {} with Nashi for {} life", pname(h, p), cname(h, c), mv);
+        lose_life(h, p, mv, Some(p), "other", None)?; // the life is the cost
+        crate::engine::cast::put_mana_record(h, spent);
+        Ok(true)
+    })?;
     Ok(())
 }
 
@@ -711,12 +711,12 @@ pub fn specimen_response(g: &mut Game, q: PlayerId, id: u32) -> Res<bool> {
     if !crate::human::legal::could_target(g, it.controller, spell, c) || !castable(g, q, c, "hand") {
         return Ok(false);
     }
-    let (gn, pips) = cost_of(g, q, c).parts();
-    if !can_pay_price(g, q, c, gn, &pips, false) {
+    let cost = cost_of(g, q, c);
+    if !can_pay_price(g, q, c, &cost, false) {
         return Ok(false);
     }
     // cast like any spell (it can be countered); its enters trigger takes the removal (`vivi_lands`)
-    let pay = |h: &mut Game| pay_price(h, q, c, gn, &pips, false);
+    let pay = |h: &mut Game| pay_price(h, q, c, &cost, false).map(|paid| paid.ok());
     Ok(crate::engine::cast::cast_held(g, q, c, "hand", "hand", Ctx::default(), pay)?.was_cast())
 }
 

@@ -161,8 +161,8 @@ fn uprising_first(g: &Game, p: PlayerId) -> bool {
     let on_bf = g.player(p).perms.iter().any(|&m| live(g, m) && card_name(g, m) == Some(UPRISING));
     !on_bf
         && in_hand(g, p, UPRISING).is_some_and(|c| {
-            let (gn, pips) = cost_of(g, p, c).parts();
-            can_pay_price(g, p, c, gn, &pips, false) && crate::engine::cast::castable(g, p, c, "hand")
+            let cost = cost_of(g, p, c);
+            can_pay_price(g, p, c, &cost, false) && crate::engine::cast::castable(g, p, c, "hand")
         })
 }
 
@@ -500,8 +500,8 @@ pub fn attack_fog(g: &mut Game, d: PlayerId, p: PlayerId, atk: &[PermId]) -> Res
     if incoming.saturating_mul(5) < life && mine.len() < 3 && incoming < 12 && !cmd_threat && incoming < life {
         return Ok(false);
     }
-    let (gn, pips) = cost_of(g, d, c).parts();
-    if !can_pay_price(g, d, c, gn, &pips, false) {
+    let cost = cost_of(g, d, c);
+    if !can_pay_price(g, d, c, &cost, false) {
         return Ok(false);
     }
     crate::glog!(

@@ -619,7 +619,7 @@ fn warp_hand(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Ve
         return Ok(vec![]);
     }
     let cost = cost_of(g, p, c);
-    let full = can_pay_price(g, p, c, cost.generic(), cost.pips(), false);
+    let full = can_pay_price(g, p, c, &cost, false);
     let second = elrond_of(g, p).is_some_and(|e| resolved_now(g, e) == 1);
     if !((!full && !post) || second) {
         return Ok(vec![]);

@@ -232,12 +232,12 @@ fn cast_from_hand(g: &mut Game, p: PlayerId, name: &str) -> Res<bool> {
     if !castable(g, p, c, "hand") {
         return Ok(false);
     }
-    let (gn, pips) = cost_of(g, p, c).parts();
-    if !can_pay_price(g, p, c, gn, &pips, false) {
+    let cost = cost_of(g, p, c);
+    if !can_pay_price(g, p, c, &cost, false) {
         return Ok(false);
     }
     g.combo_spell = true;
-    let pay = |h: &mut Game| pay_price(h, p, c, gn, &pips, false);
+    let pay = |h: &mut Game| pay_price(h, p, c, &cost, false).map(|paid| paid.ok());
     let r = crate::engine::cast::cast_held(g, p, c, "hand", "hand", Ctx::default(), pay);
     g.combo_spell = false;
     Ok(r?.resolved())
@@ -338,11 +338,11 @@ fn miirym_keys(g: &Game, p: PlayerId) -> Vec<PermId> {
 /// the hasty token Garths (twice as many with Doubling Season; not legendary, exiled at the end step)
 fn cast_twinflame(g: &mut Game, p: PlayerId) -> Res<bool> {
     let (Some(c), Some(target)) = (in_hand(g, p, TWINFLAME), spark_garth(g, p)) else { return Ok(false) };
-    let (gn, pips) = cost_of(g, p, c).parts();
-    if !castable(g, p, c, "hand") || !can_pay_price(g, p, c, gn, &pips, false) {
+    let cost = cost_of(g, p, c);
+    if !castable(g, p, c, "hand") || !can_pay_price(g, p, c, &cost, false) {
         return Ok(false);
     }
-    if !pay_price(g, p, c, gn, &pips, false)? {
+    if !pay_price(g, p, c, &cost, false)?.ok() {
         return Ok(false);
     }
     let hand = &mut g.player_mut(p).hand;
@@ -405,11 +405,11 @@ fn cast_regrowth_copy(g: &mut Game, p: PlayerId) -> Res<bool> {
     if !g.player(p).gy.iter().any(|&c| cname(g, c) == TWINFLAME) {
         return Ok(false);
     }
-    let (gn, pips) = cost_of(g, p, rg).parts();
-    if !can_pay_price(g, p, rg, gn, &pips, false) {
+    let cost = cost_of(g, p, rg);
+    if !can_pay_price(g, p, rg, &cost, false) {
         return Ok(false);
     }
-    if !pay_price(g, p, rg, gn, &pips, false)? {
+    if !pay_price(g, p, rg, &cost, false)?.ok() {
         return Ok(false);
     }
     if g.over {

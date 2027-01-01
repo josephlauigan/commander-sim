@@ -982,8 +982,8 @@ fn sac_defend(
     {
         return Ok(());
     }
-    let (gn, pips) = cost_of(g, d, c).parts();
-    if !can_pay_price(g, d, c, gn, &pips, false) {
+    let cost = cost_of(g, d, c);
+    if !can_pay_price(g, d, c, &cost, false) {
         return Ok(());
     }
     let Some(t) = sac_pick(g, d) else { return Ok(()) };
@@ -1002,7 +1002,7 @@ fn sac_defend(
     if !(open >= life.min(8).max(life / 3) || at_risk >= 5.0) {
         return Ok(());
     }
-    if !pay_price(g, d, c, gn, &pips, false)? {
+    if !pay_price(g, d, c, &cost, false)?.ok() {
         return Ok(());
     }
     if let Some(i) = g.player(d).hand.iter().position(|&x| x == c) {

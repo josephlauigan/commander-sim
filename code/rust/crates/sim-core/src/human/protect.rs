@@ -79,11 +79,11 @@ pub fn not_of_this_world(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<Str
     let Some(k) = pick_item(g, q, NOTW, &items)? else { return Ok(Some("Cancelled.".into())) };
     let (id, _, t) = items[k];
     let cost = notw_cost(g, id, t);
-    let (gn, pips) = engine::mana::named_cost(g, q, c, cost, "").parts(); // with every increase and reduction
-    if let Some(why) = mana::card_cost_problem(g, q, c, gn, &pips) {
+    let cost = engine::mana::named_cost(g, q, c, cost, ""); // with every increase and reduction
+    if let Some(why) = mana::card_cost_problem(g, q, c, &cost) {
         return Ok(Some(format!("Can't cast {NOTW}. {why}")));
     }
-    if let Some(why) = mana::pay_card_from_pool(g, q, c, gn, &pips) {
+    if let Some(why) = mana::pay_card_from_pool(g, q, c, &cost) {
         return Ok(Some(format!("Can't cast {NOTW}. {why}")));
     }
     let mark = g.trig_queue.len();
@@ -126,7 +126,7 @@ pub fn deflecting_swat(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<Strin
         true => engine::mana::cost_of_free(g, q, c),
         false => engine::mana::named_cost(g, q, c, 2, "R"),
     };
-    if let Some(why) = mana::card_cost_problem(g, q, c, cost.generic(), cost.pips()) {
+    if let Some(why) = mana::card_cost_problem(g, q, c, &cost) {
         return Ok(Some(format!("Can't cast {SWAT}. {why}")));
     }
     let mut new = None;
@@ -138,7 +138,7 @@ pub fn deflecting_swat(g: &mut Game, q: PlayerId, c: CardId) -> Res<Option<Strin
         };
         new = Some(news[j].clone());
     }
-    if let Some(why) = mana::pay_card_from_pool(g, q, c, cost.generic(), cost.pips()) {
+    if let Some(why) = mana::pay_card_from_pool(g, q, c, &cost) {
         return Ok(Some(format!("Can't cast {SWAT}. {why}")));
     }
     let pl = g.player_mut(q);

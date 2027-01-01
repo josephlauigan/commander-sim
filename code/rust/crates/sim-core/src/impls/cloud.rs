@@ -1397,11 +1397,11 @@ pub fn cast_judgment(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
     if judgment_up(g, p) || !g.player(p).hand.contains(&c) || !crate::engine::cast::castable(g, p, c, "hand") {
         return Ok(false);
     }
-    let (gn, pips) = crate::engine::mana::cost_of(g, p, c).parts();
-    if !can_pay_price(g, p, c, gn, &pips, false) {
+    let cost = crate::engine::mana::cost_of(g, p, c);
+    if !can_pay_price(g, p, c, &cost, false) {
         return Ok(false);
     }
-    let pay = |h: &mut Game| pay_price(h, p, c, gn, &pips, false);
+    let pay = |h: &mut Game| pay_price(h, p, c, &cost, false).map(|paid| paid.ok());
     Ok(crate::engine::cast::cast_held(g, p, c, "hand", "hand", crate::state::Ctx::default(), pay)?.resolved())
 }
 

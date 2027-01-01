@@ -77,21 +77,22 @@ pub(crate) fn godo_card(g: &Game, p: PlayerId) -> Option<CardId> {
     pl.cmds_in_zone().chain(pl.hand.iter().copied()).find(|&c| cname(g, c) == GODO)
 }
 
-pub(crate) type Cost = (u32, String);
+/// the mana of a cost (generic, symbols): for the sums `affordable` asks about, never paid from
+pub(crate) type Mana = (u32, String);
 
-pub(crate) fn cost(g: &Game, p: PlayerId, c: CardId) -> Cost {
+pub(crate) fn cost(g: &Game, p: PlayerId, c: CardId) -> Mana {
     let price = cost_of(g, p, c);
     (price.generic(), price.pips().to_string())
 }
 
 /// can p pay all of these at once?
-pub(crate) fn affordable(g: &Game, p: PlayerId, parts: &[Cost]) -> bool {
+pub(crate) fn affordable(g: &Game, p: PlayerId, parts: &[Mana]) -> bool {
     let gn: u32 = parts.iter().map(|x| x.0).sum();
     let pips: String = parts.iter().map(|x| x.1.as_str()).collect();
     can_pay(g, p, gn, &pips, false)
 }
 
-pub(crate) fn extra(gn: u32, pips: &str) -> Cost {
+pub(crate) fn extra(gn: u32, pips: &str) -> Mana {
     (gn, pips.to_string())
 }
 
@@ -120,7 +121,7 @@ pub(crate) fn godo_fetches(g: &Game, p: PlayerId) -> bool {
 }
 
 /// everything every Godo line needs: Godo castable, not out yet, Helm still in the library; the cost of Godo
-pub(crate) fn godo_base(g: &Game, p: PlayerId) -> Option<Cost> {
+pub(crate) fn godo_base(g: &Game, p: PlayerId) -> Option<Mana> {
     let c = godo_card(g, p)?;
     let zone = if g.player(p).hand.contains(&c) { "hand" } else { "cmd" };
     if bf(g, p, GODO).is_some()
@@ -213,7 +214,7 @@ pub(crate) fn ready_equip(g: &Game, p: PlayerId) -> Ready {
 }
 
 /// hammer-first lines: Hammer and Helm in the library, Hammer not out, Godo fetches Hammer first
-pub(crate) fn hammer_first(g: &Game, p: PlayerId) -> Option<Cost> {
+pub(crate) fn hammer_first(g: &Game, p: PlayerId) -> Option<Mana> {
     let godo = godo_base(g, p)?;
     if bf(g, p, HAMMER).is_some() || !in_lib(g, p, HAMMER) || godo_wants(g, p) != Some(HAMMER) {
         return None;
@@ -252,7 +253,7 @@ pub(crate) fn ready_mirror(g: &Game, p: PlayerId) -> Ready {
 }
 
 /// Jaxis: on the battlefield and untapped (not summoning sick), or blitzed from hand ({1}{R}, haste); {R}, {T}
-pub(crate) fn jaxis_plan(g: &Game, p: PlayerId) -> Option<Cost> {
+pub(crate) fn jaxis_plan(g: &Game, p: PlayerId) -> Option<Mana> {
     if bf(g, p, JAXIS).is_some_and(|m| !g.perm(m).tapped && !g.perm(m).sick && check::works(g, p, m)) {
         return Some(extra(0, "R"));
     }
@@ -359,11 +360,11 @@ pub(crate) fn godo_keys(g: &Game, p: PlayerId) -> Vec<PermId> {
 /// the token copy is hasty and goes at the end step. Not resolved: the spell stays "on the stack" (Dualcaster copies it)
 /// and ends in the graveyard.
 pub(crate) fn cast_copy_spell(g: &mut Game, p: PlayerId, c: CardId, target: PermId, resolve: bool) -> Res<bool> {
-    let (gn, pips) = cost(g, p, c);
-    if !g.player(p).hand.contains(&c) || !castable(g, p, c, "hand") || !can_pay_price(g, p, c, gn, &pips, false) {
+    let price = cost_of(g, p, c);
+    if !g.player(p).hand.contains(&c) || !castable(g, p, c, "hand") || !can_pay_price(g, p, c, &price, false) {
         return Ok(false);
     }
-    if !pay_price(g, p, c, gn, &pips, false)? {
+    if !pay_price(g, p, c, &price, false)?.ok() {
         return Ok(false);
     }
     let hand = &mut g.player_mut(p).hand;
@@ -411,11 +412,11 @@ pub(crate) fn cast_copier_on_godo(g: &mut Game, p: PlayerId) -> Res<bool> {
 /// (c) Cursed Mirror (or Sculpting Steel copying it) enters as a copy of Godo
 pub(crate) fn cast_mirror(g: &mut Game, p: PlayerId) -> Res<bool> {
     let Some(c) = mirror_card(g, p) else { return Ok(false) };
-    let (gn, pips) = cost(g, p, c);
-    if !castable(g, p, c, "hand") || !can_pay_price(g, p, c, gn, &pips, false) {
+    let price = cost_of(g, p, c);
+    if !castable(g, p, c, "hand") || !can_pay_price(g, p, c, &price, false) {
         return Ok(false);
     }
-    if !pay_price(g, p, c, gn, &pips, false)? {
+    if !pay_price(g, p, c, &price, false)?.ok() {
         return Ok(false);
     }
     let hand = &mut g.player_mut(p).hand;
@@ -477,12 +478,12 @@ pub(crate) fn cast_original_copy_spell(g: &mut Game, p: PlayerId) -> Res<bool> {
 
 pub(crate) fn cast_dualcaster(g: &mut Game, p: PlayerId) -> Res<bool> {
     let Some(c) = in_hand(g, p, DUALCASTER) else { return Ok(false) };
-    let (gn, pips) = cost(g, p, c);
-    if !castable(g, p, c, "hand") || !can_pay_price(g, p, c, gn, &pips, false) {
+    let price = cost_of(g, p, c);
+    if !castable(g, p, c, "hand") || !can_pay_price(g, p, c, &price, false) {
         return Ok(false);
     }
     let pay = |h: &mut Game| {
-        let paid = pay_price(h, p, c, gn, &pips, false)?;
+        let paid = pay_price(h, p, c, &price, false)?.ok();
         if paid {
             crate::glog!(h, "  {} flashes in Dualcaster Mage over its own copy spell", h.player(p).name);
         }

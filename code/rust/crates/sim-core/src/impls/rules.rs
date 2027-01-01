@@ -26,9 +26,9 @@ use crate::engine::tutors::shuffle_only;
 use crate::engine::tutors::{card_worth, shuffle_library};
 use crate::engine::values::{artifact_perms, colors_of, epow, equipped, etgh, has_type, pval, shielded, threat};
 use crate::engine::zones::take_found;
-use crate::engine::zones::{searchable, 
+use crate::engine::zones::{
     Enter, Tokens, Zone, add_treasure, die, discard_cards, draw, enter, exile_perm, leave, make_tokens, max_by, min_by,
-    to_zone_card,
+    searchable, to_zone_card,
 };
 use crate::flow::Res;
 use crate::hooks::{Action, Event, Opt, Registry, Src};
@@ -119,12 +119,12 @@ pub fn veil_respond(g: &mut Game, q: PlayerId, top_id: u32) -> Res<bool> {
     let Some(v) = g.player(q).hand.iter().copied().find(|&c| &*g.db.get(c).name == VEIL) else {
         return Ok(false);
     };
-    let (gn, pips) = crate::engine::mana::cost_of(g, q, v).parts();
-    if !castable(g, q, v, "hand") || !can_pay_price(g, q, v, gn, &pips, false) {
+    let cost = crate::engine::mana::cost_of(g, q, v);
+    if !castable(g, q, v, "hand") || !can_pay_price(g, q, v, &cost, false) {
         return Ok(false);
     }
     let pay = |h: &mut Game| {
-        let paid = pay_price(h, q, v, gn, &pips, false)?;
+        let paid = pay_price(h, q, v, &cost, false)?.ok();
         if paid {
             crate::glog!(h, "    {} responds with Veil of Summer", pname(h, q));
         }

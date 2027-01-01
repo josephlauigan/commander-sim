@@ -26,6 +26,7 @@ use std::hash::{BuildHasherDefault, Hasher};
 
 use crate::cards::Types;
 use crate::engine::cast::{cast_allowed, cast_held};
+use crate::engine::cost::Paid;
 use crate::engine::mana::{cost_of, pay_price};
 use crate::engine::pool::Kind;
 use crate::engine::stack::ability_run;
@@ -982,8 +983,8 @@ fn cast_from(g: &mut Game, p: PlayerId, c: CardId, zone: &'static str) -> Res<bo
         crate::engine::turn::play_land_card(g, p, c, "plays")?;
         return Ok(true);
     }
-    let (gn, pips) = cost_of(g, p, c).parts();
-    cast_out(g, p, c, zone, Ctx::default(), |h| Ok(zone == "exile" || pay_price(h, p, c, gn, &pips, false)?))
+    let cost = cost_of(g, p, c);
+    cast_out(g, p, c, zone, Ctx::default(), |h| Ok(zone == "exile" || pay_price(h, p, c, &cost, false)?.ok()))
 }
 
 /// p casts c from `zone` (taken off its library or out of its exile already), paying with `pay`. True: it resolved. Not
@@ -1235,14 +1236,14 @@ fn run_loop(g: &mut Game, p: PlayerId, x: i32) -> Res<bool> {
 }
 
 fn cast_ballista(g: &mut Game, p: PlayerId, b: CardId, zone: &'static str, x: i32) -> Res<bool> {
-    let (gn, pips) = crate::engine::mana::cost_of_x(g, p, b, x).parts();
+    let cost = crate::engine::mana::cost_of_x(g, p, b, x);
     if zone == "hand" && in_hand(g, p, BALLISTA).is_none() {
         return Ok(false);
     }
     g.combo_spell = true;
     // {X}{X}: the Ballista enters with the X it was cast with
     let ctx = Ctx { x, ..Ctx::default() };
-    let r = cast_out(g, p, b, zone, ctx, |h| pay_price(h, p, b, gn, &pips, false));
+    let r = cast_out(g, p, b, zone, ctx, |h| pay_price(h, p, b, &cost, false).map(Paid::ok));
     g.combo_spell = false;
     Ok(r? && permanent(g, p, BALLISTA).is_some())
 }
@@ -1250,7 +1251,10 @@ fn cast_ballista(g: &mut Game, p: PlayerId, b: CardId, zone: &'static str, x: i3
 /// one activation of Urza's {5}; false when it can't be activated
 fn activate(g: &mut Game, p: PlayerId, searching: bool) -> Res<bool> {
     let Some(urza) = permanent(g, p, URZA) else { return Ok(false) };
-    if !check::works(g, p, urza) || g.player(p).library.is_empty() || !crate::engine::mana::pay(g, p, 5, "", false)?.ok() {
+    if !check::works(g, p, urza)
+        || g.player(p).library.is_empty()
+        || !crate::engine::mana::pay(g, p, 5, "", false)?.ok()
+    {
         return Ok(false);
     }
     let mut got = None;

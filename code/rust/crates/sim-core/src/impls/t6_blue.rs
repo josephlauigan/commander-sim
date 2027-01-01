@@ -189,7 +189,7 @@ pub fn rain_enables(g: &mut Game, p: PlayerId, rain: CardId) -> Option<CardId> {
     let mut best: Option<(CardId, i32)> = None;
     for c in hand {
         let cost = cost_of(g, p, c);
-        if can_pay_price(g, p, c, cost.generic(), cost.pips(), false) || !castable(g, p, c, "hand") {
+        if can_pay_price(g, p, c, &cost, false) || !castable(g, p, c, "hand") {
             continue;
         }
         let pr = crate::ai::pool::generic_prio(g, p, c);
@@ -516,8 +516,8 @@ fn silas_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
         if !silas_chosen(g, p, c) || !castable(g, p, c, "gy") {
             continue;
         }
-        let (gn, pips) = cost_of(g, p, c).parts();
-        if !can_pay_price(g, p, c, gn, &pips, false) {
+        let cost = cost_of(g, p, c);
+        if !can_pay_price(g, p, c, &cost, false) {
             continue;
         }
         let v = silas_value(g, p, c);
@@ -555,9 +555,7 @@ fn silas_cast(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     g.player_mut(p).flag_turn.shift_remove(silas_key(c));
-    let (gn, pips) = cost.parts();
-    let r = pay_price(g, p, c, gn, &pips, false);
-    if !r? {
+    if !pay_price(g, p, c, &cost, false)?.ok() {
         return Ok(false);
     }
     crate::glog!(g, "  {} casts {} from the graveyard (Silas Renn)", g.player(p).name, g.db.get(c).name);

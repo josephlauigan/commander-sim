@@ -358,12 +358,12 @@ fn mandate_defend(
     if unblocked < life && (unblocked < 10 || 2 * unblocked < life) {
         return Ok(());
     }
-    let (gn, pips) = crate::engine::mana::cost_of(g, d, c).parts();
-    if !crate::engine::mana::can_pay_price(g, d, c, gn, &pips, false) {
+    let cost = crate::engine::mana::cost_of(g, d, c);
+    if !crate::engine::mana::can_pay_price(g, d, c, &cost, false) {
         return Ok(());
     }
     let pay = |h: &mut Game| {
-        let paid = crate::engine::mana::pay_price(h, d, c, gn, &pips, false)?;
+        let paid = crate::engine::mana::pay_price(h, d, c, &cost, false)?.ok();
         if paid {
             crate::glog!(h, "  {} casts {MANDATE} ({unblocked} damage coming)", h.player(d).name);
         }

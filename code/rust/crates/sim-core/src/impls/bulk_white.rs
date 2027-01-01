@@ -208,7 +208,9 @@ pub(crate) fn cast_down(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         if up_cost(name_of(g, c)) == Some((2, "WW")) { "morph" } else { "disguise" }
     );
     // (a creature spell: nothing takes it)
-    let Some((who, _)) = crate::engine::stack::cast_window(g, p, c, "hand", Ctx { mv: Some(0), ..Ctx::default() }, 3.0, vec![])? else {
+    let Some((who, _)) =
+        crate::engine::stack::cast_window(g, p, c, "hand", Ctx { mv: Some(0), ..Ctx::default() }, 3.0, vec![])?
+    else {
         return Ok(true);
     };
     let m = super::galadriel::enter_face_down(g, who, c)?;
@@ -432,8 +434,8 @@ fn down_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res
         return Ok(vec![]);
     }
     let name = name_of(g, c).to_string();
-    let (cg, cp) = cost_of(g, p, c).parts();
-    let normal = can_pay_price(g, p, c, cg, &cp, false);
+    let price = cost_of(g, p, c);
+    let normal = can_pay_price(g, p, c, &price, false);
     let (gn, pips) = up_cost(&name).unwrap();
     let u = if name == EXALTED {
         if normal {
@@ -689,8 +691,8 @@ fn rean_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res
     if post.is_none() || g.active != Some(p) || !castable(g, p, c, "hand") {
         return Ok(vec![]);
     }
-    let (cg, cp) = cost_of(g, p, c).parts();
-    if !can_pay_price(g, p, c, cg, &cp, false) {
+    let cost = cost_of(g, p, c);
+    if !can_pay_price(g, p, c, &cost, false) {
         return Ok(vec![]);
     }
     let Some((v, t)) = best_gy(g, p, name_of(g, c) == RECOMMISSION) else { return Ok(vec![]) };
@@ -782,7 +784,9 @@ pub(crate) fn cast_aura_on(
     }
     g.attach_to = Some(m);
     let ctx = Ctx { target: Some(m), ..Ctx::default() };
-    let r = crate::engine::cast::cast_held(g, p, c, "hand", "hand", ctx, |h| Ok(crate::engine::mana::pay_cast(h, p, c, gn, pips)?.ok()));
+    let r = crate::engine::cast::cast_held(g, p, c, "hand", "hand", ctx, |h| {
+        Ok(crate::engine::mana::pay_cast(h, p, c, gn, pips)?.ok())
+    });
     g.attach_to = None;
     g.perm_mut(m).data.remove(DataKey::ChosenColor);
     Ok(r?.resolved() && live(g, m))
@@ -1200,8 +1204,8 @@ fn repel_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
 }
 
 fn repel_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    let (cg, cp) = cost_of(g, p, c).parts();
-    if !can_pay_price(g, p, c, cg, &cp, false) || !castable(g, p, c, "hand") {
+    let cost = cost_of(g, p, c);
+    if !can_pay_price(g, p, c, &cost, false) || !castable(g, p, c, "hand") {
         return Ok(vec![]);
     }
     let paid = crate::engine::ward::once_paid(g, p, |g| crate::engine::ward::pay_printed(g, p, c));

@@ -16,6 +16,7 @@
 //! (Mystic Confluence is `human::confluence`.)
 
 use super::{Target, choices, legal, mana};
+use crate::engine::cost::Cost;
 use crate::engine::values::{colors_of, epow, etgh, may_target};
 use crate::engine::{self, stack, zones};
 use crate::flow::Res;
@@ -289,37 +290,35 @@ pub(super) fn usable_in_response(g: &Game, p: PlayerId, c: CardId) -> bool {
 }
 
 /// the mana p would pay to use c this way, with the taxes (the Trinisphere minimum applies to each way's total, once)
-fn way_cost(g: &Game, p: PlayerId, c: CardId, way: Way) -> (u32, String) {
+fn way_cost(g: &Game, p: PlayerId, c: CardId, way: Way) -> Cost {
     let alt = |gn: u32, pips: &str| engine::mana::cost_of_alt(g, p, c, gn, pips);
     let d = g.db.get(c);
     match (way, &*d.name) {
         // spree: {3} for the Spirit, {1} for the counter
-        (Way::Spirit, _) => alt(d.generic + 3, &d.pips).parts(),
-        (Way::CounterSpirit, "Phantom Interference") => alt(d.generic + 4, &d.pips).parts(),
-        (Way::Counter, "Phantom Interference") => alt(d.generic + 1, &d.pips).parts(),
+        (Way::Spirit, _) => alt(d.generic + 3, &d.pips),
+        (Way::CounterSpirit, "Phantom Interference") => alt(d.generic + 4, &d.pips),
+        (Way::Counter, "Phantom Interference") => alt(d.generic + 1, &d.pips),
         // the other half of the card: {3}{B}
-        (Way::Malice, _) => alt(3, "B").parts(),
+        (Way::Malice, _) => alt(3, "B"),
         // the additional cost paid as {2}
-        (Way::Counter | Way::CounterAbility, "Louisoix's Sacrifice") => alt(d.generic + 2, &d.pips).parts(),
-        _ => engine::mana::cost_of(g, p, c).parts(),
+        (Way::Counter | Way::CounterAbility, "Louisoix's Sacrifice") => alt(d.generic + 2, &d.pips),
+        _ => engine::mana::cost_of(g, p, c),
     }
 }
 
 /// could p come up with the price of using c this way
 fn way_paid(g: &Game, p: PlayerId, c: CardId, way: Way) -> bool {
-    let (gn, pips) = way_cost(g, p, c, way);
-    if mana::could_pay_card(g, p, c, gn, &pips) {
+    if mana::could_pay_card(g, p, c, &way_cost(g, p, c, way)) {
         return true;
     }
     // or a legendary creature instead of the {2}: the {U} must not come from the creature that goes
     matches!(way, Way::Counter | Way::CounterAbility) && &*g.db.get(c).name == "Louisoix's Sacrifice" && {
-        let (gn, pips) = stack::sacrifice_cost(g, p, c);
-        let (gn, pips) = mana::owed(g, p, c, gn, &pips);
+        let cost = mana::owed(g, p, c, &stack::sacrifice_cost(g, p, c));
         g.player(p).perms.iter().any(|&m| {
             g.is_creature(m)
                 && !g.perm(m).phased
                 && crate::impls::mine::is_legendary(g, m)
-                && mana::could_pay_without(g, p, m, gn, &pips)
+                && mana::could_pay_without(g, p, m, cost.generic(), cost.pips())
         })
     }
 }
@@ -392,7 +391,7 @@ fn run(g: &mut Game, p: PlayerId, c: CardId, way: Way) -> Res<Why> {
             ms.sort_by_key(|&m| (!blue(g, m), g.perm(m).owner == p));
             let prompt = format!("{name}: destroy which permanent (it is destroyed only if it is blue)?");
             let Some(t) = pick(g, p, &prompt, &ms)? else { return cancelled() };
-            on_target(g, p, c, cost.parts(), t, |g, p, c, t| {
+            on_target(g, p, c, cost, t, |g, p, c, t| {
                 if !colors_of(g, t).has('U') {
                     crate::glog!(g, "    {} is not blue: nothing happens", g.perm(t).name);
                     return Ok(());
@@ -407,21 +406,21 @@ fn run(g: &mut Game, p: PlayerId, c: CardId, way: Way) -> Res<Why> {
             let Some(t) = pick(g, p, "Sudden Setback: which permanent?", &nonlands(g, p, c))? else {
                 return cancelled();
             };
-            on_target(g, p, c, cost.parts(), t, |g, p, c, t| engine::removal::apply_removal(g, Some(p), t, "topbot", Some(c)))
+            on_target(g, p, c, cost, t, |g, p, c, t| engine::removal::apply_removal(g, Some(p), t, "topbot", Some(c)))
         }
         Way::Bounce if name == SINK => {
             let ms = opposing_nonlands(g, p, c);
             let Some(t) = pick(g, p, "Return which permanent?", &ms)? else { return cancelled() };
-            on_target(g, p, c, cost.parts(), t, |g, _, _, t| zones::bounce(g, t))
+            on_target(g, p, c, cost, t, |g, _, _, t| zones::bounce(g, t))
         }
         Way::Bounce => {
             let Some(t) = pick(g, p, "Return which creature?", &creatures(g, p, c))? else { return cancelled() };
-            on_target(g, p, c, cost.parts(), t, |g, _, _, t| if g.is_creature(t) { zones::bounce(g, t) } else { Ok(()) })
+            on_target(g, p, c, cost, t, |g, _, _, t| if g.is_creature(t) { zones::bounce(g, t) } else { Ok(()) })
         }
         Way::Exile => {
             let ms: Vec<PermId> = creatures(g, p, c).into_iter().filter(|&m| small(g, m)).collect();
             let Some(t) = pick(g, p, "Exile which creature?", &ms)? else { return cancelled() };
-            on_target(g, p, c, cost.parts(), t, |g, p, c, t| {
+            on_target(g, p, c, cost, t, |g, p, c, t| {
                 if small(g, t) { engine::removal::apply_removal(g, Some(p), t, "exile", Some(c)) } else { Ok(()) }
             })
         }
@@ -438,7 +437,7 @@ fn run(g: &mut Game, p: PlayerId, c: CardId, way: Way) -> Res<Why> {
         }
         Way::Shrink => {
             let Some(t) = pick(g, p, "-5/-0 on which creature?", &creatures(g, p, c))? else { return cancelled() };
-            on_target(g, p, c, cost.parts(), t, |g, _, _, t| {
+            on_target(g, p, c, cost, t, |g, _, _, t| {
                 if g.is_creature(t) {
                     crate::impls::common::eot(g, t, -5, 0);
                 }
@@ -448,17 +447,17 @@ fn run(g: &mut Game, p: PlayerId, c: CardId, way: Way) -> Res<Why> {
         Way::Tap => {
             let Some(taps) = pick_taps(g, p, c)? else { return cancelled() };
             let ctx = Ctx { target: taps.first().copied(), perms: taps.clone(), ..Ctx::default() };
-            spell(g, p, c, cost.parts(), ctx, move |g, p, done| {
+            spell(g, p, c, cost, ctx, move |g, p, done| {
                 tap(g, p, c, &done.perms); // (its targets as it resolves, changed ones included)
                 Ok(())
             })
         }
-        Way::Draw => spell(g, p, c, cost.parts(), no_target(0), |g, p, _| {
+        Way::Draw => spell(g, p, c, cost, no_target(0), |g, p, _| {
             zones::draw(g, p, 1, false)?;
             crate::impls::alela::empower(g, p, 2);
             Ok(())
         }),
-        Way::Buff => spell(g, p, c, cost.parts(), no_target(2), |g, p, _| {
+        Way::Buff => spell(g, p, c, cost, no_target(2), |g, p, _| {
             for m in g.player(p).perms.clone() {
                 if g.is_creature(m) && !g.perm(m).phased {
                     crate::impls::common::eot(g, m, 1, 2);
@@ -470,7 +469,7 @@ fn run(g: &mut Game, p: PlayerId, c: CardId, way: Way) -> Res<Why> {
             let cost = way_cost(g, p, c, Way::Spirit);
             spell(g, p, c, cost, Ctx::default(), |g, p, _| crate::impls::bulk_blue::spirit_token(g, p))
         }
-        Way::Scion => spell(g, p, c, cost.parts(), Ctx::default(), |g, p, _| {
+        Way::Scion => spell(g, p, c, cost, Ctx::default(), |g, p, _| {
             let spec = zones::Tokens {
                 color: Some(crate::cards::Colors::NONE),
                 types: vec!["eldrazi", "scion"],
@@ -503,12 +502,12 @@ fn spell(
     g: &mut Game,
     p: PlayerId,
     c: CardId,
-    cost: (u32, String),
+    cost: Cost,
     ctx: Ctx,
     effect: impl FnOnce(&mut Game, PlayerId, &Ctx) -> Res,
 ) -> Res<Why> {
     let name = cname(g, c);
-    if let Some(why) = mana::pay_card_from_pool(g, p, c, cost.0, &cost.1) {
+    if let Some(why) = mana::pay_card_from_pool(g, p, c, &cost) {
         return Ok(Some(format!("Can't cast {name}. {why}")));
     }
     let pl = g.player_mut(p);
@@ -540,7 +539,7 @@ fn on_target(
     g: &mut Game,
     p: PlayerId,
     c: CardId,
-    cost: (u32, String),
+    cost: Cost,
     t: PermId,
     effect: impl FnOnce(&mut Game, PlayerId, CardId, PermId) -> Res,
 ) -> Res<Why> {
@@ -567,14 +566,13 @@ fn command(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
     let name = cname(g, c);
     let cancelled = || Ok(Some("Cancelled.".into()));
     let kozilek = name == KOZILEK;
-    let (gn, pips) = engine::mana::cost_of(g, p, c).parts();
-    if let Some(why) = mana::card_cost_problem(g, p, c, gn, &pips) {
+    if let Some(why) = mana::card_cost_problem(g, p, c, &engine::mana::cost_of(g, p, c)) {
         return Ok(Some(format!("Can't cast {name}. {why}")));
     }
     let mut x = 0u32;
     if kozilek {
         let mut max = 0;
-        while max < 60 && mana::card_cost_problem(g, p, c, gn + max + 1, &pips).is_none() {
+        while max < 60 && mana::card_cost_problem(g, p, c, &engine::cast::price_with(g, p, c, max + 1, "")).is_none() {
             max += 1;
         }
         let labels: Vec<String> = (0..=max).map(|x| format!("X = {x}")).collect();
@@ -650,7 +648,8 @@ fn command(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
     picks.sort_by_key(|x| x.0); // modes are carried out in the printed order
     let mut ctx = Ctx { x: x as i32, cards, ..Ctx::default() };
     commands::set_command(&mut ctx, picks);
-    spell(g, p, c, (gn + x, pips), ctx, move |g, who, done| {
+    let cost = engine::cast::price_with(g, p, c, x, ""); // X is in the total (601.2f)
+    spell(g, p, c, cost, ctx, move |g, who, done| {
         if let Some(f) = g.registry.get(c).and_then(|i| i.resolve) {
             f(g, who, c, done)?;
         }
@@ -696,7 +695,7 @@ fn cryptic(g: &mut Game, p: PlayerId, c: CardId) -> Res<Why> {
     }
     ctx.target = ctx.perms.first().copied();
     let cost = engine::mana::cost_of(g, p, c);
-    spell(g, p, c, cost.parts(), ctx, move |g, p, done| {
+    spell(g, p, c, cost, ctx, move |g, p, done| {
         // (its one target, if it has one, may have been changed)
         let bounce: Vec<PermId> = done.target.into_iter().collect();
         if !bounce.is_empty() && !bounce.iter().any(|&m| targetable(g, p, c, m)) {
@@ -834,7 +833,8 @@ fn louisoix(g: &mut Game, p: PlayerId, c: CardId, ability: bool) -> Res<Why> {
     let id = items[k].0;
     let ability = ability || g.stack.iter().any(|x| x.id == id && x.kind != StackKind::Spell);
     // {U} with the taxes, without the {2}; the {2} or a legendary creature on top
-    let (gn, pips) = engine::mana::cost_of(g, p, c).parts();
+    let cost = engine::mana::cost_of(g, p, c);
+    let paying_two = engine::cast::price_with(g, p, c, 2, "");
     let legends: Vec<PermId> = g
         .player(p)
         .perms
@@ -842,13 +842,13 @@ fn louisoix(g: &mut Game, p: PlayerId, c: CardId, ability: bool) -> Res<Why> {
         .copied()
         .filter(|&m| g.is_creature(m) && !g.perm(m).phased && crate::impls::mine::is_legendary(g, m))
         .collect();
-    let can_pay = mana::card_cost_problem(g, p, c, gn + 2, &pips).is_none();
+    let can_pay = mana::card_cost_problem(g, p, c, &paying_two).is_none();
     let mut labels: Vec<String> =
         legends.iter().map(|&m| format!("sacrifice {}", legal::describe_target(g, p, Target::Perm(m)))).collect();
     if can_pay {
         labels.push("pay {2}".into());
     }
-    if labels.is_empty() || mana::card_cost_problem(g, p, c, gn, &pips).is_some() {
+    if labels.is_empty() || mana::card_cost_problem(g, p, c, &cost).is_some() {
         return Ok(Some(format!("Can't cast {name}: it costs {{U}} and a legendary creature or {{2}}.")));
     }
     let mut j = 0;
@@ -860,8 +860,8 @@ fn louisoix(g: &mut Game, p: PlayerId, c: CardId, ability: bool) -> Res<Why> {
         j = i;
     }
     let sac = legends.get(j).copied();
-    let extra = if sac.is_some() { 0 } else { 2 };
-    if let Some(why) = mana::pay_card_from_pool(g, p, c, gn + extra, &pips) {
+    let cost = if sac.is_some() { cost } else { paying_two };
+    if let Some(why) = mana::pay_card_from_pool(g, p, c, &cost) {
         return Ok(Some(why));
     }
     let mark = g.trig_queue.len();

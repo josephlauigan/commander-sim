@@ -35,6 +35,12 @@ impl Cost {
         Cost { raw, any, pips, min, life, off }
     }
 
+    /// the total once `pips` is what mana pays of its symbols and life the rest (`mana::symbol_cost`): `floor` is the
+    /// generic mana a minimum still asks for beside them
+    pub(in crate::engine) fn chosen(&self, floor: u32, pips: String) -> Cost {
+        Cost::new(self.generic().max(floor), pips)
+    }
+
     /// the generic mana
     pub fn generic(&self) -> u32 {
         let generic = u32::try_from(self.raw.max(0)).unwrap_or(u32::MAX).saturating_add(self.any);
@@ -92,6 +98,24 @@ impl Cost {
     /// what mana has to pay when other things pay the rest (convoke: tapped creatures): never more than the cost
     pub fn left(&self, generic: u32, pips: String) -> Cost {
         Cost::new(generic.min(self.generic()), pips)
+    }
+
+    /// what of this total is still paid when the card is cast without paying its mana cost `own` (CR 118.9d): the cost
+    /// increases (`tax`) and what is added to the mana cost
+    pub(crate) fn beyond(&self, own: &Cost, tax: &Cost) -> Cost {
+        let mut more = self.pips.clone();
+        for x in own.pips.chars() {
+            if let Some(i) = more.find(x) {
+                more.remove(i);
+            }
+        }
+        Cost::new(tax.total() + self.generic().saturating_sub(own.generic()), more)
+    }
+
+    /// the same total with these colours asked of as much of its generic mana (converge: which colours pay it)
+    pub(crate) fn coloured(&self, colours: &str) -> Cost {
+        let n = colours.chars().count() as u32;
+        Cost::new(self.generic().saturating_sub(n), format!("{}{colours}", self.pips))
     }
 
     /// a further reduction of the generic part only (Emet-Selch off a card cast from a graveyard through another

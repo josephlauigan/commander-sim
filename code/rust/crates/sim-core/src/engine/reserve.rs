@@ -38,7 +38,10 @@ use std::cell::Cell;
 /// one cost of a plan still to be paid, in the order it will be paid
 #[derive(Clone, Debug, PartialEq)]
 pub enum Later {
-    /// a spell (`card`) or an ability or another cost (None): the final generic mana and symbols
+    /// the spell `card`, with its total as the cost pipeline priced it
+    Spell { card: CardId, cost: Cost, convoke: bool },
+    /// an ability or another cost that is no spell: bare mana. `card` is the spell being paid for when this is the
+    /// payment under way (its restricted sources may pay), else None
     Cost { card: Option<CardId>, generic: u32, pips: String, convoke: bool },
     /// mana that will be added to the pool by then (a ritual that resolves between two payments)
     Gain(Vec<(Kind, u32)>),
@@ -47,7 +50,7 @@ pub enum Later {
 impl Later {
     /// the cost of casting spell `c`
     pub fn spell(c: CardId, cost: &Cost) -> Later {
-        Later::Cost { card: Some(c), generic: cost.generic(), pips: cost.pips().to_string(), convoke: false }
+        Later::Spell { card: c, cost: cost.clone(), convoke: false }
     }
 
     /// the mana of an ability, or of another cost that is no spell
@@ -57,7 +60,18 @@ impl Later {
 
     fn card(&self) -> Option<CardId> {
         match self {
+            Later::Spell { card, .. } => Some(*card),
             Later::Cost { card, .. } => *card,
+            Later::Gain(_) => None,
+        }
+    }
+
+    /// what the planner weighs of a cost: its generic mana, its symbols, whether creatures may convoke it (None: mana
+    /// that arrives, no cost). For planning only: a spell is paid by its `Cost` (`pay_part`)
+    fn mana(&self) -> Option<(u32, &str, bool)> {
+        match self {
+            Later::Spell { cost, convoke, .. } => Some((cost.generic(), cost.pips(), *convoke)),
+            Later::Cost { generic, pips, convoke, .. } => Some((*generic, pips.as_str(), *convoke)),
             Later::Gain(_) => None,
         }
     }
@@ -343,8 +357,7 @@ impl Search {
     /// the first
     fn solve(&mut self, g: &Game, parts: &[Later], lists: &[Vec<Unit>]) -> Option<Choice> {
         // Zero costs do not change the position. Skip arbitrarily long runs without using the stack.
-        let skip =
-            parts.iter().take_while(|x| matches!(x, Later::Cost { generic: 0, pips, .. } if pips.is_empty())).count();
+        let skip = parts.iter().take_while(|x| matches!(x.mana(), Some((0, "", _)))).count();
         if self.depth >= MAX_DEPTH {
             self.deep = true;
             return None;
@@ -379,6 +392,7 @@ impl Search {
                 }
                 return self.solve(g, &parts[1..], &rest);
             }
+            Later::Spell { cost, .. } => (cost.generic(), cost.pips()),
             Later::Cost { generic, pips, .. } => (*generic, pips.as_str()),
         };
         let u = &lists[0];
@@ -394,13 +408,7 @@ impl Search {
             let plan = self.plan(g, u, generic, pips, now)?;
             return self.lives(g, plan.price).then(|| Choice::of(plan, Colors::NONE));
         }
-        let later: String = parts[1..]
-            .iter()
-            .filter_map(|x| match x {
-                Later::Cost { pips, .. } => Some(pips.as_str()),
-                Later::Gain(_) => None,
-            })
-            .collect();
+        let later: String = parts[1..].iter().filter_map(|x| x.mana().map(|m| m.1)).collect();
         let later = Colors::from_letters(&later.replace('C', ""));
         let mut used_somewhere = vec![false; u.len()];
         // the planner's own pick, then this cost's share of one plan for all the costs together
@@ -508,13 +516,7 @@ impl Search {
         let Some((&c, more)) = pips.split_first() else {
             // generic mana: the sources that can pay the fewest of the later symbols give it first
             let mut classes = alike(u, ch);
-            let later: String = parts[1..]
-                .iter()
-                .filter_map(|x| match x {
-                    Later::Cost { pips, .. } => Some(pips.as_str()),
-                    Later::Gain(_) => None,
-                })
-                .collect();
+            let later: String = parts[1..].iter().filter_map(|x| x.mana().map(|m| m.1)).collect();
             let (cols, c) = (Colors::from_letters(&later), later.contains('C'));
             classes.sort_by_key(|x| {
                 let w = &u[x[0]];
@@ -672,7 +674,7 @@ fn share(
     (plan, planned): (&Plan, &[Unit]),
     (order, chain): (&[usize], bool),
 ) -> Option<Choice> {
-    let Some(Later::Cost { generic, pips, .. }) = parts.first() else { return None };
+    let Some((generic, pips, _)) = parts.first().and_then(Later::mana) else { return None };
     // (the planner's colours carry marks too: what activates a source, and `OWN_FILTER`, which is no mana)
     let mut col = plan.col.clone();
     let used = &plan.used;
@@ -686,7 +688,7 @@ fn share(
         take[i] += 1;
         mine[i].push(c);
     }
-    let mut need = *generic;
+    let mut need = generic;
     // first what the whole plan paid generic mana with, then what it did not use
     for &i in order {
         let n = free[i].min(need);
@@ -785,15 +787,13 @@ fn summed(parts: &[Later], u: &[Unit]) -> (Vec<Unit>, u32, String) {
     let (mut sum, mut all) = (0u32, String::new());
     let mut whole = u.to_vec();
     for part in parts {
-        match part {
-            Later::Cost { generic, pips, .. } => {
-                sum = sum.saturating_add(*generic);
-                all.push_str(pips);
-            }
-            Later::Gain(made) => {
-                for &(kind, n) in made {
-                    floats(&mut whole, Key { restr: Default::default(), kind, keep: Keep::Step }, n);
-                }
+        if let Some((generic, pips, _)) = part.mana() {
+            sum = sum.saturating_add(generic);
+            all.push_str(pips);
+        }
+        if let Later::Gain(made) = part {
+            for &(kind, n) in made {
+                floats(&mut whole, Key { restr: Default::default(), kind, keep: Keep::Step }, n);
             }
         }
     }
@@ -857,14 +857,12 @@ fn enough(g: &Game, parts: &[Later], lists: &[Vec<Unit>], paid: (&[Unit], &[u32]
     let mut need = 0u32;
     let mut pips: Vec<char> = vec![];
     for (part, list) in parts.iter().zip(lists) {
-        match part {
-            Later::Cost { generic, pips: x, .. } => {
-                need = need.saturating_add(generic + x.chars().count() as u32);
-                pips.extend(x.chars());
-            }
-            Later::Gain(made) => {
-                floated.extend(made.iter().map(|&(k, n)| (Ident::Treasure, n, k.cols(), k == Kind::C)))
-            }
+        if let Some((generic, x, _)) = part.mana() {
+            need = need.saturating_add(generic + x.chars().count() as u32);
+            pips.extend(x.chars());
+        }
+        if let Later::Gain(made) = part {
+            floated.extend(made.iter().map(|&(k, n)| (Ident::Treasure, n, k.cols(), k == Kind::C)))
         }
         here.clear();
         for w in list {
@@ -1100,16 +1098,13 @@ fn sources(g: &Game, p: PlayerId, parts: &[Later], cards: &[CardId], first: Opti
     let mut first = first;
     let symbols: usize = parts
         .iter()
-        .map(|part| match part {
-            Later::Cost { generic, pips, .. } => (*generic as usize).saturating_add(pips.len()),
-            Later::Gain(_) => 0,
-        })
+        .map(|part| part.mana().map_or(0, |(generic, pips, _)| (generic as usize).saturating_add(pips.len())))
         .fold(0, usize::saturating_add);
     parts
         .iter()
         .map(|part| {
-            let Later::Cost { card, convoke, .. } = part else { return vec![] };
-            let mut u = first.take().unwrap_or_else(|| mana::units_for(g, p, *card, *convoke));
+            let Some((_, _, convoke)) = part.mana() else { return vec![] };
+            let mut u = first.take().unwrap_or_else(|| mana::units_for(g, p, part.card(), convoke));
             u.retain(|w| !matches!(w.src, Source::HandCard(c) if cards.contains(&c)));
             // (a source with a cost of its own may take one more for that)
             let spare = 4 * (1 + u.iter().filter(|w| w.act.is_some()).count());
@@ -1311,12 +1306,12 @@ fn ahead(
     // the land that feeds it is tapped)
     let loose: Vec<Later> = parts
         .iter()
-        .map(|x| match x {
-            Later::Cost { card, generic, pips, convoke } => {
+        .map(|x| match x.mana() {
+            Some((generic, pips, convoke)) => {
                 let c = pips.matches('C').count() as u32;
-                Later::Cost { card: *card, generic: generic + c, pips: pips.replace('C', ""), convoke: *convoke }
+                Later::Cost { card: x.card(), generic: generic + c, pips: pips.replace('C', ""), convoke }
             }
-            gain => gain.clone(),
+            None => x.clone(),
         })
         .collect();
     if !enough(g, &loose, &sources(g, p, parts, cards, None), (&[], &[]), appears_later(g, p)) {
@@ -1417,11 +1412,9 @@ pub(crate) fn float_first(g: &mut Game, p: PlayerId, generic: u32, pips: &str, c
 pub fn payable(g: &Game, p: PlayerId, parts: &[Later]) -> bool {
     if crate::human::is_human(g, p) {
         let (mut gn, mut pips) = (0, String::new());
-        for part in parts {
-            if let Later::Cost { generic, pips: x, .. } = part {
-                gn += generic;
-                pips.push_str(x);
-            }
+        for (generic, x, _) in parts.iter().filter_map(Later::mana) {
+            gn += generic;
+            pips.push_str(x);
         }
         return mana::can_pay(g, p, gn, &pips, false);
     }
@@ -1470,8 +1463,8 @@ pub(crate) fn choose(g: &Game, p: PlayerId, u: &[Unit], generic: u32, pips: &str
         if found.is_none() && parts.len() > 1 {
             let mut colours = parts.clone();
             for part in &mut colours[1..] {
-                if let Later::Cost { generic, .. } = part {
-                    *generic = 0;
+                if let Some((_, pips, convoke)) = part.mana() {
+                    *part = Later::Cost { card: part.card(), generic: 0, pips: pips.to_string(), convoke };
                 }
             }
             (search.budget, search.ways) = (BUDGET, WAYS);
@@ -1513,14 +1506,20 @@ pub fn keeping<T>(g: &mut Game, p: PlayerId, rest: Vec<Later>, f: impl FnOnce(&m
 /// Pay `now`, one cost of a plan whose later costs are `rest`: a payment after which the rest can still be paid. Nothing
 /// is paid when there is none.
 pub fn pay_part(g: &mut Game, p: PlayerId, now: &Later, rest: &[Later]) -> Res<Paid> {
-    let Later::Cost { card, generic, pips, convoke } = now else { return Ok(Paid(true)) };
+    if now.mana().is_none() {
+        return Ok(Paid(true));
+    }
     let parts: Vec<Later> = std::iter::once(now.clone()).chain(rest.iter().cloned()).collect();
     if !payable(g, p, &parts) {
         return Ok(Paid(false));
     }
-    keeping(g, p, rest.to_vec(), |g| match card {
-        Some(c) => mana::pay_spell(g, p, *c, &Cost::new(*generic, pips.clone()), *convoke),
-        None => mana::pay(g, p, *generic, pips, *convoke),
+    keeping(g, p, rest.to_vec(), |g| match now {
+        Later::Spell { card, cost, convoke } => mana::pay_spell(g, p, *card, cost, *convoke),
+        Later::Cost { card, generic, pips, convoke } => {
+            debug_assert!(card.is_none(), "a spell of a plan is a `Later::Spell`");
+            mana::pay(g, p, *generic, pips, *convoke)
+        }
+        Later::Gain(_) => Ok(Paid(true)),
     })
 }
 

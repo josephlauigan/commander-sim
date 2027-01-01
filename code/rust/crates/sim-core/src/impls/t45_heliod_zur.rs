@@ -223,8 +223,8 @@ fn intervention_targets(g: &Game, p: PlayerId, c: CardId) -> Vec<PermId> {
 
 /// the most X p can pay for the spell now
 fn intervention_max_x(g: &Game, p: PlayerId, c: CardId) -> i32 {
-    let (gn, pips) = cost_of(g, p, c).parts();
-    if !can_pay_price(g, p, c, gn, &pips, false) {
+    let cost = cost_of(g, p, c);
+    if !can_pay_price(g, p, c, &cost, false) {
         return -1;
     }
     crate::ai::brain::max_x(g, p, c, 1, false) // `cost_of_x`: a reducer applies to the generic part with X
@@ -729,8 +729,8 @@ fn haliya_hand(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<
     {
         return Ok(vec![]);
     }
-    let (cg, cp) = cost_of(g, p, c).parts();
-    let full = can_pay_price(g, p, c, cg, &cp, false);
+    let cost = cost_of(g, p, c);
+    let full = can_pay_price(g, p, c, &cost, false);
     let enters = haliya_warp_enters(g, p, c);
     if !(enters >= 3 || (!full && enters >= 2)) {
         return Ok(vec![]);

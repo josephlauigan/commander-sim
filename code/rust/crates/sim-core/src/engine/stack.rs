@@ -10,7 +10,7 @@
 use crate::ai;
 use crate::engine::altcost;
 use crate::engine::cast::discard_worst;
-use crate::engine::cast::{self,castable, casts_this_turn, on_cast, spell_imp};
+use crate::engine::cast::{self, castable, casts_this_turn, on_cast, spell_imp};
 use crate::engine::choice::{AiPick, Spec, TrigChoice};
 use crate::engine::cost::{Cost, Paid};
 use crate::engine::gycast;
@@ -3221,8 +3221,8 @@ pub fn ai_respond(g: &mut Game, q: PlayerId) -> Res {
     }
     if let Some(pk) = pk {
         // Force of Will pitched (no mana for it): two cards for one
-        let cost = counter_cost(g, pk, Some(c),q);
-        if g.db.get(pk).tag(Tag::Free) && !crate::engine::mana::can_pay_price(g, q, pk, cost.generic(), cost.pips(), false) {
+        let cost = counter_cost(g, pk, Some(c), q);
+        if g.db.get(pk).tag(Tag::Free) && !crate::engine::mana::can_pay_price(g, q, pk, &cost, false) {
             thr += 1.5;
         } else if altcost::use_alt(g, q, pk, Some(c), &cost) {
             thr += 1.5 * altcost::lost(g, q, pk, Some(c)); // cards given up for the alternative cost
@@ -3297,19 +3297,19 @@ fn answer_with_counter(g: &mut Game, q: PlayerId, c: CardId, only: Option<&str>,
     // allowed its alternative costs as it then is). The Strip's {3} is paid first, so what is left must pay the counterspell:
     // its mana cost, or an alternative cost with the cost increases it still pays (Defense Grid)
     let pays = gycast::with_now(g, q, ctr, None, |g| {
-        let cost = counter_cost(g, ctr, Some(c),q);
+        let cost = counter_cost(g, ctr, Some(c), q);
         can_pay(g, q, cost.generic() + 3, cost.pips(), false)
-            || (counter_alt_label(g, q, ctr, Some(c)).is_some() && can_pay(g, q, 3 + altcost::tax(g, q, ctr), "", false))
+            || (counter_alt_label(g, q, ctr, Some(c)).is_some()
+                && can_pay(g, q, 3 + altcost::tax(g, q, ctr), "", false))
     });
     if pays && gycast::with_now(g, q, ctr, None, |g| pick(g, Some(&name))) == Some(ctr) {
         // the Strip's {3} is paid with the counterspell's own mana still to come
-        let cost = gycast::with_now(g, q, ctr, None, |g| counter_cost(g, ctr, Some( c), q));
+        let cost = gycast::with_now(g, q, ctr, None, |g| counter_cost(g, ctr, Some(c), q));
         let activated =
-            crate::engine::reserve::keeping(g, q, vec![crate::engine::reserve::Later::spell(ctr, &cost)], |g| { gy_casters::strip_activate(g, m, q)
+            crate::engine::reserve::keeping(g, q, vec![crate::engine::reserve::Later::spell(ctr, &cost)], |g| {
+                gy_casters::strip_activate(g, m, q)
             });
-        if activated?
-            && let Some(ctr) = pick(g, None)
-        {
+        if activated? && let Some(ctr) = pick(g, None) {
             cast_counter_spell(g, q, ctr, top_id)?;
         }
     }
@@ -3452,7 +3452,8 @@ fn counter_aim_fits(g: &Game, q: PlayerId, ctr: CardId, c: CardId, it: Option<&S
         Some("faeries") => {
             let here = g.player(q).perms.iter().any(|&m| g.perm(m).cd == Some(ctr));
             let entering = g.player(q).hand.contains(&ctr) || !here;
-            it.map_or_else(|| spell_mv(g, c, 0), |x| crate::engine::cast::stack_mv(g, c, &x.ctx)) <= faeries(g, q) + u32::from(entering)
+            it.map_or_else(|| spell_mv(g, c, 0), |x| crate::engine::cast::stack_mv(g, c, &x.ctx))
+                <= faeries(g, q) + u32::from(entering)
         }
         // Hope-Ender Coatl, Sink into Stupor: a spell an opponent controls
         Some("opp") => it.is_none_or(|x| x.controller != q),
@@ -3661,12 +3662,9 @@ fn pick_counter_where(
         if !crate::ai::rules::followup_ok(g, q, ctr) {
             continue; // --- phase4-rules: a Pact whose upkeep (with every debt owed) can't be paid
         }
-        if &*d.name == RETURNS_ON_ENTER
-            && g.settings.counter_threshold(g.player(q).key).is_none()
-            && !t.has(Tag::Ctr)
-        {
-            let cost = counter_cost(g, ctr, Some(c),q);
-            if crate::engine::mana::can_pay_price(g, q, ctr, cost.generic(), cost.pips(), false)
+        if &*d.name == RETURNS_ON_ENTER && g.settings.counter_threshold(g.player(q).key).is_none() && !t.has(Tag::Ctr) {
+            let cost = counter_cost(g, ctr, Some(c), q);
+            if crate::engine::mana::can_pay_price(g, q, ctr, &cost, false)
                 && castable(g, q, ctr, zone)
                 && cheaper(best, ctr)
             {
@@ -3689,8 +3687,8 @@ fn pick_counter_where(
         let taxed_ok = || altcost::tax_payable(g, q, ctr);
         if gp.is_some_and(gycast::counter_mana_only) {
             // a flashback mark: the mana cost only, no alternative cost
-            let cost = counter_cost(g, ctr, Some(c),q);
-            if crate::engine::mana::can_pay_price(g, q, ctr, cost.generic(), cost.pips(), false) && (cheaper(best, ctr) || loose) {
+            let cost = counter_cost(g, ctr, Some(c), q);
+            if crate::engine::mana::can_pay_price(g, q, ctr, &cost, false) && (cheaper(best, ctr) || loose) {
                 best = Some(ctr);
                 loose = false;
             }
@@ -3707,8 +3705,8 @@ fn pick_counter_where(
         }
         if t.has(Tag::Misstep) {
             let cost = counter_price(g, ctr, Some(c), q);
-            if crate::engine::mana::price_life(g, q, ctr, cost.pips()) > 0
-                && crate::engine::mana::can_pay_price(g, q, ctr, cost.generic(), cost.pips(), false)
+            if crate::engine::mana::price_life(g, q, ctr, &cost) > 0
+                && crate::engine::mana::can_pay_price(g, q, ctr, &cost, false)
             {
                 return Some(ctr); // Mental Misstep: its mana paid with 2 life
             }
@@ -3719,14 +3717,12 @@ fn pick_counter_where(
         // one with no other way of paying can't displace a cheaper pick: not priced
         if !t.has(Tag::Free) && altcost::slot(g, ctr).is_none() && !cheaper(best, ctr) && !loose {
             continue;
-        }        let cost = counter_cost(g, ctr, Some(c),q);
+        }
+        let cost = counter_cost(g, ctr, Some(c), q);
         if t.has(Tag::Free) {
             // the alternative cost takes 1 life
-            let pitch =!blue_in_hand(g, q, ctr).is_empty() && may_pay_life(g, q, 1);
-            if (pitch && taxed_ok()
-                || crate::engine::mana::can_pay_price(g, q, ctr, cost.generic(), cost.pips(), false))
-                && best.is_none()
-            {
+            let pitch = !blue_in_hand(g, q, ctr).is_empty() && may_pay_life(g, q, 1);
+            if (pitch && taxed_ok() || crate::engine::mana::can_pay_price(g, q, ctr, &cost, false)) && best.is_none() {
                 best = Some(ctr);
                 loose = true;
             }
@@ -3744,7 +3740,7 @@ fn pick_counter_where(
             }
             continue;
         }
-        if crate::engine::mana::can_pay_price(g, q, ctr, cost.generic(), cost.pips(), false) && (cheaper(best, ctr) || loose) {
+        if crate::engine::mana::can_pay_price(g, q, ctr, &cost, false) && (cheaper(best, ctr) || loose) {
             best = Some(ctr);
             loose = false;
         } else if &*d.name == "Louisoix's Sacrifice"
@@ -3902,7 +3898,7 @@ fn pay_counter_inner(
         // the mana cost through the pipeline; a Phyrexian symbol it left out because the mana was missing (Mental Misstep's
         // {U/P}: not a second alternative cost, CR 107.4f) is paid with 2 life, after the mana
         let cost = crate::impls::bulk_blue::spree_cost(g, q, ctr, counter_price(g, ctr, spell, q));
-        return crate::engine::mana::pay_price(g, q, ctr, cost.generic(), cost.pips(), false);
+        return crate::engine::mana::pay_price(g, q, ctr, &cost, false).map(Paid::ok);
     }
     let t = g.db.get(ctr).tags.clone();
     // a cast without paying the mana cost still pays the cost increases (Defense Grid): `altcost::tax`
@@ -3939,7 +3935,7 @@ fn pay_counter_inner(
         return Ok(true);
     }
     let cost = counter_price(g, ctr, spell, q);
-    if t.has(Tag::Free) && !crate::engine::mana::can_pay_price(g, q, ctr, cost.generic(), cost.pips(), false) {
+    if t.has(Tag::Free) && !crate::engine::mana::can_pay_price(g, q, ctr, &cost, false) {
         let blues = blue_in_hand(g, q, ctr);
         if blues.is_empty() || !may_pay_life(g, q, 1) || !altcost::pay_tax(g, q, ctr)?.ok() {
             return Ok(false);
@@ -3951,22 +3947,22 @@ fn pay_counter_inner(
     if altcost::use_alt(g, q, ctr, spell, &cost) {
         return altcost::pay_alt(g, q, ctr, spell).map(Paid::ok); // Daze, Flare of Denial, Disrupting Shoal, Mindbreak Trap
     }
-    let (cg, cp) = crate::impls::bulk_blue::spree_cost(g, q, ctr, cost).parts();
+    let price = crate::impls::bulk_blue::spree_cost(g, q, ctr, cost);
     if &*g.db.get(ctr).name == "Louisoix's Sacrifice"
         && !crate::human::is_human(g, q)
-        && !crate::engine::mana::can_pay_price(g, q, ctr, cg, &cp, false)
+        && !crate::engine::mana::can_pay_price(g, q, ctr, &price, false)
         && let Some(m) = louisoix_instead(g, q, ctr, spell)
     {
         // the other additional cost: sacrifice a legendary creature instead of paying {2}
-        let (gn, pips) = sacrifice_cost(g, q, ctr);
-        if !crate::engine::mana::pay_price(g, q, ctr, gn, &pips, false)? {
+        let cost = sacrifice_cost(g, q, ctr);
+        if !crate::engine::mana::pay_price(g, q, ctr, &cost, false)?.ok() {
             return Ok(false);
         }
         crate::glog!(g, "    {} sacrifices {} to Louisoix's Sacrifice", g.player(q).name, g.perm(m).name);
         die(g, m, "sac")?;
         return Ok(true);
     }
-    crate::engine::mana::pay_price(g, q, ctr, cg, &cp, false)
+    crate::engine::mana::pay_price(g, q, ctr, &price, false).map(Paid::ok)
 }
 
 /// the legendary creature the AI q sacrifices for Louisoix's Sacrifice instead of paying its {2}, when the rest of the
@@ -3977,8 +3973,8 @@ fn louisoix_instead(g: &Game, q: PlayerId, ctr: CardId, spell: Option<CardId>) -
 }
 
 /// Louisoix's Sacrifice's mana when a creature is the additional cost: {U} with the taxes, the minimum once
-pub fn sacrifice_cost(g: &Game, q: PlayerId, ctr: CardId) -> (u32, String) {
-    crate::engine::mana::cost_of(g, q, ctr).parts()
+pub fn sacrifice_cost(g: &Game, q: PlayerId, ctr: CardId) -> Cost {
+    crate::engine::mana::cost_of(g, q, ctr)
 }
 
 /// may q pay `n` life for a cost? A person may pay any life they have (CR 119.4); the AI never its last

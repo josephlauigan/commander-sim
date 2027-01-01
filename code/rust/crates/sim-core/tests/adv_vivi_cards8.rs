@@ -63,7 +63,7 @@ fn probe_with_trinisphere_paying_mana_costs_three_mana() {
     person(&mut g, vec!["{U}"]);
     g.player_mut(P).mana.add(Kind::C, 2);
     g.player_mut(P).mana.add(Kind::U, 1);
-    assert_eq!(legal::base_cost(&g, P, c), (2, "U".into()));
+    assert_eq!(parts::base_cost(&g, P, c), (2, "U".into()));
     assert!(legal::check_cast(&mut g, P, c, "hand").is_none());
     assert!(human::cast(&mut g, P, c, "hand").unwrap().is_none());
     assert_eq!(g.player(P).mana.total() + g.player(P).pool.total(), 0);
@@ -247,8 +247,8 @@ fn mixed_defiler_krrik_symbols_offer_each_independent_payment() {
     g.player_mut(P).hand.push(c);
     g.player_mut(P).mana.add(Kind::U, 1);
     let h = person(&mut g, vec!["2 life"]);
-    let (gn, pips) = legal::base_cost(&g, P, c);
-    let ways = legal::payment_ways(&g, P, c, gn, &pips, 0);
+    let (gn, pips) = parts::base_cost(&g, P, c);
+    let ways = parts::payment_ways(&g, P, c, gn, &pips, 0);
     assert!(ways.contains(&(2, "U".into())), "pay U and 2 life for B; got {ways:?}");
     assert!(human::cast(&mut g, P, c, "hand").unwrap().is_none(), "{:?}", h.seen.lock().unwrap());
     assert_eq!(g.player(P).life, 38);
@@ -263,9 +263,9 @@ fn defiler_pay_life_options_use_the_same_floor_as_trinisphere() {
     person(&mut g, vec![]);
     g.player_mut(P).mana.add(Kind::C, 1);
     g.player_mut(P).mana.add(Kind::U, 1);
-    let (gn, pips) = legal::base_cost(&g, P, c);
+    let (gn, pips) = parts::base_cost(&g, P, c);
     assert!(
-        legal::payment_ways(&g, P, c, gn, &pips, 0).is_empty(),
+        parts::payment_ways(&g, P, c, gn, &pips, 0).is_empty(),
         "two mana cannot pay Trinisphere even with Defiler"
     );
 }
@@ -373,7 +373,7 @@ fn commander_tax_and_krrik_life_are_paid_from_one_quote() {
         g.player_mut(P).tax = 6;
         g.player_mut(P).cmd_in_zone = true;
         person(&mut g, vec![if life_answer { "6 life" } else { "{B}{B}{B}" }]);
-        let (gn, ps) = legal::base_cost(&g, P, c);
+        let (gn, ps) = parts::base_cost(&g, P, c);
         assert_eq!((gn, ps), (9, "BBB".into()));
         g.player_mut(P).mana.add(Kind::C, 10);
         g.player_mut(P).mana.add(Kind::B, 3);
@@ -569,9 +569,9 @@ fn life_payment_legality_is_independent_of_survival_shelters() {
                     person(&mut g, vec![]);
                     g.player_mut(P).mana.add(Kind::C, 1);
                     let c = card(&g, "Dismember");
-                    let ways = legal::payment_ways(&g, P, c, 1, "BB", 0);
+                    let ways = parts::payment_ways(&g, P, c, 1, "BB", 0);
                     assert_eq!(!ways.is_empty(), !locked && life_total >= 4);
-                    let ways = legal::payment_ways(&g, P, c, 1, "BB", 3);
+                    let ways = parts::payment_ways(&g, P, c, 1, "BB", 3);
                     assert_eq!(!ways.is_empty(), !locked && life_total >= 7, "two costs in one payment");
                 }
             }
@@ -669,9 +669,9 @@ fn abilityless_krrik_does_not_substitute_life_for_a_black_symbol() {
     g.player_mut(P).hand.push(c);
     person(&mut g, vec![]);
     g.player_mut(P).mana.add(Kind::C, 1);
-    let (gn, pips) = legal::base_cost(&g, P, c);
+    let (gn, pips) = parts::base_cost(&g, P, c);
     assert!(
-        legal::payment_ways(&g, P, c, gn, &pips, 0).is_empty(),
+        parts::payment_ways(&g, P, c, gn, &pips, 0).is_empty(),
         "no black mana and no ability granting the substitution"
     );
 }

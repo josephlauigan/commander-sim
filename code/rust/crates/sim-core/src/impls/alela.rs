@@ -26,9 +26,7 @@ use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::castable;
 use crate::engine::combat::{can_block, first_strike, has_haste, kw};
 use crate::engine::life::gain;
-use crate::engine::mana::{
-    can_pay, can_pay_price, cost_of, cost_of_alt, land_colors_added, pay, pay_price,
-};
+use crate::engine::mana::{can_pay, can_pay_price, cost_of, cost_of_alt, land_colors_added, pay, pay_price};
 use crate::engine::removal::{apply_removal, legal_targets};
 use crate::engine::repl;
 use crate::engine::stack::cast_window;
@@ -390,7 +388,7 @@ fn fatehold_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || !priced_payable(g, p, c, 0, "WU") {
         return Ok(false);
     }
-    if !crate::engine::mana::pay_alternative(g, p, c, 0, "WU", 0)? {
+    if !crate::engine::mana::pay_alternative(g, p, c, 0, "WU", 0)?.ok() {
         return Ok(false);
     }
     remove_first(&mut g.player_mut(p).hand, c);
@@ -413,8 +411,8 @@ pub fn fatehold_effect(g: &mut Game, who: PlayerId) -> Res {
 // ------------------------------------------------------------------ removal and control
 /// can p pay `gn` + `pips` for the card c, the taxes and reductions on it included
 fn priced_payable(g: &Game, p: PlayerId, c: CardId, gn: u32, pips: &str) -> bool {
-    let (gn, pips) = cost_of_alt(g, p, c, gn, pips).parts();
-    can_pay_price(g, p, c, gn, &pips, false)
+    let cost = cost_of_alt(g, p, c, gn, pips);
+    can_pay_price(g, p, c, &cost, false)
 }
 
 /// Spite // Malice: Spite is held to counter a noncreature spell; Malice ({3}{B}) destroys a nonblack creature (no
@@ -441,12 +439,12 @@ fn malice_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let (c, t) = unpack(arg);
     let (c, t) = (CardId(c as u16), PermId(t));
     let spell = super::faces::face(g, "Malice");
-    let (gn, pips) = cost_of(g, p, spell).parts();
+    let cost = cost_of(g, p, spell);
     if !g.player(p).hand.contains(&c) || !on_bf(g, t) {
         return Ok(false);
     }
     let ctx = Ctx { mode: Some("malice"), target: Some(t), ..Ctx::default() };
-    let pay = |h: &mut Game| pay_price(h, p, spell, gn, &pips, false);
+    let pay = |h: &mut Game| pay_price(h, p, spell, &cost, false).map(|paid| paid.ok());
     Ok(crate::engine::cast::cast_held(g, p, c, "hand", "hand", ctx, pay)?.was_cast())
 }
 
@@ -1185,9 +1183,9 @@ fn emry_cast(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec
         .filter(|&c| g.db.get(c).types.has(Types::ARTIFACT) && !g.db.get(c).land && castable(g, p, c, "gy"))
         .collect();
     for c in gy {
-    let (gn, pips) = cost_of(g, p, c).parts();
-    let taps = crate::engine::reserve::Held { perms: vec![src], ..Default::default() };
-    if !crate::engine::reserve::holding(g, p, taps, |g| can_pay_price(g, p, c, gn, &pips, false)) {
+        let cost = cost_of(g, p, c);
+        let taps = crate::engine::reserve::Held { perms: vec![src], ..Default::default() };
+        if !crate::engine::reserve::holding(g, p, taps, |g| can_pay_price(g, p, c, &cost, false)) {
             continue;
         }
         let v = crate::ai::decks::deck_prio(g, p, c);
@@ -1205,8 +1203,8 @@ pub(crate) fn emry_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<b
     if g.perm(src).tapped || !g.player(p).gy.contains(&c) {
         return Ok(false);
     }
-    let (gn, pips) = cost_of(g, p, c).parts();
-    if !castable(g, p, c, "gy") || !can_pay_price(g, p, c, gn, &pips, false) {
+    let cost = cost_of(g, p, c);
+    if !castable(g, p, c, "gy") || !can_pay_price(g, p, c, &cost, false) {
         return Ok(false);
     }
     g.perm_mut(src).tapped = true;
@@ -1215,7 +1213,7 @@ pub(crate) fn emry_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<b
         return Ok(true);
     }
     let _ = crate::engine::cast::cast_held(g, p, c, "mgy", "gy", Ctx::default(), |h| {
-        let paid = pay_price(h, p, c, gn, &pips, false)?;
+        let paid = pay_price(h, p, c, &cost, false)?.ok();
         if paid {
             crate::glog!(h, "  {} casts {} from the graveyard (Emry)", pname(h, p), h.db.get(c).name);
         }

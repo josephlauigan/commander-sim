@@ -73,7 +73,7 @@ fn kind_of(g: &Game, c: CardId) -> &'static str {
 
 fn can_pay_now(g: &Game, p: PlayerId, c: CardId) -> bool {
     let cost = cost_of(g, p, c);
-    can_pay_price(g, p, c, cost.generic(), cost.pips(), false)
+    can_pay_price(g, p, c, &cost, false)
 }
 
 fn fast(g: &Game, c: CardId) -> bool {

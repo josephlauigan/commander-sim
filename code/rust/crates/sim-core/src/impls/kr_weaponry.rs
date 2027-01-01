@@ -398,8 +398,8 @@ fn hand_key_locked(g: &Game, p: PlayerId) -> bool {
 /// p holds a Galvanic Key in the real hand that they can cast now with flash and activate once it is out
 fn hand_key(g: &Game, p: PlayerId) -> Option<CardId> {
     let c = hand_proper(g, p).into_iter().find(|&c| &*g.db.get(c).name == GALVANIC)?;
-    let (gn, pips) = cost_of(g, p, c).parts();
-    (can_pay_price(g, p, c, gn, &pips, false)
+    let cost = cost_of(g, p, c);
+    (can_pay_price(g, p, c, &cost, false)
         && (!g.cast_checks() || crate::engine::cast::castable(g, p, c, "hand"))
         && !hand_key_locked(g, p)
         && !crate::engine::repl::enters_tapped(g, p, None)) // an artifact entering tapped (Blind Obedience) can't pay {T}

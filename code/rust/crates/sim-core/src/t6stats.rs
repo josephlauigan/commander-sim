@@ -370,7 +370,7 @@ pub fn mana_held(g: &mut Game, p: PlayerId) {
         }
         let cost = crate::engine::mana::cost_of(g, p, c);
         g.pay_for = Some(c);
-        let ok = crate::engine::mana::can_pay_price(g, p, c, cost.generic(), cost.pips(), false);
+        let ok = crate::engine::mana::can_pay_price(g, p, c, &cost, false);
         g.pay_for = None;
         if !ok {
             continue;

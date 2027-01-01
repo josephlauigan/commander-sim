@@ -302,7 +302,8 @@ fn a_finality_creature_that_is_destroyed_or_sacrificed_is_exiled() {
     for cause in ["destroy", "sac"] {
         let mut g = game();
         let c = take(&mut g, P0, "Burnished Hart");
-        let m = zones::enter(&mut g, P0, c, zones::Enter { sick: false, finality: true, ..Default::default() }).unwrap();
+        let m =
+            zones::enter(&mut g, P0, c, zones::Enter { sick: false, finality: true, ..Default::default() }).unwrap();
         zones::die(&mut g, m, cause).unwrap();
         assert!(!g.perm(m).on_bf, "{cause}");
         assert!(in_exile(&g, P0, c), "{cause}: exiled instead");
@@ -359,7 +360,8 @@ fn the_legend_rule_exiles_a_finality_legend() {
     let mut g = game();
     let c = take(&mut g, P0, "Rhys the Redeemed");
     let first = zones::enter(&mut g, P0, c, zones::Enter { sick: false, ..Default::default() }).unwrap();
-    let second = zones::enter(&mut g, P0, c, zones::Enter { sick: false, finality: true, ..Default::default() }).unwrap();
+    let second =
+        zones::enter(&mut g, P0, c, zones::Enter { sick: false, finality: true, ..Default::default() }).unwrap();
     life::check_state(&mut g).unwrap();
     assert!(g.perm(first).on_bf, "the older Rhys is kept");
     assert!(!g.perm(second).on_bf, "the finality Rhys left");
@@ -420,8 +422,7 @@ fn a_spell_cast_from_the_graveyard_that_is_countered_goes_where_any_spell_does()
     let mut g = game();
     let bs = grave(&mut g, P0, "Brainstorm");
     counterer(&mut g);
-    let resolved = cast::cast_card(&mut g, P0, bs, "mgy", Ctx::default())
-        .unwrap();
+    let resolved = cast::cast_card(&mut g, P0, bs, "mgy", Ctx::default()).unwrap();
     assert!(!resolved, "countered");
     assert!(in_gy(&g, P0, bs) && !in_exile(&g, P0, bs));
 }
@@ -432,8 +433,7 @@ fn a_spell_marked_exile_instead_is_exiled_when_countered() {
     let bs = grave(&mut g, P0, "Brainstorm");
     counterer(&mut g);
     let ctx = Ctx { gy_exile: true, ..Ctx::default() };
-    let resolved =
-        cast::cast_card(&mut g, P0, bs, "mgy", ctx).unwrap();
+    let resolved = cast::cast_card(&mut g, P0, bs, "mgy", ctx).unwrap();
     assert!(!resolved, "countered");
     assert!(in_exile(&g, P0, bs), "exiled instead of the graveyard");
     assert!(!in_gy(&g, P0, bs));
@@ -462,8 +462,7 @@ fn memory_lapse_puts_a_graveyard_cast_spell_on_top_of_the_library() {
         if r.choices.is_empty() { Answer::Yes } else { Answer::Pick(0) }
     }));
     g.humans.add(P1, h);
-    let resolved = cast::cast_card(&mut g, P0, bs, "mgy", Ctx::default())
-        .unwrap();
+    let resolved = cast::cast_card(&mut g, P0, bs, "mgy", Ctx::default()).unwrap();
     assert!(!resolved, "countered");
     assert!(!in_gy(&g, P0, bs), "not the graveyard: Memory Lapse puts it on top of its owner's library");
     assert!(g.player(P0).library.contains(&bs));
@@ -688,7 +687,7 @@ fn krrik_substitutes_life_for_black_pips_of_an_alternative_cost() {
     lands(&mut g, P0, "Swamp", 4, false); // {3}{B}{B} is five mana
     assert_eq!(parts::cost_of_alt(&g, P0, woe, 3, "BB"), (3, "B".to_string()));
     let life = g.player(P0).life;
-    assert!(sim_core::engine::mana::pay_alternative(&mut g, P0, woe, 3, "BB", 0).unwrap());
+    assert!(sim_core::engine::mana::pay_alternative(&mut g, P0, woe, 3, "BB", 0).unwrap().ok());
     assert_eq!(g.player(P0).life, life - 2);
 }
 
@@ -743,7 +742,11 @@ fn the_card_flashback_pays_thalias_tax() {
         }
         cast::flashback_grant(&mut g, P0).unwrap();
         settle(&mut g);
-        assert_eq!(in_exile(&g, P0, bs), !taxed, "taxed = {taxed}: {{1}}{{U}} with Thalia can't be paid with one Island");
+        assert_eq!(
+            in_exile(&g, P0, bs),
+            !taxed,
+            "taxed = {taxed}: {{1}}{{U}} with Thalia can't be paid with one Island"
+        );
         assert_eq!(in_gy(&g, P0, bs), taxed);
     }
 }

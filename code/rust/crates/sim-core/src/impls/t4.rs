@@ -1968,8 +1968,7 @@ fn heliod_grant(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     // (the answer the AI holds mana up for keeps its sources, `heliod_options`)
     let rest = match crate::ai::brain::hold_value(g, p, &crate::ai::brain::Situation::new(g, p)) {
         (Some(h), v) if v > 0.0 => {
-            let (generic, pips) = crate::engine::mana::seq_cost(g, p, &[h]);
-            vec![crate::engine::reserve::Later::Cost { card: Some(h), generic, pips, convoke: false }]
+            vec![crate::engine::reserve::Later::spell(h, &crate::engine::mana::cost_of(g, p, h))]
         }
         _ => vec![],
     };

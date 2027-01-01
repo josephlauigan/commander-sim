@@ -14,8 +14,8 @@ use crate::engine::removal::apply_removal;
 use crate::engine::repl;
 use crate::engine::stack::cast_window;
 use crate::engine::stack::{
-    ability_window, ability_window_card, ai_counter_threshold, counter_aim, resolve_counter,
-    target_window, trigger_window, value_seen_by,
+    ability_window, ability_window_card, ai_counter_threshold, counter_aim, resolve_counter, target_window,
+    trigger_window, value_seen_by,
 };
 use crate::engine::tutors::{card_worth, shuffle_library};
 use crate::engine::values::is_artifact_perm as is_artifact;
@@ -574,8 +574,8 @@ fn ertai_hand(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<V
     if post.is_none() || g.active != Some(p) || !g.player(p).hand.contains(&c) || !castable(g, p, c, "hand") {
         return Ok(vec![]);
     }
-    let (gn, pips) = cost_of(g, p, c).parts();
-    if !can_pay_price(g, p, c, gn, &pips, false) {
+    let cost = cost_of(g, p, c);
+    if !can_pay_price(g, p, c, &cost, false) {
         return Ok(vec![]);
     }
     let Some(t) = ertai_target(g, p).filter(|&t| pval(g, t) >= ERTAI_DESTROY) else { return Ok(vec![]) };
@@ -588,8 +588,8 @@ const ERTAI_DESTROY: f64 = 5.0;
 
 fn ertai_cast(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    let (gn, pips) = cost_of(g, p, c).parts();
-    if !g.player(p).hand.contains(&c) || !pay_price(g, p, c, gn, &pips, false)? {
+    let cost = cost_of(g, p, c);
+    if !g.player(p).hand.contains(&c) || !pay_price(g, p, c, &cost, false)?.ok() {
         return Ok(false);
     }
     cast_card(g, p, c, "hand", Ctx::default())?;
@@ -606,11 +606,11 @@ pub fn ertai_answer(g: &mut Game, q: PlayerId, item: u32) -> Res<bool> {
         return Ok(false);
     }
     let Some(c) = g.player(q).hand.iter().copied().find(|&x| &*g.db.get(x).name == ERTAI) else { return Ok(false) };
-    let (gn, pips) = cost_of(g, q, c).parts();
-    if g.humans.get(q).is_some() || !castable(g, q, c, "hand") || !can_pay_price(g, q, c, gn, &pips, false) {
+    let cost = cost_of(g, q, c);
+    if g.humans.get(q).is_some() || !castable(g, q, c, "hand") || !can_pay_price(g, q, c, &cost, false) {
         return Ok(false);
     }
-    if !pay_price(g, q, c, gn, &pips, false)? {
+    if !pay_price(g, q, c, &cost, false)?.ok() {
         return Ok(false);
     }
     remove_card(&mut g.player_mut(q).hand, c);
@@ -668,8 +668,8 @@ pub fn legolas_cast(g: &mut Game, who: PlayerId, c: CardId, t: PermId) -> Res<bo
     if !g.player(who).hand.contains(&c) || !castable(g, who, c, "hand") || !live(g, t) {
         return Ok(false);
     }
-    let (gn, pips) = cost_of(g, who, c).parts();
-    if !can_pay_price(g, who, c, gn, &pips, false) || !pay_price(g, who, c, gn, &pips, false)? {
+    let cost = cost_of(g, who, c);
+    if !can_pay_price(g, who, c, &cost, false) || !pay_price(g, who, c, &cost, false)?.ok() {
         return Ok(false);
     }
     remove_card(&mut g.player_mut(who).hand, c);

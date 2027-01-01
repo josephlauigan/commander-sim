@@ -40,9 +40,7 @@ use crate::cards::Types;
 use crate::engine::cast::{cast_card, castable, parse_cost};
 use crate::engine::cost::Cost;
 use crate::engine::life::lose_life;
-use crate::engine::mana::{
-    PHYREXIAN_LIFE_FLOOR, can_pay_life, can_pay_price, cost_of_x, pay_price, phyrexian_life
-};
+use crate::engine::mana::{PHYREXIAN_LIFE_FLOOR, can_pay_life, can_pay_price, cost_of_x, pay_price, phyrexian_life};
 use crate::engine::reserve::{self, Held};
 use crate::engine::values::{card_name, hand_proper};
 use crate::engine::zones::discard_cards;
@@ -229,7 +227,7 @@ pub fn price(g: &Game, p: PlayerId, c: CardId, x: i32) -> Cost {
 
 /// can p pay `cost` for casting c (a mana source restricted to this spell counts)
 pub fn affordable(g: &Game, p: PlayerId, c: CardId, cost: &Cost) -> bool {
-    can_pay_price(g, p, c, cost.generic(), cost.pips(), false) // (the spell being paid for is peeked at by `can_pay_spell`)
+    can_pay_price(g, p, c, &cost, false) // (the spell being paid for is peeked at by `can_pay_spell`)
 }
 
 /// The X the AI casts c with under this way, None when it can't cast it at all: a card with its own choice of X
@@ -338,8 +336,7 @@ pub fn ai_cast(g: &mut Game, p: PlayerId, c: CardId, w: &GyWay) -> Res<bool> {
     let held = Held { cards: discards.clone(), ..Held::default() };
     let life = w.life.saturating_add(phy_life);
     let paid = reserve::holding(g, p, held, |g| -> Res<bool> {
-        Ok(affordable(g, p, c, &cost)
-            && crate::engine::mana::pay_spell_with_life(g, p, c, cost.generic(), cost.pips(), false, life)?)
+        Ok(affordable(g, p, c, &cost) && crate::engine::mana::pay_spell_with_life(g, p, c, &cost, false, life)?.ok())
     })?;
     if !paid {
         return Ok(false);
@@ -467,12 +464,12 @@ pub fn flashback_price_with(
     more: u32,
     syms: &str,
 ) -> Option<crate::engine::cost::Cost> {
-    flashback_payment_with(g, p, c, more, syms).map(|w| crate::engine::cost::Cost::new(w.generic, w.pips))
+    flashback_payment_with(g, p, c, more, syms).map(|w| w.cost)
 }
 
 /// `flashback_payment_with` as a total the spell payers take, and the life its symbols leave unpaid
 pub(crate) fn flashback_cost(g: &Game, p: PlayerId, c: CardId, more: u32) -> Option<(crate::engine::cost::Cost, i32)> {
-    flashback_payment_with(g, p, c, more, "").map(|w| (crate::engine::cost::Cost::new(w.generic, w.pips), w.life))
+    flashback_payment_with(g, p, c, more, "").map(|w| (w.cost, w.life))
 }
 
 pub fn flashback_payment_with(
@@ -490,7 +487,7 @@ pub fn flashback_payment_with(
     });
     let granted = ((d.instant || d.sorcery) && crate::human::cards::granted_flashback(g, p, c))
         .then(|| quote(d.generic + more, format!("{}{syms}", d.pips)));
-    let total = |w: &crate::engine::mana::SymbolPayment| w.generic + w.pips.chars().count() as u32;
+    let total = |w: &crate::engine::mana::SymbolPayment| w.cost.total();
     match (printed, granted) {
         (Some(a), Some(b)) => Some(if total(&b) < total(&a) { b } else { a }),
         (a, b) => a.or(b),
@@ -584,10 +581,7 @@ pub fn ai_cast_gyp(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
     }
     let Some(x) = ai_x_capped(g, p, c, None) else { return Ok(false) };
     let cost = price(g, p, c, x);
-    if !castable(g, p, c, "gy")
-        || !affordable(g, p, c, &cost)
-        || !pay_price(g, p, c, cost.generic(), cost.pips(), false)?
-    {
+    if !castable(g, p, c, "gy") || !affordable(g, p, c, &cost) || !pay_price(g, p, c, &cost, false)?.ok() {
         return Ok(false);
     }
     crate::glog!(g, "  {} casts {} from the graveyard", g.player(p).name, g.db.get(c).name);

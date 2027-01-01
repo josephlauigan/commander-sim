@@ -450,7 +450,7 @@ fn chip_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<
             if let Some(u) = card_utility(g, p, &s, top) {
                 let cost = cost_of(g, p, top);
                 g.pay_for = Some(top);
-                let ok = can_pay_price(g, p, top, cost.generic(), cost.pips(), false) && (!g.cast_checks() || castable(g, p, top, "lib"));
+                let ok = can_pay_price(g, p, top, &cost, false) && (!g.cast_checks() || castable(g, p, top, "lib"));
                 g.pay_for = None;
                 if ok {
                     let label = format!("cast {} from the top of the library (The Reality Chip)", g.db.get(top).name);
@@ -576,8 +576,8 @@ fn entomb_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> R
     if crate::ai::is_main(hand_key(g, p)) || crate::human::is_human(g, p) {
         return Ok(vec![]);
     }
-    let (cg, cp) = cost_of(g, p, c).parts();
-    if !can_pay_price(g, p, c, cg, &cp, false) || !castable(g, p, c, "hand") {
+    let cost = cost_of(g, p, c);
+    if !can_pay_price(g, p, c, &cost, false) || !castable(g, p, c, "hand") {
         return Ok(vec![]);
     }
     let Some(pick) = entomb_pick(g, p, &g.player(p).library) else { return Ok(vec![]) };
@@ -587,11 +587,11 @@ fn entomb_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> R
 
 fn entomb_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
-    let (cg, cp) = cost_of(g, p, c).parts();
-    if !g.player(p).hand.contains(&c) || !can_pay_price(g, p, c, cg, &cp, false) {
+    let cost = cost_of(g, p, c);
+    if !g.player(p).hand.contains(&c) || !can_pay_price(g, p, c, &cost, false) {
         return Ok(false);
     }
-    let ok = pay_price(g, p, c, cg, &cp, false)?;
+    let ok = pay_price(g, p, c, &cost, false)?.ok();
     if !ok {
         return Ok(false);
     }

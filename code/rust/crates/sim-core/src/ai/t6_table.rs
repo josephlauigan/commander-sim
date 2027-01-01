@@ -365,8 +365,8 @@ fn protect_step(
     let chant_held = prot.iter().any(|&c| &*g.db.get(c).name == "Orim's Chant");
     // a duel table waits for no Chant it cannot pay for now ({2}{W}): Silence covers the one opponent then
     let chant_usable = prot.iter().any(|&c| {
-        let (cg, cp) = crate::engine::mana::cost_of(g, p, c).parts();
-        &*g.db.get(c).name == "Orim's Chant" && can_pay_price(g, p, c, cg, &cp, false)
+        let cost = crate::engine::mana::cost_of(g, p, c);
+        &*g.db.get(c).name == "Orim's Chant" && can_pay_price(g, p, c, &cost, false)
     });
     for c in prot {
         let d = g.db.get(c);

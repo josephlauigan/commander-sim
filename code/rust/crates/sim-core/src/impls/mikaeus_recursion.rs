@@ -359,12 +359,12 @@ fn feign_target_ok(g: &Game, p: PlayerId, m: PermId) -> bool {
 /// {B} Feign Death on m: paid and cast through the normal counter window. The result of the cast.
 fn feign_cast(g: &mut Game, p: PlayerId, c: CardId, m: PermId) -> Res<bool> {
     // the price with every tax and reduction (Thalia's {1} on a noncreature spell), not the printed {B}
-    let (generic, pips) = cost_of(g, p, c).parts();
-    if !castable(g, p, c, "hand") || !can_pay_price(g, p, c, generic, &pips, false) {
+    let cost = cost_of(g, p, c);
+    if !castable(g, p, c, "hand") || !can_pay_price(g, p, c, &cost, false) {
         return Ok(false);
     }
     let ctx = Ctx { target: Some(m), ..Ctx::default() };
-    let pay = |h: &mut Game| pay_price(h, p, c, generic, &pips, false);
+    let pay = |h: &mut Game| pay_price(h, p, c, &cost, false).map(|paid| paid.ok());
     Ok(crate::engine::cast::cast_held(g, p, c, "hand", "hand", ctx, pay)?.resolved())
 }
 

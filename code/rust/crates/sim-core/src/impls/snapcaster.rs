@@ -83,8 +83,8 @@ pub fn granted_options(g: &Game, p: PlayerId, s: &Situation, sorcery_ok: bool) -
         {
             continue;
         }
-        let (cg, cp) = cost_of(g, p, c).parts();
-        if !can_pay_price(g, p, c, cg, &cp, false) || (g.cast_checks() && !castable(g, p, c, "gy")) {
+        let price = cost_of(g, p, c);
+        if !can_pay_price(g, p, c, &price, false) || (g.cast_checks() && !castable(g, p, c, "gy")) {
             continue;
         }
         let Some(u) = card_utility(g, p, s, c) else { continue };
@@ -106,8 +106,8 @@ fn ai_score(g: &Game, p: PlayerId, s: &Situation, c: CardId) -> f64 {
     let oracle_line = matches!(&*d.name, "Demonic Consultation" | "Tainted Pact")
         && g.player(p).hand.iter().any(|&h| &*g.db.get(h).name == ORACLE);
     let mut v = if oracle_line { 100.0 } else { card_utility(g, p, s, c).unwrap_or(0.5) } + 0.1 * d.cmc as f64;
-    let (cg, cp) = cost_of(g, p, c).parts();
-    if !can_pay_price(g, p, c, cg, &cp, false) || !timing_ok(g, p, c) {
+    let cost = cost_of(g, p, c);
+    if !can_pay_price(g, p, c, &cost, false) || !timing_ok(g, p, c) {
         v -= 10.0;
     }
     v

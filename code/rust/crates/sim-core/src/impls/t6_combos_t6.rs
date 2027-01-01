@@ -134,9 +134,7 @@ pub(crate) fn cast_abstract(g: &mut Game, p: PlayerId, c: CardId, free: bool) ->
 }
 
 fn cast_abstract_for(g: &mut Game, p: PlayerId, c: CardId, cost: &Cost, free: bool) -> Res<bool> {
-    if !g.player(p).hand.contains(&c)
-        || !castable(g, p, c, "hand")
-        || (!free && !can_pay_price(g, p, c, cost.generic(), cost.pips(), false))
+    if !g.player(p).hand.contains(&c) || !castable(g, p, c, "hand") || (!free && !can_pay_price(g, p, c, &cost, false))
     {
         return Ok(false);
     }
@@ -144,7 +142,7 @@ fn cast_abstract_for(g: &mut Game, p: PlayerId, c: CardId, cost: &Cost, free: bo
         // the infinite mana (or the earthbent lands) pays the cost: it is mana spent, to what counters free spells
         let spent = cost.total();
         crate::engine::cast::put_mana_record(g, (spent, !cost.pips().is_empty()));
-    } else if !pay_price(g, p, c, cost.generic(), cost.pips(), false)? {
+    } else if !pay_price(g, p, c, &cost, false)?.ok() {
         return Ok(false);
     }
     let hand = &mut g.player_mut(p).hand;

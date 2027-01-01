@@ -198,18 +198,14 @@ fn emet_person(g: &mut Game, src: Src, o: PlayerId, cands: Vec<CardId>) -> Res {
         let per = g.db.get(c).xcount as i32;
         // the person's price, every printed symbol in it, and what of it their sources are tapped for (the rest is life)
         let quote = |g: &Game, x: i32| {
-            let (gn, mut pips) = crate::human::legal::quoted(g, o, c, |g| gycast::price(g, o, c, x).parts());
-            crate::human::legal::unwritten_symbols(g, o, c, &mut pips);
-            let way = crate::human::legal::tap_way(g, o, c, gn, &pips, 0);
-            let left = way.unwrap_or_else(|| pips.clone());
-            (crate::engine::mana::symbol_generic(g, o, c, gn, &pips, &left), left)
+            let price = crate::human::legal::unwritten(g, o, c, gycast::price(g, o, c, x));
+            crate::human::legal::tap_way(g, o, c, &price, 0).unwrap_or(price)
         };
         let mut price = quote(g, 0);
         if per > 0 {
             let mut top = 0;
             while top < 30 {
-                let (gn, pips) = quote(g, top + 1);
-                if !mana::can_tap_to_pay_for(g, o, c, gn, &pips) {
+                if !mana::can_tap_to_pay_for(g, o, c, &quote(g, top + 1)) {
                     break;
                 }
                 top += 1;
@@ -224,7 +220,7 @@ fn emet_person(g: &mut Game, src: Src, o: PlayerId, cands: Vec<CardId>) -> Res {
                 price = quote(g, xs[k] as i32);
             }
         }
-        if !mana::tap_to_pay_for(g, o, c, price.0, &price.1)? {
+        if !mana::tap_to_pay_for(g, o, c, &price)? {
             return Ok(());
         }
         if let Some(why) = crate::human::human::cast(g, o, c, "gy")? {
@@ -240,11 +236,9 @@ fn emet_person(g: &mut Game, src: Src, o: PlayerId, cands: Vec<CardId>) -> Res {
 fn emet_person_counter(g: &mut Game, src: Src, o: PlayerId, c: CardId) -> Res {
     gycast::with_now(g, o, c, Some(src), |g| {
         let spell = crate::human::human::counter_cands(g, o, c).first().and_then(|it| it.card);
-        let (gn, pips) = crate::engine::stack::counter_cost(g, c, spell, Some(o)).parts();
-        let left = crate::human::legal::tap_way(g, o, c, gn, &pips, 0).unwrap_or_else(|| pips.clone());
-        let gn = crate::engine::mana::symbol_generic(g, o, c, gn, &pips, &left);
-        let pips = left;
-        if !crate::human::mana::tap_to_pay_for(g, o, c, gn, &pips)? {
+        let price = crate::engine::stack::counter_cost(g, c, spell, Some(o));
+        let price = crate::human::legal::tap_way(g, o, c, &price, 0).unwrap_or(price);
+        if !crate::human::mana::tap_to_pay_for(g, o, c, &price)? {
             return Ok(());
         }
         if let Some(why) = crate::human::human::cast_counterspell(g, o, c)? {
@@ -451,9 +445,9 @@ fn lantern_gy_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     let l = g.db.id(crate::impls::opp_discard::LANTERN).unwrap();
-    let (gn, pips) = lantern_price(g, p, c, l).parts();
-    let life = crate::engine::mana::phyrexian_life_with(g, p, l, "B", &pips);
-    if !crate::engine::mana::pay_spell_with_life(g, p, l, gn, &pips, false, life.saturating_add(3))? {
+    let cost = lantern_price(g, p, c, l);
+    let life = crate::engine::mana::phyrexian_life_with(g, p, l, "B", cost.pips());
+    if !crate::engine::mana::pay_spell_with_life(g, p, l, &cost, false, life.saturating_add(3))?.ok() {
         return Ok(false);
     }
     crate::impls::partials::remove_card(&mut g.player_mut(p).gy, c);

@@ -509,8 +509,8 @@ fn vibrance_hand(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Re
         return Ok(o);
     }
     // the full cast ({3}{R}{R}) is the engine's own; evoke is for when that is out of reach
-    let (fg, fp) = crate::engine::mana::cost_of(g, p, c).parts();
-    if can_pay_price(g, p, c, fg, &fp, false) {
+    let price = crate::engine::mana::cost_of(g, p, c);
+    if can_pay_price(g, p, c, &price, false) {
         return Ok(o);
     }
     let plan = |u: f64, l: &str, mode: i64| Opt {

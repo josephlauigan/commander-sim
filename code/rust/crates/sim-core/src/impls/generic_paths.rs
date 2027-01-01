@@ -15,9 +15,7 @@
 
 use crate::cards::CardDb;
 use crate::engine::cast::cast_card;
-use crate::engine::mana::{
-    can_pay, can_pay_price, cost_of, pay_price, total_mana_spell,
-};
+use crate::engine::mana::{can_pay, can_pay_price, cost_of, pay_price, total_mana_spell};
 use crate::engine::stack::trigger_window;
 use crate::engine::values::has;
 use crate::engine::zones::{discard_cards, draw, exile_perm};
@@ -197,7 +195,7 @@ pub fn exile_options(g: &mut Game, p: PlayerId, post: Option<bool>) -> Res<Vec<O
         let Some(c) = g.player(p).exile.iter().copied().find(|&c| &*g.db.get(c).name == name) else { continue };
         let cost = cost_of(g, p, c);
         // (cast from exile is a cast from the "lib" zone to the can_cast hooks: Drannith Magistrate stops it)
-        if !crate::engine::cast::castable(g, p, c, "exile") || !can_pay_price(g, p, c, cost.generic(), cost.pips(), false) {
+        if !crate::engine::cast::castable(g, p, c, "exile") || !can_pay_price(g, p, c, &cost, false) {
             continue;
         }
         out.push(Opt {
@@ -224,8 +222,8 @@ fn may_cast_options(g: &Game, p: PlayerId) -> Res<Vec<Opt>> {
         {
             continue; // (an instant or sorcery would be cast at its own time: nothing here needs it yet)
         }
-        let (cg, cp) = cost_of(g, p, c).parts();
-        if !crate::engine::cast::castable(g, p, c, "exile") || !can_pay_price(g, p, c, cg, &cp, false) {
+        let cost = cost_of(g, p, c);
+        if !crate::engine::cast::castable(g, p, c, "exile") || !can_pay_price(g, p, c, &cost, false) {
             continue;
         }
         let Some(u) = crate::ai::brain::card_utility(g, p, &s, c) else { continue };
@@ -319,7 +317,7 @@ fn warped_from_exile(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let cost = cost_of(g, p, c);
     if !g.player(p).exile.contains(&c)
         || !crate::engine::cast::castable(g, p, c, "exile")
-        || !can_pay_price(g, p, c, cost.generic(), cost.pips(), false)
+        || !can_pay_price(g, p, c, &cost, false)
     {
         return Ok(false);
     }
@@ -329,7 +327,7 @@ fn warped_from_exile(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     {
         return Ok(false); // not cast: nothing is paid and it stays in exile, still warped
     }
-    if !pay_price(g, p, c, cost.generic(), cost.pips(), false)? {
+    if !pay_price(g, p, c, &cost, false)?.ok() {
         return Ok(false);
     }
     warp_leaves_exile(g, p, c);

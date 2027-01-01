@@ -12,8 +12,8 @@ use crate::engine::tutors::{card_worth, shuffle_library};
 use crate::engine::values::{commander_out, epow, etgh, has_type, once_per_turn, pval, subtypes, threat, untargetable};
 use crate::engine::zones::take_found;
 use crate::engine::zones::{
-    Enter, Tokens, add_treasure, die, discard_index, draw, enter, enter_token_copy, land_to_hand, leave,
-    make_tokens, max_by, mill, searchable,
+    Enter, Tokens, add_treasure, die, discard_index, draw, enter, enter_token_copy, land_to_hand, leave, make_tokens,
+    max_by, mill, searchable,
 };
 use crate::flow::Res;
 use crate::hooks::{Action, Event, Opt, Registry, Sacrificed, Src};
@@ -1880,7 +1880,7 @@ fn uro_escape_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).gy.contains(&c) || !can_pay_spell(g, p, c, &cost, false) || g.player(p).gy.len() < 6 {
         return Ok(false);
     }
-    if !crate::engine::mana::pay_alternative(g, p, c, 0, "GGUU", 0)? {
+    if !crate::engine::mana::pay_alternative(g, p, c, 0, "GGUU", 0)?.ok() {
         return Ok(false);
     }
     remove_first(&mut g.player_mut(p).gy, c);

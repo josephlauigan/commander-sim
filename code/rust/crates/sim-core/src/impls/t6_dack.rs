@@ -92,8 +92,8 @@ fn stalker_hand(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res
         return Ok(vec![]);
     }
     // warp pays when the full cost can't be paid this turn
-    let (cg, cp) = cost_of(g, p, c).parts();
-    if can_pay_price(g, p, c, cg, &cp, false) {
+    let price = cost_of(g, p, c);
+    if can_pay_price(g, p, c, &price, false) {
         return Ok(vec![]);
     }
     Ok(vec![Opt {

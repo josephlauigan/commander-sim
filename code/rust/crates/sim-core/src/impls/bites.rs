@@ -65,8 +65,8 @@ pub fn gained_life(g: &Game, p: PlayerId) -> bool {
 }
 
 fn affordable(g: &Game, p: PlayerId, c: CardId) -> bool {
-    let (cg, cp) = cost_of(g, p, c).parts();
-    can_pay_price(g, p, c, cg, &cp, false) && castable(g, p, c, "hand")
+    let cost = cost_of(g, p, c);
+    can_pay_price(g, p, c, &cost, false) && castable(g, p, c, "hand")
 }
 
 fn zero_prio(_g: &Game, _p: PlayerId, _c: CardId) -> i32 {

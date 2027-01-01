@@ -583,8 +583,8 @@ fn edict_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Re
     if post.is_none() || g.active != Some(p) || !g.player(p).hand.contains(&c) || !castable(g, p, c, "hand") {
         return Ok(vec![]);
     }
-    let (generic, pips) = crate::engine::mana::cost_of(g, p, c).parts();
-    if !(altcost::available(g, p, c, None) || can_pay_price(g, p, c, generic, &pips, false)) {
+    let cost = crate::engine::mana::cost_of(g, p, c);
+    if !(altcost::available(g, p, c, None) || can_pay_price(g, p, c, &cost, false)) {
         return Ok(vec![]);
     }
     let v = edict_value(g, p);
@@ -607,8 +607,8 @@ fn edict_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let paid = if altcost::available(g, p, c, None) {
         altcost::pay_alt(g, p, c, None)?.ok()
     } else {
-        let (generic, pips) = crate::engine::mana::cost_of(g, p, c).parts();
-        pay_price(g, p, c, generic, &pips, false)?
+        let cost = crate::engine::mana::cost_of(g, p, c);
+        pay_price(g, p, c, &cost, false)?.ok()
     };
     if !paid {
         return Ok(false);

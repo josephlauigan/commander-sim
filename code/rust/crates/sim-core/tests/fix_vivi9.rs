@@ -96,8 +96,8 @@ fn mixed_symbols_have_every_distinct_payment_and_accurate_labels() {
     g.player_mut(P).mana.add(Kind::U, 1);
     g.player_mut(P).mana.add(Kind::B, 1);
     let h = person(&mut g, vec!["{U} and 2 life"]);
-    let (gn, pips) = legal::base_cost(&g, P, c);
-    let ways = legal::payment_ways(&g, P, c, gn, &pips, 0);
+    let (gn, pips) = parts::base_cost(&g, P, c);
+    let ways = parts::payment_ways(&g, P, c, gn, &pips, 0);
     for way in [(0, "UB"), (2, "U"), (2, "B"), (4, "")] {
         assert!(ways.iter().any(|w| w.0 == way.0 && w.1 == way.1), "{ways:?} lacks {way:?}");
     }
@@ -114,11 +114,11 @@ fn all_symbol_life_and_other_life_are_checked_together() {
     let c = card(&g, "Baleful Strix");
     person(&mut g, vec![]);
     g.player_mut(P).life = 4;
-    let (gn, pips) = legal::base_cost(&g, P, c);
-    assert!(legal::payment_ways(&g, P, c, gn, &pips, 1).is_empty());
-    assert_eq!(legal::payment_ways(&g, P, c, gn, &pips, 0), vec![(4, String::new())]);
+    let (gn, pips) = parts::base_cost(&g, P, c);
+    assert!(parts::payment_ways(&g, P, c, gn, &pips, 1).is_empty());
+    assert_eq!(parts::payment_ways(&g, P, c, gn, &pips, 0), vec![(4, String::new())]);
     g.player_mut(P).life_locked = true;
-    assert!(legal::payment_ways(&g, P, c, gn, &pips, 0).is_empty());
+    assert!(parts::payment_ways(&g, P, c, gn, &pips, 0).is_empty());
 }
 
 #[test]
@@ -488,10 +488,10 @@ fn a_persons_delve_payment_is_not_charged_the_mana_minimum_twice() {
         g.player_mut(P).hand.push(c);
         g.player_mut(P).gy = vec![w; 7];
         person(&mut g, vec![]);
-        let (gn, ps) = legal::base_cost(&g, P, c);
+        let (gn, ps) = parts::base_cost(&g, P, c);
         assert_eq!(gn, 0);
         g.player_mut(P).mana.add(Kind::U, ps.len() as u32);
-        assert!(!legal::payment_ways(&g, P, c, gn, &ps, 0).is_empty(), "{name}: payable quote");
+        assert!(!parts::payment_ways(&g, P, c, gn, &ps, 0).is_empty(), "{name}: payable quote");
         assert!(legal::check_cast(&mut g, P, c, "hand").is_none(), "{name}");
     }
 }

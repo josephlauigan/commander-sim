@@ -475,9 +475,7 @@ fn uncompiled_mandatory_costs_are_paid_and_never_free() {
                 }
             }
             assert!(
-                cast::cast_card(&mut g, P, c, "hand", Ctx { target: Some(target), ..Ctx::default() })
-                    .unwrap()
-                    ,
+                cast::cast_card(&mut g, P, c, "hand", Ctx { target: Some(target), ..Ctx::default() }).unwrap(),
                 "{way}, human {human}"
             );
             assert_eq!(g.player(P).foods, 0);
@@ -546,7 +544,7 @@ fn convoke_matches_all_creatures_and_floating_mana() {
             let c = hand(&mut g, P, &["March of the Multitudes"])[0];
             let cost = sim_core::engine::mana::cost_of(&g, P, c);
             if human {
-                assert_eq!(sim_core::human::mana::card_cost_problem(&g, P, c, cost.generic(), cost.pips()), None, "pooled {pooled}");
+                assert_eq!(sim_core::human::mana::card_cost_problem(&g, P, c, &cost), None, "pooled {pooled}");
                 assert_eq!(sim_core::human::human::cast(&mut g, P, c, "hand").unwrap(), None);
             } else {
                 assert!(sim_core::engine::mana::can_pay_spell(&g, P, c, &cost, true), "pooled {pooled}");

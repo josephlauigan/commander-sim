@@ -87,8 +87,7 @@ pub fn cast_plain(g: &mut Game, p: PlayerId, c: CardId) -> Res<Option<String>> {
     if let Some(why) = super::modes::may_cast(g, p, c) {
         return Ok(Some(why));
     }
-    let (gn, pips) = engine::mana::cost_of(g, p, c).parts();
-    if let Some(why) = mana::card_cost_problem(g, p, c, gn, &pips) {
+    if let Some(why) = mana::card_cost_problem(g, p, c, &engine::mana::cost_of(g, p, c)) {
         return Ok(Some(format!("Can't cast {NAME}. {why}")));
     }
     let Some(m) = modes(g, p, false)? else { return Ok(None) };
@@ -98,7 +97,7 @@ pub fn cast_plain(g: &mut Game, p: PlayerId, c: CardId) -> Res<Option<String>> {
 /// cast it with the modes chosen (no counter mode): pay from the pool, then the stack
 pub fn cast_with(g: &mut Game, p: PlayerId, c: CardId, m: (u32, Vec<PermId>, u32)) -> Res<Option<String>> {
     let cost = engine::mana::cost_of(g, p, c);
-    if let Some(why) = mana::pay_card_from_pool(g, p, c, cost.generic(), cost.pips()) {
+    if let Some(why) = mana::pay_card_from_pool(g, p, c, &cost) {
         return Ok(Some(format!("Can't cast {NAME}. {why}")));
     }
     let ctx = targets_on(g, p, &m);

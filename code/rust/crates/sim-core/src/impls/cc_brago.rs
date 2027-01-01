@@ -90,12 +90,12 @@ fn finish_keys(f: &Finish) -> Vec<PermId> {
 
 /// the spell that starts the line: paid for and cast as any spell (it can be countered); true if it resolved
 fn cast_start(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
-    let (gn, pips) = cost_of(g, p, c).parts();
-    if !g.player(p).hand.contains(&c) || !castable(g, p, c, "hand") || !can_pay_price(g, p, c, gn, &pips, false) {
+    let cost = cost_of(g, p, c);
+    if !g.player(p).hand.contains(&c) || !castable(g, p, c, "hand") || !can_pay_price(g, p, c, &cost, false) {
         return Ok(false);
     }
     g.combo_spell = true;
-    let pay = |h: &mut Game| pay_price(h, p, c, gn, &pips, false);
+    let pay = |h: &mut Game| pay_price(h, p, c, &cost, false).map(|paid| paid.ok());
     let r = crate::engine::cast::cast_held(g, p, c, "hand", "hand", Ctx::default(), pay);
     g.combo_spell = false;
     Ok(r?.resolved())

@@ -790,7 +790,7 @@ fn ardent_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> R
     let payoff = ["Prosper, Tome-Bound", "Passionate Archaeologist", "Wild-Magic Sorcerer"]
         .iter()
         .any(|n| on_bf(g, p, n).is_some());
-        if can_pay_price(g, p, c, cost.generic(), cost.pips(), false) && !payoff {
+    if can_pay_price(g, p, c, &cost, false) && !payoff {
         return Ok(vec![]);
     }
     Ok(vec![plan(2.5, format!("{ARDENT} (warp)"), ardent_warp, c.0 as i64)])

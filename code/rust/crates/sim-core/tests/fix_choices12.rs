@@ -56,7 +56,7 @@ fn the_ai_does_not_convoke_and_sacrifice_one_scion() {
     // the same in a plan of several costs: what convokes the first is not there to make mana for the second
     let chord = |x| {
         let cost = cost(&g, x);
-        Later::Cost { card: Some(c), generic: cost.generic(), pips: cost.pips().to_string(), convoke: true }
+        Later::Spell { card: c, cost, convoke: true }
     };
     assert!(reserve::payable(&g, P, &[chord(0), Later::ability(1, "")]));
     assert!(!reserve::payable(&g, P, &[chord(1), Later::ability(1, "")]));
@@ -73,7 +73,7 @@ fn a_person_is_not_offered_one_scion_twice() {
     planner_takes_one_of_them(&g, c);
     let could = |x| {
         let cost = mana::cost_of_x(&g, P, c, x);
-        could_pay_card(&g, P, c, cost.generic(), cost.pips())
+        could_pay_card(&g, P, c, &cost)
     };
     assert!(could(1), "three Forests and the Scion");
     assert!(!could(2), "one Scion is not two of them");

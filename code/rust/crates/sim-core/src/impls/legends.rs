@@ -19,9 +19,7 @@ use super::partials::{at_once, eot_kw, first_max, first_min, on, pack, remove_ca
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::{cast_card, castable, copy_spell, will_cast};
 use crate::engine::life::{check_state, gain, lose_life};
-use crate::engine::mana::{
-    can_pay, can_pay_price, cost_of, pay, restr_ok, total_mana, total_mana_spell,
-};
+use crate::engine::mana::{can_pay, can_pay_price, cost_of, pay, restr_ok, total_mana, total_mana_spell};
 use crate::engine::pool::Restr;
 use crate::engine::removal::{apply_removal, legal_targets};
 use crate::engine::repl;
@@ -217,7 +215,9 @@ pub fn cascade(g: &mut Game, o: PlayerId, mv: u32, who: &str) -> Res<bool> {
         let person = human_of(g, o).is_some();
         let mut ctx = Ctx::default();
         // (a person's choices are asked by `cast_free`)
-        if want && castable(g, o, h, "exile") && (person
+        if want
+            && castable(g, o, h, "exile")
+            && (person
                 || will_cast(g, o, h, "lib", "exile", &mut ctx)?
                     // (a cost increase is still paid, CR 601.2f, 118.9d; a person is asked in `cast_free`)
                     && !crate::engine::cast::ai_wastes_free_cast(g, o, h)
@@ -229,7 +229,7 @@ pub fn cascade(g: &mut Game, o: PlayerId, mv: u32, who: &str) -> Res<bool> {
                 stat(g, o, "jr_cascade_hits", 1);
             }
             crate::glog!(g, "    {who} reveals {} ({} other cards): cast free", cname(g, h), seen.len());
-                        
+
             if person {
                 // their targets; cancelled: it goes to the bottom with the rest
                 cast = crate::human::defense::cast_free(g, o, h, None)?;
@@ -274,8 +274,8 @@ pub fn jodah_payable(g: &Game, p: PlayerId) -> bool {
     if !(pl.cmd_in_zone || pl.hand.contains(&pl.cmd)) {
         return false;
     }
-    let (gn, pips) = cost_of(g, p, pl.cmd).parts();
-    can_pay_price(g, p, pl.cmd, gn, &pips, false)
+    let cost = cost_of(g, p, pl.cmd);
+    can_pay_price(g, p, pl.cmd, &cost, false)
 }
 
 const KALDRA: [&str; 3] = ["Sword of Kaldra", "Shield of Kaldra", "Helm of Kaldra"];
@@ -1809,7 +1809,10 @@ fn purge(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Op
     }
     let tg: Vec<PermId> = legal_targets(g, p, "destroy", "c", false, Some(c))
         .into_iter()
-        .filter(|&m| g.perm(m).cd.is_some() && crate::engine::mana::can_pay_cast(g, p, c, crate::engine::values::mv_of(g, m), "BR"))
+        .filter(|&m| {
+            g.perm(m).cd.is_some()
+                && crate::engine::mana::can_pay_cast(g, p, c, crate::engine::values::mv_of(g, m), "BR")
+        })
         .collect();
     let Some(t) = max_by(&tg, |m| pval(g, m) + 0.2 * epow(g, m) as f64) else { return Ok(vec![]) };
     if pval(g, t) < 3.0 {
@@ -1894,14 +1897,14 @@ pub fn suspend_upkeep(g: &mut Game, p: PlayerId) -> Res {
         }
         g.player_mut(p).suspended.remove(i); // its last time counter is gone
         if crate::engine::cast::ai_wastes_free_cast(g, p, c) {
-                continue; // "you may cast it": not into a hoser; it stays exiled
-            }
-            let _ = crate::engine::cast::cast_held(g, p, c, "lib", "exile", Ctx::default(), |h| {
+            continue; // "you may cast it": not into a hoser; it stays exiled
+        }
+        let _ = crate::engine::cast::cast_held(g, p, c, "lib", "exile", Ctx::default(), |h| {
             // (a cost increase is still paid, CR 601.2f, 118.9d)
-                if !crate::engine::cast::pay_free_resolving(h, p, c, "exile")?.ok() {
-                    return Ok(false);
-                }
-                h.player_mut(p).exile.take(c);
+            if !crate::engine::cast::pay_free_resolving(h, p, c, "exile")?.ok() {
+                return Ok(false);
+            }
+            h.player_mut(p).exile.take(c);
             crate::glog!(h, "  {} casts {} from suspend", pname(h, p), cname(h, c));
             Ok(true)
         })?; // not cast, it stays exiled (CR 702.62d)

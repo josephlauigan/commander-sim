@@ -13,7 +13,7 @@
 
 use crate::cards::Types;
 use crate::engine::cast::{additional_cost, castable};
-use crate::engine::cost::Cost;
+use crate::engine::cost::{Cost, Paid};
 use crate::engine::mana::{self, can_pay_spell, cost_of, cost_of_x, mana_units, plan_pay};
 use crate::hooks::{Action, Event};
 use crate::human::Target;
@@ -27,8 +27,7 @@ use std::cell::LazyCell;
 struct Spell {
     card: CardId,
     zone: &'static str,
-    generic: u32,
-    pips: String,
+    cost: Cost,
 }
 
 /// the board after the rocks in `casts` have been cast from hand
@@ -92,8 +91,8 @@ fn spells(g: &Game, p: PlayerId, cd: CardId, sorcery_later: bool) -> Vec<Spell> 
         if d.land || c == cd || !in_time(c) || !castable(g, p, c, zone) || !worth_casting(g, p, c, zone) {
             continue;
         }
-        let (generic, pips) = cost_of(g, p, c).parts();
-        out.push(Spell { card: c, zone, generic, pips });
+        let cost = cost_of(g, p, c);
+        out.push(Spell { card: c, zone, cost });
     }
     for &c in &pl.gy {
         if g.db.get(c).land || !in_time(c) || !castable(g, p, c, "gy") {
@@ -103,8 +102,8 @@ fn spells(g: &Game, p: PlayerId, cd: CardId, sorcery_later: bool) -> Vec<Spell> 
             let may = !crate::engine::gycast::ways(g, p, c).is_empty() || crate::engine::gycast::gyp(g, p, c).is_some();
             may.then(|| crate::engine::gycast::price(g, p, c, 1))
         });
-        if let Some((generic, pips)) = price.map(|c| c.parts()) {
-            out.push(Spell { card: c, zone: "gy", generic, pips });
+        if let Some(cost) = price {
+            out.push(Spell { card: c, zone: "gy", cost });
         }
     }
     out
@@ -143,10 +142,10 @@ fn worth_casting(g: &Game, p: PlayerId, c: CardId, zone: Sym) -> bool {
 
 /// The price of an {X} spell at an X worth casting it for, or None when the board offers no such X: its own code's
 /// choice, the cheapest creature it could fetch, else 1
-fn x_price(g: &Game, p: PlayerId, s: &Spell) -> Option<(u32, String)> {
+fn x_price(g: &Game, p: PlayerId, s: &Spell) -> Option<Cost> {
     let d = g.db.get(s.card);
     if d.xcount == 0 || s.zone == "gy" {
-        return Some((s.generic, s.pips.clone()));
+        return Some(s.cost.clone());
     }
     let per = d.xcount;
     let convoke = d.tag(Tag::Convoke);
@@ -156,10 +155,10 @@ fn x_price(g: &Game, p: PlayerId, s: &Spell) -> Option<(u32, String)> {
     {
         let spare = crate::ai::brain::max_x(g, p, s.card, per, convoke).max(0) as u32;
         let x = f(g, p, s.card, spare).min(spare);
-        return (x > 0).then(|| cost_of_x(g, p, s.card, (x * per) as i32).parts());
+        return (x > 0).then(|| cost_of_x(g, p, s.card, (x * per) as i32));
     }
     if let Some(chosen) = crate::cardcode::auto_x(g, p, s.card) {
-        return chosen.filter(|&x| x > 0).map(|x| cost_of_x(g, p, s.card, x * per as i32).parts());
+        return chosen.filter(|&x| x > 0).map(|x| cost_of_x(g, p, s.card, x * per as i32));
     }
     let x = if d.tag(Tag::Xtutor) && !d.perm {
         let eligible = crate::ai::planner::xtutor_filter(g, s.card)?;
@@ -171,7 +170,7 @@ fn x_price(g: &Game, p: PlayerId, s: &Spell) -> Option<(u32, String)> {
     } else {
         1
     };
-    Some(cost_of_x(g, p, s.card, x * per as i32).parts())
+    Some(cost_of_x(g, p, s.card, x * per as i32))
 }
 
 // ------------------------------------------------------------------ casting more
@@ -217,8 +216,10 @@ fn pays_beside(g: &Game, p: PlayerId, lines: &[Line], s: &Spell, ninja: &(u32, S
             return false;
         }
         let b = board(g, l);
-        x_price(b, p, s).is_some_and(|(generic, pips)| {
-            pays_cost(g, p, std::slice::from_ref(l), &(generic + ninja.0, pips + &ninja.1))
+        // (an estimate: the mana of both in one plan)
+        x_price(b, p, s).is_some_and(|cost| {
+            let both = (cost.generic() + ninja.0, cost.pips().to_string() + &ninja.1);
+            pays_cost(g, p, std::slice::from_ref(l), &both)
         })
     })
 }
@@ -228,11 +229,11 @@ fn board<'a>(g: &'a Game, l: &'a Line) -> &'a Game {
 }
 
 /// can p pay this price for s: its mana, and the life its own symbols cost (a graveyard price is not c's mana cost)
-fn affords(g: &Game, p: PlayerId, s: &Spell, generic: u32, pips: &str, convoke: bool) -> bool {
+fn affords(g: &Game, p: PlayerId, s: &Spell, cost: &Cost, convoke: bool) -> bool {
     if s.zone == "gy" {
-        can_pay_spell(g, p, s.card, &Cost::new(generic, pips.to_string()), convoke)
+        can_pay_spell(g, p, s.card, cost, convoke)
     } else {
-        mana::can_pay_price(g, p, s.card, generic, pips, convoke)
+        mana::can_pay_price(g, p, s.card, cost, convoke)
     }
 }
 
@@ -242,7 +243,7 @@ fn pays_one(g: &Game, p: PlayerId, lines: &[Line], s: &Spell) -> bool {
             return false;
         }
         let b = board(g, l);
-        let Some((generic, pips)) = x_price(b, p, s) else { return false };
+        let Some(cost) = x_price(b, p, s) else { return false };
         if !l.casts.is_empty() {
             let mut casts = l.casts.clone();
             casts.push((s.card, s.zone));
@@ -251,8 +252,8 @@ fn pays_one(g: &Game, p: PlayerId, lines: &[Line], s: &Spell) -> bool {
             }
         }
         let convoke = b.db.get(s.card).tag(Tag::Convoke);
-        affords(b, p, s, generic, &pips, convoke)
-            || (!crate::human::is_human(b, p) && !casts_counted(b) && rituals_pay(b, p, s.card, generic, &pips))
+        affords(b, p, s, &cost, convoke)
+            || (!crate::human::is_human(b, p) && !casts_counted(b) && rituals_pay(b, p, s.card, &cost))
     })
 }
 
@@ -261,14 +262,14 @@ fn casts_counted(g: &Game) -> bool {
     g.hooks.iter().any(|&m| g.perm(m).cd.and_then(|c| g.registry.get(c)).is_some_and(|i| i.handles(Event::CanCast)))
 }
 
-fn rituals_pay(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> bool {
+fn rituals_pay(g: &Game, p: PlayerId, c: CardId, cost: &Cost) -> bool {
     let rituals = mana::rituals_in_hand(g, p, &[c]);
     let situation = crate::ai::brain::Situation::new(g, p);
     if rituals.is_empty() || rituals.iter().any(|&r| crate::ai::brain::card_utility(g, p, &situation, r).is_none()) {
         return false;
     }
     let u = mana_units(g, p, g.db.get(c).tag(Tag::Convoke));
-    mana::units_pay_with_rituals(g, p, &u, generic, pips, &[c])
+    mana::units_pay_with_rituals(g, p, &u, cost.generic(), cost.pips(), &[c])
 }
 
 fn pays_two(g: &Game, p: PlayerId, lines: &[Line], a: &Spell, b: &Spell) -> bool {
@@ -285,17 +286,17 @@ fn pays_two(g: &Game, p: PlayerId, lines: &[Line], a: &Spell, b: &Spell) -> bool
                 return false;
             }
         }
-        let sequence = |a: &Spell, b: &Spell, x: &(u32, String), y: &(u32, String)| {
+        let sequence = |a: &Spell, b: &Spell, x: &Cost, y: &Cost| {
             let mut view = s.clone();
             view.log = None;
             view.humans = Default::default();
             let convoke = s.db.get(a.card).tag(Tag::Convoke);
             let paid = if a.zone == "gy" {
-                mana::pay_spell(&mut view, p, a.card, &Cost::new(x.0, x.1.clone()), convoke).map(|p| p.ok())
+                mana::pay_spell(&mut view, p, a.card, x, convoke)
             } else {
-                mana::pay_price(&mut view, p, a.card, x.0, &x.1, convoke)
+                mana::pay_price(&mut view, p, a.card, x, convoke)
             };
-            paid.unwrap_or(false) && affords(&view, p, b, y.0, &y.1, s.db.get(b.card).tag(Tag::Convoke))
+            paid.is_ok_and(Paid::ok) && affords(&view, p, b, y, s.db.get(b.card).tag(Tag::Convoke))
         };
         sequence(a, b, &x, &y) || sequence(b, a, &y, &x)
     })
@@ -345,10 +346,8 @@ fn lines(g: &Game, start: Option<Game>, p: PlayerId, cd: CardId) -> Vec<Line> {
             }
             let mut casts = l.casts.clone();
             casts.push((c, "hand"));
-            let (generic, pips) = cost_of(b, p, c).parts();
-            if !crate::impls::combos::casts_in_a_row(g, p, &casts)
-                || !mana::can_pay_price(b, p, c, generic, &pips, false)
-            {
+            let cost = cost_of(b, p, c);
+            if !crate::impls::combos::casts_in_a_row(g, p, &casts) || !mana::can_pay_price(b, p, c, &cost, false) {
                 next.push(i);
                 continue;
             }
@@ -358,7 +357,7 @@ fn lines(g: &Game, start: Option<Game>, p: PlayerId, cd: CardId) -> Vec<Line> {
                 let mut s = board(g, l).clone();
                 s.log = None;
                 s.humans = Default::default();
-                if !mana::pay_price(&mut s, p, c, generic, &pips, false).unwrap_or(false) {
+                if !mana::pay_price(&mut s, p, c, &cost, false).is_ok_and(Paid::ok) {
                     continue;
                 }
                 let mut gone = l.gone.clone();

@@ -387,24 +387,25 @@ fn omens(g: &mut Game, p: PlayerId, c: CardId, ctx: &Ctx) -> Res<Sym> {
     Ok("gy")
 }
 
-/// How p would pay Arcane Omens ({4}{B}) for the most colours of mana (converge: X), no more than `useful`: the coloured
-/// pips to pay (the generic part is the other 5 minus those), by the planner's payment; among pips for the same X, the
+/// How p would pay Arcane Omens ({4}{B}) for the most colours of mana (converge: X), no more than `useful`: the price
+/// with those colours asked of its generic mana, by the planner's payment, and X; among colours for the same X, the
 /// least life
-fn converge_plan(g: &Game, p: PlayerId, c: CardId, useful: usize) -> Option<(String, u32)> {
+fn converge_plan(g: &Game, p: PlayerId, c: CardId, useful: usize) -> Option<(Cost, u32)> {
     const OTHERS: [char; 4] = ['W', 'U', 'R', 'G'];
     // the generic part with every cost increase and reduction (CR 601.2f)
-    let generic = crate::engine::mana::cost_of_alt(g, p, c, 4, "B").generic();
-    for n in (0..=(useful.clamp(1, 5) - 1).min(generic as usize)).rev() {
+    let price = crate::engine::mana::cost_of_alt(g, p, c, 4, "B");
+    for n in (0..=(useful.clamp(1, 5) - 1).min(price.generic() as usize)).rev() {
         let best = (0u32..16)
             .filter(|set| set.count_ones() as usize == n)
             .filter_map(|set| {
-                let mut pips = String::from("B");
-                pips.extend(OTHERS.iter().enumerate().filter(|(i, _)| set >> i & 1 == 1).map(|(_, &c)| c));
-                crate::engine::mana::spell_life(g, p, c, generic - n as u32, &pips).map(|life| (life, pips))
+                let more: String =
+                    OTHERS.iter().enumerate().filter(|(i, _)| set >> i & 1 == 1).map(|(_, &c)| c).collect();
+                let paid = price.coloured(&more);
+                crate::engine::mana::spell_life(g, p, c, &paid).map(|life| (life, paid))
             })
             .min_by_key(|x| x.0);
-        if let Some((_, pips)) = best {
-            return Some((pips, n as u32 + 1));
+        if let Some((_, paid)) = best {
+            return Some((paid, n as u32 + 1));
         }
     }
     None
@@ -434,9 +435,8 @@ fn omens_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) {
         return Ok(false);
     }
-    let Some((pips, x)) = converge_plan(g, p, c, most_cards(g, p)) else { return Ok(false) };
-    let generic = crate::engine::mana::cost_of_alt(g, p, c, 4, "B").generic();
-    if !pay_price(g, p, c, generic + 1 - pips.len() as u32, &pips, false)? {
+    let Some((cost, x)) = converge_plan(g, p, c, most_cards(g, p)) else { return Ok(false) };
+    if !pay_price(g, p, c, &cost, false)?.ok() {
         return Ok(false);
     }
     cast_card(g, p, c, "hand", Ctx { x: x as i32, ..Ctx::default() })?;
@@ -518,7 +518,10 @@ fn grab_the_prize(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> 
 }
 
 fn grab_hand(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    if post.is_none() || !crate::engine::mana::can_pay_cast(g, p, c, 1, "R") || !crate::ai::guards::may_draw_keeping(g, p, 2, 6) {
+    if post.is_none()
+        || !crate::engine::mana::can_pay_cast(g, p, c, 1, "R")
+        || !crate::ai::guards::may_draw_keeping(g, p, 2, 6)
+    {
         return Ok(vec![]);
     }
     let hand: Vec<CardId> = g.player(p).hand.iter().copied().filter(|&x| x != c).collect();
@@ -1290,8 +1293,8 @@ fn voidborn_hand(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Re
         return Ok(vec![]);
     }
     // warp pays when the full cost can't be paid this turn, or there is more to cast than mana
-    let (cg, cp) = crate::engine::mana::cost_of(g, p, c).parts();
-    if can_pay_price(g, p, c, cg, &cp, false) {
+    let price = crate::engine::mana::cost_of(g, p, c);
+    if can_pay_price(g, p, c, &price, false) {
         return Ok(vec![]);
     }
     let _ = c;

@@ -277,7 +277,7 @@ fn korlessa_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> 
     let Some(u) = card_utility(g, p, &s, top) else { return Ok(vec![]) };
     let cost = cost_of(g, p, top);
     g.pay_for = Some(top);
-    let ok = can_pay_price(g, p, top, cost.generic(), cost.pips(), false) && (!g.cast_checks() || castable(g, p, top, "lib"));
+    let ok = can_pay_price(g, p, top, &cost, false) && (!g.cast_checks() || castable(g, p, top, "lib"));
     g.pay_for = None;
     if !ok {
         return Ok(vec![]);
@@ -503,8 +503,8 @@ fn act_takes(g: &Game, p: PlayerId) -> Takes {
 fn act_ready(g: &Game, p: PlayerId) -> Ready {
     let ws = named(g, p, WRATHFUL);
     let Some(act) = g.db.id(ACT).filter(|c| g.player(p).hand.contains(c)) else { return (false, vec![], vec![]) };
-    let (gn, pips) = cost_of(g, p, act).parts();
-    if ws.is_empty() || !castable(g, p, act, "hand") || !can_pay_price(g, p, act, gn, &pips, false) {
+    let cost = cost_of(g, p, act);
+    if ws.is_empty() || !castable(g, p, act, "hand") || !can_pay_price(g, p, act, &cost, false) {
         return (false, vec![], vec![]);
     }
     if act_takes(g, p).is_empty() {

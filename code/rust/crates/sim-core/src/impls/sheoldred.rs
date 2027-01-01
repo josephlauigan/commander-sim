@@ -12,9 +12,7 @@ use crate::cards::{CardDb, Types};
 use crate::engine::cast::{cast_card, castable, discard_worst};
 use crate::engine::choice::{Slot, Spec, Tgt, TrigChoice};
 use crate::engine::life::{gain, lose_life};
-use crate::engine::mana::{
-    can_pay, can_pay_price, cost_of, cost_of_x, pay, phyrexian_life, total_mana_spell,
-};
+use crate::engine::mana::{can_pay, can_pay_price, cost_of, cost_of_x, pay, phyrexian_life, total_mana_spell};
 use crate::engine::pool::Kind;
 use crate::engine::removal::{apply_removal, legal_targets};
 use crate::engine::repl;
@@ -67,8 +65,8 @@ fn is_walker(g: &Game, m: PermId) -> bool {
 }
 
 fn affordable(g: &Game, p: PlayerId, c: CardId) -> bool {
-    let (cg, cp) = cost_of(g, p, c).parts();
-    can_pay_price(g, p, c, cg, &cp, false) && castable(g, p, c, "hand")
+    let cost = cost_of(g, p, c);
+    can_pay_price(g, p, c, &cost, false) && castable(g, p, c, "hand")
 }
 
 fn zero_prio(_g: &Game, _p: PlayerId, _c: CardId) -> i32 {
@@ -1886,8 +1884,8 @@ fn pact_max_x(g: &Game, p: PlayerId, c: CardId) -> i32 {
     }
     let total = total_mana_spell(g, p, c, false) as i32;
     let payable = |x: i32| {
-        let (gn, pips) = cost_of_x(g, p, c, x).parts();
-        can_pay_price(g, p, c, gn, &pips, false)
+        let price = cost_of_x(g, p, c, x);
+        can_pay_price(g, p, c, &price, false)
     };
     if !payable(1) {
         return 0;
@@ -1995,12 +1993,12 @@ fn pact_plan(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || x < 1 || !player_target_ok(g, p, c, face) || !castable(g, p, c, "hand") {
         return Ok(false);
     }
-    let (gn, pips) = cost_of_x(g, p, c, x).parts();
-    if !crate::engine::mana::can_pay_price(g, p, c, gn, &pips, false) {
+    let cost = cost_of_x(g, p, c, x);
+    if !crate::engine::mana::can_pay_price(g, p, c, &cost, false) {
         return Ok(false);
     }
     // K'rrik: each {B} it left out of the mana is paid with 2 life
-    if !crate::engine::mana::pay_price(g, p, c, gn, &pips, false)? {
+    if !crate::engine::mana::pay_price(g, p, c, &cost, false)?.ok() {
         return Ok(false);
     }
     cast_card(g, p, c, "hand", Ctx { face: Some(face), x, ..Ctx::default() })?;

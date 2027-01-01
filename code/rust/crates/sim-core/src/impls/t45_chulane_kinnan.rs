@@ -52,9 +52,7 @@
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::{castable, copy_spell, discard_worst};
 use crate::engine::life::{gain, lose_life};
-use crate::engine::mana::{
-    Source, Unit, can_pay, can_pay_price, cost_of, land_colors_added, mana_units, pay,
-};
+use crate::engine::mana::{Source, Unit, can_pay, can_pay_price, cost_of, land_colors_added, mana_units, pay};
 use crate::engine::removal::apply_removal;
 use crate::engine::stack::cast_window;
 use crate::engine::stack::{ability_window, trigger_window};
@@ -147,7 +145,7 @@ fn rebuy_value(g: &Game, p: PlayerId, x: PermId) -> f64 {
     }
     let cost = cost_of(g, p, cd);
     let free = mine(g, p, ALUREN).is_some() && g.db.get(cd).cmc <= 3; // Aluren: cast without paying its mana cost
-    if !free && !can_pay_price(g, p, cd, cost.generic(), cost.pips(), false) {
+    if !free && !can_pay_price(g, p, cd, &cost, false) {
         return 0.0;
     }
     let chulane = mine(g, p, CHULANE).is_some();

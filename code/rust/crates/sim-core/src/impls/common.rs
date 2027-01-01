@@ -3024,8 +3024,8 @@ pub fn adventure_options(g: &mut Game, p: PlayerId, _post: Option<bool>) -> Res<
             continue;
         }
         let theft = super::faces::face(g, "Petty Theft");
-        let (generic, pips) = cost_of(g, p, theft).parts();
-        if !can_pay_price(g, p, theft, generic, &pips, false) || !castable(g, p, theft, "hand") {
+        let cost = cost_of(g, p, theft);
+        if !can_pay_price(g, p, theft, &cost, false) || !castable(g, p, theft, "hand") {
             continue;
         }
         let tg = legal_targets(g, p, "bounce", "nl", false, Some(theft));
@@ -3045,8 +3045,8 @@ pub fn adventure_options(g: &mut Game, p: PlayerId, _post: Option<bool>) -> Res<
 fn adventure_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let (c, t) = (CardId((arg & 0xffff) as u16), PermId((arg >> 16) as u32));
     let theft = super::faces::face(g, "Petty Theft");
-    let (generic, pips) = cost_of(g, p, theft).parts();
-    if !g.player(p).hand.contains(&c) || !g.perm(t).on_bf || !pay_price(g, p, theft, generic, &pips, false)? {
+    let cost = cost_of(g, p, theft);
+    if !g.player(p).hand.contains(&c) || !g.perm(t).on_bf || !pay_price(g, p, theft, &cost, false)?.ok() {
         return Ok(false);
     }
     let ctx = Ctx { mode: Some("adventure"), target: Some(t), ..Ctx::default() };
@@ -4624,7 +4624,9 @@ fn abolisher(g: &Game, src: Src, caster: PlayerId, _c: CardId, _zone: Sym) -> bo
 /// mana is countered, `lavinia_counter`; the AI also never casts a free spell it can't pay for, `lavinia_free_off`.)
 fn lavinia(g: &Game, src: Src, caster: PlayerId, c: CardId, _zone: Sym) -> bool {
     let d = g.db.get(c);
-    caster == owner(g, src) || d.creature || crate::engine::cast::spell_mv(g, c) as usize <= crate::impls::lands::count(g, caster)
+    caster == owner(g, src)
+        || d.creature
+        || crate::engine::cast::spell_mv(g, c) as usize <= crate::impls::lands::count(g, caster)
 }
 
 /// the AI casts no spell with a free cost whose mana cost it can't pay past an opponent's Lavinia (it would be

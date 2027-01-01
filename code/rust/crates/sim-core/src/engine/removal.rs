@@ -213,8 +213,8 @@ pub fn x_extra(g: &Game, p: PlayerId, c: CardId, m: PermId) -> Option<(u32, Stri
 }
 
 fn x_payable(g: &Game, p: PlayerId, c: CardId, more: u32, syms: &str) -> bool {
-    let (gn, pips) = crate::engine::cast::price_with(g, p, c, more, syms).parts();
-    crate::engine::mana::can_pay_price(g, p, c, gn, &pips, false)
+    let cost = crate::engine::cast::price_with(g, p, c, more, syms);
+    crate::engine::mana::can_pay_price(g, p, c, &cost, false)
 }
 
 /// what aiming c at m adds to its mana cost (for `cast::price_with`): the {X} that target's mana value asks, or

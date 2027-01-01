@@ -132,8 +132,8 @@ fn exile_spells(g: &Game, p: PlayerId, doom: bool) -> Vec<CardId> {
 pub fn emptier(g: &Game, p: PlayerId, doom: bool) -> Option<Emptier> {
     necro(g, p).or_else(|| {
         exile_spells(g, p, doom).into_iter().find_map(|c| {
-            let (gn, pips) = cost_of(g, p, c).parts();
-            can_pay_price(g, p, c, gn, &pips, false).then_some(if &*g.db.get(c).name == CONSULT {
+            let cost = cost_of(g, p, c);
+            can_pay_price(g, p, c, &cost, false).then_some(if &*g.db.get(c).name == CONSULT {
                 Emptier::Consult(c)
             } else {
                 Emptier::Pact(c)
@@ -174,8 +174,8 @@ fn doom_exile_ready(g: &Game, p: PlayerId) -> Ready {
         && !g.player(p).library.is_empty()
         && let Some(d) = doom_for_line(g, p)
         && let Some(c) = exile_spells(g, p, true).into_iter().find(|&c| {
-            let (gn, pips) = cost_of(g, p, c).parts();
-            can_pay_price(g, p, c, gn, &pips, false)
+            let cost = cost_of(g, p, c);
+            can_pay_price(g, p, c, &cost, false)
         })
     {
         return (true, vec![d], vec![c]);
@@ -205,8 +205,8 @@ fn exile_step(g: &mut Game, p: PlayerId) -> Res<bool> {
     // The spell is committed even if this synthetic response removes Doom. Resolution supplies the soft fail.
     combos::interrupted(g, p, &[d])?;
     let Some(c) = exile_spells(g, p, true).into_iter().find(|&c| {
-        let (gn, pips) = cost_of(g, p, c).parts();
-        can_pay_price(g, p, c, gn, &pips, false)
+        let cost = cost_of(g, p, c);
+        can_pay_price(g, p, c, &cost, false)
     }) else {
         return Ok(false);
     };
@@ -572,8 +572,8 @@ pub fn keep_payable(g: &mut Game, p: PlayerId, cost: (u32, String), opts: Vec<Op
                         && reserved.map_or_else(
                             || mana::can_pay(&copy, p, cost.0, &cost.1, false),
                             |c| {
-                                let (gn, pips) = cost_of(&copy, p, c).parts();
-                                can_pay_price(&copy, p, c, gn, &pips, false)
+                                let price = cost_of(&copy, p, c);
+                                can_pay_price(&copy, p, c, &price, false)
                             },
                         )))
         })

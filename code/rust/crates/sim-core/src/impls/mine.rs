@@ -790,13 +790,13 @@ fn harnfel_opt(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<
 fn harnfel_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = CardId(arg as u16);
     let Some(h) = g.db.id(HARNFEL) else { return Ok(false) };
-    let (gn, pips) = cost_of(g, p, h).parts();
+    let cost = cost_of(g, p, h);
     // Harnfel, the back face, is the spell paid for
-    if !g.player(p).hand.contains(&c) || !can_pay_price(g, p, h, gn, &pips, false) || !castable(g, p, h, "hand") {
+    if !g.player(p).hand.contains(&c) || !can_pay_price(g, p, h, &cost, false) || !castable(g, p, h, "hand") {
         return Ok(false);
     }
     remove_card(&mut g.player_mut(p).hand, c);
-    if !pay_price(g, p, h, gn, &pips, false)? {
+    if !pay_price(g, p, h, &cost, false)?.ok() {
         g.player_mut(p).hand.push(c); // unpaid: the card stays in hand
         return Ok(false);
     }
@@ -1155,11 +1155,11 @@ fn breach_escape(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if g.cast_checks() && !castable(g, p, c, "gy") {
         return Ok(false); // Drannith Magistrate, Rule of Law ...
     }
-    let (cg, cp) = cost_of(g, p, c).parts();
-    if !can_pay_price(g, p, c, cg, &cp, false) {
+    let price = cost_of(g, p, c);
+    if !can_pay_price(g, p, c, &price, false) {
         return Ok(false);
     }
-    if !pay_price(g, p, c, cg, &cp, false)? {
+    if !pay_price(g, p, c, &price, false)?.ok() {
         return Ok(false);
     }
     let mut others: Vec<(f64, CardId)> = g
@@ -2350,8 +2350,8 @@ fn muldrotha(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec
         if ts.is_empty() || g.db.get(c).land || !castable(g, p, c, "gy") {
             continue;
         }
-        let (gn, pips) = cost_of(g, p, c).parts();
-        if !can_pay_price(g, p, c, gn, &pips, false) {
+        let cost = cost_of(g, p, c);
+        if !can_pay_price(g, p, c, &cost, false) {
             continue;
         }
         let v = crate::ai::decks::deck_prio(g, p, c) as f64 / 10.0 + 0.3 * card_worth(g, p, c, true) / 10.0;
@@ -2370,11 +2370,11 @@ fn muldrotha(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec
 
 fn muldrotha_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let (c, t) = (CardId(arg as u16), MULD_TYPES[(arg >> 32) as usize].0);
-    let (gn, pips) = cost_of(g, p, c).parts();
-    if !g.player(p).gy.contains(&c) || !muld_types(g, p, c).contains(&t) || !can_pay_price(g, p, c, gn, &pips, false) {
+    let cost = cost_of(g, p, c);
+    if !g.player(p).gy.contains(&c) || !muld_types(g, p, c).contains(&t) || !can_pay_price(g, p, c, &cost, false) {
         return Ok(false);
     }
-    if !pay_price(g, p, c, gn, &pips, false)? {
+    if !pay_price(g, p, c, &cost, false)?.ok() {
         return Ok(false);
     }
     muld_mark(g, p, t);
@@ -2521,8 +2521,8 @@ fn ral(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>>
         .iter()
         .filter(|&&c| {
             let d = g.db.get(c);
-            let (gn, pips) = cost_of(g, p, c).parts();
-            (d.instant || d.sorcery) && can_pay_price(g, p, c, gn, &pips, false)
+            let cost = cost_of(g, p, c);
+            (d.instant || d.sorcery) && can_pay_price(g, p, c, &cost, false)
         })
         .map(|&c| spell_copy_value(g, p, c))
         .fold(0.0, f64::max);
@@ -3608,16 +3608,16 @@ pub(crate) fn twinflame_value(g: &Game, p: PlayerId, m: PermId, post: bool, spel
 /// what Twinflame costs for n targets: the printed {1}{R} and strive's {2}{R} for each target beyond the first, which is a
 /// cost increase (601.2f): the {2} goes in as X and the {R} in the coloured part, so `cost_of_with` applies every reducer,
 /// tax and the Trinisphere minimum to the whole cost in the engine's order. One target is exactly `cost_of`
-pub(crate) fn twinflame_cost(g: &Game, p: PlayerId, c: CardId, n: usize) -> (u32, String) {
+pub(crate) fn twinflame_cost(g: &Game, p: PlayerId, c: CardId, n: usize) -> Cost {
     let extra = n.saturating_sub(1);
     // Tamiyo's emblem casts the spell without paying its mana cost, but strive is an additional cost and is still paid
     // (601.2f, 118.9d): the engine prices the emblem's {0} with the strive added, so the taxes, Disruptor Flute and the
     // Trinisphere minimum apply to it as to any cost
     if g.player(p).emblems.contains(&"tamiyo") && g.player(p).hand.contains(&c) {
-        return crate::engine::mana::cost_of_free_with_extra(g, p, c, 2 * extra as u32, &"R".repeat(extra)).parts();
+        return crate::engine::mana::cost_of_free_with_extra(g, p, c, 2 * extra as u32, &"R".repeat(extra));
     }
     let pips = format!("{}{}", g.db.get(c).pips, "R".repeat(extra));
-    crate::engine::mana::cost_of_with(g, p, c, 2 * extra as i32, &pips).parts()
+    crate::engine::mana::cost_of_with(g, p, c, 2 * extra as i32, &pips)
 }
 
 /// the best number of Twinflame targets: (their total value, the targets)
@@ -3634,9 +3634,9 @@ fn twinflame_best(g: &Game, p: PlayerId, c: CardId, post: bool) -> Option<(f64, 
     let mut best: Option<(f64, Vec<PermId>)> = None;
     for n in 1..6usize {
         // n targets: {1}{R} + {2}{R} per extra one, and what the cost pipeline adds (a spell tax)
-        let (cgn, cpips) = twinflame_cost(g, p, c, n);
-        let cost = cgn as i64 + cpips.chars().count() as i64;
-        if !can_pay_price(g, p, c, cgn, &cpips, false) {
+        let price = twinflame_cost(g, p, c, n);
+        let cost = price.total() as i64;
+        if !can_pay_price(g, p, c, &price, false) {
             break;
         }
         let (mut left, mut spells) = (mana - cost, 0usize);
@@ -3673,10 +3673,10 @@ fn twinflame_best(g: &Game, p: PlayerId, c: CardId, post: bool) -> Option<(f64, 
 /// exiled at the next end step. The AI copies the creatures worth copying that it can pay for, in its main phases.
 pub(crate) fn twinflame(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
     let Some(post) = post else { return Ok(vec![]) };
-    if g.active != Some(p) || !g.player(p).hand.contains(&c) || {
-        let (gn, pips) = twinflame_cost(g, p, c, 1);
-        !can_pay_price(g, p, c, gn, &pips, false)
-    } {
+    if g.active != Some(p)
+        || !g.player(p).hand.contains(&c)
+        || !can_pay_price(g, p, c, &twinflame_cost(g, p, c, 1), false)
+    {
         return Ok(vec![]);
     }
     let Some((total, tg)) = twinflame_best(g, p, c, post) else { return Ok(vec![]) };
@@ -4111,12 +4111,12 @@ fn twinflame_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).hand.contains(&c) || targets.is_empty() {
         return Ok(false);
     }
-    let (gn, pips) = twinflame_cost(g, p, c, targets.len());
-    if !can_pay_price(g, p, c, gn, &pips, false) {
+    let cost = twinflame_cost(g, p, c, targets.len());
+    if !can_pay_price(g, p, c, &cost, false) {
         return Ok(false);
     }
     remove_card(&mut g.player_mut(p).hand, c);
-    if !pay_price(g, p, c, gn, &pips, false)? {
+    if !pay_price(g, p, c, &cost, false)?.ok() {
         g.player_mut(p).hand.push(c); // unpaid: the card stays in hand
         return Ok(false);
     }
@@ -4707,11 +4707,7 @@ pub fn flicker_worth(g: &Game, p: PlayerId, m: PermId) -> f64 {
 /// removal spell aimed at it fizzles). True if m got away
 pub fn resto_cast(g: &mut Game, p: PlayerId, m: PermId, why: &str) -> Res<bool> {
     let Some(c) = g.db.id("Restoration Angel").filter(|c| g.player(p).hand.contains(c)) else { return Ok(false) };
-    if !on_bf_of(g, p, m)
-        || g.perm(m).token
-        || has_type(g, m, "angel")
-        || !castable(g, p, c, "hand")
-    {
+    if !on_bf_of(g, p, m) || g.perm(m).token || has_type(g, m, "angel") || !castable(g, p, c, "hand") {
         return Ok(false);
     }
     // (a creature spell: nothing takes it)
@@ -4996,8 +4992,8 @@ fn sneak_candidates(g: &Game, p: PlayerId) -> Vec<CardId> {
         .copied()
         .filter(|&c| {
             let d = g.db.get(c);
-            let (gn, pips) = cost_of(g, p, c).parts();
-            d.creature && d.tgh > 0 && !can_pay_price(g, p, c, gn, &pips, false)
+            let cost = cost_of(g, p, c);
+            d.creature && d.tgh > 0 && !can_pay_price(g, p, c, &cost, false)
         })
         .collect()
 }

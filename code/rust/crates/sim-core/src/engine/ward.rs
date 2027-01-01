@@ -324,8 +324,8 @@ pub(crate) fn once_cast(g: &Game, p: PlayerId, c: CardId) -> Cow<'_, Game> {
 
 /// pay c's cost (a spell with no X, for `once_paid`)
 pub(crate) fn pay_printed(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
-    let (gn, pips) = cost_of(g, p, c).parts();
-    let paid = can_pay_price(g, p, c, gn, &pips, false) && pay_price(g, p, c, gn, &pips, false)?;
+    let price = cost_of(g, p, c);
+    let paid = can_pay_price(g, p, c, &price, false) && pay_price(g, p, c, &price, false)?.ok();
     // on the stack now: not a card a discard ward could take
     if let Some(i) = g.player(p).hand.iter().position(|&x| x == c) {
         g.player_mut(p).hand.remove(i);

@@ -16,9 +16,7 @@ use crate::engine::cast::{cast_allowed, castable};
 use crate::engine::cost::Cost;
 use crate::engine::hooks::hooked;
 use crate::engine::life::{check_state, lose_life, prevents_damage};
-use crate::engine::mana::{
-    can_pay, can_pay_price, can_pay_with_rituals, cost_of, cost_of_x, pay, pay_price,
-}; // --- ai-fix: C
+use crate::engine::mana::{can_pay, can_pay_price, can_pay_with_rituals, cost_of, cost_of_x, pay, pay_price}; // --- ai-fix: C
 use crate::engine::removal::legal_targets;
 use crate::engine::repl;
 use crate::engine::reserve::{self, Later};
@@ -764,8 +762,8 @@ pub(crate) fn paid_by_colourless(g: &Game, p: PlayerId, cards: impl Iterator<Ite
 }
 
 fn can_pay_cost(g: &Game, p: PlayerId, c: CardId) -> bool {
-    let (gn, pips) = cost_of(g, p, c).parts();
-    can_pay_price(g, p, c, gn, &pips, false)
+    let cost = cost_of(g, p, c);
+    can_pay_price(g, p, c, &cost, false)
 }
 
 fn aluren_free(g: &Game, p: PlayerId, c: CardId) -> bool {
@@ -978,8 +976,8 @@ fn in_place(g: &Game, mut parts: Vec<Later>) -> Vec<Later> {
     }
     let mut before = 0;
     for part in &mut parts {
-        if let Later::Cost { card: Some(_), generic, .. } = part {
-            *generic += before;
+        if let Later::Spell { cost, .. } = part {
+            *cost = cost.plus(before, ""); // an increase: applied before any minimum (601.2f)
             before += 1;
         }
     }
@@ -1215,8 +1213,7 @@ fn attempt_run(g: &mut Game, p: PlayerId, i: i64) -> Res<bool> {
         if !rest.is_empty() {
             rest.remove(0);
         }
-        let (gn, pips) = cost.parts();
-        if !g.player(p).hand.contains(&c) || !castable(g, p, c, "hand") || !can_pay_price(g, p, c, gn, &pips, false) {
+        if !g.player(p).hand.contains(&c) || !castable(g, p, c, "hand") || !can_pay_price(g, p, c, &cost, false) {
             if i > 0 {
                 crate::glog!(g, "    ...{} fizzles ({} is gone)", cmb.name, name_of(g, c));
                 g.player_mut(p).stat("combo_stopped", 1);
@@ -1227,7 +1224,7 @@ fn attempt_run(g: &mut Game, p: PlayerId, i: i64) -> Res<bool> {
         g.combo_spell = true;
         let chosen = Ctx { x: (x / g.db.get(c).xcount.max(1)) as i32, ..Ctx::default() }; // `x` is the mana spent on X
         let pay = |h: &mut Game| {
-            let life = crate::engine::mana::price_life(h, p, c, &pips);
+            let life = crate::engine::mana::price_life(h, p, c, &cost);
             // a payment after which the line's later costs can still be paid
             if !reserve::pay_part(h, p, &now, &rest)?.ok() {
                 return Ok(false);
@@ -1436,9 +1433,9 @@ pub(crate) fn interrupted(g: &mut Game, p: PlayerId, keys: &[PermId]) -> Res<boo
             if tg.is_empty() || !can_pay_cost(g, q, c) {
                 continue;
             }
-            let (gn, pips) = cost_of(g, q, c).parts();
+            let cost = cost_of(g, q, c);
             let ctx = Ctx { target: Some(tg[0]), ..Ctx::default() };
-            let pay = |h: &mut Game| pay_price(h, q, c, gn, &pips, false);
+            let pay = |h: &mut Game| pay_price(h, q, c, &cost, false).map(|paid| paid.ok());
             if !crate::engine::cast::cast_held(g, q, c, "hand", "hand", ctx, pay)?.was_cast() {
                 continue;
             }
@@ -2558,7 +2555,6 @@ pub fn deck_has_line(g: &Game, q: PlayerId, name: &str) -> bool {
     deck_combos(g, q).iter().any(|&i| all()[i].groups.iter().any(|grp| grp.contains(&name)))
 }
 
-
 /// the creatures whose combo taps them the turn they arrive ({T} or {Q}: summoning sickness stops both, rule 302.6).
 /// No modeled combo needs the cast creature itself to attack without haste (the copies that attack are hasty)
 const TAPS_AT_ONCE: [&str; 9] = [
@@ -2574,10 +2570,10 @@ const TAPS_AT_ONCE: [&str; 9] = [
 ];
 
 /// Does the creature spell c, paid with `generic` and `pips`, complete a combo that needs it to have haste?
-pub(crate) fn combo_needs_haste(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> bool {
+pub(crate) fn combo_needs_haste(g: &Game, p: PlayerId, c: CardId, cost: &Cost) -> bool {
     let name = name_of(g, c);
     // (Jaxis blitzed, {1}{R}, has haste as she is)
-    let blitz = name == "Jaxis, the Troublemaker" && generic == 1 && pips == "R";
+    let blitz = name == "Jaxis, the Troublemaker" && cost.generic() == 1 && cost.pips() == "R";
     if blitz || !TAPS_AT_ONCE.contains(&name) || combo_imp(g, p, c) < 9.0 {
         return false;
     }
@@ -2786,7 +2782,10 @@ fn nonland_mana(g: &Game, p: PlayerId, untapped: bool) -> i32 {
     }
     crate::engine::mana::units_for(g, p, None, false)
         .iter()
-        .filter(|w| w.shape != crate::engine::mana::Shape::Convoke && matches!(w.src, crate::engine::mana::Source::Perm(m) if check::mana_works(g, p, m)))
+        .filter(|w| {
+            w.shape != crate::engine::mana::Shape::Convoke
+                && matches!(w.src, crate::engine::mana::Source::Perm(m) if check::mana_works(g, p, m))
+        })
         .map(|w| w.amt)
         .sum::<u32>()
         .min(i32::MAX as u32) as i32
@@ -4148,8 +4147,8 @@ fn public_piece(g: &Game, q: PlayerId, grp: &[&str]) -> bool {
         on_bf(g, q, n).is_some()
             || pl.commanders().any(|c| {
                 pl.cmd_zone_of(c) && name_of(g, c) == *n && {
-                    let (gn, pips) = cost_of(g, q, c).parts();
-                    can_pay_price(g, q, c, gn, &pips, false) // (`cost_of` has the commander's tax)
+                    let cost = cost_of(g, q, c);
+                    can_pay_price(g, q, c, &cost, false) // (`cost_of` has the commander's tax)
                 }
             })
     })

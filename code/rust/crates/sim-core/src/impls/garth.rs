@@ -70,8 +70,8 @@ fn card_of(g: &Game, i: usize) -> Option<CardId> {
 
 /// the mana p needs for card c as cost_of reads it, plus `x` more generic
 fn affordable(g: &Game, p: PlayerId, c: CardId, x: u32) -> bool {
-    let (gn, pips) = cost_of_x(g, p, c, x as i32).parts(); // the X is part of the generic cost: a reducer applies to it
-    can_pay_price(g, p, c, gn, &pips, false)
+    let cost = cost_of_x(g, p, c, x as i32); // the X is part of the generic cost: a reducer applies to it
+    can_pay_price(g, p, c, &cost, false)
 }
 
 // ================================================================== the ability

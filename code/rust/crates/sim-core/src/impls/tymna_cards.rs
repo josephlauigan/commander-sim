@@ -847,8 +847,8 @@ fn charm_modes(g: &Game, p: PlayerId) -> Vec<(f64, i64, Option<PermId>)> {
 }
 
 fn charm_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    let (cg, cp) = crate::engine::mana::cost_of(g, p, c).parts();
-    if !can_pay_price(g, p, c, cg, &cp, false) || !crate::engine::cast::castable(g, p, c, "hand") {
+    let cost = crate::engine::mana::cost_of(g, p, c);
+    if !can_pay_price(g, p, c, &cost, false) || !crate::engine::cast::castable(g, p, c, "hand") {
         return Ok(vec![]);
     }
     let label = |m: i64| match m {
@@ -974,8 +974,8 @@ fn witherbloom_modes(g: &Game, p: PlayerId) -> Vec<(f64, i64, Option<PermId>)> {
 }
 
 fn witherbloom_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> Res<Vec<Opt>> {
-    let (cg, cp) = crate::engine::mana::cost_of(g, p, c).parts();
-    if !can_pay_price(g, p, c, cg, &cp, false) || !crate::engine::cast::castable(g, p, c, "hand") {
+    let cost = crate::engine::mana::cost_of(g, p, c);
+    if !can_pay_price(g, p, c, &cost, false) || !crate::engine::cast::castable(g, p, c, "hand") {
         return Ok(vec![]);
     }
     let label = |m: i64| match m {
@@ -1975,7 +1975,8 @@ fn skrelv_ready(g: &Game, s: PermId, p: PlayerId) -> bool {
 
 /// can p pay {W/P} for Skrelv: {W}, or 2 life above `floor`
 fn skrelv_can_pay(g: &Game, s: PermId, p: PlayerId, floor: i32) -> bool {
-    crate::engine::mana::can_pay_tapping(g, p, &[s], 0, "W") || g.player(p).life > floor && crate::engine::mana::can_pay_life(g, p, 2)
+    crate::engine::mana::can_pay_tapping(g, p, &[s], 0, "W")
+        || g.player(p).life > floor && crate::engine::mana::can_pay_life(g, p, 2)
 }
 
 /// the ability: pay {W/P} and tap Skrelv; `target` (another creature of p's) gets toxic 1 and hexproof from colour
@@ -2128,8 +2129,8 @@ fn skrelv_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
 /// engine's Phyrexian payment). The AI kills a creature with toughness 1 that is worth a card (an elf or other mana
 /// creature, a token that attacks, anything pval 0.9 or more, which an elf is) at any time it has the mana, and otherwise holds it.
 fn gut_shot_options(g: &mut Game, c: CardId, p: PlayerId, _post: Option<bool>) -> Res<Vec<Opt>> {
-    let (gn, pips) = crate::engine::mana::cost_of(g, p, c).parts();
-    if !can_pay_price(g, p, c, gn, &pips, false) {
+    let cost = crate::engine::mana::cost_of(g, p, c);
+    if !can_pay_price(g, p, c, &cost, false) {
         return Ok(vec![]);
     }
     let tg: Vec<PermId> = crate::engine::removal::legal_targets(g, p, "dmg1", "c", false, Some(c))

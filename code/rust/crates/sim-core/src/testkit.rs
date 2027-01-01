@@ -581,10 +581,13 @@ pub mod parts {
         of(mana::cost_of_free(g, p, c))
     }
     pub fn base_cost(g: &Game, p: PlayerId, c: CardId) -> Pair {
-        crate::human::legal::base_cost(g, p, c)
+        of(crate::human::legal::base_cost(g, p, c))
     }
     pub fn gy_mode(g: &Game, p: PlayerId, c: CardId) -> Option<(crate::human::legal::GyKind, u32, String)> {
-        crate::human::legal::gy_mode(g, p, c)
+        crate::human::legal::gy_mode(g, p, c).map(|(kind, cost)| {
+            let (generic, pips) = of(cost);
+            (kind, generic, pips)
+        })
     }
     pub fn gycast_price(g: &Game, p: PlayerId, c: CardId, x: i32) -> Pair {
         of(crate::engine::gycast::price(g, p, c, x))
@@ -625,9 +628,24 @@ pub mod parts {
         crate::engine::altcost::use_alt(g, p, c, spell, &Cost::stated(gn, pips))
     }
     pub fn card_cost_problem(g: &Game, p: PlayerId, c: CardId, gn: u32, pips: &str) -> Option<String> {
-        crate::human::mana::card_cost_problem(g, p, c, gn, pips)
+        crate::human::mana::card_cost_problem(g, p, c, &Cost::stated(gn, pips))
     }
     pub fn pay_card_from_pool(g: &mut Game, p: PlayerId, c: CardId, gn: u32, pips: &str) -> Option<String> {
-        crate::human::mana::pay_card_from_pool(g, p, c, gn, pips)
+        crate::human::mana::pay_card_from_pool(g, p, c, &Cost::stated(gn, pips))
+    }
+    pub fn can_tap_to_pay_for(g: &Game, p: PlayerId, c: CardId, gn: u32, pips: &str) -> bool {
+        crate::human::mana::can_tap_to_pay_for(g, p, c, &Cost::stated(gn, pips))
+    }
+    pub fn madness_cast(g: &mut Game, p: PlayerId, c: CardId, gn: u32, pips: &str) -> Res<bool> {
+        crate::human::gix::madness_cast(g, p, c, &Cost::stated(gn, pips))
+    }
+    fn ways(list: Vec<mana::SymbolPayment>) -> Vec<(i32, String)> {
+        list.into_iter().map(|w| (w.life, of(w.cost).1)).collect()
+    }
+    pub fn payment_ways(g: &Game, p: PlayerId, c: CardId, gn: u32, pips: &str, besides: i32) -> Vec<(i32, String)> {
+        ways(crate::human::legal::payment_ways(g, p, c, &Cost::stated(gn, pips), besides))
+    }
+    pub fn phyrexian_ways(g: &Game, p: PlayerId, c: CardId, gn: u32, pips: &str) -> Vec<(i32, String)> {
+        ways(crate::human::legal::phyrexian_ways(g, p, c, &Cost::stated(gn, pips)))
     }
 }

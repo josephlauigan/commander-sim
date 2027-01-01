@@ -262,7 +262,7 @@ fn a_person_can_convoke_white_instead_of_green_from_a_multicoloured_creature() {
     g.player_mut(P).pool.add('G', 1);
     g.player_mut(P).pool.add('W', 1);
     let cost = mana::cost_of(&g, P, c);
-    assert_eq!(sim_core::human::mana::card_cost_problem(&g, P, c, cost.generic(), cost.pips()), None);
+    assert_eq!(sim_core::human::mana::card_cost_problem(&g, P, c, &cost), None);
     assert_eq!(sim_core::human::human::cast(&mut g, P, c, "hand").unwrap(), None);
     assert!(g.perm(m).tapped);
     assert!(g.player(P).gy.contains(&c));
@@ -278,7 +278,7 @@ fn a_persons_convoke_check_finds_a_complete_colour_assignment() {
     let c = hand(&mut g, P, &["March of the Multitudes"])[0];
     person(&mut g);
     let cost = mana::cost_of(&g, P, c);
-    assert_eq!(sim_core::human::mana::card_cost_problem(&g, P, c, cost.generic(), cost.pips()), None);
+    assert_eq!(sim_core::human::mana::card_cost_problem(&g, P, c, &cost), None);
 }
 
 /// Independent small boards: conditional sources, coloured multi-mana sources, restrictions and Scion/convoke overlap.

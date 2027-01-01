@@ -7,6 +7,7 @@ use super::{Style, decks, plans, prereq};
 use crate::cards::Types;
 use crate::engine::cast::{LIKELY_IMP, WIN_IMP, castable, casts_this_turn, discard_worst, sac_fodder};
 use crate::engine::combat::can_block;
+use crate::engine::cost::Paid;
 use crate::engine::life::check_state;
 use crate::engine::mana::{
     can_pay, can_pay_price, can_pay_spell, cost_of, pay, pay_price, pay_spell, total_mana_spell,
@@ -733,8 +734,8 @@ pub fn tutor_pick(g: &Game, p: PlayerId, ok: impl Fn(CardId) -> bool) -> Option<
 const EQUIP_COST: [(&str, u32); 3] = [("Lightning Greaves", 0), ("Swiftfoot Boots", 1), ("Whispersilk Cloak", 2)];
 
 fn can_pay_any(g: &Game, p: PlayerId, c: CardId) -> bool {
-    let (cg, cp) = cost_of(g, p, c).parts();
-    can_pay_price(g, p, c, cg, &cp, false) && castable(g, p, c, "hand")
+    let cost = cost_of(g, p, c);
+    can_pay_price(g, p, c, &cost, false) && castable(g, p, c, "hand")
 }
 
 /// what p pays to equip the protection Equipment `e` (printed `base`): the Aura's {2} off, never under {1}; {0} stays {0}
@@ -938,8 +939,8 @@ pub fn spell_options(g: &Game, p: PlayerId, s: &Situation, post: Option<bool>) -
         let fill = t.str(Tag::Fill);
         let payable = || {
             castable(g, p, c, "hand") && {
-                let (cg, cp) = cost_of(g, p, c).parts();
-                can_pay_price(g, p, c, cg, &cp, false)
+                let cost = cost_of(g, p, c);
+                can_pay_price(g, p, c, &cost, false)
             }
         };
         if fill == Some("grisly")
@@ -1066,14 +1067,14 @@ fn card_arg(arg: i64) -> CardId {
 /// cast a card from hand for its cost (`cost_of`: taxes included), no choices
 fn plain_cast(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let c = card_arg(arg);
-    let (gn, pips) = cost_of(g, p, c).parts();
-    if !g.player(p).hand.contains(&c) || !can_pay_price(g, p, c, gn, &pips, false) {
+    let cost = cost_of(g, p, c);
+    if !g.player(p).hand.contains(&c) || !can_pay_price(g, p, c, &cost, false) {
         return Ok(false);
     }
     if crate::ai::guards::kills_caster(g, p, c, |h| plain_cast(h, p, arg)) {
         return Ok(false);
     }
-    if !pay_price(g, p, c, gn, &pips, false)? {
+    if !pay_price(g, p, c, &cost, false)?.ok() {
         return Ok(false);
     }
     crate::engine::cast::cast_card(g, p, c, "hand", Ctx::default())?;
@@ -1130,8 +1131,7 @@ fn dispute(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         let left = |g: &mut Game| Ok(!matches!(fod, Some(Fodder::Perm(m)) if !g.perm(m).on_bf));
         let Some(h) = reserve::hold_for(g, p, c, &cost, false, left)? else { return Ok(false) };
         // (the price as main's pays it: a symbol may take life)
-        let (gn, pips) = cost.parts();
-        reserve::holding(g, p, h, |g| crate::engine::mana::pay_price(g, p, c, gn, &pips, false))
+        reserve::holding(g, p, h, |g| crate::engine::mana::pay_price(g, p, c, &cost, false).map(Paid::ok))
     })?;
     if !paid {
         return Ok(false);
@@ -1163,14 +1163,14 @@ fn reanimate(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     let cd = CardId(((arg >> 16) & 0xffff) as u16);
     let src = PlayerId(((arg >> 32) & 0xff) as u8);
     let v = (arg >> 40) as f64 / 100.0;
-    let (gn, pips) = cost_of(g, p, c).parts();
-    if !g.player(p).hand.contains(&c) || !g.player(src).gy.contains(&cd) || !can_pay_price(g, p, c, gn, &pips, false) {
+    let cost = cost_of(g, p, c);
+    if !g.player(p).hand.contains(&c) || !g.player(src).gy.contains(&cd) || !can_pay_price(g, p, c, &cost, false) {
         return Ok(false);
     }
     if crate::ai::guards::kills_caster(g, p, c, |h| reanimate(h, p, arg)) {
         return Ok(false);
     }
-    if !pay_price(g, p, c, gn, &pips, false)? {
+    if !pay_price(g, p, c, &cost, false)?.ok() {
         return Ok(false);
     }
     if !g.hooks.is_empty() && crate::cardcode::gy_response(g, p, v, src)? {
@@ -1250,12 +1250,12 @@ fn primal_might(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 
 /// None: not cast. Some(None): cast and countered. Some(who): it resolves for who
 fn wildspeaker_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res<Option<Option<PlayerId>>> {
-    let (gn, pips) = cost_of(g, p, c).parts();
-    if !g.player(p).hand.contains(&c) || !can_pay_price(g, p, c, gn, &pips, false) {
+    let cost = cost_of(g, p, c);
+    if !g.player(p).hand.contains(&c) || !can_pay_price(g, p, c, &cost, false) {
         return Ok(None);
     }
     decks::remove_from_hand(g, p, c);
-    if !pay_price(g, p, c, gn, &pips, false)? {
+    if !pay_price(g, p, c, &cost, false)?.ok() {
         g.player_mut(p).hand.push(c); // unpaid: the card stays in hand
         return Ok(None);
     }

@@ -130,8 +130,8 @@ pub fn breach_candidates(g: &Game, p: PlayerId, need_mana: bool) -> Vec<(f64, Ca
             continue;
         }
         if need_mana {
-            let (cg, cp) = cost_of(g, p, c).parts();
-            if !can_pay_price(g, p, c, cg, &cp, false) {
+            let cost = cost_of(g, p, c);
+            if !can_pay_price(g, p, c, &cost, false) {
                 continue;
             }
         }

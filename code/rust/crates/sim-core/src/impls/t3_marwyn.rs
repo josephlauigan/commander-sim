@@ -28,10 +28,7 @@ use crate::ai::brain::{Situation, card_utility, do_cast_with};
 use crate::cards::{CardDb, Colors};
 use crate::engine::cast::{cast_card, castable};
 use crate::engine::cost::Cost;
-use crate::engine::mana::{
-    can_pay, can_pay_price, cost_of, cost_of_with, pay_price, total_mana,
-    total_mana_spell,
-};
+use crate::engine::mana::{can_pay, can_pay_price, cost_of, cost_of_with, pay_price, total_mana, total_mana_spell};
 use crate::engine::pool::Kind;
 use crate::engine::repl;
 use crate::engine::stack::ability_window;
@@ -329,7 +326,7 @@ pub(crate) fn top_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool
         if let Some(u) = card_utility(g, p, &s, top) {
             let cost = cost_of(g, p, top);
             g.pay_for = Some(top);
-            let ok = can_pay_price(g, p, top, cost.generic(), cost.pips(), false) && (!g.cast_checks() || castable(g, p, top, "lib"));
+            let ok = can_pay_price(g, p, top, &cost, false) && (!g.cast_checks() || castable(g, p, top, "lib"));
             g.pay_for = None;
             if ok {
                 out.push(plan(
@@ -488,13 +485,13 @@ pub fn ambush_response(g: &mut Game, d: PlayerId, p: PlayerId, atk: &[PermId]) -
     if incoming * 5 < life && mine.len() < 3 && incoming < life {
         return Ok(false);
     }
-    let (gn, pips) = cost_of(g, d, c).parts();
-    if !can_pay_price(g, d, c, gn, &pips, false) || !castable(g, d, c, "hand") {
+    let cost = cost_of(g, d, c);
+    if !can_pay_price(g, d, c, &cost, false) || !castable(g, d, c, "hand") {
         return Ok(false);
     }
     let ctx = Ctx { x: atk.len() as i32, ..Ctx::default() };
     let pay = |h: &mut Game| {
-        let paid = pay_price(h, d, c, gn, &pips, false)?;
+        let paid = pay_price(h, d, c, &cost, false)?.ok();
         if paid {
             crate::glog!(h, "  {} answers the attack with Galadhrim Ambush ({} attackers)", pname(h, d), atk.len());
         }
@@ -521,8 +518,8 @@ fn max_kicks(g: &mut Game, p: PlayerId, c: CardId) -> u32 {
     g.pay_for = Some(c);
     let mut k = 0;
     while k < 6 {
-        let (gn, pips) = kicked_cost(g, p, c, k + 1).parts();
-        if !can_pay_price(g, p, c, gn, &pips, false) {
+        let cost = kicked_cost(g, p, c, k + 1);
+        if !can_pay_price(g, p, c, &cost, false) {
             break;
         }
         k += 1;
@@ -555,8 +552,8 @@ fn kick_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(false);
     }
     let k = max_kicks(g, p, c);
-    let (gn, pips) = kicked_cost(g, p, c, k).parts();
-    let ok = can_pay_price(g, p, c, gn, &pips, false) && pay_price(g, p, c, gn, &pips, false)?;
+    let cost = kicked_cost(g, p, c, k);
+    let ok = can_pay_price(g, p, c, &cost, false) && pay_price(g, p, c, &cost, false)?.ok();
     if !ok {
         return Ok(false);
     }
@@ -685,8 +682,8 @@ fn mantle_plan(g: &Game, p: PlayerId) -> Option<(Vec<PermId>, Vec<CardId>, Takes
         return check::works(g, p, e).then(|| (vec![mantle, dork, e], vec![], takes));
     }
     let c = in_hand(g, p, EZURI)?;
-    let (gn, pips) = cost_of(g, p, c).parts();
-    let ok = can_pay_price(g, p, c, gn, &pips, false)
+    let cost = cost_of(g, p, c);
+    let ok = can_pay_price(g, p, c, &cost, false)
         && casts_in_a_row(g, p, &[(c, "hand")])
         && !stopped_once_out(g, p, EZURI, true);
     ok.then(|| (vec![mantle, dork], vec![c], takes))

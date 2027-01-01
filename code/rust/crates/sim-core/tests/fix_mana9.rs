@@ -579,7 +579,7 @@ fn restricted_mana_pays_what_its_text_names_and_nothing_else() {
             let (generic, pips) = if pips.starts_with('C') { (pips.len() as u32, "") } else { (0, pips) };
             let ai = sim_core::testkit::parts::can_pay_spell(&g, P, c, generic, pips, false);
             person(&mut g, P, "");
-            let by_hand = human_mana::can_tap_to_pay_for(&g, P, c, generic, pips);
+            let by_hand = sim_core::testkit::parts::can_tap_to_pay_for(&g, P, c, generic, pips);
             if (ai, by_hand) != (want, want) {
                 wrong.push(format!("{source} -> spell {spell}: AI {ai}, person {by_hand}, want {want}"));
             }
@@ -744,7 +744,7 @@ fn master_of_dark_rites_sacrifices_a_creature_for_vampire_cleric_and_demon_spell
         let pays = |g: &mut Game, c| {
             if by_hand {
                 person(g, P, "");
-                human_mana::can_tap_to_pay_for(g, P, c, 1, "BB")
+                sim_core::testkit::parts::can_tap_to_pay_for(g, P, c, 1, "BB")
             } else {
                 sim_core::testkit::parts::can_pay_spell(g, P, c, 1, "BB", false)
             }

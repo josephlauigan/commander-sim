@@ -76,7 +76,7 @@ fn x_can_be_paid_with_life_for_the_black_symbols() {
     human(&mut g, vec!["X = 4", "4 life"]);
     g.player_mut(P).mana.add(Kind::C, 4);
     let before = g.player(P).library.len();
-    assert!(sim_core::human::legal::phyrexian_ways(&g, P, c, 4, "BB").iter().any(|x| x.0 == 4));
+    assert!(parts::phyrexian_ways(&g, P, c, 4, "BB").iter().any(|x| x.0 == 4));
     let problem = sim_core::human::human::cast(&mut g, P, c, "hand").unwrap();
     assert!(problem.is_none(), "{problem:?}");
     assert_eq!(before - g.player(P).library.len(), 4, "X=4 is payable with four mana and four life");
@@ -378,7 +378,10 @@ fn painful_damage_is_safe_through_unlife_and_protection() {
             lands(&mut g, P, land, 1, false);
             g.player_mut(P).ident = sim_core::cards::Colors::from_letters("WUBRG");
             let c = card(&g, "Brainstorm");
-            assert!(sim_core::testkit::parts::can_pay_spell(&g, P, c, 0, "U", false), "{shelter}, {land}: the last damage does not lose");
+            assert!(
+                sim_core::testkit::parts::can_pay_spell(&g, P, c, 0, "U", false),
+                "{shelter}, {land}: the last damage does not lose"
+            );
             assert!(sim_core::testkit::parts::pay_spell(&mut g, P, c, 0, "U", false).unwrap());
             life::check_state(&mut g).unwrap();
             assert!(g.player(P).alive);
@@ -392,7 +395,10 @@ fn a_locked_life_total_does_not_allow_a_horizon_payment() {
     g.player_mut(P).life_locked = true;
     lands(&mut g, P, "Horizon Canopy", 1, false);
     let c = card(&g, "Swords to Plowshares");
-    assert!(!sim_core::testkit::parts::can_pay_spell(&g, P, c, 0, "W", false), "paying life is forbidden even when damage is prevented");
+    assert!(
+        !sim_core::testkit::parts::can_pay_spell(&g, P, c, 0, "W", false),
+        "paying life is forbidden even when damage is prevented"
+    );
 }
 
 #[test]

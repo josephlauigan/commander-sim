@@ -86,8 +86,8 @@ fn self_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
 
 /// the cast priority: first in the turn once it can be paid (the untap makes the lands pay for the rest of the turn)
 fn prio(g: &Game, p: PlayerId, c: CardId) -> i32 {
-    let (gn, pips) = cost_of(g, p, c).parts();
-    if can_pay_price(g, p, c, gn, &pips, false) { EXIGENT_PRIO } else { 0 }
+    let cost = cost_of(g, p, c);
+    if can_pay_price(g, p, c, &cost, false) { EXIGENT_PRIO } else { 0 }
 }
 
 // ================================================================== the grant
@@ -193,8 +193,8 @@ fn competes(g: &Game, p: PlayerId, c: CardId, at_eot: bool) -> bool {
         if x == c || d.land || (at_eot && !(d.instant || d.tag(Tag::Flash))) {
             return false;
         }
-        let (gn, pips) = cost_of(g, p, x).parts();
-        can_pay_price(g, p, x, gn, &pips, d.tag(Tag::Convoke))
+        let cost = cost_of(g, p, x);
+        can_pay_price(g, p, x, &cost, d.tag(Tag::Convoke))
             && (!g.cast_checks() || crate::engine::cast::castable(g, p, x, "hand"))
             && crate::ai::brain::card_utility(g, p, &s, x).is_some()
     })

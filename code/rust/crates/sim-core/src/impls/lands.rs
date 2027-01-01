@@ -1626,8 +1626,8 @@ fn overture_ok(g: &Game, p: PlayerId, c: CardId) -> bool {
         && !pl.impulse_long.iter().any(|x| x.0 == c)
         && g.db.id("Overture").is_some_and(|spell| {
             crate::engine::cast::castable(g, p, spell, "hand") && {
-                let (n, pips) = crate::engine::mana::cost_of(g, p, spell).parts();
-                crate::engine::mana::can_pay_price(g, p, spell, n, &pips, false)
+                let cost = crate::engine::mana::cost_of(g, p, spell);
+                crate::engine::mana::can_pay_price(g, p, spell, &cost, false)
             }
         })
         && g.opps(p).next().is_some()
@@ -1670,8 +1670,8 @@ fn overture_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         )
     };
     let spell = g.db.id("Overture").unwrap();
-    let (generic, pips) = crate::engine::mana::cost_of(g, p, spell).parts();
-    if !crate::engine::mana::pay_price(g, p, spell, generic, &pips, false)? {
+    let cost = crate::engine::mana::cost_of(g, p, spell);
+    if !crate::engine::mana::pay_price(g, p, spell, &cost, false)?.ok() {
         return Ok(false);
     }
     if let Some(i) = g.player(p).hand.iter().position(|&x| x == c) {

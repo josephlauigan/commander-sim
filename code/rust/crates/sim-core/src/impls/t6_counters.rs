@@ -679,8 +679,8 @@ fn dizzy_defend(
     if !g.player(d).hand.contains(&c) || !castable(g, d, c, "hand") {
         return Ok(());
     }
-    let (gn, pips) = cost_of(g, d, c).parts();
-    if !can_pay_price(g, d, c, gn, &pips, false) {
+    let cost = cost_of(g, d, c);
+    if !can_pay_price(g, d, c, &cost, false) {
         return Ok(());
     }
     let open: Vec<PermId> = atk
@@ -699,7 +699,7 @@ fn dizzy_defend(
     if !worth {
         return Ok(());
     }
-    if !pay_price(g, d, c, gn, &pips, false)? {
+    if !pay_price(g, d, c, &cost, false)?.ok() {
         return Ok(());
     }
     remove_card(&mut g.player_mut(d).hand, c);
@@ -816,9 +816,9 @@ pub(crate) fn pay_response(g: &mut Game, q: PlayerId, card: CardId, spell: CardI
     if !g.player(q).hand.contains(&card) || !castable(g, q, card, "hand") {
         return Ok(false);
     }
-    let (gn, pips) = cost_of(g, q, card).parts();
-    if can_pay_price(g, q, card, gn, &pips, false) {
-        if !pay_price(g, q, card, gn, &pips, false)? {
+    let cost = cost_of(g, q, card);
+    if can_pay_price(g, q, card, &cost, false) {
+        if !pay_price(g, q, card, &cost, false)?.ok() {
             return Ok(false);
         }
     } else if !(alt_ok && crate::engine::altcost::pay_alt(g, q, card, Some(spell))?.ok()) {
@@ -874,9 +874,9 @@ pub fn stack_response(g: &mut Game, q: PlayerId, id: u32) -> Res<bool> {
         && !land
         && would_redirect(g, q, id)
     {
-        let (gn, pips) = cost_of(g, q, mis).parts();
+        let cost = cost_of(g, q, mis);
         let affordable =
-            can_pay_price(g, q, mis, gn, &pips, false) || crate::engine::altcost::available(g, q, mis, Some(spell));
+            can_pay_price(g, q, mis, &cost, false) || crate::engine::altcost::available(g, q, mis, Some(spell));
         if affordable && pay_response(g, q, mis, spell, true)? {
             return misdirect(g, q, id);
         }
@@ -891,8 +891,8 @@ pub fn stack_response(g: &mut Game, q: PlayerId, id: u32) -> Res<bool> {
         return Ok(false);
     }
     if let Some(com) = com {
-        let (gn, pips) = cost_of(g, q, com).parts();
-        let mana = can_pay_price(g, q, com, gn, &pips, false);
+        let cost = cost_of(g, q, com);
+        let mana = can_pay_price(g, q, com, &cost, false);
         if (mana || it.imp >= 6.0 || value >= 4.0 || aimed_at_us) && pay_response(g, q, com, spell, true)? {
             return commandeer(g, q, id);
         }
@@ -963,11 +963,11 @@ pub fn louisoix_fodder(g: &Game, q: PlayerId, ctr: CardId, imp: f64) -> Option<P
             x.on_bf && !x.phased && x.cd.is_some() && g.is_creature(m) && super::mine::is_legendary(g, m)
         })
         .collect();
-    let (gn, pips) = crate::engine::stack::sacrifice_cost(g, q, ctr);
+    let cost = crate::engine::stack::sacrifice_cost(g, q, ctr);
     let payable = |m: PermId| {
         let mut without = g.clone();
         without.perm_mut(m).tapped = true;
-        can_pay_price(&without, q, ctr, gn, &pips, false)
+        can_pay_price(&without, q, ctr, &cost, false)
     };
     let cheap: Vec<PermId> = legends.into_iter().filter(|&m| sac_worth(g, m) < imp && payable(m)).collect();
     min_by(&cheap, |m| sac_worth(g, m))
@@ -990,9 +990,9 @@ pub fn louisoix_answer(g: &mut Game, q: PlayerId, item: u32) -> Res<bool> {
     if g.humans.get(q).is_some() || !castable(g, q, c, "hand") {
         return Ok(false);
     }
-    let (gn, pips) = crate::engine::stack::sacrifice_cost(g, q, c);
-    let (tn, tp) = crate::engine::cast::price_with(g, q, c, 2, "").parts(); // or pay {2} more: in the one total
-    let sac = if can_pay_price(g, q, c, tn, &tp, false) {
+    let beside_legend = crate::engine::stack::sacrifice_cost(g, q, c);
+    let cost = crate::engine::cast::price_with(g, q, c, 2, ""); // or pay {2} more: in the one total
+    let sac = if can_pay_price(g, q, c, &cost, false) {
         None
     } else {
         match louisoix_fodder(g, q, c, crate::engine::stack::value_seen_by(g, q, &it)) {
@@ -1002,7 +1002,7 @@ pub fn louisoix_answer(g: &mut Game, q: PlayerId, item: u32) -> Res<bool> {
     };
     // mana abilities first, then the sacrifice (CR 601.2g, h): the legend may be what pays the {U}
     if let Some(m) = sac {
-        if !pay_price(g, q, c, gn, &pips, false)? {
+        if !pay_price(g, q, c, &beside_legend, false)?.ok() {
             return Ok(false);
         }
         crate::glog!(g, "    {} sacrifices {} to Louisoix's Sacrifice", pname(g, q), g.perm(m).name);
@@ -1010,7 +1010,7 @@ pub fn louisoix_answer(g: &mut Game, q: PlayerId, item: u32) -> Res<bool> {
         let spent = crate::engine::cast::take_mana_record(g, q);
         die(g, m, "sac")?;
         crate::engine::cast::put_mana_record(g, spent);
-    } else if !pay_price(g, q, c, tn, &tp, false)? {
+    } else if !pay_price(g, q, c, &cost, false)?.ok() {
         return Ok(false);
     }
     remove_card(&mut g.player_mut(q).hand, c);

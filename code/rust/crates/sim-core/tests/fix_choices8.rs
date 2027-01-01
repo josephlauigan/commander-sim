@@ -4,6 +4,7 @@
 use sim_core::ai::brain;
 use sim_core::control::{Answer, Request};
 use sim_core::engine::cast;
+use sim_core::engine::cost::Cost;
 use sim_core::engine::mana;
 use sim_core::engine::pool::Kind;
 use sim_core::engine::reserve::{self, Later};
@@ -169,7 +170,7 @@ fn every_part_is_paid_with_spells_among_them() {
             }
             let c = hand(&mut g, P, &[name])[0];
             let part = match k {
-                1 => Later::Cost { card: Some(c), generic: d.below(3) as u32, pips: "G".into(), convoke: true },
+                1 => Later::Spell { card: c, cost: Cost::stated(d.below(3) as u32, "G"), convoke: true },
                 _ => Later::spell(c, &mana::cost_of(&g, P, c)),
             };
             kinds[k] = true;
@@ -233,7 +234,7 @@ fn a_convoke_part_keeps_its_creatures() {
             ready_perm(&mut g, P, "Llanowar Elves");
         }
         let chord = hand(&mut g, P, &["Chord of Calling"])[0];
-        let spell = Later::Cost { card: Some(chord), generic: 0, pips: "GGG".into(), convoke: true };
+        let spell = Later::Spell { card: chord, cost: Cost::stated(0, "GGG"), convoke: true };
         let order = [Later::ability(0, "G"), spell];
         let can = reserve::payable(&g, P, &order);
         assert_eq!(can, n == 3, "{n} Elves");
@@ -523,13 +524,31 @@ fn casts_nested_three_deep_keep_their_own_record_of_mana_spent() {
     let drawn = |g: &Game| g.player(P).hand.len();
 
     cast::clear_mana_record(&mut g);
-    let first = sim_core::engine::stack::cast_begin(&mut g, P, outer, sim_core::sym::intern("hand"), Ctx::default(), 1.0, vec![]).unwrap();
+    let first = sim_core::engine::stack::cast_begin(
+        &mut g,
+        P,
+        outer,
+        sim_core::sym::intern("hand"),
+        Ctx::default(),
+        1.0,
+        vec![],
+    )
+    .unwrap();
     let record = cast::take_mana_record(&mut g, P);
     assert_eq!(record, (0, false));
 
     g.mana_spent = 2;
     g.mana_colored = true;
-    let second = sim_core::engine::stack::cast_begin(&mut g, P, middle, sim_core::sym::intern("hand"), Ctx::default(), 1.0, vec![]).unwrap();
+    let second = sim_core::engine::stack::cast_begin(
+        &mut g,
+        P,
+        middle,
+        sim_core::sym::intern("hand"),
+        Ctx::default(),
+        1.0,
+        vec![],
+    )
+    .unwrap();
     assert!(sim_core::engine::stack::cast_finish(&mut g, P, second).unwrap().is_some());
 
     // inside it: a cascade (a trigger) casts a flash creature free
@@ -604,7 +623,7 @@ fn a_symbol_paid_with_life_still_counts_towards_the_minimum() {
             let by_life = mana::cost_of(&g, P, c).with_pips(String::new());
             let floor = match (trinisphere, needs.is_empty()) {
                 (false, _) => 0,
-                (true, true) => 3, // Mental Misstep
+                (true, true) => 3,  // Mental Misstep
                 (true, false) => 2, // Dark Ritual's {B}, K'rrik's
             };
             assert_eq!((by_life.generic(), by_life.pips()), (floor, ""), "{name}, Trinisphere {trinisphere}");

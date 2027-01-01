@@ -261,8 +261,8 @@ pub fn nde_line_possible(g: &Game, p: PlayerId, tp_arriving: bool) -> bool {
     }
     match tp_in_hand(g, p) {
         Some(c) => {
-            let (gn, pips) = cost_of(g, p, c).parts();
-            if silenced(g, p) || !castable(g, p, c, "hand") || !can_pay_price(g, p, c, gn, &pips, false) {
+            let cost = cost_of(g, p, c);
+            if silenced(g, p) || !castable(g, p, c, "hand") || !can_pay_price(g, p, c, &cost, false) {
                 return false;
             }
         }

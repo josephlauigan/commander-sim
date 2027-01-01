@@ -721,7 +721,7 @@ fn sweep(names: &[&str], seed: u64, n: usize, rules: bool, auras: bool, quiet: b
                         let paid = ok
                             && match cd {
                                 None => hm::pay_from_pool(&mut h, P0, gen_, pips),
-                                Some(x) => hm::pay_card_from_pool(&mut h, P0, x, gen_, pips),
+                                Some(x) => sim_core::testkit::parts::pay_card_from_pool(&mut h, P0, x, gen_, pips),
                             }
                             .is_none();
                         if !paid || h.player(P0).life <= 0 {
@@ -1227,7 +1227,7 @@ fn a_madness_cast_does_not_tap_for_mana_it_cannot_spend() {
     let c = hand(&mut g, P0, &["Ichor Slick"])[0];
     token(&mut g, P1, 2);
     seat(&mut g, P0, vec![pick(0), pick(0), pick(0)]);
-    assert!(!sim_core::human::gix::madness_cast(&mut g, P0, c, 3, "B").unwrap(), "artifact-only mana can't pay it");
+    assert!(!sim_core::testkit::parts::madness_cast(&mut g, P0, c, 3, "B").unwrap(), "artifact-only mana can't pay it");
     assert_eq!((untapped(&g), pool_total(&g, P0)), (2, 0), "a cast that can't be paid taps nothing");
 }
 
@@ -1318,8 +1318,8 @@ fn held_mana_of_any_colour_waits_for_the_pip_that_needs_it() {
     g.player_mut(P0).mana.add_key(Key { restr: Restr::CreatureSpell, kind: Kind::Any, keep: Keep::Step }, 1);
     g.player_mut(P0).pool.add('W', 1);
     let bird = card(&g, "Birds of Paradise");
-    assert_eq!(hm::card_cost_problem(&g, P0, bird, 0, "UW"), None);
-    assert_eq!(hm::card_cost_problem(&g, P0, bird, 0, "WU"), None, "the same cost");
+    assert_eq!(sim_core::testkit::parts::card_cost_problem(&g, P0, bird, 0, "UW"), None);
+    assert_eq!(sim_core::testkit::parts::card_cost_problem(&g, P0, bird, 0, "WU"), None, "the same cost");
 }
 
 // ------------------------------------------------------------------ open: other sources whose mana costs mana

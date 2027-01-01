@@ -413,7 +413,7 @@ fn forge_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> Res
         if let Some(u) = crate::ai::brain::card_utility(g, p, &s, top) {
             let cost = cost_of(g, p, top);
             g.pay_for = Some(top);
-            let ok = can_pay_price(g, p, top, cost.generic(), cost.pips(), false)
+            let ok = can_pay_price(g, p, top, &cost, false)
                 && (!g.cast_checks() || crate::engine::cast::castable(g, p, top, "lib"));
             g.pay_for = None;
             if ok {

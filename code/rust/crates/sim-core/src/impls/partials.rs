@@ -5,11 +5,10 @@ use super::common;
 use crate::cardcode;
 use crate::cards::{CardDb, Colors, Types};
 use crate::engine::cast::{cast_card, castable, casts_this_turn};
+use crate::engine::cost::Paid;
 use crate::engine::hooks::fire_trigger;
 use crate::engine::life::{check_state, gain, lose_life};
-use crate::engine::mana::{
-    Source, Unit, can_pay, can_pay_price, can_pay_spell, cost_of, pay, pay_price, total_mana,
-};
+use crate::engine::mana::{Source, Unit, can_pay, can_pay_price, can_pay_spell, cost_of, pay, pay_price, total_mana};
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
 use crate::engine::stack::cast_window;
@@ -165,13 +164,13 @@ fn pname(g: &Game, p: PlayerId) -> Sym {
 
 /// the card's own cost, paid (Python's `pay(g, p, *cost_of(p, c))`)
 fn pay_cost(g: &mut Game, p: PlayerId, c: CardId) -> Res<bool> {
-    let (gn, pips) = cost_of(g, p, c).parts();
-    pay_price(g, p, c, gn, &pips, false)
+    let price = cost_of(g, p, c);
+    pay_price(g, p, c, &price, false).map(Paid::ok)
 }
 
 fn can_pay_cost(g: &Game, p: PlayerId, c: CardId) -> bool {
-    let (gn, pips) = cost_of(g, p, c).parts();
-    can_pay_price(g, p, c, gn, &pips, false)
+    let total_cost = cost_of(g, p, c);
+    can_pay_price(g, p, c, &total_cost, false)
 }
 
 // ======================================================== Brutal Hordechief: you choose how they block
@@ -1312,7 +1311,7 @@ fn eyes_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     }
     // an Aura spell: its target is chosen as it is cast
     let Some(host) = common::own_host(g, p, &common::AURA, None) else { return Ok(false) };
-    if !crate::engine::mana::pay_alternative(g, p, c, 0, "W", 0)? {
+    if !crate::engine::mana::pay_alternative(g, p, c, 0, "W", 0)?.ok() {
         return Ok(false);
     }
     exile_fodder(g, p, c, 2);
@@ -2339,14 +2338,13 @@ fn gix_go(g: &mut Game, src: PermId, p: PlayerId, _arg: i64) -> Res<bool> {
         } else {
             let ctx = Ctx { owner: Some(q), ..Ctx::default() };
             // a land that cannot be played, and a spell that is not cast, stay exiled
-            let cast =
-                !is_land
-                    && !crate::engine::cast::ai_wastes_free_cast(g, p, c)
-                    && crate::engine::cast::cast_held(g, p, c, "lib", "exile", ctx, |h| {
-                        // (a cost increase is still paid, CR 601.2f, 118.9d)
-                        Ok(crate::engine::cast::pay_free_resolving(h, p, c, "exile")?.ok())
-                    })?
-                    .was_cast();
+            let cast = !is_land
+                && !crate::engine::cast::ai_wastes_free_cast(g, p, c)
+                && crate::engine::cast::cast_held(g, p, c, "lib", "exile", ctx, |h| {
+                    // (a cost increase is still paid, CR 601.2f, 118.9d)
+                    Ok(crate::engine::cast::pay_free_resolving(h, p, c, "exile")?.ok())
+                })?
+                .was_cast();
             if !cast {
                 g.player_mut(q).exile.push(c);
             }
@@ -2472,7 +2470,10 @@ fn golgari_ench(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
 
 /// partials._cast_mode: Golgari Charm cast for this mode
 fn cast_mode(g: &mut Game, p: PlayerId, c: CardId, mode: Sym) -> Res<bool> {
-    if !g.player(p).hand.contains(&c) || !castable(g, p, c, "hand") || !crate::engine::mana::can_pay_cast(g, p, c, 0, "BG") {
+    if !g.player(p).hand.contains(&c)
+        || !castable(g, p, c, "hand")
+        || !crate::engine::mana::can_pay_cast(g, p, c, 0, "BG")
+    {
         return Ok(false);
     }
     let pay = |h: &mut Game| Ok(crate::engine::mana::pay_cast(h, p, c, 0, "BG")?.ok());
@@ -3235,8 +3236,8 @@ pub fn t6_refill(g: &Game, p: PlayerId, c: CardId) -> bool {
         .iter()
         .filter(|&&x| x != c && !g.db.get(x).land)
         .filter(|&&x| {
-            let (xg, xp) = cost_of(g, p, x).parts();
-            can_pay_price(g, p, x, xg, &xp, false)
+            let cost = cost_of(g, p, x);
+            can_pay_price(g, p, x, &cost, false)
         })
         .count();
     let cost = cost_of(g, p, c);

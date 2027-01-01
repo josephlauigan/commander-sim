@@ -1057,8 +1057,7 @@ pub fn grants_flash(g: &Game, p: PlayerId, c: CardId) -> bool {
 pub fn castable(g: &Game, p: PlayerId, c: CardId, zone: &str) -> bool {
     cast_allowed(g, p, c, zone)
         && (crate::human::is_human(g, p)
-            || (g.hooks.is_empty() || !ai_cast_countered(g, p, c))
-                && !crate::impls::doomsday::into_an_agent(g, p, c))
+            || (g.hooks.is_empty() || !ai_cast_countered(g, p, c)) && !crate::impls::doomsday::into_an_agent(g, p, c))
 }
 
 /// `castable` without the AI's counter estimate: only what forbids the cast (the locks, split second, Silence and the
@@ -1191,7 +1190,7 @@ fn ai_cast_countered(g: &Game, p: PlayerId, c: CardId) -> bool {
         return false;
     }
     let cost = crate::engine::mana::cost_of(g, p, c);
-    let payable = |g: &Game, cost: &Cost| crate::engine::mana::can_pay_price(g, p, c, cost.generic(), cost.pips(), false);
+    let payable = |g: &Game, cost: &Cost| crate::engine::mana::can_pay_price(g, p, c, &cost, false);
     if let Some(a) = crate::engine::altcost::slot(g, c)
         && !payable(g, &cost)
     {
@@ -1584,9 +1583,16 @@ pub fn on_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
     for src in sources(g, p, Tag::Eris) {
         if second && trigger_window(g, p, Some(src), "a 4/4 Dragon", None)? {
             let n = 1 + if instant_or_sorcery { sources(g, p, Tag::Veyran).len() as u32 } else { 0 };
-            for x in make_tokens(g, p, Tokens { fly: true,
+            for x in make_tokens(
+                g,
+                p,
+                Tokens {
+                    fly: true,
                     color: Some(crate::cards::Colors::from_letters("R")),
-                    types: vec!["dragon", "elemental"], ..Tokens::new(n, 4) },)? {
+                    types: vec!["dragon", "elemental"],
+                    ..Tokens::new(n, 4)
+                },
+            )? {
                 g.perm_mut(x).data.set(DataKey::Prowess, Val::Bool(true)); // Eris: a 4/4 flying Dragon with prowess
             }
         }
@@ -2791,7 +2797,7 @@ pub fn flashback_grant(g: &mut Game, p: PlayerId) -> Res {
                 && {
                     // the card's mana cost as the base of the pipeline (601.2f: taxes, Emet-Selch's reduction)
                     let w = crate::engine::mana::alternative_payment(g, p, x, d.generic, &d.pips);
-                    crate::engine::mana::can_pay_spell_with_life(g, p, x, w.generic, &w.pips, false, w.life)
+                    crate::engine::mana::can_pay_spell_with_life(g, p, x, &w.cost, false, w.life)
                 }
         })
         .collect();
@@ -2805,7 +2811,7 @@ pub fn flashback_grant(g: &mut Game, p: PlayerId) -> Res {
     let (gn, pips) = (d.generic, d.pips.to_string());
     let mut ctx = Ctx::default();
     let paid = |h: &mut Game| {
-        if !crate::engine::mana::pay_alternative(h, p, x, gn, &pips, 0)? {
+        if !crate::engine::mana::pay_alternative(h, p, x, gn, &pips, 0)?.ok() {
             return Ok(false);
         }
         cast_card(h, p, x, "gy", Ctx::default())
@@ -2816,7 +2822,7 @@ pub fn flashback_grant(g: &mut Game, p: PlayerId) -> Res {
     {
         return Ok(());
     }
-    if !crate::engine::mana::pay_alternative(g, p, x, gn, &pips, 0)? {
+    if !crate::engine::mana::pay_alternative(g, p, x, gn, &pips, 0)?.ok() {
         return Ok(());
     }
     cast_card(g, p, x, "gy", ctx)?;

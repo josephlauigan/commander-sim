@@ -3,6 +3,7 @@
 
 use sim_core::ai::{act, brain};
 use sim_core::control::{Answer, Request};
+use sim_core::engine::cost::Cost;
 use sim_core::engine::mana;
 use sim_core::engine::reserve::{self, Later};
 use sim_core::engine::zones;
@@ -324,7 +325,11 @@ fn white_tokens_convoke_white_mana() {
 // ------------------------------------------------------------------ the payment search
 fn cost(g: &Game, spell: &str, generic: u32, pips: &str) -> Later {
     let card = (!spell.is_empty()).then(|| card(g, spell));
-    Later::Cost { card, generic, pips: pips.into(), convoke: spell == "Chord of Calling" }
+    let convoke = spell == "Chord of Calling";
+    match card {
+        Some(card) => Later::Spell { card, cost: Cost::stated(generic, pips), convoke },
+        None => Later::Cost { card: None, generic, pips: pips.into(), convoke },
+    }
 }
 
 fn put(g: &mut Game, name: &str) {

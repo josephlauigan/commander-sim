@@ -165,7 +165,7 @@ pub fn unsummon_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>
     if g.active == Some(p) {
         // our own turn, after combat: a stalled crown is moved on
         let cost = cost_of(g, p, c);
-        if post != Some(true) || !can_pay_price(g, p, c, cost.generic(), cost.pips(), false) {
+        if post != Some(true) || !can_pay_price(g, p, c, &cost, false) {
             return Ok(vec![]);
         }
         let Some(_) = own_turn_recrown(g, p, cost.total()) else { return Ok(vec![]) };
@@ -183,7 +183,7 @@ pub fn unsummon_options(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>
     let v = recrown_value(g, p);
     let cost = cost_of(g, p, c);
     // the mana for Unsummon and then Garland (4) must be there on our turn: untapped lands now are for Unsummon only
-    if v < 2.5 || !can_pay_price(g, p, c, cost.generic(), cost.pips(), false) || g.perm(m).token {
+    if v < 2.5 || !can_pay_price(g, p, c, &cost, false) || g.perm(m).token {
         return Ok(vec![]);
     }
     Ok(vec![Opt {

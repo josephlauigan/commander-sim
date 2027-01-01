@@ -497,7 +497,7 @@ fn rows() -> Vec<Row> {
             "Ichor Slick",
             Call(
                 |g, c| {
-                    sim_core::human::gix::madness_cast(g, P, c, 0, "B")?;
+                    sim_core::testkit::parts::madness_cast(g, P, c, 0, "B")?;
                     Ok(())
                 },
                 true,

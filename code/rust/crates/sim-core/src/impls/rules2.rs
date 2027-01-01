@@ -16,8 +16,7 @@ use crate::engine::cost::Cost;
 use crate::engine::hooks::fire_trigger;
 use crate::engine::life::{gain, lose_life};
 use crate::engine::mana::{
-    Source, Unit, can_pay, can_pay_price, can_pay_spell, cost_of, pay, pay_price, total_mana,
-    total_mana_spell,
+    Source, Unit, can_pay, can_pay_price, can_pay_spell, cost_of, pay, pay_price, total_mana, total_mana_spell,
 };
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
@@ -341,8 +340,8 @@ pub fn hullbreaker_counter(g: &mut Game, q: PlayerId, c: CardId) -> Res<bool> {
         .copied()
         .filter(|&x| {
             let d = g.db.get(x);
-            let (gn, pips) = cost_of(g, q, x).parts();
-            d.instant && !d.tag(Tag::Ctr) && can_pay_price(g, q, x, gn, &pips, false) && castable(g, q, x, "hand")
+            let cost = cost_of(g, q, x);
+            d.instant && !d.tag(Tag::Ctr) && can_pay_price(g, q, x, &cost, false) && castable(g, q, x, "hand")
         })
         .collect();
     while let Some(x) = first_min(&inst, |x| (g.db.get(x).cmc, card_worth(g, q, x, false))) {
@@ -484,7 +483,7 @@ fn woe_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if !g.player(p).gy.contains(&c) || !can_pay_spell(g, p, c, &cost, false) {
         return Ok(false);
     }
-    if !crate::engine::mana::pay_alternative(g, p, c, 3, "BB", 0)? {
+    if !crate::engine::mana::pay_alternative(g, p, c, 3, "BB", 0)?.ok() {
         return Ok(false);
     }
     exile_fodder(g, p, c, 4);
@@ -684,15 +683,15 @@ fn cleave_flash(g: &mut Game, c: CardId, p: PlayerId, atk: &[PermId], _d: Player
     if !g.player(p).hand.contains(&c) || !castable(g, p, c, "hand") {
         return Ok(());
     }
-    let (gn, pips) = cost_of(g, p, c).parts();
-    if !can_pay_price(g, p, c, gn, &pips, false) {
+    let cost = cost_of(g, p, c);
+    if !can_pay_price(g, p, c, &cost, false) {
         return Ok(());
     }
     if atk.len() < 2 && atk.iter().map(|&m| epow(g, m)).ssum() < 5 {
         return Ok(());
     }
     // paid while the card is still in hand: its price may depend on that (Tamiyo's emblem)
-    if !pay_price(g, p, c, gn, &pips, false)? {
+    if !pay_price(g, p, c, &cost, false)?.ok() {
         return Ok(());
     }
     remove_card(&mut g.player_mut(p).hand, c);
@@ -726,8 +725,8 @@ fn emperor_flash(
     if !g.player(d).hand.contains(&c) || !castable(g, d, c, "hand") {
         return Ok(());
     }
-    let (gn, pips) = cost_of(g, d, c).parts();
-    if !can_pay_price(g, d, c, gn, &pips, false) {
+    let cost = cost_of(g, d, c);
+    if !can_pay_price(g, d, c, &cost, false) {
         return Ok(());
     }
     let tapped: Vec<PermId> = atk.iter().copied().filter(|&a| on(g, p, a) && g.perm(a).tapped).collect();
@@ -735,7 +734,7 @@ fn emperor_flash(
     if pval(g, t) < 4.0 {
         return Ok(());
     }
-    if !pay_price(g, d, c, gn, &pips, false)? {
+    if !pay_price(g, d, c, &cost, false)?.ok() {
         return Ok(());
     }
     remove_card(&mut g.player_mut(d).hand, c);
@@ -788,8 +787,8 @@ fn solitude_evoke(g: &mut Game, c: CardId, p: PlayerId, post: Option<bool>) -> R
         let label = "evoke Solitude: exile a white card from your hand".to_string();
         return Ok(vec![plan(0.0, label, solitude_pick_go, c.0 as i64)]);
     }
-    let (gn, pips) = cost_of(g, p, c).parts();
-    if can_pay_price(g, p, c, gn, &pips, false) && post.is_some() {
+    let price = cost_of(g, p, c);
+    if can_pay_price(g, p, c, &price, false) && post.is_some() {
         return Ok(vec![]);
     }
     let whites = !white_cards(g, p, c).is_empty()
@@ -1107,8 +1106,8 @@ pub fn freyalise_plus(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
 /// `max_x` at the printed {G}{G} bounds X' from above: with X' the alternative cost never costs less than the printed one
 fn harmonize_x(g: &Game, p: PlayerId, c: CardId) -> Option<i32> {
     let ok = |x: i32| {
-        let (gn, pips) = harmonize_cost(g, p, c, x).parts();
-        can_pay_price(g, p, c, gn, &pips, false)
+        let price = harmonize_cost(g, p, c, x);
+        can_pay_price(g, p, c, &price, false)
     };
     (0..=crate::ai::brain::max_x(g, p, c, 1, false)).rev().find(|&x| ok(x))
 }
@@ -1161,8 +1160,8 @@ fn harmonize_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
     if let Some(m) = tapper {
         g.perm_mut(m).tapped = true;
     }
-    let (gn, pips) = harmonize_cost(g, p, c, paid_x).parts();
-    if !pay_price(g, p, c, gn, &pips, false)? {
+    let cost = harmonize_cost(g, p, c, paid_x);
+    if !pay_price(g, p, c, &cost, false)?.ok() {
         if let Some(m) = tapper {
             g.perm_mut(m).tapped = false;
         }

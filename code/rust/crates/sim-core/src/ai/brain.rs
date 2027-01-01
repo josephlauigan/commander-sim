@@ -21,8 +21,8 @@ use crate::engine::combat::double_strike;
 use crate::engine::cost::Cost;
 use crate::engine::life::lose_life;
 use crate::engine::mana::{
-    can_pay, can_pay_price, can_pay_spell, cost_of, cost_of_x, mana_units, pay_spell, phyrexian_life, seq_cost, total_mana,
-    total_mana_spell,
+    can_pay, can_pay_price, can_pay_spell, cost_of, cost_of_x, mana_units, pay_spell, phyrexian_life, seq_cost,
+    total_mana, total_mana_spell,
 };
 use crate::engine::removal::legal_targets;
 use crate::engine::reserve::{self, Held};
@@ -218,8 +218,8 @@ fn instant_removal(g: &Game, c: CardId) -> bool {
 
 /// p can pay what casting c costs now (`cost_of`: taxes such as Thorn of Amethyst included), not only its printed cost
 fn can_pay_now(g: &Game, p: PlayerId, c: CardId) -> bool {
-    let (cg, cp) = cost_of(g, p, c).parts();
-    can_pay_price(g, p, c, cg, &cp, false)
+    let price = cost_of(g, p, c);
+    can_pay_price(g, p, c, &price, false)
 }
 
 /// --- engine-followups: an opponent of p with half or more of a catalogued combo's pieces on the table (public
@@ -892,7 +892,7 @@ fn do_cast_held(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx0: C
         symbol_life = phyrexian_life(g, p, c, gx_cost.pips());
         if !can_pay_for(g, p, c, &gx_cost, cv)
             || crate::engine::cast::ai_wastes_cast_for(g, p, c, gx_cost.generic(), gx_cost.pips(), x_mana)
-            || !crate::engine::mana::pay_spell_with_life(g, p, c, gx_cost.generic(), gx_cost.pips(), cv, symbol_life)?
+            || !crate::engine::mana::pay_spell_with_life(g, p, c, &gx_cost, cv, symbol_life)?.ok()
         {
             return Ok(false);
         }
@@ -956,8 +956,8 @@ fn do_cast_held(g: &mut Game, p: PlayerId, c: CardId, zone: Option<Sym>, ctx0: C
         }
         let life = symbol_life.saturating_add(besides(&gy_way));
         if !can_pay_for(g, p, c, &cost, cv)
-            || !crate::engine::mana::can_pay_spell_with_life(g, p, c, cost.generic(), cost.pips(), cv, life)
-            || !crate::engine::mana::pay_spell_with_life(g, p, c, cost.generic(), cost.pips(), cv, life)?
+            || !crate::engine::mana::can_pay_spell_with_life(g, p, c, &cost, cv, life)
+            || !crate::engine::mana::pay_spell_with_life(g, p, c, &cost, cv, life)?.ok()
         {
             return Ok(false);
         }
@@ -1103,7 +1103,7 @@ pub fn removal_options(g: &Game, p: PlayerId, s: &Situation) -> Vec<Opt> {
         let alt = !free && zone == "hand" && altcost::use_alt(g, p, c, None, &cost);
         // Wear // Tear: each way has its own cost, so what is payable depends on the target
         let split = &*d.name == split::WEAR_TEAR;
-        if !split && !free && !alt && !can_pay_price(g, p, c, cost.generic(), cost.pips(), t.has(Tag::Convoke)) {
+        if !split && !free && !alt && !can_pay_price(g, p, c, &cost, t.has(Tag::Convoke)) {
             continue;
         }
         if t.has(Tag::Needart3) && crate::engine::values::artifact_count(g, p) < 3 {
@@ -1175,7 +1175,7 @@ pub fn removal_options(g: &Game, p: PlayerId, s: &Situation) -> Vec<Opt> {
             && rk.starts_with("dmg")
             && {
                 let kicked = rem_cost(g, p, c, k as u32);
-                can_pay_price(g, p, c, kicked.generic(), kicked.pips(), false)
+                can_pay_price(g, p, c, &kicked, false)
             }
         {
             let kd = format!("dmg{}", rk[3..].parse::<i32>().unwrap_or(0) + 2); // Burst Lightning kicked: 4 damage
@@ -1246,7 +1246,7 @@ pub fn attack_response(g: &mut Game, d: PlayerId, p: PlayerId, atk: &[PermId]) -
         let x = g.db.get(c);
         let cost = rem_cost(g, d, c, 0);
         let alt = altcost::use_alt(g, d, c, None, &cost);
-        if !alt && !can_pay_price(g, d, c, cost.generic(), cost.pips(), x.tag(Tag::Convoke)) {
+        if !alt && !can_pay_price(g, d, c, &cost, x.tag(Tag::Convoke)) {
             continue;
         }
         if x.tag(Tag::Needsac) || x.tag(Tag::Pactpay) {
@@ -1310,8 +1310,8 @@ pub fn max_x_upto(g: &Game, p: PlayerId, c: CardId, per: u32, cv: bool, cap: i32
     let margin = if crate::human::is_human(g, p) { 0 } else { 64 };
     let top = (total * per as i64 + margin).min((i32::MAX / per) as i64) as i32;
     let payable = |x: i32| {
-        let (gn, pips) = cost_of_x(g, p, c, per * x).parts();
-        can_pay_price(g, p, c, gn, &pips, cv)
+        let cost = cost_of_x(g, p, c, per * x);
+        can_pay_price(g, p, c, &cost, cv)
     };
     let (mut lo, mut hi) = (0, top.min(cap.max(0))); // lo is payable or 0; the answer is in lo..=hi
     while lo < hi {
@@ -1341,8 +1341,8 @@ fn x_total(x: i32, per: u32) -> Option<i32> {
 /// can p pay `cost_of_x` of the spell at X = x (`per` as in `max_x`); false for an X too large to price
 pub fn can_pay_x(g: &Game, p: PlayerId, c: CardId, x: i32, per: u32, cv: bool) -> bool {
     let Some(xt) = x_total(x, per) else { return false };
-    let (gn, pips) = cost_of_x(g, p, c, xt).parts();
-    can_pay_price(g, p, c, gn, &pips, cv)
+    let total_cost = cost_of_x(g, p, c, xt);
+    can_pay_price(g, p, c, &total_cost, cv)
 }
 
 /// pay `cost_of_x` of the spell at X = x (`per` as in `max_x`) in one payment, and charge the life its unpaid Phyrexian and
@@ -1353,27 +1353,25 @@ pub fn pay_x(g: &mut Game, p: PlayerId, c: CardId, x: i32, per: u32, cv: bool) -
     let life = if crate::human::is_human(g, p) {
         // a person's price keeps every symbol, and they choose the life (Garth One-Eye's Terror under K'rrik)
         use crate::human::{legal, mana};
-        let mut gn = cost.generic();
-        let (_, mut pips) = legal::quoted(g, p, c, |g| cost_of_x(g, p, c, xt).parts());
-        legal::unwritten_symbols(g, p, c, &mut pips);
-        let ways = legal::payment_ways(g, p, c, gn, &pips, 0);
+        let full = legal::unwritten(g, p, c, cost);
+        let mut ways = legal::payment_ways(g, p, c, &full, 0);
         if ways.is_empty() {
             return Ok(false);
         }
-        let phy = legal::life_symbols(g, p, c, &pips);
+        let phy = legal::life_symbols(g, p, c, full.pips());
         let name = g.db.get(c).name.to_string();
-        let Some(k) = mana::ask_way(g, p, &name, &phy, &pips, &ways)? else { return Ok(false) };
-        gn = crate::engine::mana::symbol_generic(g, p, c, gn, &pips, &ways[k].1);
-        pips = ways[k].1.clone();
-        if !crate::engine::mana::pay_spell_with_life(g, p, c, gn, &pips, cv, 0)? {
+        let listed: Vec<(i32, &str)> = ways.iter().map(|w| (w.life, w.cost.pips())).collect();
+        let Some(k) = mana::ask_way(g, p, &name, &phy, full.pips(), &listed)? else { return Ok(false) };
+        let way = ways.swap_remove(k);
+        if !crate::engine::mana::pay_spell_with_life(g, p, c, &way.cost, cv, 0)?.ok() {
             return Ok(false);
         }
-        ways[k].0
+        way.life
     } else {
         let life = phyrexian_life(g, p, c, cost.pips());
-        if !crate::engine::mana::can_pay_spell_with_life(g, p, c, cost.generic(), cost.pips(), cv, life)
+        if !crate::engine::mana::can_pay_spell_with_life(g, p, c, &cost, cv, life)
             || crate::engine::cast::ai_wastes_cast_for(g, p, c, cost.generic(), cost.pips(), xt.max(0) as u32)
-            || !crate::engine::mana::pay_spell_with_life(g, p, c, cost.generic(), cost.pips(), cv, life)?
+            || !crate::engine::mana::pay_spell_with_life(g, p, c, &cost, cv, life)?.ok()
         {
             return Ok(false);
         }
@@ -1388,14 +1386,14 @@ pub fn pay_x(g: &mut Game, p: PlayerId, c: CardId, x: i32, per: u32, cv: bool) -
 /// can_pay with spell c being paid for (Karn's mana is not for nonartifact spells: `Game::pay_for`)
 fn can_pay_for(g: &mut Game, p: PlayerId, c: CardId, cost: &Cost, cv: bool) -> bool {
     let prev = g.pay_for.replace(c);
-    let ok = crate::engine::mana::can_pay_price(g, p, c, cost.generic(), cost.pips(), cv);
+    let ok = crate::engine::mana::can_pay_price(g, p, c, cost, cv);
     g.pay_for = prev;
     ok
 }
 
 /// the mana and the symbol life of a quoted price (`mana::pay_price`)
 fn pay_for(g: &mut Game, p: PlayerId, c: CardId, cost: &Cost, cv: bool) -> Res<bool> {
-    crate::engine::mana::pay_price(g, p, c, cost.generic(), cost.pips(), cv)
+    crate::engine::mana::pay_price(g, p, c, cost, cv).map(crate::engine::cost::Paid::ok)
 }
 
 /// How far below the best value on the table a nonland permanent, and a nonbasic land, may be and still be drawn.
@@ -1590,9 +1588,8 @@ pub fn wipe_options(g: &Game, p: PlayerId, s: &Situation, eot: bool) -> Vec<Opt>
             continue; // flashback and overload are both alternative costs: a marked card is not overloaded (CR 118.9a)
         }
         let cost = decks::wipe_cost(g, p, c);
-        let (cg, cp) = (cost.generic(), cost.pips().to_string());
         let alt = zone == "hand" && altcost::use_alt(g, p, c, None, &cost); // Sunscour: two white cards instead of {5}{W}{W}
-        if (!alt && !can_pay_price(g, p, c, cg, &cp, false))
+        if (!alt && !can_pay_price(g, p, c, &cost, false))
             || (g.cast_checks() && !castable(g, p, c, cast_zone_of(g, p, c, zone)))
         {
             continue;
@@ -1725,8 +1722,8 @@ pub fn extra_options(g: &mut Game, p: PlayerId, s: &Situation, post: bool, sorce
         if !g.db.get(c).tag(Tag::Flute) {
             continue;
         }
-        let (cg, cp) = cost_of(g, p, c).parts();
-        if !can_pay_price(g, p, c, cg, &cp, false) {
+        let cost = cost_of(g, p, c);
+        if !can_pay_price(g, p, c, &cost, false) {
             continue;
         }
         if let Some((name, score)) = decks::flute_pick(g, p)
@@ -1748,8 +1745,8 @@ pub fn extra_options(g: &mut Game, p: PlayerId, s: &Situation, post: bool, sorce
             continue;
         }
         // the printed cost, or the card's mana cost when Snapcaster Mage made that cheaper; every tax and reduction in it
-        let Some((cg, cp)) = crate::engine::gycast::flashback_price(g, p, c).map(|c| c.parts()) else { continue };
-        if !can_pay_price(g, p, c, cg, &cp, false) {
+        let Some(cost) = crate::engine::gycast::flashback_price(g, p, c) else { continue };
+        if !can_pay_price(g, p, c, &cost, false) {
             continue;
         }
         let mut u = card_utility(g, p, s, c);
@@ -1802,7 +1799,7 @@ pub fn extra_options(g: &mut Game, p: PlayerId, s: &Situation, post: bool, sorce
             Some(k)
                 if {
                     let cost = crate::engine::cast::price_with(g, p, c, k as u32, "");
-                    can_pay_price(g, p, c, cost.generic(), cost.pips(), false)
+                    can_pay_price(g, p, c, &cost, false)
                 } =>
             {
                 k as u32
@@ -1977,8 +1974,8 @@ fn gyp_generic(g: &mut Game, p: PlayerId, s: &Situation, c: CardId) -> Res<Optio
         return Ok(None);
     }
     let Some(u) = card_utility(g, p, s, c) else { return Ok(None) };
-    let (cg, cp) = cost_of(g, p, c).parts();
-    if !can_pay_price(g, p, c, cg, &cp, false) {
+    let cost = cost_of(g, p, c);
+    if !can_pay_price(g, p, c, &cost, false) {
         return Ok(None);
     }
     Ok(Some(Opt {
@@ -2089,7 +2086,7 @@ pub fn main_options(g: &mut Game, p: PlayerId, post: bool) -> Res<Vec<Opt>> {
         let Some(mut u) = card_utility(g, p, &s, c) else { continue };
         let cost = cost_of(g, p, c);
         g.pay_for = Some(c);
-        let ok = can_pay_price(g, p, c, cost.generic(), cost.pips(), d.tag(Tag::Convoke));
+        let ok = can_pay_price(g, p, c, &cost, d.tag(Tag::Convoke));
         g.pay_for = None;
         if !ok {
             continue;
@@ -2146,8 +2143,8 @@ pub fn main_options(g: &mut Game, p: PlayerId, post: bool) -> Res<Vec<Opt>> {
                 continue;
             }
             let Some(u) = card_utility(g, p, &s, c) else { continue };
-            let (cg, cp) = cost_of(g, p, c).parts();
-            if !can_pay_price(g, p, c, cg, &cp, false) {
+            let cost = cost_of(g, p, c);
+            if !can_pay_price(g, p, c, &cost, false) {
                 continue;
             }
             opts.push(Opt {
@@ -2576,10 +2573,10 @@ fn hold_back_attackers(g: &mut Game, p: PlayerId, opts: &mut [Opt]) -> Res<()> {
                 | Action::Wipe { card, .. }
                 | Action::Face { card, .. },
             ) => {
-                let (cg, cp) = cost_of(g, p, *card).parts();
+                let cost = cost_of(g, p, *card);
                 g.pay_for = Some(*card);
                 let us = mana_units(g, p, false);
-                plays.extend(pay_with(g, i, &us, cg, &cp));
+                plays.extend(pay_with(g, i, &us, cost.generic(), cost.pips())); // (a plan, not a payment)
                 g.pay_for = None;
                 continue;
             }
@@ -2791,7 +2788,7 @@ fn stop_diag(g: &mut Game, p: PlayerId, opts: &[Opt], post: bool) {
         }
         let cost = cost_of(g, p, c);
         g.pay_for = Some(c);
-        let ok = can_pay_price(g, p, c, cost.generic(), cost.pips(), d.tag(Tag::Convoke));
+        let ok = can_pay_price(g, p, c, &cost, d.tag(Tag::Convoke));
         g.pay_for = None;
         if !ok {
             continue;
@@ -3222,8 +3219,8 @@ pub fn end_of_turn_window(g: &mut Game, p: PlayerId) -> Res {
                 continue;
             }
             let cv = t.has(Tag::Convoke);
-            let (cg, cp) = cost_of(g, p, c).parts();
-            if !can_pay_price(g, p, c, cg, &cp, cv) || (g.cast_checks() && !castable(g, p, c, "hand")) {
+            let cost = cost_of(g, p, c);
+            if !can_pay_price(g, p, c, &cost, cv) || (g.cast_checks() && !castable(g, p, c, "hand")) {
                 continue;
             }
             const EOT: [Tag; 8] =
@@ -3382,8 +3379,8 @@ fn gandalf_wipe_response(g: &mut Game, d: PlayerId, p: PlayerId, atk: &[PermId])
         if !x.sorcery {
             continue; // instants already have their own paths
         }
-        let (cg, cp) = decks::wipe_cost(g, d, c).parts();
-        if !can_pay_price(g, d, c, cg, &cp, false) {
+        let cost = decks::wipe_cost(g, d, c);
+        if !can_pay_price(g, d, c, &cost, false) {
             continue;
         }
         let (ol, ml, victim) = decks::wipe_eval(g, d, kind);

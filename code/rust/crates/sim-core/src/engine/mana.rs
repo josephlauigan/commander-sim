@@ -5085,45 +5085,37 @@ pub(crate) fn can_pay_leaving(
 
 /// Affordability for a spell, including sources restricted to casting it and the colours its mana hooks give for it.
 pub fn can_pay_spell(g: &Game, p: PlayerId, c: CardId, cost: &Cost, convoke: bool) -> bool {
-    can_pay_spell_with_life(g, p, c, cost.generic(), cost.pips(), convoke, 0)
+    can_pay_spell_with_life(g, p, c, cost, convoke, 0)
 }
 
-pub fn can_pay_spell_with_life(
-    g: &Game,
-    p: PlayerId,
-    c: CardId,
-    generic: u32,
-    pips: &str,
-    convoke: bool,
-    life: i32,
-) -> bool {
+pub fn can_pay_spell_with_life(g: &Game, p: PlayerId, c: CardId, cost: &Cost, convoke: bool, life: i32) -> bool {
     if !can_pay_life(g, p, life) {
         return false;
     }
     if crate::human::is_human(g, p) {
         if g.reach == Some(p) {
-            return crate::human::mana::could_pay_card(g, p, c, generic, pips);
+            return crate::human::mana::could_pay_card(g, p, c, cost);
         }
-        return crate::human::mana::card_cost_problem(g, p, c, generic, pips).is_none();
+        return crate::human::mana::card_cost_problem(g, p, c, cost).is_none();
     }
     if forbidden_where_held(g, p, c) {
         return false; // as `pay_spell`, so that a check and its payment agree
     }
     if crate::engine::cast::extra_held_from_mana(g, c) {
         let _life = reserve_life(life);
-        let cost = Cost::new(generic, pips.to_string());
-        return crate::engine::reserve::leaving_extra(&mut g.clone(), p, c, &cost, convoke).unwrap_or(None).is_some();
+        return crate::engine::reserve::leaving_extra(&mut g.clone(), p, c, cost, convoke).unwrap_or(None).is_some();
     }
     let _peek = peek(c);
     let _life = reserve_life(life);
-    payable(g, &units(g, p, convoke, false, Some(c)), generic, pips)
+    payable(g, &units(g, p, convoke, false, Some(c)), cost.generic(), cost.pips())
 }
 
 /// The AI exerts Arena of Glory for a creature spell's haste: its attack choice would send the creature this turn and
 /// the plain payment taps Arena anyway (the exert then costs only the next untap), or the haste wins. The {R} comes from
 /// another source and Arena's {R}{R} floats, marked, for the spell
 #[allow(clippy::too_many_arguments)]
-fn exert_for_haste(g: &mut Game, p: PlayerId, c: CardId, generic: u32, pips: &str, convoke: bool, life: i32) -> Res {
+fn exert_for_haste(g: &mut Game, p: PlayerId, c: CardId, cost: &Cost, convoke: bool, life: i32) -> Res {
+    let (generic, pips) = (cost.generic(), cost.pips());
     let d = g.db.get(c);
     if !d.creature || d.has_kw("haste") || g.active != Some(p) || g.step != Step::Main1 {
         return Ok(());
@@ -5144,7 +5136,7 @@ fn exert_for_haste(g: &mut Game, p: PlayerId, c: CardId, generic: u32, pips: &st
         return Ok(());
     }
     let (sent, lethal) = hasty_attack(g, p, c)?;
-    let wins = lethal || crate::impls::combos::combo_needs_haste(g, p, c, generic, pips);
+    let wins = lethal || crate::impls::combos::combo_needs_haste(g, p, c, cost);
     if !wins && !(sent && used[i] > 0) {
         return Ok(());
     }
@@ -5200,7 +5192,7 @@ fn hasty_attack(g: &Game, p: PlayerId, c: CardId) -> Res<(bool, bool)> {
 /// `can_pay_spell` of the mana alone, whatever else the cost takes (`reserve::hold_for` asks that itself)
 pub(crate) fn can_pay_spell_bare(g: &Game, p: PlayerId, c: CardId, cost: &Cost, convoke: bool) -> bool {
     if crate::human::is_human(g, p) {
-        return crate::human::mana::card_cost_problem(g, p, c, cost.generic(), cost.pips()).is_none();
+        return crate::human::mana::card_cost_problem(g, p, c, cost).is_none();
     }
     if forbidden_where_held(g, p, c) {
         return false;
@@ -5239,35 +5231,24 @@ fn forbidden_where_held(g: &Game, p: PlayerId, c: CardId) -> bool {
 
 /// Pay a spell's cost, restoring both payment contexts even if payment is interrupted.
 pub fn pay_spell(g: &mut Game, p: PlayerId, c: CardId, cost: &Cost, convoke: bool) -> Res<Paid> {
-    Ok(Paid(pay_spell_with_life(g, p, c, cost.generic(), cost.pips(), convoke, 0)?))
+    pay_spell_with_life(g, p, c, cost, convoke, 0)
 }
 
-pub fn pay_spell_with_life(
-    g: &mut Game,
-    p: PlayerId,
-    c: CardId,
-    generic: u32,
-    pips: &str,
-    convoke: bool,
-    life: i32,
-) -> Res<bool> {
+/// `pay_spell` with `life` the caller charges after the mana set aside (no source's pain takes it)
+pub fn pay_spell_with_life(g: &mut Game, p: PlayerId, c: CardId, cost: &Cost, convoke: bool, life: i32) -> Res<Paid> {
     if forbidden_where_held(g, p, c) || !can_pay_life(g, p, life) {
-        return Ok(false);
+        return Ok(Paid(false));
     }
     // the mana leaves what the spell's additional cost takes (the only creature is not the Scion spent for mana)
     if crate::engine::cast::extra_held_from_mana(g, c) && !crate::human::is_human(g, p) {
-        let cost = Cost::new(generic, pips.to_string());
         let held = {
             let _life = reserve_life(life);
-            crate::engine::reserve::leaving_extra(g, p, c, &cost, convoke)?
+            crate::engine::reserve::leaving_extra(g, p, c, cost, convoke)?
         };
-        let Some(held) = held else { return Ok(false) };
-        let paid = crate::engine::reserve::holding(g, p, held, |g| {
-            Ok(Paid(pay_spell_mana(g, p, c, generic, pips, convoke, life)?))
-        })?;
-        return Ok(paid.ok());
+        let Some(held) = held else { return Ok(Paid(false)) };
+        return crate::engine::reserve::holding(g, p, held, |g| pay_spell_mana(g, p, c, cost, convoke, life));
     }
-    pay_spell_mana(g, p, c, generic, pips, convoke, life)
+    pay_spell_mana(g, p, c, cost, convoke, life)
 }
 
 /// `pay_spell` without the hold for the spell's additional cost
@@ -5275,32 +5256,24 @@ pub(crate) fn pay_spell_bare(g: &mut Game, p: PlayerId, c: CardId, cost: &Cost, 
     if forbidden_where_held(g, p, c) {
         return Ok(Paid(false));
     }
-    Ok(Paid(pay_spell_mana(g, p, c, cost.generic(), cost.pips(), convoke, 0)?))
+    pay_spell_mana(g, p, c, cost, convoke, 0)
 }
 
-fn pay_spell_mana(
-    g: &mut Game,
-    p: PlayerId,
-    c: CardId,
-    generic: u32,
-    pips: &str,
-    convoke: bool,
-    life: i32,
-) -> Res<bool> {
+fn pay_spell_mana(g: &mut Game, p: PlayerId, c: CardId, cost: &Cost, convoke: bool, life: i32) -> Res<Paid> {
     if !can_pay_life(g, p, life) {
-        return Ok(false);
+        return Ok(Paid(false));
     }
     // (haste an earlier, abandoned cast of this card paid for is gone)
     g.haste_cast.take_if(|x| x.0 == c);
     if !crate::human::is_human(g, p) {
-        exert_for_haste(g, p, c, generic, pips, convoke, life)?;
+        exert_for_haste(g, p, c, cost, convoke, life)?;
     }
     let prev = g.pay_for.replace(c);
     let spending = g.player_mut(p).pool.spending.replace(crate::human::mana::Spending::Card(c));
-    let result = pay_mana(g, p, generic, pips, convoke, life);
+    let result = pay_mana(g, p, cost.generic(), cost.pips(), convoke, life);
     g.player_mut(p).pool.spending = spending;
     g.pay_for = prev;
-    result
+    result.map(Paid)
 }
 
 /// Can p pay for casting c by a cost card code names (a flash line, a blitz, an evoke or an adventure, a protector's
@@ -5308,14 +5281,14 @@ fn pay_spell_mana(
 pub fn can_pay_cast(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> bool {
     let cost = named_cost(g, p, c, generic, pips);
     let life = named_life(g, p, c, pips, &cost);
-    can_pay_spell_with_life(g, p, c, cost.generic(), cost.pips(), false, life)
+    can_pay_spell_with_life(g, p, c, &cost, false, life)
 }
 
 /// pay it (`can_pay_cast`); false (nothing paid) if p can't
 pub fn pay_cast(g: &mut Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> Res<Paid> {
     let cost = named_cost(g, p, c, generic, pips);
     let life = named_life(g, p, c, pips, &cost);
-    if !pay_spell_with_life(g, p, c, cost.generic(), cost.pips(), false, life)? {
+    if !pay_spell_with_life(g, p, c, &cost, false, life)?.ok() {
         return Ok(Paid(false));
     }
     if life > 0 {
@@ -5348,29 +5321,29 @@ pub fn named_cost(g: &Game, p: PlayerId, c: CardId, generic: u32, named: &str) -
 
 /// the life p would lose paying `generic` + `pips` for card c (by the payment `pay_spell` would make), None if it can't
 /// be paid: what a choice between ways to spend (converge) costs
-pub(crate) fn spell_life(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str) -> Option<i32> {
+pub(crate) fn spell_life(g: &Game, p: PlayerId, c: CardId, cost: &Cost) -> Option<i32> {
     let _peek = peek(c);
-    plan_priced(g, &units(g, p, false, false, Some(c)), generic, pips, false).map(|plan| plan.price.loss)
+    plan_priced(g, &units(g, p, false, false, Some(c)), cost.generic(), cost.pips(), false).map(|plan| plan.price.loss)
 }
 
 /// The life a price the pipeline quoted from c's own mana cost (`cost_of`, `cost_of_x`, `price_with`, `counter_cost`)
 /// leaves unpaid in mana: the symbols it dropped for 2 life each (Phyrexian, K'rrik, Defiler). A person's quote keeps
 /// every symbol, and they choose the life in their own menu.
-pub fn price_life(g: &Game, p: PlayerId, c: CardId, pips: &str) -> i32 {
-    if crate::human::is_human(g, p) { 0 } else { phyrexian_life(g, p, c, pips) }
+pub fn price_life(g: &Game, p: PlayerId, c: CardId, cost: &Cost) -> i32 {
+    if crate::human::is_human(g, p) { 0 } else { phyrexian_life(g, p, c, cost.pips()) }
 }
 
 /// Can p pay such a price, mana and life together?
-pub fn can_pay_price(g: &Game, p: PlayerId, c: CardId, generic: u32, pips: &str, convoke: bool) -> bool {
-    can_pay_spell_with_life(g, p, c, generic, pips, convoke, price_life(g, p, c, pips))
+pub fn can_pay_price(g: &Game, p: PlayerId, c: CardId, cost: &Cost, convoke: bool) -> bool {
+    can_pay_spell_with_life(g, p, c, cost, convoke, price_life(g, p, c, cost))
 }
 
 /// Pay such a price: the mana, then the life. False, nothing paid, if either can't be paid. Every executor that pays a
 /// quoted price goes through here (or reserves the life with `pay_spell_with_life` and charges it itself).
-pub fn pay_price(g: &mut Game, p: PlayerId, c: CardId, generic: u32, pips: &str, convoke: bool) -> Res<bool> {
-    let life = price_life(g, p, c, pips);
-    if !pay_spell_with_life(g, p, c, generic, pips, convoke, life)? {
-        return Ok(false);
+pub fn pay_price(g: &mut Game, p: PlayerId, c: CardId, cost: &Cost, convoke: bool) -> Res<Paid> {
+    let life = price_life(g, p, c, cost);
+    if !pay_spell_with_life(g, p, c, cost, convoke, life)?.ok() {
+        return Ok(Paid(false));
     }
     if life > 0 {
         // (what hears the life loss may pay mana of its own: this spell's record is kept)
@@ -5378,8 +5351,9 @@ pub fn pay_price(g: &mut Game, p: PlayerId, c: CardId, generic: u32, pips: &str,
         lose_life(g, p, life, Some(p), "life", None)?;
         crate::engine::cast::put_mana_record(g, spent);
     }
-    Ok(true)
+    Ok(Paid(true))
 }
+
 /// Mana usable for this spell, for X and other cast-affordability estimates.
 pub fn total_mana_spell(g: &Game, p: PlayerId, c: CardId, convoke: bool) -> u32 {
     let _peek = peek(c);
@@ -6426,8 +6400,8 @@ pub fn phyrexian_life_with(g: &Game, p: PlayerId, c: CardId, base: &str, paid: &
 /// are counted rather than expanded into exponentially many identical subsets.
 #[derive(Clone, Debug)]
 pub struct SymbolPayment {
-    pub generic: u32,
-    pub pips: String,
+    /// the mana: the total with the symbols paid with life left out
+    pub cost: Cost,
     pub life: i32,
 }
 
@@ -6449,39 +6423,29 @@ pub fn symbol_choices(pips: &str, phy: &str) -> Vec<(i32, String)> {
     ways
 }
 
-/// Apply the minimum to the chosen mana cost; K'rrik's black symbols are paid later (601.2h).
-/// `generic` may already include the minimum for the full quote: retaining it gives the same total.
-pub fn symbol_generic(g: &Game, p: PlayerId, c: CardId, generic: u32, full: &str, left: &str) -> u32 {
-    if full == left {
-        return generic;
-    } // the fixed quote already includes the minimum and payment methods such as delve
+/// `cost` once `left` is what mana pays of its symbols and life the rest: the minimum applies to the chosen mana, and
+/// K'rrik's black symbols are paid later (601.2h), so they still count toward it. A minimum already in `cost` for the
+/// full quote stays: it gives the same total.
+pub fn symbol_cost(g: &Game, p: PlayerId, c: CardId, cost: &Cost, left: &str) -> Cost {
+    if cost.pips() == left {
+        return cost.clone(); // the fixed quote already includes the minimum and payment methods such as delve
+    }
     let floor = if g.hooks.is_empty() { 0 } else { hooks::max_min_cost(g, p, c) };
     let black = if crate::impls::krrik::out(g, p) {
-        full.matches('B').count().saturating_sub(left.matches('B').count())
+        cost.pips().matches('B').count().saturating_sub(left.matches('B').count())
     } else {
         0
     };
-    generic.max(to_u32(floor as i64 - left.chars().count() as i64 - black as i64))
+    cost.chosen(to_u32(floor as i64 - left.chars().count() as i64 - black as i64), left.to_string())
 }
 
 /// All choices, before testing mana availability. Every life cost is checked as one sum.
-pub fn symbol_payments(
-    g: &Game,
-    p: PlayerId,
-    c: CardId,
-    generic: u32,
-    full: &str,
-    phy: &str,
-    besides: i32,
-) -> Vec<SymbolPayment> {
-    symbol_choices(full, phy)
+pub fn symbol_payments(g: &Game, p: PlayerId, c: CardId, cost: &Cost, phy: &str, besides: i32) -> Vec<SymbolPayment> {
+    symbol_choices(cost.pips(), phy)
         .into_iter()
-        .filter_map(|(life, pips)| {
-            can_pay_life(g, p, life.saturating_add(besides)).then(|| SymbolPayment {
-                generic: symbol_generic(g, p, c, generic, full, &pips),
-                pips,
-                life,
-            })
+        .filter_map(|(life, left)| {
+            can_pay_life(g, p, life.saturating_add(besides))
+                .then(|| SymbolPayment { cost: symbol_cost(g, p, c, cost, &left), life })
         })
         .collect()
 }
@@ -6553,7 +6517,7 @@ pub fn pay_phyrexian(g: &mut Game, p: PlayerId, gn: u32, pips: &str, phy: &str, 
 /// Can p pay `gn` generic and `pips` with `phy` symbols paid with colour or 2 life (`pay_phyrexian` would pay)?
 pub fn can_pay_phyrexian(g: &Game, p: PlayerId, gn: u32, pips: &str, phy: &str) -> bool {
     if crate::human::is_human(g, p) {
-        return !crate::human::mana::phyrexian_ways_cost(g, p, gn, pips, phy, None).is_empty();
+        return !crate::human::mana::phyrexian_ways_cost(g, p, gn, pips, phy).is_empty();
     }
     let mut left = pips.to_string();
     phyrexian_split(g, p, gn, &mut left, phy, |gn, pips| can_pay(g, p, gn, pips, false));
@@ -6574,7 +6538,7 @@ pub fn cost_of(g: &Game, p: PlayerId, c: CardId) -> Cost {
             Some(None) if !x_free(g, p, c) => {
                 let cost = cost_of_x(g, p, c, 0);
                 // (a marker that the card can't be cast, not an addition a reduction could take some of)
-                return Cost::new(cost.generic().saturating_add(99), cost.pips().to_string());
+                return cost.no_slack().plus(99, "");
             }
             _ => {}
         }
@@ -6690,34 +6654,37 @@ pub fn cost_of_alt_by_life(g: &Game, p: PlayerId, c: CardId, generic: u32, pips:
     cost_of_pipeline(g, p, c, 0, "", Some((generic as i64, pips)), true, fixed, Some(true))
 }
 
-/// An alternative cost's complete price, including its actual life substitutions.
+/// An alternative cost's complete price, including its actual life substitutions. `generic` and `base` are the cost as
+/// card code names it (a bare number, as for `can_pay_cast`).
 pub fn alternative_payment(g: &Game, p: PlayerId, c: CardId, generic: u32, base: &str) -> SymbolPayment {
-    let (generic, pips) = cost_of_alt(g, p, c, generic, base).parts();
-    let life = if crate::human::is_human(g, p) { 0 } else { phyrexian_life_with(g, p, c, base, &pips) };
-    SymbolPayment { generic, pips, life }
+    let cost = cost_of_alt(g, p, c, generic, base);
+    let life = if crate::human::is_human(g, p) { 0 } else { phyrexian_life_with(g, p, c, base, cost.pips()) };
+    SymbolPayment { cost, life }
 }
 
 /// Pay a chosen alternative cost. `besides` is other life the caller reserves and pays separately.
-pub fn pay_alternative(g: &mut Game, p: PlayerId, c: CardId, generic: u32, base: &str, besides: i32) -> Res<bool> {
+pub fn pay_alternative(g: &mut Game, p: PlayerId, c: CardId, generic: u32, base: &str, besides: i32) -> Res<Paid> {
     let mut w = alternative_payment(g, p, c, generic, base);
     if crate::human::is_human(g, p) {
-        let ways = crate::human::legal::payment_ways(g, p, c, w.generic, &w.pips, besides);
+        let mut ways = crate::human::legal::payment_ways(g, p, c, &w.cost, besides);
         if ways.is_empty() {
-            return Ok(false);
+            return Ok(Paid(false));
         }
-        let phy = crate::human::legal::life_symbols(g, p, c, &w.pips);
+        let phy = crate::human::legal::life_symbols(g, p, c, w.cost.pips());
         let name = g.db.get(c).name.to_string();
-        let Some(k) = crate::human::mana::ask_way(g, p, &name, &phy, &w.pips, &ways)? else { return Ok(false) };
-        w.generic = symbol_generic(g, p, c, w.generic, &w.pips, &ways[k].1);
-        (w.life, w.pips) = ways[k].clone();
+        let listed: Vec<(i32, &str)> = ways.iter().map(|w| (w.life, w.cost.pips())).collect();
+        let Some(k) = crate::human::mana::ask_way(g, p, &name, &phy, w.cost.pips(), &listed)? else {
+            return Ok(Paid(false));
+        };
+        w = ways.swap_remove(k);
     }
-    if !pay_spell_with_life(g, p, c, w.generic, &w.pips, false, w.life.saturating_add(besides))? {
-        return Ok(false);
+    if !pay_spell_with_life(g, p, c, &w.cost, false, w.life.saturating_add(besides))?.ok() {
+        return Ok(Paid(false));
     }
     if w.life > 0 {
         lose_life(g, p, w.life, Some(p), "life", Some(false))?;
     }
-    Ok(true)
+    Ok(Paid(true))
 }
 
 /// what a spell cast without paying its mana cost still costs p (rule 118.9c, 601.2f): the {0} base with every increase and
@@ -6856,7 +6823,7 @@ fn cost_of_pipeline(
     gn = gn.max(floor as i64 - full.chars().count() as i64);
     let phy = crate::impls::krrik::life_pips_for(g, p, c, &full);
     if !crate::human::is_human(g, p) && !phy.is_empty() {
-        let mut ways = symbol_payments(g, p, c, to_u32(gn), &full, &phy, 0);
+        let mut ways = symbol_payments(g, p, c, &Cost::new(to_u32(gn), full.clone()), &phy, 0);
         let defiler = crate::impls::blue_cards::defiler_discount(g, p, c);
         let probe = &*d.name == "Gitaxian Probe";
         // the {U} a Defiler removed: a {U} of the cost left out beyond its printed {U/P} symbols
@@ -6866,30 +6833,29 @@ fn cost_of_pipeline(
         };
         ways.retain(|w| {
             let black = if crate::impls::krrik::out(g, p) {
-                full.matches('B').count().saturating_sub(w.pips.matches('B').count())
+                full.matches('B').count().saturating_sub(w.cost.pips().matches('B').count())
             } else {
                 0
             };
             (black == 0 || pl.life - w.life >= crate::impls::krrik::LIFE_FLOOR)
-                && (by_defiler(&w.pips) == 0 || defiler)
+                && (by_defiler(w.cost.pips()) == 0 || defiler)
                 // the Probe has no floor (it is a card for 2 life); it never takes the last life
                 && (w.life == 0 || (probe && pl.life > w.life) || pl.life - w.life + 2 > PHYREXIAN_LIFE_FLOOR)
         });
-        ways.sort_by_key(|w| (std::cmp::Reverse(by_defiler(&w.pips)), w.life));
-        let payable =
-            |w: &&SymbolPayment| can_pay_spell_with_life(g, p, c, w.generic, &w.pips, d.tag(Tag::Convoke), w.life);
+        ways.sort_by_key(|w| (std::cmp::Reverse(by_defiler(w.cost.pips())), w.life));
+        let payable = |w: &&SymbolPayment| can_pay_spell_with_life(g, p, c, &w.cost, d.tag(Tag::Convoke), w.life);
         // between ways that can both be paid: the mana, but for Gitaxian Probe only when three mana is up (else the AI
         // keeps its blue mana). A caller that has already chosen says which (`cost_of_choosing`, `cost_of_alt_by_life`)
         let by_life = by_life.unwrap_or_else(|| {
             probe
                 && !ways.iter().any(|w| {
-                    w.life == 0 && payable(&w) && total_mana_spell(g, p, c, false) >= w.generic.saturating_add(3)
+                    w.life == 0 && payable(&w) && total_mana_spell(g, p, c, false) >= w.cost.generic().saturating_add(3)
                 })
         });
         let found = if by_life { ways.iter().rev().find(payable) } else { ways.iter().find(payable) };
         if let Some(w) = found.or_else(|| if defiler { ways.first() } else { ways.last() }) {
-            gn = w.generic as i64;
-            pips = w.pips.clone();
+            gn = w.cost.generic() as i64;
+            pips = w.cost.pips().to_string();
         }
     }
     // the symbols paid with life that still count toward the minimum: only the {B} K'rrik lets life pay (he substitutes
@@ -7193,11 +7159,11 @@ pub fn can_pay_with_rituals(g: &Game, p: PlayerId, generic: u32, pips: &str, ski
 
 /// the lands the automatic payment for card c would tap now
 pub fn lands_a_cast_taps(g: &mut Game, p: PlayerId, c: CardId) -> Vec<PermId> {
-    let (gn, pips) = cost_of(g, p, c).parts();
+    let cost = cost_of(g, p, c);
     let was = g.pay_for.replace(c);
     let u = mana_units(g, p, false);
     g.pay_for = was;
-    plan_pay(g, &u, gn, &pips).map_or_else(Vec::new, |(used, _)| lands_used(&u, &used))
+    plan_pay(g, &u, cost.generic(), cost.pips()).map_or_else(Vec::new, |(used, _)| lands_used(&u, &used))
 }
 
 fn lands_used(u: &[Unit], used: &[u32]) -> Vec<PermId> {
