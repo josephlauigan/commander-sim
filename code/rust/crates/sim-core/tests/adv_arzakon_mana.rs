@@ -83,7 +83,6 @@ fn payment_does_not_reduce_the_ai_to_zero_life() {
 }
 
 #[test]
-#[ignore = "named limit (JD 2026-11-26): the payment planner checks life per land, not the combined cost of several life-cost lands (two Confluences at 2 life)"]
 fn ai_checks_combined_life_cost_of_two_confluences() {
     let mut g = game();
     lands(&mut g, P0, "Mana Confluence", 2, false);

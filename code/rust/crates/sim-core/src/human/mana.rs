@@ -1686,7 +1686,6 @@ fn pay_cost_inner(
         return Ok(None);
     }
     crate::glog!(g, "    {} pays {} for {}", name, cost_text(generic, pips), what);
-    crate::glog!(g, "    {} pays {} for {}", name, cost_text(generic, pips), what);
     if life > 0 {
         crate::engine::life::lose_life(g, p, life, Some(p), "life", Some(false))?;
     }

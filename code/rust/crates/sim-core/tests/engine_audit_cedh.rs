@@ -98,7 +98,6 @@ fn paradise_mantle_needs_an_equipped_creature() {
 }
 
 #[test]
-#[ignore = "engine audit: mox amber only makes colours of legendary creatures in play, open"]
 fn mox_amber_only_makes_colours_of_legendary_creatures_in_play() {
     // Oracle: colours among legendary creatures and planeswalkers controlled; engine/mana.rs:419.
     let mut g = game();
@@ -333,7 +332,6 @@ fn ai_final_fortune_recognises_a_non_godo_lethal_extra_turn() {
 }
 
 #[test]
-#[ignore = "engine audit: ai infernal plunge can sacrifice rograkh for a winning spell, open"]
 fn ai_infernal_plunge_can_sacrifice_rograkh_for_a_winning_spell() {
     let mut g = game_for("rograkh-silas-turbo-breach");
     let r = perm(&mut g, P, "Rograkh, Son of Rohgahh");
@@ -681,7 +679,6 @@ fn dryad_arbor_has_its_green_colour_indicator() {
 }
 
 #[test]
-#[ignore = "engine audit: badgermole cub earthbends a land on entry, open"]
 fn badgermole_cub_earthbends_a_land_on_entry() {
     let mut g = game();
     let land = lands(&mut g, P, "Forest", 1, false)[0];
@@ -1181,7 +1178,6 @@ fn medium_kinnan_bonus_applies_to_vitality_granted_mana() {
 }
 
 #[test]
-#[ignore = "engine audit: medium talon gates filter requires an input mana, open"]
 fn medium_talon_gates_filter_requires_an_input_mana() {
     let mut g = game();
     lands(&mut g, P, "Talon Gates of Madara", 1, false);

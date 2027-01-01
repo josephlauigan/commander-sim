@@ -128,7 +128,6 @@ fn sacrificed_animated_land_still_counts_as_a_creature() {
 }
 
 #[test]
-#[ignore = "finding: wipe loses granted undying"]
 fn commander_undying_survives_a_simultaneous_wipe_with_mikaeus() {
     let mut g = table(&["emet_selch_retired", "yshtola", "sauron"]);
     perm(&mut g, P0, MIK); // first in entry order, so this attacks the wipe's LKI handling
@@ -164,7 +163,6 @@ fn human_can_choose_command_zone_instead_of_undying() {
 }
 
 #[test]
-#[ignore = "finding: undying overwrites doubled counter"]
 fn undying_return_preserves_counter_replacement_effects() {
     let mut g = table(&["emet_selch_retired", "yshtola", "sauron"]);
     perm(&mut g, P0, MIK);
@@ -176,7 +174,6 @@ fn undying_return_preserves_counter_replacement_effects() {
 }
 
 #[test]
-#[ignore = "finding: undying bypasses counter prohibition"]
 fn undying_return_respects_solemnity() {
     let mut g = table(&["emet_selch_retired", "yshtola", "sauron"]);
     perm(&mut g, P0, MIK);
@@ -188,7 +185,6 @@ fn undying_return_respects_solemnity() {
 }
 
 #[test]
-#[ignore = "finding: borrowed commander cannot undie"]
 fn stolen_commander_gets_undying_from_its_current_controllers_mikaeus() {
     let mut g = table(&["emet_selch_retired", "yshtola", "sauron"]);
     let t = commander(&mut g, P1, THRAX);

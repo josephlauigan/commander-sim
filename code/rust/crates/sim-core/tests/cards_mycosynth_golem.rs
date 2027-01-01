@@ -154,7 +154,6 @@ fn g10_ai_casts_golem_before_the_creature_that_only_its_grant_makes_payable() {
     assert!(g.player(P).hand.is_empty());
 }
 #[test]
-#[ignore = "Documented pre-existing probe: Karn's upkeep artifact counter misses DataKey::Artifact Constructs; JD reserved this fix"]
 fn karn_upkeep_counter_should_include_data_key_constructs() {
     let mut g = tbl();
     construct(&mut g);

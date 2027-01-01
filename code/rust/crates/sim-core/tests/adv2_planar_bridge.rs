@@ -120,7 +120,6 @@ fn fetch_land_stays_available_to_the_person_without_cracking_it() {
 }
 
 #[test]
-#[ignore = "named limit L10, see PR text: a Bridge-fetched fetch land ignores an opponent's nonbasic-lands-enter-tapped effect"]
 fn an_opponents_archon_also_taps_a_fetched_fetch_land() {
     let (mut g, b) = board(&["Polluted Delta"]);
     perm(&mut g, P1, "Archon of Emeria");
@@ -181,7 +180,6 @@ fn declining_shock_payment_makes_the_fetched_land_tapped() {
 }
 
 #[test]
-#[ignore = "named limit L9, see PR text: a Bridge-fetched shock land enters untapped without paying or asking"]
 fn accepting_shock_payment_costs_two_life() {
     let (g, seen) = shock(true);
     assert!(!g.perm(fetched_land(&g, "Steam Vents")).tapped);

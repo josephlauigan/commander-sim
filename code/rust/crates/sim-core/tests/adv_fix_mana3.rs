@@ -799,7 +799,6 @@ fn a_person_chooses_for_a_shock_land_put_in_by_an_effect() {
 /// Coiling Oracle's land enters: "When this land enters, return a land you control to its owner's hand" is not only for
 /// a land drop (`put_land` + `landfall` run neither `land_etb` nor the bounce and Chasm part of `land_arrives`)
 #[test]
-#[ignore = "adv: Coiling Oracle, Crop Rotation and Citadel lands skip their own enters abilities, open"]
 fn a_land_put_in_by_an_effect_has_its_enters_ability() {
     let mut bad = vec![];
     for (name, left, hand_n, gy_n) in [("Simic Growth Chamber", 2, 1, 0), ("Lotus Field", 1, 0, 2)] {
@@ -823,7 +822,6 @@ fn a_land_put_in_by_an_effect_has_its_enters_ability() {
 
 /// Bolas's Citadel plays the land: its enters ability triggers and City of Traitors is sacrificed
 #[test]
-#[ignore = "adv: a land played with Bolas's Citadel skips its enters ability and City of Traitors, open"]
 fn a_land_played_with_bolass_citadel_is_a_played_land() {
     let mut g = tbl();
     perm(&mut g, P0, "Bolas's Citadel");
@@ -839,7 +837,6 @@ fn a_land_played_with_bolass_citadel_is_a_played_land() {
 /// Talon Gates of Madara put in with its {4} ability under an opponent's Thalia, Heretic Cathar ("nonbasic lands your
 /// opponents control enter tapped")
 #[test]
-#[ignore = "adv: Talon Gates of Madara enters untapped past Thalia, Heretic Cathar, open"]
 fn talon_gates_enters_tapped_under_thalia() {
     let mut g = tbl();
     lands(&mut g, P0, "Island", 4, false);
@@ -974,7 +971,6 @@ fn the_attack_tax_of_a_lethal_attack_is_kept() {
 /// Four 2/2 creatures against two opponents at 4 life each and no blockers: two attackers at each win the game. (Combat
 /// itself, not the attack penalty: the AI sends everything at one player.)
 #[test]
-#[ignore = "adv: the AI does not split an attack that would kill both opponents, open"]
 fn an_attack_that_can_kill_both_opponents_is_split() {
     let mut g = tbl();
     for _ in 0..4 {

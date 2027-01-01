@@ -882,7 +882,6 @@ fn milled_darksteel_not_announced_to_cards_to_gy() {
 
 // ======================================================== proposed limit ELD-L2 (T-wipe)
 #[test]
-#[ignore = "ELD-L2 / T-wipe, proposed"]
 fn two_blood_artists_sacrificed_together_each_see_both_deaths() {
     let mut g = tbl();
     let u = perm(&mut g, P0, CRUSHER);

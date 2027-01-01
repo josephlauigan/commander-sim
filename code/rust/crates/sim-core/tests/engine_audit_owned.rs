@@ -317,7 +317,6 @@ fn enduring_innocence_returns_as_an_enchantment() {
 }
 
 #[test]
-#[ignore = "engine audit: Academy Rector tutors on entering, open"]
 fn academy_rector_does_not_tutor_when_it_enters() {
     let mut g = game();
     library(&mut g, P, &["Rhystic Study"]);
@@ -326,7 +325,6 @@ fn academy_rector_does_not_tutor_when_it_enters() {
 }
 
 #[test]
-#[ignore = "engine audit: Academy Rector dies trigger, open"]
 fn academy_rector_fetches_an_enchantment_onto_the_battlefield_when_it_dies() {
     let mut g = game();
     let r = perm(&mut g, P, "Academy Rector");
@@ -459,7 +457,6 @@ fn cast_at(g: &mut Game, name: &str, want: &'static [&'static str]) -> Option<St
 }
 
 #[test]
-#[ignore = "engine audit: dmgN removal without a toughness check (Abrade), open"]
 fn abrade_does_not_kill_a_toughness_five_creature() {
     let mut g = game();
     let m = token(&mut g, Q, 5);
@@ -554,7 +551,6 @@ fn ultima_destroys_artifacts_and_creatures() {
 }
 
 #[test]
-#[ignore = "engine audit: Final Parting without code, open"]
 fn final_parting_finds_two_cards() {
     let mut g = game();
     library(&mut g, P, &["Sol Ring", "Solemn Simulacrum"]);
@@ -818,7 +814,6 @@ fn control_auras_change_control() {
 }
 
 #[test]
-#[ignore = "engine audit: Myr Battlesphere tokens are not artifacts, open"]
 fn myr_battlesphere_makes_artifact_tokens() {
     let mut g = game();
     perm(&mut g, P, "Myr Battlesphere");
@@ -1033,7 +1028,6 @@ fn song_of_the_dryads_ends_when_it_leaves() {
 }
 
 #[test]
-#[ignore = "engine audit: Big Score and Unexpected Windfall discard cost, open"]
 fn big_score_discard_is_an_additional_cost() {
     // Shared by Unexpected Windfall: the discard is paid while casting, not after the draw.
     let mut free = vec![];
@@ -1913,7 +1907,6 @@ fn medium_printed_evasion_keywords_exist() {
 }
 
 #[test]
-#[ignore = "engine audit: Grave Titan token types, open"]
 fn medium_grave_titan_makes_zombies() {
     let mut g = game();
     perm(&mut g, P, "Grave Titan");

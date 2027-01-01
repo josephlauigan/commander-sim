@@ -132,7 +132,6 @@ fn each_player_sacrifices_is_one_event_a_listener_sacrificed_in_it_sees_the_othe
 // ----------------------------------------------------------------------------------------------------------------
 
 #[test]
-#[ignore = "limit T3b-SBA (proposed, not accepted): state-based mass deaths outside a wipe are not a batch"]
 fn two_creatures_dying_to_state_based_toughness_at_once_see_each_other() {
     let mut g = game();
     g.resolving += 1; // hold the triggers

@@ -719,7 +719,6 @@ fn modal_front_face_x_counts_for_mana_value() {
 }
 
 #[test]
-#[ignore = "adv: Malice half retains Spite color, open"]
 fn malice_is_black_on_the_stack() {
     let mut g = game();
     let ctr = take(&mut g, P0, "Precise Redaction");

@@ -442,7 +442,6 @@ fn an_overloaded_vandalblast_destroys_the_treasures() {
 
 /// "gain control of all artifacts that player controls"
 #[test]
-#[ignore = "done on the shared-deck branch (fix-counters9 leaves Hellkite Tyrant)"]
 fn hellkite_tyrant_takes_artifact_creatures_and_artifact_lands() {
     let mut bad = vec![];
     for lattice in [false, true] {

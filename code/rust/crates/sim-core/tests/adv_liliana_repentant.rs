@@ -545,7 +545,6 @@ fn a_person_is_never_handed_the_sacrifice_even_as_a_stale_option_and_gets_the_ex
 }
 
 #[test]
-#[ignore = "F3: under Rest in Peace the rule's sacrifice is counted as lili_left_rule_no_graveyard and again as lili_left_exiled (her SelfExiled hook), and lili_rule_pending is left at 1 (SelfDies never runs)"]
 fn under_rest_in_peace_the_rule_sacrifice_is_one_exit_in_the_counters_and_leaves_no_flag_behind() {
     let (mut g, l) = rule_board(60);
     perm(&mut g, P1, RIP);
@@ -559,7 +558,6 @@ fn under_rest_in_peace_the_rule_sacrifice_is_one_exit_in_the_counters_and_leaves
 }
 
 #[test]
-#[ignore = "F4: lili_enters is counted in her own Etb trigger hook, which Hushbringer and Elesh Norn blank, so the how-she-left counters can exceed the entry counter"]
 fn the_how_she_left_counters_never_exceed_how_often_she_entered_under_hushbringer() {
     let mut g = board();
     perm(&mut g, P1, "Hushbringer");

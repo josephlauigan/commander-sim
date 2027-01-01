@@ -433,7 +433,6 @@ fn torpor_orb_blanks_it() {
 }
 
 #[test]
-#[ignore = "BUG: same root as the Pawn wipe tests: Mikaeus and the Servant die together under Damnation, but Mikaeus is removed first, so the Servant no longer has undying when it dies (CR 603.10a: it had it as it left); it should come back with a +1/+1 counter and search again"]
 fn undying_after_a_wipe_searches_again() {
     let mut g = tbl();
     perm(&mut g, P0, "Mikaeus, the Unhallowed");
@@ -962,7 +961,6 @@ fn the_forge_bonus_applies_in_any_seat() {
 }
 
 #[test]
-#[ignore = "BUG: same root as the Pawn wipe tests: Blood Artist, first on the board, sees only its own death under Damnation (1 life lost by the opponent, not 3); the engine kills a wipe's creatures one at a time"]
 fn blood_artist_sees_every_creature_that_dies_with_it_in_a_wipe() {
     let mut g = tbl();
     perm(&mut g, P0, "Blood Artist");

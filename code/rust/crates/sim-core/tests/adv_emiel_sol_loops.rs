@@ -165,7 +165,6 @@ fn identical_seed_produces_identical_loop_log_library_and_rng() {
 }
 
 #[test]
-#[ignore = "existing engine limit EM-L9: the 3-a-round cap does not look at the mandatory Guardian Project draws left in a tiny library"]
 fn guardian_project_loop_does_not_deck_its_ai_with_a_small_library() {
     let (mut g, _) = board(WATCHER, Some("Doubling Season"), true);
     let wastes = card(&g, "Wastes");
@@ -182,7 +181,6 @@ fn guardian_project_loop_does_not_deck_its_ai_with_a_small_library() {
 }
 
 #[test]
-#[ignore = "control for EM-L9: the same decking happens with Wall of Omens on main"]
 fn existing_wall_blink_control_does_not_deck_its_ai_with_a_small_library() {
     let (mut g, _) = board("Wall of Omens", None, false);
     lands(&mut g, P0, "Wastes", 9, false);

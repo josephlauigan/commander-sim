@@ -1430,11 +1430,19 @@ pub(crate) fn interrupted(g: &mut Game, p: PlayerId, keys: &[PermId]) -> Res<boo
                 .into_iter()
                 .filter(|m| keys.contains(m))
                 .collect();
-            if tg.is_empty() || !can_pay_cost(g, q, c) {
+            // Wear // Tear: the half that hits this target, or both (CR 702.102), with that way's cost
+            let split = &*d.name == crate::impls::split::WEAR_TEAR;
+            if tg.is_empty() || !split && !can_pay_cost(g, q, c) {
                 continue;
             }
-            let cost = cost_of(g, q, c);
-            let ctx = Ctx { target: Some(tg[0]), ..Ctx::default() };
+            let mut ctx = Ctx { target: Some(tg[0]), ..Ctx::default() };
+            let cost = if split {
+                let pays = |g: &Game, way: &Cost| crate::engine::mana::can_pay_spell(g, q, c, way, false);
+                let Some(way) = crate::impls::split::ai_prepare(g, q, c, tg[0], &mut ctx, &pays) else { continue };
+                way
+            } else {
+                cost_of(g, q, c)
+            };
             let pay = |h: &mut Game| pay_price(h, q, c, &cost, false).map(|paid| paid.ok());
             if !crate::engine::cast::cast_held(g, q, c, "hand", "hand", ctx, pay)?.was_cast() {
                 continue;
@@ -4580,3 +4588,44 @@ pub fn public_progress(g: &Game, q: PlayerId) -> f64 {
 
 /// public combo progress at which an opponent counts as near a combo for the counter and hold rules (half the pieces)
 pub const PUBLIC_NEAR: f64 = 0.5;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::testkit::{hand, lands, perm, table_with};
+
+    /// P0's loop stands on `keys`; P1 holds Wear // Tear with `mana` open. The response is fused, or the half that hits
+    /// the piece, at that way's cost (CR 702.102). Returns which of the keys are left and how many lands P1 tapped
+    fn answered(keys: &[&str], mana: &[&str]) -> (Vec<bool>, usize) {
+        let (p, q) = (PlayerId(0), PlayerId(1));
+        for seed in 1..20 {
+            let mut g = table_with(&["sisay-legends-toolbox", "kraum-tymna-blue-breach-midrange"], seed, 40);
+            for x in &mut g.players {
+                x.hand.clear();
+            }
+            g.active = Some(p);
+            g.step = TurnStep::Main1;
+            let ks: Vec<PermId> = keys.iter().map(|n| perm(&mut g, p, n)).collect();
+            let ls: Vec<PermId> = mana.iter().flat_map(|n| lands(&mut g, q, n, 1, false)).collect();
+            hand(&mut g, q, &["Wear // Tear"]);
+            if interrupted(&mut g, p, &ks).unwrap() {
+                let tapped = ls.iter().filter(|&&l| g.perm(l).tapped).count();
+                return (ks.iter().map(|&k| g.perm(k).on_bf).collect(), tapped);
+            }
+        }
+        panic!("never answered: {keys:?} {mana:?}");
+    }
+
+    #[test]
+    fn a_combo_response_with_wear_tear_can_be_fused() {
+        let open = ["Mountain", "Mountain", "Plains"];
+        assert_eq!(answered(&["Sol Ring", "Rhystic Study"], &open), (vec![false, false], 3));
+    }
+
+    /// Tear alone costs {W}, not Wear's {1}{R}
+    #[test]
+    fn a_combo_response_with_tear_pays_tears_cost() {
+        assert_eq!(answered(&["Sylvan Library"], &["Plains"]), (vec![false], 1));
+        assert_eq!(answered(&["Sylvan Library"], &["Mountain", "Mountain", "Plains"]), (vec![false], 1));
+    }
+}

@@ -312,7 +312,6 @@ color_probe!(all_color_characteristic_defining_ability, "Transguild Courier", "W
 color_probe!(modal_spell_face_has_its_hybrid_colors, "Bloodsoaked Insight // Sanguine Morass", "BR");
 
 #[test]
-#[ignore = "BUG: spell_has_color ignores devoid and gains life for colorless Unfathomable Truths"]
 fn devoid_spell_is_colorless_even_though_its_cost_contains_blue() {
     let mut g = game();
     mare(&mut g, P0, "blue");
@@ -592,7 +591,6 @@ fn colored_x_spell_gains_once_for_casting_independently_of_x() {
 }
 
 #[test]
-#[ignore = "BUG: fused Wear // Tear is read as red only; Mare misses the white half's cast trigger"]
 fn fused_wear_tear_is_white_as_well_as_red_when_cast() {
     let mut g = game();
     mare(&mut g, P0, "white");
