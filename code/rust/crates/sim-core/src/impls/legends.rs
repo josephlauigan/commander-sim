@@ -463,6 +463,17 @@ fn sisay_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !ability_window(g, p, Some(src), &format!("search for {}", cname(g, t)), None, None)? {
         return Ok(true);
     }
+    let power = epow(g, src);
+    let legal: Vec<CardId> = searchable(g, p)
+        .into_iter()
+        .filter(|&c| {
+            let d = g.db.get(c);
+            d.tag(Tag::Leg) && (d.perm || d.creature || d.land) && (d.cmc as i32) < power
+        })
+        .collect();
+    if crate::engine::zones::agent_search(g, p, &legal, 1, "search for a legendary permanent card", false)? {
+        return Ok(true); // Opposition Agent
+    }
     let found = crate::engine::zones::take_found(g, p, t);
     shuffle_library(g, p);
     if found {

@@ -3254,6 +3254,9 @@ pub fn search_land_mandatory(g: &mut Game, p: PlayerId, ok: &dyn Fn(&Game, CardI
     crate::engine::repl::resolving_with(g, |g| {
         let cands: Vec<CardId> = searchable(g, p).into_iter().filter(|&c| g.db.get(c).land && ok(g, c)).collect();
         let prompt = format!("Search for a land to put onto the battlefield{}", if tapped { " tapped" } else { "" });
+        if agent_search(g, p, &cands, 1, "search for a land card", false)? {
+            return Ok(()); // Opposition Agent
+        }
         if let Some(c) = pick_land(g, p, cands, &prompt)?
             && take_found(g, p, c)
         {
@@ -3347,8 +3350,9 @@ pub fn landfall(g: &mut Game, p: PlayerId) -> Res {
 
 /// the landfall event of one land of p's, already swept by `lands_entered`; `land` is its cause
 pub(crate) fn landfall_of(g: &mut Game, p: PlayerId, land: Option<PermId>) -> Res {
-    let inline =
-        (has(g, p, Tag::Landfall2) || crate::impls::lands::controlled(g, p).any(|l| card_tag(g, l, Tag::Fotd))).then_some(p);
+    let inline = (has(g, p, Tag::Landfall2)
+        || crate::impls::lands::controlled(g, p).any(|l| card_tag(g, l, Tag::Fotd)))
+    .then_some(p);
     let copies = hooks::listener_copies_for(g, Event::Landfall, "landfall", land, inline);
     let passes = 1 + copies.iter().copied().max().unwrap_or(0);
     // one landfall event: no queued trigger of it resolves before every pass has triggered (CR 603.3), so what an
@@ -3541,6 +3545,22 @@ pub fn searched(g: &mut Game, p: PlayerId, mut found: Vec<CardId>) -> Vec<CardId
 /// then nothing happens here and p's own code searches.
 pub fn agent_search(g: &mut Game, p: PlayerId, legal: &[CardId], k: usize, what: &str, must: bool) -> Res<bool> {
     let Some(a) = agent_for(g, p) else { return Ok(false) };
+    let found = agent_picks(g, a, p, legal, k, what, must)?;
+    searched(g, p, found);
+    Ok(true)
+}
+
+/// `agent_search`'s choice alone: what a (the Agent's controller) finds for p, taken out of the zone it was in. The
+/// caller ends the search (`searched`)
+pub fn agent_picks(
+    g: &mut Game,
+    a: PlayerId,
+    p: PlayerId,
+    legal: &[CardId],
+    k: usize,
+    what: &str,
+    must: bool,
+) -> Res<Vec<CardId>> {
     let mut left = legal.to_vec();
     let mut found = vec![];
     while found.len() < k && !left.is_empty() {
@@ -3572,8 +3592,7 @@ pub fn agent_search(g: &mut Game, p: PlayerId, legal: &[CardId], k: usize, what:
             found.push(c);
         }
     }
-    searched(g, p, found);
-    Ok(true)
+    Ok(found)
 }
 
 /// p searches its library for up to k cards matching `pred`, for a person and the AI alike: a person picks them

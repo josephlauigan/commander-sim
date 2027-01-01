@@ -1031,9 +1031,14 @@ fn ballista_live(g: &Game, p: PlayerId) -> bool {
     in_library(g, p, BALLISTA).is_some() || in_hand(g, p, BALLISTA).is_some() || permanent(g, p, BALLISTA).is_some()
 }
 
-/// search p's library for a card and put it into the hand (a fetcher's effect)
-fn fetch(g: &mut Game, p: PlayerId, src: Option<PermId>, cd: Option<CardId>, what: &'static str) -> Res {
+/// search p's library for an artifact card (of mana value `max_mv` or less) and put it into the hand (a fetcher's
+/// effect): the Ballista, unless an Opposition Agent searches
+fn fetch(g: &mut Game, p: PlayerId, src: Option<PermId>, cd: Option<CardId>, what: &'static str, max_mv: u32) -> Res {
     ability_run(g, p, src, cd, "search for Walking Ballista", None, None, |g| {
+        let legal = artifact_cards(g, p, max_mv);
+        if zones::agent_search(g, p, &legal, 1, "search for an artifact card", false)? {
+            return Ok(()); // Opposition Agent
+        }
         let ballista = zones::searchable(g, p).into_iter().find(|&c| name(g, c) == BALLISTA);
         if let Some(c) = ballista.filter(|&c| zones::take_found(g, p, c)) {
             g.player_mut(p).hand.push(c);
@@ -1044,6 +1049,12 @@ fn fetch(g: &mut Game, p: PlayerId, src: Option<PermId>, cd: Option<CardId>, wha
         Ok(())
     })?;
     Ok(())
+}
+
+/// the artifact cards of mana value `max_mv` or less that p can find
+fn artifact_cards(g: &Game, p: PlayerId, max_mv: u32) -> Vec<CardId> {
+    let fits = |&c: &CardId| g.db.get(c).types.has(Types::ARTIFACT) && g.db.get(c).cmc <= max_mv;
+    zones::searchable(g, p).into_iter().filter(fits).collect()
 }
 
 /// draw with the Staff until the Ballista is in the hand
@@ -1098,12 +1109,16 @@ fn use_held(g: &mut Game, p: PlayerId, used: &mut Vec<CardId>) -> Res<bool> {
                 if e == Engine::Captain {
                     g.perm_mut(m).data.set(DataKey::Used, Val::Stamp(st));
                     g.perm_mut(m).loyalty = loyalty.map(|l| l - 3);
-                    fetch(g, p, Some(m), None, "Tezzeret")?;
+                    fetch(g, p, Some(m), None, "Tezzeret", 1)?;
                 } else {
                     let Some(staff) = in_library(g, p, "Staff of Domination") else { continue };
                     g.perm_mut(m).data.set(DataKey::Used, Val::Stamp(st));
                     g.perm_mut(m).loyalty = loyalty.map(|l| l - 3);
                     ability_run(g, p, Some(m), None, "search for Staff of Domination", None, None, |g| {
+                        let legal = artifact_cards(g, p, 3);
+                        if zones::agent_search(g, p, &legal, 1, "search for an artifact card", false)? {
+                            return Ok(()); // Opposition Agent
+                        }
                         let found = zones::take_found(g, p, staff);
                         crate::engine::tutors::shuffle_library(g, p);
                         if found {
@@ -1126,7 +1141,7 @@ fn use_held(g: &mut Game, p: PlayerId, used: &mut Vec<CardId>) -> Res<bool> {
     {
         let cd = g.perm(l).card();
         crate::impls::lands::sac_land(g, p, l)?;
-        fetch(g, p, None, Some(cd), "Inventors' Fair")?;
+        fetch(g, p, None, Some(cd), "Inventors' Fair", u32::MAX)?;
         return Ok(true);
     }
     if let Some(l) = land(g, p, "War Room")

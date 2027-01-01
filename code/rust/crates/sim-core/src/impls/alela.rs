@@ -508,8 +508,12 @@ fn transmute_go(g: &mut Game, p: PlayerId, arg: i64) -> Res<bool> {
         // the card is chosen as the search resolves: under Aven Mindcensor one of the top four with that mana value
         let mut best = best;
         let seen = crate::engine::zones::searchable(g, p);
+        let mv = g.db.get(c).cmc;
+        let same: Vec<CardId> = seen.iter().copied().filter(|&x| g.db.get(x).cmc == mv).collect();
+        if crate::engine::zones::agent_search(g, p, &same, 1, "search for a card with that mana value", false)? {
+            return Ok(()); // Opposition Agent
+        }
         if !seen.contains(&best) {
-            let mv = g.db.get(c).cmc;
             let cs: Vec<CardId> = seen.into_iter().filter(|&x| !g.db.get(x).land && g.db.get(x).cmc == mv).collect();
             best = crate::engine::zones::max_by(&cs, |x| card_worth(g, p, x, false)).unwrap_or(best);
         }

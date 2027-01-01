@@ -1619,6 +1619,10 @@ fn nissa_ult(g: &mut Game, p: PlayerId, _src: PermId) -> Res {
             d.land && (&*d.name == "Forest" || d.has_subtype("forest"))
         })
         .collect();
+    let any = forests.len();
+    if crate::engine::zones::agent_search(g, p, &forests, any, "search for any number of Forest cards", false)? {
+        return Ok(()); // Opposition Agent
+    }
     let found: Vec<CardId> = forests.into_iter().filter(|&c| take_found(g, p, c)).collect();
     shuffle_library(g, p);
     crate::engine::turn::lands_put_in(g, p, &found, crate::engine::turn::PutIn::TAPPED)

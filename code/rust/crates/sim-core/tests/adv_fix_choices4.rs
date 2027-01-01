@@ -373,7 +373,9 @@ fn answers_do_not_depend_on_the_casters_hidden_cards() {
 #[test]
 fn every_tier_answers_every_winning_spell() {
     let mut wrong = vec![];
-    for resp in [KRAUM, SISAY, "rograkh-silas-turbo-breach", "zur-esper-enchantment-control", "yshtola", "arzakon_retired"] {
+    for resp in
+        [KRAUM, SISAY, "rograkh-silas-turbo-breach", "zur-esper-enchantment-control", "yshtola", "arzakon_retired"]
+    {
         let mut breach = 0;
         for name in ["Thassa's Oracle", "Underworld Breach", "Ad Nauseam", "Demonic Consultation", "Laboratory Maniac"]
         {
@@ -480,7 +482,9 @@ fn a_free_five_drop_is_not_five_mana_spent() {
     let at = Some(card(&g, "Opt"));
     assert!(altcost::pay_alt(&mut g, P, c, at).unwrap().ok());
     g.player_mut(P).hand.retain(|&x| x != c);
-    let _ = sim_core::engine::stack::cast_window(&mut g, P, c, sim_core::sym::intern("hand"), Ctx::default(), 1.0, vec![]).unwrap();
+    let _ =
+        sim_core::engine::stack::cast_window(&mut g, P, c, sim_core::sym::intern("hand"), Ctx::default(), 1.0, vec![])
+            .unwrap();
     assert_eq!(n - g.player(Q).library.len(), 3, "no mana was spent on the Misdirection");
 }
 
@@ -794,6 +798,13 @@ fn every_search_spell_gives_its_finds_to_the_agents_controller() {
             cast::clear_mana_record(&mut g);
             let ctx = Ctx { x: 4, ..cast::spell_targets(&g, P, c, None) };
             let _ = cast::cast_card(&mut g, P, c, "hand", ctx).unwrap();
+            // Academy Rector searches when it dies, not as it is cast (its Oracle text: a leaves-the-battlefield
+            // trigger, CR 603.6c)
+            if *name == "Academy Rector" {
+                let rector = g.player(P).perms.iter().copied().find(|&m| g.perm(m).name == *name).unwrap();
+                zones::die(&mut g, rector, "destroy").unwrap();
+                stack::settle_stack(&mut g).unwrap();
+            }
             for x in &g.player(P).library {
                 lost.remove(lost.iter().position(|y| y == x).unwrap());
             }

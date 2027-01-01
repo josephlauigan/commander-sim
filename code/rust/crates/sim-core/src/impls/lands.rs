@@ -683,6 +683,9 @@ pub fn sanctum_cast(g: &mut Game, p: PlayerId, c: CardId) -> Res {
             continue;
         }
         sac_land(g, p, l)?;
+        if crate::engine::zones::agent_search(g, p, &found, 1, "search for a colourless creature card", false)? {
+            continue; // Opposition Agent
+        }
         let pick = if crate::human::is_human(g, p) {
             let mut names: Vec<String> = found.iter().map(|&x| g.db.get(x).name.to_string()).collect();
             names.sort();

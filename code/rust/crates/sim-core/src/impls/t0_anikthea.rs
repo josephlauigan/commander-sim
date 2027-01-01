@@ -987,6 +987,9 @@ fn restoration_plains(g: &mut Game, p: PlayerId) -> Res {
         .filter(|&c| g.db.get(c).basic && g.db.get(c).land_types.has('W'))
         .collect();
     let prompt = "Search for a basic Plains card to put into your hand";
+    if crate::engine::zones::agent_search(g, p, &cands, 1, "search for a basic Plains card", false)? {
+        return Ok(()); // Opposition Agent
+    }
     if let Some(c) = crate::engine::zones::pick_land(g, p, cands, prompt)?
         && crate::engine::zones::take_found(g, p, c)
     {
@@ -1436,11 +1439,11 @@ fn rhetoric_options(g: &mut Game, src: Src, p: PlayerId, post: Option<bool>) -> 
             && !crate::engine::mana::can_pay_spell(g, p, c, &crate::engine::mana::cost_of(g, p, c), false)
         {
             // not payable with its own colours: pay the whole mana value as generic
-        let any = crate::engine::mana::cost_of(g, p, c).any_colour();
-        if crate::engine::cast::castable(g, p, c, "exile")
-            && crate::engine::mana::can_pay_spell(g, p, c, &any, false)
-            && !d.tag(crate::tag::Tag::Ctr)
-        {
+            let any = crate::engine::mana::cost_of(g, p, c).any_colour();
+            if crate::engine::cast::castable(g, p, c, "exile")
+                && crate::engine::mana::can_pay_spell(g, p, c, &any, false)
+                && !d.tag(crate::tag::Tag::Ctr)
+            {
                 out.push(Opt {
                     utility: 1.0 + 0.5 * d.face_mv as f64,
                     label: format!("Cunning Rhetoric: cast {} with any colour", d.name),

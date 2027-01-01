@@ -1280,8 +1280,11 @@ fn fetch_plains(g: &mut Game, p: PlayerId, n: u32, basic: bool, to_hand: bool) -
             let prompt = "Search your library for a Plains card";
             crate::human::choices::search_cards(g, p, &plains, n as usize, prompt, true, false)?
         } else {
-            let mut got: Vec<CardId> =
-                searchable(g, p).into_iter().filter(|&c| plains(g, c)).take(n as usize).collect();
+            let legal: Vec<CardId> = searchable(g, p).into_iter().filter(|&c| plains(g, c)).collect();
+            if crate::engine::zones::agent_search(g, p, &legal, n as usize, "search for Plains cards", false)? {
+                return Ok(()); // Opposition Agent
+            }
+            let mut got: Vec<CardId> = legal.into_iter().take(n as usize).collect();
             got.retain(|&c| take_found(g, p, c));
             shuffle_library(g, p);
             got

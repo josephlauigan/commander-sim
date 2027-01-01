@@ -164,6 +164,13 @@ fn magda_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     if !ability_window(g, p, Some(src), &format!("search for {}", g.db.get(t).name), None, None)? {
         return Ok(true);
     }
+    let legal: Vec<CardId> = searchable(g, p)
+        .into_iter()
+        .filter(|&c| g.db.get(c).types.has(Types::ARTIFACT) || g.db.get(c).has_subtype("dragon"))
+        .collect();
+    if crate::engine::zones::agent_search(g, p, &legal, 1, "search for an artifact or Dragon card", false)? {
+        return Ok(true); // Opposition Agent
+    }
     let found = crate::engine::zones::take_found(g, p, t);
     shuffle_library(g, p);
     if found {

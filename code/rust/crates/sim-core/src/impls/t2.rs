@@ -10,9 +10,7 @@ use crate::engine::cast::castable;
 use crate::engine::choice::{self, Slot, Spec, Tgt, TrigChoice};
 use crate::engine::hooks::fire_trigger;
 use crate::engine::life::{gain, lose_life, prevents_damage};
-use crate::engine::mana::{
-    can_pay, can_pay_phyrexian, can_pay_spell, cost_of, pay, pay_phyrexian, pay_spell,
-};
+use crate::engine::mana::{can_pay, can_pay_phyrexian, can_pay_spell, cost_of, pay, pay_phyrexian, pay_spell};
 use crate::engine::removal::apply_removal;
 use crate::engine::repl;
 use crate::engine::stack::{ability_window, may_target_window, trigger_window};
@@ -1733,12 +1731,15 @@ fn survival_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
         return Ok(true);
     }
     let seen = crate::engine::zones::searchable(g, p);
+    let creatures: Vec<CardId> = seen.iter().copied().filter(|&c| g.db.get(c).creature).collect();
+    if crate::engine::zones::agent_search(g, p, &creatures, 1, "search for a creature card", false)? {
+        return Ok(true); // Opposition Agent
+    }
     // the card is chosen as the search resolves: under Aven Mindcensor the best creature of the top four
     let want = if seen.contains(&want) {
         Some(want)
     } else {
-        let cs: Vec<CardId> = seen.into_iter().filter(|&c| g.db.get(c).creature).collect();
-        crate::engine::zones::max_by(&cs, |c| card_worth(g, p, c, false))
+        crate::engine::zones::max_by(&creatures, |c| card_worth(g, p, c, false))
     };
     let found = want.filter(|&c| crate::engine::zones::take_found(g, p, c));
     if let Some(want) = found {
@@ -1843,12 +1844,11 @@ fn pod_go(g: &mut Game, src: PermId, p: PlayerId, arg: i64) -> Res<bool> {
     // the card is chosen as the search resolves: under Aven Mindcensor another of that mana value in the top four
     let seen = crate::engine::zones::searchable(g, p);
     let mv = g.db.get(c).cmc;
-    let c = if seen.contains(&c) {
-        Some(c)
-    } else {
-        let cs: Vec<CardId> = seen.into_iter().filter(|&x| g.db.get(x).creature && g.db.get(x).cmc == mv).collect();
-        crate::engine::zones::max_by(&cs, |x| card_worth(g, p, x, false))
-    };
+    let cs: Vec<CardId> = seen.iter().copied().filter(|&x| g.db.get(x).creature && g.db.get(x).cmc == mv).collect();
+    if crate::engine::zones::agent_search(g, p, &cs, 1, "search for a creature card", false)? {
+        return Ok(true); // Opposition Agent
+    }
+    let c = if seen.contains(&c) { Some(c) } else { crate::engine::zones::max_by(&cs, |x| card_worth(g, p, x, false)) };
     let found = c.filter(|&c| crate::engine::zones::take_found(g, p, c));
     shuffle_library(g, p);
     if let Some(c) = found {

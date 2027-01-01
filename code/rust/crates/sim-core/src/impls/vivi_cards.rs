@@ -478,6 +478,18 @@ fn split_resolve(g: &mut Game, p: PlayerId, _c: CardId, ctx: &Ctx) -> Res<Sym> {
 
 /// "Search your library for an instant card and/or a sorcery card, reveal them, put them into your hand, then shuffle."
 fn invent(g: &mut Game, p: PlayerId) -> Res {
+    if let Some(a) = crate::engine::zones::agent_for(g, p) {
+        // Opposition Agent: its controller makes the search, one of each kind
+        let mut found = vec![];
+        for (kind, sorcery) in [("instant", false), ("sorcery", true)] {
+            let mut legal = crate::engine::zones::searchable(g, p);
+            legal.retain(|&c| if sorcery { g.db.get(c).sorcery } else { g.db.get(c).instant });
+            let what = format!("search for a {kind} card");
+            found.extend(crate::engine::zones::agent_picks(g, a, p, &legal, 1, &what, false)?);
+        }
+        crate::engine::zones::searched(g, p, found);
+        return Ok(());
+    }
     for (kind, sorcery) in [("instant", false), ("sorcery", true)] {
         let mut pool: Vec<CardId> = vec![];
         for c in crate::engine::zones::searchable(g, p) {
@@ -498,9 +510,10 @@ fn invent(g: &mut Game, p: PlayerId) -> Res {
             max_by(&pool, |c| crate::ai::values::card_worth(g, p, c))
         };
         let Some(c) = pick else { continue };
+        if !crate::engine::zones::take_found(g, p, c) {
+            continue;
+        }
         let pl = g.player_mut(p);
-        let Some(at) = pl.library.iter().position(|&x| x == c) else { continue };
-        pl.library.remove(at);
         pl.hand.push(c);
         pl.seen.insert(c);
         pl.stat("tutored", 1);
