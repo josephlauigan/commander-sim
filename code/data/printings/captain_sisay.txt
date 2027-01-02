@@ -22,7 +22,6 @@
 1 Elvish Archdruid (m12) 172
 1 Elvish Mystic (cmm) 648
 1 Eternal Witness (2x2) 368
-1 Evolving Wilds (dbl) 530
 1 Exotic Orchard (frc) 70
 1 Fabled Passage (soc) 130
 1 Faeburrow Elder (eld) 380

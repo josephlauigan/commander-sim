@@ -135,7 +135,7 @@
 # 2026-12-21 (JD, list PR; list change only, not simulated by the engine): Captain Sisay, Gavony Township (`proxy`; no deck now, no spare record; printing moc 406 removed) out for Karn's Bastion (`have`: JD owns it, JD 2026-12-21; no printing line). No `copies` changes.
 # 2026-12-21 (JD, list PR; list change only, not simulated by the engine): Noctis, JD's physical deck keeps Watery Grave and Morphic Pool: Choked Estuary and Fetid Pools (`proxy`, PROVISIONAL; no deck now) out, Watery Grave (trk 306) and Morphic Pool (trc 540) back as `proxy` (JD's tagged list). Arcane Sanctum `proxy` PROVISIONAL => `have` (JD's tagged list, brc 173). No `copies` changes.
 version = 1
-updated = "2027-01-01"
+updated = "2027-01-02"
 
 [deck.molecule_man]
 # 2027-01-01 (JD, from JD's tagged Archidekt list; no list change): no status change. Proxies 12.
@@ -397,6 +397,7 @@ missing = []
 # 2026-12-12 (JD): Ripples of Undeath, Unmarked Grave and Polluted Cistern // Dim Oubliette (all `proxy`) out for Attunement, Frantic Search and Opalescence. JD has not said whether he owns the three, so they are `proxy` here, PROVISIONAL: move to `have` if he does. Later the same day (JD): Talisman of Dominance (`proxy`) out for Pearl Medallion (`proxy`, PROVISIONAL: JD has not said whether he owns it; move it to `have` if he does). Later the same day (JD): Overlord of the Mistmoors (`proxy`) out for Parallax Wave (`proxy`, PROVISIONAL: JD has not said whether he owns it; move it to `have` if he does).
 
 [deck.tymna_esior]
+# 2027-01-02 (JD; list change only, not simulated): Sea of Clouds (`proxy`) out for Hallowed Fountain (`have`: ordered; printing to come; lent to Garth, which no longer borrows Glacial Fortress). Proxies 8 => 7.
 # 2027-01-01 (JD; list change only, not simulated): Sunlit Marsh (`have`; JD's copy, in no deck now) out for Godless Shrine (`have`: bought, printing eoe 280; lent to Garth). Proxies 8.
 # 2027-01-01 (JD, from JD's tagged Archidekt list; it confirms the list): Seachrome Coast `proxy` => `have` (bought, tagged Getting); Knights of Dol Amroth's printing is ltr 432. Proxies 9 => 8.
 # 2027-01-01 (JD; list change only, not simulated): Control Magic and Spirited Companion (both `have`; JD's copies, in no deck now) out for Knights of Dol Amroth (`have`) and Sphere of Safety (`have`: JD's one copy, from the Captain Sisay deck, printing sld 588). Proxies 9.
@@ -465,6 +466,7 @@ have = [
   "Godless Shrine",
   "Grand Abolisher",
   "Grim Tutor",
+  "Hallowed Fountain",
   "Illusions of Grandeur",
   "Jin-Gitaxias, Progress Tyrant",
   "Karmic Justice",
@@ -527,7 +529,6 @@ proxy = [
   "Marsh Flats",
   "Polluted Delta",
   "Raffine's Tower",
-  "Sea of Clouds",
   "Starfield of Nyx",
 ]
 missing = []
@@ -671,6 +672,7 @@ proxy = [
 missing = []
 
 [deck.captain_sisay]
+# 2027-01-02 (JD; list change only, not simulated): Evolving Wilds (`have`; JD's copy, in no deck now) out for Temple Garden (`have`: ordered; printing to come; lent to Garth, which no longer borrows Fortified Village). Proxies 4.
 # 2027-01-01 (JD, from JD's tagged Archidekt list; it confirms the list): Reki, the History of Kamigawa `proxy` => `have` (printing plst SOK-142). Proxies 5 => 4.
 # 2027-01-01 (JD; list change only, not simulated): Sphere of Safety (`have`; JD's copy moves to the Tymna/Esior deck with its printing) out for Kura, the Boundless Sky (`have`: JD's one copy, from the Garth deck, printing neo 200). Proxies 5.
 # 2027-01-01 (JD; no list change here): lends Delighted Halfling to Garth.
@@ -732,7 +734,6 @@ have = [
   "Elvish Archdruid",
   "Elvish Mystic",
   { card = "Eternal Witness", copies = 2 },
-  "Evolving Wilds",
   { card = "Exotic Orchard", copies = 4 },
   "Fabled Passage",
   "Faeburrow Elder",
@@ -774,6 +775,7 @@ have = [
   { card = "Swords to Plowshares", copies = 2 },
   "Sylvan Library",
   "Talisman of Unity",
+  "Temple Garden",
   "Thalia, Heretic Cathar",
   "The Mind Stone",
   "Tireless Tracker",
@@ -891,6 +893,7 @@ proxy = [
 missing = []
 
 [deck.garth]
+# 2027-01-02 (JD; list change only, not simulated): Glacial Fortress and Fortified Village (both borrowed; they stay in Tymna/Esior and Captain Sisay and are not lent now) out for Hallowed Fountain (borrowed, home Tymna/Esior) and Temple Garden (borrowed, home Captain Sisay), both ordered, printings to come. Borrows twenty-three, proxies 9.
 # 2027-01-01 (JD; new deck, list only, not simulated): Garth One-Eye takes the place of the Korvold deck. Statuses are JD's decision of that day. Borrows twenty-one: Heroic Intervention, Worldly Tutor, Tireless Tracker, Guardian Project and Fortified Village (home Captain Sisay); Toxic Deluge, Marionette Apprentice, Conjurer's Closet, Sakashima the Impostor and Watery Grave (home Noctis); Vampiric Tutor, City of Brass, Mana Confluence, Sunlit Marsh, Thassa, Deep-Dwelling, Caves of Koilos and Glacial Fortress (home Tymna/Esior); Demonic Tutor and Deadly Dispute (home Vren); Mirkwood Bats and Pitiless Plunderer (home Lurrus). Proxies 10, nothing `missing` (Deadeye Navigator and Mulldrifter are bought: `have`). Lends nothing.
 # 2027-01-01 (JD; list change only, not simulated): Mana Crypt and Yawgmoth's Bargain (both `have`; no deck now) out for Delighted Halfling (borrowed, home Captain Sisay) and Rhystic Study (borrowed, home Tymna/Esior). Borrows twenty-three.
 # 2027-01-01 (JD; list change only, not simulated): Riveteers Overlook, Dragonskull Summit, Snow-Covered Forest and Sunlit Marsh out for Yavimaya Coast, Shivan Reef, Hinterland Harbor and Secluded Courtyard (all `have`). Coast (ori 252), Reef (m15 246) and Harbor (soc 381) are the real copies from JD's broken-up Loot deck. Sunlit Marsh stays in Tymna/Esior, its home, and is no longer borrowed. Borrows twenty-two, basics five.
@@ -970,10 +973,9 @@ borrow = [
   "Deadly Dispute",
   "Delighted Halfling",
   "Demonic Tutor",
-  "Fortified Village",
-  "Glacial Fortress",
   "Godless Shrine",
   "Guardian Project",
+  "Hallowed Fountain",
   "Heroic Intervention",
   "Mana Confluence",
   "Marionette Apprentice",
@@ -981,6 +983,7 @@ borrow = [
   "Pitiless Plunderer",
   "Rhystic Study",
   "Sakashima the Impostor",
+  "Temple Garden",
   "Thassa, Deep-Dwelling",
   "Tireless Tracker",
   "Toxic Deluge",

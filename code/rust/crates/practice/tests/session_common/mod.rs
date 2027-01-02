@@ -157,6 +157,7 @@ pub fn blocked_thread(mut o: Options) -> (Arc<Session>, std::sync::mpsc::Sender<
         .insert(key, Gate { session: Arc::downgrade(&s), at, go: release });
     s.start();
     let mut cursor = 0;
+    let mut tries = 0;
     let end = Instant::now() + Duration::from_secs(30);
     loop {
         if reached.try_recv().is_ok() {
@@ -175,10 +176,14 @@ pub fn blocked_thread(mut o: Options) -> (Arc<Session>, std::sync::mpsc::Sender<
                     .as_array()
                     .and_then(|ps| ps.iter().find(|p| p["you"] == true))
                     .and_then(|p| p["hand_land"].as_array());
-                let land = hand.and_then(|cards| cards.iter().position(|v| v == true));
-                let answer = match (req["kind"].as_str(), land) {
-                    (Some("priority"), Some(card)) => json!({"do":"cast", "card":card}),
-                    _ => simple_answer(req),
+                // A land with its own hand ability (Otawara's channel) is refused before the callback: try each land in turn.
+                let lands: Vec<usize> =
+                    hand.into_iter().flatten().enumerate().filter(|(_, v)| *v == true).map(|(i, _)| i).collect();
+                let answer = if req["kind"] == "priority" && !lands.is_empty() {
+                    tries += 1;
+                    json!({"do":"cast", "card":lands[(tries - 1) % lands.len()]})
+                } else {
+                    simple_answer(req)
                 };
                 s.answer(ev["seat"].as_str().unwrap(), &answer);
             }

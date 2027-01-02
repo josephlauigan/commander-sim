@@ -225,13 +225,13 @@ Keep {W} up from turn 3 (Path to Exile, Swords to Plowshares) and {1}{G} once Si
 
 ## Mana
 
-35 land slots (34 lands and one modal double-faced card): Command Tower, Path of Ancestry, Exotic Orchard, Fortified Village, Sunpetal Grove, Fabled Passage, Evolving Wilds, Karn's Bastion, Boseiju, Who Endures, Castle Ardenvale, Minas Tirith, Three Tree City, Witch Enchanter // Witch-Blessed Meadow, 11 Forest and 11 Plains.
+35 land slots (34 lands and one modal double-faced card): Command Tower, Path of Ancestry, Exotic Orchard, Fortified Village, Sunpetal Grove, Temple Garden, Fabled Passage, Karn's Bastion, Boseiju, Who Endures, Castle Ardenvale, Minas Tirith, Three Tree City, Witch Enchanter // Witch-Blessed Meadow, 11 Forest and 11 Plains.
 
-- **Sources:** 19 lands make {G} (11 Forests, Command Tower, Path of Ancestry, Exotic Orchard, Fortified Village, Sunpetal Grove, Fabled Passage, Evolving Wilds, Boseiju). 21 make {W} (11 Plains, Castle Ardenvale, Minas Tirith, Witch-Blessed Meadow and the same seven fixing lands). Three Tree City is counted for neither: its colour costs {2}.
+- **Sources:** 19 lands make {G} (11 Forests, Command Tower, Path of Ancestry, Exotic Orchard, Fortified Village, Sunpetal Grove, Temple Garden, Fabled Passage, Boseiju). 21 make {W} (11 Plains, Castle Ardenvale, Minas Tirith, Witch-Blessed Meadow and the same seven fixing lands). Three Tree City is counted for neither: its colour costs {2}.
 - **Ramp on top (13):** eight mana creatures (Delighted Halfling, Elvish Mystic, Llanowar Elves, Paradise Druid, Selvala, Faeburrow Elder, Priest of Titania, Elvish Archdruid), four rocks (Sol Ring, The Mind Stone, Talisman of Unity, Relic of Legends) and Badgermole Cub.
 - **White without a land:** Paradise Druid, Faeburrow Elder, The Mind Stone, Talisman of Unity, Relic of Legends, Delighted Halfling (legendary spells only) and every creature once Elven Chorus is out.
 - **Count both colours.** Sisay needs {G}{W}, Flowering {W}{W}, Storm Slayer and Ultima {3}{W}{W}, Craterhoof {5}{G}{G}{G}.
-- **Tapped lands:** Path of Ancestry always; Sunpetal Grove and Castle Ardenvale unless you control the right land; Minas Tirith unless you control a legendary creature; Fabled Passage and Evolving Wilds (the fetched land is tapped, though Passage untaps it with four or more lands); Fortified Village unless you show a Forest or Plains card from hand as it enters; Witch-Blessed Meadow unless you pay 3 life.
+- **Tapped lands:** Path of Ancestry always; Sunpetal Grove and Castle Ardenvale unless you control the right land; Minas Tirith unless you control a legendary creature; Temple Garden unless you pay 2 life (it is a Forest Plains, so Sunpetal Grove and Castle Ardenvale enter untapped beside it, and Fortified Village can show it from hand); Fabled Passage (the fetched land is tapped, though Passage untaps it with four or more lands); Fortified Village unless you show a Forest or Plains card from hand as it enters; Witch-Blessed Meadow unless you pay 3 life.
 - **Exotic Orchard** makes only colours an opponent's land could make, possibly none.
 - **Three Tree City** (legendary land): name Elf when that fits the board; another type can make more mana. It taps for {C}, or for {2} one mana of one colour for each Elf you control.
 - **Late-game lands:** Castle Ardenvale ({2}{W}{W}, {T}: a 1/1 Human) and Karn's Bastion ({4}, {T}: proliferate: Yoshimaru's and other +1/+1 counters and both Elspeths' loyalty).
@@ -254,7 +254,7 @@ Bracket 3 under Wizards' 2026-12-14 Brackets update (Bracket 3, "Clash": up to t
 ## Decklist by type (100)
 **Commander (1).** Captain Sisay
 
-**Lands (34).** Boseiju, Who Endures, Castle Ardenvale, Command Tower, Evolving Wilds, Exotic Orchard, Fabled Passage, Fortified Village, Karn's Bastion, Minas Tirith, Path of Ancestry, Sunpetal Grove, Three Tree City, 11 Forest, 11 Plains
+**Lands (34).** Boseiju, Who Endures, Castle Ardenvale, Command Tower, Exotic Orchard, Fabled Passage, Fortified Village, Karn's Bastion, Minas Tirith, Path of Ancestry, Sunpetal Grove, Temple Garden, Three Tree City, 11 Forest, 11 Plains
 
 **Creatures (33).** All-Fates Stalker, Aragorn and Arwen, Wed, Badgermole Cub, Black Panther, Wakandan King, Conclave Mentor, Craterhoof Behemoth, Delighted Halfling, Dragonlord Dromoka, Elesh Norn, Mother of Machines, Elvish Archdruid, Elvish Mystic, Eternal Witness, Faeburrow Elder, Icetill Explorer, Kura, the Boundless Sky, Llanowar Elves, Mirri, Weatherlight Duelist, Mother of Runes, Omnath, Locus of Mana, Paradise Druid, Priest of Titania, Reclamation Sage, Reki, the History of Kamigawa, Restoration Angel, Seedborn Muse, Selvala, Explorer Returned, Shalai, Voice of Plenty, She-Hulk, Jade Defender, Sunpearl Kirin, Thalia, Heretic Cathar, Tireless Tracker, Witch Enchanter // Witch-Blessed Meadow, Yoshimaru, Ever Faithful
 
@@ -295,7 +295,6 @@ Bracket 3 under Wizards' 2026-12-14 Brackets update (Bracket 3, "Clash": up to t
 1 Elvish Archdruid
 1 Elvish Mystic
 1 Eternal Witness
-1 Evolving Wilds
 1 Exotic Orchard
 1 Fabled Passage
 1 Faeburrow Elder
@@ -338,6 +337,7 @@ Bracket 3 under Wizards' 2026-12-14 Brackets update (Bracket 3, "Clash": up to t
 1 Swords to Plowshares
 1 Sylvan Library
 1 Talisman of Unity
+1 Temple Garden
 1 Thalia, Heretic Cathar
 1 The Mind Stone
 1 Thousand-Year Elixir

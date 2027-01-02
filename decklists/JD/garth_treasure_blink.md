@@ -143,7 +143,7 @@ A five-colour deck that makes Treasures, spends Garth One-Eye's six cards, and b
 
 ## Mana
 
-36 lands: Command Tower, Exotic Orchard, City of Brass, Mana Confluence, Path of Ancestry, Secluded Courtyard, Blood Crypt, Overgrown Tomb, Stomping Ground, Watery Grave, Godless Shrine, Luxury Suite, Cinder Glade, Smoldering Marsh, Vernal Fen, Karplusan Forest, Llanowar Wastes, Underground River, Yavimaya Coast, Shivan Reef, Rootbound Crag, Sunpetal Grove, Woodland Cemetery, Hinterland Harbor, Glacial Fortress, Fortified Village, Arcane Sanctum, Caves of Koilos, Frontier Bivouac, Jungle Shrine, Mystic Monastery, Plains, Island, Swamp, Mountain and Forest.
+36 lands: Command Tower, Exotic Orchard, City of Brass, Mana Confluence, Path of Ancestry, Secluded Courtyard, Blood Crypt, Overgrown Tomb, Stomping Ground, Watery Grave, Godless Shrine, Hallowed Fountain, Temple Garden, Luxury Suite, Cinder Glade, Smoldering Marsh, Vernal Fen, Karplusan Forest, Llanowar Wastes, Underground River, Yavimaya Coast, Shivan Reef, Rootbound Crag, Sunpetal Grove, Woodland Cemetery, Hinterland Harbor, Arcane Sanctum, Caves of Koilos, Frontier Bivouac, Jungle Shrine, Mystic Monastery, Plains, Island, Swamp, Mountain and Forest.
 
 | Colour | Lands (of 36) | Pips in nonland costs (99) |
 | --- | --- | --- |
@@ -157,10 +157,10 @@ A five-colour deck that makes Treasures, spends Garth One-Eye's six cards, and b
 - **Garth needs all five.** White is the thinnest, then blue. Command Tower, City of Brass, Mana Confluence, Path of Ancestry, Exotic Orchard, Birds of Paradise and Chromatic Lantern can make any colour; Exotic Orchard depends on your opponents' lands. For Garth, Secluded Courtyard and Delighted Halfling can too.
 - **Secluded Courtyard:** name Human. Its coloured mana pays only for Human creature spells and abilities of Human creatures. The spells are Garth, Captain Lannery Storm, Eternal Witness, Marionette Apprentice, Pitiless Plunderer, Professional Face-Breaker, Sakashima, Tireless Tracker and Zealous Conscripts. For anything else it makes only {C}. It does not pay for Garth's six copies.
 - **Green first:** the ramp needs it on turn one or two. Red and black follow, with {R}{R}{R} for Kiki-Jiki.
-- **Nature's Lore and Wood Elves** find Overgrown Tomb, Stomping Ground, Cinder Glade, Vernal Fen or Forest. **Farseek** finds Blood Crypt, Godless Shrine, Overgrown Tomb, Stomping Ground, Watery Grave, Cinder Glade, Smoldering Marsh, Vernal Fen or a basic Plains, Island, Swamp or Mountain, but not the basic Forest.
+- **Nature's Lore and Wood Elves** find Overgrown Tomb, Stomping Ground, Temple Garden, Cinder Glade, Vernal Fen or Forest. **Farseek** finds Blood Crypt, Godless Shrine, Hallowed Fountain, Overgrown Tomb, Stomping Ground, Temple Garden, Watery Grave, Cinder Glade, Smoldering Marsh, Vernal Fen or a basic Plains, Island, Swamp or Mountain, but not the basic Forest.
 - **Only five basics,** one of each, for Cultivate and Sakura-Tribe Elder: a long game can use them up. Cinder Glade, Smoldering Marsh and Vernal Fen enter tapped without two basics, so expect them tapped.
-- **Glacial Fortress** makes white or blue, and enters untapped if you control a Plains or Island: Plains, Island, Watery Grave and Godless Shrine are the cards that count.
-- **Hinterland Harbor** makes green or blue, and enters untapped if you control a Forest or Island: Forest, Island, Overgrown Tomb, Stomping Ground, Watery Grave, Cinder Glade and Vernal Fen are the cards that count.
+- **Getting white:** Temple Garden is the white source that Nature's Lore and Wood Elves find; Farseek finds Temple Garden, Godless Shrine, Hallowed Fountain or the basic Plains. Each of the seven lands of this kind (those three, Blood Crypt, Overgrown Tomb, Stomping Ground and Watery Grave) enters tapped unless you pay 2 life.
+- **Hinterland Harbor** makes green or blue, and enters untapped if you control a Forest or Island: Forest, Island, Hallowed Fountain, Overgrown Tomb, Stomping Ground, Temple Garden, Watery Grave, Cinder Glade and Vernal Fen are the cards that count.
 - **Average mana value** of the nonland cards in the 99: 3.02.
 
 ---
@@ -190,7 +190,7 @@ Bracket 4 (High-Power) under Wizards' 2026-12-14 Brackets update. Tell the table
 
 **Sorceries (10).** Blasphemous Act, Cultivate, Demonic Tutor, Farseek, Gamble, Lash of the Balrog, Nature's Lore, Night's Whisper, Seize the Day, Toxic Deluge
 
-**Lands (36).** Arcane Sanctum, Blood Crypt, Caves of Koilos, Cinder Glade, City of Brass, Command Tower, Exotic Orchard, Fortified Village, Frontier Bivouac, Glacial Fortress, Godless Shrine, Hinterland Harbor, Jungle Shrine, Karplusan Forest, Llanowar Wastes, Luxury Suite, Mana Confluence, Mystic Monastery, Overgrown Tomb, Path of Ancestry, Rootbound Crag, Secluded Courtyard, Shivan Reef, Smoldering Marsh, Stomping Ground, Sunpetal Grove, Underground River, Vernal Fen, Watery Grave, Woodland Cemetery, Yavimaya Coast, Forest, Island, Mountain, Plains, Swamp
+**Lands (36).** Arcane Sanctum, Blood Crypt, Caves of Koilos, Cinder Glade, City of Brass, Command Tower, Exotic Orchard, Frontier Bivouac, Godless Shrine, Hallowed Fountain, Hinterland Harbor, Jungle Shrine, Karplusan Forest, Llanowar Wastes, Luxury Suite, Mana Confluence, Mystic Monastery, Overgrown Tomb, Path of Ancestry, Rootbound Crag, Secluded Courtyard, Shivan Reef, Smoldering Marsh, Stomping Ground, Sunpetal Grove, Temple Garden, Underground River, Vernal Fen, Watery Grave, Woodland Cemetery, Yavimaya Coast, Forest, Island, Mountain, Plains, Swamp
 
 ---
 
@@ -228,15 +228,14 @@ Bracket 4 (High-Power) under Wizards' 2026-12-14 Brackets update. Tell the table
 1 Farseek
 1 Fellwar Stone
 1 Forest
-1 Fortified Village
 1 Frontier Bivouac
 1 Gamble
 1 Garth One-Eye
-1 Glacial Fortress
 1 Goblin Bombardment
 1 Godless Shrine
 1 Goldspan Dragon
 1 Guardian Project
+1 Hallowed Fountain
 1 Hellkite Tyrant
 1 Heroic Intervention
 1 Hexing Squelcher
@@ -284,6 +283,7 @@ Bracket 4 (High-Power) under Wizards' 2026-12-14 Brackets update. Tell the table
 1 Sunpetal Grove
 1 Swamp
 1 Tainted Pact
+1 Temple Garden
 1 Terminate
 1 Thassa, Deep-Dwelling
 1 Tireless Tracker

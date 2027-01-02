@@ -67,7 +67,6 @@
 1 Return to Dust (slz) 8
 1 Rhystic Study (sld) 478
 1 Samut, Tyrant of Naktamun (fra) 220
-1 Sea of Clouds (trc) 399
 1 Seachrome Coast (one) 374
 1 Silence (sld) 7003
 1 Skyclave Apparition (soc) 173
