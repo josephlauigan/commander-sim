@@ -2,16 +2,26 @@
 
 The deck's living list of strengths and weaknesses and what was tested.
 
-**List:** `decklists/JD/captain_sisay_legends.md`: Captain Sisay legends toolbox, Bracket 3, 100 cards; 34 lands, one modal creature/land and 64 other spells besides the commander. **Plan:** `code/data/plans/captain_sisay.toml`; priorities and wishes are PROVISIONAL, unmeasured. **Tiers:** t3 and t4 (`code/data/my_decks.toml`). **Ownership:** confirmed 2026-12-31 in `code/data/ownership.toml`; 73 `have`, 5 `proxy`, no missing cards (basics excluded), none provisional.
+**List:** `decklists/JD/captain_sisay_legends.md`: Captain Sisay legends toolbox, Bracket 3, 100 cards; 34 lands, one modal creature/land and 64 other spells besides the commander. **Plan:** `code/data/plans/captain_sisay.toml`; priorities and wishes are PROVISIONAL, unmeasured. **Tiers:** t3 and t4 (`code/data/my_decks.toml`). **Ownership:** confirmed 2027-01-01 in `code/data/ownership.toml`; 74 `have`, 4 `proxy`, no missing cards (basics excluded), none provisional.
 
 ## Plan (what the deck is meant to do)
-- **Engine:** eight mana creatures, rocks and Badgermole Cub develop Captain Sisay; Thousand-Year Elixir permits immediate searches, Puppet Strings adds an untap, and Seedborn Muse untaps the board on each opponent's turn. Sisay finds a legend payoff (Yoshimaru, Reki, Flowering), a threat (Aragorn and Arwen grows the whole team), mana or the answer the table needs. Twenty-one legendary cards in the library, including three lands, give the search useful targets across several jobs. Eight Elves include Reclamation Sage and Aragorn and Arwen, which do not tap for mana; the two doublers are Elspeth, Storm Slayer and Elesh Norn. Karn, Scion of Urza is a searchable card engine that works without Sisay.
+- **Engine:** eight mana creatures, rocks and Badgermole Cub develop Captain Sisay; Thousand-Year Elixir permits immediate searches, Puppet Strings adds an untap, and Seedborn Muse untaps the board on each opponent's turn. Sisay finds a legend payoff (Yoshimaru, Reki, Flowering), a threat (Aragorn and Arwen grows the whole team), mana or the answer the table needs. Twenty-three legendary cards in the library, including three lands, give the search useful targets across several jobs. Eight Elves include Reclamation Sage and Aragorn and Arwen, which do not tap for mana; the two doublers are Elspeth, Storm Slayer and Elesh Norn. Karn, Scion of Urza is a searchable card engine that works without Sisay.
 - **Wins:** a grown Yoshimaru or a team attack with Akroma's Will, Craterhoof Behemoth, Overwhelming Stampede or Finale of Devastation. A creature tutor finds Muse or Craterhoof; none finds Elixir or Strings. Urza's Ruinous Blast is a searchable reset that also exiles our nonlegendary support and disabling Auras.
 
 ## Strengths and weaknesses
 Not measured for the current list (no sim has run on it; see Tested). The strategic benefits and costs below are from card text and counts, not measured game outcomes.
 
 ## Tested
+
+### 2027-01-01 (later): Sphere of Safety => Kura, the Boundless Sky (JD's choice; list change only, not simulated)
+- **Why:** JD's choice. JD's one Kura comes from the Garth deck.
+- **Job lost:** the only attack tax, which grew with our enchantments and covered planeswalkers too.
+- **Job gained:** a legend Sisay finds (Delighted Halfling makes it uncounterable, Natural Order and Birthing Pod reach it): a 4/4 flying deathtouch blocker that, when it dies, puts up to three lands in hand or makes an X/X Spirit, X our lands. Exile, bounce and Ultima give nothing.
+- **Risks:** nothing in the list now stops a wide attack by itself.
+- **Counts** (census, chance of at least one in 12 of 99 cards): legendary cards 23 => 24 (minimum 11), stax 4 => 3 (41% => 32%), tokens 5 => 6 (48% => 55%), fixing nonlands 6 => 7 (55% => 61%); creatures 32 => 33, enchantments 9 => 8; average nonland mana value unchanged (3.17); pips {W} 38 => 37, {G} 46 => 48. Every recorded minimum and maximum holds with no number changed.
+- **Ownership:** Sphere of Safety (`have`) moves to Tymna/Esior; Kura is `have` (printing neo 200). From JD's tagged list the same day, Reki is `have` (was a proxy; printing plst SOK-142). 74 have, 4 proxy. **Spellbook:** refetched, 0 included, 26 near-misses.
+- **Engine facts (after the verdict):** both are Full. No sim.
+- **KB:** `cardgen find --name NAME --full` for both cards and the cards that meet them; `cardgen census --deck captain_sisay` on the old and new lists (data 2026-12-27, roles rules-only; `?` role tags unreviewed).
 
 ### 2027-01-01: Mask of Memory => Sword of Feast and Famine (JD's choice; list change only, not simulated)
 - **Why:** JD's choice. JD owns the Sword: it was in the retired Korvold deck and is in no other live deck.
@@ -494,7 +504,7 @@ From the Opus triage of the three card batches (2026-11-27) and the final review
 - T6: fixed (PR4) for hooks with an intervening "if" (CR 603.4, listed in `impls/intervening_if.rs`). On the stack path (a person seated, or an ability answer in hand), the remaining defect is ticket T6s. Five hooks are not (or only partly) covered (T6r-linvala covers Linvala and Keeper of the Accord): tickets T6r-map, T6r-valakut, T6r-pestilence, T6r-linvala (audit/gix/FINDINGS.md).
 - T7: fixed (PR4).
 - T8: block triggers bypass the trigger-copier extras (Roaming Throne).
-- T9: Sphere of Safety counts itself but not a phased enchantment.
+- T9: Sphere of Safety (not in this list) counts itself but not a phased enchantment.
 - T10 (found 2026-11-28 by the Guiding Hydra review): a non-lethal Dismember does not apply its -5/-5 (`engine/removal.rs` handles a shrink only by
   killing when it is already lethal); `tests/adv_trostani_guiding.rs` `real_response_shrinking_source_changes_ai_decision` stays ignored until it is fixed.
 - T11: the AI's flashback grant (`engine/cast.rs` `flashback_grant`) ignores Rule of Law's one-spell limit (ignored test `granting_flashback_under_rule_of_law_cannot_cast_a_second_spell`).

@@ -2,7 +2,7 @@
 
 The deck's living list of strengths and weaknesses and what was tested.
 
-**List:** `decklists/JD/molecule_man_eldrazi.md` (`ulamog_eldrazi.md` until 2026-12-17), registered 2026-12-11 (the four-deck reshuffle; JD's list). Commander plus 99: 32 land slots (27 nonbasic lands and 5 Wastes), 14 mana artifacts, 17 Eldrazi creatures, five Game Changers. **Tiers:** t4 and t5 (`code/data/my_decks.toml`). **Ownership:** confirmed 2026-12-31; 78 `have`, 5 `borrow`, 12 `proxy`, no missing (basics excluded), none provisional.
+**List:** `decklists/JD/molecule_man_eldrazi.md` (`ulamog_eldrazi.md` until 2026-12-17), registered 2026-12-11 (the four-deck reshuffle; JD's list). Commander plus 99: 32 land slots (27 nonbasic lands and 5 Wastes), 14 mana artifacts, 17 Eldrazi creatures, five Game Changers. **Tiers:** t4 and t5 (`code/data/my_decks.toml`). **Ownership:** confirmed 2027-01-01; 78 `have`, 5 `borrow`, 12 `proxy`, no missing (basics excluded), none provisional.
 
 ## Plan (what the deck is meant to do)
 - **Engine:** colourless mana (rocks, the Urza lands, Wastes) and five cost reducers (Eye of Ugin, Urza's Incubator, Ugin, the Ineffable, Conduit of Ruin, It That Heralds the End) make the {10}-{13} Eldrazi castable around turn five or six (an estimate, not measured).

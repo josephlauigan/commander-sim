@@ -8,7 +8,6 @@
 1 City of Brass (2x2) 403
 1 City of Shadows (drk) 116
 1 Command Tower (sld) 7030
-1 Control Magic (3ed) 52
 1 Counterspell (pf26) 5
 1 Court of Grace (cmr) 16
 1 Cyclonic Rift (2xm) 339
@@ -39,9 +38,11 @@
 1 Hall of Heliod's Generosity (h1r) 39
 1 Illusions of Grandeur (ice) 79
 1 Ishgard, the Holy See // Faith & Grief (fin) 310
+1 Knights of Dol Amroth (ltr) 432
 1 Orim's Chant (mh3) 323
 1 Overlord of the Mistmoors (dsk) 23
-1 Sunlit Marsh (dmu) 257
+1 Sphere of Safety (sld) 588
+1 Godless Shrine (eoe) 280
 1 Tolaria West (fut) 173
 2 Island (mdd) 294
 1 Jin-Gitaxias, Progress Tyrant (neo) 513
@@ -72,7 +73,6 @@
 1 Skyclave Apparition (soc) 173
 1 Sol Ring (sld) 2093
 1 Spire of Industry (fic) 426
-1 Spirited Companion (neo) 38
 1 Starfield of Nyx (ori) 33
 1 Stiltzkin, Moogle Merchant (fin) 327
 1 Swamp (mdd) 296

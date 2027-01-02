@@ -1,12 +1,12 @@
 {
   "source": "Commander Spellbook (https://commanderspellbook.com), find-my-combos API (https://backend.commanderspellbook.com/find-my-combos)",
   "credit": "Combo data by Commander Spellbook, https://commanderspellbook.com. Commander Spellbook is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy.",
-  "fetched": "2027-01-01",
+  "fetched": "2027-01-02",
   "deck": "captain_sisay",
   "commanders": [
     "Captain Sisay"
   ],
-  "request_sha256": "8dd935ff771ca8e25f769cf534ffaa1890161f96a35f04fa69b8e2db7b4449e9",
+  "request_sha256": "0ff13b34245d2509764fadfc3ff099cdf742b4e739fde6273a18eecaf43f8004",
   "identity": "GW",
   "included": [],
   "included_by_changing_commanders": [],

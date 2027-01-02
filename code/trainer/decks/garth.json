@@ -674,6 +674,28 @@
       "without": "One fewer land that can make all your colours."
     },
     {
+      "name": "Fable of the Mirror-Breaker // Reflection of Kiki-Jiki",
+      "qty": 1,
+      "cost": "{2}{R}",
+      "mv": 3,
+      "type": "Enchantment — Saga // Enchantment Creature — Goblin Shaman",
+      "text": "(As this Saga enters and after your draw step, add a lore counter.)\nI — Create a 2/2 red Goblin Shaman creature token with \"Whenever this token attacks, create a Treasure token.\"\nII — You may discard up to two cards. If you do, draw that many cards.\nIII — Exile this Saga, then return it to the battlefield transformed under your control.\n//\n{1}, {T}: Create a token that's a copy of another target nonlegendary creature you control, except it has haste. Sacrifice it at the beginning of the next end step.",
+      "job": "treasure",
+      "also": [
+        "draw",
+        "win"
+      ],
+      "quiz": true,
+      "role": "A Goblin that makes Treasures, then a loot, then a creature that copies your nonlegendary creatures.",
+      "partners": [
+        "Zealous Conscripts",
+        "Pitiless Plunderer",
+        "Eternal Witness"
+      ],
+      "bad": "It takes two turns to turn over, and it cannot copy legendary creatures.",
+      "without": "You lose a Treasure source and another way to copy Zealous Conscripts."
+    },
+    {
       "name": "Farseek",
       "qty": 1,
       "cost": "{1}{G}",
@@ -1030,27 +1052,6 @@
       ],
       "bad": "He cannot copy legendary creatures, and he costs {R}{R}{R}.",
       "without": "Both two-card combos are gone."
-    },
-    {
-      "name": "Kura, the Boundless Sky",
-      "qty": 1,
-      "cost": "{3}{G}{G}",
-      "mv": 5,
-      "type": "Legendary Creature — Dragon Spirit",
-      "text": "Flying, deathtouch\nWhen Kura dies, choose one —\n• Search your library for up to three land cards, reveal them, put them into your hand, then shuffle.\n• Create an X/X green Spirit creature token, where X is the number of lands you control.",
-      "job": "win",
-      "also": [
-        "ramp"
-      ],
-      "quiz": true,
-      "role": "A 4/4 flier that finds three lands or leaves a big Spirit when it dies.",
-      "partners": [
-        "Sneak Attack",
-        "Goblin Bombardment",
-        "Toxic Deluge"
-      ],
-      "bad": "It pays you only when it dies, so exile effects waste it.",
-      "without": "Sneak Attack loses a very good target."
     },
     {
       "name": "Lash of the Balrog",
@@ -1547,22 +1548,22 @@
       "without": "One fewer ramp card that also blocks."
     },
     {
-      "name": "Sandsteppe Citadel",
+      "name": "Godless Shrine",
       "qty": 1,
       "cost": "",
       "mv": 0,
-      "type": "Land",
-      "text": "This land enters tapped.\n{T}: Add {W}, {B}, or {G}.",
+      "type": "Land — Plains Swamp",
+      "text": "({T}: Add {W} or {B}.)\nAs this land enters, you may pay 2 life. If you don't, it enters tapped.",
       "job": "land",
       "also": [],
       "quiz": true,
-      "role": "White, black or green from one land.",
+      "role": "White or black, and Farseek finds it.",
       "partners": [
-        "Garth One-Eye",
-        "Night's Whisper"
+        "Farseek",
+        "Glacial Fortress"
       ],
-      "bad": "It always enters tapped.",
-      "without": "One fewer white source."
+      "bad": "Untapped it costs 2 life.",
+      "without": "One fewer white source, and Farseek has a harder time finding white."
     },
     {
       "name": "Secluded Courtyard",
@@ -1671,7 +1672,6 @@
       "role": "For {R}, puts a creature from your hand onto the battlefield with haste until the end step.",
       "partners": [
         "Kiki-Jiki, Mirror Breaker",
-        "Kura, the Boundless Sky",
         "Zealous Conscripts"
       ],
       "bad": "You sacrifice the creature at the next end step.",
@@ -1875,7 +1875,6 @@
       "quiz": true,
       "role": "For X life, all creatures get -X/-X, and you choose X.",
       "partners": [
-        "Kura, the Boundless Sky",
         "Garth One-Eye"
       ],
       "bad": "A large X costs a lot of life, and Garth shrinks too.",
@@ -2044,6 +2043,7 @@
       "role": "Takes and untaps any permanent for the turn. With Kiki-Jiki it wins the game.",
       "partners": [
         "Kiki-Jiki, Mirror Breaker",
+        "Fable of the Mirror-Breaker // Reflection of Kiki-Jiki",
         "Sneak Attack",
         "Deadeye Navigator"
       ],
@@ -2068,7 +2068,6 @@
       "Overgrown Tomb",
       "Path of Ancestry",
       "Rootbound Crag",
-      "Sandsteppe Citadel",
       "Stomping Ground",
       "Sunpetal Grove",
       "Vernal Fen",
@@ -2111,6 +2110,7 @@
       "Professional Face-Breaker",
       "Goldspan Dragon",
       "Black Market Connections",
+      "Fable of the Mirror-Breaker // Reflection of Kiki-Jiki",
       "Big Score",
       "Rhystic Study",
       "Night's Whisper",
@@ -2337,7 +2337,7 @@
         "Sol Ring",
         "Deadly Dispute",
         "Marionette Apprentice",
-        "Kura, the Boundless Sky",
+        "Fable of the Mirror-Breaker // Reflection of Kiki-Jiki",
         "Goldspan Dragon"
       ],
       "call": "ship",
@@ -2536,7 +2536,7 @@
           "Kiki-Jiki, Mirror Breaker",
           "Sakashima the Impostor",
           "Breeches, Brazen Plunderer",
-          "Kura, the Boundless Sky",
+          "Captain Lannery Storm",
           "Restoration Angel"
         ],
         "hand": [],
@@ -2547,7 +2547,7 @@
           "Breeches, Brazen Plunderer",
           "Sakashima the Impostor",
           "Restoration Angel",
-          "Kura, the Boundless Sky"
+          "Captain Lannery Storm"
         ],
         "best": "Restoration Angel",
         "ok": [],
@@ -2555,7 +2555,7 @@
         "wrong": {
           "Breeches, Brazen Plunderer": "Breeches is legendary.",
           "Sakashima the Impostor": "Sakashima stays legendary, whatever it copies.",
-          "Kura, the Boundless Sky": "Kura is legendary."
+          "Captain Lannery Storm": "Captain Lannery Storm is legendary."
         },
         "open": false,
         "situation": "Kiki-Jiki is untapped."
@@ -3092,30 +3092,31 @@
         "open": false
       },
       {
-        "id": "c28",
+        "id": "c29",
         "board": [
-          "Sneak Attack"
+          "Fable of the Mirror-Breaker // Reflection of Kiki-Jiki",
+          "Zealous Conscripts",
+          "Pitiless Plunderer",
+          "Goblin Bombardment"
         ],
-        "hand": [
-          "Kura, the Boundless Sky"
-        ],
-        "mana": "{R}.",
+        "hand": [],
+        "mana": "{1}.",
         "tutor": "",
-        "question": "What does Kura give you if you put it in with Sneak Attack?",
+        "question": "How much damage can the Reflection of Kiki-Jiki get you with Goblin Bombardment?",
         "options": [
-          "A hasty attacker, then three lands or a large Spirit at the end step",
-          "A hasty attacker that returns to your hand",
-          "Nothing, because a sacrificed creature does not die"
+          "1, from one hasty Conscripts",
+          "Any amount, by repeating the copy",
+          "None, because it copies only legendary creatures"
         ],
-        "best": "A hasty attacker, then three lands or a large Spirit at the end step",
+        "best": "Any amount, by repeating the copy",
         "ok": [],
-        "why": "Sneak Attack makes you sacrifice it, so it dies and you choose one of its two rewards.",
+        "why": "Each Conscripts copy untaps the Reflection. Sacrifice the copy: 1 damage, and the Plunderer makes the Treasure that pays for the next copy.",
         "wrong": {
-          "A hasty attacker that returns to your hand": "It is sacrificed and goes to the graveyard.",
-          "Nothing, because a sacrificed creature does not die": "A sacrificed creature goes to the graveyard, so it dies."
+          "1, from one hasty Conscripts": "The copy untaps the Reflection, and its death makes the next {1}.",
+          "None, because it copies only legendary creatures": "It copies only nonlegendary creatures."
         },
         "open": false,
-        "situation": "Your first main phase."
+        "situation": "Your first main phase. The Reflection is untapped and has been yours since your turn began."
       }
     ]
   }

@@ -1,12 +1,12 @@
 {
   "source": "Commander Spellbook (https://commanderspellbook.com), find-my-combos API (https://backend.commanderspellbook.com/find-my-combos)",
   "credit": "Combo data by Commander Spellbook, https://commanderspellbook.com. Commander Spellbook is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy.",
-  "fetched": "2027-01-01",
+  "fetched": "2027-01-02",
   "deck": "garth",
   "commanders": [
     "Garth One-Eye"
   ],
-  "request_sha256": "c0c0bce85d0e119d3a5f5b7265cb7c68d76ed302098b3af645ad5fa364b859c3",
+  "request_sha256": "d27e7f3a2633dba512f49e180072a57755e64860276f28123f2b57b7f8e6759d",
   "identity": "WUBRG",
   "included": [
     {
@@ -1085,6 +1085,38 @@
       ]
     },
     {
+      "id": "2105-3337--140",
+      "cards": [
+        {
+          "name": "Fable of the Mirror-Breaker // Reflection of Kiki-Jiki",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Combat Celebrant",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite combat phases",
+        "Infinite creature tokens with haste"
+      ],
+      "requires": [
+        "Mana Dork or Mana Dork Creator"
+      ],
+      "prerequisites": "Reflection of Kiki-Jiki does not have summoning sickness.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 7230,
+      "missing": [
+        "Combat Celebrant"
+      ]
+    },
+    {
       "id": "2612-5035",
       "cards": [
         {
@@ -1610,6 +1642,42 @@
       ]
     },
     {
+      "id": "2105-2815-3337",
+      "cards": [
+        {
+          "name": "Fable of the Mirror-Breaker // Reflection of Kiki-Jiki",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Combat Celebrant",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Professional Face-Breaker",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite combat phases",
+        "Infinite creature tokens with haste"
+      ],
+      "requires": [],
+      "prerequisites": "Reflection of Kiki-Jiki does not have summoning sickness. An opponent cannot block at least one creature you control.",
+      "mana": "{1}",
+      "bracket": null,
+      "legal": true,
+      "popularity": 3810,
+      "missing": [
+        "Combat Celebrant"
+      ]
+    },
+    {
       "id": "804-2781",
       "cards": [
         {
@@ -1872,6 +1940,36 @@
       ]
     },
     {
+      "id": "2059-3337",
+      "cards": [
+        {
+          "name": "Fable of the Mirror-Breaker // Reflection of Kiki-Jiki",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Village Bell-Ringer",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite creature tokens with haste",
+        "Infinite mana creatures you control can produce"
+      ],
+      "requires": [],
+      "prerequisites": "Reflection of Kiki-Jiki does not have summoning sickness.\nCreatures you control can tap to produce at least {2}.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 2193,
+      "missing": [
+        "Village Bell-Ringer"
+      ]
+    },
+    {
       "id": "618-3908",
       "cards": [
         {
@@ -1901,6 +1999,42 @@
       "popularity": 2070,
       "missing": [
         "Spark Double"
+      ]
+    },
+    {
+      "id": "996-2105-3337",
+      "cards": [
+        {
+          "name": "Fable of the Mirror-Breaker // Reflection of Kiki-Jiki",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Combat Celebrant",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Ragavan, Nimble Pilferer",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite combat phases",
+        "Infinite creature tokens with haste"
+      ],
+      "requires": [],
+      "prerequisites": "Reflection of Kiki-Jiki does not have summoning sickness. An opponent cannot block Ragavan.",
+      "mana": "{1}",
+      "bracket": null,
+      "legal": true,
+      "popularity": 1972,
+      "missing": [
+        "Combat Celebrant"
       ]
     },
     {
@@ -2064,6 +2198,45 @@
       ]
     },
     {
+      "id": "2105-3337-3809",
+      "cards": [
+        {
+          "name": "Fable of the Mirror-Breaker // Reflection of Kiki-Jiki",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Combat Celebrant",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Goldspan Dragon",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite Treasure tokens",
+        "Infinite artifact tokens",
+        "Infinite colored mana",
+        "Infinite combat phases",
+        "Infinite creature tokens with haste"
+      ],
+      "requires": [],
+      "prerequisites": "Reflection of Kiki-Jiki and Goldspan Dragon do not have summoning sickness. Goldspan Dragon cannot be blocked and killed by an opponent.",
+      "mana": "{1}",
+      "bracket": null,
+      "legal": true,
+      "popularity": 1721,
+      "missing": [
+        "Combat Celebrant"
+      ]
+    },
+    {
       "id": "5168-5200",
       "cards": [
         {
@@ -2091,6 +2264,41 @@
       "popularity": 1699,
       "missing": [
         "Sword of the Paruns"
+      ]
+    },
+    {
+      "id": "1537-2397-3337",
+      "cards": [
+        {
+          "name": "Fable of the Mirror-Breaker // Reflection of Kiki-Jiki",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Zealous Conscripts",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Panharmonicon",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite creature tokens with haste"
+      ],
+      "requires": [],
+      "prerequisites": "Reflection of Kiki-Jiki does not have summoning sickness.\nYou control a creature that can tap to produce at least {1}.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 1644,
+      "missing": [
+        "Panharmonicon"
       ]
     },
     {
@@ -2182,6 +2390,42 @@
       "popularity": 1596,
       "missing": [
         "Corridor Monitor"
+      ]
+    },
+    {
+      "id": "618-2440-3337",
+      "cards": [
+        {
+          "name": "Kiki-Jiki, Mirror Breaker",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Fable of the Mirror-Breaker // Reflection of Kiki-Jiki",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Mana Echoes",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite colorless mana",
+        "Infinite tapped creature tokens"
+      ],
+      "requires": [],
+      "prerequisites": "",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 1531,
+      "missing": [
+        "Mana Echoes"
       ]
     },
     {
@@ -2677,6 +2921,42 @@
       "popularity": 1027,
       "missing": [
         "Freed from the Real"
+      ]
+    },
+    {
+      "id": "2105-3337-4737",
+      "cards": [
+        {
+          "name": "Fable of the Mirror-Breaker // Reflection of Kiki-Jiki",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Combat Celebrant",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Captain Lannery Storm",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite combat phases",
+        "Infinite creature tokens with haste"
+      ],
+      "requires": [],
+      "prerequisites": "Reflection of Kiki-Jiki and Captain Lannery Storm do not have summoning sickness.\nCaptain Lannery Storm cannot be blocked and killed by an opponent.",
+      "mana": "{1}",
+      "bracket": null,
+      "legal": true,
+      "popularity": 1010,
+      "missing": [
+        "Combat Celebrant"
       ]
     },
     {
@@ -3980,6 +4260,41 @@
       ]
     },
     {
+      "id": "1537-1770-3337",
+      "cards": [
+        {
+          "name": "Fable of the Mirror-Breaker // Reflection of Kiki-Jiki",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Zealous Conscripts",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Elesh Norn, Mother of Machines",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite creature tokens with haste"
+      ],
+      "requires": [],
+      "prerequisites": "Reflection of Kiki-Jiki does not have summoning sickness.\nYou control a creature that can tap to produce at least {1}.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 398,
+      "missing": [
+        "Elesh Norn, Mother of Machines"
+      ]
+    },
+    {
       "id": "618-3817-5147",
       "cards": [
         {
@@ -4117,6 +4432,37 @@
       "popularity": 379,
       "missing": [
         "Urza, Lord High Artificer"
+      ]
+    },
+    {
+      "id": "1636-3337",
+      "cards": [
+        {
+          "name": "Fable of the Mirror-Breaker // Reflection of Kiki-Jiki",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Intruder Alarm",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite creature tokens with haste",
+        "Infinite mana creatures you control can produce",
+        "Infinite untap of creatures"
+      ],
+      "requires": [],
+      "prerequisites": "Reflection of Kiki-Jiki does not have summoning sickness.\nCreatures you control can tap to produce at least {2}.\nYou control at least one additional nonlegendary creature.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 366,
+      "missing": [
+        "Intruder Alarm"
       ]
     },
     {
@@ -4384,6 +4730,35 @@
       "popularity": 335,
       "missing": [
         "Chthonian Nightmare"
+      ]
+    },
+    {
+      "id": "1061-3337",
+      "cards": [
+        {
+          "name": "Fable of the Mirror-Breaker // Reflection of Kiki-Jiki",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Timestream Navigator",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite turns"
+      ],
+      "requires": [],
+      "prerequisites": "Reflection of Kiki-Jiki does not have summoning sickness.\nYou control at least eight other permanents and/or have the city's blessing.",
+      "mana": "{3}{U}{U} each turn",
+      "bracket": null,
+      "legal": true,
+      "popularity": 330,
+      "missing": [
+        "Timestream Navigator"
       ]
     },
     {
@@ -10130,6 +10505,41 @@
       "popularity": 1,
       "missing": [
         "Havi, the All-Father"
+      ]
+    },
+    {
+      "id": "1537-2499-3337",
+      "cards": [
+        {
+          "name": "Fable of the Mirror-Breaker // Reflection of Kiki-Jiki",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Zealous Conscripts",
+          "zones": [
+            "B"
+          ]
+        },
+        {
+          "name": "Yarok, the Desecrated",
+          "zones": [
+            "B"
+          ]
+        }
+      ],
+      "results": [
+        "Infinite creature tokens with haste"
+      ],
+      "requires": [],
+      "prerequisites": "Reflection of Kiki-Jiki does not have summoning sickness.\nYou control a creature that can tap to produce at least {1}.",
+      "mana": "",
+      "bracket": null,
+      "legal": true,
+      "popularity": 1,
+      "missing": [
+        "Yarok, the Desecrated"
       ]
     },
     {

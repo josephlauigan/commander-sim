@@ -50,7 +50,7 @@
       "feeds": {
         "payoff": "Each returned enchantment sets off the payoffs, or is one.",
         "finish": "Replenish can return Test of Endurance and Illusions of Grandeur together.",
-        "answer": "Replenish brings back Treachery, Control Magic and Parallax Wave."
+        "answer": "Replenish brings back Treachery and Parallax Wave."
       }
     },
     {
@@ -82,7 +82,7 @@
       "name": "Answers",
       "what": "Exile, bounce or take what stops you or attacks you.",
       "feeds": {
-        "board": "Control Magic and Treachery take a creature for your side.",
+        "board": "Treachery takes a creature for your side.",
         "finish": "Answers stop attackers that would pull you below 50."
       }
     },
@@ -330,7 +330,7 @@
       "role": "Every enchantment entering makes a flying Pegasus with lifelink.",
       "partners": [
         "Replenish",
-        "Spirited Companion",
+        "Sphere of Safety",
         "Starfield of Nyx"
       ],
       "bad": "It is not an enchantment: cast it before the enchantments, or it counts nothing.",
@@ -487,7 +487,6 @@
       "quiz": true,
       "role": "Turns spare tokens or a stolen creature into stored colourless mana.",
       "partners": [
-        "Control Magic",
         "Treachery",
         "Court of Grace"
       ],
@@ -513,12 +512,12 @@
       "without": "Your best three-colour land is gone."
     },
     {
-      "name": "Sunlit Marsh",
+      "name": "Godless Shrine",
       "qty": 1,
       "cost": "",
       "mv": 0,
       "type": "Land — Plains Swamp",
-      "text": "({T}: Add {W} or {B}.)\nThis land enters tapped.",
+      "text": "({T}: Add {W} or {B}.)\nAs this land enters, you may pay 2 life. If you don't, it enters tapped.",
       "job": "land",
       "also": [],
       "quiz": true,
@@ -528,27 +527,27 @@
         "Flooded Strand",
         "Polluted Delta"
       ],
-      "bad": "It always enters tapped.",
+      "bad": "Untapped it costs 2 life, which matters when you sit near 50.",
       "without": "Raffine's Tower is then the only land your fetchlands find for both white and black."
     },
     {
-      "name": "Control Magic",
+      "name": "Knights of Dol Amroth",
       "qty": 1,
-      "cost": "{2}{U}{U}",
+      "cost": "{3}{U}",
       "mv": 4,
-      "type": "Enchantment — Aura",
-      "text": "Enchant creature\nYou control enchanted creature.",
-      "job": "answer",
+      "type": "Creature — Human Knight",
+      "text": "Whenever you draw your second card each turn, put a +1/+1 counter on this creature.",
+      "job": "board",
       "also": [],
       "quiz": true,
-      "role": "Takes a creature, and can come back to take a new one.",
+      "role": "Grows by a counter whenever you draw your second card in a turn.",
       "partners": [
-        "Replenish",
-        "Starfield of Nyx",
-        "City of Shadows"
+        "Rhystic Study",
+        "Mystic Remora",
+        "The Queen of Dale"
       ],
-      "bad": "Enchantment removal gives the creature back.",
-      "without": "One fewer returnable theft effect."
+      "bad": "It has no evasion, and Replenish does not return it.",
+      "without": "One fewer ground body that grows."
     },
     {
       "name": "Counterspell",
@@ -830,7 +829,6 @@
       "role": "Saves a creature from removal or repeats an enters ability, twice with rebound.",
       "partners": [
         "Restoration Angel",
-        "Spirited Companion",
         "Skyclave Apparition"
       ],
       "bad": "It does nothing without your own creature, and cannot target an enchantment that is not a creature.",
@@ -903,7 +901,7 @@
       "job": "land",
       "also": [],
       "quiz": true,
-      "role": "Fetches Plains, Island, Raffine's Tower or Sunlit Marsh, so it reaches all three colours.",
+      "role": "Fetches Plains, Island, Raffine's Tower or Godless Shrine, so it reaches all three colours.",
       "partners": [
         "Raffine's Tower",
         "Plains",
@@ -1090,8 +1088,7 @@
       "role": "At your end step she blinks another creature, so Skyclave Apparition, Restoration Angel or the Overlord enters again.",
       "partners": [
         "Skyclave Apparition",
-        "Overlord of the Mistmoors",
-        "Spirited Companion"
+        "Overlord of the Mistmoors"
       ],
       "bad": "With no other creature she does nothing, and she is a creature only with five blue devotion.",
       "without": "You lose a repeat of your best enters ability each turn, and the way to keep a stolen creature for good."
@@ -1207,7 +1204,7 @@
       "job": "land",
       "also": [],
       "quiz": true,
-      "role": "Fetches Plains, Swamp, Raffine's Tower or Sunlit Marsh.",
+      "role": "Fetches Plains, Swamp, Raffine's Tower or Godless Shrine.",
       "partners": [
         "Raffine's Tower",
         "Plains",
@@ -1367,7 +1364,7 @@
       "job": "land",
       "also": [],
       "quiz": true,
-      "role": "Fetches Island, Swamp, Raffine's Tower or Sunlit Marsh, so it still reaches white.",
+      "role": "Fetches Island, Swamp, Raffine's Tower or Godless Shrine, so it still reaches white.",
       "partners": [
         "Raffine's Tower",
         "Island",
@@ -1429,8 +1426,7 @@
       "role": "A flash flier that blinks your creature to save it or repeat its enters ability.",
       "partners": [
         "Skyclave Apparition",
-        "Ephemerate",
-        "Spirited Companion"
+        "Ephemerate"
       ],
       "bad": "It cannot blink another Angel.",
       "without": "You lose an instant-speed save and flyer."
@@ -1624,25 +1620,23 @@
       "without": "One fewer source of every colour."
     },
     {
-      "name": "Spirited Companion",
+      "name": "Sphere of Safety",
       "qty": 1,
-      "cost": "{1}{W}",
-      "mv": 2,
-      "type": "Enchantment Creature — Dog",
-      "text": "When this creature enters, draw a card.",
-      "job": "draw",
-      "also": [
-        "payoff"
-      ],
+      "cost": "{4}{W}",
+      "mv": 5,
+      "type": "Enchantment",
+      "text": "Creatures can't attack you or planeswalkers you control unless their controller pays {X} for each of those creatures, where X is the number of enchantments you control.",
+      "job": "answer",
+      "also": [],
       "quiz": true,
-      "role": "A two-drop that draws a card and is an enchantment Replenish can return.",
+      "role": "Creatures must pay to attack you, more for each enchantment you control.",
       "partners": [
         "Replenish",
-        "Ephemerate",
-        "Archon of Sun's Grace"
+        "Starfield of Nyx",
+        "Test of Endurance"
       ],
-      "bad": "A 1/1 body does little in combat.",
-      "without": "One fewer cheap early play that feeds Replenish."
+      "bad": "It costs five, and it does nothing against a win that does not attack.",
+      "without": "Attackers reach your life total more easily."
     },
     {
       "name": "Starfield of Nyx",
@@ -2046,7 +2040,7 @@
         "Flooded Strand"
       ],
       "bad": "It makes no white, and white is what this deck needs most.",
-      "without": "Blue gets harder for Counterspell, Treachery and Control Magic."
+      "without": "Blue gets harder for Counterspell and Treachery."
     },
     {
       "name": "Plains",
@@ -2091,7 +2085,7 @@
       "Caves of Koilos",
       "City of Brass",
       "Command Tower",
-      "Sunlit Marsh",
+      "Godless Shrine",
       "Exotic Orchard",
       "Glacial Fortress",
       "Ishgard, the Holy See // Faith & Grief",
@@ -2263,12 +2257,12 @@
         "Tolaria West",
         "Counterspell",
         "Force of Will",
-        "Control Magic",
+        "Knights of Dol Amroth",
         "Treachery"
       ],
       "call": "ship",
       "plan": "Esior on turn 2, then hold counters and wait for a white source.",
-      "why": "No white source and no plan piece. Counters with nothing to protect do not win a four-player game.",
+      "why": "No white source and no plan piece. A four-drop Knight and counters do not win a four-player game.",
       "open": false
     },
     {
@@ -2370,17 +2364,17 @@
     {
       "id": "h13",
       "cards": [
-        "Sunlit Marsh",
+        "Godless Shrine",
         "Island",
         "Seachrome Coast",
-        "Spirited Companion",
+        "Sphere of Safety",
         "Enduring Innocence",
         "Counterspell",
         "Court of Grace"
       ],
       "call": "keep",
-      "plan": "Turn 1: Sunlit Marsh, tapped. Turn 2: Island and Spirited Companion, drawing a card. Turn 3: Seachrome Coast and Enduring Innocence, or hold Counterspell. Court of Grace comes with a fourth land.",
-      "why": "Three lands with every colour, two card drawers, a counter and a Court. The midrange plan works while the graveyard fills.",
+      "plan": "Turn 1: Godless Shrine, tapped, for no life. Turn 2: Island. Turn 3: Seachrome Coast and Enduring Innocence, or hold Counterspell. Court of Grace comes with a fourth land and Sphere of Safety with a fifth.",
+      "why": "Three lands with every colour, a card drawer, a counter and a Court. The midrange plan works while the graveyard fills.",
       "open": false
     },
     {
@@ -2428,7 +2422,7 @@
           "Tymaret Calls the Dead"
         ],
         "mana": "4 open, with white and black.",
-        "situation": "Your graveyard holds one enchantment card, Spirited Companion. You are at 38.",
+        "situation": "Your graveyard holds one enchantment card, Telepathy. You are at 38.",
         "tutor": "",
         "question": "What do you do this turn?",
         "options": [
@@ -2440,7 +2434,7 @@
         "ok": [],
         "why": "One small card is not worth Replenish. Tymaret mills three now and three more after your next draw.",
         "wrong": {
-          "Cast Replenish now": "It returns one two-drop and spends your best card. Wait for three or four enchantments, or a return that nearly wins.",
+          "Cast Replenish now": "It returns one one-drop and spends your best card. Wait for three or four enchantments, or a return that nearly wins.",
           "Hold both and pass": "You waste a turn of filling the graveyard."
         },
         "open": false
@@ -3161,10 +3155,10 @@
         ],
         "hand": [
           "Teferi's Protection",
-          "Spirited Companion",
+          "Telepathy",
           "Mystic Remora"
         ],
-        "mana": "6 open, with blue and two white.",
+        "mana": "5 open, with two blue and one white.",
         "situation": "Your main phase, at 48. The Coinsmith gains you 1 life each time an enchantment you control enters.",
         "tutor": "",
         "question": "How do you finish?",
@@ -3172,15 +3166,15 @@
           "Teferi's Protection now, then both enchantments",
           "Both enchantments, and keep Teferi's Protection for later",
           "Both enchantments, then Teferi's Protection in your end step",
-          "Spirited Companion, then Teferi's Protection"
+          "Telepathy, then Teferi's Protection"
         ],
         "best": "Both enchantments, then Teferi's Protection in your end step",
         "ok": [],
         "why": "Two enchantments gain you 2, exactly 50, and Teferi's Protection locks that total until your turn.",
         "wrong": {
-          "Spirited Companion, then Teferi's Protection": "You stop at 49, so Test of Endurance does not trigger.",
           "Both enchantments, and keep Teferi's Protection for later": "At exactly 50, any damage or life loss you cannot answer ends the plan.",
-          "Teferi's Protection now, then both enchantments": "Your life total can't change and the Coinsmith is phased out, so you gain nothing."
+          "Teferi's Protection now, then both enchantments": "Your life total can't change and the Coinsmith is phased out, so you gain nothing.",
+          "Telepathy, then Teferi's Protection": "You stop at 49, so Test of Endurance does not trigger."
         },
         "open": false
       },
@@ -3221,7 +3215,7 @@
         "tutor": "Entomb",
         "question": "It is the end of the turn before yours. What do you Entomb?",
         "options": [
-          "Control Magic",
+          "Treachery",
           "Court of Grace",
           "Doomwake Giant",
           "Rhystic Study"
@@ -3232,7 +3226,7 @@
         "wrong": {
           "Court of Grace": "Court of Grace makes its first creature at your next upkeep, after they have attacked.",
           "Rhystic Study": "Cards do not stop the attack, and you drop below 50.",
-          "Control Magic": "You take one token and block another. The other six still hit for 18, and 64 drops to 46."
+          "Treachery": "You take one token and block another. The other six still hit for 18, and 64 drops to 46."
         },
         "open": false
       }
