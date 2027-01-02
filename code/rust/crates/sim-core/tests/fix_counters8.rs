@@ -316,6 +316,42 @@ fn only_effects_that_are_wasted_twice_claim_their_target() {
     }
 }
 
+/// The second of an AI's waiting removal triggers is aimed while the first one's target is still there: when that is
+/// Shalai, the creatures she gives hexproof stay illegal, so it takes the best creature it may target (CR 702.11b)
+#[test]
+fn a_second_trigger_heeds_the_hexproof_a_claimed_creature_gives() {
+    let mut bad = vec![];
+    let names = [
+        "Solitude",
+        "Ravenous Chupacabra",
+        "Fiend Hunter",
+        "All-Fates Stalker",
+        "Loki's Scepter",
+        "Meteor Golem",
+        "Zealous Conscripts",
+    ];
+    for name in names {
+        let mut g = game();
+        g.player_mut(P0).hand.clear();
+        let shalai = perm(&mut g, P0, "Shalai, Voice of Plenty");
+        let titan = perm(&mut g, P0, "Grave Titan");
+        let angel = perm(&mut g, P2, "Serra Angel");
+        perm(&mut g, P1, "Panharmonicon");
+        let c = take(&mut g, P1, name);
+        g.force_stack_path = true; // both triggers wait together, as with a person at the table
+        g.probe_audit = Some(Default::default());
+        zones::enter(&mut g, P1, c, Default::default()).unwrap();
+        stack::settle_stack(&mut g).unwrap();
+        let illegal = g.probe_audit.take().unwrap().chooser_illegal;
+        let stays = |p: PlayerId, m| g.player(p).perms.contains(&m);
+        let got = (stays(P0, shalai), stays(P0, titan), stays(P2, angel));
+        if got != (false, true, false) || !illegal.is_empty() {
+            bad.push(format!("{name}: Shalai, Titan, Angel left {got:?}, illegal {illegal:?}"));
+        }
+    }
+    assert!(bad.is_empty(), "{bad:#?}");
+}
+
 /// an ability whose target gains hexproof while it waits does nothing
 #[test]
 fn an_ability_does_nothing_to_a_target_that_gained_hexproof() {
