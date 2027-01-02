@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+"""Split the full test suite over several machines: print the cargo arguments of one share.
+
+  code/scripts/test-shard INDEX TOTAL     # INDEX counts from 0; prints one line: --workspace [--lib --bins] --test A ...
+
+CI's `full` job runs every share on its own machine (.github/workflows/ci.yml). The targets come from `cargo metadata`, so a
+new test file is in exactly one share without being listed anywhere. Share 0 also has the unit tests (--lib --bins); CI
+runs the doc tests and builds the examples there too. A target of a kind this script does not know is an error, so nothing
+is left out silently. Test files of the same name in two crates stay together (`--test NAME` runs both).
+
+SLOW holds measured seconds, only to make the shares even: a wrong or missing number never drops a test.
+"""
+import json
+import os
+import subprocess
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+from layout import repo_root
+
+# seconds on a GitHub runner (the full run of 2027-01-01), the test files of 8 s and more
+SLOW = {
+    "fix_shared6": 383, "trigger_probe_census": 366, "adv_fix_mana5": 337, "roles_adversarial": 261,
+    "adv_cali5c_session": 182, "roles_llm_adversarial": 156, "adv_fix_counters5": 87, "adv_arzakon": 66,
+    "roles": 58, "fix_shared7": 56, "adv_fix_shared6": 56, "weekly_script": 54, "roles_llm": 53,
+    "adv_trostani_mirri": 48, "fix_mana9": 41, "adv_fix_mana4": 40, "http_images": 39, "adv_fix_choices8": 38,
+    "fix_counters9": 37, "fix_choices9": 31, "adv_practice_server": 30, "http_play": 28, "digest": 24,
+    "fix_counters5_inventory": 23, "adv_fix_mana3": 23, "adv_cali2_formats": 22, "census": 21,
+    "adv_roles_audit": 20, "swap_commander": 18, "roles_patch": 17, "invariants_adversarial": 16,
+    "roles_rulings_2": 14, "census_adversarial_2": 12, "workflow": 10, "invariants": 10,
+    "adv_roles_audit_3": 10, "weekly_adversarial": 9, "t5_hold": 9, "fix_choices8": 9, "facts": 9,
+    "enters_census": 9, "cali_two_people": 9, "ai": 9, "adv_fix_shared": 9, "adv_cali4_cli": 9,
+    "adv_fix_choices7": 8,
+}
+UNIT_SECONDS = 168  # the --lib and --bins tests, in share 0
+OTHER_SECONDS = 1.3  # any other test file: about 0.3 s to run and 1 s to link
+
+
+def test_names(metadata):
+    """the integration test names of the workspace; an unknown kind of target that cargo would test is an error"""
+    names = set()
+    for package in metadata["packages"]:
+        for target in package["targets"]:
+            kind = target["kind"][0]
+            if kind == "test":
+                names.add(target["name"])
+            elif kind not in ("lib", "rlib", "staticlib", "cdylib", "bin", "example", "custom-build"):
+                raise ValueError("test-shard does not know the target kind %r (%s)" % (kind, target["name"]))
+    return names
+
+
+def split(names, total):
+    """-> `total` lists of test names, each name in exactly one: the longest first, to the share with the least work"""
+    shares, load = [[] for _ in range(total)], [0.0] * total
+    load[0] = float(UNIT_SECONDS)
+    for name in sorted(names, key=lambda n: (-SLOW.get(n, 0), n)):
+        i = load.index(min(load))
+        shares[i].append(name)
+        load[i] += SLOW.get(name, 0) + OTHER_SECONDS
+    return shares
+
+
+def cargo_args(names, index, total):
+    share = sorted(split(names, total)[index])
+    if index and not share:
+        raise ValueError("share %d of %d is empty: use fewer shares" % (index, total))  # no filter would run everything
+    return ["--workspace"] + (["--lib", "--bins"] if index == 0 else []) + [a for n in share for a in ("--test", n)]
+
+
+def main(argv):
+    if len(argv) != 2 or not all(a.isdigit() for a in argv) or not int(argv[0]) < int(argv[1]):
+        print("usage: test-shard INDEX TOTAL (0 <= INDEX < TOTAL)", file=sys.stderr)
+        return 2
+    rust = os.path.join(str(repo_root(os.path.dirname(os.path.realpath(__file__)) + "/..")), "code", "rust")
+    out = subprocess.run(["cargo", "metadata", "--no-deps", "--format-version", "1"], cwd=rust, stdout=subprocess.PIPE, check=True)
+    print(" ".join(cargo_args(test_names(json.loads(out.stdout)), int(argv[0]), int(argv[1]))))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

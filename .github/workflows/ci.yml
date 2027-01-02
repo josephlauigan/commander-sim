@@ -75,8 +75,47 @@ jobs:
           if [ "$mode" != full ]; then python3 code/scripts/test-select --base "$base" --head HEAD || true; fi
           { echo "mode=$mode"; echo "ownership=$ownership"; echo "args<<ARGS_EOF"; printf '%s\n' "$args"; echo ARGS_EOF; } >> "$GITHUB_OUTPUT"
 
-  test:
+  # the whole suite, split over machines: code/scripts/test-shard gives each one its share of the test files
+  full:
     needs: select
+    # a failed or skipped select is no answer: the whole suite
+    if: ${{ !cancelled() && (needs.select.result != 'success' || !contains(fromJSON('["list", "crates"]'), needs.select.outputs.mode)) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    env:
+      CARGO_PROFILE_RELEASE_DEBUG: "0" # see the test job
+    defaults:
+      run:
+        working-directory: code/rust
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: code/rust
+          shared-key: suite
+      - name: Pick this machine's share
+        run: |
+          share=$(python3 ../scripts/test-shard ${{ strategy.job-index }} ${{ strategy.job-total }})
+          echo "$share"
+          echo "SHARE=$share" >> "$GITHUB_ENV"
+      - name: Build
+        run: |
+          cargo build --release --bins
+          cargo test --release --no-run $SHARE
+      - name: Test
+        run: cargo test --release --no-fail-fast $SHARE
+      - name: Doc tests and examples
+        if: ${{ !cancelled() && strategy.job-index == 0 }}
+        run: |
+          cargo test --release --workspace --doc
+          cargo build --release --examples
+
+  test:
+    needs: [select, full]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
@@ -100,12 +139,13 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: code/rust
-      - name: Build
+          shared-key: suite
+      - name: Every part of the full suite passed
         if: ${{ env.MODE == 'full' }}
-        run: cargo build --release --all-targets
-      - name: Test
-        if: ${{ env.MODE == 'full' }}
-        run: cargo test --release
+        working-directory: .
+        run: |
+          echo "full suite: ${{ needs.full.result }}"
+          [ "${{ needs.full.result }}" = success ]
       # list and crates mode: build and run only the selected tests, one cargo call per line of ARGS. No lines (only rule
       # files or documents no test reads) means no cargo tests.
       - name: Build the selected tests

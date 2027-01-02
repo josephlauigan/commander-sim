@@ -24,6 +24,14 @@ that can reach only some crates runs those crates (crates mode, below). Anything
 - The `main` ruleset has no required status checks (only deletion and non-fast-forward), so neither mode blocks a
   merge today. Making `test` a required check is a repository setting JD decides; list mode does not change that.
 
+## Full mode in CI: four machines
+
+CI splits the full suite over four machines (the `full` job); each builds and runs only its own share.
+`code/scripts/test-shard INDEX TOTAL` makes the shares from `cargo metadata`, so every test file is in exactly one and a new
+one needs no entry. Share 0 also runs the unit and doc tests and builds the examples. The `test` job then passes only if
+every share passed. To use more or fewer machines change the `part` list in `ci.yml`. The seconds in `test-shard` only keep the
+shares even. Locally nothing changes: `test-select --run` still runs the suite as one command.
+
 ## Crates mode
 
 A change that list mode does not take can still be unable to reach every crate. Then `test-select` answers `crates` and
@@ -59,7 +67,7 @@ looks at the paths the change touches.
 - `--run` takes no `--head` (it is refused): `--run` tests the working tree, so the tree it tests must be the tree it
   classified. To see what a ref would select use `--print` or `--dry-run` with `--head`; to run it, check the commit out.
 - `list` mode, only when EVERY path is one of: `code/data/decks.json`, `code/data/my_decks.toml`, `code/data/ownership.toml`,
-  `code/data/printings/**`, `code/data/plans/**`, `decklists/**`, `documents/audit/**` documents (not `.sh`, `.awk`, `.py` ...),
+  `code/data/printings/**`, `code/data/plans/**`, `code/data/spellbook/*.json`, `decklists/**`, `documents/audit/**` documents (not `.sh`, `.awk`, `.py` ...),
   `documents/**/*.md`, `CHANGELOG.md`, `code/tests/fixtures/**`, `code/rust/crates/*/tests/fixtures/**`,
   `code/rust/crates/*/tests/*.txt`, a test file `code/rust/crates/*/tests/*.rs` that no other `.rs` file anywhere under `code/rust/`
   mentions (see shared helpers below), and `code/data/cards.json` / `code/data/scryfall_cache.json` only when the new file adds

@@ -7,7 +7,7 @@
 The change is the diff from --base (default: the merge base of origin/main and HEAD, so the diff is this branch's own
 work) to --head, or to the working tree plus untracked files when --head is not given. --run does not take --head: it
 tests the working tree, so the tree it tests must be the tree it classified. It is `list` mode only when EVERY changed path is a deck-list or data input (deck data,
-ownership, printings, plans, decklists, audit documents, fixtures, census allow-lists, a test file that is not a shared
+ownership, printings, plans, spellbook files, decklists, audit documents, fixtures, census allow-lists, a test file that is not a shared
 helper, and cards.json / scryfall_cache.json when the same diff changes a deck list and only adds entries). Anything
 else is `crates` mode when it can reach only some crates (see classify_crates: code of cardgen, practice or sim-cli, the
 knowledge data, documents, rule files): every test of those crates runs. The rest (sim-core, Cargo files, CI, scripts,
@@ -56,6 +56,8 @@ DECK_LIST_FILES = ("code/data/decks.json",)
 DECK_LIST_PREFIXES = ("code/data/printings/",)
 EXACT_ALLOWED = ("code/data/decks.json", "code/data/my_decks.toml", "code/data/ownership.toml", "decklists/CHANGELOG.md", "CHANGELOG.md")
 PREFIX_ALLOWED = ("code/data/printings/", "code/data/plans/", "decklists/", "documents/audit/", "code/tests/fixtures/", "documents/")
+# the combos Commander Spellbook finds in one deck (fetched again with each list change)
+RE_SPELLBOOK = re.compile(r"^code/data/spellbook/[^/]+\.json$")
 RE_TEST_RS = re.compile(r"^code/rust/crates/([^/]+)/tests/([^/]+)\.rs$")
 RE_TEST_ALLOWED = re.compile(r"^code/rust/crates/[^/]+/tests/(fixtures/.+|[^/]+\.txt)$")
 # Standalone test sources that list PRs edit as data (the probe lists: which cards each probe test names). A change to
@@ -491,7 +493,7 @@ def path_allowed(p, is_helper):
         return None
     if p in BIG_JSON:
         return None  # judged with the whole change, below
-    if RE_TEST_ALLOWED.match(p):
+    if RE_TEST_ALLOWED.match(p) or RE_SPELLBOOK.match(p):
         return None
     m = RE_TEST_RS.match(p)
     if m:

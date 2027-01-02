@@ -132,7 +132,8 @@ class ClassifyList(unittest.TestCase):
                   "documents/audit/gix/run.log", "code/tests/fixtures/my_decks_parsed.json",
                   "code/rust/crates/practice/tests/fixtures/commander_practice.json",
                   "code/rust/crates/sim-core/tests/enters_census_allow.txt",
-                  "code/rust/crates/sim-core/tests/pure_engine.rs", "documents/engine-support.md", "CHANGELOG.md"]:
+                  "code/rust/crates/sim-core/tests/pure_engine.rs", "documents/engine-support.md", "CHANGELOG.md",
+                  "code/data/spellbook/garth.json"]:
             with self.subTest(path=p):
                 self.assertEqual(mode(M(p))[0], "list", mode(M(p)))
 
@@ -152,6 +153,7 @@ class ClassifyFull(unittest.TestCase):
                   "code/rust/crates/sim-core/Cargo.toml", "code/rust/rust-toolchain.toml", "code/data/card_overrides.toml",
                   ".github/workflows/ci.yml", "code/scripts/cardgen", "code/scripts/test-select", "code/scripts/tests/run.sh",
                   "CLAUDE.md", "AGENTS.md", "something/unknown.txt", "code/data/formats.toml",
+                  "code/data/spellbook/notes.txt", "code/data/spellbook/old/garth.json",
                   "code/data/eval/model.toml", "documents/audit/x/run.sh", "documents/audit/x/summ.awk", "documents/data.json",
                   "code/rust/crates/sim-core/tests/deck_fixture/scion.json",
                   "code/rust/crates/practice/tests/common/mod.rs"]:
@@ -1599,8 +1601,17 @@ class CiSelectStep(unittest.TestCase):
             self.skipTest("PyYAML is not installed")
         with open(CI_FILE) as fh:
             doc = yaml.safe_load(fh)
-        self.assertEqual(set(doc["jobs"]), {"select", "test"})
-        self.assertEqual(doc["jobs"]["test"]["needs"], "select")
+        self.assertEqual(set(doc["jobs"]), {"select", "full", "test"})
+        self.assertEqual(doc["jobs"]["full"]["needs"], "select")
+        self.assertEqual(doc["jobs"]["test"]["needs"], ["select", "full"])
+
+    def test_the_test_job_fails_unless_every_part_of_the_full_suite_passed(self):
+        step = ci_step("Every part of the full suite passed")
+        for result, code in (("success", 0), ("failure", 1), ("cancelled", 1), ("skipped", 1), ("", 1)):
+            with self.subTest(result=result):
+                script = step.replace("${{ needs.full.result }}", result)
+                r = subprocess.run(["bash", "-e", "-c", script], stdout=subprocess.DEVNULL)
+                self.assertEqual(r.returncode, code)
 
 
 if __name__ == "__main__":
