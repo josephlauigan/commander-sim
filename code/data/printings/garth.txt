@@ -29,11 +29,9 @@
 1 Farseek (m13) 170
 1 Fellwar Stone (4ed) 319
 1 Forest (mdd) 301
-1 Fortified Village (ncc) 404
 1 Frontier Bivouac (ecc) 150
 1 Gamble (dmr) 433
 1 Garth One-Eye (slz) 211
-1 Glacial Fortress (msc) 248
 1 Goblin Bombardment (c13) 110
 1 Godless Shrine (eoe) 280
 1 Goldspan Dragon (sld) 1780

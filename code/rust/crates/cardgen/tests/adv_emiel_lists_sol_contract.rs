@@ -145,6 +145,8 @@ const OMNATH_PAIRS: &[(&str, &str)] =
 const FEAST_PAIRS: &[(&str, &str)] = &[("Mask of Memory", "Sword of Feast and Famine")];
 // 2027-01-01 (JD): Kura, the Boundless Sky (JD's copy, from the Garth deck) for Sphere of Safety, applied last.
 const KURA_PAIRS: &[(&str, &str)] = &[("Sphere of Safety", "Kura, the Boundless Sky")];
+// 2027-01-02 (JD): Temple Garden comes back as JD's copy (ordered) for Evolving Wilds, applied last.
+const SHOCK_PAIRS: &[(&str, &str)] = &[("Evolving Wilds", "Temple Garden")];
 // Relic of Legends is JD's copy from JD's tagged list of 2026-12-27.
 // Flowering of the White Tree since 2026-12-29 (JD is getting it); Thalia and Urza's Ruinous Blast since 2026-12-31 (Getting).
 const LEGEND_OWNED: &[&str] = &[
@@ -378,6 +380,10 @@ fn live_list_is_exactly_the_approved_pairs_placements_faster_package_commander_c
         assert_eq!(expected.remove(out), Some(1), "Kura swap cut {out}");
         assert_eq!(expected.insert(incoming, 1), None, "Kura swap card {incoming}");
     }
+    for &(out, incoming) in SHOCK_PAIRS {
+        assert_eq!(expected.remove(out), Some(1), "shockland swap cut {out}");
+        assert_eq!(expected.insert(incoming, 1), None, "shockland swap card {incoming}");
+    }
     assert_eq!(counts(d.cards.iter().map(String::as_str)), expected);
     assert_eq!(d.cards.len(), 100);
     // Captain Sisay is the commander; Sword of Feast and Famine (after two other pieces) occupies the former blink-engine slot
@@ -406,6 +412,7 @@ fn incoming_cards_are_legal_in_wg_and_only_basics_repeat() {
         .chain(CHEAP_PAIRS)
         .chain(FEAST_PAIRS)
         .chain(KURA_PAIRS)
+        .chain(SHOCK_PAIRS)
     {
         let r = &c[name.to_lowercase()];
         assert_eq!(r["legalities"]["commander"], "legal", "{name}");
@@ -545,7 +552,7 @@ fn incoming_ownership_is_provisional_proxy_and_printings_name_only_current_cards
         }
     }
     assert_eq!(recorded.get("Emiel the Blessed"), None);
-    for &(out, incoming) in WED_PAIRS.iter().chain(FEAST_PAIRS).chain(KURA_PAIRS) {
+    for &(out, incoming) in WED_PAIRS.iter().chain(FEAST_PAIRS).chain(KURA_PAIRS).chain(SHOCK_PAIRS) {
         assert_eq!(recorded.get(incoming), Some(&"have"), "{incoming}");
         assert_eq!(recorded.get(out), None, "{out} left the list");
     }
@@ -558,9 +565,12 @@ fn incoming_ownership_is_provisional_proxy_and_printings_name_only_current_cards
         assert_eq!(recorded.get(out), None, "{out} left the list");
     }
     // 2026-12-31: the four incoming cards are ordered (`have`); the proxies they replace have no row
+    // (2027-01-02: Temple Garden is back as JD's copy, checked above)
     for &(out, incoming) in CHEAP_PAIRS {
         assert_eq!(recorded.get(incoming), Some(&"have"), "{incoming}");
-        assert_eq!(recorded.get(out), None, "{out} left the list");
+        if !SHOCK_PAIRS.iter().any(|&(_, back)| back == out) {
+            assert_eq!(recorded.get(out), None, "{out} left the list");
+        }
     }
     for &(out, incoming) in OMNATH_PAIRS {
         assert_eq!(recorded.get(incoming), Some(&"have"), "{incoming}");

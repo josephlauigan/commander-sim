@@ -9,12 +9,22 @@ The key `garth` was used once before, for the Arzakon deck (2026-12-14 to 2026-1
 ## Plan (what the deck is meant to do)
 - **Engine:** Garth's six copies, opened again by a blink; Treasure makers pay for them.
 - **Wins:** the Deadeye Navigator loop with Garth and Lightning Greaves, Kiki-Jiki with Zealous Conscripts or Restoration Angel, Reflection of Kiki-Jiki with Conscripts and either Doubling Season or Pitiless Plunderer and Goblin Bombardment, Hellkite Tyrant, and Mirkwood Bats, Nadier's Nightblade or Marionette Apprentice.
-- **Rule 0:** three included Commander Spellbook variants and 339 near-misses (fetched 2027-01-01): 618-1537, 618-1090, 876-1171-1409. The two Reflection of Kiki-Jiki lines are not among them (read from card text). No Commander-banned card.
+- **Rule 0:** three included Commander Spellbook variants and 339 near-misses (fetched 2027-01-02): 618-1537, 618-1090, 876-1171-1409. The two Reflection of Kiki-Jiki lines are not among them (read from card text). No Commander-banned card.
 
 ## Strengths and weaknesses
 Not measured (no sim has run on this list). Nothing here is a finding yet.
 
 ## Tested
+
+### 2027-01-02: Glacial Fortress => Hallowed Fountain; Fortified Village => Temple Garden (JD's decision; list change only, not simulated)
+- **Why:** JD ordered both lands for Tymna/Esior and Captain Sisay, and Garth can borrow them in place of two lands it already borrows there.
+- **Out => In:** land for land, the same two colours each.
+- **Job lost:** none; each costs 2 life to enter untapped. Glacial Fortress entered untapped only beside Plains, Island, Watery Grave or Godless Shrine, and Fortified Village only with a Forest or Plains card to show.
+- **Job gained:** Farseek finds both. Temple Garden is the first white source that Nature's Lore and Wood Elves find, and white is the thinnest colour. Both turn on Hinterland Harbor and Sunpetal Grove.
+- **Counts:** lands 36, basics 5, colour sources unchanged (white 14, blue 15, black 18, red 17, green 20). Every recorded minimum holds.
+- **Ownership:** both are borrowed (homes Tymna/Esior and Captain Sisay; ordered, no printing line yet). 63 have, 23 borrow, 9 proxy.
+- **Engine facts (after the verdict):** both lands are Full. No sim.
+- **KB:** `cardgen find --name NAME --full` for both lands and the two they replace (data 2026-12-27).
 
 ### 2027-01-01 (Shrine): Sandsteppe Citadel => Godless Shrine (JD's decision; list change only, not simulated)
 - **Why:** JD bought the Shrine; it takes the place of a proxy that always enters tapped.

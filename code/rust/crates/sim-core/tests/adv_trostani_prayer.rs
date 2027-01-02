@@ -474,8 +474,9 @@ fn guide_fixture_types_packages_and_ownership_agree_with_the_swap() {
     for incoming in ["Fortified Village", "Puppet Strings", "Selvala, Explorer Returned", "She-Hulk, Jade Defender"] {
         assert!(have.iter().any(|v| v.as_str() == Some(incoming)), "{incoming} is ordered");
     }
+    // (2027-01-02: Temple Garden came back as JD's own copy, so it is still no proxy)
     for cut in ["Temple Garden", "Patriar's Seal", "Selvala, Heart of the Wilds", "Loran of the Third Path"] {
-        assert!(!proxy.iter().any(|v| v.as_str() == Some(cut)), "{cut} left the deck");
+        assert!(!proxy.iter().any(|v| v.as_str() == Some(cut)), "{cut} is no proxy");
     }
     assert!(
         !ownership["deck"]["captain_sisay"]["have"]

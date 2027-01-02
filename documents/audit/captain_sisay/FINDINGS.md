@@ -2,7 +2,7 @@
 
 The deck's living list of strengths and weaknesses and what was tested.
 
-**List:** `decklists/JD/captain_sisay_legends.md`: Captain Sisay legends toolbox, Bracket 3, 100 cards; 34 lands, one modal creature/land and 64 other spells besides the commander. **Plan:** `code/data/plans/captain_sisay.toml`; priorities and wishes are PROVISIONAL, unmeasured. **Tiers:** t3 and t4 (`code/data/my_decks.toml`). **Ownership:** confirmed 2027-01-01 in `code/data/ownership.toml`; 74 `have`, 4 `proxy`, no missing cards (basics excluded), none provisional.
+**List:** `decklists/JD/captain_sisay_legends.md`: Captain Sisay legends toolbox, Bracket 3, 100 cards; 34 lands, one modal creature/land and 64 other spells besides the commander. **Plan:** `code/data/plans/captain_sisay.toml`; priorities and wishes are PROVISIONAL, unmeasured. **Tiers:** t3 and t4 (`code/data/my_decks.toml`). **Ownership:** confirmed 2027-01-01 in `code/data/ownership.toml`, Temple Garden (ordered) added 2027-01-02; 74 `have`, 4 `proxy`, no missing cards (basics excluded), none provisional.
 
 ## Plan (what the deck is meant to do)
 - **Engine:** eight mana creatures, rocks and Badgermole Cub develop Captain Sisay; Thousand-Year Elixir permits immediate searches, Puppet Strings adds an untap, and Seedborn Muse untaps the board on each opponent's turn. Sisay finds a legend payoff (Yoshimaru, Reki, Flowering), a threat (Aragorn and Arwen grows the whole team), mana or the answer the table needs. Twenty-three legendary cards in the library, including three lands, give the search useful targets across several jobs. Eight Elves include Reclamation Sage and Aragorn and Arwen, which do not tap for mana; the two doublers are Elspeth, Storm Slayer and Elesh Norn. Karn, Scion of Urza is a searchable card engine that works without Sisay.
@@ -12,6 +12,15 @@ The deck's living list of strengths and weaknesses and what was tested.
 Not measured for the current list (no sim has run on it; see Tested). The strategic benefits and costs below are from card text and counts, not measured game outcomes.
 
 ## Tested
+
+### 2027-01-02: Evolving Wilds => Temple Garden (JD's choice; list change only, not simulated)
+- **Why:** JD ordered the Garden. Evolving Wilds always costs the turn's mana from that land drop.
+- **Jobs lost:** a second landfall for Icetill Explorer and Tireless Tracker, a shuffle for Sylvan Library, and one basic fewer left in the library.
+- **Jobs gained:** green or white on the turn it is played (2 life, or tapped for none); a Forest Plains, so Sunpetal Grove and Castle Ardenvale enter untapped beside it and Fortified Village can show it.
+- **Counts:** lands 34, basics 22, green sources 19 and white 21 unchanged. Every recorded minimum holds with no number changed.
+- **Ownership:** Temple Garden is `have` (ordered; no printing line yet), home here and lent to Garth in place of Fortified Village. Evolving Wilds (`have`) is now in no deck. 74 have, 4 proxy.
+- **Engine facts (after the verdict):** both lands are Full. No sim.
+- **KB:** `cardgen find --name "Temple Garden" --full` (data 2026-12-27).
 
 ### 2027-01-01 (later): Sphere of Safety => Kura, the Boundless Sky (JD's choice; list change only, not simulated)
 - **Why:** JD's choice. JD's one Kura comes from the Garth deck.

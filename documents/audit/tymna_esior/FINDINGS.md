@@ -11,6 +11,17 @@ put it in), and Thassa's Oracle with Demonic Consultation or Tainted Pact (Under
 line). **First sims 2026-11-26 (Cali, final list: t5 23.6%, t6 34.8%): see the entry of that date.** The findings of the artifacts-and-Dragons list are in `FINDINGS-artifacts-and-dragons-list.md`,
 those of the cEDH list in `FINDINGS-old-list.md`.
 
+## 2027-01-02: Sea of Clouds => Hallowed Fountain (JD's choice; list change only, not simulated)
+
+- **Why:** JD ordered the Fountain; the Sea of Clouds was a proxy.
+- **Out => In:** land for land, both white or blue.
+- **Job lost:** an untapped land at no life cost while two or more opponents remain. The Fountain costs 2 life to enter untapped, which counts on the way to Test of Endurance.
+- **Job gained:** a Plains Island that all three fetchlands find, that turns on Glacial Fortress, and that can enter untapped against one opponent.
+- **Counts:** lands 28, colour sources unchanged (white 15, blue 14, black 11 directly), lands that always enter tapped 3. Every recorded minimum holds.
+- **Ownership:** Hallowed Fountain is `have` (ordered; no printing line yet), home here and lent to Garth in place of Glacial Fortress. 83 have, 4 borrow, 7 proxy.
+- **Engine facts (after the verdict):** both lands are Full. No sim.
+- **KB:** `cardgen find --name "Hallowed Fountain" --full` (data 2026-12-27).
+
 ## 2027-01-01 (later): Sunlit Marsh => Godless Shrine (JD's choice; list change only, not simulated)
 
 - **Why:** JD bought the Shrine. Black is the colour with the fewest sources, and the Marsh always enters tapped.

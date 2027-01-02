@@ -1225,8 +1225,9 @@
         "tutor"
       ],
       "quiz": true,
-      "role": "A blue land that late in the game can be discarded to find any land.",
+      "role": "A blue land that can later be discarded to find Resurgent Belief (mana value 0) or any land.",
       "partners": [
+        "Resurgent Belief",
         "Hall of Heliod's Generosity",
         "City of Shadows",
         "Urborg, Tomb of Yawgmoth"
@@ -1508,22 +1509,23 @@
       "without": "Replenish can be countered again unless you hold other protection."
     },
     {
-      "name": "Sea of Clouds",
+      "name": "Hallowed Fountain",
       "qty": 1,
       "cost": "",
       "mv": 0,
-      "type": "Land",
-      "text": "This land enters tapped unless you have two or more opponents.\n{T}: Add {W} or {U}.",
+      "type": "Land — Plains Island",
+      "text": "({T}: Add {W} or {U}.)\nAs this land enters, you may pay 2 life. If you don't, it enters tapped.",
       "job": "land",
       "also": [],
       "quiz": true,
-      "role": "Untapped white or blue while two or more opponents remain.",
+      "role": "White or blue, and a Plains Island that every fetchland can find.",
       "partners": [
-        "Replenish",
-        "Counterspell"
+        "Flooded Strand",
+        "Marsh Flats",
+        "Polluted Delta"
       ],
-      "bad": "Against one opponent it enters tapped.",
-      "without": "One fewer white and blue source."
+      "bad": "Untapped it costs 2 life, which matters when you sit near 50.",
+      "without": "Raffine's Tower is then the only land your fetchlands find for both white and blue."
     },
     {
       "name": "Seachrome Coast",
@@ -2091,7 +2093,7 @@
       "Ishgard, the Holy See // Faith & Grief",
       "Mana Confluence",
       "Raffine's Tower",
-      "Sea of Clouds",
+      "Hallowed Fountain",
       "Seachrome Coast",
       "Spire of Industry",
       "Flooded Strand",

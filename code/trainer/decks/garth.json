@@ -750,22 +750,23 @@
       "without": "The turn-one and turn-two ramp fails more often."
     },
     {
-      "name": "Fortified Village",
+      "name": "Temple Garden",
       "qty": 1,
       "cost": "",
       "mv": 0,
-      "type": "Land",
-      "text": "As this land enters, you may reveal a Forest or Plains card from your hand. If you don't, this land enters tapped.\n{T}: Add {G} or {W}.",
+      "type": "Land — Forest Plains",
+      "text": "({T}: Add {G} or {W}.)\nAs this land enters, you may pay 2 life. If you don't, it enters tapped.",
       "job": "land",
       "also": [],
       "quiz": true,
-      "role": "Green or white, untapped if you show a Forest or Plains card.",
+      "role": "Green or white, and the only white source Nature's Lore and Wood Elves can find.",
       "partners": [
-        "Forest",
-        "Plains"
+        "Nature's Lore",
+        "Wood Elves",
+        "Farseek"
       ],
-      "bad": "Without such a card in hand it enters tapped.",
-      "without": "One fewer green and white source."
+      "bad": "Untapped it costs 2 life.",
+      "without": "Nature's Lore and Wood Elves can no longer find white."
     },
     {
       "name": "Frontier Bivouac",
@@ -828,21 +829,21 @@
       "without": "There is no deck: the six copies are its engine."
     },
     {
-      "name": "Glacial Fortress",
+      "name": "Hallowed Fountain",
       "qty": 1,
       "cost": "",
       "mv": 0,
-      "type": "Land",
-      "text": "This land enters tapped unless you control a Plains or an Island.\n{T}: Add {W} or {U}.",
+      "type": "Land — Plains Island",
+      "text": "({T}: Add {W} or {U}.)\nAs this land enters, you may pay 2 life. If you don't, it enters tapped.",
       "job": "land",
       "also": [],
       "quiz": true,
-      "role": "White or blue, untapped next to a Plains or Island.",
+      "role": "White or blue, and Farseek finds it.",
       "partners": [
-        "Plains",
-        "Island"
+        "Farseek",
+        "Hinterland Harbor"
       ],
-      "bad": "On turn one it enters tapped.",
+      "bad": "Untapped it costs 2 life.",
       "without": "One fewer white and blue source."
     },
     {
@@ -1406,7 +1407,7 @@
       "role": "The basic white source.",
       "partners": [
         "Farseek",
-        "Fortified Village"
+        "Sunpetal Grove"
       ],
       "bad": "It makes only white.",
       "without": "Farseek and Cultivate cannot fetch a white basic."
@@ -1560,7 +1561,7 @@
       "role": "White or black, and Farseek finds it.",
       "partners": [
         "Farseek",
-        "Glacial Fortress"
+        "Sunpetal Grove"
       ],
       "bad": "Untapped it costs 2 life.",
       "without": "One fewer white source, and Farseek has a harder time finding white."
@@ -2058,7 +2059,7 @@
       "City of Brass",
       "Command Tower",
       "Exotic Orchard",
-      "Fortified Village",
+      "Temple Garden",
       "Frontier Bivouac",
       "Hinterland Harbor",
       "Jungle Shrine",

@@ -646,22 +646,23 @@
       "without": "You lose flexible return-to-hand for any card type. Finale can still recover creatures from the graveyard."
     },
     {
-      "name": "Evolving Wilds",
+      "name": "Temple Garden",
       "qty": 1,
       "cost": "",
       "mv": 0,
-      "type": "Land",
-      "text": "{T}, Sacrifice this land: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle.",
+      "type": "Land — Forest Plains",
+      "text": "({T}: Add {G} or {W}.)\nAs this land enters, you may pay 2 life. If you don't, it enters tapped.",
       "job": "land",
       "also": [],
       "quiz": true,
-      "role": "Fetches the basic you need, and gives two land entries.",
+      "role": "Both colours on any turn, and it counts as a Forest and a Plains.",
       "partners": [
-        "Icetill Explorer",
-        "Tireless Tracker"
+        "Sunpetal Grove",
+        "Castle Ardenvale",
+        "Fortified Village"
       ],
-      "bad": "The fetched land is always tapped.",
-      "without": "Less fixing, and one fewer double landfall."
+      "bad": "Untapped it costs 2 life.",
+      "without": "One fewer land that makes both colours, and one fewer that turns on Sunpetal Grove and Castle Ardenvale."
     },
     {
       "name": "Exotic Orchard",
@@ -822,7 +823,6 @@
       "quiz": true,
       "role": "An extra land drop each turn, including from your graveyard.",
       "partners": [
-        "Evolving Wilds",
         "Fabled Passage",
         "Tireless Tracker"
       ],
@@ -1369,7 +1369,6 @@
       "role": "Picks better cards each draw, or buys extra ones with life.",
       "partners": [
         "Fabled Passage",
-        "Evolving Wilds",
         "Worldly Tutor"
       ],
       "bad": "Keeping extra cards costs 4 life each.",
@@ -1505,7 +1504,6 @@
       "role": "Every land drop makes a Clue, and used Clues grow it.",
       "partners": [
         "Fabled Passage",
-        "Evolving Wilds",
         "Icetill Explorer"
       ],
       "bad": "It needs lands to keep coming and mana to use Clues.",
@@ -1715,7 +1713,7 @@
       "Exotic Orchard",
       "Sunpetal Grove",
       "Fabled Passage",
-      "Evolving Wilds",
+      "Temple Garden",
       "Boseiju, Who Endures",
       "Talisman of Unity"
     ],
@@ -1771,7 +1769,7 @@
         "Exotic Orchard",
         "Sunpetal Grove",
         "Fabled Passage",
-        "Evolving Wilds",
+        "Temple Garden",
         "Castle Ardenvale",
         "Talisman of Unity",
         "Delighted Halfling",
@@ -2014,14 +2012,14 @@
       "cards": [
         "Forest",
         "Plains",
-        "Evolving Wilds",
+        "Temple Garden",
         "Delighted Halfling",
         "Tireless Tracker",
         "Path to Exile",
         "Reclamation Sage"
       ],
       "call": "keep",
-      "plan": "T1 Forest, Halfling. T2 Wilds for Plains tapped. T3 Plains, Sisay from four mana including Halfling. Hold Path when white mana is free.",
+      "plan": "T1 Forest, Halfling. T2 Temple Garden, pay 2 life, Tracker. T3 Plains for a Clue, then Sisay from four mana including Halfling. Hold Path when white mana is free.",
       "why": "Both colours and turn-three Sisay from the seven, plus Tracker and two answers.",
       "open": false
     }
