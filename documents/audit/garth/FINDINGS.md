@@ -8,13 +8,33 @@ The key `garth` was used once before, for the Arzakon deck (2026-12-14 to 2026-1
 
 ## Plan (what the deck is meant to do)
 - **Engine:** Garth's six copies, opened again by a blink; Treasure makers pay for them.
-- **Wins:** the Deadeye Navigator loop with Garth and Lightning Greaves, Kiki-Jiki with Zealous Conscripts or Restoration Angel, Hellkite Tyrant, and Mirkwood Bats, Nadier's Nightblade or Marionette Apprentice.
-- **Rule 0:** three included Commander Spellbook variants and 327 near-misses (fetched 2027-01-01): 618-1537, 618-1090, 876-1171-1409. No Commander-banned card.
+- **Wins:** the Deadeye Navigator loop with Garth and Lightning Greaves, Kiki-Jiki with Zealous Conscripts or Restoration Angel, Reflection of Kiki-Jiki with Conscripts and either Doubling Season or Pitiless Plunderer and Goblin Bombardment, Hellkite Tyrant, and Mirkwood Bats, Nadier's Nightblade or Marionette Apprentice.
+- **Rule 0:** three included Commander Spellbook variants and 339 near-misses (fetched 2027-01-01): 618-1537, 618-1090, 876-1171-1409. The two Reflection of Kiki-Jiki lines are not among them (read from card text). No Commander-banned card.
 
 ## Strengths and weaknesses
 Not measured (no sim has run on this list). Nothing here is a finding yet.
 
 ## Tested
+
+### 2027-01-01 (Shrine): Sandsteppe Citadel => Godless Shrine (JD's decision; list change only, not simulated)
+- **Why:** JD bought the Shrine; it takes the place of a proxy that always enters tapped.
+- **Out => In:** land for land.
+- **Job lost:** a green source (21 => 20).
+- **Job gained:** a Plains Swamp: untapped for 2 life, found by Farseek, and it turns on Glacial Fortress. White sources 14 and black 18 unchanged.
+- **Ownership:** borrowed from Tymna/Esior, its home (eoe 280). 63 have, 23 borrow, 9 proxy.
+- **Engine facts (after the verdict):** Godless Shrine is Full. No sim.
+- **KB:** `cardgen find --name "Godless Shrine" --full` (data 2026-12-27).
+
+### 2027-01-01 (Fable): Kura, the Boundless Sky => Fable of the Mirror-Breaker (JD's decision; list change only, not simulated)
+- **Why:** JD's choice. JD's one Kura moves to Captain Sisay.
+- **Out => In:** Kura, the Boundless Sky => Fable of the Mirror-Breaker // Reflection of Kiki-Jiki (mana value 5 => 3, creature => Saga). Not slot for slot.
+- **Job lost:** a 4/4 flying deathtouch body that pays three lands or a large Spirit when it dies; a Sneak Attack creature that stays worth something after the end step.
+- **Job gained:** a Goblin that makes Treasures when it attacks, a loot of up to two cards, then the Reflection: {1}, {T}, a hasty copy of another nonlegendary creature (never Garth). With Zealous Conscripts each {1} is another 3/3; with Doubling Season too it is unbounded, and with Pitiless Plunderer and Goblin Bombardment it is unbounded damage. It does not loop with Restoration Angel.
+- **Risks:** it takes two draw steps to turn over, then waits a turn to tap unless something gives it haste; enchantment removal takes the Saga before that.
+- **Counts** (census, chance of at least one in 12 of 99 cards): copy 2 => 3 (23% => 32%), selection 1 => 2 (12% => 23%), nonland ramp 22 => 23 (96% => 97%), fixing 11 => 10 (78% => 74%); creatures 29 => 28; average nonland mana value 3.05 => 3.02; pips {R} 24 => 25, {G} 19 => 17. Every recorded minimum holds with no number changed.
+- **Ownership:** Fable is `have` (printing neo 141). From JD's tagged list the same day, Secluded Courtyard is confirmed and every card has a printing. 63 have, 22 borrowed, 10 proxies, nothing to buy. **Spellbook:** refetched; included 3 => 3, near-misses 327 => 339.
+- **Engine facts (after the verdict):** both are recorded Full. By its code, though, the engine flips Fable into the Reflection and never uses the copy ability, for the AI or for a person at the practice table, so the sim plays none of the new Conscripts lines. The recorded status is wrong on that point. Open for JD, not accepted. No sim.
+- **KB:** `cardgen find --name NAME --full` for both cards, Zealous Conscripts, Doubling Season, Pitiless Plunderer, Goblin Bombardment, Lightning Greaves and Delighted Halfling; `cardgen census --deck garth` on the old and new lists (data 2026-12-27, roles rules-only; `?` role tags unreviewed).
 
 ### 2027-01-01 (lands): four land swaps (JD's decision; list change only, not simulated)
 - **Why:** blue sources 12 => 15. A scratch mana calculator, not the simulator, put Garth castable by turn 5 at about 76% => just under 80%. That is not a sim result and no verdict on the deck.
@@ -44,4 +64,4 @@ Not measured (no sim has run on this list). Nothing here is a finding yet.
 - **KB:** `cardgen find --name NAME` for every card in the list (`--full` or `--json`); `cardgen census --deck garth` and `cardgen audit --deck garth` (data 2026-12-27, roles rules-only; `?` role tags unreviewed).
 
 ## Counts
-Nine Treasure makers, two multipliers, four blink cards, two two-card combos and one three-card combo, one upkeep win, three sacrifice payoffs, five tutors, five removal cards (sweepers and Garth's copies not counted), six Game Changers by the current catalog (`cardgen validate` counts five: its Scryfall record of Tainted Pact is older).
+Nine Treasure makers, two multipliers, four blink cards, two two-card combos, two three-card combos and one four-card combo, one upkeep win, three sacrifice payoffs, five tutors, five removal cards (sweepers and Garth's copies not counted), six Game Changers by the current catalog (`cardgen validate` counts five: its Scryfall record of Tainted Pact is older).

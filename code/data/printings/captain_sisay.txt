@@ -36,6 +36,7 @@
 1 Icetill Explorer (eoe) 192
 1 Karn's Bastion (onc) 156
 1 Karn, Scion of Urza (dom) 1
+1 Kura, the Boundless Sky (neo) 200
 1 Llanowar Elves (4ed) 261
 1 Minas Tirith (hoc) 49
 1 Mirri, Weatherlight Duelist (sld) 26
@@ -51,7 +52,7 @@
 1 Privileged Position (2x2) 385
 1 Puppet Strings (tmp) 304
 1 Reclamation Sage (khc) 72
-1 Reki, the History of Kamigawa (sld) 263
+1 Reki, the History of Kamigawa (plst) SOK-142
 1 Relic of Legends (msc) 209
 1 Restoration Angel (j22) 233
 1 Seedborn Muse (plst) C19-179
@@ -60,7 +61,6 @@
 1 She-Hulk, Jade Defender (msh) 188
 1 Sol Ring (fdc) 286
 1 Song of the Dryads (sld) 2027
-1 Sphere of Safety (sld) 588
 1 Sunpearl Kirin (slp) 53
 1 Sunpetal Grove (ltc) 336
 1 Sword of Feast and Famine (plst) 2XM-296

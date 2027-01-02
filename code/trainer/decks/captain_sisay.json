@@ -1299,23 +1299,23 @@
       "without": "Fewer ways to shut off a commander without it returning to the command zone."
     },
     {
-      "name": "Sphere of Safety",
+      "name": "Kura, the Boundless Sky",
       "qty": 1,
-      "cost": "{4}{W}",
+      "cost": "{3}{G}{G}",
       "mv": 5,
-      "type": "Enchantment",
-      "text": "Creatures can't attack you or planeswalkers you control unless their controller pays {X} for each of those creatures, where X is the number of enchantments you control.",
-      "job": "protect",
+      "type": "Legendary Creature — Dragon Spirit",
+      "text": "Flying, deathtouch\nWhen Kura dies, choose one —\n• Search your library for up to three land cards, reveal them, put them into your hand, then shuffle.\n• Create an X/X green Spirit creature token, where X is the number of lands you control.",
+      "job": "flow",
       "also": [],
       "quiz": true,
-      "role": "Makes attacking you expensive as your enchantments add up.",
+      "role": "A 4/4 flier with deathtouch that finds three lands or leaves a big Spirit when it dies.",
       "partners": [
-        "Flowering of the White Tree",
-        "Privileged Position",
-        "Guardian Project"
+        "Captain Sisay",
+        "Birthing Pod",
+        "Natural Order"
       ],
-      "bad": "With one or two enchantments it barely slows anyone.",
-      "without": "Creature decks can race you more easily."
+      "bad": "It pays you only when it dies, so exile effects waste it.",
+      "without": "One fewer flying blocker and one fewer legendary threat."
     },
     {
       "name": "Sunpearl Kirin",
@@ -1856,7 +1856,7 @@
         "Sol Ring",
         "Aragorn and Arwen, Wed",
         "Ultima",
-        "Sphere of Safety",
+        "Kura, the Boundless Sky",
         "Craterhoof Behemoth",
         "Urza's Ruinous Blast"
       ],
@@ -1986,7 +1986,7 @@
         "Llanowar Elves",
         "Badgermole Cub",
         "Elesh Norn, Mother of Machines",
-        "Sphere of Safety"
+        "Kura, the Boundless Sky"
       ],
       "call": "keep",
       "plan": "Turn 1: Forest, Llanowar Elves. Turn 2: Plains, Badgermole Cub, earthbending a land. Turn 3: Plains, then Elesh Norn or Sisay. The Cub makes extra green.",

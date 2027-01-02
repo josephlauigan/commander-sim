@@ -143,6 +143,8 @@ const OMNATH_PAIRS: &[(&str, &str)] =
     &[("Chord of Calling", "Omnath, Locus of Mana"), ("Satyr Wayfinder", "Swords to Plowshares")];
 // 2027-01-01 (JD): Sword of Feast and Famine (JD's copy, from the retired Korvold deck) for Mask of Memory, applied last.
 const FEAST_PAIRS: &[(&str, &str)] = &[("Mask of Memory", "Sword of Feast and Famine")];
+// 2027-01-01 (JD): Kura, the Boundless Sky (JD's copy, from the Garth deck) for Sphere of Safety, applied last.
+const KURA_PAIRS: &[(&str, &str)] = &[("Sphere of Safety", "Kura, the Boundless Sky")];
 // Relic of Legends is JD's copy from JD's tagged list of 2026-12-27.
 // Flowering of the White Tree since 2026-12-29 (JD is getting it); Thalia and Urza's Ruinous Blast since 2026-12-31 (Getting).
 const LEGEND_OWNED: &[&str] = &[
@@ -154,6 +156,8 @@ const LEGEND_OWNED: &[&str] = &[
     "Urza's Ruinous Blast",
     // ordered 2026-12-31
     "Shalai, Voice of Plenty",
+    // JD's tagged list of 2027-01-01
+    "Reki, the History of Kamigawa",
 ];
 
 // The approved baseline, frozen from 7824f7a8:data/decks.json, not the PR's retired copy or regenerated fixture.
@@ -370,6 +374,10 @@ fn live_list_is_exactly_the_approved_pairs_placements_faster_package_commander_c
         assert_eq!(expected.remove(out), Some(1), "Sword of Feast and Famine swap cut {out}");
         assert_eq!(expected.insert(incoming, 1), None, "Sword of Feast and Famine swap card {incoming}");
     }
+    for &(out, incoming) in KURA_PAIRS {
+        assert_eq!(expected.remove(out), Some(1), "Kura swap cut {out}");
+        assert_eq!(expected.insert(incoming, 1), None, "Kura swap card {incoming}");
+    }
     assert_eq!(counts(d.cards.iter().map(String::as_str)), expected);
     assert_eq!(d.cards.len(), 100);
     // Captain Sisay is the commander; Sword of Feast and Famine (after two other pieces) occupies the former blink-engine slot
@@ -397,6 +405,7 @@ fn incoming_cards_are_legal_in_wg_and_only_basics_repeat() {
         .chain(MASK_PAIRS)
         .chain(CHEAP_PAIRS)
         .chain(FEAST_PAIRS)
+        .chain(KURA_PAIRS)
     {
         let r = &c[name.to_lowercase()];
         assert_eq!(r["legalities"]["commander"], "legal", "{name}");
@@ -536,7 +545,7 @@ fn incoming_ownership_is_provisional_proxy_and_printings_name_only_current_cards
         }
     }
     assert_eq!(recorded.get("Emiel the Blessed"), None);
-    for &(out, incoming) in WED_PAIRS.iter().chain(FEAST_PAIRS) {
+    for &(out, incoming) in WED_PAIRS.iter().chain(FEAST_PAIRS).chain(KURA_PAIRS) {
         assert_eq!(recorded.get(incoming), Some(&"have"), "{incoming}");
         assert_eq!(recorded.get(out), None, "{out} left the list");
     }
@@ -640,7 +649,7 @@ fn badgermole_cub_is_a_ramp_amplifier_not_a_loop_piece_and_the_elf_count_is_eigh
     let bullet = |head: &str| guide.lines().find(|l| l.starts_with(head)).unwrap().to_string();
     let ramp = bullet("- **Ramp (13):**");
     assert!(ramp.contains("Badgermole Cub") && ramp.contains("the deck has eight Elves"));
-    let loops = bullet("- **Legendary threats (6):**");
+    let loops = bullet("- **Legendary threats (7):**");
     assert!(!loops.contains("Badgermole Cub"));
     assert!(!guide.contains("Quirion Ranger"));
 }
@@ -661,11 +670,11 @@ fn song_and_ultima_are_removal_and_gargaroth_and_path_are_gone() {
     let value = bullet("- **Cards and value (9):**");
     assert!(!value.contains("Elder Gargaroth"));
     assert!(
-        guide.contains("**Creatures (32).**")
+        guide.contains("**Creatures (33).**")
             && guide.contains("**Sorceries (5).**")
             && guide.contains("**Instants (7).**")
     );
-    assert!(guide.contains("**Enchantments (9).**") && guide.contains("**Planeswalkers (3).**"));
+    assert!(guide.contains("**Enchantments (8).**") && guide.contains("**Planeswalkers (3).**"));
     assert!(guide.contains("**Commander (1).** Captain Sisay"));
     assert!(!guide.contains("Elder Gargaroth"));
     // Ultima: a sorcery with no engine effect (below Full: the engine cannot end the turn), so the AI never casts it.

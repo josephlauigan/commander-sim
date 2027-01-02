@@ -11,6 +11,29 @@ put it in), and Thassa's Oracle with Demonic Consultation or Tainted Pact (Under
 line). **First sims 2026-11-26 (Cali, final list: t5 23.6%, t6 34.8%): see the entry of that date.** The findings of the artifacts-and-Dragons list are in `FINDINGS-artifacts-and-dragons-list.md`,
 those of the cEDH list in `FINDINGS-old-list.md`.
 
+## 2027-01-01 (later): Sunlit Marsh => Godless Shrine (JD's choice; list change only, not simulated)
+
+- **Why:** JD bought the Shrine. Black is the colour with the fewest sources, and the Marsh always enters tapped.
+- **Out => In:** land for land, both Plains Swamp.
+- **Job lost:** none; untapped, the Shrine costs 2 life, which counts on the way to Test of Endurance.
+- **Job gained:** an untapped white or black source on any turn.
+- **Counts:** lands 28, colour sources unchanged (white 15, blue 14, black 11 directly), lands that always enter tapped 4 => 3. Every recorded minimum holds.
+- **Ownership:** Godless Shrine is `have` (eoe 280), home here and lent to Garth. Sunlit Marsh (`have`) is now in no deck. 82 have, 4 borrow, 8 proxy.
+- **Engine facts (after the verdict):** both lands are Full. No sim.
+- **KB:** `cardgen find --name "Godless Shrine" --full` (data 2026-12-27).
+
+## 2027-01-01: Control Magic => Knights of Dol Amroth; Spirited Companion => Sphere of Safety (JD's choice; list change only, not simulated)
+
+- **Why:** JD's choice.
+- **Out => In:** Control Magic => Knights of Dol Amroth (mana value 4 => 4); Spirited Companion => Sphere of Safety (2 => 5). Neither is slot for slot.
+- **Job lost:** a repeatable creature answer: it takes the creature, and Replenish and the other returns bring it back to take a new one (Treachery is now the only steal Aura). A two-mana cantrip body: a cheap early play, and a card for each blink by Thassa, Restoration Angel or Ephemerate.
+- **Job gained:** a growing body on the ground: a 3/3 with a +1/+1 counter on the second card we draw in a turn, at most one a turn, every player's turn included. An attack tax that grows with our enchantments (Sphere counts itself), which protects the life total Test of Endurance needs; Replenish, Resurgent Belief and Starfield of Nyx return it.
+- **Risks:** Knights is not an enchantment, so Replenish does not return it; it has no evasion, so it does not reliably turn on Tymna's draw; on an opponent's turn it needs two draws. The curve rises in a 28-land deck. Sphere does nothing against wins that do not attack, and a creature sweeper kills it under Opalescence or Starfield of Nyx.
+- **Counts** (census, chance of at least one in 12 of 99 cards): enchantment cards 30 => 29 (minimum 24; plain 24, enchantment creatures 6 => 5), creatures 16 (16), theft 2 => 1 (23% => 12%), stax 6 => 7 (55% => 61%), mana value 2 cards 17 => 16, average nonland mana value 2.86 => 2.90, blue pips 27 => 26, cards with {U}{U} 6 => 5, white pips unchanged. Every recorded minimum holds with no number changed.
+- **Ownership:** Control Magic and Spirited Companion (`have`) are now in no deck. Knights is `have` (ltr 432); Sphere is `have`, JD's one copy from Captain Sisay (sld 588). From JD's tagged list the same day, Seachrome Coast is `have` (bought). 82 have, 4 borrow, 8 proxy. **Spellbook:** refetched; included 4, near-misses 45, both unchanged in number.
+- **Engine facts (after the verdict):** Knights of Dol Amroth is Full-auto (compiled from card text, below Full) and Sphere of Safety is Full. The two cards out were Unmodeled (Control Magic) and Full-auto (Spirited Companion). No sim.
+- **KB:** `cardgen find --name NAME --full` for all four cards; `cardgen census --deck tymna_esior` on the old and new lists (data 2026-12-27, roles rules-only; `?` role tags unreviewed).
+
 ## 2026-12-31 (later): Sakashima the Impostor => Demonic Pact (JD's choice; list change only, not simulated)
 - **Why:** JD moves Sakashima to Noctis and adds the Pact.
 - **Job lost:** a creature that enters as a copy of the best one (a second Skyclave Apparition, a second Archon of Sun's Grace).

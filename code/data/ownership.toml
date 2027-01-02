@@ -138,6 +138,7 @@ version = 1
 updated = "2027-01-01"
 
 [deck.molecule_man]
+# 2027-01-01 (JD, from JD's tagged Archidekt list; no list change): no status change. Proxies 12.
 # 2026-12-31 (JD, from JD's tagged Archidekt list; no list change): no status change; Mystic Forge's printing is cmm 964. Proxies 19 (the five Wastes, also proxies, are basics and are not listed).
 # 2026-12-31 (JD, from the retagged Archidekt list after the card-sharing plan; `borrow` is new; no list change): lends none, borrows five. Proxies 19 => 16.
 # 2026-12-31 (JD; list change only, not simulated): Conduit Pylons and Command Beacon (`proxy`) out for Zhalfirin Void and Buried Ruin (`have`: ordered); Shrine of the Forsaken Gods (bfz 245) and It That Heralds the End (mh3 9) `proxy` => `have`. Proxies 16 => 12.
@@ -155,7 +156,7 @@ updated = "2027-01-01"
 # 2026-12-12 (JD): titan recast package, 15 for 15, not simulated. Out (all `proxy` here): Nevinyrral's Disk, Pithing Needle, Mithril Coat, Sculpting Steel, Burnished Hart, Matter Reshaper, Duplicant, Coalition Relic and Idol of Oblivion, and six Wastes (basic lands are never listed). In, all `proxy` and PROVISIONAL: JD has not said whether he owns any of the 15 (Sanctum of Ugin, Zhalfirin Void, Crystal Grotto, Conduit Pylons, Hidden Grotto, Surveillance Room, Planar Portal, Ring of Three Wishes, Crystal Ball, Planetarium of Wan Shi Tong, Altar of Dementia, Spawnbed Protector, Portal to Phyrexia, Helm of Possession, Blasting Station). Altar of Dementia is also a proxy in the Emet-Selch deck and Portal to Phyrexia in the Karn Reforged deck.
 # 2026-12-14 (JD): commander Ulamog, the Infinite Gyre => Molecule Man, and three pairs, list change only, not simulated. Out: Reality Smasher and Warping Wail (both `have`; no deck now, no spare record) and Eldrazi Confluence (`proxy`; no deck now). In: Molecule Man (`have`; JD's copy, it leaves the Karn Reforged deck in the same PR; the commander is recorded here like any card), Mithril Coat (`have`; JD's copy, it leaves the Karn Reforged deck in the same PR for Darksteel Plate) and Scroll Rack (`proxy`, PROVISIONAL: JD owns a Scroll Rack that is in no deck's `have` list now; buy or proxy is his call). Ulamog, the Infinite Gyre (`have`) stays and moves from the commander seat into the 99.
 # 2026-12-29 (JD, from their own tagged list of this deck, a tag and a printing on each card; no list change): statuses and printings re-recorded from it (Have and Getting are `have`: JD: "getting means owned"; proxy is `proxy`). `proxy` => `have`: Liquimetal Torque. `have` => `proxy`: Ancient Tomb; Basalt Monolith; Mana Vault. Proxies 23.
-confirmed = "2026-12-31"
+confirmed = "2027-01-01"
 # 2026-12-11 (JD, later): Ghost Quarter (`proxy`; it stays in the Karn Reforged deck) out for War Room (`proxy`, PROVISIONAL: JD has not said whether he has a second copy besides the Karn Reforged one).
 # 2026-12-11 (JD): the sheoldred box becomes the ulamog deck (four-deck reshuffle); statuses come from his move plan and the deck is not confirmed: PROVISIONAL.
 # 2026-12-26 (JD, from their tagged Archidekt list of this deck): statuses and printings re-recorded from it (Have is `have`; proxy and no tag are `proxy`). `proxy` => `have`: Scroll Rack. Proxies 40.
@@ -266,6 +267,7 @@ proxy = [
 missing = []
 
 [deck.noctis]
+# 2027-01-01 (JD, from JD's tagged Archidekt list; no list change): no status change. Proxies 0.
 # 2027-01-01 (JD; no list change here): the Garth deck takes the Korvold deck's place; lends it Toxic Deluge, Marionette Apprentice, Conjurer's Closet, Sakashima the Impostor and Watery Grave. Arcane Sanctum, Path of Ancestry and Underground River: Garth has its own copy of each (`copies`).
 # 2026-12-31 (JD, from JD's tagged Archidekt list; no list change): no status change; Dread Return's printing is sld 2564. Proxies 0.
 # 2026-12-31 (JD, from the retagged Archidekt list after the card-sharing plan; `borrow` is new; no list change): lends four (An Offer You Can't Refuse, Counterspell, Sunken Hollow, Watery Grave), borrows four. Proxies 0.
@@ -291,7 +293,7 @@ missing = []
 # 2026-12-12 (JD): Bloodstained Mire (`proxy`) out for Bösium Strip (`proxy`, PROVISIONAL: JD has not said whether he owns it); list change only, not simulated.
 # 2026-12-29 (JD, from their own tagged list of this deck, a tag and a printing on each card; no list change): statuses and printings re-recorded from it (Have and Getting are `have`: JD: "getting means owned"; proxy is `proxy`). `proxy` => `have`: Entomb; Mana Confluence; Myr Battlesphere; Ornithopter; Pactdoll Terror; Sol Ring; Sunken Hollow; Watery Grave; Yawgmoth's Will. Tagged Getting: Myr Battlesphere; Pactdoll Terror; Sunken Hollow; Watery Grave. Proxies 0.
 # 2026-12-29 (JD, after the tagged list; list change only, not simulated): Karn, Scion of Urza (`have`; JD's copy moves to the Captain Sisay deck) out for Mondrak, Glory Dominus (a `proxy` in that deck; `have` here: JD, the same day: "i own mondrak now"). Printing lines move with the cards; JD confirmed Mondrak's (one 23) for the real copy. No proxies.
-confirmed = "2026-12-31"
+confirmed = "2027-01-01"
 # 2026-12-26 (JD; list change only, not simulated): Brainstorm (`proxy`; it stays `proxy` in `[deck.arzakon]`) out for Exosuit Savior (`have`: JD's copy, JD's tagged list of 2026-12-26).
 # 2026-12-26 (JD, from their tagged Archidekt list of this deck): statuses and printings re-recorded from it (Have is `have`; proxy and no tag are `proxy`). `proxy` => `have`: Exosuit Savior; Imotekh the Stormlord. Proxies 13.
 # 2026-12-27 (JD, the Jin-Gitaxias deck broken up; list change only, not simulated): Out => in: Bolas's Citadel (`proxy`) => Karn, Legacy Reforged (`have`, from the jin_gitaxias deck); Drowned Catacomb (`proxy`) => Urza's Saga (`have`, from the jin_gitaxias deck); Morphic Pool (`proxy`) => Seat of the Synod (`have`, from the jin_gitaxias deck); Diabolic Tutor (`have`) => Tezzeret the Seeker (`have`, from the jin_gitaxias deck); Coalition Relic (`have`) => Urza, Lord High Artificer (`have`, from the jin_gitaxias deck); Geist of Saint Thalia (`have`) => Foundry Inspector (`have`, from the jin_gitaxias deck); Clone (`have`) => Sculpting Steel (`have`, from the jin_gitaxias deck); Impulse (`have`) => Trinket Mage (`have`, from the jin_gitaxias deck); Lunar Insight (`have`) => Karn, Scion of Urza (`have`, from the jin_gitaxias deck); Swords to Plowshares (`proxy`) => Unwinding Clock (`have`, from the jin_gitaxias deck). Proxies 13 => 9.
@@ -395,6 +397,9 @@ missing = []
 # 2026-12-12 (JD): Ripples of Undeath, Unmarked Grave and Polluted Cistern // Dim Oubliette (all `proxy`) out for Attunement, Frantic Search and Opalescence. JD has not said whether he owns the three, so they are `proxy` here, PROVISIONAL: move to `have` if he does. Later the same day (JD): Talisman of Dominance (`proxy`) out for Pearl Medallion (`proxy`, PROVISIONAL: JD has not said whether he owns it; move it to `have` if he does). Later the same day (JD): Overlord of the Mistmoors (`proxy`) out for Parallax Wave (`proxy`, PROVISIONAL: JD has not said whether he owns it; move it to `have` if he does).
 
 [deck.tymna_esior]
+# 2027-01-01 (JD; list change only, not simulated): Sunlit Marsh (`have`; JD's copy, in no deck now) out for Godless Shrine (`have`: bought, printing eoe 280; lent to Garth). Proxies 8.
+# 2027-01-01 (JD, from JD's tagged Archidekt list; it confirms the list): Seachrome Coast `proxy` => `have` (bought, tagged Getting); Knights of Dol Amroth's printing is ltr 432. Proxies 9 => 8.
+# 2027-01-01 (JD; list change only, not simulated): Control Magic and Spirited Companion (both `have`; JD's copies, in no deck now) out for Knights of Dol Amroth (`have`) and Sphere of Safety (`have`: JD's one copy, from the Captain Sisay deck, printing sld 588). Proxies 9.
 # 2027-01-01 (JD; no list change here): lends Rhystic Study to Garth.
 # 2027-01-01 (JD; no list change here): the Garth deck takes the Korvold deck's place; lends it Vampiric Tutor, City of Brass, Mana Confluence, Thassa, Deep-Dwelling, Caves of Koilos and Glacial Fortress (Sunlit Marsh too, until Garth's land swaps later that day; it stays here and is not lent now). Restoration Angel and Underground River: Garth has its own copy of each (`copies`).
 # 2026-12-31 (JD, from JD's tagged Archidekt list; no list change): Enlightened Tutor `proxy` => `have`; Overlord of the Mistmoors `missing` => `have` (printing dsk 23). Proxies 16 => 15, nothing missing.
@@ -416,7 +421,7 @@ missing = []
 # 2026-12-18 (JD, plan approved 2026-12-18; list change only, not simulated): Planar Collapse (`have`; JD owns two copies, one goes to the Arzakon deck, see there; the other has no deck and no spare record) out for Telepathy (`have`: JD owns it; no printing line yet). Slot for slot: an enchantment for an enchantment, mana value 2 to 1.
 # 2026-12-29 (JD, from their own tagged list of this deck, a tag and a printing on each card; no list change): statuses and printings re-recorded from it (Have and Getting are `have`: JD: "getting means owned"; proxy is `proxy`). `proxy` => `have`: Spire of Industry; Teferi's Protection. `have` => `proxy`: Chrome Mox; Demonic Tutor; Entomb; Mana Confluence; Vampiric Tutor. Proxies 18.
 # 2026-12-29 (JD, after the tagged list; list change only, not simulated): Chrome Mox (`proxy`; its other rows are unchanged) out for Oppression (`have`: JD's copy, usg 143). Proxies 17.
-confirmed = "2026-12-31"
+confirmed = "2027-01-01"
 # 2026-12-15 (JD): his tagged list of the Tymna/Esior deck. Out: Clutch of the Undercity. In: Planar Collapse (`have`). Flips from his tags, `proxy` to `have`: Attunement, Cyclonic Rift, Elspeth Tirel, Frantic Search, Opalescence, Parallax Wave, Pearl Medallion, The Queen of Dale. List change only, not simulated.
 # 2026-12-14 (JD, later): Dimir House Guard (`proxy`) out for Elspeth Tirel (recorded `proxy`, PROVISIONAL: JD has not said whether he owns her; move her to `have` if he does).
 # 2026-12-14 (JD, later): Perplex (`proxy`) out for The Queen of Dale (recorded `proxy`, PROVISIONAL: JD has not said whether he owns her; move her to `have` if he does; no printing line).
@@ -436,7 +441,6 @@ have = [
   "City of Brass",
   "City of Shadows",
   { card = "Command Tower", copies = 5 },
-  "Control Magic",
   { card = "Counterspell", copies = 2 },
   "Court of Grace",
   "Dance of the Dead",
@@ -458,11 +462,13 @@ have = [
   "Gifts Ungiven",
   { card = "Glacial Fortress", copies = 2 },
   "Gleaming Splendor",
+  "Godless Shrine",
   "Grand Abolisher",
   "Grim Tutor",
   "Illusions of Grandeur",
   "Jin-Gitaxias, Progress Tyrant",
   "Karmic Justice",
+  "Knights of Dol Amroth",
   "Leyline of Hope",
   "Mana Confluence",
   "Muddle the Mixture",
@@ -480,13 +486,13 @@ have = [
   "Return to Dust",
   "Rhystic Study",
   "Samut, Tyrant of Naktamun",
+  "Seachrome Coast",
   "Silence",
   "Skyclave Apparition",
   { card = "Sol Ring", copies = 5 },
+  "Sphere of Safety",
   { card = "Spire of Industry", copies = 2 },
-  "Spirited Companion",
   "Stiltzkin, Moogle Merchant",
-  "Sunlit Marsh",
   { card = "Swords to Plowshares", copies = 2 },
   "Talisman of Hierarchy",
   "Talon Gates of Madara",
@@ -522,7 +528,6 @@ proxy = [
   "Polluted Delta",
   "Raffine's Tower",
   "Sea of Clouds",
-  "Seachrome Coast",
   "Starfield of Nyx",
 ]
 missing = []
@@ -533,6 +538,7 @@ missing = []
 # 2026-12-09 (JD): Karn, Legacy Reforged: Crucible of Worlds and Hangarback Walker (his copies, `have` here) out for Cavern of Souls and Helm of the Host (both `proxy`: JD owns neither). The two owned copies have no home in any deck and there is no spares file.
 
 [deck.lurrus]
+# 2027-01-01 (JD, from JD's tagged Archidekt list; no list change): no status change. Proxies 1.
 # 2027-01-01 (JD; no list change here): the Garth deck takes the Korvold deck's place; lends it Mirkwood Bats and Pitiless Plunderer. Viscera Seer is in this deck only (`copies` 2 => 1).
 # 2026-12-31 (JD, from JD's tagged Archidekt list; no list change): Vengeful Bloodwitch `missing` => `proxy` (no tag; printing fdn 325). Proxies 1 => 2, nothing missing.
 # 2026-12-31 (JD, from the retagged Archidekt list after the card-sharing plan; `borrow` is new; no list change): lends five (Ancient Tomb, Ashnod's Altar, Mana Vault, Mirkwood Bats, Pitiless Plunderer), borrows four; Vengeful Bloodwitch (Don't Have) is `missing`. Proxies 2 => 1.
@@ -573,7 +579,7 @@ missing = []
 # 2026-12-11 (JD): the karn_gilded box becomes the thraximundar deck (four-deck reshuffle); statuses come from his move plan and the deck is not confirmed: PROVISIONAL.
 # 2026-12-29 (JD, from their own tagged list of this deck, a tag and a printing on each card; no list change): statuses and printings re-recorded from it (Have and Getting are `have`: JD: "getting means owned"; proxy is `proxy`). `proxy` => `have`: Ancient Tomb; Bloodthirsty Conqueror; Chrome Mox; Crypt Ghast; Dark Ritual; Demonic Tutor; Gravecrawler; Mana Vault; Necropotence; Nim Deathmantle; Vampiric Tutor. Tagged Getting: Gravecrawler. Proxies 1.
 # 2026-12-29 (JD, after the tagged list; list change only, not simulated): Infernal Tribute (`have`; no deck now, JD keeps the card) out for Ad Nauseam (`have`: JD's copy, from the Arzakon deck, with its printing). Proxies 1.
-confirmed = "2026-12-31"
+confirmed = "2027-01-01"
 # 2026-12-26 (JD, from their tagged Archidekt list of this deck): statuses and printings re-recorded from it (Have is `have`; proxy and no tag are `proxy`). `proxy` => `have`: Anguished Unmaking; Caves of Koilos; Dictate of Erebos. Proxies 14.
 # 2026-12-27 (JD, from their own tagged list of this deck; list change only, not simulated): statuses and printings re-recorded from it (Have and Getting are `have`; proxy and no tag are `proxy`). No list or status change. Proxies 14.
 # 2026-12-28 (JD; list change only, not simulated): the Mikaeus deck is merged into this deck: the list is the Mikaeus list with Lurrus of the Dream-Den as commander and thirteen swaps (`decklists/CHANGELOG.md`); statuses of the cards that stay come from `[deck.mikaeus]`, which is removed, those of the incoming cards from the old Lurrus list. Sol Ring `proxy` => `have` (the old Lurrus copy). The earlier comments in this section describe the old sacrifice-lock list.
@@ -665,6 +671,8 @@ proxy = [
 missing = []
 
 [deck.captain_sisay]
+# 2027-01-01 (JD, from JD's tagged Archidekt list; it confirms the list): Reki, the History of Kamigawa `proxy` => `have` (printing plst SOK-142). Proxies 5 => 4.
+# 2027-01-01 (JD; list change only, not simulated): Sphere of Safety (`have`; JD's copy moves to the Tymna/Esior deck with its printing) out for Kura, the Boundless Sky (`have`: JD's one copy, from the Garth deck, printing neo 200). Proxies 5.
 # 2027-01-01 (JD; no list change here): lends Delighted Halfling to Garth.
 # 2027-01-01 (JD; no list change here): the Garth deck takes the Korvold deck's place; lends it Heroic Intervention, Worldly Tutor, Tireless Tracker, Guardian Project and Fortified Village. Restoration Angel, Path of Ancestry and Sunpetal Grove: Garth has its own copy of each (`copies`).
 # 2027-01-01 (JD; list change only, not simulated): Mask of Memory (`have`; no deck now) out for Sword of Feast and Famine (`have`: JD's copy from the retired Korvold deck, printing plst 2XM-296). Proxies 5.
@@ -688,7 +696,7 @@ missing = []
 # 2026-12-29 (JD, after the tagged list; list change only, not simulated): Heroes' Podium (`proxy`; no deck now) out for Aragorn and Arwen, Wed (`have`: JD's copy, hoc 28). Proxies 17.
 # 2026-12-29 (JD; list change only, not simulated): Sword of Forge and Frontier (`proxy`; no deck now) out for Mask of Memory (`have`: JD's copy, fic 350). Proxies 16.
 # 2026-12-29 (JD): Flowering of the White Tree `proxy` => `have` (JD is getting it, hoc 14). Proxies 15.
-confirmed = "2026-12-31"
+confirmed = "2027-01-01"
 # 2026-12-13 (JD, Bracket 4 speed package, 11 pairs, list change only, not simulated): Cultivate and Ephemerate (`proxy`; Ephemerate stays `have` in `[deck.tymna_esior]`, so no spare record) and Austere Command, Call of the Conclave, Felidar Retreat, Malevolent Rumble, Moss Diamond, Prayer of Binding, Serra Angel and Thalia, the Survivor (`have`; no deck now, no spare record) out; Forest (basic, not recorded) out for Emergence Zone. Elven Chorus is JD's own copy, moving here from the Ur-Dragon deck (`scion`; its PR takes it out there): `have`, printing hoc 26. The ten other incoming cards are `proxy`, PROVISIONAL: JD has not said whether he owns them (the 2026-12-08 note above lists Avacyn's Pilgrim and Paradise Druid among the copies he owned when they left the Tymna deck, so those two are likely `have`: move them if he confirms). No printing lines for them yet.
 # 2026-12-14 (JD, later): Trostani, Selesnya's Voice (`have`, JD's copy, printing sld 2429; no deck now, no spare record) out for Mirri, Weatherlight Duelist (recorded `proxy`, PROVISIONAL: JD has not said whether he owns her; move her to `have` if he does; no printing line).
 # 2026-12-26 (JD; list change only, not simulated): Inspiring Leader (`proxy`) out for All-Fates Stalker (`have`: JD's copy, JD's tagged list of 2026-12-26).
@@ -736,6 +744,7 @@ have = [
   "Icetill Explorer",
   "Karn's Bastion",
   "Karn, Scion of Urza",
+  "Kura, the Boundless Sky",
   "Llanowar Elves",
   "Minas Tirith",
   "Mirri, Weatherlight Duelist",
@@ -750,6 +759,7 @@ have = [
   "Privileged Position",
   "Puppet Strings",
   "Reclamation Sage",
+  "Reki, the History of Kamigawa",
   "Relic of Legends",
   { card = "Restoration Angel", copies = 3 },
   "Seedborn Muse",
@@ -758,7 +768,6 @@ have = [
   "She-Hulk, Jade Defender",
   { card = "Sol Ring", copies = 5 },
   "Song of the Dryads",
-  "Sphere of Safety",
   "Sunpearl Kirin",
   { card = "Sunpetal Grove", copies = 2 },
   "Sword of Feast and Famine",
@@ -779,13 +788,13 @@ borrow = []
 proxy = [
   "Elspeth, Storm Slayer",
   "Finale of Devastation",
-  "Reki, the History of Kamigawa",
   "Thousand-Year Elixir",
   "Three Tree City",
 ]
 missing = []
 
 [deck.vren]
+# 2027-01-01 (JD, from JD's tagged Archidekt list; no list change): Jace, the Mind Sculptor `proxy` => `have`. Proxies 3 => 2.
 # 2027-01-01 (JD; no list change here): the Garth deck takes the Korvold deck's place; lends it Demonic Tutor and Deadly Dispute. Underground River: Garth has its own copy (`copies`).
 # 2026-12-31 (JD, from JD's tagged Archidekt list; no list change): Kindred Dominance, Solve the Equation, Talisman of Dominance, Tidespout Tyrant and Toxrill, the Corrosive `proxy` => `have`; eight printings changed. Proxies 31 => 26.
 # 2026-12-31 (JD, from the retagged Archidekt list after the card-sharing plan; `borrow` is new; no list change): lends seven (Bitterblossom, Cyclonic Rift, Demonic Tutor, Fierce Guardianship, Otawara, Scroll Rack, Swiftfoot Boots: `have`), borrows five (the Counterspell is the Noctis copy); eight marked Don't Have are `missing`. Proxies 26 => 6.
@@ -795,7 +804,7 @@ missing = []
 # 2026-12-30 (JD, from JD's leftover cards; list change only, not simulated): Infernal Grasp, Frantic Search and Baleful Mastery (all `proxy`) out for Bitter Triumph (the copy that left Noctis on 2026-12-29; Lurrus keeps the other), Impulse and Innocent Blood (`have`: JD's copies). Shark Typhoon `proxy` => `have`: JD's copy from the Tymna deck. Proxies 35 => 31.
 # 2026-12-30 (JD, from JD's tagged Archidekt list; no list change): statuses and printings re-recorded (Have and Getting are `have`, no tag is `proxy`), so nothing is `missing`: every card JD does not own is a proxy. Confirmed.
 # 2026-12-30 (JD; list only, not simulated): new deck, built from the broken-up Arzakon and Loot decks. `have`: JD's cards from those decks, Hullbreaker Horror (Tymna/Esior) and the bought Vren (foil) and Polymorph (no printing line yet); `missing`: to buy. Proxies 21. Not confirmed from a tagged list yet.
-confirmed = "2026-12-31"
+confirmed = "2027-01-01"
 have = [
   { card = "Arcane Denial", copies = 2 },
   { card = "Arcane Signet", copies = 4 },
@@ -830,6 +839,7 @@ have = [
   "Hullbreaker Horror",
   "Impulse",
   "Innocent Blood",
+  "Jace, the Mind Sculptor",
   "Kindred Dominance",
   "Lim-Dûl's Vault",
   "Mass Polymorph",
@@ -875,7 +885,6 @@ borrow = [
   "Watery Grave",
 ]
 proxy = [
-  "Jace, the Mind Sculptor",
   "Retrofitter Foundry",
   "Sol Ring",
 ]
@@ -883,9 +892,11 @@ missing = []
 
 [deck.garth]
 # 2027-01-01 (JD; new deck, list only, not simulated): Garth One-Eye takes the place of the Korvold deck. Statuses are JD's decision of that day. Borrows twenty-one: Heroic Intervention, Worldly Tutor, Tireless Tracker, Guardian Project and Fortified Village (home Captain Sisay); Toxic Deluge, Marionette Apprentice, Conjurer's Closet, Sakashima the Impostor and Watery Grave (home Noctis); Vampiric Tutor, City of Brass, Mana Confluence, Sunlit Marsh, Thassa, Deep-Dwelling, Caves of Koilos and Glacial Fortress (home Tymna/Esior); Demonic Tutor and Deadly Dispute (home Vren); Mirkwood Bats and Pitiless Plunderer (home Lurrus). Proxies 10, nothing `missing` (Deadeye Navigator and Mulldrifter are bought: `have`). Lends nothing.
-# Printing to come (JD's extra real copies and Secluded Courtyard, no printing line yet): Restoration Angel, Path of Ancestry, Arcane Sanctum, Secluded Courtyard, Sunpetal Grove, Underground River.
 # 2027-01-01 (JD; list change only, not simulated): Mana Crypt and Yawgmoth's Bargain (both `have`; no deck now) out for Delighted Halfling (borrowed, home Captain Sisay) and Rhystic Study (borrowed, home Tymna/Esior). Borrows twenty-three.
-# 2027-01-01 (JD; list change only, not simulated): Riveteers Overlook, Dragonskull Summit, Snow-Covered Forest and Sunlit Marsh out for Yavimaya Coast, Shivan Reef, Hinterland Harbor and Secluded Courtyard (all `have`). Coast (ori 252), Reef (m15 246) and Harbor (soc 381) are the real copies from JD's broken-up Loot deck. Secluded Courtyard: JD thinks they have one; no printing line yet. Sunlit Marsh stays in Tymna/Esior, its home, and is no longer borrowed. Borrows twenty-two, basics five.
+# 2027-01-01 (JD; list change only, not simulated): Riveteers Overlook, Dragonskull Summit, Snow-Covered Forest and Sunlit Marsh out for Yavimaya Coast, Shivan Reef, Hinterland Harbor and Secluded Courtyard (all `have`). Coast (ori 252), Reef (m15 246) and Harbor (soc 381) are the real copies from JD's broken-up Loot deck. Sunlit Marsh stays in Tymna/Esior, its home, and is no longer borrowed. Borrows twenty-two, basics five.
+# 2027-01-01 (JD; list change only, not simulated): Kura, the Boundless Sky (`have`; JD's copy moves to the Captain Sisay deck) out for Fable of the Mirror-Breaker // Reflection of Kiki-Jiki (`have`: JD has the card). Borrows twenty-two.
+# 2027-01-01 (JD, from JD's tagged Archidekt list; it confirms the list): no status change; thirteen printings recorded, Secluded Courtyard (neo 275) and Fable of the Mirror-Breaker (neo 141) among them, so every card has one. Proxies 10.
+# 2027-01-01 (JD; list change only, not simulated): Sandsteppe Citadel (`proxy`) out for Godless Shrine (borrowed, home Tymna/Esior, printing eoe 280). Borrows twenty-three, proxies 9.
 confirmed = "2027-01-01"
 have = [
   { card = "Arcane Sanctum", copies = 2 },
@@ -908,6 +919,7 @@ have = [
   "Doubling Season",
   { card = "Eternal Witness", copies = 2 },
   { card = "Exotic Orchard", copies = 4 },
+  "Fable of the Mirror-Breaker // Reflection of Kiki-Jiki",
   "Farseek",
   { card = "Fellwar Stone", copies = 3 },
   "Gamble",
@@ -918,7 +930,6 @@ have = [
   "Hinterland Harbor",
   "Karplusan Forest",
   "Kiki-Jiki, Mirror Breaker",
-  "Kura, the Boundless Sky",
   "Lash of the Balrog",
   "Lightning Greaves",
   "Llanowar Wastes",
@@ -961,6 +972,7 @@ borrow = [
   "Demonic Tutor",
   "Fortified Village",
   "Glacial Fortress",
+  "Godless Shrine",
   "Guardian Project",
   "Heroic Intervention",
   "Mana Confluence",
@@ -984,7 +996,6 @@ proxy = [
   "Luxury Suite",
   "Mystic Monastery",
   "Overgrown Tomb",
-  "Sandsteppe Citadel",
   "Sol Ring",
   "Stomping Ground",
 ]

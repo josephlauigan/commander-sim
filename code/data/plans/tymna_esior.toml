@@ -136,10 +136,12 @@ engines = ["Trouble in Pairs", "Mystic Remora"]
 # 2026-12-26 (list change, not simulated): Court of Cunning left the list; Karmic Justice takes its place in `enchantments` (same count; PROVISIONAL).
 # 2026-12-27 (list change, not simulated): Archangel of Thune, Imperial Seal and Three Blind Mice left the list and every row and set here; Shark Typhoon joins
 # `enchantments` in place of Three Blind Mice (same count; PROVISIONAL). Jin-Gitaxias and Muddle the Mixture are in no set.
+# 2027-01-01 (list change, not simulated): Control Magic left the list and `enchantments`; Knights of Dol Amroth, which came in for it, is in no set.
+# Spirited Companion left the list and `pieces`; Sphere of Safety, which came in for it, takes its place in `enchantments` (same count; PROVISIONAL) and is not a `piece`.
 enchantments = ["Attunement", "Cemetery Tampering", "Court of Grace", "Dance of the Dead", "Doomwake Giant", "Karmic Justice",
     "Elspeth Conquers Death", "Enduring Innocence", "Gleaming Splendor", "Illusions of Grandeur", "Leyline of Hope", "Mystic Remora",
-    "Opalescence", "Parallax Wave", "Rhystic Study", "Treachery", "Control Magic",
-    "Spirited Companion", "Starfield of Nyx", "Test of Endurance",
+    "Opalescence", "Parallax Wave", "Rhystic Study", "Treachery",
+    "Sphere of Safety", "Starfield of Nyx", "Test of Endurance",
     "The Cruelty of Gix", "The Restoration of Eiganjo // Architect of Restoration",
     "Telepathy", "Trouble in Pairs", "Tymaret Calls the Dead", "Underworld Coinsmith"]
 # 2026-12-27 (list change, not simulated): Solitude left the list, `pieces` and the midrange prio row; Hullbreaker Horror is in no set.
@@ -149,7 +151,7 @@ enchantments = ["Attunement", "Cemetery Tampering", "Court of Grace", "Dance of 
 pieces = ["Restoration Angel", "Skyclave Apparition",
     "Elspeth Conquers Death", "The Cruelty of Gix",
     "Tymaret Calls the Dead", "The Restoration of Eiganjo // Architect of Restoration", "Court of Grace",
-    "Enduring Innocence", "Spirited Companion"]
+    "Enduring Innocence"]
 # the two cards the Replenish line returns (read only by `gy:finish` in that row; the keep rule does not use it)
 finish = ["Test of Endurance", "Illusions of Grandeur"]
 

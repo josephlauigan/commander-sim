@@ -11,7 +11,7 @@
 //! The AI's pick takes `&Game`, so it is pure by type: the choose pass can run it at batch start on either path.
 
 use crate::cards::Colors;
-use crate::engine::values::{colors_of, protected_from, untargetable, untargetable_by_its_controller};
+use crate::engine::values::{colors_of, may_target, protected_from, untargetable, untargetable_by_its_controller};
 use crate::flow::Res;
 use crate::human::{Target, choices, human_of, legal};
 use crate::ids::{CardId, PermId, PlayerId};
@@ -205,7 +205,9 @@ pub fn claimed(g: &Game, p: PlayerId, key: &str) -> Vec<PermId> {
 }
 
 /// The AI's pick, kept off what its waiting items already take: `pick` as it is, unless it names a claimed permanent
-/// and the same pick without those finds another (for removal of an opponent's permanent, an opponent's again)
+/// and the same pick without those finds another (for removal of an opponent's permanent, an opponent's again). The
+/// claimed permanents are still on the battlefield, so an opponent's permanent that p may not target now is left out
+/// too: a claimed Shalai still gives the others hexproof
 pub fn spread<T>(
     g: &Game,
     p: PlayerId,
@@ -220,7 +222,8 @@ pub fn spread<T>(
         return Some(first);
     }
     let mut without = g.clone();
-    for &m in &taken {
+    let barred = all_perms(g).into_iter().filter(|&m| g.perm(m).owner != p && !may_target(g, p, g.targeting, m));
+    for m in taken.iter().copied().chain(barred) {
         let o = without.perm(m).owner;
         let pl = without.player_mut(o);
         pl.perms.retain(|&x| x != m);
