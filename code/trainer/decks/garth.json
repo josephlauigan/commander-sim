@@ -440,7 +440,7 @@
         "Nature's Lore",
         "Farseek"
       ],
-      "bad": "With only six basics it usually enters tapped.",
+      "bad": "With only five basics it usually enters tapped.",
       "without": "One fewer dual your ramp spells can find."
     },
     {
@@ -635,24 +635,6 @@
       ],
       "bad": "Five mana that does nothing by itself, and it does not double a Black Lotus or Shivan Dragon copy.",
       "without": "The big turns are half the size."
-    },
-    {
-      "name": "Dragonskull Summit",
-      "qty": 1,
-      "cost": "",
-      "mv": 0,
-      "type": "Land",
-      "text": "This land enters tapped unless you control a Swamp or a Mountain.\n{T}: Add {B} or {R}.",
-      "job": "land",
-      "also": [],
-      "quiz": true,
-      "role": "Black or red, untapped next to a Swamp or Mountain.",
-      "partners": [
-        "Swamp",
-        "Mountain"
-      ],
-      "bad": "On turn one it enters tapped.",
-      "without": "One fewer black and red source."
     },
     {
       "name": "Eternal Witness",
@@ -957,6 +939,24 @@
       ],
       "bad": "It does not stop removal: the ward costs opponents only 2 life.",
       "without": "Blue players can counter the winning spell."
+    },
+    {
+      "name": "Hinterland Harbor",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "This land enters tapped unless you control a Forest or an Island.\n{T}: Add {G} or {U}.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Green or blue, untapped next to a Forest or Island.",
+      "partners": [
+        "Forest",
+        "Island"
+      ],
+      "bad": "On turn one it enters tapped.",
+      "without": "One fewer green and blue source."
     },
     {
       "name": "Island",
@@ -1491,24 +1491,6 @@
       "without": "You lose the card draw that comes from opponents' spells."
     },
     {
-      "name": "Riveteers Overlook",
-      "qty": 1,
-      "cost": "",
-      "mv": 0,
-      "type": "Land",
-      "text": "When this land enters, sacrifice it. When you do, search your library for a basic Swamp, Mountain, or Forest card, put it onto the battlefield tapped, then shuffle and you gain 1 life.",
-      "job": "land",
-      "also": [],
-      "quiz": true,
-      "role": "Sacrifices itself for a basic Swamp, Mountain or Forest, and you gain 1 life.",
-      "partners": [
-        "Forest",
-        "Swamp"
-      ],
-      "bad": "The basic enters tapped, so it gives no mana the turn you play it.",
-      "without": "One fewer way to fetch green, black or red."
-    },
-    {
       "name": "Rootbound Crag",
       "qty": 1,
       "cost": "",
@@ -1583,6 +1565,24 @@
       "without": "One fewer white source."
     },
     {
+      "name": "Secluded Courtyard",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "As this land enters, choose a creature type.\n{T}: Add {C}.\n{T}: Add one mana of any color. Spend this mana only to cast a creature spell of the chosen type or activate an ability of a creature source of the chosen type.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Name Human: its coloured mana casts your Human creatures, Garth included.",
+      "partners": [
+        "Garth One-Eye",
+        "Zealous Conscripts"
+      ],
+      "bad": "For anything else it makes only {C}, and it does not pay for Garth's copies.",
+      "without": "One fewer land that helps cast Garth."
+    },
+    {
       "name": "Seize the Day",
       "qty": 1,
       "cost": "{3}{R}",
@@ -1600,6 +1600,24 @@
       ],
       "bad": "With no good attacker it does nothing.",
       "without": "You lose the second hit that finishes a player."
+    },
+    {
+      "name": "Shivan Reef",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "{T}: Add {C}.\n{T}: Add {U} or {R}. This land deals 1 damage to you.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Untapped blue or red, for 1 damage.",
+      "partners": [
+        "Deadeye Navigator",
+        "Kiki-Jiki, Mirror Breaker"
+      ],
+      "bad": "Coloured mana costs you 1 life each time.",
+      "without": "One fewer untapped blue and red source."
     },
     {
       "name": "Smaug the Magnificent",
@@ -1658,24 +1676,6 @@
       ],
       "bad": "You sacrifice the creature at the next end step.",
       "without": "Your most expensive creatures cost full price again."
-    },
-    {
-      "name": "Snow-Covered Forest",
-      "qty": 1,
-      "cost": "",
-      "mv": 0,
-      "type": "Basic Snow Land — Forest",
-      "text": "({T}: Add {G}.)",
-      "job": "land",
-      "also": [],
-      "quiz": false,
-      "role": "A second basic Forest with its own name, so Tainted Pact can pass both.",
-      "partners": [
-        "Nature's Lore",
-        "Wood Elves"
-      ],
-      "bad": "Farseek cannot fetch it: it is not a Plains, Island, Swamp or Mountain.",
-      "without": "One fewer basic for your ramp to fetch."
     },
     {
       "name": "Snuff Out",
@@ -1750,24 +1750,6 @@
       ],
       "bad": "Your creatures and rocks make nothing with it.",
       "without": "Your ramp spells and removal stop making Treasures."
-    },
-    {
-      "name": "Sunlit Marsh",
-      "qty": 1,
-      "cost": "",
-      "mv": 0,
-      "type": "Land — Plains Swamp",
-      "text": "({T}: Add {W} or {B}.)\nThis land enters tapped.",
-      "job": "land",
-      "also": [],
-      "quiz": true,
-      "role": "A Plains and a Swamp that Farseek can find.",
-      "partners": [
-        "Farseek",
-        "Snuff Out"
-      ],
-      "bad": "It always enters tapped.",
-      "without": "One fewer white source your ramp can find."
     },
     {
       "name": "Sunpetal Grove",
@@ -1952,7 +1934,7 @@
         "Farseek",
         "Wood Elves"
       ],
-      "bad": "With only six basics it usually enters tapped.",
+      "bad": "With only five basics it usually enters tapped.",
       "without": "One fewer black and green land that your ramp can find."
     },
     {
@@ -2030,6 +2012,24 @@
       "without": "The Navigator and the Kiki-Jiki combos are harder to find."
     },
     {
+      "name": "Yavimaya Coast",
+      "qty": 1,
+      "cost": "",
+      "mv": 0,
+      "type": "Land",
+      "text": "{T}: Add {C}.\n{T}: Add {G} or {U}. This land deals 1 damage to you.",
+      "job": "land",
+      "also": [],
+      "quiz": true,
+      "role": "Untapped green or blue, for 1 damage.",
+      "partners": [
+        "Birds of Paradise",
+        "Deadeye Navigator"
+      ],
+      "bad": "Coloured mana costs you 1 life each time.",
+      "without": "One fewer untapped green source on turn one."
+    },
+    {
       "name": "Zealous Conscripts",
       "qty": 1,
       "cost": "{4}{R}",
@@ -2054,14 +2054,13 @@
   "checklist": {
     "blue": [
       "Forest",
-      "Snow-Covered Forest",
-      "Riveteers Overlook",
       "Cinder Glade",
       "City of Brass",
       "Command Tower",
       "Exotic Orchard",
       "Fortified Village",
       "Frontier Bivouac",
+      "Hinterland Harbor",
       "Jungle Shrine",
       "Karplusan Forest",
       "Llanowar Wastes",
@@ -2074,6 +2073,7 @@
       "Sunpetal Grove",
       "Vernal Fen",
       "Woodland Cemetery",
+      "Yavimaya Coast",
       "Arcane Signet",
       "Chromatic Lantern",
       "Fellwar Stone"
@@ -2120,7 +2120,7 @@
     ],
     "combo": [],
     "pairs": [],
-    "note": "Keep three lands, or two with a mana creature or a rock, with green or a rock for early ramp, and one card that makes Treasures or draws. Ship hands of five- and six-drops with no ramp. Exotic Orchard and Fellwar Stone depend on your opponents' lands. Riveteers Overlook finds a basic Forest, tapped, so it counts as green. Cinder Glade, Smoldering Marsh and Vernal Fen enter tapped unless you control two or more basic lands, and the deck has only six basics.",
+    "note": "Keep three lands, or two with a mana creature or a rock, with green or a rock for early ramp, and one card that makes Treasures or draws. Ship hands of five- and six-drops with no ramp. Exotic Orchard and Fellwar Stone depend on your opponents' lands. Secluded Courtyard makes colours only for Human creatures, so it does not count as green. Cinder Glade, Smoldering Marsh and Vernal Fen enter tapped unless you control two or more basic lands, and the deck has only five basics.",
     "lands": {
       "min": 2,
       "rocks_for_one": 2,
@@ -3036,9 +3036,9 @@
         ],
         "best": "Through the whole library",
         "ok": [],
-        "why": "Every card in the deck has a different name, the six basic lands included, so the Pact never has to stop.",
+        "why": "Every card in the deck has a different name, the five basic lands included, so the Pact never has to stop.",
         "wrong": {
-          "Until it reaches a second basic land": "The six basics have six different names.",
+          "Until it reaches a second basic land": "The five basics have five different names.",
           "Ten cards": "There is no limit on the number of cards."
         },
         "open": false
